@@ -32,12 +32,20 @@
 ### 阶段 0 · 建立隔离现场
 
 - 已完成：从固定基线创建分支和工作树，创建临时根，挂接当前聊天，核对基线、端口和主目录原有未提交项，建立本报告并更新本树 `HANDOFF.md`。
-- 本阶段验证：Git 初始状态干净；SHA-256 与 0.10 集成报告一致；41982 未监听。尚未安装依赖或启动测试服务。
-- 初始化提交：待保存。
+- 本阶段验证：Git 初始状态干净；SHA-256 与 0.10 集成报告一致；41982 未监听。初始化提交为 `eda90a7135fd29f1d00071f0caa9d96971c6ac74`。
+- 初始化提交：`eda90a7135fd29f1d00071f0caa9d96971c6ac74`，仅含任务报告和 HANDOFF。
+
+### 阶段 1 · 离线依赖与导出协议核读
+
+- `npm ci --offline --no-audit --no-fund` 成功，安装 357 个锁定依赖。npm 显示仓库现有 ESLint 10 与若干 Next 插件 peer 范围的提示；未改 `package.json` 或锁文件。
+- 已读 README 导出协议，当前导出包含 `schemaVersion: 1`、UTC `exportedAt`、账号 `id/username/displayName`、非负修订号和 `progress.version: 2`。计划、生词本、自评与拼写是可选进度字段。
+- 已读 `app/api/account/export/route.ts`、`app/api/account/route.ts`、`components/account-page.tsx`、`lib/account-sync.ts`、`tests/account-export.test.ts` 和 `tests/offline-export-browser.mjs`。现有导出是本机用户主动触发下载，并严格复核在线、账号、revision 与待传队列。新检查页不复用下载路由处理文件，也不修改现有协议或拦截。
+- 已读取安装版本 Next.js 16.5.1 中 `getting-started/server-and-client-components.md`、`api-reference/file-conventions/page.md` 和 `api-reference/functions/use-pathname.md`。页面以服务组件路由壳搭配浏览器内交互组件，导航清理依据客户端页面卸载与 pathname 变化实现。
+- 本阶段未修改应用代码、API、同步逻辑或依赖。测试服务尚未启动。
 
 ### 下一阶段
 
-先检查本报告与 `HANDOFF.md` 的差异并做初始化提交，再在本树执行 `npm ci --offline --no-audit --no-fund`。阅读 README 的导出格式、现有账号导出路由、`tests/account-export.test.ts`，并根据相关代码读取已安装 Next.js App Router 文档后开始实现。此后每个独立验收阶段先更新本报告与 HANDOFF，再仅提交该阶段相关文件。
+下一阶段实现严格读取原始结构的分析函数、测试、`/account/check-export` 页面、账号入口和浏览器脚本。体积上限定为 10 MiB，页面明确说明。账号不符不输出文件摘要；异步读取用序号令牌丢弃过期结果。完成阶段先更新本报告与 HANDOFF，再仅提交该阶段相关文件。
 
 ## 恢复方法
 
