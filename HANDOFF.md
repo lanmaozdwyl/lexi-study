@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 窗口 B 原创测试词库已完成并准备本地提交：独立 worktree `/Users/lanmao/Documents/Codex/xingchi/lexi-study-starter-wordbooks`，分支 `codex/starter-wordbooks`，基线 `f683584e6c45eee98a1fcbf62c759aa753a7f111`。交付 `public/wordbooks/daily-life-50.csv`、`study-campus-50.csv`，各 50 词，十列完整，合计 100 个不重复目标词；`scripts/verify-starter-wordbooks.mts` 经现有 `previewWordbook`、`makeImportedBook` 真实校验通过。新增专项 5/5、全套 `npm test` 46/46、lint 通过；初次 tsc 缺少 Next.js 生成的 LayoutProps，执行 `next typegen` 后 tsc 通过，未改页面代码。最终 diff 空白检查通过。内容已逐条做作者语言自审，专业审校、浏览器/手机、构建和 API 集成验收尚未进行。质量记录、内容编号、手动导入/下载、命令和合并提示详见 `docs/parallel/starter-wordbooks.md`；最新保存点用该分支 `git log -3 --oneline` 查询。
+- 窗口 B 未修改主目录工作文件、3000 服务、真实账号或正式数据库，无数据迁移和正式备份；不推送、不合并 main、不发布，保留 worktree。收尾只读发现协调窗口已将 main 推进到 `c23aace`，已读取新恢复约定但保留原基线。已启用 compact-before-limit，最后本地轮数估计 34 次，低于预警阈值（服务端计数未验证）。下一步由集成窗口审阅分支，将下载入口接入页面，并安排音标/地区用法/干扰项难度的独立内容复核。无运行中的本任务服务或测试进程。
 - 用户计划多窗口并行推进，本次已整理 `docs/PARALLEL.md`：四个开发窗口分别负责题目编辑与新版本、100 个原创测试词条、AI 翻译点评独立入口、PWA 基础；当前聊天/集成窗口统一审阅合并。每份提示词要求独立 worktree、独立测试数据和端口、各自提交与任务报告；本次仅编写分工，尚未创建窗口/worktree 或开发上述功能。接手先看实际任务报告和 Git，不把分工当作完成结果。
 - 并行提示词阶段仅修改文档，已检查四份开发提示词、一份集成提示词、任务报告路径、Markdown 代码块和 diff 空白；未重跑应用测试，未修改学习数据。文档保存说明为 `docs: add isolated parallel task prompts`，实际最新提交以 Git 为准。
 - 词舟 v0.5 已在另一对话完成本地保存：`98821a6`，提交说明 `feat: save Lexi Study v0.5 platform and project plan`。包含网站功能、测试、总体计划和交接记录；不是仅有初始提交的状态。
