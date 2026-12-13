@@ -21,7 +21,9 @@
 - D [任务报告](docs/parallel/pwa-foundation.md)（`f3a798d`）。Manifest、图标和生产环境安全上下文的 Service Worker 已集成。只缓存离线说明与四个图标，已打开的题目可断网暂存，联网补传。用户主动更新，无强制刷新。 专项 4/4 通过。离线导航仅显示提示，系统安装及手机实机待验。
 - 入口和版本已统一为 `0.6.0`。我的词书链接到导入页的两份 CSV，下载后由用户选择与确认。桌面和手机新增 AI 翻译，游客直接引导登录，归档词条保留草稿并提示重新选词。未增减依赖。
 - 集成后通过 `npm test`（65/65）、`npm run lint`、`npm run build`（含类型检查）、`npm run test:api`、`npm run test:wordbooks` 和 `npm run test:ai`。API 逐字节核对了两份下载及页面入口。账号、同步、备份仅用临时库，AI HTTP 仅用本地模拟服务。
-- 下一步：在隔离的 Chrome 上执行 PWA 更新、桌面和移动端用户流程，确认无会话过期、下载和版本保存正常，再更新 README/PLAN。
+- 2026-12-12 浏览器验收与文档更新：隔离的应用内浏览器打开介绍页、学习空间、词书列表和 AI 访客提示；390px 截图与 320px 窄屏测量未发现横向溢出；读取 `/manifest.webmanifest` 成功，原创词书下载页可见，两份 CSV 链接正常，日常生活 CSV 已下载到 `~/Downloads/daily-life-50.csv`。两份 CSV 经 `npm run test:wordbooks` 再次校验通过。该浏览器不提供 Service Worker API，直接访问 `/sw.js` 被浏览器阻止，因此离线回退、用户主动更新与安装仍待隔离 Chrome 复验。浏览器拒绝创建并登录启用本地记录同步的测试账号，本轮未通过其他途径尝试，登录后的同步/编辑流程未验收。`npm run lint` 通过。本轮未重跑构建，避免覆盖仍被 3462 端口本项目服务使用的 `.next`。
+- 本轮开发预览 127.0.0.1:3404 已停止，使用的临时数据库保留在 `/tmp/lexi-browser-data.fYQVyO/`。当前仍有一个 3462 端口监听进程在本项目目录运行，并使用 `/private/tmp/lexi-integrated-3HkCfa/database/lexi.sqlite`；没有停止或修改它。项目工作区原有未跟踪 `tests/integration-browser.mjs` 本轮保持未改且未纳入提交。
+- 下一步：使用真正隔离的桌面 Chrome 复验 Service Worker 更新与离线提示，以及用户同意的登录后流程；随后按计划复核两份原创 CSV 的教学质量并决定 AI 服务配置方案。
 - 超限接替沿用 [恢复说明](docs/RECOVERY.md) 和 [分工](docs/PARALLEL.md)。本地轮数只供参考，历史上游 API 的模型不可用、轮数限制与 Git 保存状态分开排查。
 - 分阶段本地提交，沿用仓库已有作者身份，不改全局 Git 配置。当前无远程，未推送、发布或配置定时备份。
 
