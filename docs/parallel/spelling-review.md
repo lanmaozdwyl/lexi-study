@@ -12,7 +12,7 @@
 - 预览端口：`41981`，只绑定 `127.0.0.1`
 - `LEXI_APP_ORIGIN` 与 `LEXI_PWA_ORIGIN`：`http://127.0.0.1:41981`
 - 预览隔离：`LEXI_ISOLATED_PREVIEW=1`
-- 阶段　WIP。分组控件 props 类型错误已修复，类型生成、TypeScript、相关 ESLint 与定向单测通过；完整生产构建和最新版浏览器专项仍待复验。
+- 阶段　WIP。定向及完整生产检查通过，最新版隔离浏览器专项已发现一个固定样例分母断言错误，报告和代码待修正复验。
 
 
 
@@ -101,3 +101,10 @@
 - 在 `components/spelling-records.tsx` 保留 `spellingReview()` 的完整返回对象，再从它读取 `history`、`visible` 和 `missed`，因此传给 `SpellingReviewControls` 的对象仍包含完整结果字段。
 - 按已安装 Next.js 16.5.1 文档要求先检查了客户端组件、CSS Modules 与交互式应用相关指南。`npx next typegen`、`npx tsc --noEmit`、四个改动文件的 ESLint，以及拼写进度、分组重练与填空专项单测通过。定向测试为 **11/11**。首次运行有 Node 对未标记 ES module 的提示，不影响结果。`git diff --check` 通过。
 - 生产构建、全集单测、通用命令、API/内容检查和隔离浏览器回归尚未运行或复验。41981 当前空闲；下一步提交此次修复检查点，再在本树停服务状态下生产构建，确认构建标识后重新启动隔离预览执行最新版浏览器专项与三套旧回归。
+
+### 最新构建浏览器复验（WIP）
+
+- 修复后的干净本树生产构建 ID 为 `MHzmBN8coE6VKAfQUpHr`。`npm test` **164/164**、lint、build、`test:api`、`test:wordbooks`、`test:content`、`test:quality` 均通过。日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`。
+- 首次浏览器尝试使用 shell 后台启动服务，执行环境回收了子进程；五套脚本因此遇到连接拒绝，该次不作为验收。改用持续前台会话托管后，端口 `127.0.0.1:41981` 持续可用。同一 Chrome 159 构建下 `study-planner`、`study-reports`、`integration-v010` 均通过，四个公开 SW/离线资源文件前后 SHA-256 均未变化。
+- 新版 `spelling-review` 在新账号零记录、分组、词书过滤、题量、触控与关闭记录阶段通过。接着在 CET4 筛选下完成一次离线重练后，测试在 `expectGroups` 把 CET4 的分母 `3` 错写成 `4` 而失败；实际可见显示为拼错组 `1/3`。该筛选在重练后按预期保留，固定样例 CET4 含三个有拼写记录词条，因此这是专项断言与筛选范围不一致，须调整为按该书的三个记录词检查四组，再重跑整套专项。
+- 持续预览当前仍运行于 41981，PID 由 `lsof -nP -iTCP:41981 -sTCP:LISTEN` 核对为 691。测试数据仍在本任务临时库，专项截图与日志在 `/tmp/lexi-spelling-review.GyLY5A/browser-final/`。接下来仅修改专项预期，不构建；用同一生产构建重新跑专项并核对截图和资源哈希，完成后停止本任务预览。
