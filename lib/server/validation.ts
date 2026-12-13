@@ -1,3 +1,5 @@
+import { isOutcome } from "../spelling-progress.ts";
+import { readPlanSettings } from "../study-planner.ts";
 import { validateBookUpdate, applyBookUpdate } from "../book-management.ts";
 import { parseWordCollection, validateCollectionUpdate } from "../word-collection.ts";
 import { catalogBooks, catalogWords } from "../study-catalog.ts";
@@ -32,9 +34,23 @@ export function validateOperations(value: unknown, now = Date.now(), progress: S
       if (!word || typeof item.choiceIndex !== "number" || !Number.isInteger(item.choiceIndex) || item.choiceIndex < 0 || item.choiceIndex >= word.choices.length) throw new Error("单词或选项不存在。");
       return { ...base, type: "answer", wordId: word.id, choiceIndex: item.choiceIndex };
     }
-    if (item.type === "preferences") {
-      if (item.dailyGoal === undefined && item.activeWordbook === undefined) throw new Error("设置内容为空。");
+    if (item.type === "spelling-attempt") {
+      if (typeof item.enabled === "boolean" && item.wordId === undefined && item.outcome === undefined && item.retry === undefined) {
+        return { ...base, type: "spelling-attempt", enabled: item.enabled };
+      }
+      // An archive on another device must not block previously queued results.
+      const word = catalogWords(catalog).find(word => word.id === item.wordId);
+      if (!word || item.enabled !== undefined || !isOutcome(item.outcome) || typeof item.retry !== "boolean") throw new Error("拼写记录格式有误。");
+      return { ...base, type: "spelling-attempt", wordId: word.id, outcome: item.outcome, retry: item.retry };
+    }
+    if (item.type === "preferences" || item.type === "study-plan") {
       if (item.dailyGoal !== undefined && (typeof item.dailyGoal !== "number" || !Number.isInteger(item.dailyGoal) || item.dailyGoal < 1 || item.dailyGoal > 100)) throw new Error("每日目标应为 1–100 词。");
+      if (item.type === "study-plan") {
+        const plan = readPlanSettings(item.plan);
+        if (!plan) throw new Error("学习计划格式有误。");
+        return { ...base, type: "study-plan", plan, dailyGoal: item.dailyGoal as number | undefined };
+      }
+      if (item.dailyGoal === undefined && item.activeWordbook === undefined) throw new Error("设置内容为空。");
       if (item.activeWordbook !== undefined && !catalogBooks(catalog, true).some((book) => book.id === item.activeWordbook && book.wordIds.length)) throw new Error("词书不可用。");
       return { ...base, type: "preferences", dailyGoal: item.dailyGoal as number | undefined, activeWordbook: item.activeWordbook as string | undefined };
     }
@@ -52,7 +68,7 @@ export function validateOperations(value: unknown, now = Date.now(), progress: S
       if (!item.progress || typeof item.progress !== "object" || (item.progress as Record<string, unknown>).version !== 2) throw new Error("本地进度格式有误。");
       const extraBooks = (item.progress as StudyProgress).customBooks;
       if (extraBooks !== undefined && !Array.isArray(extraBooks)) throw new Error("本地词书格式有误。");
-      const imported = normalizeProgress({ ...(item.progress as Record<string, unknown>), customBooks: [...(catalog.customBooks ?? []), ...(extraBooks ?? [])] });
+      const imported = normalizeProgress({ ...(item.progress as Record<string, unknown>), customBooks: [...(catalog.customBooks ?? []), ...(extraBooks ?? [])] }, new Date(now));
       validateImportedCollection(item.progress, imported, now);
       catalog = mergeProgress(catalog, imported);
       return { ...base, type: "import", progress: imported };

@@ -192,3 +192,7 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 ### 合入 B · word-collection b3b3199
 
 并列保留 B 的交接。纳入生词本、收藏和独立自评，同步操作和导出随进度走，下一步合入 D。 合并后 npm test 111/111 通过。来源 [任务记录](word-collection.md)。
+
+### 合入 D · study-planner 34b2cd9
+
+交接并列保留。合并 account-sync 的 8 类操作和批量带入、study-engine 三个可选字段、服务端当前时间与收藏严格校验。复核自动合并的 sync-types、sync-engine 和 database 事务。大记录按历史、收藏、拼写拆分，超长活动按日期拆并携带对应词记录。下一步交叉验证。 合并后 npm test 128/128 通过。来源 [任务记录](study-planner.md)。

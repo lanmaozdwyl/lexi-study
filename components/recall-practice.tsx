@@ -1,25 +1,42 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { useAccountSync } from "@/lib/account-sync";
+import { recordSpelling, useStoredProgress } from "@/lib/study-progress";
+import type { SpellingOutcome } from "@/lib/spelling-progress";
+import { SpellingSwitch } from "./spelling-switch";
 import { ArrowLeft, ArrowRight, Check, PenLine } from "lucide-react";
 import type { WordItem } from "@/lib/study-data";
 import { matchesSpelling, recallSentence } from "@/lib/recall";
 import styles from "./recall-practice.module.css";
 
-type Props = { words: WordItem[]; onExit: () => void };
+type Props = { words: WordItem[]; onExit: () => void; initialRetry?: boolean };
 
-export function RecallPractice({ words, onExit }: Props) {
+export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
+  const sync = useAccountSync();
+  const enabled = useStoredProgress().spelling?.enabled ?? false;
+  const started = useRef(false);
+  const recorded = useRef(false);
+  const locked = useRef(false);
+  const [results, setResults] = useState<SpellingOutcome[]>([]);
+  const [checked, setChecked] = useState(false);
+  const [warning, setWarning] = useState(false);
   const [index, setIndex] = useState(0);
   const [value, setValue] = useState("");
   const [result, setResult] = useState<"correct" | "retry" | "shown" | null>(null);
-  const [missed, setMissed] = useState<WordItem[]>([]);
-  const [retry, setRetry] = useState(false);
+  const [missed, setMissed] = useState<WordItem[]>(initialRetry ? words : []);
+  const [retry, setRetry] = useState(initialRetry);
   const input = useRef<HTMLInputElement>(null);
   const queue = retry ? missed : words;
   const word = queue[index];
   const resolved = result === "correct" || result === "shown";
 
   function reset(next: number) {
+    started.current = false;
+    recorded.current = false;
+    locked.current = false;
+    setChecked(false);
     setIndex(next);
     setValue("");
     setResult(null);
@@ -27,9 +44,21 @@ export function RecallPractice({ words, onExit }: Props) {
   }
 
   function check(showAnswer = false) {
-    if (resolved || (!showAnswer && !value.trim())) return;
+    if (locked.current || resolved || (!showAnswer && !value.trim())) return;
     const correct = !showAnswer && matchesSpelling(value, word.word);
-    if (!retry && !correct && !missed.includes(word)) setMissed([...missed, word]);
+    if (!retry && !correct && !missed.some(item => item.id === word.id)) setMissed([...missed, word]);
+    if (!started.current || showAnswer || correct) {
+      const outcome: SpellingOutcome = showAnswer
+        ? started.current ? "shownAfterWrong" : "shown"
+        : correct ? started.current ? "corrected" : "correct" : "wrong";
+      // Opt in before the first check. Never backfill a question started privately.
+      if (!started.current) recorded.current = enabled;
+      if (recorded.current && enabled && !recordSpelling({ wordId: word.id, retry, outcome }, sync.account?.id)) setWarning(true);
+      started.current = true;
+      setChecked(true);
+      locked.current = showAnswer || correct;
+      if (locked.current) setResults(previous => [...previous, outcome]);
+    }
     setResult(showAnswer ? "shown" : correct ? "correct" : "retry");
     if (!showAnswer && !correct) {
       input.current?.focus();
@@ -39,7 +68,7 @@ export function RecallPractice({ words, onExit }: Props) {
 
   return (
     <section className={styles.wrap} aria-label="语境填空自测">
-      <button type="button" className="back-link" onClick={onExit}><ArrowLeft size={15} />返回本轮结果</button>
+      <button type="button" className="back-link" onClick={onExit}><ArrowLeft size={15} />{initialRetry ? "返回拼写记录" : "返回本轮结果"}</button>
       <div className={styles.card}>
         <div className={styles.heading}>
           <span><PenLine size={16} />{retry ? "再拼一次" : "语境填空"}</span>
@@ -47,6 +76,7 @@ export function RecallPractice({ words, onExit }: Props) {
         </div>
         {word ? <>
           <h1>把刚学的词填回原句</h1>
+          <SpellingSwitch disabled={checked} />
           <blockquote lang="en">{recallSentence(word)}</blockquote>
           <p>词义提示　{word.meaning}</p>
           <form onSubmit={event => {
@@ -70,16 +100,20 @@ export function RecallPractice({ words, onExit }: Props) {
           </form>
         </> : <>
           <h1>{retry ? "已重练 " + missed.length + " 个词" : "首次拼对 " + (words.length - missed.length) + " / " + words.length + " 个词"}</h1>
+          {enabled && <p>独立拼对 {results.filter(item => item === "correct").length} 词 · 提示后拼对 {results.filter(item => item === "corrected").length} 词 · 揭晓 {results.filter(item => item.startsWith("shown")).length} 词</p>}
           {!!missed.length && !retry && <p>可以再练一次这些词　{missed.map(item => item.word).join("、")}</p>}
           <div className={styles.actions}>
             {!!missed.length && !retry && <button type="button" className="button button-primary" onClick={() => {
+              setResults([]);
               setRetry(true);
               reset(0);
             }}>重练未拼对的词<ArrowRight size={15} /></button>}
             <button type="button" className="button button-soft" onClick={onExit}>结束自测</button>
           </div>
         </>}
-        <small>按原词拼写核对，忽略大小写。自测只在本轮显示，学习统计、错题和复习时间保持不变。</small>
+        {warning && <p role="alert">学习空间或词书已变化，部分拼写结果未记录。</p>}
+        <small>按原词拼写核对，忽略大小写。{enabled ? "独立记录拼写结果，重复检查不重复计数。" : "自测只在本轮显示，学习统计、错题和复习时间保持不变。"}</small>
+        {!initialRetry && <Link href="/stats#spelling" className="text-link">查看拼写记录 →</Link>}
       </div>
     </section>
   );

@@ -36,6 +36,13 @@
 
 ### 0.8.0 基线记录
 
+- **2026-12-13，窗口 D 已收尾，停止开发写入，待协调窗口审阅集成。** [study-planner 任务报告](docs/parallel/study-planner.md) 包含阶段记录、固定对照样例与复验方法。独立路径 `/Users/lanmao/.codex/worktrees/study-planner/lexi-study`，分支 `codex/study-planner`，基线 eb807bf，最后代码提交 8313dd9，收尾文档号用 `git log -1 --oneline` 查询。保留原 worktree。
+- 首页支持新词额度、每轮复习量、顺序、可选重点排序、真实队列和到期积压，原排期和默认行为保留。语境填空默认不记录，可开启后到 /stats#spelling 查看或重练。仅接入可选 studyPlan、spelling 和 study-plan、spelling-attempt，兼容旧进度。合并 B 时保留双方标准化、队列、事务、验证和导出语义，特别检查大快照和两侧字段互不覆盖。
+- 专项 17/17、npm test 103/103、lint、生产构建 37/37、独立 API、词书和本地模拟 AI 通过。临时副本顺序通过学习、PWA、离线、导出和窗口 D 五套 Chrome 159 脚本。双上下文实测题序、连续复习、拼写离线补传、统计页重练与真实下载，模拟 320/390/1280px。实机与 Safari 未验。
+- 本任务 127.0.0.1:41944 及临时 API 已停止，数据、日志、截图和复测副本在 `/tmp/lexi-study-planner.W3wuqY`，只供本机测试。主目录三文件哈希、参考目录和 41932 进程保留。无正式数据库迁移或备份，未改版本、依赖、全局配置，未合 main、推送或发布。
+
+## 0.8.0 基线交接
+
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
 - `d8585ba` 共享学习布局、手机搜索。`d133eb8` 新增 /stats、跨书复习与目标后加练。`b765206` 两本原创词书可在线试读并主动加入。`1e4428d` 选择题完成后可做原句填空，不重复计分。`d0ea42a` 统一 0.8.0。`f0f4609` 对导入题按词条调整显示顺序，沿用原始答案编号与同步协议，SW 缓存 v4。
 - 86/86 测试、lint、生产构建、临时 API、词书、模拟 AI 和四套隔离 Chrome 159 回归通过。已实测登录后加入 50 词、作答同步、编辑并另存新版本、保留原历史。旧版离线、导出和更新回归通过。没有实机、Safari、真实模型或公网验证。
@@ -143,3 +150,5 @@ npm run dev
 - 0.9 集成 · 合入 A · word-audio 0a1a631。已核对并保留开发交接。保留 C 和 A 在 HANDOFF 同一位置新增的两段记录。详情、发音和独立听写已纳入，待与生词本和学习过程联动。 当前单测 104/104。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成 · 合入 B · word-collection b3b3199。已核对并保留开发交接。并列保留 B 的交接。纳入生词本、收藏和独立自评，同步操作和导出随进度走，下一步合入 D。 当前单测 111/111。 详见 [集成记录](docs/parallel/integration.md)。
+
+- 0.9 集成 · 合入 D · study-planner 34b2cd9。已核对并保留开发交接。交接并列保留。合并 account-sync 的 8 类操作和批量带入、study-engine 三个可选字段、服务端当前时间与收藏严格校验。复核自动合并的 sync-types、sync-engine 和 database 事务。大记录按历史、收藏、拼写拆分，超长活动按日期拆并携带对应词记录。下一步交叉验证。 当前单测 128/128。 详见 [集成记录](docs/parallel/integration.md)。

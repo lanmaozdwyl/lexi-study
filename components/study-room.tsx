@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, Check, CircleHelp, RotateCcw, Sparkles } from "l
 import type { WordItem } from "@/lib/study-data";
 import { catalogWords, catalogBooks, catalogBookWords } from "@/lib/study-catalog";
 import { escapePattern } from "@/lib/wordbook-import";
+import { dueWords } from "@/lib/study-planner";
 import { getStudyQueue, type StudyMode, type StudyProgress } from "@/lib/study-engine";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
@@ -21,13 +22,14 @@ export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: s
   const progress = useStoredProgress();
   const sync = useAccountSync();
   const { bfcacheId } = useRouter();
+  const [round, setRound] = useState(0);
   if (!ready || sync.phase === "loading") return <div className="empty-state" role="status">正在准备你的学习计划…</div>;
   if (initialWordId && !catalogWords(progress, false).some((word) => word.id === initialWordId)) return <section className="empty-state"><h2>这个单词暂时不可用</h2><p>词书可能已归档。请在我的词书中恢复，或确认已登录收录它的账号。</p><Link href="/wordbooks" className="button button-primary">查看我的词书</Link></section>;
   // A fresh click starts a new queue. Back/forward navigation restores the ongoing one.
-  return <StudySession key={`${bfcacheId}-${sync.account?.id ?? "guest"}-${mode}-${initialWordId ?? progress.activeWordbook}`} initialProgress={progress} initialWordId={initialWordId} mode={mode} />;
+  return <StudySession key={`${round}-${bfcacheId}-${sync.account?.id ?? "guest"}-${mode}-${initialWordId ?? progress.activeWordbook}`} initialProgress={progress} initialWordId={initialWordId} mode={mode} onNextRound={() => setRound(value => value + 1)} />;
 }
 
-function StudySession({ initialProgress, initialWordId, mode }: { initialProgress: StudyProgress; initialWordId?: string; mode: StudyMode }) {
+function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { initialProgress: StudyProgress; initialWordId?: string; mode: StudyMode; onNextRound: () => void }) {
   // Freeze this round's queue: saving an answer must not remove the current card.
   const [queue] = useState<WordItem[]>(() => initialWordId
     ? catalogWords(initialProgress, false).filter((word) => word.id === initialWordId)
@@ -89,17 +91,19 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
   if (unavailable || (initialWordId && !word)) return <section className="empty-state"><h2>这个单词暂时不可用</h2><p>请确认已登录收录这个词的账号，或回到词书选择其他内容。</p><Link href="/wordbooks" className="button button-primary">查看我的词书</Link></section>;
   if (!queue.length) {
     const freshCount = catalogBookWords(book.id, initialProgress).filter((item) => !initialProgress.words[item.id]).length;
-    const canContinue = mode === "learn" && freshCount > 0;
+    const extra = getStudyQueue(initialProgress, "extra").length;
+    const canContinue = mode === "learn" && extra > 0;
+    const capped = freshCount > 0 && !extra;
     return (
       <div className="study-page">
         <Link className="back-link" href="/app"><ArrowLeft size={15} />返回学习首页</Link>
         <section className="empty-state">
           <div className="empty-state-icon"><Check size={24} /></div>
-          <h2>{mode === "mistakes" ? "错题已经全部巩固" : (mode === "review" || mode === "review-all") ? "现在没有到期的复习" : freshCount ? "今天的目标已完成" : "这本词书已全部学过"}</h2>
+          <h2>{mode === "mistakes" ? "错题已经全部巩固" : (mode === "review" || mode === "review-all") ? "现在没有到期的复习" : capped ? "今天的新词额度已用完" : freshCount ? "今天的目标已完成" : "这本词书已全部学过"}</h2>
           <p>{mode === "mistakes" ? "继续学习新词，或等下一次复习。" : "学过的词会在到期后自动出现在复习计划里。你也可以换一本词书继续积累。"}</p>
           <div className="finish-actions">
             <Link href="/stats" className="button button-soft">查看复习日历</Link>
-            {canContinue ? <Link href="/study?mode=extra" className="button button-primary">再学 {Math.min(5, freshCount)} 个新词<ArrowRight size={15} /></Link>
+            {capped ? <Link href="/app" className="button button-primary">调整学习计划</Link> : canContinue ? <Link href="/study?mode=extra" className="button button-primary">再学 {extra} 个新词<ArrowRight size={15} /></Link>
               : <Link href="/wordbooks" className="button button-primary">挑选词书</Link>}
           </div>
         </section>
@@ -109,6 +113,11 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
 
   if (finished) {
     const visible = new Set(catalogWords(initialProgress, false).map(item => item.id));
+    const now = new Date();
+    const remaining = dueWords(initialProgress, now, true).length;
+    const nextMode = mode === "review" && dueWords(initialProgress, now).length ? "review" : "review-all";
+    const batch = getStudyQueue(initialProgress, nextMode, now).length;
+    const nextLabel = (nextMode === "review" ? "本书下一轮 " : "跨书下一轮 ") + batch + " 词 →";
     const items = answers.map(answer => answer.word).filter(item => visible.has(item.id));
     if (recalling && items.length) return <RecallPractice key={items.length} words={items} onExit={() => setRecalling(false)} />;
     return (
@@ -119,6 +128,10 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
           <span className="section-kicker">这一轮完成</span>
           <h1>{wrongAnswers.length ? "找到要巩固的词，也是一种进步。" : "做得很好，今天又向前了一点。"}</h1>
           <p>本轮的答题记录和下次复习时间已经更新。{wrongAnswers.length ? "答错的词已加入错题本，可以单独再练。" : "下次到期时，再试着把这些词想起来。"}</p>
+          {remaining > 0 && <p>全部词书还有 {remaining} 词到期。{mode === nextMode
+            ? <button className="button button-soft" type="button" onClick={onNextRound}>{nextLabel}</button>
+            : <Link className="text-link" href="/study?mode=review-all">{nextLabel}</Link>}
+          </p>}
           <div className="finish-stats"><span><strong>{answers.length}</strong>完成练习</span><span><strong>{correctCount}</strong>回答正确</span><span><strong>{Math.round(correctCount / answers.length * 100)}%</strong>本轮正确率</span></div>
           {wrongAnswers.length > 0 && <div className="session-mistakes"><span>待巩固</span>{wrongAnswers.map(({ word }) => <Link href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>)}</div>}
           <div className="finish-actions">

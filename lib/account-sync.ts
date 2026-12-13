@@ -76,7 +76,7 @@ function operationsFor(id: string, requireReadable = false): SyncOperation[] {
       const key = window.localStorage.key(i);
       if (!key?.startsWith(prefix) || acknowledgedInMemory.has(key)) continue;
       const op: SyncOperation = JSON.parse(window.localStorage.getItem(key)!);
-      if (typeof op.id === "string" && ["answer", "preferences", "import", "wordbook-import", "wordbook-update", "word-collection"].includes(op.type)) result.set(key, op);
+      if (typeof op.id === "string" && ["answer", "preferences", "study-plan", "spelling-attempt", "import", "wordbook-import", "wordbook-update", "word-collection"].includes(op.type)) result.set(key, op);
       else if (requireReadable) throw new Error("Invalid pending operation");
     }
   } catch {
@@ -275,12 +275,13 @@ export async function authenticate(action: "signup" | "login", credentials: { us
   const active = currentAccount();
   if (active && credentials.username.trim().toLowerCase() !== active.username && operationsFor(active.id).length) throw new Error("当前账号还有待同步记录，请先恢复连接完成同步，再切换账号。");
   const { progress: localProgress, ...fields } = credentials;
-  const data = await api("/api/account", "POST", { action, ...fields, progress: localProgress?.customBooks?.length ? undefined : localProgress }) as ServerProgress;
+  const deferred = localProgress && (localProgress.customBooks?.length || new TextEncoder().encode(JSON.stringify(localProgress)).length > 208_000);
+  const data = await api("/api/account", "POST", { action, ...fields, progress: deferred ? undefined : localProgress }) as ServerProgress;
   generation++;
   const cache = storeCache(data);
   activate(cache.account);
   setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
-  if (localProgress?.customBooks?.length) queueLocalImport(localProgress);
+  if (localProgress && deferred) queueLocalImport(localProgress);
   await flushSync();
   if (status.phase === "ready" && operationsFor(cache.account.id).length) await flushSync();
   return data.account;
@@ -288,15 +289,35 @@ export async function authenticate(action: "signup" | "login", credentials: { us
 export function queueLocalImport(progress: StudyProgress) {
   let projected = normalizeProgress(JSON.parse(accountProgressSnapshot() ?? "{}"));
   for (const book of progress.customBooks ?? []) projected = addImportedBook(projected, book);
-  for (const book of progress.customBooks ?? []) queueOperation({ ...operationBase(), type: "wordbook-import", book });
-  const local = { ...progress, customBooks: undefined };
-  // A full collection adds about 100 KB. Keep history and marks within the
-  // existing batch budget without changing the import format or HTTP limit.
-  if (local.wordCollection && new TextEncoder().encode(JSON.stringify(local)).length > 210_000) {
-    queueOperation({ ...operationBase(), type: "import", progress: { ...local, wordCollection: undefined } });
-    return queueOperation({ ...operationBase(), type: "import", progress: { ...createProgress(), wordCollection: local.wordCollection } });
+  for (const book of progress.customBooks ?? []) {
+    if (!queueOperation({ ...operationBase(), type: "wordbook-import", book })) return false;
   }
-  return queueOperation({ ...operationBase(), type: "import", progress: local });
+  const snapshot = { ...progress, customBooks: undefined };
+  const send = (part: StudyProgress) => queueOperation({ ...operationBase(), type: "import", progress: part });
+  const fits = (part: StudyProgress) => new TextEncoder().encode(JSON.stringify(part)).length <= 208_000;
+  if (fits(snapshot)) return send(snapshot);
+
+  // nextBatch cannot split an individual operation. Keep the history, collection
+  // and spelling snapshots independently replayable within the HTTP byte limit.
+  const { wordCollection, spelling, ...history } = snapshot;
+  if (fits(history)) {
+    if (!send(history)) return false;
+  } else {
+    // normalizeProgress accepts activity IDs only with the matching word history.
+    // Send that history with each date range. mergeProgress takes maxima, not sums.
+    const dates = Object.entries(history.activity);
+    const sendHistory = (entries: typeof dates): boolean => {
+      const part = { ...history, activity: Object.fromEntries(entries) };
+      if (fits(part)) return send(part);
+      if (entries.length < 2) throw new Error("学习记录过大，请保留本机记录。");
+      const middle = Math.floor(entries.length / 2);
+      return sendHistory(entries.slice(0, middle)) && sendHistory(entries.slice(middle));
+    };
+    if (!sendHistory(dates)) return false;
+  }
+  if (wordCollection && !send({ ...createProgress(), wordCollection })) return false;
+  if (spelling && !send({ ...createProgress(), spelling })) return false;
+  return true;
 }
 export async function signOut() {
   await flushSync();

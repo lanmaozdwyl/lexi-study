@@ -1,3 +1,5 @@
+import { applySpelling, mergeSpelling } from "./spelling-progress.ts";
+import { applyPlan } from "./study-planner.ts";
 import { applyBookUpdate, mergeBookMetadata } from "./book-management.ts";
 import { applyCollectionUpdate, mergeWordCollection } from "./word-collection.ts";
 import { applyAnswer, normalizeProgress, type StudyProgress } from "./study-engine.ts";
@@ -12,6 +14,12 @@ export function mergeProgress(current: StudyProgress, incoming: StudyProgress) {
     if (result.customBooks?.some((item) => item.id === book.id)) continue;
     try { result.customBooks = addImportedBook(result, book).customBooks; } catch { /* Preserve existing catalog limits. */ }
   }
+  // A manual import fills missing settings. Existing account preferences win.
+  if (!result.studyPlan && incoming.studyPlan) {
+    result.studyPlan = incoming.studyPlan;
+    if (!Object.keys(current.words).length && current.dailyGoal === 6) result.dailyGoal = incoming.dailyGoal;
+  }
+  if (incoming.spelling) result.spelling = mergeSpelling(result.spelling, incoming.spelling);
   const metadata = mergeBookMetadata(result.bookMetadata, incoming.bookMetadata);
   if (Object.keys(metadata).length) result.bookMetadata = metadata;
   if (incoming.wordCollection) result.wordCollection = mergeWordCollection(result.wordCollection, incoming.wordCollection);
@@ -49,6 +57,11 @@ export function applyPending(progress: StudyProgress, operations: SyncOperation[
     if (op.type === "answer") {
       const word = catalogWords(result).find((word) => word.id === op.wordId);
       if (word) result = applyAnswer(result, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
+    } else if (op.type === "spelling-attempt") {
+      result = applySpelling(result, op, op.at);
+    } else if (op.type === "study-plan") {
+      result = applyPlan(result, op.plan, op.at);
+      if (op.dailyGoal !== undefined) result = { ...result, dailyGoal: op.dailyGoal };
     } else if (op.type === "wordbook-import") result = addImportedBook(result, op.book);
     else if (op.type === "wordbook-update") result = applyBookUpdate(result, op, op.at);
     else if (op.type === "word-collection") result = applyCollectionUpdate(result, op);

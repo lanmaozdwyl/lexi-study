@@ -1,3 +1,5 @@
+import { dueWords, normalizePlan, planQueue, type StudyPlan } from "./study-planner.ts";
+import { normalizeSpelling, type SpellingProgress } from "./spelling-progress.ts";
 import type { BookMetadata } from "./book-management.ts";
 import { parseWordCollection, type WordCollection } from "./word-collection.ts";
 import type { WordItem } from "./study-data.ts";
@@ -16,6 +18,8 @@ export type WordProgress = {
 export type StudyProgress = {
   version: 2;
   dailyGoal: number;
+  studyPlan?: StudyPlan;
+  spelling?: SpellingProgress;
   activeWordbook: string;
   words: Record<string, WordProgress>;
   activity: Record<string, string[]>;
@@ -85,6 +89,13 @@ export function normalizeProgress(value: unknown, now?: Date): StudyProgress {
   if (value.version === 2) {
     const collection = parseWordCollection(value.wordCollection, knownIds);
     if (collection) progress.wordCollection = collection;
+    // Enforce clock skew on incoming guest data, never against a different
+    // device's clock when reading an already accepted account snapshot.
+    const latest = now ? now.getTime() + 300_000 : Infinity;
+    const plan = normalizePlan(value.studyPlan, latest);
+    if (plan) progress.studyPlan = plan;
+    const spelling = normalizeSpelling(value.spelling, knownIds, latest);
+    if (spelling) progress.spelling = spelling;
     if (isRecord(value.words)) {
       for (const [id, item] of Object.entries(value.words)) {
         if (!knownIds.has(id) || !isRecord(item) || !validDate(item.dueAt) || !validDate(item.lastAnsweredAt)) continue;
@@ -144,19 +155,7 @@ export function applyAnswer(progress: StudyProgress, wordId: string, correct: bo
 }
 
 export function getStudyQueue(progress: StudyProgress, mode: StudyMode, now = new Date()): WordItem[] {
-  if (mode === "mistakes") return catalogWords(progress, false).filter((word) => progress.words[word.id]?.mistaken);
-  const words = mode === "review-all" ? catalogWords(progress, false) : catalogBookWords(progress.activeWordbook, progress);
-  if (mode === "extra") return words.filter(word => !progress.words[word.id]).slice(0, 5);
-  if (mode === "review" || mode === "review-all") {
-    return words.filter((word) => progress.words[word.id] && Date.parse(progress.words[word.id].dueAt) <= now.getTime())
-      .sort((a, b) => Date.parse(progress.words[a.id].dueAt) - Date.parse(progress.words[b.id].dueAt));
-  }
-  const due = getStudyQueue(progress, "review", now);
-  const todayIds = progress.activity[dateKey(now)] ?? [];
-  const dueNotCountedToday = due.filter((word) => !todayIds.includes(word.id)).length;
-  const remaining = Math.max(0, progress.dailyGoal - todayIds.length - dueNotCountedToday);
-  const fresh = words.filter((word) => !progress.words[word.id]).slice(0, remaining);
-  return [...due, ...fresh].slice(0, progress.dailyGoal);
+  return planQueue(progress, mode, now, dateKey(now));
 }
 
 export function getProgressStats(progress: StudyProgress, now = new Date()) {
@@ -176,7 +175,7 @@ export function getProgressStats(progress: StudyProgress, now = new Date()) {
     day.setDate(day.getDate() - (6 - index));
     return { date: dateKey(day), day: index === 6 ? "今天" : new Intl.DateTimeFormat("zh-CN", { weekday: "short" }).format(day), value: progress.activity[dateKey(day)]?.length ?? 0 };
   });
-  return { dailyDone: progress.activity[today]?.length ?? 0, dueToday: getStudyQueue(progress, "review", now).length, streak, learnedIds, mistakeIds, week };
+  return { dailyDone: progress.activity[today]?.length ?? 0, dueToday: dueWords(progress, now).length, streak, learnedIds, mistakeIds, week };
 }
 
 export function getBookStats(progress: StudyProgress, bookId: string) {

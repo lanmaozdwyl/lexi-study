@@ -1,3 +1,4 @@
+import { dueWords, newWordsOn } from "./study-planner.ts";
 import { catalogWords } from "./study-catalog.ts";
 import { dateKey, getStudyQueue, type StudyProgress } from "./study-engine.ts";
 
@@ -27,7 +28,7 @@ export function studyHistory(progress: StudyProgress, days: 7 | 30, now: Date) {
 }
 
 export function reviewPlan(progress: StudyProgress, now: Date) {
-  const due = getStudyQueue(progress, "review-all", now);
+  const due = dueWords(progress, now, true);
   const days = Array.from({ length: 7 }, (_, i) => ({ ...calendarDay(now, i), ids: [] as string[] }));
   const future = catalogWords(progress, false)
     .filter(word => Date.parse(progress.words[word.id]?.dueAt) > now.getTime())
@@ -36,7 +37,7 @@ export function reviewPlan(progress: StudyProgress, now: Date) {
     const day = dateKey(new Date(progress.words[word.id].dueAt));
     days.find(item => day === item.key)?.ids.push(word.id);
   }
-  return { due, days, next: future.length ? progress.words[future[0].id].dueAt : null };
+  return { due, batch: due.slice(0, progress.studyPlan?.reviewLimit ?? undefined), days, next: future.length ? progress.words[future[0].id].dueAt : null };
 }
 
 export function studyAction(progress: StudyProgress, now: Date) {
@@ -44,5 +45,10 @@ export function studyAction(progress: StudyProgress, now: Date) {
   if (queue.length) return { href: "/study", label: "开始今天的学习", queue };
   const extra = getStudyQueue(progress, "extra", now);
   if (extra.length) return { href: "/study?mode=extra", label: "再学 " + extra.length + " 个新词", queue };
+  if (progress.studyPlan?.newLimit != null && newWordsOn(progress, dateKey(now)) >= progress.studyPlan.newLimit) {
+    return dueWords(progress, now, true).length
+      ? { href: "/study?mode=review-all", label: "继续跨书复习", queue }
+      : { href: "/stats", label: "查看学习安排", queue };
+  }
   return { href: "/wordbooks", label: "挑选下一本词书", queue };
 }

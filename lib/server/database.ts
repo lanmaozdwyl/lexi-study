@@ -1,3 +1,5 @@
+import { applySpelling } from "../spelling-progress.ts";
+import { applyPlan } from "../study-planner.ts";
 import { applyBookUpdate } from "../book-management.ts";
 import { applyCollectionUpdate } from "../word-collection.ts";
 import Database from "better-sqlite3";
@@ -79,13 +81,15 @@ export function applyOperations(db: Database.Database, account: Account, operati
       if (op.type === "answer") {
         const word = catalogWords(progress).find((word) => word.id === op.wordId)!;
         progress = applyAnswer(progress, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
-      } else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
+      } else if (op.type === "spelling-attempt") progress = applySpelling(progress, op, op.at);
+      else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
       else if (op.type === "wordbook-update") progress = applyBookUpdate(progress, op, op.at);
       else if (op.type === "word-collection") progress = applyCollectionUpdate(progress, op);
       else if (op.type === "import") progress = mergeProgress(progress, op.progress);
       else {
+        if (op.type === "study-plan") progress = applyPlan(progress, op.plan, op.at);
         if (op.dailyGoal !== undefined && op.at >= goalAt) { progress.dailyGoal = op.dailyGoal; goalAt = op.at; }
-        if (op.activeWordbook !== undefined && op.at >= bookAt) { progress.activeWordbook = op.activeWordbook; bookAt = op.at; }
+        if (op.type === "preferences" && op.activeWordbook !== undefined && op.at >= bookAt) { progress.activeWordbook = op.activeWordbook; bookAt = op.at; }
       }
       revision++;
     }
@@ -106,6 +110,6 @@ export function consumeAuthAttempt(db: Database.Database, key: string, now = Dat
 export function createAccount(db: Database.Database, account: Account, passwordHash: string, seed = createProgress()) {
   db.transaction(() => {
     db.prepare("INSERT INTO users(id, username, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)").run(account.id, account.username, account.displayName, passwordHash, new Date().toISOString());
-    db.prepare("INSERT INTO progress(user_id, data) VALUES (?, ?)").run(account.id, JSON.stringify(normalizeProgress(seed)));
+    db.prepare("INSERT INTO progress(user_id, data) VALUES (?, ?)").run(account.id, JSON.stringify(normalizeProgress(seed, new Date())));
   })();
 }

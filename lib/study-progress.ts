@@ -1,5 +1,7 @@
 "use client";
 
+import { applySpelling, type SpellingEvent } from "./spelling-progress.ts";
+import { applyPlan, readPlanSettings, type PlanSettings } from "./study-planner.ts";
 import { applyBookUpdate, type BookUpdate } from "./book-management.ts";
 import { useSyncExternalStore } from "react";
 import { accountProgressSnapshot, currentAccount, operationBase, queueOperation } from "./account-sync.ts";
@@ -106,6 +108,29 @@ export function setDailyGoal(dailyGoal: number) {
   if (!Number.isInteger(dailyGoal) || dailyGoal < 1 || dailyGoal > 100) return;
   if (currentAccount() && queueOperation({ ...operationBase(), type: "preferences", dailyGoal })) return;
   saveProgress({ ...readProgress(), dailyGoal });
+}
+
+export function recordSpelling(event: SpellingEvent, owner: string | undefined) {
+  if (currentAccount()?.id !== owner) return false;
+  const current = readProgress();
+  if ("wordId" in event && (!current.spelling?.enabled || !catalogWords(current, false).some(word => word.id === event.wordId))) return false;
+  const base = operationBase();
+  if (owner) return queueOperation({ ...base, type: "spelling-attempt", ...event });
+  saveProgress(applySpelling(current, event, base.at));
+  return true;
+}
+
+export function saveStudyPlan(settings: PlanSettings, dailyGoal: number, owner: string | undefined, restore = false) {
+  const plan = readPlanSettings(settings);
+  if (!plan || !Number.isInteger(dailyGoal) || dailyGoal < 1 || dailyGoal > 100) throw new Error("请检查学习计划的数量和顺序。");
+  if (owner !== currentAccount()?.id) throw new Error("学习空间已变化，请刷新后重试。");
+  const current = readProgress();
+  const base = operationBase();
+  if (owner) {
+    queueOperation({ ...base, type: "study-plan", plan, ...(restore || current.dailyGoal !== dailyGoal ? { dailyGoal } : {}) });
+  } else {
+    saveProgress({ ...applyPlan(current, plan, base.at), dailyGoal });
+  }
 }
 
 export function importWordbook(book: ImportedBook) {
