@@ -32,3 +32,12 @@
   .example blockquote { padding: 13px; font-size: 18px; }
   .back { margin-bottom: 6px; }
 }
+button.back { cursor: pointer; }
+.entry .start { align-self: flex-start; min-height: 45px; margin-top: 22px; font-size: 14px; }
+.practice { display: grid; grid-template-columns: minmax(285px, 1fr) minmax(0, 1.42fr); align-items: start; gap: 20px; }
+.intro { grid-column: 1 / -1; }
+.intro h1 { font-size: 27px; font-weight: 750; letter-spacing: -.015em; color: var(--green-dark); outline: none; }
+.intro p { margin-top: 6px; line-height: 1.6; font-size: 14px; color: #52665b; }
+@media (max-width: 970px) {
+  .practice { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}

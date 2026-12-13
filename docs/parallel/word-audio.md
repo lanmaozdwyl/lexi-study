@@ -25,3 +25,8 @@
 - 浏览器仅选择声明 localService 为 true 的英语音色，点播时再核对，不传给默认或远端语音。优先用本机默认或常见朗读音色，按实际标签注明缺失口音。监听 voiceschanged、定时重读及手动检测。连续播放取消上一条，忽略过期事件，隐藏、离页、换账号或声音设置变化即停止。
 - 对接接口 `<PronunciationControls word={word.word} sentence={word.context} />`，来自 `@/components/word-audio/pronunciation-controls`。省略 sentence 只显示单词朗读。onWordPlayed 在单词完整播放后通知。集成时按账号和词条给父级设置 key，账号或可见性失效时卸载控件。未改学习室。
 - 专项累计 6/6、tsc --noEmit、npm run lint 和 diff 检查通过。模拟覆盖旧回调、连续切换、停止、播放异常及音色丢失，不代表真实听感。未启动本地服务。下一步独立听写。
+
+## 三、独立听写 · 逻辑检查通过
+
+- 发音保存点 `757e586`。详情切换听写时收起词头与例句，保留口音和速度，完整播放单词后开放输入。只在本轮 React 状态中核对，可重听、提示、纠错、揭晓和再练。不会写选择题、同步、拼写统计或排期。
+- 新增 components/word-audio/dictation.tsx 及样式、lib/word-audio-dictation.ts、tests/word-audio-dictation.test.ts，调整详情布局与焦点。调用 lib/recall.ts 的 matchesSpelling，提示按英文字母计数。专项累计 8/8、tsc、lint 通过。增加可选 round 参数，重新开始时销毁上一轮播放，口音与语速保留。本地轮数估计 24。下一步生产回归及浏览器验收，尚未启动预览。

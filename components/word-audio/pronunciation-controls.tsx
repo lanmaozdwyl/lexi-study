@@ -11,6 +11,7 @@ type Target = "word" | "sentence";
 export type PronunciationProps = {
   word: string;
   sentence?: string;
+  round?: number;
   onWordPlayed?: () => void;
 };
 
@@ -48,7 +49,7 @@ function useLocalVoices() {
 const accents = { "en-US": "美式", "en-GB": "英式" } as const;
 const rates = [0.6, 0.8, 1, 1.2, 1.5];
 
-export function PronunciationControls({ word, sentence, onWordPlayed }: PronunciationProps) {
+export function PronunciationControls({ word, sentence, round, onWordPlayed }: PronunciationProps) {
   const { voices, refresh } = useLocalVoices();
   const [accent, setAccent] = useState<Accent>("en-US");
   const [rate, setRate] = useState(1);
@@ -85,7 +86,7 @@ export function PronunciationControls({ word, sentence, onWordPlayed }: Pronunci
       {!voice && voices.state === "ready" && (
         <button className={styles.retry} type="button" onClick={refresh}>重新检测</button>
       )}
-      <Playback key={JSON.stringify([word, sentence])} word={word} sentence={sentence} voice={voice}
+      <Playback key={JSON.stringify([word, sentence, round])} word={word} sentence={sentence} voice={voice}
         rate={rate} onWordPlayed={onWordPlayed} refresh={refresh} />
     </section>
   );
