@@ -212,3 +212,7 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 ### 完成首轮八套浏览器回归
 
 从 a7cda47 导出 rc1 副本，临时端口 41950，rc1-db、rc1-logs、rc1-shots。npm ci、130 项单测、lint、build 49/49、API、双书和三书校验、test:ai 本地模拟通过。Chrome 159 串行通过 content-expansion、offline-export、offline-study、pwa、study-framework、study-planner、word-audio、word-collection 共 8 套。检查 320px 详情与 390px 计划截图。每次脚本后校验 public/sw.js 与 v4 的 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d 一致。41950 已停，下一步补四功能联合流程及真实 0.8 临时库升级试验。
+
+### 验证 0.8.0 临时账号原地升级及待传答题
+
+新增 tests/upgrade-v09.mjs。使用 eb807bf 和 a7cda47 两个临时构建，依次在同一回环地址 61334 运行，独立 Chrome 上下文与新建的 /tmp/lexi-upgrade-09.ya89AX。0.8 实际注册、加入日常生活并答对 kettle，断网错答 allocate，关闭旧服务。0.9 复用测试库与原浏览器，首次导出 progress 与升级前完全相同；打开详情后旧答题补传，收藏和自评写入，原书和 kettle 排期未变。再投同一旧操作后修订号不变，待传归零，导出 v1 / 进度 v2。两服务已停。测试没有读写正式库。
