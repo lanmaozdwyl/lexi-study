@@ -168,7 +168,7 @@ async function details(page, book) {
   await fit(page, "detail");
   await button(page, "回到原句").tap();
   await heading(page, "语境解析").waitFor();
-  await page.getByText(word.explanation, { exact: true }).waitFor();
+  await page.getByRole("article", { name: "单词详情" }).getByText(word.explanation, { exact: true }).waitFor();
   assert.equal(await sentence(page).textContent(), word.context);
   for (const i of [12, 49]) {
     const alt = examples.find(e => e.wordId === book.wordIds[i]);
