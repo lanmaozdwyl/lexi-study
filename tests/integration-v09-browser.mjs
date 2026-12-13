@@ -1,0 +1,150 @@
+// Run only on a disposable production build with a fresh, isolated account.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { readFile } from "node:fs/promises";
+
+const { chromium } = createRequire(import.meta.url)(process.env.LEXI_PWA_PLAYWRIGHT || "playwright");
+const origin = new URL(process.env.LEXI_APP_ORIGIN);
+assert.equal(origin.hostname, "127.0.0.1");
+assert.equal(origin.origin, process.env.LEXI_PWA_ORIGIN);
+assert.ok(origin.port && !["3000", "3404", "3847", "41941", "41942", "41943", "41944", "41945"].includes(origin.port));
+assert.ok(process.env.LEXI_DATA_DIR?.startsWith("/tmp/lexi-"));
+const browser = await chromium.launch({ executablePath: process.env.LEXI_PWA_CHROME, headless: true });
+const errors = [];
+const device = async width => {
+  const context = await browser.newContext({ baseURL: origin.origin, hasTouch: true, viewport: { width, height: 880 } });
+  context.setDefaultTimeout(10000);
+  const page = await context.newPage();
+  page.on("pageerror", error => errors.push(error.message));
+  return page;
+};
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const link = (page, name) => page.getByRole("link", { name, exact: true });
+const synced = page => page.locator(".sync-badge:visible").filter({ hasText: "已同步" }).waitFor();
+const saved = async page => {
+  const response = await page.request.get("/api/progress");
+  assert.equal(response.status(), 200);
+  return response.json();
+};
+async function fit(page, area) {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 880 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), area + " at " + width);
+    if (process.env.LEXI_INTEGRATION_SHOTS) await page.screenshot({ path: join(process.env.LEXI_INTEGRATION_SHOTS, area + "-" + width + ".png"), fullPage: true });
+  }
+  await page.setViewportSize({ width: 390, height: 880 });
+}
+const login = { username: "mix_" + randomUUID().slice(0, 8), password: randomUUID() };
+async function auth(page, signup) {
+  await page.goto("/account");
+  if (signup) await page.getByLabel("学习昵称").fill("试学");
+  else await button(page, "已有账号").click();
+  await page.getByLabel("用户名", { exact: true }).fill(login.username);
+  await page.getByLabel("密码", { exact: true }).fill(login.password);
+  await button(page, signup ? "创建账号并开始同步" : "登录并同步").click();
+  await button(page, "退出登录").waitFor();
+  await synced(page);
+}
+try {
+  const phone = await device(390);
+  const desktop = await device(1280);
+  await auth(phone, true);
+  await phone.goto("/app");
+  await phone.locator(".goal-control summary").waitFor();
+  await fit(phone, "home");
+  await phone.locator(".goal-control summary").tap();
+  await phone.getByLabel("每日新词上限").fill("1");
+  await phone.getByLabel("每轮复习量").fill("2");
+  await phone.getByLabel("复习排序").selectOption("priority");
+  await button(phone, "保存目标").tap();
+  await synced(phone);
+  await link(phone, "试学职场沟通").tap();
+  await button(phone, "加入并开始学习").waitFor();
+  await fit(phone, "workplace");
+  await phone.getByRole("button", { name: /前台/ }).tap();
+  await phone.getByText("答对了。", { exact: true }).waitFor();
+  const trial = await saved(phone);
+  assert.equal(trial.progress.customBooks, undefined);
+  assert.deepEqual(trial.progress.words, {});
+  assert.equal(trial.progress.studyPlan.newLimit, 1);
+  await button(phone, "加入并开始学习").tap();
+  await phone.locator(".word-display:visible h1").waitFor();
+  await synced(phone);
+  const book = (await saved(phone)).progress.customBooks[0];
+  const id = book.wordIds[0];
+  assert.equal(book.words[0].word, "reception");
+  assert.equal(await phone.locator(".study-progress-row:visible span").last().innerText(), "1 / 1");
+  await button(phone, "听发音").tap();
+  await button(phone, "朗读单词").waitFor();
+  await button(phone, "收起朗读").tap();
+  await phone.locator(".answer-option:visible").filter({ hasText: "前台" }).tap();
+  await button(phone, "查看本轮结果").waitFor();
+  await synced(phone);
+  await fit(phone, "answered");
+  const baseline = await saved(phone);
+  assert.equal(baseline.progress.words[id].correct, 1);
+  await auth(desktop, false);
+  await desktop.goto("/words/" + id);
+  await button(desktop, "收藏 reception").waitFor();
+  await phone.context().setOffline(true);
+  await button(phone, "收藏 reception").tap();
+  await button(phone, "模糊").tap();
+  await button(phone, "查看本轮结果").tap();
+  await button(phone, "语境填空自测").tap();
+  await phone.getByRole("switch").check();
+  await phone.getByLabel("填写目标词").fill("wronginputprivate");
+  await button(phone, "检查拼写").tap();
+  await phone.getByLabel("填写目标词").fill("reception");
+  await button(phone, "检查拼写").tap();
+  await button(phone, "查看自测结果").waitFor();
+  const pending = await phone.evaluate(() => Object.keys(localStorage)
+    .filter(key => key.startsWith("lexi-pending-v1:")).map(key => JSON.parse(localStorage.getItem(key))));
+  assert.equal(pending.length, 5);
+  assert.doesNotMatch(JSON.stringify(pending), /wronginputprivate/);
+  await button(desktop, "认识").click();
+  await synced(desktop);
+  assert.equal((await saved(desktop)).revision, baseline.revision + 1);
+  await phone.context().setOffline(false);
+  await synced(phone);
+  const merged = await saved(phone);
+  assert.equal(merged.revision, baseline.revision + 6);
+  assert.deepEqual(merged.progress.words, baseline.progress.words);
+  assert.deepEqual(merged.progress.activity, baseline.progress.activity);
+  assert.deepEqual(merged.progress.studyPlan, baseline.progress.studyPlan);
+  assert.equal(merged.progress.wordCollection[id].favorite.value, true);
+  assert.equal(merged.progress.wordCollection[id].familiarity.value, "known");
+  assert.equal(merged.progress.spelling.words[id].first.wrong, 1);
+  assert.equal(merged.progress.spelling.words[id].first.corrected, 1);
+  await phone.getByRole("navigation", { name: "移动端导航" }).getByText("生词", { exact: true }).tap();
+  await link(phone, "详情与听写").waitFor();
+  await fit(phone, "notebook");
+  await link(phone, "详情与听写").tap();
+  await link(phone, "听音默写").tap();
+  await phone.getByLabel("听写拼写").waitFor();
+  assert.ok(!phone.url().includes("reception"));
+  await button(phone, "看答案").tap();
+  await button(phone, "再听写一次").waitFor();
+  assert.deepEqual(await saved(phone), merged);
+  await desktop.goto("/stats");
+  await link(desktop, "reception").first().click();
+  await button(desktop, "取消收藏 reception").waitFor();
+  await desktop.goto("/account");
+  await synced(desktop);
+  const download = desktop.waitForEvent("download");
+  await button(desktop, "导出学习数据").click();
+  const copy = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  assert.deepEqual(copy.progress, merged.progress);
+  assert.equal(copy.revision, merged.revision);
+  assert.doesNotMatch(JSON.stringify(copy), /wronginputprivate/);
+  await button(desktop, "退出登录").click();
+  await desktop.getByLabel("学习昵称").waitFor();
+  await desktop.goto("/words/" + id);
+  await desktop.getByText("这个词条暂时不可用").waitFor();
+  assert.equal(await desktop.getByText("reception", { exact: true }).count(), 0);
+  assert.deepEqual(errors, []);
+  console.log("Workplace trial, capped queue, mobile audio, 5 offline operations, concurrent desktop rating, independent dictation, exact JSON and sign-out passed.", browser.version());
+} finally {
+  await browser.close();
+}
