@@ -51,7 +51,8 @@ function MoreTools({ current }: { current?: string }) {
       aria-haspopup="dialog" aria-controls="study-tools" onClick={() => menu.current?.showModal()}>
       <Ellipsis size={19} /><span>更多</span>
     </button>
-    <dialog id="study-tools" ref={menu} aria-labelledby="tools-title" className="study-tools" role="dialog">
+    <dialog id="study-tools" ref={menu} aria-labelledby="tools-title" className="study-tools" role="dialog"
+      onKeyDown={event => event.stopPropagation()}>
       <header><h2 id="tools-title">更多学习工具</h2>
         <button type="button" aria-label="关闭工具" onClick={() => menu.current?.close()}><X size={20} /></button>
       </header>

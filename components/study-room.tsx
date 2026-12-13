@@ -78,7 +78,8 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
-      if (finished || event.repeat || event.metaKey || event.ctrlKey || event.altKey || target.closest("input, textarea, select, [contenteditable=true], [data-word-tools]")) return;
+      if (finished || event.defaultPrevented || event.isComposing || event.repeat || event.metaKey || event.ctrlKey || event.altKey ||
+        target.closest("input, textarea, select, [contenteditable=true], [data-word-tools], dialog, nav, header, aside")) return;
       if (!resolved && /^[1-4]$/.test(event.key)) {
         event.preventDefault();
         if (word) choose(choiceOrder(word.id)[Number(event.key) - 1]);

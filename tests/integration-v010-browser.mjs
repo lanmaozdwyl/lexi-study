@@ -69,6 +69,8 @@ try {
   await page.locator(".answer-option:visible").filter({ hasText: "财务室" }).tap();
   await button("收藏 reception").tap();
   await button("模糊").tap();
+  await button("更多").press("Enter");
+  await button("关闭工具").press("Enter");
   await button("查看本轮结果").tap();
   await synced();
   const baseline = await saved();
