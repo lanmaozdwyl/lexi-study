@@ -186,3 +186,4 @@ npm run dev
 
 - 2026-12-13（洛杉矶）已初始化并挂接 `/Users/lanmao/.codex/worktrees/content-quality/lexi-study`。仅在 `codex/content-quality` 从 e51d8eb 开发。[任务报告](docs/parallel/content-quality.md) 含完整基线、原聊天、只读核对及恢复方法。临时根 `/tmp/lexi-content-quality.YLlJTB`，预留 127.0.0.1:41963，未启服务。下一步复核三册 150 词、100 条旧补句，独立保存 11 道候选与 50 条职场第二句，再做匹配、版本及浏览器验证。
 - 初始化 1a6fbe9 后离线安装成功。[逐题复核表](docs/content-quality-review.md) 已对读前两册 100 题和旧 100 句，字段抽取对照 100/100，原双书与 250 句基线检查通过。下一步按 D 九题、S 两题形成待评候选，不改已发布书。
+- 原两册复核 bd57ea3。已单独保存 [11 道候选](content/revision-candidates.json)，内存逐题试装均生成新书号且可挖空，未接应用。旧书号和原下载保留。待审点见复核表，下一步职场 50 词与补句。

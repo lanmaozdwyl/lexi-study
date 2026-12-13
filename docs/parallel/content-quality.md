@@ -23,3 +23,7 @@
 初始化 `1a6fbe9`。Node 22.24.0，`npm ci --offline --no-audit --no-fund` 成功（既有 ESLint peer 警告，install.log）。已读 Next 16.5.1 App 的 public-folder、server-and-client-components 指南、两份旧审阅、前轮 C 报告、匹配和校验代码。核过三册基线字节，旧补句文件 SHA-256 为 `9c3b6a08d388825d74ebf2f7f315d2760ce5eb25dee4b66a893adf37b14753bb`。
 
 [逐条审阅](../content-quality-review.md)已覆盖 D、S 两册原题 100 行与 100 条旧补句。按 CSV 对照题号、拼写、音标、目标义及三个干扰项共 100 行，标出指定的 9+2 题。完整题面下未发现两项都是当前词义的明确例子，遮词仍有歧义。S03、S26 解析和 S36 第二句等需再审。未改原文。`npm run test:wordbooks` 与 `npm run test:content` 通过，后者实测基线 150 词和 250 句。未启服务。最近本地轮数估计 16。下一步保存 11 题候选和逐题排除依据。
+
+## 2 · 十一道候选待审
+
+前两册复核 `bd57ea3`。新增 [revision-candidates.json](../../content/revision-candidates.json) 和复核表的独立试做问题。D05、09、13、16、30、36、38、43、49，S23、41。各留全量原字段、新十列、理由、原编号及仅允许另版主动加入的策略，状态均 pending-review。临时 Node 对照原文和真实导入结果，逐题仅在内存换对应行，11/11 预览成功、挖一空且书号变化。app、components、lib、public 未引用候选，原 CSV 和补句无差异。未启服务。下一步逐题复核职场、另存 50 句。
