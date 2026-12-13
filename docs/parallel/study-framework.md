@@ -1,6 +1,6 @@
 # 词舟学习空间与产品计划复查
 
-2026-12-13（洛杉矶）。任务 `study-framework` 进行中，协调聊天 `01a26e6f-77a8-7b41-b5eb-a648272fe22c`。用户要求核对网站和最初框架、推进缺少的功能并明确后续工作。
+2026-12-13（洛杉矶）。任务 `study-framework` 已完成本机验收，协调聊天 `01a26e6f-77a8-7b41-b5eb-a648272fe22c`。用户要求核对网站和最初框架、推进缺少的功能并明确后续工作。
 
 - 新建并挂接 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`，起点为已验收的集成版 `58ffc82`。中断后按 [恢复约定](../RECOVERY.md) 复用本目录，查 `git status -sb -uall` 和 `git log -5 --oneline`。
 - 已读主项目与集成交接、并行规则，对照 `98821a6:PLAN.md`。开工分支干净，原聊天附件为独立评审目录。主目录仍为 `e40dab0`，原三文件的哈希与上轮一致，未暂存。保留 3000、3404、3847 服务和各 worktree。
@@ -46,3 +46,11 @@
 - public/offline-store.js 提供按词条 ID 固定的排列，starter-reader、study-room、offline-study.js 都只调整题目显示和快捷键映射。持久化存原编号，现有书号、判分与排期规则不变。SW 缓存 v4 仍只有原 7 个公开资源。不同练习之间同一道题位置一致，便于用户重开。
 - 更新 starter-wordbooks、PWA 和学习流程测试。初测脚本在试学和正式练习都显示 notebook 标题时过早读取选项，已等 /study 和答题控件出现再用数字键，验证服务器答对 1 次。两本书所有答案均可从显示位置映射回原选项。86/86 测试、lint、构建 37/37、API（55506）、词书、模拟 AI 通过。无真实模型请求。
 - 隔离 Chrome 159 顺序通过 study-framework、pwa、offline-study、offline-export 四套脚本。含数字键、触屏、编辑、归档、主动更新、离线重开与补传、跨页退出及导出拦截。public/sw.js 已恢复到 v4 的 SHA-256 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d。41931 服务已停，临时 order-db2 和日志保留。未执行正式库变更或备份。当前轮数本地估计 69。
+
+## 收尾与后续
+
+- 0.8.0 功能提交 `f0f4609`，含前述全部工作。后续仅整理 README、PLAN、HANDOFF 和 [首批词条建议](../CONTENT-REVIEW.md)。应用代码相对功能提交无差异。最终运行 `git status -sb -uall`、`git log -8 --oneline` 和 `git diff --check 58ffc82 HEAD` 核对。原三文件 SHA-256 与上轮记录一致，主目录暂存为空。保留所有工作树，本机 Git 未推送。
+- 保留已验证的本机生产预览 [学习空间](http://[::1]:41932/app)。使用独立 IPv6 回环主机以隔开旧 IPv4 预览 Cookie。PID 60490，`LEXI_APP_ORIGIN=http://[::1]:41932`，`LEXI_DATA_DIR=/tmp/lexi-framework.55sfNa/preview-db`，日志 `/tmp/lexi-framework.55sfNa/preview.log`。此目录仅供试用，临时文件可能被系统清理，不在此保存重要学习数据。
+- 实测 /app、/stats、/wordbooks、两本试读与 /api/account 都返回 200。隔离 Chrome 在这个地址试答、主动加入、正式作答，统计显示 1/1。截图存放于本 worktree 忽略目录 `data/preview-080/`，包括首页、试读、统计和 390px 统计。未向正式库写入数据。临时测试库的备份验证与正式备份分开。
+- 复验从 [0.7 回归方法](integration.md#复验方法) 设置临时目录和环境变量，另选空闲 127.0.0.1 端口。在 PWA 三项脚本前单独运行 `node tests/study-framework-browser.mjs`。先确认预览服务未使用该构建目录。PWA 脚本临时改写公开脚本，须在无人使用的测试副本运行。
+- 交接整理时轮数本地估计 74。下一步按 [总体计划](../../PLAN.md) 进行内容审校与真实设备试用。待定内容版本、账号恢复及模型提供方，不默认切换主站或发布。手机实机、Safari、真实磁盘耗尽、真实 AI 和公网均未验证。
