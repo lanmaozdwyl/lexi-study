@@ -66,3 +66,8 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 
 - WIP `94be55e` 已有对应修复。lib/focus-practice.ts 在拆分义项前保留完整规范化文本，因此整体括号释义、单字“或”与重复选项仍能比较。新增回归保持原断言，专项 9/9 与专项 ESLint 通过，见 logs/unit-09.log。
 - 下一步用 git archive 导出修复提交至临时根 final，离线安装，所有应用检查及回归独立构建。旧预览只在确认是本窗口 PID 75642 且新副本构建成功后停止，再用 41961 启动新副本。
+
+## 10 · 最终功能提交的独立构建
+
+- 准确功能与测试提交 `62b06451148ea11399736f86e1f6228535acced5`，用 git archive 从该提交导出到 `/tmp/lexi-focus-practice.bu2Ta3/final`。执行 `npm ci --offline --no-audit --no-fund`、专项 9/9、`npm test` 139/139 零跳过、`npm run lint`、`npm run build` 50/50（含 TypeScript）、`npm run test:api`（临时端口 61262，已停）、`npm run test:wordbooks` 和 `npm run test:content` 全部通过。结果详见临时根 final-logs。未修改正在服务的 .next 或 SW。
+- 本地轮数估计 52。下一步仅替换本任务 41961 的旧预览进程，串行复跑专项和相关原有 Chrome 测试。
