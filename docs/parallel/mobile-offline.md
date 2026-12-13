@@ -1,0 +1,16 @@
+# 词舟 0.10.0 · 窗口 D · mobile-offline
+
+2026-12-13（洛杉矶）。目标为手机操作、离线准备与恢复体验。阶段按时间追加，以末条为准。
+
+## 现场与恢复
+
+- 聊天 `01a26f36-0ce7-7973-8e78-b93d8c065b50`，本窗口独立执行。工作树 `/Users/lanmao/.codex/worktrees/mobile-offline/lexi-study`，分支 `codex/mobile-offline`，固定基线 `e51d8eb583ccb77ba6390f00889b4b0f1a35e996`。提示词在 `/Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study/docs/parallel/v0.10-prompts.md` 窗口 D。
+- 临时根 `/tmp/lexi-mobile-offline.GKA8Us`，LEXI_DATA_DIR 为其 database 子目录，LEXI_APP_ORIGIN 和 LEXI_PWA_ORIGIN 均为 `http://127.0.0.1:41964`，LEXI_ISOLATED_PREVIEW=1。测试仅回环、独立构建及临时账号和上下文。保留日志和截图供复查，临时目录可能被系统回收。
+- 中断时先按参考目录 docs/RECOVERY.md 确认原窗口停止写入，查附件、`git worktree list --porcelain`、`git status -sb -uall`、两侧 diff、未跟踪和合并现场、`git log -8 --oneline`、本树 HANDOFF、此报告、临时库及 `lsof -nP -iTCP:41964`。恢复同一分支和临时根，保留所有现场。不得覆盖运行中的构建。按 compact-before-limit 检查轮数，预警先做 WIP 交接再按技能处理。
+- 仅改离线准备和提示、离线外壳及必要的 SW 缓存版本、相关测试与验收文档。保留 offline-store.js、账户协议、SQLite、排期和公共界面。正式数据、主站、依赖、全局配置和其他窗口不动。无正式库操作或备份，不合 main、不推送或发布。
+
+## 01 · 初始化
+
+已读入口、交接及 0.9 验收记录，检查聊天和附件、17 个原工作树、分支、历史、临时根、监听和任务记录。无同名任务或合并现场。新树已挂接，分支、基线和干净状态验证通过。main e40dab0 两个未暂存 CSV 和未跟踪的 integration-browser.mjs 仅核哈希，与集成报告一致，暂存区空。参考树 b22f2aa 干净。3000、41932、41941、41945 保留。开工本地轮数估计 2。41964 未启用。
+
+下一步依次在基线生产构建复现窄屏，优化准备状态、离线续答和更新提示，专项回归并写设备清单。验收包括 npm test、lint、build、test:api、test:wordbooks、test:content，临时副本串行 pwa、offline-study、offline-export、mobile-offline 浏览器验证和 SW 前后哈希。未做的设备验收单列。
