@@ -23,3 +23,10 @@
 - 逐题复核提交 `02c494c`。新增 [content/second-examples.json](../../content/second-examples.json)，以 `[{ bookId, examples: [{ wordId, word, context }] }]` 分两组。由真实导入结果取两册完整内容编号及每个词条编号，正文原创。脱离 CSV 存放，不进入原内容哈希、用户词条或导出。
 - 自查保留题面拼写和目标词性，在另一场景使用原义。例如 D02 从找电池换为袜子卡住抽屉，D34 从步行安全换为婴儿车绕开占道人行道的货车，S27 从发起调查换为解读调查结果，S45 从小组订房换为编辑委派终检。S12、18 保留 -ize。未做真人听感和独立教学验收。
 - 临时 Node 检查通过。两组各 50，bookId、wordId、word 与两册真实导入一一对应。第二例句 JS 长度分别 50–84、55–93，原句加新句共 200 句不重复，`recallSentence` 为每条新句生成一个空。原 CSV 对基线无差异。下一步制作职场沟通 50 词，随后将检查固化并验证浏览器。未启服务或接页面。
+
+## 阶段三 · 职场沟通 50 词
+
+- 第二例句提交 `e2b193d`。新增 [workplace-50.csv](../../public/wordbooks/workplace-50.csv)。十列完整，办公室与工作安排、会议与讨论、邮件与沟通、项目与协作、任务进度与问题处理各 10 词。例句、解析及选项为本次原创通用英语试用内容，采用英式宽式记音，无外部题库或付费内容。
+- 语言自查按五组逐条核对。区分 rota 与 shift、会前 agenda 与会后 minutes、forward 与 reply、draft 与 approval、workaround 与解决故障。特别限定 chair、brief、monitor 作动词，progress、vote 作名词，minutes 作复数名词，resume 为中断后继续。逐项替换检视后未见两个选项同为当前词的合理译义。集成前建议独立复核 reschedule、subject、progress、workaround、resume 的英美读音，attendee 的角色对照、escalate 的业务语域与选项可猜性。未做专业审校。
+- 用实际 previewWordbook、makeImportedBook、exportWordbookCsv 与 recallSentence 执行临时 Node 验证，50 题均可预览、挖一空，正确选项和四项唯一性通过。导出回导整书相等。与原 100 和内置 8 词合计 158 个不同目标词，无例外。CSV 共 13590 字节，SHA-256 为 `6a777485b9b89e48d12a1f793cc15ccd696a32e609da80e8097e4a6a72183ff2`，书号为 `custom-b9b4452ef4cd2c0da9c78c9b8346c09ad669bb0664fa9cbb98b8482d31f904ff`。
+- 本地轮数最近估计 23。无运行服务，未向账号加入任何书。下一步增加独立脚本和反例测试，再做全量、构建、临时 API 与浏览器验收。

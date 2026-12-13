@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 完成 `public/wordbooks/workplace-50.csv`，五组各 10 词，初步导入、选项、填空和导出回导通过。三册及内置 8 词共 158 个不同目标词。尚未注册新书或接入页面，下一步补独立校验与回归测试。
+
 - 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 新增 `content/second-examples.json`，100 条原创第二例句均匹配原书和词条编号，原句与第二句共 200 句不重复，逐句填空通过。数据独立，尚未接入页面。下一步职场沟通 50 词及检查脚本。
 
 - 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 已按 eb807bf 逐题复核 100 词，详见[逐题建议](docs/content-expansion-review.md)。双书校验和 100 行审阅覆盖检查通过，建议优先复测 11 题的场景线索。主目录五条修订仅比对，未做专业审校。下一步新增独立第二例句。
