@@ -31,6 +31,8 @@
 
 - 阶段四已修复日期键盘输入与已知过期后网络异常时的报告显示，增加手机建议直达。修正测试日期初值后，Chrome 复测通过，生产构建 50/50、139/139 和 lint 通过，41962 PID 76965。下一步最终回归与收尾。
 
+- **窗口 B 收尾 · 停止开发写入，等待协调窗口独立审查。** 最终代码和测试 `fceee4680123868cb5fefe60fbeeba9e8676f0af`，收尾号用 `git log -1 --format='%H %s'` 核对。干净副本 139/139、专项 9/9、lint、构建 50/50、API 61026 和两套词库检查通过。Chrome 159 的报告、原学习、计划、0.9 联合流程四套通过。保留 [本机预览](http://127.0.0.1:41962/reports) PID 76965，临时库、日志、截图见[报告](docs/parallel/study-reports.md)。复跑请另用副本。手机为模拟，真机和 Safari 未验。公共面包屑、首页、专项联动与版本交协调窗口。主目录三项哈希和旧预览未变，无正式库操作、合 main、发布或推送。
+
 ### 0.9.0 历史交接
 
 - **0.9.0 已在本机独立验收，协调窗口停止开发写入。** 复用 `/Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study` 和 `codex/integration-v0.9`。基线 eb807bf，功能提交 5a6d060，文档收尾号用 `git log -1 --oneline` 核对。详见 [完整报告](docs/parallel/integration.md#v09-final)。

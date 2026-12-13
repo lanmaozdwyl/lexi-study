@@ -53,3 +53,47 @@
 - 日期编辑保留原生控件的中间值，失焦恢复有效选择。报告复用现有 offlineOwner 与当前账号状态，访问失效会隐藏报告，无需改动同步、离线存储或 API。窄屏新增“复习建议”页内跳转，日期范围换行时保持完整日期。
 - 第一次修复后复测的年份断言仍失败（logs/browser-5.log）。测试停在 12 月 30 日，只改年份却期望 1 月 1 日。改为先点今天、核对完整初值再逐键输入，复测通过。中英文环境独立试输 20241231 均得到 2024-12-31。logs/browser-6.log 通过，新增未来日期、触控跳到建议、在线过期复验后，browser-7.log 和 browser-8.log 均通过。核对 shots/advice-320.png 的跳转落点与按钮无遮挡。
 - 本轮 npm run build 50/50、npm test 139/139 和 npm run lint 通过（logs/edge-*.log）。已停第一版后再构建，新版 41962 PID 76965。未开启其他开发服务。下一步对最终代码与已有统计相关脚本复验，检查提交范围、原文件哈希与运行状态。
+
+## 最终交付 · 待独立审查
+
+- **2026-12-13（洛杉矶）窗口 B 已完成，收尾提交后停止开发写入，等待总协调窗口独立审查。** 功能与测试最终提交 `fceee4680123868cb5fefe60fbeeba9e8676f0af`，此后只提交本报告及 HANDOFF。收尾完整提交号以 `git log -1 --format='%H %s'` 为准，核对 `git diff fceee4680123868cb5fefe60fbeeba9e8676f0af HEAD --stat`。与固定基线的 merge-base 为 `e51d8eb583ccb77ba6390f00889b4b0f1a35e996`。累计变更仅 8 个功能或测试文件和 2 个交接文件。所有提交均在本机。
+- 对此提交执行 git archive，导出至 `/tmp/lexi-study-reports.j1mIld/verification`。离线安装后独立生产构建，逐字节核对八个功能和测试文件与工作树一致。最终日志位于 `/tmp/lexi-study-reports.j1mIld/logs`，截图位于 `/tmp/lexi-study-reports.j1mIld/shots`。
+
+| 最终复验 | 结果及日志 |
+| --- | --- |
+| npm ci --offline --no-audit --no-fund | 357 包，已有 ESLint peer 提示。final-install.log |
+| 专项单测与 npm test | 9/9、全套 139/139，0 跳过。final-spec.log、final-unit.log |
+| npm run lint、npm run build | 均通过，TS 检查与静态页面 50/50，含 /reports。final-lint.log、final-build.log |
+| npm run test:api | 临时 61026 注册、登录、两端进度、去重、隔离、校验、导出、归档恢复、路由与临时备份通过，服务已停。final-api.log |
+| npm run test:wordbooks、npm run test:content | 两册 100 词及三册 150 词、100 条第二句、250 个语境通过。final-books.log、final-content.log |
+| 41962 的四套 Chrome 串行复验 | study-reports、study-framework、study-planner、integration-v09 均通过。final-reports.log、final-framework.log、final-planner.log、final-integration.log |
+| 跨午夜补查 | Chrome 移动模拟于洛杉矶春季夏令时切换日 3 月 8 日 23:59 恢复焦点至 3 月 9 日 00:00，新周只显示周一数据，前一周完整 7 天。midnight.log |
+
+### 复验、运行和集成说明
+
+保留本机 [学习报告](http://127.0.0.1:41962/reports) 与 [统计入口](http://127.0.0.1:41962/stats)。核实 PID 76965 的工作目录为本任务工作树，使用 `/tmp/lexi-study-reports.j1mIld/database/lexi.sqlite`，仅监听 127.0.0.1:41962，运行日志 logs/preview.log。/reports、/stats、/study?mode=review-all、/mistakes、/collection、/wordbooks、/words/allocate 和 /api/account 均返回 200。浏览器测试已退出，未留下其他本任务服务。临时目录可能被系统清理。
+
+复验用独立副本和空闲回环端口，由协调窗口提供独立临时目录与 LEXI_DATA_DIR，同步设置 LEXI_APP_ORIGIN、LEXI_PWA_ORIGIN 与 LEXI_ISOLATED_PREVIEW=1，禁止直接覆盖预览构建。按上表第一至五行执行检查。仅在本任务原进程已停、构建仍在且端口空闲时，可在本树用以下原值重启。
+
+```sh
+export LEXI_DATA_DIR=/tmp/lexi-study-reports.j1mIld/database
+export LEXI_APP_ORIGIN=http://127.0.0.1:41962
+export LEXI_PWA_ORIGIN="$LEXI_APP_ORIGIN"
+export LEXI_ISOLATED_PREVIEW=1
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41962
+```
+
+浏览器脚本沿用对应测试服务的同源配置，LEXI_REPORTS_SHOTS 可指向新截图目录。每次使用独立上下文，会创建随机临时账号。
+
+```sh
+export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright
+export LEXI_PWA_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+node tests/study-reports-browser.mjs
+node tests/study-framework-browser.mjs
+node tests/study-planner-browser.mjs
+node tests/integration-v09-browser.mjs
+```
+
+- 与开工相比，main e40dab0 暂存区仍为空，未暂存的 daily-life-50.csv、study-campus-50.csv 及未跟踪的 tests/integration-browser.mjs 的 SHA-256 均与 0.9 最终报告相同。参考树 b22f2aa 干净。原 3000、41932、41941 和 41945（PID 71432）均未变。SW 哈希仍为 `d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d`。本轮未跑改写 SW 的更新测试，未改版本、依赖、协议、库表或主目录文件。未读取、修改或备份正式学习库，未合 main、推送、发布或调用真实 AI。收尾记录前本地响应估计 59，未触发 80 次预警。
+- 真实手机、Safari 和公网未验。完全断网时只能依赖本机已知的账号状态。报告包含本机已加载的待传进度，其他设备未同步的数据尚不可见。当前状态依据现有订阅更新，沿用约 30 秒刷新与窗口聚焦机制。日期来自原答题设备，本周截止日按当前设备确定，未来日期暂不参与比较。仅有词条 ID 的活动无法还原逐日答题次数、正确率、实际分钟数、历史自评或过去目标完成率。
+- 协调窗口接手时请固定收尾 HEAD，独立复审与复跑，处理公共首页卡片、/reports 的统计导航和面包屑、版本标识，以及与窗口 A 专项的联动。未改公共布局，所以此分支桌面面包屑仍显示“账号与同步”，页内标题和浏览器标题为学习报告。保留本分支和工作树。
