@@ -13,6 +13,10 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 已完成本地验证，待协调窗口审阅。目录 `/Users/lanmao/.codex/worktrees/content-expansion/lexi-study`，分支 `codex/content-expansion`，基线 `eb807bf`。初始化 `7d227cd`，[100 词逐题复核](docs/content-expansion-review.md) `02c494c`，[100 条第二例句](content/second-examples.json) `e2b193d`，[职场沟通 50 词](public/wordbooks/workplace-50.csv) `0126728`。验证提交用 `git log -5 --oneline` 查询。两份旧 CSV 的字节、书号和词条 ID 不变，主目录原三文件仅比对。未操作正式库。
+- 内容脚本核对 150 个目标词、250 句、回导与原书标识。与内置 8 词无重复。95/95 单测（新专项 9/9）、原双书校验、lint、类型检查、构建 37/37、临时 API、模拟 AI、原学习流程 Chrome 均通过。新浏览器专项初次选文件过早超时，等待访客状态就绪后连续三次通过 50 题预览，未提交导入。41943 已停，临时根目录 `/tmp/lexi-content-expansion.ns2tXm`。
+- 下一步按[接入清单](docs/parallel/content-expansion.md#协调窗口接入清单)复核读音、11 道需补线索的原题及选项难度，再由协调窗口注册第三册、按书号和词条 ID 接入第二句。保留原双书检查的两册输入。未做专业审校、实机或新页面验收，未改 UI、版本与依赖。
+
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
 - `d8585ba` 共享学习布局、手机搜索。`d133eb8` 新增 /stats、跨书复习与目标后加练。`b765206` 两本原创词书可在线试读并主动加入。`1e4428d` 选择题完成后可做原句填空，不重复计分。`d0ea42a` 统一 0.8.0。`f0f4609` 对导入题按词条调整显示顺序，沿用原始答案编号与同步协议，SW 缓存 v4。
 - 86/86 测试、lint、生产构建、临时 API、词书、模拟 AI 和四套隔离 Chrome 159 回归通过。已实测登录后加入 50 词、作答同步、编辑并另存新版本、保留原历史。旧版离线、导出和更新回归通过。没有实机、Safari、真实模型或公网验证。
@@ -114,3 +118,5 @@ npm run dev
 - 0.9 集成 · 初始化 integration-v0.9。已挂接 /Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study，codex/integration-v0.9，基线 eb807bf，临时根 /tmp/lexi-integration-v0.9.2kUUxn，预留 41945。待核对四窗口收尾后复验。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成 · 独立审查四个已停止写入的开发分支。四个开发窗口确认收尾并二次核对，C 95、A 95、B 93、D 103 项单测及各自 lint、构建、API、词库、Chrome 专项均通过。进入逐项合并，重点处理 B/D 同步和大记录。 详见 [集成记录](docs/parallel/integration.md)。
+
+- 0.9 集成 · 合入 C · content-expansion 95b6e26。已核对并保留开发交接。职场词库、100 条第二句和逐题复核记录已纳入，原两册未变，后续单独接入页面。 当前单测 95/95。 详见 [集成记录](docs/parallel/integration.md)。

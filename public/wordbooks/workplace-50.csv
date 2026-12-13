@@ -1,0 +1,51 @@
+word,meaning,context,phonetic,partOfSpeech,explanation,unit,distractor1,distractor2,distractor3
+reception,前台,Visitors sign in at reception and collect a badge before taking the lift upstairs.,/rɪˈsepʃən/,noun,访客先在这里登记并领取访客证。at reception 指在接待来访者的前台。,办公室与工作安排,后勤仓库,员工餐厅,财务室
+extension,分机号,"To reach my desk directly, dial our main number and then enter extension 204.",/ɪkˈstenʃən/,noun,先拨总机再输入 204 才能接通个人办公电话。extension 在这里指分机号。,办公室与工作安排,区号,总机号码,房间号
+rota,排班表,The new rota shows who will open the shop each morning next week.,/ˈrəʊtə/,noun,表上列出下周每天轮到谁开店。英式英语常用 rota 指安排轮值的排班表。,办公室与工作安排,考勤记录,工资单,访客名单
+shift,班次,My night shift at the hotel starts at midnight and ends at eight in the morning.,/ʃɪft/,noun,从午夜到早上八点是员工轮值的一段工作时间。shift 指这一班次。,办公室与工作安排,试用期,休息时间,假期
+overtime,加班,The factory pays us extra for any overtime we work beyond our contracted hours.,/ˈəʊvətaɪm/,noun,超出合同约定工时的额外工作是加班。work overtime 是常见搭配。,办公室与工作安排,调休,轮岗,带薪培训
+leave,休假,"Our manager is on leave this week, so please call her deputy while she's on holiday.",/liːv/,noun,经理本周度假，来电者应联系副手。on leave 表示获准暂时离开工作岗位。,办公室与工作安排,出差,值班,调岗
+cover,替人顶班,Could you cover for me at the front desk on Friday while I take my son to the dentist?,/ˈkʌvə/,verb,说话人周五要暂时离岗，请对方代为工作。cover for someone 表示替某人顶班。,办公室与工作安排,代为请假,替人签到,申请调岗
+available,有空的,Are you available for a call at three or is your diary already full?,/əˈveɪləbəl/,adjective,询问三点能否通话，并提到日程是否已满。available 在此指时间上有空。,办公室与工作安排,出差的,休假的,值夜班的
+reserve,预订,Please reserve a meeting room for Tuesday so nobody else can book that slot.,/rɪˈzɜːv/,verb,为周二提前留出特定时段的会议室，reserve 在这里表示预订。,办公室与工作安排,腾退,布置,清扫
+reschedule,改期,"Our client cannot make Tuesday, so we need to reschedule the visit for Thursday.",/ˌriːˈʃedjuːl/,verb,拜访仍要进行，日期从周二调到周四。reschedule 表示重新安排时间。,办公室与工作安排,取消,延长,缩短
+agenda,会议议程,Please add staff training to the agenda so we can discuss it at tomorrow's meeting.,/əˈdʒendə/,noun,会前将培训列为待讨论事项。agenda 指安排会议讨论内容的议程。,会议与讨论,会议纪要,参会名单,会场座次
+chair,主持,"As you will chair the meeting, you can decide who speaks first.",/tʃeə/,verb,有权安排发言顺序说明对方负责主持会议。chair 在这里作动词。,会议与讨论,旁听,记录,缺席
+minutes,会议纪要,The secretary sent us the minutes of Monday's meeting so we could check the decisions recorded there.,/ˈmɪnɪts/,plural noun,可在会后查阅各项决定的文字记录是会议纪要。这个义项用复数 minutes。,会议与讨论,会前议程,邀请名单,发言时限
+attendee,参会者,"Each attendee paid a registration fee, but speakers and staff were admitted free.",/əˌtenˈdiː/,noun,这里将付费参会的人与免费入场的讲者和工作人员区分开。attendee 指参会者。,会议与讨论,主讲人,会务人员,缺席者
+propose,提议,I propose that we try the new opening hours for a month before making a final decision.,/prəˈpəʊz/,verb,先试行一个月是说话人提出的方案。propose that 后面接建议的具体内容。,会议与讨论,否认,证实,回忆
+objection,反对意见,"Her only objection to the plan was the cost, so we looked for a cheaper option.",/əbˈdʒekʃən/,noun,因为有人对费用提出异议，大家才另找低价方案。objection to 指对某事的反对意见。,会议与讨论,支持理由,落实步骤,预期收益
+interrupt,打断,I didn't mean to interrupt you halfway through your sentence.,/ˌɪntəˈrʌpt/,verb,对方的话才说到一半就有人插话。interrupt 的宾语是发言人，表示打断对方。,会议与讨论,附和,转述,说服
+vote,投票表决,The chair called for a vote on the proposal and asked those in favour to raise their hands.,/vəʊt/,noun,主持人请赞成者举手表态。a vote on the proposal 指针对提案进行的投票表决。,会议与讨论,资格审查,公开辩论,书面提名
+unanimous,全体一致的,The decision was unanimous because all twelve members voted in favour.,/juːˈnænɪməs/,adjective,十二名成员都投赞成票，无人持不同意见。unanimous 指意见完全一致。,会议与讨论,少数赞成的,票数持平的,尚未表决的
+adjourn,休会,Let's adjourn the meeting for lunch and continue from the same point at two.,/əˈdʒɜːn/,verb,会议已经开始，午餐后还要接着讨论。adjourn 在此表示暂时休会。,会议与讨论,开会,取消会议,延长会期
+recipient,收件人,"Before sending the email, check that the address in the To field belongs to the intended recipient.",/rɪˈsɪpiənt/,noun,发信前要核对收件栏里的地址是否属于想要联系的人。recipient 是接收邮件的人。,邮件与沟通,发件人,代笔人,审核人
+subject,邮件主题,Put the order number in the subject line so I can spot your email without opening it.,/ˈsʌbdʒɪkt/,noun,不用打开邮件就能从这一行辨认订单。subject line 指邮件的主题栏。,邮件与沟通,邮件正文,附件名称,落款签名
+attachment,附件,I could read your email but couldn't open the attachment containing the price list.,/əˈtætʃmənt/,noun,正文能读到，另附的价目表文件却打不开。attachment 指随邮件发送的附件。,邮件与沟通,主题栏,发件地址,收件箱
+forward,转发,"Please forward the email I sent you to Nina, as she wasn't on the original mailing list.",/ˈfɔːwəd/,verb,要把收到的邮件再发给原名单之外的人。forward 表示转发。,邮件与沟通,撤回,归档,删除
+reply,回复,Please reply to my email with your meal choice by noon on Friday.,/rɪˈplaɪ/,verb,对方需要回信告知选餐结果。reply to an email 表示回复邮件。,邮件与沟通,撤销,打印,标记
+confirm,确认,Could you confirm that the delivery address is still the one on last month's order?,/kənˈfɜːm/,verb,询问原来的地址是否仍然有效。confirm 在此表示核实并确认信息。,邮件与沟通,改写,删除,隐瞒
+clarify,说清楚,Could you clarify what you mean by ‘soon’ and give us an exact date?,/ˈklærɪfaɪ/,verb,对方觉得时间说得太笼统，要求明确日期。clarify 表示把含糊的意思说清楚。,邮件与沟通,含糊带过,照原话重复,只字不提
+notify,通知,Please notify all staff of the new entrance code before the old one expires.,/ˈnəʊtɪfaɪ/,verb,新门禁码要及时告知全体员工。notify someone of something 表示把某事通知某人。,邮件与沟通,盘问,招募,表扬
+reminder,提醒消息,My calendar sends me a reminder ten minutes before each call so I don't forget to join.,/rɪˈmaɪndə/,noun,通话开始前收到的消息帮助人记得准时参加。reminder 指起提醒作用的信息。,邮件与沟通,通话记录,会后总结,取消通知
+confidential,保密的,This report is confidential and may only be shared with the three directors named on the cover.,/ˌkɒnfɪˈdenʃəl/,adjective,封面限定了传阅对象。confidential 表示信息需要保密，不能随意外传。,邮件与沟通,已公开的,可自由转载的,供全员传阅的
+scope,约定范围,"Repairs fall outside the scope of our contract, which covers inspections only.",/skəʊp/,noun,合同只约定检查，不包括维修。outside the scope of 表示超出约定范围。,项目与协作,合同期限,付款上限,签约日期
+budget,预算,We can spend up to five thousand pounds on equipment without going over our budget.,/ˈbʌdʒɪt/,noun,设备支出有预先定好的金额上限。go over budget 表示超出预算。,项目与协作,利润,欠款,营业额
+milestone,里程碑,Completing the first full test was a major milestone on the way to launching our product.,/ˈmaɪlstəʊn/,noun,完成首次全面测试标志着产品上市前取得阶段性成果。milestone 比喻重要的进展节点。,项目与协作,失误记录,临时变动,额外开支
+supplier,供应商,Our paper supplier delivers ten boxes to the office every Monday and bills us at the end of the month.,/səˈplaɪə/,noun,这家公司定期供纸并向我们收款。supplier 指提供货物的一方。,项目与协作,采购方,收货人,最终用户
+approval,批准,We need written approval from the finance director before we can spend any of the funds.,/əˈpruːvəl/,noun,动用资金前必须得到财务主管书面许可。approval 在这里表示批准。,项目与协作,驳回,询价,投诉
+assign,分派,Please assign each task to one team member so everyone knows who is responsible.,/əˈsaɪn/,verb,为每项工作指定一名负责人。assign a task to someone 表示把任务分派给某人。,项目与协作,撤销,合并,验收
+brief,事先介绍情况,"Before the tour begins, I'll brief the guides on the route and the stops along the way.",/briːf/,verb,带团前要让导游了解路线与停靠点。brief someone on something 表示事先向某人说明要点。,项目与协作,事后评估表现,临时调换岗位,正式录用人员
+draft,初稿,This is only the first draft of the agreement and both sides can still suggest changes.,/drɑːft/,noun,这是协议的第一版，还能征求修改意见。first draft 指初稿。,项目与协作,定稿,签字原件,生效条款
+handover,工作交接,"During the handover, the outgoing manager showed her successor where to find each contract.",/ˈhændəʊvə/,noun,即将离任的经理把合同存放信息告诉接任者。handover 指移交职责和资料的过程。,项目与协作,岗位招聘,年度考核,合同续签
+launch,推出,"The company will launch its new app in May, when customers can download it for the first time.",/lɔːntʃ/,verb,顾客五月首次可以下载这款应用。launch 在这里表示向市场推出新产品。,项目与协作,下架,停用,撤回
+progress,进展,"To track our progress, we record how many orders we have packed at the end of each hour.",/ˈprəʊɡres/,noun,每小时记录已打包订单的数量，便于了解工作完成到哪一步。progress 在这里作不可数名词。,任务进度与问题处理,成本,工时,库存
+backlog,积压的工作,It took us three days to clear the backlog of unanswered emails that had built up over the holidays.,/ˈbæklɒɡ/,noun,假期里一直没能回复的邮件越积越多。clear the backlog 指处理完积压的工作。,任务进度与问题处理,新下达的任务,结案记录,例行检查
+delay,延误,A two-day delay in delivery meant the parts arrived on Wednesday instead of Monday.,/dɪˈleɪ/,noun,零件比原定时间晚到两天。a delay in delivery 指交货延误。,任务进度与问题处理,提前交付,加急服务,退货流程
+obstacle,障碍,The main obstacle to reopening the shop is a roof that still leaks whenever it rains.,/ˈɒbstəkəl/,noun,屋顶逢雨就漏，影响商店恢复营业。an obstacle to 指妨碍某事实现的障碍。,任务进度与问题处理,前提条件,预期收益,解决办法
+priority,优先事项,"Restoring phone service is our top priority, so all other repairs must wait.",/praɪˈɒrəti/,noun,其余维修都要等，恢复电话服务排在首位。top priority 表示最优先处理的事项。,任务进度与问题处理,备用方案,长期愿景,收尾工作
+identify,辨认出,The serial number helped us identify the faulty unit among twenty identical devices.,/aɪˈdentɪfaɪ/,verb,二十台设备外观相同，靠序列号才认出出故障的那台。identify 在这里表示辨认出。,任务进度与问题处理,组装,修复,退换
+escalate,上报处理,"If you cannot authorise a refund of this size, escalate the case to a manager who can.",/ˈeskəleɪt/,verb,退款金额超出本人权限，需要把个案转交有权处理的上级。escalate 在此指上报处理。,任务进度与问题处理,自行结案,暂缓受理,撤销申请
+workaround,变通办法,"Until the printer is fixed, our workaround is to print orders in the next building.",/ˈwɜːkəraʊnd/,noun,暂借别处的打印设备能继续工作，原故障仍在。workaround 指绕过问题的变通办法。,任务进度与问题处理,故障根源,永久修复,停工通知
+monitor,持续监测,We monitor the temperature of the freezer around the clock and record any sudden changes.,/ˈmɒnɪtə/,verb,全天观察温度变化并做记录。monitor 作动词表示持续监测。,任务进度与问题处理,抽测一次,调高温度,调低温度
+resume,恢复,We can resume work on the roof now that the rain has stopped.,/rɪˈzjuːm/,verb,因雨中断的屋顶施工现在可以继续了。resume work 表示恢复工作。,任务进度与问题处理,首次开展,永久终止,再次推迟
