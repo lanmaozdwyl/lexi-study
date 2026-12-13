@@ -13,17 +13,9 @@
 
 ## 最新工作与下一步
 
-- 2026-12-12 [offline-study](docs/parallel/offline-study.md) 普通学习页与离线练习页同时重连现已通过单次请求检查，支持 Web Locks 时按账号串行，重试仍由服务器去重。全套单测、lint、构建、API 及两套 Chrome 测试已重跑通过，下一步收尾确认存储边界。
-
-- 2026-12-12 [offline-study](docs/parallel/offline-study.md) 补测发现两页一起联网会重复发请求，服务器仍只记一次。已停自己的 3847 服务，下一步补共享队列串行处理并复验。
-
-- 2026-12-12 [offline-study](docs/parallel/offline-study.md) Chrome 159 隔离验收通过，断网重开、刷新续答、移除保留答案、两题一次补传、切换隔离、存储失败提示、主动升级保留草稿和公开缓存白名单均已验证。预览临时库 3847。下一步收尾复核，实机未验。
-
-- 2026-12-12 [offline-study](docs/parallel/offline-study.md) 已接入“我的词书”准备与移除、公开离线练习页和 SW v2。70/70、lint、构建、临时库 API 通过，下一步在 3847 生产预览进行隔离浏览器测试。
-
-- 2026-12-12 [offline-study](docs/parallel/offline-study.md) 已完成客户端离线副本、共享队列与账号保护，6 项同步和离线测试、定向 lint 和类型检查通过。下一步接入词书入口、SW 和离线练习页并进行生产浏览器验证。
-
-- 2026-12-12 [offline-study 独立分支](docs/parallel/offline-study.md) 从 main e40dab0 建立，已核对工作区并关联聊天。仅初始化，无功能验收。接着读 Next.js 指南及同步和离线代码，独立验证后交协调窗口。
+- 2026-12-12 [offline-study 独立任务](docs/parallel/offline-study.md) 已完成待集成。分支 `codex/offline-study`，从 e40dab0 开始，保存点用 `git log -6 --oneline` 查询。登录后在“我的词书”准备本机副本，断网重开 /app 可逐本练习、刷新续答。离线页独立于今日计划。移除保留待传答案。游客沿用本机体验，退出或已知过期锁定离线副本。
+- SW v3 只预装公开离线页、两个脚本和四个图标，保持主动更新。私有内容按账号放入 localStorage，沿用原队列、判分和操作 ID。支持 Web Locks 的浏览器按账号串行补传。已修复同时重连的重复请求和练习位置单独写入失败的恢复问题。
+- 本分支 `npm test` 72/72、lint、生产构建、临时库 API 和两套隔离 Chrome 159 回归通过。预览 http://127.0.0.1:3847/wordbooks ，PID 47402，临时库目录 `/tmp/lexi-offline-study.IPprM5/database`。勿与主站共用浏览器上下文。实机、Safari、系统安装与公网未验。下一步交协调窗口审阅和集成回归。下方为 main 基线的历史记录。
 
 - 2026-12-12：为下一轮两窗口并行开发整理了 [双窗口任务提示词](docs/parallel/next-window-prompts.md)。新任务是 `offline-study`（准备过的词书可离线继续学习）与 `account-export`（导出当前账号学习数据 JSON），按 Service Worker/离线客户端代码与账号页面/API 分区，降低文件冲突。尚未创建窗口、worktree 或分支，也未实现功能。当前主目录已有 CSV 两处未提交修订和 `tests/integration-browser.mjs` 未跟踪文件，提示词明确要求保留且不得混入新任务。开始时须核对附件与 worktree 后从当时 main 基线创建独立 worktree；断线则用 `docs/RECOVERY.md` 接手原 worktree。当前聊天负责后续集成。
 - 集成基线 `c23aace`。四个任务已在独立目录收尾，已核对聊天状态、工作区、报告和分支提交，主目录开工时干净。进度和目录见 [集成记录](docs/parallel/integration.md)。

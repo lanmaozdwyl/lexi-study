@@ -41,7 +41,7 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
     caches: {
       open: async () => cache,
       match: async (key: string) => cache.match(key),
-      keys: async () => ["lexi-pwa-public-v1", "lexi-pwa-public-v2", "other-app-cache"],
+      keys: async () => ["lexi-pwa-public-v2", "lexi-pwa-public-v3", "other-app-cache"],
       delete: async (name: string) => { deleted.push(name); return true; },
     },
     fetch: async (request: Request) => {
@@ -72,7 +72,7 @@ test("worker precaches exactly public offline assets without credentials and nev
   await sw.dispatch("message", { data: { type: "ACTIVATE_UPDATE" } });
   assert.equal(sw.counts().skipped, 1);
   await sw.dispatch("activate");
-  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v1"]);
+  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v2"]);
   assert.equal(sw.counts().claimed, 1);
   await assert.rejects(worker({ failedInstall: true }).dispatch("install"), /Download failed/);
 });

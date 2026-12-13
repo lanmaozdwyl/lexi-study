@@ -1,8 +1,8 @@
 # offline-study · 已准备内容可离线继续学习
 
-2026-12-12（洛杉矶），进行中。原聊天 `01a26e5b-4879-7580-8b7c-c8531647f602`。
+2026-12-12（洛杉矶），已完成待集成。原聊天 `01a26e5b-4879-7580-8b7c-c8531647f602`。
 
-- 独立目录 `/Users/lanmao/.codex/worktrees/offline-study/lexi-study`，已关联聊天。分支 `codex/offline-study`，基线 main `e40dab080811ae91fad8b0fefae8405fab900bda`。用 `git log -5 --oneline` 查看保存点。
+- 独立目录 `/Users/lanmao/.codex/worktrees/offline-study/lexi-study`，已关联聊天。分支 `codex/offline-study`，基线 main `e40dab080811ae91fad8b0fefae8405fab900bda`。用 `git log -6 --oneline` 查看保存点。
 - 目标为在线选择准备及移除，断网重开、答题刷新可恢复，按账号安全补传去重，明确状态及失败。范围为公开离线页、SW、PWA 组件、客户端离线存储和专项测试。无依赖、协议或数据库迁移，不合并或发布。
 - 已读主仓六份文档。附件为空，`git worktree list --porcelain`、`git branch -avv`、`git log --all -- docs/parallel/offline-study.md` 和各目录未见旧任务。主仓 `git status --short --branch --untracked-files=all` 与 `git diff [--cached] --name-status` 确认暂存区空，两份 CSV 未暂存，tests/integration-browser.mjs 未跟踪，保留原状。3000 有服务，不使用。
 - `git worktree add -b codex/offline-study /Users/lanmao/.codex/worktrees/offline-study/lexi-study e40dab080811ae91fad8b0fefae8405fab900bda` 成功。仅建立本报告和 HANDOFF 记录。开工 check_turns.py 本地估计 3。无测试进程、临时库、备份或待保留的未提交文件。
@@ -54,3 +54,12 @@ LEXI_TEST_OUTPUT=/tmp/lexi-offline-study.IPprM5 node tests/offline-study-browser
 
 - 客户端共享 withSyncLock，在有 Web Locks 的浏览器内按账号串行处理，获取锁后重新读取当前待传项和账号，所有路径仍按操作 ID 去重。补充普通页和离线页共同恢复的断言，连续两次验证为 1 次 POST、服务端 1 次计数。
 - 重新运行 `npm run build`、`npm test`（70/70）、`npm run lint`、`npm run test:api`、`node tests/pwa-browser.mjs`、`node tests/offline-study-browser.mjs` 和 `git diff --check` 均通过，环境如上。3847 当前 PID 47066，临时库不变。本地轮数估计 37。下一步检查极端存储故障及最终交接。
+
+## 阶段五 · 位置写入恢复和最终交接（通过，待集成）
+
+- 接续 a9c4b4d。专项模拟答案已写入但位置写入被拒，首次测试发现清空已确认操作后第一题选项变回 null。现在公共提交函数在发送前根据相同操作 ID 和单词 ID 修复缺失位置，仍写不进时明确提示并保留待传项。另测归档及损坏副本可移除且不丢待传记录。公开资源缓存升到 `lexi-pwa-public-v3`，升级验证临时使用 v4-browser-test 并已复原。最终源码范围用 `git diff --stat e40dab0..HEAD` 核对。
+- 最终运行 `npm test` **72/72**、`npm run lint`、`npm run build`（类型检查、32 个页面）、`npm run test:api`、`node tests/pwa-browser.mjs`、`node tests/offline-study-browser.mjs` 均通过。复现采用阶段三命令。已核对差异和暂存范围。主仓两份 CSV 和未跟踪测试保持原状，3000 仍为原 PID 44272。未操作正式库，未改依赖、版本、账号 API、学习统计、README 或 PLAN。未推送、合并或发布。
+- 旧预览 47066 已由本任务停止以重建。最新生产预览保留在本机 http://127.0.0.1:3847/wordbooks ，Next PID 47402，curl 返回 200。仅此预览仍在运行。测试数据目录 `/tmp/lexi-offline-study.IPprM5/database`，临时截图同上，无需保留其他未提交源码。本地轮数收尾估计 43，未达预警。
+- 体验时用独立 Chrome 配置文件和临时账号，避免与 3000 共用主机 Cookie。先在线登录，进入“我的词书”选择词书，准备成功后可点“打开离线练习”。在该上下文模拟离线，重开 /app 或 /study，进入已准备的词书，答题后刷新应从首个未答词继续。恢复网络应见 0 条待同步。可在在线词书页或离线列表移除副本。若另有等待中的更新，由用户启用。
+- 边界为已准备词书的独立逐词练习。原今日学习、错题排期、统计服务与编辑等完整界面仍需联网打开。联网补传需要打开词舟，关闭全部页面后在下次打开时重试。浏览器无 Web Locks 时多页可能重复发送，服务端按相同 ID 去重。登录过期只能在联网核实后锁定。退出锁定保留本机副本，清除站点存储或浏览器回收空间可能删除未传记录，建议只在私人设备准备并先同步再清理。副本为准备时快照，要刷新副本可移除后重新准备。
+- 未做系统级安装、手机实机、Safari、真实磁盘耗尽和公网验证。额度不足使用写入异常模拟。AI 与原创词库独立脚本未重跑，未涉及这两项功能。下一步由协调窗口审阅并集成，合并本分支 HANDOFF 摘要，集成版再运行上述回归并更新主文档，优先复验手机重开和跨版本更新。不在此目录合并其他任务。

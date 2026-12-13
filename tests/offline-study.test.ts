@@ -96,6 +96,35 @@ test("storage denial never marks a failed preparation or answer as saved", () =>
   assert.equal(pendingCount("a"), 1);
 });
 
+test("a saved answer repairs an interrupted position write before it leaves the outbox", async () => {
+  prepare();
+  denied = BOOK_PREFIX;
+  assert.throws(choose, /练习位置未保存/);
+  denied = "";
+  globalThis.fetch = async (path, init) => {
+    if (path === "/api/account") return Response.json(account("a"));
+    const { operations } = JSON.parse(String(init?.body));
+    return Response.json({ ...account("a"), revision: 1, acknowledged: [operations[0].id] });
+  };
+  await reconnect("a");
+  assert.equal(pendingCount("a"), 0);
+  assert.equal(first().pick, 1);
+  assert.throws(choose, /题目已变化/);
+});
+
+test("archiving or damaging a local copy blocks practice without destroying the outbox", () => {
+  prepare();
+  choose();
+  localStorage.setItem(CACHE_PREFIX + "a", JSON.stringify({
+    ...account("a"), progress: { ...createProgress(), bookMetadata: { daily: { archived: true } } },
+  }));
+  assert.equal(offlineBooks("a")[0].unavailable, "已归档");
+  localStorage.setItem(BOOK_PREFIX + "a:daily", "{bad");
+  assert.match(offlineBooks("a")[0].unavailable, /重新准备/);
+  removeBook("a", "daily");
+  assert.equal(pendingCount("a"), 1);
+});
+
 test("a lost reply or invalid acknowledgement retains the exact operation until confirmed", async () => {
   prepare();
   choose();

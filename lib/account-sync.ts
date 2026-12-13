@@ -126,6 +126,11 @@ export function operationBase() {
 }
 function onSyncError(error: unknown, account: Account | null) {
   const code = (error as { status?: number }).status;
+  if (error instanceof DOMException && ["QuotaExceededError", "SecurityError"].includes(error.name)) {
+    setStatus({ phase: "offline", account, pending: account ? operationsFor(account.id).length : 0,
+      message: "练习位置未能保存，待同步记录已保留。请检查浏览器空间和存储权限后重试。" });
+    return;
+  }
   if (account && (code === 401 || code === 409) && activeId() === account.id) setItem(ACCESS_KEY, null);
   setStatus({ phase: code === 401 ? "expired" : "offline", account, pending: account ? operationsFor(account.id).length : 0, message: code ? (error as Error).message : storageBroken ? "暂时无法同步，且浏览器无法暂存。请保留当前页面并恢复连接。" : "暂时连接不上服务器，记录已在此浏览器暂存，恢复连接后会重试。" });
 }

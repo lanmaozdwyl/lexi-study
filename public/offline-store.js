@@ -51,13 +51,32 @@ function validBook(book, id, bookId) {
       /^[0-9a-f-]{36}$/.test(word.operationId) && (word.pick === null || validChoice(word.pick)));
 }
 
+function loadBook(id, key) {
+  const raw = localStorage.getItem(key);
+  let book;
+  try { book = JSON.parse(raw); } catch { return null; }
+  return validBook(book, id, key.slice(bookPrefix(id).length)) ? book : null;
+}
+
+function applyChoices(book, answers) {
+  let dirty = false;
+  for (const word of book.words) {
+    const answer = answers.get(word.operationId);
+    if (word.pick === null && answer?.wordId === word.id && validChoice(answer.choiceIndex)) {
+      word.pick = answer.choiceIndex;
+      dirty = true;
+    }
+  }
+  return dirty;
+}
+
 // A bad snapshot can be removed without deleting the independent answer queue.
 export function offlineBooks(id) {
   const { progress } = accountCache(id);
   const prefix = bookPrefix(id);
   const archived = new Set(Object.keys(progress.bookMetadata ?? {}).filter((key) => progress.bookMetadata[key].archived));
   const operations = readOperations(id);
-  const awaiting = new Map(operations.filter((op) => op.type === "answer").map((op) => [op.id, op.choiceIndex]));
+  const awaiting = new Map(operations.filter((op) => op.type === "answer").map((op) => [op.id, op]));
   const updates = operations.filter((op) => op.type === "wordbook-update" && op.archived !== undefined);
   for (const op of updates) {
     if (op.archived) archived.add(op.bookId);
@@ -65,13 +84,10 @@ export function offlineBooks(id) {
   }
   return keys(prefix).map((key) => {
     const bookId = key.slice(prefix.length);
-    let book;
-    try { book = JSON.parse(localStorage.getItem(key)); } catch { /* Report unreadable copies below. */ }
-    if (!validBook(book, id, bookId)) return { id: bookId, name: "损坏的离线副本", unavailable: "请移除后重新准备" };
+    const book = loadBook(id, key);
+    if (!book) return { id: bookId, name: "损坏的离线副本", unavailable: "请移除后重新准备" };
     if (archived.has(bookId)) return { id: bookId, name: book.name, unavailable: "已归档" };
-    for (const word of book.words) {
-      if (word.pick === null && awaiting.has(word.operationId)) word.pick = awaiting.get(word.operationId);
-    }
+    applyChoices(book, awaiting);
     return book;
   });
 }
@@ -165,7 +181,24 @@ export async function withSyncLock(id, task) {
   }
 }
 
+// A crash between the outbox and position writes must not put an already
+// answered card back into the round once the server confirms its operation.
+function repairPositions(id, operations) {
+  const answers = new Map(operations.filter((op) => op.type === "answer").map((op) => [op.id, op]));
+  if (!answers.size) return;
+  // The regular app also supports memory-only answers when storage is blocked.
+  try { if (offlineOwner() !== id) return; } catch { return; }
+  for (const key of keys(bookPrefix(id))) {
+    const book = loadBook(id, key);
+    if (book && applyChoices(book, answers)) {
+      requireOwner(id);
+      localStorage.setItem(key, JSON.stringify(book));
+    }
+  }
+}
+
 export async function submitBatch(accountId, operations) {
+  repairPositions(accountId, operations);
   const data = await syncRequest("/api/progress", "POST", { accountId, operations });
   if (data.account?.id !== accountId || !data.progress || !Number.isInteger(data.revision) ||
       !Array.isArray(data.acknowledged) || data.acknowledged.length !== operations.length ||

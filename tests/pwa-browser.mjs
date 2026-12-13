@@ -115,14 +115,14 @@ try {
     await caches.open("lexi-pwa-public-obsolete");
     await caches.open("unrelated-test-cache");
   });
-  const updatedWorker = originalWorker.replace('`${CACHE_PREFIX}v2`', '`${CACHE_PREFIX}v3-browser-test`');
+  const updatedWorker = originalWorker.replace('`${CACHE_PREFIX}v3`', '`${CACHE_PREFIX}v4-browser-test`');
   assert.notEqual(updatedWorker, originalWorker);
   await writeFile(workerFile, updatedWorker);
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
   await page.getByRole("button", { name: "启用新版", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
   assert.ok(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)));
-  assert.ok((await page.evaluate(() => caches.keys())).includes("lexi-pwa-public-v2"));
+  assert.ok((await page.evaluate(() => caches.keys())).includes("lexi-pwa-public-v3"));
   await page.getByRole("button", { name: "稍后处理" }).click();
   assert.ok(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)));
   // A later visit must rediscover the waiting update.
@@ -138,9 +138,9 @@ try {
   await until(page, async () => (await navigator.serviceWorker.getRegistration()).active.state === "activated");
   const names = await page.evaluate(() => caches.keys());
   console.log("Update cache names", names);
-  assert.ok(names.includes("lexi-pwa-public-v3-browser-test"));
+  assert.ok(names.includes("lexi-pwa-public-v4-browser-test"));
   assert.ok(names.includes("unrelated-test-cache"));
-  assert.ok(!names.includes("lexi-pwa-public-v2") && !names.includes("lexi-pwa-public-obsolete"));
+  assert.ok(!names.includes("lexi-pwa-public-v3") && !names.includes("lexi-pwa-public-obsolete"));
   await page.getByRole("button", { name: "确认并刷新" }).click();
   await page.getByText("请先在账号页确认记录同步成功，再刷新。当前页面会继续保留。", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
