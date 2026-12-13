@@ -13,6 +13,12 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 修复同地址下一轮并实测题序和默认恢复。Chrome 159 通过新脚本、原学习、离线及导出脚本，双上下文离线后真实 JSON 下载与服务器一致。临时 41944 运行中，待最终核对。
+
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 原版 Chrome 脚本已通过。新脚本发现同地址的下一轮未刷新，调整本轮状态和手机按钮后复测。
+
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 第一轮 100/100、lint、生产构建、临时 API、词书及模拟 AI 通过。旧浏览器检查发现首页入口重名，修正后待复跑，尚未验收浏览器。
+
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 同步专项 4/4，含 SQLite 重传、双设备、隔离、存储异常及模拟导出一致性，tsc 和专项 lint 通过。后续独立生产构建、API 与真实浏览器核验。
 
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 拼写默认关闭，支持首错、纠正、揭晓、重练及 /stats#spelling 查看，原文不入队。96/96、tsc、lint 通过。下一步双设备同步、导出与隔离 Chrome。

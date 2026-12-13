@@ -58,3 +58,13 @@
 }
 .summary details strong { font-size: 12px; color: var(--green-dark); }
 .summary details + details { border-top: 1px solid var(--line); }
+.summary > a { min-height: 42px; font-size: 12px; }
+.settings form > div {
+  position: sticky;
+  bottom: -18px;
+  background: white;
+  padding-block: 10px;
+  margin-bottom: -10px;
+  border-top: 1px solid var(--line);
+}
+.settings form { scroll-padding-bottom: 72px; }

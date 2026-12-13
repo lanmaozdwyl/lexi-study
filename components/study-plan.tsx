@@ -62,7 +62,7 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
 
 export function PlanSummary({ progress, now }: Props) {
   const plan = progress.studyPlan ?? defaultPlan;
-  const { queue, href, label } = studyAction(progress, now);
+  const { queue, href } = studyAction(progress, now);
   const calendar = reviewPlan(progress, now);
   const due = getStudyQueue(progress, "review", now);
   const next = href === "/study?mode=extra" ? getStudyQueue(progress, "extra", now) : queue;
@@ -97,6 +97,9 @@ export function PlanSummary({ progress, now }: Props) {
           })}</ol>
         </div>)}
     </details>}
-    <Link href={due.length ? "/study?mode=review" : href} className="plan-cta">{due.length ? "复习当前词书 · " + due.length + " 词" : label}<ArrowRight size={15} /></Link>
+    {due.length > 0 && <Link href="/study?mode=review" className="text-link">仅复习当前词书 · {due.length} 词</Link>}
+    <Link href={next.length ? href : "/stats"} className="plan-cta">
+      {queue.length ? "按计划开始" : next.length ? "开始额外加练" : "打开复习日历"}<ArrowRight size={15} />
+    </Link>
   </article>;
 }
