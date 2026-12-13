@@ -1,22 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ChartColumn, ChevronLeft, ChevronRight } from "lucide-react";
-import { useAccountSync } from "@/lib/account-sync";
+import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { useStoredProgress } from "@/lib/study-progress";
 import { currentStudyReport, reportHistory } from "@/lib/study-reports";
 import { ReviewAdvice } from "./review-advice";
+import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import styles from "./report.module.css";
 
 type History = ReturnType<typeof reportHistory>;
 type Selection = { history: History; select: (date: string) => void };
 const weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 
+// An expired session may have been discovered by another tab, even when
+// this tab cannot reach the account API. Respect the shared access marker.
+function subscribeOwner(refresh: () => void) {
+  const events = ["storage", "lexi-progress-change", "pageshow", "focus"];
+  events.forEach(event => window.addEventListener(event, refresh));
+  return () => events.forEach(event => window.removeEventListener(event, refresh));
+}
+
+function readableOwner() {
+  const account = currentAccount();
+  try {
+    if (account) return offlineOwner() === account.id ? account.id : null;
+    return localStorage.getItem(ACTIVE_KEY) ? null : "guest";
+  } catch {
+    return account ? null : "guest";
+  }
+}
+
 export function StudyReports() {
   const sync = useAccountSync();
+  const owner = useSyncExternalStore(subscribeOwner, readableOwner, () => null);
   if (sync.phase === "loading") return <p role="status">正在读取学习记录…</p>;
-  if (sync.phase === "expired") return (
+  if (sync.phase === "expired" || owner !== (sync.account?.id ?? "guest")) return (
     <section className="empty-state">
       <h1>请重新登录</h1>
       <p>登录原账号后可查看学习报告，并同步本机暂存的记录。</p>
@@ -24,6 +44,21 @@ export function StudyReports() {
     </section>
   );
   return <Report key={sync.account?.id ?? "guest"} signedIn={!!sync.account} pending={sync.pending} />;
+}
+
+function DateInput({ history: { key, today }, select }: Selection) {
+  // While typing, a native date field can emit a partial year (0002) or a
+  // temporarily out-of-range value. Keep editing without replacing it with today.
+  const [draft, setDraft] = useState<string | null>(null);
+  return <input id="report-date" type="date" value={draft ?? key} max={today}
+    onBlur={() => setDraft(null)}
+    onChange={event => {
+      const { value, validity } = event.currentTarget;
+      if (value && !value.startsWith("0") && validity.valid) {
+        setDraft(null);
+        select(value);
+      } else setDraft(value);
+    }} />;
 }
 
 function Report({ signedIn, pending }: { signedIn: boolean; pending: number }) {
@@ -40,10 +75,10 @@ function Report({ signedIn, pending }: { signedIn: boolean; pending: number }) {
         <Link className={styles.back} href="/stats"><ArrowLeft size={14} />学习统计</Link>
         <h1>学习报告</h1>
       </div>
+      <a className={styles.jump} href="#advice-title">复习建议 ↓</a>
       <div className={styles.date}>
         <label htmlFor="report-date">回顾日期</label>
-        <input id="report-date" type="date" value={key} max={today}
-          onChange={event => select(event.currentTarget.value)} />
+        <DateInput history={history} select={select} />
         <button type="button" onClick={() => select(today)} disabled={today === key}>今天</button>
       </div>
     </header>
@@ -115,7 +150,7 @@ function Week({ history, select }: Selection) {
         </button>;
       })}
     </div>
-    <p className={styles.caption}>统计至 {week.through}，对比 {previous.start} 至 {previous.through}。点选日期查看当天练过的词。</p>
+    <p className={styles.caption}>统计至 <time>{week.through}</time>，对比 <time>{previous.start}</time> 至 <time>{previous.through}</time>。点选日期查看当天练过的词。</p>
     {week.activeDays === 0 && <p className={styles.notice}>
       {history.latest ? "这段时间没有练习记录。" : "还没有带日期的练习记录。完成选择题后就能看到趋势。"}
       {history.latest && <button type="button" onClick={() => select(history.latest)}>看最近一次练习</button>}

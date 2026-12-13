@@ -16,7 +16,7 @@ export function ReviewAdvice({ report, signedIn }: { report: Report; signedIn: b
   ];
   return <aside className={styles.stack} aria-label="当前进度与建议">
     <section className={styles.advice} aria-labelledby="advice-title">
-      <h2 id="advice-title"><Compass size={18} />当前复习建议</h2>
+      <h2 id="advice-title" tabIndex={-1}><Compass size={18} />当前复习建议</h2>
       <h3>{suggestion.title}</h3>
       <p>{suggestion.reason}</p>
       <Link className="button button-light" href={suggestion.href}>{suggestion.label}<ArrowRight size={16} /></Link>

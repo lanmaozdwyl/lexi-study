@@ -20,6 +20,9 @@
 .header { margin-bottom: 23px; gap: 16px; }
 .header h1 { font-size: clamp(27px, 3vw, 34px); line-height: 1.25; letter-spacing: -.04em; font-weight: 700; }
 .back { color: var(--green); font-size: 13px; font-weight: 600; min-height: 44px; width: fit-content; }
+.jump { display: none; }
+.advice h2 { scroll-margin-top: 40px; }
+.caption time { white-space: nowrap; }
 .header .back { margin-top: -12px; }
 .back:hover, .source summary:hover, .notice button:hover { text-decoration: underline; }
 .date { flex-wrap: wrap; color: var(--secondary); font-size: 13px; }
@@ -127,6 +130,7 @@
 }
 @media (max-width: 1010px) {
   .columns { grid-template-columns: minmax(0, 1fr); }
+  .jump { display: flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 600; }
 }
 @media (max-width: 620px) {
   .header { margin-bottom: 16px; }

@@ -174,6 +174,14 @@ async function checkReport(page, snapshot) {
   assert.match(await advice.innerText(), /先练 2 个/);
   await checkLayout(page, "reports", [1280, 390, 320]);
 
+  await page.locator('main a[href="#advice-title"]').tap();
+  await page.waitForFunction(() => {
+    const target = document.querySelector("#advice-title").getBoundingClientRect();
+    return target.top >= 0 && target.bottom < innerHeight - 80;
+  });
+  if (process.env.LEXI_REPORTS_SHOTS) await page.screenshot({
+    path: join(process.env.LEXI_REPORTS_SHOTS, "advice-320.png"),
+  });
   await button(page, "前一天").tap();
   assert.equal(await date(page).inputValue(), "2024-12-31");
   await button(page, "后一天").tap();
@@ -186,6 +194,16 @@ async function checkReport(page, snapshot) {
   await button(page, "2024-12-30 练过 1 词，上周同日 2 词").tap();
   assert.equal(await day.locator("li").count(), 1);
   assert.match(await day.innerText(), /首次有记录 0 词/);
+  // Type into the native year segment instead of setting a complete value.
+  await button(page, "今天").tap();
+  assert.equal(await date(page).inputValue(), "2025-01-01");
+  await date(page).focus();
+  await page.keyboard.type("2024");
+  await page.keyboard.press("Tab");
+  assert.equal(await date(page).inputValue(), "2024-01-01");
+  await date(page).fill("2025-01-02");
+  await date(page).blur();
+  assert.equal(await date(page).inputValue(), "2024-01-01");
   await date(page).fill("2024-03-10");
   await button(page, "后一天").press("Space");
   assert.equal(await date(page).inputValue(), "2024-03-11");
@@ -292,8 +310,17 @@ async function checkSwitch(page, id) {
   assert.deepEqual(empty.progress.words, {});
   await date(page).fill("2024-12-31");
   assert.deepEqual(await server(page), empty);
-  await other.close();
+  // One tab learns that the session expired. A failed refresh in the other
+  // must not unlock the retained account cache.
   await page.context().clearCookies();
+  await other.reload();
+  await other.getByText(/登录已过期/).first().waitFor();
+  await page.route("**/api/account", route => route.abort());
+  await page.reload();
+  await other.close();
+  await heading(page, "请重新登录").waitFor();
+  assert.equal(await date(page).count(), 0);
+  await page.unroute("**/api/account");
   await page.reload();
   await heading(page, "请重新登录").waitFor();
   assert.equal(await date(page).count(), 0);
