@@ -100,6 +100,7 @@ function Report({ progress }: { progress: StudyProgress }) {
             <span>现在可复习</span>
             <strong>{plan.due.length} <small>词</small></strong>
             <p>{nextTime ? "下一批将于 " + nextTime + " 到期" : plan.due.length ? "所有已排期的词都已到期" : "学过的词会按答题情况安排复习"}</p>
+            {plan.batch.length < plan.due.length && <p>本轮复习 {plan.batch.length} 词，剩下 {plan.due.length - plan.batch.length} 词可继续分轮复习。</p>}
             <Link className="button button-light" href={plan.due.length ? "/study?mode=review-all" : "/mistakes"}>
               <RotateCcw size={15} />{plan.due.length ? "跨词书复习" : "查看错题本"}
             </Link>

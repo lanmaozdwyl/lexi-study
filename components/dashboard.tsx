@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
 import { StarterShelf } from "./starter-shelf";
 import { formatCount } from "@/lib/study-data";
 import { catalogBooks, catalogWords, catalogBookWords } from "@/lib/study-catalog";
 import { useAccountSync } from "@/lib/account-sync";
-import { setDailyGoal, useStoredProgress } from "@/lib/study-progress";
+import { PlanSettingsForm, PlanSummary } from "./study-plan";
+import { useStoredProgress } from "@/lib/study-progress";
 import { studyAction } from "@/lib/study-insights";
-import { getBookStats, getProgressStats, getStudyQueue } from "@/lib/study-engine";
+import { dueWords, newWordsOn } from "@/lib/study-planner";
+import { dateKey, getBookStats, getProgressStats } from "@/lib/study-engine";
 
 const subscribe = () => () => {};
 
@@ -26,7 +28,8 @@ function DashboardContent() {
   const now = new Date();
   const stats = getProgressStats(progress, now);
   const action = studyAction(progress, now);
-  const allDue = getStudyQueue(progress, "review-all", now).length;
+  const allDue = dueWords(progress, now, true).length;
+  const capped = progress.studyPlan?.newLimit != null && newWordsOn(progress, dateKey(now)) >= progress.studyPlan.newLimit;
   const { week } = stats;
   const chartMax = Math.max(4, ...week.map((item) => item.value));
   const dailyPercent = Math.min(100, Math.round((stats.dailyDone / progress.dailyGoal) * 100));
@@ -45,14 +48,9 @@ function DashboardContent() {
           <h1>{greeting}，<em>{sync.account?.displayName ?? "学习者"}。</em></h1>
           <p className="page-lede">{action.queue.length
             ? `${activeBook.name} · 本轮复习 ${action.queue.length - newToday} 词，新学 ${newToday} 词。`
-            : bookStats.percent === 100 ? "当前词书已学完，可以换书或查看接下来的复习安排。" : "今日目标已完成，可以休息，也可以再学一组。"}</p>
+            : capped ? "今天的新词额度已用完。可以继续复习，或调整学习计划。" : bookStats.percent === 100 ? "当前词书已学完，可以换书或查看接下来的复习安排。" : "今日目标已完成，可以休息，也可以再学一组。"}</p>
         </div>
-        <div className="welcome-actions"><details className="goal-control"><summary><Target size={15} />每日 {progress.dailyGoal} 词</summary><form onSubmit={(event) => {
-          event.preventDefault();
-          const value = Number(new FormData(event.currentTarget).get("goal"));
-          setDailyGoal(value);
-          event.currentTarget.closest("details")?.removeAttribute("open");
-        }}><label htmlFor="daily-goal">每天练习多少个不同的词？</label><div><input key={progress.dailyGoal} id="daily-goal" name="goal" type="number" min="1" max="100" defaultValue={progress.dailyGoal} required /><button type="submit" className="button button-primary">保存目标</button></div><small>1–100 词；复习同样计入当天目标。</small></form></details><Link href={action.href} className="button button-primary"><Sparkles size={17} />{action.label}<ArrowRight size={16} /></Link></div>
+        <div className="welcome-actions"><PlanSettingsForm key={JSON.stringify([sync.account?.id, progress.dailyGoal, progress.studyPlan])} progress={progress} owner={sync.account?.id} now={now} /><Link href={action.href} className="button button-primary"><Sparkles size={17} />{action.label}<ArrowRight size={16} /></Link></div>
       </section>
 
       <section className="stat-grid" aria-label="学习概况">
@@ -129,6 +127,7 @@ function DashboardContent() {
         </div>
 
         <aside className="right-stack">
+          <PlanSummary progress={progress} now={now} />
           <article className="focus-card">
             <div className="focus-topline"><span><Sparkles size={14} />今日一词</span><span className="focus-index">语境卡片</span></div>
             <div className="focus-word">{focusWord.word}</div>
@@ -137,19 +136,6 @@ function DashboardContent() {
             <p className="focus-context">{focusWord.context}</p>
             <Link href={`/study/${focusWord.id}`} className="focus-link">放进语境里学 <ArrowRight size={15} /></Link>
             <span className="focus-watermark">Aa</span>
-          </article>
-
-          <article className="panel plan-panel">
-            <div className="panel-heading compact">
-              <div><span className="section-kicker">当前词书</span><h2>今天的安排</h2></div>
-              <span className="plan-count">{stats.dueToday + newToday} <small>词</small></span>
-            </div>
-            <div className="plan-list">
-              <Link href={stats.dueToday ? "/study?mode=review" : "/stats"} className="plan-item"><span className="plan-symbol review"><RotateCcw size={15} /></span><div><strong>间隔复习</strong><small>当前词书已到期的词</small></div><span className="plan-number">{stats.dueToday}</span></Link>
-              <Link href={action.href} className="plan-item"><span className="plan-symbol new"><Sparkles size={15} /></span><div><strong>{action.queue.length ? "本轮新词" : action.label}</strong><small>{action.queue.length ? "复习后继续学新词" : "今日计划已结束"}</small></div><span className="plan-number">{newToday}</span></Link>
-              <div className="plan-item"><span className="plan-symbol done"><Check size={15} /></span><div><strong>完成今日目标</strong><small>保持轻松、稳定的节奏</small></div><span className="plan-number">{dailyPercent}%</span></div>
-            </div>
-            <Link href={stats.dueToday ? "/study?mode=review" : "/stats"} className="plan-cta">{stats.dueToday ? "复习当前词书" : "查看复习日历"} <ArrowRight size={15} /></Link>
           </article>
 
           <article className="quote-card">

@@ -11,3 +11,10 @@
 - 计划设置与拼写结果须通过本地恢复、服务端校验和正常导出。仅在 lib/study-engine.ts 等进度类型及标准化路径接入可选 studyPlan 和 spelling，在 lib/study-progress.ts、sync-types.ts、sync-engine.ts 及必要的 account-sync.ts / server/validation.ts 中增加 study-plan、spelling-attempt 的入队、合并和校验。沿用原账号、操作 ID、重传和权限。若数据库或导出已有通用逻辑直接复用，仅在必要时接入新的白名单字段。无表结构变更，不接触 B 的收藏与自评。
 - 首页预测、结果页与实际学习队列需共用同一套组题规则。限于 dashboard、study-room、study-insights、recall-practice 相关入口与新模块、局部样式及专项测试。拼写原文仅作当场核对。
 - 初始化仅本报告和 HANDOFF，未验收功能。下一步安装锁定依赖、查 Next 指南，再逐段完成学习计划、优先调度、可选拼写、同步和浏览器回归。
+
+## 一、个人计划
+
+- 初始化 9956f9b 之后执行 npm ci，沿用锁文件，出现基线 ESLint peer 警告，安装完成。已读本地 Next 16.5.1 的客户端边界、use client、CSS Modules 指南。新增 lib/study-planner.ts、components/study-plan.tsx 与局部样式、tests/study-planner.test.ts。接入 dashboard、study-room、study-stats 及前述计划相关公共文件。数据库文件只接入已有事务分支，导出直接使用 readServerProgress，无须改路由。
+- 每日目标沿用 dailyGoal（1–100，默认 6）。可选 studyPlan 含 newLimit（0–100）、reviewLimit（1–100）、order（review-first / new-first）、updatedAt。两项上限 null 表示不限。恢复默认保留时间戳，旧设备迟到不恢复旧设置。study-plan 只在改变目标或重置时携带 dailyGoal，沿用原 goal_at。手动合并填补缺失计划，已有计划优先。
+- 今日按设备自然日和 activity 中首次出现的词条 ID 扣新词额度。旧 v1 无日期只能从首次可靠活动起算。重复练习和归档不返还额度。额外加练仍一次最多 5 个，受新词额度限制，直接单词点练仍可用，首次作答消耗额度。混合轮次最多 dailyGoal 道，达到目标后可继续复习。单书和跨书复习不限轮数。首页、日历区分全部已到期、本轮、稍后到期。
+- 首次直接 tsc 缺少 LayoutProps，执行 next typegen 生成本工作树的路由类型后 tsc --noEmit 通过。npm test 90/90（新增 4 项），npm run lint 通过。尚未做生产 API 或浏览器检查。端口未启动，轮数本地估计最近 14。下一步验证可解释的复习排序。

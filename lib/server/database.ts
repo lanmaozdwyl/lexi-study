@@ -1,3 +1,4 @@
+import { applyPlan } from "../study-planner.ts";
 import { applyBookUpdate } from "../book-management.ts";
 import Database from "better-sqlite3";
 import { mkdirSync, chmodSync } from "node:fs";
@@ -82,8 +83,9 @@ export function applyOperations(db: Database.Database, account: Account, operati
       else if (op.type === "wordbook-update") progress = applyBookUpdate(progress, op, op.at);
       else if (op.type === "import") progress = mergeProgress(progress, op.progress);
       else {
+        if (op.type === "study-plan") progress = applyPlan(progress, op.plan, op.at);
         if (op.dailyGoal !== undefined && op.at >= goalAt) { progress.dailyGoal = op.dailyGoal; goalAt = op.at; }
-        if (op.activeWordbook !== undefined && op.at >= bookAt) { progress.activeWordbook = op.activeWordbook; bookAt = op.at; }
+        if (op.type === "preferences" && op.activeWordbook !== undefined && op.at >= bookAt) { progress.activeWordbook = op.activeWordbook; bookAt = op.at; }
       }
       revision++;
     }

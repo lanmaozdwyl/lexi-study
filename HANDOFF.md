@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 计划设置、首页实际队列、复习日历与入队已接通。默认目标 6，复习优先，两项上限不限。已过 90/90、lint 和生成路由类型后的 tsc。尚未验证浏览器与生产 API，下一步复习优先策略。
+
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 已从 eb807bf 创建并挂接 `/Users/lanmao/.codex/worktrees/study-planner/lexi-study`，分支 codex/study-planner。临时根 /tmp/lexi-study-planner.W3wuqY，预留 127.0.0.1:41944。仅建交接，未启动服务、未做功能验证。下一步按报告先做计划。
 
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
