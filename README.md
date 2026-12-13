@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 词舟（暂定名）
 
-## Getting Started
+面向桌面和手机浏览器的英语词汇学习网站。当前版本 **0.5** 已包含本地学习、账号注册/登录、服务端持久化、跨设备同步、自定义词书导入和词书管理。适合在 Mac mini 上进行小范围内测。
 
-First, run the development server:
+总体方向、参考网站和阶段验收见 [总体计划书](PLAN.md)；接手开发前先读 [项目交接](HANDOFF.md)，再核对代码和运行状态。
+
+## 本地运行
+
+需要 Node.js **22.6 或更新版本**。
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- 学习空间：http://localhost:3000/app
+- 账号与同步：http://localhost:3000/account
+- 导入词书：http://localhost:3000/wordbooks/import
+- 产品介绍：http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+同一 Wi-Fi 下让手机访问：
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev -- --hostname 0.0.0.0
+```
 
-## Learn More
+在手机上打开 `http://<Mac mini 的局域网 IP>:3000`，电脑与手机登录相同账号即可同步。手机上的 `localhost` 指手机自身，应使用 Mac mini 的 IP。局域网地址可在 macOS“系统设置 → 网络”查看。
 
-To learn more about Next.js, take a look at the following resources:
+生产构建与运行：
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+npm run start -- --hostname 0.0.0.0 --port 3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+这会在本机和局域网提供网站，不会自动配置公网域名、端口转发或 HTTPS。
 
-## Deploy on Vercel
+## 已实现
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- 介绍页、学习仪表盘、词书分类搜索、单词搜索、错题本、电脑与手机布局。
+- 内置 8 个体验词条，按词书组织成不同题目集合；另提供含 12 个原创词条的导入模板。
+- CSV / TSV 词书导入：UTF-8 编码，支持中英文表头、引号内的逗号与换行，显示行号和具体格式问题。
+- 导入前预览全部选择题，可从词表释义自动生成三个干扰项，也可逐题提供干扰项。
+- 自定义内容接入词书筛选、搜索、今日学习、单词练习、错题和到期复习，并随账号跨设备同步。
+- 相同内容使用稳定词书编号，重复导入不重复创建或重置进度；修改内容后作为新版本词书导入。
+- 词书详情显示全部词条、例句、释义、解析与选项；支持关键词搜索和未学/已学/待巩固/到期复习筛选。
+- 自定义词书可修改显示名称、导出 CSV、归档和恢复，名称与归档状态跨设备同步；归档不删除内容、答题历史或排期。
+- 每日目标 1–100 词，默认 6 词；一天内反复练同一个词只计一次，新词与复习均计入目标。
+- 今日学习优先到期复习，再用新词补足目标；单独复习入口只出到期题目。
+- 答错立即加入错题本，10 分钟后到期；可单词重练或整组巩固，答对后移出错题本。
+- 答对后依次安排 1、3、7、14、30 天复习，之后保持 30 天。提前练习不推迟已安排的复习。基础排期规则并非 FSRS。
+- 每题立即记录，本轮顺序固定；结果页显示实际完成数、正确数、正确率和待巩固词。
+- 实际今日数量、近七天活动、词书进度与连续学习天数；跨日更新。
+- 数字键 1–4 作答、Enter 下一题，Command/Ctrl + K 搜索。
+- 用户名/密码注册、登录、退出；昵称、独立账号进度与 30 天会话。
+- 密码使用随机盐和 scrypt 哈希；会话 Cookie 为 HttpOnly、SameSite=Lax，数据库只保存令牌哈希。HTTPS 时启用 Secure。
+- 登录后自动同步答案、每日目标和当前词书；两台设备或多个标签页的不同答题记录都能保留。
+- 同步使用唯一操作 ID 和数据库事务，重试不重复计数；服务器根据所选选项判分，不接受客户端传入正确与否。
+- 已加载的页面断网后可继续答题，操作先暂存在浏览器，恢复连接、返回页面或定期刷新时补传。登录过期后保留待传记录，重新登录原账号再补传。
+- 注册时可带入本地体验进度；登录已有账号后可手动合并，本地体验数据另行保留。
+- 旧版本地格式迁移、损坏数据校验、存储写入失败提示、SQLite 在线备份与完整性检查。
+- PWA Manifest；尚未加入 Service Worker，不支持离线打开或刷新网站。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 导入自己的词表
+
+在“我的词书”点击“导入词书”，下载 `public/templates/wordbook-template.csv` 作为参考。无需调用外部模型。
+
+必填列：
+
+| 列名 | 内容 |
+| --- | --- |
+| `word` / 单词 | 英文单词或短语，最长 80 个字符 |
+| `meaning` / 释义 | 当前例句中的中文含义，最长 100 个字符 |
+| `context` / 例句 | 包含完整目标词的英文句子，最长 500 个字符 |
+
+可选列：`phonetic`（音标）、`partOfSpeech`（词性）、`explanation`（解析）、`unit`（主题），以及 `distractor1`、`distractor2`、`distractor3`（三个干扰项）。Excel 编辑后请另存为 **CSV UTF-8**；目前不直接读取 `.xlsx`。
+
+未提供干扰项时，词表必须至少有 4 种不同释义，系统从其他词条释义生成选项。只有一个词时也可以导入，但需填写完整三个干扰项。上传后可预览全部题目；格式检查不判断内容的教学质量，请审核语境与选项是否适合。
+
+当前每份上传不超过 200 KB、每本不超过 100 个词；每个学习空间最多保存 10 本自定义词书、合计 500 个词。自定义词书可在未登录时本地使用，注册时或登录后合并到账号。内容来源与使用权确认在导入时填写。
+
+同一份内容在不同设备导入会得到相同编号，保留进度；与内置词书同名的单词也使用独立编号，避免不同例句与题目互相覆盖。点击词书名称或“查看词条与管理”进入详情页，可修改显示名称、导出 CSV 和归档。归档后移出搜索、今日计划与错题练习，在“已归档”分类恢复后继续使用已有进度；归档内容仍占用词书容量。旧设备补传较早的名称或归档操作不会覆盖较新的操作。
+
+导出 CSV 包含词条、例句、解析和完整干扰项，不包含账号、答题记录或复习排期；学习记录的备份请用下方数据库备份命令。普通内容重新导入会复用原词书与进度。为了防止表格软件执行公式，带公式前缀的导出字段会加文本引号，这类内容重新导入会形成新的内容版本。
+
+当前未提供永久删除或原位修改题目内容；需要修改题目时，可导出后编辑，再通过导入预览创建新版本。
+
+## 数据与备份
+
+服务端数据库：`data/lexi.sqlite`，首次访问账号接口时自动创建。用户、会话、进度和已处理的同步记录都在其中。`data/` 已加入 `.gitignore`，不会进入 Git。
+
+```bash
+npm run backup
+```
+
+备份写入 `data/backups/`，使用 SQLite 在线备份接口，支持服务运行时备份，并验证完整性。建议将生成的备份另外复制到独立磁盘。
+
+恢复时先停止网站服务，保留当前整个 `data/` 目录作为回退，再把所选备份放到一个新的数据目录并命名为 `lexi.sqlite`，用 `LEXI_DATA_DIR` 指向新目录重启。不要在服务运行时直接覆盖数据库或混用旧的 `-wal`/`-shm` 文件。
+
+可选环境变量：
+
+| 变量 | 用途 |
+| --- | --- |
+| `LEXI_DATA_DIR` | 数据目录绝对路径，默认项目下 `data/` |
+| `LEXI_APP_ORIGIN` | 固定公开访问源，例如 `https://example.cn`。反向代理部署时配置，用于请求来源验证和 Secure Cookie。局域网多地址测试时可留空。 |
+
+浏览器里的本地体验进度使用 `lexi-study-progress-v2`；账号缓存与待传记录按账号 ID 分开保存。旧版 `v1` 单词/错题可迁移，但不复制没有可靠日期的固定统计。退出账号后回到独立的本地体验空间。共享设备上应留意浏览器仍保有本地缓存。
+
+## 验证
+
+```bash
+npm run test
+npm run lint
+npm run build
+npm run test:api
+```
+
+`test:api` 需要先构建，它会启动独立端口、使用临时数据库，验证注册/登录、双会话同步、账号隔离、重传去重、跨源请求拦截、退出、自定义词书导入与作答、内容隔离和校验、跨设备改名/归档/恢复、页面路由与备份，最后移除测试数据。不会创建到正式数据库中。
+
+## 当前边界与下一阶段
+
+当前为内测账号系统，尚无密码找回、邮箱验证、管理后台和公网 HTTPS 配置。单机 SQLite 适合当前内测；多实例服务需迁移到共享数据库。HTTP 局域网预览没有传输加密，内测请使用独立测试密码；公网账号服务应先配置 HTTPS、访问策略和流量限制。
+
+内置考试词书仍是体验选词，并非完整官方词库；没有 AI 判题。接下来完善题目内容编辑，再接入服务端 AI 翻译点评，完善密码找回、数据管理和正式部署。未来 Android 客户端可复用服务端 API。

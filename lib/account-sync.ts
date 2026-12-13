@@ -1,0 +1,246 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { normalizeProgress, type StudyProgress } from "./study-engine.ts";
+import { addImportedBook, applyPending } from "./sync-engine.ts";
+import type { Account, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
+
+const ACTIVE_KEY = "lexi-active-account-v1";
+const CACHE_PREFIX = "lexi-account-cache-v1:";
+const OP_PREFIX = "lexi-pending-v1:";
+const EVENT = "lexi-progress-change";
+type Cache = ServerProgress;
+const caches = new Map<string, Cache>();
+const pendingMemory = new Map<string, SyncOperation>();
+const acknowledgedInMemory = new Set<string>();
+let activeMemory: string | null = null;
+let storageBroken = false;
+let generation = 0;
+let lastOperationTime = 0;
+let flushPromise: Promise<void> | undefined;
+let refreshPromise: Promise<void> | undefined;
+let started = false;
+let status: SyncStatus = { phase: "loading", account: null, pending: 0, message: "" };
+const serverStatus = status;
+
+function emit() { if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT)); }
+function setStatus(update: Partial<SyncStatus>) { status = { ...status, ...update }; emit(); }
+function setItem(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+    return true;
+  } catch { storageBroken = true; return false; }
+}
+function activeId() {
+  if (storageBroken) return activeMemory;
+  try { return window.localStorage.getItem(ACTIVE_KEY); }
+  catch { return activeMemory; }
+}
+function cacheFor(id: string | null): Cache | null {
+  if (!id) return null;
+  try {
+    const saved = window.localStorage.getItem(CACHE_PREFIX + id);
+    if (saved) {
+      const cache: Cache = JSON.parse(saved);
+      if (cache.account?.id === id && typeof cache.revision === "number") {
+        cache.progress = normalizeProgress(cache.progress);
+        const current = caches.get(id);
+        if (!current || current.revision <= cache.revision) caches.set(id, cache);
+      }
+    }
+  } catch { /* The last readable cache remains available in memory. */ }
+  return caches.get(id) ?? null;
+}
+function storeCache(incoming: ServerProgress) {
+  const current = cacheFor(incoming.account.id);
+  const cache = current && current.revision > incoming.revision ? current : { ...incoming, progress: normalizeProgress(incoming.progress) };
+  caches.set(cache.account.id, cache);
+  setItem(CACHE_PREFIX + cache.account.id, JSON.stringify(cache));
+  return cache;
+}
+function activate(account: Account) {
+  activeMemory = account.id;
+  setItem(ACTIVE_KEY, account.id);
+}
+function operationPrefix(id: string) { return OP_PREFIX + id + ":"; }
+function operationsFor(id: string): SyncOperation[] {
+  const prefix = operationPrefix(id);
+  const result = new Map<string, SyncOperation>();
+  for (const [key, op] of pendingMemory) if (key.startsWith(prefix)) result.set(key, op);
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (!key?.startsWith(prefix) || acknowledgedInMemory.has(key)) continue;
+      const op: SyncOperation = JSON.parse(window.localStorage.getItem(key)!);
+      if (typeof op.id === "string" && ["answer", "preferences", "import", "wordbook-import", "wordbook-update"].includes(op.type)) result.set(key, op);
+    }
+  } catch { /* Keep in-memory pending operations if storage is blocked. */ }
+  return [...result.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+}
+function acknowledge(id: string, ids: string[]) {
+  for (const operationId of ids) {
+    const key = operationPrefix(id) + operationId;
+    pendingMemory.delete(key);
+    if (!setItem(key, null)) {
+      // Avoid looping on an acknowledged record if storage deletion is blocked.
+      // A reload may resend it; server-side deduplication still prevents double counting.
+      acknowledgedInMemory.add(key);
+    }
+  }
+}
+export function accountProgressSnapshot(): string | null {
+  if (typeof window === "undefined") return null;
+  const cache = cacheFor(activeId());
+  return cache ? JSON.stringify(applyPending(cache.progress, operationsFor(cache.account.id))) : null;
+}
+export function currentAccount() {
+  return typeof window === "undefined" ? null : cacheFor(activeId())?.account ?? null;
+}
+export function queueOperation(operation: SyncOperation) {
+  const account = currentAccount();
+  if (!account) return false;
+  activeMemory = account.id;
+  const key = operationPrefix(account.id) + operation.id;
+  if (!setItem(key, JSON.stringify(operation))) pendingMemory.set(key, operation);
+  setStatus({ account, pending: operationsFor(account.id).length, message: storageBroken ? "此浏览器无法暂存，离开页面前请确认同步成功。" : status.message });
+  void flushSync().then(() => {
+    if (status.phase === "ready" && operationsFor(account.id).length) void flushSync();
+  });
+  return true;
+}
+function newOperationId() {
+  // getRandomValues also works on HTTP LAN previews where randomUUID is unavailable.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map((value) => value.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+export function operationBase() {
+  lastOperationTime = Math.max(Date.now(), lastOperationTime + 1);
+  return { id: newOperationId(), at: new Date(lastOperationTime).toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" };
+}
+async function api(path: string, method = "GET", body?: unknown) {
+  const response = await fetch(path, { method, credentials: "same-origin", cache: "no-store", headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
+  const result = await response.json();
+  if (!response.ok) throw Object.assign(new Error(result.error || "请求未完成，请稍后重试。"), { status: response.status });
+  return result;
+}
+function onSyncError(error: unknown, account: Account | null) {
+  const code = (error as { status?: number }).status;
+  setStatus({ phase: code === 401 ? "expired" : "offline", account, pending: account ? operationsFor(account.id).length : 0, message: code ? (error as Error).message : storageBroken ? "暂时无法同步，且浏览器无法暂存。请保留当前页面并恢复连接。" : "暂时连接不上服务器，记录已在此浏览器暂存，恢复连接后会重试。" });
+}
+export function refreshAccount(): Promise<void> {
+  if (refreshPromise) return refreshPromise;
+  const epoch = generation;
+  refreshPromise = (async () => {
+    try {
+      const data: ServerProgress | { account: null } = await api("/api/account");
+      if (epoch !== generation) return;
+      if (!data.account) {
+        const cached = currentAccount();
+        setStatus({ phase: cached ? "expired" : "guest", account: cached, pending: cached ? operationsFor(cached.id).length : 0, message: cached ? "登录已过期，请重新登录后继续同步。" : "" });
+        return;
+      }
+      const cache = storeCache(data as ServerProgress);
+      if (currentAccount()?.id !== cache.account.id) activate(cache.account);
+      setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
+    } catch (error) {
+      if (epoch === generation) onSyncError(error, currentAccount());
+    }
+  })().finally(() => { refreshPromise = undefined; });
+  return refreshPromise;
+}
+function nextBatch(id: string) {
+  const batch: SyncOperation[] = [];
+  let bytes = 0;
+  for (const op of operationsFor(id)) {
+    const length = new TextEncoder().encode(JSON.stringify(op)).length;
+    if (batch.length && (bytes + length > 210_000 || batch.length >= 100)) break;
+    batch.push(op); bytes += length;
+  }
+  return batch;
+}
+export function flushSync(): Promise<void> {
+  if (flushPromise) return flushPromise;
+  const epoch = generation;
+  flushPromise = (async () => {
+    let cache = cacheFor(activeId());
+    if (!cache) return;
+    if (status.phase === "expired") return;
+    try {
+      let batch = nextBatch(cache.account.id);
+      while (batch.length && epoch === generation) {
+        setStatus({ phase: "syncing", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
+        const data = await api("/api/progress", "POST", { accountId: cache.account.id, operations: batch }) as ServerProgress & { acknowledged: string[] };
+        if (epoch !== generation || activeId() !== cache.account.id) return;
+        acknowledge(cache.account.id, data.acknowledged);
+        cache = storeCache(data);
+        batch = nextBatch(cache.account.id);
+      }
+      if (epoch === generation) setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
+    } catch (error) {
+      if (epoch === generation) {
+        onSyncError(error, cache.account);
+        if ((error as { status?: number }).status === 409) void refreshAccount();
+      }
+    }
+  })().finally(() => { flushPromise = undefined; });
+  return flushPromise;
+}
+export async function refreshAndSync() {
+  await refreshAccount();
+  if (status.phase === "ready") await flushSync();
+}
+export function startAccountSync() {
+  if (started) return () => {};
+  started = true;
+  void refreshAndSync();
+  const update = () => { void refreshAndSync(); };
+  const storage = () => { emit(); update(); };
+  window.addEventListener("online", update);
+  window.addEventListener("focus", update);
+  window.addEventListener("storage", storage);
+  const timer = window.setInterval(update, 30_000);
+  return () => {
+    started = false;
+    window.removeEventListener("online", update);
+    window.removeEventListener("focus", update);
+    window.removeEventListener("storage", storage);
+    window.clearInterval(timer);
+  };
+}
+export async function authenticate(action: "signup" | "login", credentials: { username: string; password: string; displayName?: string; progress?: StudyProgress }) {
+  const active = currentAccount();
+  if (active && credentials.username.trim().toLowerCase() !== active.username && operationsFor(active.id).length) throw new Error("当前账号还有待同步记录，请先恢复连接完成同步，再切换账号。");
+  const { progress: localProgress, ...fields } = credentials;
+  const data = await api("/api/account", "POST", { action, ...fields, progress: localProgress?.customBooks?.length ? undefined : localProgress }) as ServerProgress;
+  generation++;
+  const cache = storeCache(data);
+  activate(cache.account);
+  setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
+  if (localProgress?.customBooks?.length) queueLocalImport(localProgress);
+  await flushSync();
+  if (status.phase === "ready" && operationsFor(cache.account.id).length) await flushSync();
+  return data.account;
+}
+export function queueLocalImport(progress: StudyProgress) {
+  let projected = normalizeProgress(JSON.parse(accountProgressSnapshot() ?? "{}"));
+  for (const book of progress.customBooks ?? []) projected = addImportedBook(projected, book);
+  for (const book of progress.customBooks ?? []) queueOperation({ ...operationBase(), type: "wordbook-import", book });
+  return queueOperation({ ...operationBase(), type: "import", progress: { ...progress, customBooks: undefined } });
+}
+export async function signOut() {
+  await flushSync();
+  const account = currentAccount();
+  if (account && operationsFor(account.id).length) throw new Error("还有未同步记录，请恢复连接并同步后再退出。");
+  await api("/api/account", "DELETE", {});
+  generation++;
+  activeMemory = null;
+  setItem(ACTIVE_KEY, null);
+  setStatus({ phase: "guest", account: null, pending: 0, message: "" });
+}
+export function useAccountSync() {
+  return useSyncExternalStore((callback) => { window.addEventListener(EVENT, callback); window.addEventListener("storage", callback); return () => { window.removeEventListener(EVENT, callback); window.removeEventListener("storage", callback); }; }, () => status, () => serverStatus);
+}

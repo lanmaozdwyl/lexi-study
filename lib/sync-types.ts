@@ -1,0 +1,14 @@
+import type { BookUpdate } from "./book-management.ts";
+import type { ImportedBook } from "./wordbook-import.ts";
+import type { StudyProgress } from "./study-engine.ts";
+
+export type Account = { id: string; username: string; displayName: string };
+export type SyncOperation = { id: string; at: string; timezone: string } & (
+  | { type: "answer"; wordId: string; choiceIndex: number }
+  | { type: "preferences"; dailyGoal?: number; activeWordbook?: string }
+  | ({ type: "wordbook-update" } & BookUpdate)
+  | { type: "wordbook-import"; book: ImportedBook }
+  | { type: "import"; progress: StudyProgress }
+);
+export type ServerProgress = { account: Account; progress: StudyProgress; revision: number };
+export type SyncStatus = { phase: "loading" | "guest" | "ready" | "syncing" | "offline" | "expired"; account: Account | null; pending: number; message: string };

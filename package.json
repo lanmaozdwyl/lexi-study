@@ -1,20 +1,27 @@
 {
   "name": "lexi-study",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:api": "node --experimental-default-type=module --experimental-strip-types scripts/verify-api.mts",
+    "backup": "node --experimental-strip-types scripts/backup.mts",
+    "test": "node --experimental-default-type=module --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.5.0",
+    "better-sqlite3": "^13.2.0",
+    "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

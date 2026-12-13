@@ -1,0 +1,50 @@
+import { validateBookUpdate, applyBookUpdate } from "../book-management.ts";
+import { catalogBooks, catalogWords } from "../study-catalog.ts";
+import { addImportedBook, mergeProgress } from "../sync-engine.ts";
+import { validateImportedBook } from "../wordbook-import.ts";
+import { createProgress, normalizeProgress, type StudyProgress } from "../study-engine.ts";
+import type { SyncOperation } from "../sync-types.ts";
+
+export function validateOperations(value: unknown, now = Date.now(), progress: StudyProgress = createProgress()): SyncOperation[] {
+  if (!Array.isArray(value) || value.length > 100 || !value.length) throw new Error("每次请同步 1–100 条记录。");
+  let catalog = progress;
+  return value.map((op: unknown) => {
+    if (!op || typeof op !== "object") throw new Error("同步记录格式有误。");
+    const item = op as Record<string, unknown>;
+    if (typeof item.id !== "string" || !/^[a-f0-9-]{36}$/.test(item.id)) throw new Error("记录编号有误。");
+    if (typeof item.at !== "string" || !Number.isFinite(Date.parse(item.at)) || Date.parse(item.at) > now + 5 * 60_000 || Date.parse(item.at) < Date.UTC(2020, 0)) throw new Error("记录时间有误，请检查设备时钟。");
+    if (typeof item.timezone !== "string" || item.timezone.length > 80) throw new Error("时区有误。");
+    try { new Intl.DateTimeFormat("en", { timeZone: item.timezone }).format(); } catch { throw new Error("时区有误。"); }
+    const base = { id: item.id, at: new Date(item.at).toISOString(), timezone: item.timezone };
+    if (item.type === "answer") {
+      const word = catalogWords(catalog).find((word) => word.id === item.wordId);
+      if (!word || typeof item.choiceIndex !== "number" || !Number.isInteger(item.choiceIndex) || item.choiceIndex < 0 || item.choiceIndex >= word.choices.length) throw new Error("单词或选项不存在。");
+      return { ...base, type: "answer", wordId: word.id, choiceIndex: item.choiceIndex };
+    }
+    if (item.type === "preferences") {
+      if (item.dailyGoal === undefined && item.activeWordbook === undefined) throw new Error("设置内容为空。");
+      if (item.dailyGoal !== undefined && (typeof item.dailyGoal !== "number" || !Number.isInteger(item.dailyGoal) || item.dailyGoal < 1 || item.dailyGoal > 100)) throw new Error("每日目标应为 1–100 词。");
+      if (item.activeWordbook !== undefined && !catalogBooks(catalog, true).some((book) => book.id === item.activeWordbook && book.wordIds.length)) throw new Error("词书不可用。");
+      return { ...base, type: "preferences", dailyGoal: item.dailyGoal as number | undefined, activeWordbook: item.activeWordbook as string | undefined };
+    }
+    if (item.type === "wordbook-update") {
+      const update = validateBookUpdate({ bookId: item.bookId as string, name: item.name as string | undefined, archived: item.archived as boolean | undefined }, catalog);
+      catalog = applyBookUpdate(catalog, update, base.at);
+      return { ...base, type: "wordbook-update", ...update };
+    }
+    if (item.type === "wordbook-import") {
+      const book = validateImportedBook(item.book);
+      catalog = addImportedBook(catalog, book);
+      return { ...base, type: "wordbook-import", book };
+    }
+    if (item.type === "import") {
+      if (!item.progress || typeof item.progress !== "object" || (item.progress as Record<string, unknown>).version !== 2) throw new Error("本地进度格式有误。");
+      const extraBooks = (item.progress as StudyProgress).customBooks;
+      if (extraBooks !== undefined && !Array.isArray(extraBooks)) throw new Error("本地词书格式有误。");
+      const imported = normalizeProgress({ ...(item.progress as Record<string, unknown>), customBooks: [...(catalog.customBooks ?? []), ...(extraBooks ?? [])] });
+      catalog = mergeProgress(catalog, imported);
+      return { ...base, type: "import", progress: imported };
+    }
+    throw new Error("不支持的同步操作。");
+  });
+}

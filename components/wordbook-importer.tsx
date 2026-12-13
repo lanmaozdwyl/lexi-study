@@ -1,0 +1,76 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, Download, FileText, Upload, X } from "lucide-react";
+import { useAccountSync } from "@/lib/account-sync";
+import { importWordbook, useStoredProgress } from "@/lib/study-progress";
+import { makeImportedBook, previewWordbook, type ImportPreview } from "@/lib/wordbook-import";
+
+export function WordbookImporter() {
+  const router = useRouter();
+  const sync = useAccountSync();
+  const progress = useStoredProgress();
+  const [name, setName] = useState("");
+  const [source, setSource] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const [error, setError] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const readVersion = useRef(0);
+  const submitted = useRef(false);
+
+  async function loadFile(file?: File) {
+    const version = ++readVersion.current;
+    setShowAll(false); setBusy(false); setError(""); setPreview(null); setSuccess(false); setFileName(file?.name ?? "");
+    if (!file) { setBusy(false); return; }
+    if (!/\.(csv|tsv)$/i.test(file.name)) { setError("请选择 CSV 或 TSV 文件。Excel 中可另存为 CSV UTF-8。"); return; }
+    if (file.size > 200_000) { setError("文件超过 200 KB，请拆分为每本最多 100 个词。"); return; }
+    setBusy(true);
+    try {
+      const bytes = await file.arrayBuffer();
+      let text;
+      try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch { throw new Error("文件编码不是 UTF-8，请在 Excel 中另存为 CSV UTF-8 后再上传。"); }
+      const result = previewWordbook(text, /\.tsv$/i.test(file.name) ? "tsv" : "csv");
+      if (version !== readVersion.current) return;
+      setPreview(result);
+      setName((current) => current || file.name.replace(/\.(csv|tsv)$/i, "").slice(0, 40));
+    } catch (error) { if (version === readVersion.current) setError((error as Error).message); }
+    finally { if (version === readVersion.current) setBusy(false); }
+  }
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitted.current || !preview?.words.length || preview.issues.length || !agreed) return;
+    setError("");
+    try {
+      const book = makeImportedBook(name, source, preview.words, new Date().toISOString());
+      importWordbook(book);
+      submitted.current = true;
+      setSuccess(true);
+    } catch (error) { setError((error as Error).message); }
+  }
+  return <div className="import-page">
+    <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回我的词书</Link>
+    <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入词书</h1><p className="page-lede">上传词表，检查语境和选项，再开始一轮属于自己的练习。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
+    {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {preview?.words.length} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : <div className="import-grid">
+      <form className="panel import-main" onSubmit={submit}>
+        <div className="import-step"><span>01</span><div><h2>选择词表文件</h2><p>CSV / TSV · UTF-8 · 每本 1–100 个词</p></div></div>
+        <label className="file-drop"><Upload size={25} /><strong>{fileName || "选择你的词表"}</strong><span>{busy ? "正在读取与校验…" : "也可将文件拖到这里"}</span><input ref={fileInput} type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" aria-label="选择 CSV 或 TSV 词表" onChange={(event) => { void loadFile(event.target.files?.[0]); }} onDrop={(event) => { event.preventDefault(); void loadFile(event.dataTransfer.files[0]); }} /></label>
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        {preview && <div className="import-validation" role="status">{preview.issues.length ? <><span className="validation-heading"><X size={17} />发现 {preview.issues.length} 处需要修改的内容</span><ul>{preview.issues.slice(0, 15).map((issue, index) => <li key={index}>{issue.row ? `第 ${issue.row} 行：` : ""}{issue.message}</li>)}</ul>{preview.issues.length > 15 && <p>其余问题请修正后重新上传检查。</p>}</> : <span className="validation-heading valid"><Check size={17} />{preview.words.length} 个词全部通过格式校验</span>}</div>}
+        <div className="import-step"><span>02</span><div><h2>给词书起个名字</h2><p>自定义词书 {progress.customBooks?.length ?? 0} / 10 本</p></div></div>
+        <div className="auth-form"><label>词书名称<input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="例如：阅读里遇到的新词" required /></label><label>内容来源<input value={source} onChange={(event) => setSource(event.target.value)} maxLength={200} placeholder="例如：个人整理，例句自行编写" required /></label><label className="auth-checkbox"><input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required /><span>我确认有权使用这些词条、释义和例句。</span></label></div>
+        <button className="button button-primary import-submit" disabled={busy || !preview?.words.length || !!preview.issues.length || !agreed || sync.phase === "loading"} type="submit">生成词书并设为当前<ArrowRight size={16} /></button>
+        <p className="import-save-note">{sync.account ? "保存到当前账号，自动同步到其他设备。" : "保存在当前浏览器；登录或注册后可合并到账号。"}</p>
+      </form>
+      <aside className="import-aside"><article className="panel import-guide"><FileText size={23} /><h2>三列就能开始。</h2><dl><div><dt>word</dt><dd>英文单词或短语</dd></div><div><dt>meaning</dt><dd>语境中的中文含义</dd></div><div><dt>context</dt><dd>包含完整目标词的英文例句</dd></div></dl><p>可选：phonetic（音标）、partOfSpeech（词性）、explanation（解析）、unit（主题）。</p><p>默认从其他词条的释义生成三个干扰项，需要至少 4 种不同释义。你也可以填写 distractor1、distractor2、distractor3，自行设计每题选项。</p><p>请在下方预览题目，确认干扰项适合语境。格式校验通过不代表内容已经过审核。</p><a href="/templates/wordbook-template.csv" download className="text-link">下载含 12 个原创词条的模板<Download size={14} /></a></article></aside>
+    </div>}
+    {!success && preview && !preview.issues.length && <section className="panel import-preview"><div className="panel-heading"><div><span className="section-kicker">导入前，先看一眼</span><h2>练习预览</h2></div><span className="soft-chip">展示 {showAll ? preview.words.length : Math.min(4, preview.words.length)} / {preview.words.length} 词</span></div><div className="import-preview-grid">{preview.words.slice(0, showAll ? undefined : 4).map((word) => <article key={word.word}><strong className="preview-word">{word.word}</strong><p className="preview-context">{word.context}</p><div className="preview-choices">{word.choices.map((choice, index) => <span className={index === word.answerIndex ? "correct" : ""} key={choice}><i>{String.fromCharCode(65 + index)}</i>{choice}{index === word.answerIndex && <Check size={14} />}</span>)}</div></article>)}</div>{preview.words.length > 4 && <button className="button button-soft preview-expand" type="button" onClick={() => setShowAll(!showAll)}>{showAll ? "收起预览" : `检查全部 ${preview.words.length} 道题`}</button>}</section>}
+  </div>;
+}
