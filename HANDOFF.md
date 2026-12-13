@@ -13,6 +13,16 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 数据阶段已通过专项 7/7、npm test 93/93、类型和 lint。500 词双日记录分批带入通过，临时内存 SQLite 验证去重。下一步做 /collection、词书与错题入口和浏览器实测。
+
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 首批专项 6/6 通过。新工作树尚缺 LayoutProps，先用 next typegen 生成再查，补测 500 词带入。
+
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已实现数据结构、同步、合并与校验并写入专项用例。待跑专项、全套和类型检查。
+
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 核对游客带入容量，准备对包含大量收藏的合并请求分批。尚未运行阶段验收，未改请求大小上限。
+
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 初始化 `bc78eb2`，已在报告先记下共享文件的修改范围。收藏与自评分开按时间合并，保留取消与清空。沿用导出和账号队列，待实现并测试。
+
 - 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已在独立分支 `codex/word-collection` 从 0.8.0 固定起点 `eb807bf` 初始化并核对目录。临时库 /tmp/lexi-word-collection.rV1ssk/database，41942 尚未启动。下一步检查共享同步与导出后实现独立收藏及自评，待测试。
 
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。

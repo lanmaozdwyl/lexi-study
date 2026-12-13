@@ -1,4 +1,5 @@
 import { applyBookUpdate, mergeBookMetadata } from "./book-management.ts";
+import { applyCollectionUpdate, mergeWordCollection } from "./word-collection.ts";
 import { applyAnswer, normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { catalogWords } from "./study-catalog.ts";
 import { validateImportedBook, MAX_BOOKS, MAX_CATALOG_WORDS, type ImportedBook } from "./wordbook-import.ts";
@@ -13,6 +14,7 @@ export function mergeProgress(current: StudyProgress, incoming: StudyProgress) {
   }
   const metadata = mergeBookMetadata(result.bookMetadata, incoming.bookMetadata);
   if (Object.keys(metadata).length) result.bookMetadata = metadata;
+  if (incoming.wordCollection) result.wordCollection = mergeWordCollection(result.wordCollection, incoming.wordCollection);
   for (const [id, word] of Object.entries(incoming.words)) {
     const old = result.words[id];
     if (!old) result.words[id] = word;
@@ -49,6 +51,7 @@ export function applyPending(progress: StudyProgress, operations: SyncOperation[
       if (word) result = applyAnswer(result, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
     } else if (op.type === "wordbook-import") result = addImportedBook(result, op.book);
     else if (op.type === "wordbook-update") result = applyBookUpdate(result, op, op.at);
+    else if (op.type === "word-collection") result = applyCollectionUpdate(result, op);
     else if (op.type === "import") result = mergeProgress(result, op.progress);
     else result = { ...result, ...(op.dailyGoal !== undefined ? { dailyGoal: op.dailyGoal } : {}), ...(op.activeWordbook !== undefined ? { activeWordbook: op.activeWordbook } : {}) };
   }

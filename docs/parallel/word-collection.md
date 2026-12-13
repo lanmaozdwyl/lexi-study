@@ -6,3 +6,22 @@
 - 本轮仅用 `/tmp/lexi-word-collection.rV1ssk`。LEXI_DATA_DIR 为该目录下 database，LEXI_APP_ORIGIN 和 LEXI_PWA_ORIGIN 均用 `http://127.0.0.1:41942`。端口开工空闲，尚未启动。浏览器使用隔离上下文和临时账号。无正式数据变动、迁移或备份。
 - 先提交本报告和 HANDOFF。下一步安装锁定依赖、读 Next 指南和当前代码，记录共享文件范围后分阶段实现进度与同步、自评与收藏控件和页面、自动化和独立浏览器验收。尚无功能改动或测试。主导航、学习室和单词详情统一接入留给协调窗口。不做 D 的计划与拼写。
 - 恢复时先按 [恢复约定](../RECOVERY.md) 确认旧写入已停止，复用上方目录，核对附件、`git worktree list --porcelain`、`git status -sb -uall`、`git log -6 --oneline`、暂存和未暂存差异、端口与临时目录。只保存任务文件。开工轮数本地记录估计 1，80 预警前先保存进度。
+
+## 一、数据与同步（2026-12-13，实施前记录）
+
+初始化 `bc78eb2`。npm ci 按锁安装成功，有原有 ESLint 同伴依赖提示。已阅读本目录 Next 16.5.1 页面、布局、客户端边界、导航和 CSS 指南。最新轮数本地记录估计 9。
+
+共享改动限定如下，修改前已核对调用路径。
+
+- `lib/study-engine.ts` 给 v2 增加可选 wordCollection，并在已校验目录上标准化，避免旧存档报错、保存其他操作时丢字段。原计分、历史、排期和 v1 迁移保留。
+- `lib/sync-types.ts` 接入独立操作，`lib/sync-engine.ts` 接入离线预测和游客合并，`lib/account-sync.ts` 更新队列白名单，防止刷新或导出前漏读。游客在本机独立保存，注册勾选或登录后手动合并才带入。收藏和自评分开取最新值，保留取消及清空时间，同毫秒冲突优先取消和清空。没有记录的字段不覆盖已有决定。
+- `lib/server/validation.ts` 校验操作值、账号词条和导入字段，注册带入进度时如需同一校验只在 `app/api/account/route.ts` 接入，`lib/server/database.ts` 只在现有事务内分派新操作。已归档自有词条仍允许先前离线操作补传，页面只展示在用词条。沿用原唯一操作编号和去重。JSON 导出已通过 readServerProgress 取得完整进度，直接验证导出内容，无需改格式和接口。
+- 新增独立规则和测试。客户端保存复用既有本机与账号接口。界面仅在 `components/mistake-book.tsx` 和 `components/wordbook-library.tsx` 增加入口，在账号页说明合并语义。其他 UI 限定在新路由和专用组件。数据库表、离线脚本、主导航、学习室、详情、D 的字段和操作不动。
+
+现场核对发现 `queueLocalImport` 把去掉词书后的游客进度放在一个请求里。按 500 词全部作答、收藏、自评且一天活动的模拟，JSON 从 145370 增至 246779 字节，增加第二天活动可能超过既有 256000 字节请求限制。只在含生词本且超出常规批次预算时把生词本分成第二条 import，沿用队列与已校验词书。原学习记录单独已超限的情况属于旧版限制，本轮不更改请求上限。
+
+已写入 `lib/word-collection.ts`、`lib/word-collection-client.ts`、上述七个数据接入文件及 `tests/word-collection.test.ts`。每次 word-collection 操作只改一个 field，携带 wordId 和 value。记录形如 `wordCollection[wordId].favorite = {value: false, at}` 或 `familiarity = {value: "unmarked", at}`。时间为 UTC ISO，沿用原 ID 去重。同毫秒自评按未标记、不认识、模糊、认识依次优先。注册和合并检查非法编号、值和时间。阶段待验证。
+
+首跑专项 6/6 通过。全新工作树直接执行 tsc 遇到 Next 的 LayoutProps 尚未生成，先运行 next typegen 再查。新增 `tests/word-collection-import.test.ts` 走实际客户端队列与服务端验证，模拟 500 词带入。
+
+阶段验证通过。next typegen 后 tsc --noEmit、专项 7/7、npm test 93/93、npm run lint 通过。500 词双日样例通过 5 条词书与 2 条进度操作带入，历史和记录完全一致。内存 SQLite 重传两轮修订号只增一次，游客写入失败时内存可读。尚未跑生产端到端，未启动服务。轮数本地记录估计 23。

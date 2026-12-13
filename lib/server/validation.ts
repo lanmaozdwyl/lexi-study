@@ -1,9 +1,16 @@
 import { validateBookUpdate, applyBookUpdate } from "../book-management.ts";
+import { parseWordCollection, validateCollectionUpdate } from "../word-collection.ts";
 import { catalogBooks, catalogWords } from "../study-catalog.ts";
 import { addImportedBook, mergeProgress } from "../sync-engine.ts";
 import { validateImportedBook } from "../wordbook-import.ts";
 import { createProgress, normalizeProgress, type StudyProgress } from "../study-engine.ts";
 import type { SyncOperation } from "../sync-types.ts";
+
+export function validateImportedCollection(raw: unknown, progress: StudyProgress, now = Date.now()) {
+  if (raw && typeof raw === "object" && "wordCollection" in raw) {
+    parseWordCollection(raw.wordCollection, new Set(catalogWords(progress).map(word => word.id)), now);
+  }
+}
 
 export function validateOperations(value: unknown, now = Date.now(), progress: StudyProgress = createProgress()): SyncOperation[] {
   if (!Array.isArray(value) || value.length > 100 || !value.length) throw new Error("每次请同步 1–100 条记录。");
@@ -16,6 +23,10 @@ export function validateOperations(value: unknown, now = Date.now(), progress: S
     if (typeof item.timezone !== "string" || item.timezone.length > 80) throw new Error("时区有误。");
     try { new Intl.DateTimeFormat("en", { timeZone: item.timezone }).format(); } catch { throw new Error("时区有误。"); }
     const base = { id: item.id, at: new Date(item.at).toISOString(), timezone: item.timezone };
+    if (item.type === "word-collection") {
+      if (item.at !== base.at) throw new Error("生词本记录时间有误。");
+      return { ...base, type: "word-collection", ...validateCollectionUpdate(item, catalog) };
+    }
     if (item.type === "answer") {
       const word = catalogWords(catalog).find((word) => word.id === item.wordId);
       if (!word || typeof item.choiceIndex !== "number" || !Number.isInteger(item.choiceIndex) || item.choiceIndex < 0 || item.choiceIndex >= word.choices.length) throw new Error("单词或选项不存在。");
@@ -42,6 +53,7 @@ export function validateOperations(value: unknown, now = Date.now(), progress: S
       const extraBooks = (item.progress as StudyProgress).customBooks;
       if (extraBooks !== undefined && !Array.isArray(extraBooks)) throw new Error("本地词书格式有误。");
       const imported = normalizeProgress({ ...(item.progress as Record<string, unknown>), customBooks: [...(catalog.customBooks ?? []), ...(extraBooks ?? [])] });
+      validateImportedCollection(item.progress, imported, now);
       catalog = mergeProgress(catalog, imported);
       return { ...base, type: "import", progress: imported };
     }
