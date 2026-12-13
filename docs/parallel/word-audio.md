@@ -18,3 +18,10 @@
 - 初始化保存点 `663a447`。npm ci 安装锁定依赖，出现既有 ESLint 同级依赖警告，未改锁文件。已读 Next 16.5.1 动态路由、loading、客户端、导航、查询参数、CSS Module 与 Activity 状态保留指南。
 - 新增 words/[wordId] 页面与 loading、word-audio/word-detail 及样式、lib/word-audio-detail.ts、tests/word-audio-detail.test.ts。词书详情仅增加入口，归档书隐藏。只在客户端读当前空间，按可见词条 ID 查原句、复习与错题状态。来源参数只匹配实际包含它的书。访问标记失效或切换时清除词卡。
 - 协调建议在统一导航时将 app-shell.tsx 的 /words/ 面包屑改为“单词详情”，当前未匹配路由默认显示“账号与同步”。本窗口不改主导航。专项 2/2、next typegen、tsc --noEmit、npm run lint 和 diff 检查通过。尚未运行服务。下一步做发音与语音缺失反馈，浏览器留到完整流程验收。轮数本地估计 14。
+
+## 二、本地发音 · 逻辑检查通过
+
+- 详情保存点 `674b2a5`。Chrome 159 隔离空白页实际枚举到英美本机声音，听感尚未验证。新增 lib/word-audio.ts、components/word-audio/pronunciation-controls.tsx、对应 CSS Module 和 tests/word-audio.test.ts，调整详情组件及排列。
+- 浏览器仅选择声明 localService 为 true 的英语音色，点播时再核对，不传给默认或远端语音。优先用本机默认或常见朗读音色，按实际标签注明缺失口音。监听 voiceschanged、定时重读及手动检测。连续播放取消上一条，忽略过期事件，隐藏、离页、换账号或声音设置变化即停止。
+- 对接接口 `<PronunciationControls word={word.word} sentence={word.context} />`，来自 `@/components/word-audio/pronunciation-controls`。省略 sentence 只显示单词朗读。onWordPlayed 在单词完整播放后通知。集成时按账号和词条给父级设置 key，账号或可见性失效时卸载控件。未改学习室。
+- 专项累计 6/6、tsc --noEmit、npm run lint 和 diff 检查通过。模拟覆盖旧回调、连续切换、停止、播放异常及音色丢失，不代表真实听感。未启动本地服务。下一步独立听写。

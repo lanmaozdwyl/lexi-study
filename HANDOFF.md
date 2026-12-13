@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 窗口 A 阶段二已加入可复用本机发音组件与详情页播放控件。专项累计 6/6、tsc、lint 通过。Chrome 已列出本机英美音色，尚待真正点播及浏览器异常分支验证。下一步接入听写。
+
 - 窗口 A 阶段一已落盘。词书详情进入 /words/[wordId]，按账号和归档状态判断可见性。专项 2/2、Next 路由类型生成、tsc 和 lint 通过。接下来做本地发音，浏览器待验。详见 [word-audio](docs/parallel/word-audio.md)。
 
 - 2026-12-13 [窗口 A · word-audio](docs/parallel/word-audio.md) 已从 0.8.0 固定提交 eb807bf 建立并挂接独立目录 `/Users/lanmao/.codex/worktrees/word-audio/lexi-study`，分支 `codex/word-audio`。41941 待用，临时库目录 `/tmp/lexi-word-audio.DP5YFH/database`。已核对现场，本阶段仅初始化交接，未开发或测试。接下来做详情、本地发音和独立听写，最后隔离回归。下方为基线历史。

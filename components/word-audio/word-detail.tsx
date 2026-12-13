@@ -11,6 +11,7 @@ import { escapePattern } from "@/lib/wordbook-import";
 import type { WordItem, Wordbook } from "@/lib/study-data";
 import type { WordProgress } from "@/lib/study-engine";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
+import { PronunciationControls } from "./pronunciation-controls";
 import styles from "./word-detail.module.css";
 
 // Removing access in another tab need not change the progress snapshot.
@@ -70,6 +71,11 @@ function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; reco
           <h1 lang="en">{word.word}</h1>
           <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
           <p className={styles.meaning}><span>{word.partOfSpeech || "未标词性"}</span>{word.meaning}</p>
+        </section>
+        <section className={`panel ${styles.sound}`}>
+          <PronunciationControls word={word.word} sentence={word.context} />
+        </section>
+        <section className={`panel ${styles.example}`}>
           <h2>原句</h2>
           <blockquote lang="en">
             {parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}
