@@ -163,7 +163,9 @@ npm run test:ai
 
 `test:api` 需要先构建，它会启动独立端口、使用临时数据库，验证注册/登录、双会话同步、账号隔离、重传去重、跨源请求拦截、退出、自定义词书导入与作答、内容隔离和校验、跨设备改名/归档/恢复、页面路由与备份，最后移除测试数据。不会创建到正式数据库中。
 
-账号导出测试会核对未登录和退出后的拒绝响应、账号隔离、下载格式及完整进度。`test:ai` 仅使用本地模拟模型。生产浏览器复验需要独立端口、临时数据库与隔离浏览器，操作见 [集成记录](docs/parallel/integration.md)。PWA 更新测试会暂时替换并恢复 `public/sw.js`，请勿在现有预览或正式服务目录运行。
+账号导出测试会核对未登录和退出后的拒绝响应、账号隔离、下载格式及完整进度。`npm test` 还会[模拟补传入库后丢失响应](tests/offline-export.test.ts)，确认重试不会重复计数。`test:ai` 仅使用本地模拟模型。
+
+生产构建的浏览器回归按顺序运行 [PWA 更新](tests/pwa-browser.mjs)、[离线练习](tests/offline-study-browser.mjs) 和 [补传与 JSON 下载](tests/offline-export-browser.mjs)。请按[复验方法](docs/parallel/integration.md#复验方法)准备独立目录、临时数据库、端口与浏览器上下文。PWA 更新测试会暂时替换并恢复 `public/sw.js`，请勿在现有预览或正式服务目录运行。
 
 ## 当前边界与下一阶段
 

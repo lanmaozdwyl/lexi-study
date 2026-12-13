@@ -1,8 +1,16 @@
 # 词舟双窗口集成记录
 
-## 已有合并与修复记录
+## v0.7.0 正式集成结果
 
-**本轮已在本地 `codex/integration` 完成 v0.7.0 集成和回归。** 两项交付提交均已纳入，未将改动写回主目录。合并提交为 `1efd8a9`、`e26f7aa`，跨页修复为 `2168439`、`b6609d8`。最新保存点用 `git log -1 --oneline codex/integration` 查询。
+2026-12-13（洛杉矶）已在 `codex/integration-v0.7` 完成本地集成与回归。继续工作请复用 `/Users/lanmao/.codex/worktrees/integration-v0.7/lexi-study`，运行 `git status -sb -uall` 和 `git log -6 --first-parent --oneline` 核对最新保存点。[正式集成验收](#正式集成分支的补充验收)包含自动化命令、Chrome 实测和服务状态。
+
+- 两个开发分支均从 `e40dab0` 开始。[离线学习](offline-study.md) 的 `1421c42` 和[账号导出](account-export.md) 的 `3ef95c8` 分别由 `1efd8a9` 和 `e26f7aa` 合入。复核同步模块冲突解决结果，保留同一待传队列、账号级上传锁、整批确认以及导出前后两次校验。
+- 复用前序集成分支的已提交历史。正式分支在 `ad1449b` 合并丢失响应的重试测试 `cf417e8` 与前序保存点 `892f3a0`，包含登录过期和跨页退出两项修复。自动化记录保存于 `6fed191`。74 项测试全部通过，三套浏览器脚本通过，其中补传与下载联测连续通过两轮。
+- 主目录仍为 `main` 的 `e40dab0`。主目录原有两份 CSV 和未跟踪脚本的状态、SHA-256 与下表一致，暂存区为空。未修改正式数据库、重建主目录产物、切换主站、推送、发布或删除工作目录。
+
+## 前序记录 · codex/integration
+
+以下第 1 至 6 节记录前序窗口在 `codex/integration` 上的合并、故障复现与修复。其收尾提交 `892f3a0` 已纳入正式集成分支。历史测试数和端口状态仅对应当时的现场。
 
 2026-12-13（America/Los_Angeles）。集成聊天 `01a26e6f-be67-75e3-b6fb-e67102ecdce9`，任务 `integration`。从主目录 `/Users/lanmao/Documents/Codex/xingchi/lexi-study` 的已提交 `main` 基线 `e40dab080811ae91fad8b0fefae8405fab900bda` 创建并挂接 `/Users/lanmao/.codex/worktrees/integration/lexi-study`，分支 `codex/integration`。恢复用 `git log -5 --oneline --first-parent`、`git status -sb -uall` 和 [中断接手说明](../RECOVERY.md)。
 
@@ -61,7 +69,7 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 
 #### 复验方法
 
-使用本集成分支的独立测试目录，先确认 3896 空闲。只使用临时账号，浏览器采用全新配置文件，避免与原服务共用 Cookie。手动预览分别访问 `http://127.0.0.1:3896/wordbooks` 和 `http://127.0.0.1:3896/account`。以下是临时验收流程，脚本结束后需停止该测试服务。
+以下示例使用正式集成分支 `codex/integration-v0.7` 中的三个测试脚本。示例端口为 3896，实际收尾复验使用 3897。执行前确认目录未被其他服务使用、端口空闲。只使用临时账号，浏览器采用全新配置文件，避免与原服务共用 Cookie。手动预览分别访问 `http://127.0.0.1:3896/wordbooks` 和 `http://127.0.0.1:3896/account`。脚本结束后停止该测试服务。
 
 ```sh
 export TMP_ROOT="$(mktemp -d /tmp/lexi-integration.XXXXXX)"
@@ -99,6 +107,21 @@ kill -TERM "$server_pid"
 
 - `ad1449b` 以 `cf417e8` 和 `892f3a0` 为父提交。用 `git merge-base --is-ancestor` 确认两个交付提交、两个跨页修复及重试专项均在历史中。客户端、API、静态文件与 `892f3a0` 一致。新测试、记录和版本检查保留在本分支。
 - `npm test` 74/74 通过，无跳过。`npm run lint`、`npm run build`（TypeScript、33/33、动态下载接口）、`npm run test:api`（临时库含备份检查，端口 52920）、`npm run test:wordbooks`（基线两本各 50 词，无重复）、`npm run test:ai`（本机模拟服务，真实调用 0 次）、`git diff --check e40dab0 HEAD` 通过。构建使用 `/tmp/lexi-v070.Kd6eUh/build`，不操作主目录。预留本机 3897 做浏览器验证。轮数本地估计 70。
+
+### 浏览器联测与最终核对
+
+在 `6fed191` 上使用 `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3897`，`LEXI_APP_ORIGIN` 和 `LEXI_PWA_ORIGIN` 同为 `http://127.0.0.1:3897`，`LEXI_DATA_DIR=/tmp/lexi-v070.Kd6eUh/browser-db.FvyBa1`。Chrome 159.0.8154.59 每轮独立启动，以下脚本串行执行。
+
+| 实际命令 | 结果 |
+| --- | --- |
+| `node tests/pwa-browser.mjs` | 通过。安装条件、离线回退、已打开页面暂存与补传、延后及主动更新、草稿保留、待传时阻止刷新、清理自有缓存和账号隔离均通过。 |
+| `node tests/offline-study-browser.mjs` | 通过。内置与自定义词书准备、模拟存储超额、断网重开、刷新续答、移除副本后保留两条记录。联网仅一次请求补传两题，普通页与离线页同时联网也只发一次。另一页退出后隐藏导出，新账号文件只含自己的进度。 |
+| `node tests/offline-export-browser.mjs`（连续两轮） | 两轮均通过。断网时不下载且待传答案仍在，恢复后只发一次进度 POST。实际下载的 JSON 含导入的 12 词和一次答题，修订号与完整进度和服务器一致。延迟响应期间另一页答题会阻止旧文件，重试后两题各计一次。另一页退出也会阻止保存并隐藏导出。仅缓存 7 个公开资源，账号页 320、390、1280px 均无横向溢出。 |
+
+- 已逐轮核对 `public/sw.js` 恢复到原 SHA-256 `9aaa4eff262d51dc1836c5d095e222aa8c9e050c5c57de491eac13ea3b330ab3`。使用 `git merge-base --is-ancestor` 复查交付提交，`git diff --check e40dab0 HEAD` 通过。两个功能 worktree 和前序集成 worktree 均干净。未合入独立协调审阅分支。
+- 本轮临时服务器 3897（PID 55338）已停止，52920、3896 均无监听。临时库、日志和离线截图保留在 `/tmp/lexi-v070.Kd6eUh/`，PWA 截图在本 worktree 被忽略的 `data/pwa-test/`。没有正式库操作或正式备份。
+- 主目录 3000（PID 44272）、PWA 预览 3404（42195）、离线预览 3847（47402）仍由原进程监听。开工时的旧预览 3462（38339）收尾时已无监听，退出原因未知。本轮未停止或重启它，原目录 `/private/tmp/lexi-integrated-3HkCfa/database/` 仍在。
+- 本轮集成无未通过项。手机实机、Safari、系统安装、实际磁盘耗尽、真实 AI 与公网未实测。后续优先在手机上验证离线重开、系统安装与下载。离线练习限已准备词书，JSON 暂无导入恢复功能。中断后按[接手说明](../RECOVERY.md)核对本分支保存点，保留主目录未提交文件与所有 worktree。
 
 ---
 
