@@ -13,6 +13,10 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 开始 [study-framework](docs/parallel/study-framework.md)，分支 `codex/study-framework`、路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，基于集成版 `58ffc82`。已核对主目录和历史计划，下一步实测网站并按原计划补足框架。只使用独立临时数据与端口，主目录和主站保留。
+
+## v0.7.0 集成验收记录
+
 - **2026-12-13，v0.7.0 本地集成完成。** 后续请复用 `/Users/lanmao/.codex/worktrees/integration-v0.7/lexi-study`，分支 `codex/integration-v0.7`。先运行 `git status -sb -uall` 和 `git log -6 --first-parent --oneline` 核对现场。详见 [集成记录](docs/parallel/integration.md)。
 - 合并提交 `ad1449b` 包含离线学习 `1421c42`、账号导出 `3ef95c8`、跨页登录与下载修复 `2168439` 和 `b6609d8`，以及前序集成 `892f3a0`。新增 `cf417e8` 的内存 SQLite 回归，模拟服务器入库后连续两次丢失响应，重试后只计一次作答，导出与数据库一致。
 - 专项 14/14、全套 74/74、lint、生产构建、临时库 API、基线词书和模拟 AI 均通过，自动化结果保存在 `6fed191`。隔离 Chrome 159 通过 PWA 更新、断网重开、刷新续答、双页联网补传和账号隔离。导出联测连续通过两轮，下载途中新增作答或退出都会阻止旧文件保存。
@@ -93,7 +97,7 @@ npm run dev
 
 ## Git 与交接维护
 
-- 主目录分支 `main`。v0.5 功能保存点为 `98821a6`，此前初始提交为 `a0aa92c`。本轮集成仅保存到 `codex/integration`。
+- 主目录分支 `main`。v0.5 功能保存点为 `98821a6`，此前初始提交为 `a0aa92c`。上一轮完整集成保存到 `codex/integration-v0.7`。
 - 接手用 `git status --short --branch` 和 `git log -3 --oneline` 核对实际保存点，保留后续未提交修改，不使用 reset、clean 或 checkout 丢弃文件。
 - 每完成一个可独立验收的小阶段、改变目标、遇到阻塞或结束工作前，更新本文的进度、真实验证结果和下一步；总体范围变化同时更新 `PLAN.md`。
 - 中断后在同一项目新建对话，要求读取 `AGENTS.md`、`HANDOFF.md` 和 `PLAN.md`，核对保存点后接手；旧对话仍在写同一目录时，不要同时开始修改。
