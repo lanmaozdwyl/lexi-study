@@ -55,6 +55,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           <span className="section-kicker">全部词书</span>
           <h1>学习统计</h1>
           <p className="page-lede">今天已练 {stats.dailyDone} / {progress.dailyGoal} 词，连续学习 {stats.streak} 天。</p>
+          <Link href="/reports" className="text-link">学习报告 · 每日回顾与周报 <ArrowUpRight size={14} /></Link>{"　"}
           <Link href="/collection" className="text-link">查看已收藏的 {Array.from(visible).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词 <ArrowUpRight size={14} /></Link>
         </div>
         <Link className="button button-primary" href={action.href}>{action.label}<ArrowRight size={16} /></Link>
