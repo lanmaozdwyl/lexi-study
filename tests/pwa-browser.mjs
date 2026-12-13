@@ -26,7 +26,8 @@ const signup = async (name, label) => {
   await page.getByRole("textbox", { name: "用户名", exact: true }).fill(name);
   await page.getByLabel("密码", { exact: true }).fill("temporary-pwa-browser-password");
   await page.getByRole("button", { name: "创建账号并开始同步" }).click();
-  await page.getByRole("button", { name: "退出登录" }).waitFor();
+  await page.getByRole("button", { name: "退出登录" }).or(page.locator(".auth-error")).waitFor();
+  assert.deepEqual(await page.locator(".auth-error").allTextContents(), [], "Temporary test account signup failed");
 };
 const pendingCount = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length);
 const cacheContents = () => page.evaluate(async () => {

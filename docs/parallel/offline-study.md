@@ -25,3 +25,23 @@
 - 接续 6dc3027。components/offline-books.tsx 和独立 CSS 在“我的词书”挂载，在线准备前确认控制中的 SW 和服务器可见的词书。components/pwa-register.tsx 标出待传数与另开入口，保留主动更新。public/sw.js v2 仅预装 offline.html、offline-study.js、offline-store.js 及四个固定图标，排除 API / Next / 预取，导航仍优先 no-store 网络。静态页仅用 textContent 显示私有内容。更新原 PWA 两个测试的缓存/页面预期。
 - `npm test` 70/70、`npm run lint`、`npm run build`（32 个页面、含类型检查）、`npm run test:api`（自建临时目录与随机端口，结束自动移除）、`git diff --check` 通过。无正式数据库变更、备份或迁移。
 - 新建临时根目录 `/tmp/lexi-offline-study.IPprM5`，生产预览拟用 `LEXI_DATA_DIR=/tmp/lexi-offline-study.IPprM5/database`、127.0.0.1:3847，端口已查空闲，尚未启动。轮数本地估计 17。下一步隔离浏览器覆盖准备、重开、刷新、失败和补传去重、账号和升级边界。
+
+## 阶段三 · 隔离生产浏览器验收（通过）
+
+- 接续 0508541。新增 tests/offline-study-browser.mjs，原 tests/pwa-browser.mjs 加注册失败断言。执行环境 Node 22.24.0、外部 Playwright、Chrome 159.0.8154.59 无头独立上下文。首次启动未指定 LEXI_APP_ORIGIN，注册先超时，增加断言确认同源报错，停止自己的 PID 46580 后指定正确来源重启成功。新测试首次词书名称精确匹配包含了进度子节点，改用包含匹配后通过。没有改账号或安全校验。
+- 工作目录为本 worktree。运行环境与复验命令如下，先启动服务，再在另一终端串行执行脚本。原 PWA 脚本用临时 profile，测试内临时替换 SW 版本模拟更新，finally 已复原，不能与其他浏览器测试并跑。
+
+```sh
+export LEXI_DATA_DIR=/tmp/lexi-offline-study.IPprM5/database
+export LEXI_APP_ORIGIN=http://127.0.0.1:3847
+node_modules/.bin/next start --hostname 127.0.0.1 --port 3847
+# 另一个终端
+export LEXI_PWA_ORIGIN=http://127.0.0.1:3847
+export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright
+export LEXI_PWA_CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+node tests/pwa-browser.mjs
+LEXI_TEST_OUTPUT=/tmp/lexi-offline-study.IPprM5 node tests/offline-study-browser.mjs
+```
+
+- 原 PWA 回归通过，含未准备回退、原学习页、延后和主动升级、不自动刷新、保留跨标签草稿、待传阻止刷新、缓存清理及 390px。新回归通过游客提示、模板导入、准备内置和自定义两本书、强制准备与答题写入抛额度错误、关闭原页后断网从 /app 新标签进入、答题刷新到下一题、从 /study 再进、移除副本保留两条答案、联网仅一次 POST、重复 online 后服务端每题 1 次、退出锁定跨页、游客和另一账号不可见、公开缓存恰好 7 项且无个人内容。320px 宽度测量无横向溢出，检查了桌面和窄屏截图。专项脚本 ESLint 通过。临时截图在上述根目录及本 worktree 忽略的 data/pwa-test/。
+- 预览 PID 46730 在 127.0.0.1:3847 运行，测试进程已结束。本地轮数估计 32。下一步收尾复核并重跑最终测试。未做系统安装、Safari、手机实机或公网验证。

@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-12 [offline-study](docs/parallel/offline-study.md) Chrome 159 隔离验收通过，断网重开、刷新续答、移除保留答案、两题一次补传、切换隔离、存储失败提示、主动升级保留草稿和公开缓存白名单均已验证。预览临时库 3847。下一步收尾复核，实机未验。
+
 - 2026-12-12 [offline-study](docs/parallel/offline-study.md) 已接入“我的词书”准备与移除、公开离线练习页和 SW v2。70/70、lint、构建、临时库 API 通过，下一步在 3847 生产预览进行隔离浏览器测试。
 
 - 2026-12-12 [offline-study](docs/parallel/offline-study.md) 已完成客户端离线副本、共享队列与账号保护，6 项同步和离线测试、定向 lint 和类型检查通过。下一步接入词书入口、SW 和离线练习页并进行生产浏览器验证。
