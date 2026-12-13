@@ -30,3 +30,9 @@
 接续 6928f28。保持原 owner、快照、操作 ID、Web Locks 和服务端确认校验。更新静态 HTML 与练习脚本，SW 仅改 v4 到 v5。加入 1–4、Enter、焦点、长词换行、安全区及队列反馈。PWA 单测检查缓存版本和外壳探测。浏览器升级用 e51d8eb 的 v4 字节和临时副本，核对延后再打开、跨页草稿、刷新保护及无关缓存。下一步专项单测、三套原浏览器脚本和新增手机回归。
 
 专项命令 `node --experimental-default-type=module --experimental-strip-types --test tests/{offline-study,offline-export,pwa-foundation}.test.ts` 13/13，ESLint、生产构建通过。独立临时根 check/，从本分支导出并放入本阶段离线和测试文件，独立安装及构建。LEXI_V4_PUBLIC 指向从基线 git archive 提取的 legacy/public，串行运行 node tests/{pwa,offline-study,offline-export}-browser.mjs（逐项），全部通过，41964 已停。初版更新脚本现限定临时路径，旧版 SW 准确 SHA-256 为 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d。真实 v4 外壳到 v5、旧标签草稿、待传阻止刷新、稍后再查看、取消/确认、无关缓存、七项白名单、重连单次提交、账号和导出通过。每套前后四文件 shasum -a 256 -c check-hash 均一致。见 check-*.log、check-shots/、check/data/pwa-test/。轮数本地估计 30。下一步扩大手机专项和本机 WebKit 检查，再用准确代码提交导出全新副本回归。
+
+## 05 · 手机专项（WIP）
+
+接续 8dc9bdd。新增 tests/mobile-offline-browser.mjs。首跑 mobile1 使用 80 字母单词与 500 字符极端例句，导入预览页点击勾选超时，见 mobile1-mobile-offline.log、mobile1-shots/mobile-failure.png。导入页属于公共页面，暂不改。改用键盘建立测试数据，继续在离线功能上做触屏验收。
+
+mobile2 改为键盘建数据后，调用 CDP 模拟安全区、切换视口和刷新后，读权限失败测试曾读到“在线”。安全区验证后主动释放 CDP 会话，重新设置断网，再断言 navigator.onLine 为 false 及页首“离线”。mobile3 的退出已成功，断言误等注册按钮，实际保留“已有账号”选择。改为核对退出成功消息。mobile4 的 Chrome 159 专项全部通过。登录过期时保留同一操作 ID 及副本，原账号重登后补传，退出再换号无法看到旧内容，返回原账号续答。两页各反复发 online，扣住真实回执核实待传仍为 2，单次 POST，服务端每题各一次。错误回执后原 ID 重试不增计数。长词 80、例句 500、答案 100，320×640 根字号 24px、390×844、740×320、844×390、1280×900、模拟 34px 底部及 16px 左右安全区。断网重开，拒绝读、拒写、模拟额度不足和位置写入失败均通过。脚本每次在 check 副本运行并核验四文件哈希，服务均已停止。日志及截图 mobile1 至 mobile4。轮数本地估计 40。下一步 WebKit 与最终回归。
