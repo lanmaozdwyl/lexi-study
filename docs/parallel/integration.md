@@ -1,11 +1,15 @@
 # 词舟双窗口集成记录
 
+## 已有合并与修复记录
+
+**本轮已在本地 `codex/integration` 完成 v0.7.0 集成和回归。** 两项交付提交均已纳入，未将改动写回主目录。合并提交为 `1efd8a9`、`e26f7aa`，跨页修复为 `2168439`、`b6609d8`。最新保存点用 `git log -1 --oneline codex/integration` 查询。
+
 2026-12-13（America/Los_Angeles）。集成聊天 `01a26e6f-be67-75e3-b6fb-e67102ecdce9`，任务 `integration`。从主目录 `/Users/lanmao/Documents/Codex/xingchi/lexi-study` 的已提交 `main` 基线 `e40dab080811ae91fad8b0fefae8405fab900bda` 创建并挂接 `/Users/lanmao/.codex/worktrees/integration/lexi-study`，分支 `codex/integration`。恢复用 `git log -5 --oneline --first-parent`、`git status -sb -uall` 和 [中断接手说明](../RECOVERY.md)。
 
 ## 本轮开工与主目录保护
 
 - 开始时本聊天没有附件，Git 未列出本轮集成 worktree。第一次只读核对时账号导出尚在开发，等到两个窗口都更新并提交最终报告、两个任务目录干净后才从基线创建独立 worktree，并在这里按提交重新读取两份报告。额外的 `codex/coordination-review` 是另一个窗口的独立审阅记录，不用于合并。
-- 两个任务 worktree 均在 `/Users/lanmao/.codex/worktrees/<任务代号>/lexi-study`，共同基线为 `e40dab0`。按 `codex/offline-study`（`1421c42`）再 `codex/account-export`（`3ef95c8`）的顺序审阅、测试、合并。两者都改动了 `HANDOFF.md` 和 `lib/account-sync.ts`，重点复验离线补传和导出。初始化时均未合入，尚未跑集成检查。
+- 两个任务 worktree 均在 `/Users/lanmao/.codex/worktrees/<任务代号>/lexi-study`，共同基线为 `e40dab0`。按 `codex/offline-study`（`1421c42`）再 `codex/account-export`（`3ef95c8`）的顺序审阅、测试、合并。两者都改动了 `HANDOFF.md` 和 `lib/account-sync.ts`，重点复验离线补传和导出。本节描述开工现场，最终结果见下方第 6 节。
 - 主目录暂存区为空，以下为开工 SHA-256。两个 CSV 保持未暂存，浏览器脚本保持未跟踪。仅使用基线中保存的 CSV，不复制、暂存、还原或挪动主目录改动。收尾复查哈希、状态和分支差异。保留所有 worktree，不推送或发布。
 
 ```text
@@ -41,15 +45,55 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 - `lib/account-sync.ts` 现在两次检查导出条件时都调用共享的 `offlineOwner()`，只有本机活动账号和访问标记仍一致才继续。无法读取、过期或切换时中止，提示重新确认登录。登录状态重新核实后可再次导出。此检查用登录时已设置的标记，不要求先准备词书、安装 PWA 或启用 Service Worker。未改 API、协议或数据库。
 - 先失败后通过的场景为单测模拟。账号导出、同步、离线专项 9/9，全集 73/73、lint、生产构建、临时库 API 和 Chrome `--prepared` 联测再次通过。使用 `build-lock/`、`lock-db/`，3896 已停止。本地轮数估计 50。下一步整理集成版本说明、完整验证、保护主目录并收尾。
 
-## 5. v0.7.0 正式集成开工
+### 5. 另一标签页退出后同步清除账号界面
+
+- 在 `2168439` 上使用审阅分支 `770f4e2` 的扩展脚本（临时副本 `cross-tab-export.mjs --prepared`）复现。导出进行时另一标签主动退出，原标签等候游客昵称输入框 10 秒超时。退出依次清除两个存储键，第一次通知启动的刷新在第二次通知后被复用。响应被识别为旧账号而丢弃，界面未及时切回游客。
+- 在 `lib/account-sync.ts` 单独处理活动账号变化。收到通知后读取最新活动账号，让旧请求失效，退出时立即切回游客，切换到新账号时等旧请求结束后重新查验。保留按账号存放的离线内容和队列。扩展 `tests/offline-study-browser.mjs`，确认退出后另一账号页隐藏导出和旧状态，新账号登录后实际下载仅含新账号进度。
+- 修正后 73/73、lint、构建、临时 API 均通过。3896 隔离 Chrome 连续三轮通过审阅脚本的断网、并发与下载途中跨页退出。扩展后的离线学习和原 PWA 测试也通过，SW 原样恢复。数据目录为临时根目录下的 `build-logout/`、`verify-logout-db/`、`logout-db/` 和 `logout-extra-db/`。服务已停止。跨页退出修复与浏览器回归保存于 `b6609d8`。
+
+### 6. v0.7.0 最终验证与交接
+
+- 本地版本按本轮新增功能统一到 0.7.0，更新 README 和 PLAN。package.json 与锁文件仅改根项目版本，依赖及 SQLite 结构未变。Node 22.24.0、npm 10.9.9、Next 16.5.1，`npm test` 73/73、`npm run lint`、`npm run build`（TypeScript 和 33 项页面生成）、`npm run test:api`、`npm run test:wordbooks`、`npm run test:ai` 全部通过。词书为 Git 基线中的两本各 50 词，未评估主目录的未提交修订。AI 仅用本地模拟响应。API 仅给临时库做备份校验，未访问正式数据或生成正式备份。
+- 在 127.0.0.1:3896 用临时根目录 `build-final/` 构建、`final-db/` 跑服务。Chrome 159.0.8154.59 按下列流程串行回归通过，另跑临时 `export-smoke.mjs` 检查断网时没有发起导出请求。下载内容、跨页退出、账号恢复显示、主动更新、断网重开、只缓存公开资源均通过。账号页 320/390/1280px、离线练习 320px 和更新提示 390px 检查通过。截图在 `screens/final/` 和 worktree 被忽略的 `data/pwa-test/`。模拟额度不足，未测真实磁盘耗尽、手机实机、Safari、系统安装、真实 AI 或公网。
+- 另一个聊天在本轮进行中从 `2168439` 建立 `codex/integration-v0.7`，独立目录为 `/Users/lanmao/.codex/worktrees/integration-v0.7/lexi-study`。本聊天未写入该目录，未合并其分支。额外从 `cf417e8` 读出 `tests/offline-export.test.ts`，仅把临时副本的导入路径指向本集成目录，使用内存 SQLite 独立运行 1/1 通过。已提交但响应丢失的答案在再次导出时仅计一次。该检查独立于上面的 73 项。如后续沿用并行分支，须核对已经纳入 `b6609d8` 及本轮最新保存点。
+- 已用 `git diff --check`、分支祖先关系、`git status -sb -uall`、`git diff --cached`、`git worktree list` 和 `shasum -a 256` 复核。两个任务 worktree 干净。主目录有原来的未提交工作，且 3000 与 3462 仍从该目录运行，为保持现场本轮仅交付隔离集成分支。`main` 仍为 `e40dab0`，暂存区空，两个 CSV 与一个未跟踪脚本的状态和哈希均与开工一致，三个路径相对基线没有集成差异。
+- 本轮 3896 服务已停止，未停止 3000、3462 或离线任务 3847。无本轮长操作。临时根目录保留测试记录与临时数据，仅清理了两份 git archive 临时副本可再生成的 node_modules 与 .next。所有 worktree 保留，未推送、发布或配置远程。收尾前轮数本地记录估计 70，低于预警。后续可在手机与 Safari 上做实机验证。
+
+#### 复验方法
+
+使用本集成分支的独立测试目录，先确认 3896 空闲。只使用临时账号，浏览器采用全新配置文件，避免与原服务共用 Cookie。手动预览分别访问 `http://127.0.0.1:3896/wordbooks` 和 `http://127.0.0.1:3896/account`。以下是临时验收流程，脚本结束后需停止该测试服务。
+
+```sh
+export TMP_ROOT="$(mktemp -d /tmp/lexi-integration.XXXXXX)"
+export LEXI_DATA_DIR="$TMP_ROOT/database"
+export LEXI_APP_ORIGIN=http://127.0.0.1:3896
+export LEXI_PWA_ORIGIN="$LEXI_APP_ORIGIN"
+export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright
+export LEXI_PWA_CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+npm ci --offline --no-audit --no-fund
+npm run build
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3896 &
+server_pid=$!
+# 等待 Next.js 报告 Ready 后再运行。PWA 测试会暂时更改并恢复本测试目录的 public/sw.js。
+node tests/pwa-browser.mjs
+node tests/offline-study-browser.mjs
+node tests/offline-export-browser.mjs
+kill -TERM "$server_pid"
+```
+
+## 正式集成分支的补充验收
 
 - 2026-12-13（洛杉矶）聊天 `01a26e34-4b7b-71e2-8ba6-c1d3d7bb5173`。`main` 仍在 `e40dab0`，两个开发聊天空闲，worktree 均干净。另有正在写入的 `codex/integration` 与独立评审 `codex/coordination-review`。本轮新建并挂接 `/Users/lanmao/.codex/worktrees/integration-v0.7/lexi-study`，分支 `codex/integration-v0.7`。复用前者的已提交合并历史和修复 `2168439`，只在本轮目录写文件。中断后用 `git status -sb -uall` 和 `git log -6 --first-parent --oneline` 恢复。
 - `git merge-base --is-ancestor` 证实 `1421c42` 和 `3ef95c8` 均已纳入，复查 `git show --remerge-diff e26f7aa`，共享队列与严格读取均保留。两侧差异和合入后的 `git diff --check` 通过。主目录 3 个文件 SHA-256 与上表一致，暂存为空。3000、3404、3462、3847 均有原进程，不操作。正式数据库无变更或备份。
 - 开工本地轮数估计 50。测试根目录 `/tmp/lexi-v070.Kd6eUh`，暂无集成服务。下一步复查实现，补足同步及下载联测，核对并行修复后运行 v0.7.0 全套回归。
 
-## 6. 离线补传后确认丢失
+### 离线补传后确认丢失
 
 从 `f3a04aa` 开始，独立执行 `npm ci --offline --no-audit --no-fund` 安装 357 个锁定包，已有 ESLint peer 警告。已读 Next 16.5.1 随包 PWA、public、客户端组件、Route Handler 和 connection 指南，核对准备、共享队列、上传确认、账号切换及导出逻辑。四项专项套件 13/13 通过。新增 `node --experimental-default-type=module --experimental-strip-types --test tests/offline-export.test.ts` 1/1 通过。用真实客户端存储逻辑与内存 SQLite 模拟网络，连续两次丢弃服务器确认时未下载，第三次按同一 ID 重试后导出副本与库一致，修订号、作答与答对次数均为 1。专项 ESLint、next typegen、tsc --noEmit 通过。本地估计 63，无集成服务。下一步纳入已审阅的 `b6609d8`、版本更新并回归。
+
+### 收齐两个集成保存点
+
+原集成聊天已结束，核对 `892f3a0` 并合入。与 `cf417e8` 只发生两份交接文档冲突。合并双方记录，保留所有同步与页面修复、0.7.0 版本号和上一轮验证边界。五份专项套件 14/14 通过。将审阅提交 `770f4e2` 的跨页下载联测整理为 `tests/offline-export-browser.mjs`，只运行两项功能已合并的路径，语法和 ESLint 已通过。下阶段在隔离环境运行完整检查和 Chrome 联测。轮数本地估计 68。
 
 ---
 
