@@ -67,3 +67,13 @@
 ## 恢复方法
 
 在 `/Users/lanmao/.codex/worktrees/restore-drill/lexi-study` 继续，先运行 `git status --short --branch -uall`、`git log -3 --oneline`，核对报告、HANDOFF、被忽略的临时根和运行进程。保留已有文件与提交，不从 main 重建、不 reset/clean、不覆盖数据库。每完成一个阶段先更新本报告和 HANDOFF，再只提交本任务文件。
+
+
+### 合成双账号演练首次通过 · WIP 保存点
+
+- 修正虚构用户名、显示名长度，测试词标签仅用小写英文字母，并按 Next 16.5.1 的实现接受 SIGTERM 清理后的 143 退出码。演练目录为 /tmp/lexi-restore-drill.A12zNe/database/baaaeaae-Ftp64g。安全摘要日志在 /tmp/lexi-restore-drill.A12zNe/logs/drill3.log。
+- 两个虚构账号各两本合成词书及一册归档，测试历史、错题、到期复习、收藏、自评、计划、拼写与已处理操作。在线 npm run backup 通过内置完整性检查，再在源服务追加仅存在于备份后的设置。关闭源服务后仅把校验过的 .sqlite 主文件复制到新目录，不混入 WAL/SHM。使用相同生产构建，在恢复目录重新登录两个账号，比对两份账号导出、revision、进度及 SQLite 快照。重放原有导入操作无重复修改。恢复后再备份，记录与恢复点相等；损坏副本拒绝恢复。
+- 源在线备份 279 ms、恢复后备份 253 ms。脚本当前“copy/start/compare 5 ms”实际上仅测停机和文件复制，不涵盖启动、登录及对照，下一阶段需修正并实际测全程。
+- 专项 7/7、TypeScript、专项 ESLint、Next typegen 与全量 tsc 通过。该构建的 51 页生产构建通过。浏览器 offline-export 和全套通用命令仍未执行。41984 已停，未检测到本任务进程。
+- 跨窗口误操作须明确披露：排查时曾向 PID 94066 误发 SIGTERM，后确认该进程属于 export-check 的 41982 服务。用户已即时收到说明。本轮结束核查到 41982 重新监听 PID 95847，我没有启动或操作它。其实际影响待对应窗口确认。
+- 当前 compact-before-limit 本地估计 85 次响应，超过 80 次预警。未验证到可调用压缩接口。当前为未完成 WIP 保存点，待用户在客户端完成 /compact 后继续。待办为修正时长报告、第二次成功执行、操作手册、完整失败演练与通用/浏览器测试。

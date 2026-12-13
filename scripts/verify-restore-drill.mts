@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync,
   readdirSync, readFileSync, realpathSync, writeFileSync, type Stats,
@@ -8,6 +8,9 @@ import {
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import { setTimeout as delay } from "node:timers/promises";
+import { makeImportedBook, previewWordbook, type ImportedBook } from "../lib/wordbook-import.ts";
+import type { SyncOperation } from "../lib/sync-types.ts";
 
 const project = dirname(dirname(fileURLToPath(import.meta.url)));
 const databaseName = "lexi.sqlite";
@@ -96,21 +99,13 @@ function readSnapshot(file: string) {
   } finally { db.close(); }
 }
 
-function childEnv(dir: string, origin: string): NodeJS.ProcessEnv {
-  check(/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(origin), "仅限回环源");
-  return {
-    NODE_ENV: "production", PATH: process.env.PATH, HOME: dirname(dir), TMPDIR: dirname(dir),
-    NEXT_TELEMETRY_DISABLED: "1", npm_config_offline: "true", npm_config_update_notifier: "false",
-    LEXI_ISOLATED_PREVIEW: "1", LEXI_DATA_DIR: dir, LEXI_APP_ORIGIN: origin, LEXI_PWA_ORIGIN: origin,
-  };
-}
-
 type Side = "source" | "restored";
 
 // There is intentionally no path parameter for an existing source, backup or destination.
-export function createRun(dataDir: string) {
+export function createRun(dataDir: string, name = "run") {
+  check(/^[a-zA-Z0-9-]{1,48}$/.test(name), "演练名称无效");
   const base = taskBase(dataDir, true);
-  const run = mkdtempSync(join(base, "run-"));
+  const run = mkdtempSync(join(base, name + "-"));
   const runId = identity(privateDirectory(run));
   function verifyRun() {
     same(taskBase(dataDir), base, "临时根发生变化");
@@ -218,4 +213,279 @@ export function createRun(dataDir: string) {
     throw new DrillError("截断副本未被拒绝");
   }
   return { run, database, backup, restore, rejectCorruption };
+}
+
+type Json = Record<string, unknown>;
+type Credentials = { username: string; password: string };
+type SyntheticAccount = { id: string; credentials: Credentials; replay: SyncOperation; before: Json };
+
+function object(value: unknown): Json {
+  check(value !== null && typeof value === "object" && !Array.isArray(value), "接口对象格式异常");
+  return value as Json;
+}
+
+function syntheticBook(label: string): ImportedBook {
+  const first = "drill" + label + "alpha";
+  const second = "drill" + label + "beta";
+  const csv = "word,meaning,context,distractor1,distractor2,distractor3\n"
+    + first + ",A synthetic first item,The " + first + " remains only in this recovery exercise.,a route,balance,a signal\n"
+    + second + ",A synthetic second item,The " + second + " remains only in this recovery exercise.,a route,balance,a signal\n";
+  const parsed = previewWordbook(csv);
+  check(parsed.issues.length === 0 && parsed.words.length === 2, "合成词书无法生成");
+  return makeImportedBook("演练词书 " + label, "synthetic fixture", parsed.words, new Date().toISOString());
+}
+
+function makeClient(origin: string) {
+  let cookie = "";
+  async function request(path: string, method = "GET", body?: unknown): Promise<Json> {
+    const response = await fetch(origin + path, {
+      method,
+      headers: {
+        ...(cookie ? { Cookie: cookie } : {}),
+        ...(body === undefined ? {} : { Origin: origin, "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store",
+    });
+    const session = response.headers.get("set-cookie");
+    if (session) cookie = session.split(";")[0];
+    let value: unknown;
+    try { value = await response.json(); } catch { throw new DrillError("接口响应无效"); }
+    check(response.ok, "临时账号接口失败");
+    return object(value);
+  }
+  return {
+    request,
+    signup: (credentials: Credentials, label: string) => request("/api/account", "POST", {
+      action: "signup", ...credentials, displayName: "临时演练 " + label,
+    }),
+    login: (credentials: Credentials) => request("/api/account", "POST", { action: "login", ...credentials }),
+    progress: () => request("/api/progress"),
+    operation: (accountId: string, operation: SyncOperation) =>
+      request("/api/progress", "POST", { accountId, operations: [operation] }),
+    export: () => request("/api/account/export"),
+  };
+}
+
+function credentials(label: string): Credentials {
+  return { username: "drill_" + label.slice(0, 8) + "_" + randomUUID().slice(0, 8), password: randomUUID() + randomUUID() };
+}
+
+function operation(at: Date, type: SyncOperation["type"], extra: Record<string, unknown> = {}) {
+  return { id: randomUUID(), type, at: at.toISOString(), timezone: "America/Los_Angeles", ...extra } as SyncOperation;
+}
+
+function childEnv(dir: string, origin: string): NodeJS.ProcessEnv {
+  check(/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(origin), "仅限回环源");
+  return {
+    NODE_ENV: "production", PATH: process.env.PATH, HOME: dirname(dir), TMPDIR: dirname(dir),
+    NEXT_TELEMETRY_DISABLED: "1", npm_config_offline: "true", npm_config_update_notifier: "false",
+    LEXI_ISOLATED_PREVIEW: "1", LEXI_DATA_DIR: dir, LEXI_APP_ORIGIN: origin, LEXI_PWA_ORIGIN: origin,
+  };
+}
+
+async function canBind(port: number) {
+  const { createServer } = await import("node:net");
+  const server = createServer();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(port, "127.0.0.1", () => resolve());
+    });
+    return true;
+  } catch { return false; }
+  finally { await new Promise<void>(resolve => server.close(() => resolve())); }
+}
+
+async function freePort() {
+  const { createServer } = await import("node:net");
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const server = createServer();
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", () => resolve());
+    });
+    const address = server.address() as { port: number };
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    if (![3000, 41945, 41965, 41981, 41982, 41983, 41984, 41985].includes(address.port)) return address.port;
+  }
+  throw new DrillError("没有可用回环端口");
+}
+
+async function startServer(dataDir: string, port: number) {
+  const { spawn } = await import("node:child_process");
+  const origin = "http://127.0.0.1:" + port;
+  const child = spawn(
+    process.execPath,
+    [join(project, "node_modules/next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)],
+    { cwd: project, env: childEnv(dataDir, origin), stdio: ["ignore", "pipe", "pipe"] },
+  );
+  const collect = () => {};
+  child.stdout.on("data", collect);
+  child.stderr.on("data", collect);
+  let ready = false;
+  for (let attempt = 0; attempt < 240; attempt++) {
+    check(child.exitCode === null, "临时服务未能启动");
+    try {
+      const response = await fetch(origin + "/api/account", { cache: "no-store" });
+      if (response.ok) { ready = true; break; }
+    } catch { /* Wait until this newly created listener responds. */ }
+    await delay(125);
+  }
+  check(ready, "临时服务启动超时");
+  return {
+    origin,
+    async stop() {
+      if (child.exitCode === null) child.kill("SIGTERM");
+      const timeout = setTimeout(() => { if (child.exitCode === null) child.kill("SIGTERM"); }, 10_000);
+      await new Promise<void>((resolve, reject) => {
+        if (child.exitCode !== null) resolve();
+        else {
+          child.once("exit", () => resolve());
+          child.once("error", reject);
+        }
+      });
+      clearTimeout(timeout);
+      check(child.exitCode === 0 || child.exitCode === 143 || child.signalCode === "SIGTERM", "临时服务未正常停止");
+    },
+  };
+}
+
+function assertFixture(progressValue: unknown, expectedBooks: ImportedBook[], now: number) {
+  const progress = object(progressValue);
+  const books = progress.customBooks as ImportedBook[];
+  const words = object(progress.words);
+  const bookIds = expectedBooks.map(book => book.id).sort();
+  same(books.map(book => book.id).sort(), bookIds, "词书未保留");
+  const archived = expectedBooks[1];
+  const metadata = object(progress.bookMetadata);
+  check(object(metadata[archived.id]).archived === true, "归档未保留");
+  const first = object(words[expectedBooks[0].wordIds[0]]);
+  const second = object(words[expectedBooks[0].wordIds[1]]);
+  check(first.mistaken === true && Date.parse(String(first.dueAt)) <= now, "错题或到期安排未保留");
+  check(Date.parse(String(second.dueAt)) <= now, "到期安排未保留");
+  const collection = object(progress.wordCollection);
+  const entry = object(collection[expectedBooks[0].wordIds[0]]);
+  check(object(entry.favorite).value === true && object(entry.familiarity).value === "unknown", "收藏或自评未保留");
+  check(object(progress.studyPlan).strategy === "priority", "学习计划未保留");
+  const spelling = object(progress.spelling);
+  const spellingWord = object(object(spelling.words)[expectedBooks[0].wordIds[0]]);
+  const firstCounts = object(spellingWord.first);
+  check(firstCounts.wrong === 1 && firstCounts.corrected === 1, "拼写统计未保留");
+  check(Object.keys(object(progress.activity)).length > 0, "学习历史未保留");
+}
+
+async function seedAccount(origin: string, label: string): Promise<SyntheticAccount> {
+  const client = makeClient(origin);
+  const login = credentials(label);
+  const signed = await client.signup(login, label);
+  const accountId = object(signed.account).id;
+  check(typeof accountId === "string", "临时账号初始化失败");
+  const now = Date.now();
+  const firstOld = new Date(now - 2 * 86_400_000);
+  const secondOld = new Date(now - 3 * 86_400_000);
+  const bookA = syntheticBook(label + "alpha");
+  const bookB = syntheticBook(label + "beta");
+  const operations: SyncOperation[] = [
+    operation(new Date(now - 20_000), "wordbook-import", { book: bookA }),
+    operation(new Date(now - 19_000), "wordbook-import", { book: bookB }),
+    operation(new Date(now - 18_000), "wordbook-update", { bookId: bookB.id, archived: true }),
+    operation(firstOld, "answer", { wordId: bookA.wordIds[0], choiceIndex: 1 }),
+    operation(secondOld, "answer", { wordId: bookA.wordIds[1], choiceIndex: bookA.words[1].answerIndex }),
+    operation(new Date(now - 17_000), "word-collection", { wordId: bookA.wordIds[0], field: "favorite", value: true }),
+    operation(new Date(now - 16_000), "word-collection", { wordId: bookA.wordIds[0], field: "familiarity", value: "unknown" }),
+    operation(new Date(now - 15_000), "study-plan", { plan: { newLimit: 8, reviewLimit: 12, order: "new-first", strategy: "priority" } }),
+    operation(new Date(now - 14_000), "spelling-attempt", { enabled: true }),
+    operation(new Date(now - 13_000), "spelling-attempt", { wordId: bookA.wordIds[0], retry: false, outcome: "wrong" }),
+    operation(new Date(now - 12_000), "spelling-attempt", { wordId: bookA.wordIds[0], retry: false, outcome: "corrected" }),
+    operation(new Date(now - 11_000), "preferences", { dailyGoal: 7 }),
+  ];
+  for (const item of operations) await client.operation(accountId, item);
+  const live = await client.progress();
+  const exported = await client.export();
+  check(live.revision === operations.length, "学习 revision 异常");
+  same(exported.progress, live.progress, "学习导出与 API 状态不一致");
+  assertFixture(exported.progress, [bookA, bookB], Date.now());
+  return { id: accountId, credentials: login, replay: operations[0], before: exported };
+}
+
+async function runDrill(dataDir: string, label: string, preferredPort: number) {
+  const { access } = await import("node:fs/promises");
+  check(process.env.NODE_ENV === "production" && await access(join(project, ".next/BUILD_ID")).then(() => true, () => false), "需要先完成生产构建");
+  const drill = createRun(dataDir, label);
+  const port = await canBind(preferredPort) ? preferredPort : await freePort();
+  const source = await startServer(drill.database("source", true), port);
+  let sourceStopped = false;
+  let restoredStopped = true;
+  try {
+    const accounts = [await seedAccount(source.origin, label + "a"), await seedAccount(source.origin, label + "b")];
+    const snapshots = accounts.map(account => account.before);
+    const sourceBackup = drill.backup("source", source.origin);
+    same(sourceBackup.snapshot.map(row => row.revision).sort((a, b) => a - b), [12, 12], "源备份 revision 异常");
+    const later = operation(new Date(), "preferences", { dailyGoal: 9 });
+    const sourceClients = accounts.map(() => makeClient(source.origin));
+    for (const [index, account] of accounts.entries()) await sourceClients[index].login(account.credentials);
+    const followup = await sourceClients[0].operation(accounts[0].id, later);
+    check(followup.revision === Number(snapshots[0].revision) + 1, "备份后操作未写入");
+    const sourceAfter = await Promise.all(sourceClients.map(client => client.export()));
+    check(Number(sourceAfter[0].revision) !== Number(snapshots[0].revision)
+      && Number(sourceAfter[1].revision) === Number(snapshots[1].revision), "备份时间点不可区分");
+
+    const recoveryStarted = performance.now();
+    await source.stop();
+    sourceStopped = true;
+    const restoredDir = drill.restore();
+    const copyAndShutdownMs = Math.round(performance.now() - recoveryStarted);
+    const restored = await startServer(restoredDir, port);
+    restoredStopped = false;
+    try {
+      const restoredClients = [makeClient(restored.origin), makeClient(restored.origin)];
+      for (let i = 0; i < restoredClients.length; i++) {
+        const account = accounts[i];
+        const logged = await restoredClients[i].login(account.credentials);
+        check(object(logged.account).id === account.id, "恢复后账号身份不一致");
+        const exported = await restoredClients[i].export();
+        same(exported.progress, account.before.progress, "恢复数据与原导出不一致");
+        check(exported.revision === account.before.revision, "恢复 revision 不一致");
+        const dbRow = sourceBackup.snapshot.find(row => row.user_id === account.id);
+        check(dbRow && dbRow.revision === exported.revision, "数据库快照与恢复导出不符");
+        same(exported.progress, dbRow.data, "数据库进度与恢复导出不一致");
+        assertFixture(exported.progress, (account.before.progress as { customBooks: ImportedBook[] }).customBooks, Date.now());
+        const repeated = await restoredClients[i].operation(account.id, account.replay);
+        check(repeated.revision === exported.revision, "重复操作未去重");
+        same((await restoredClients[i].export()).progress, exported.progress, "重复操作改变了进度");
+      }
+      const recoveredBackup = drill.backup("restored", restored.origin);
+      same(recoveredBackup.snapshot, sourceBackup.snapshot, "恢复后备份与恢复点不一致");
+      await restored.stop();
+      restoredStopped = true;
+      drill.rejectCorruption();
+      console.log("PASS " + label + ": two synthetic accounts, independent snapshot, re-login, revision/export, due/mistake, archive, collection, plan, spelling, dedup; source backup "
+        + sourceBackup.ms + " ms, copy/start/compare " + copyAndShutdownMs + " ms, recovery backup " + recoveredBackup.ms + " ms");
+    } finally {
+      if (!restoredStopped) await restored.stop();
+    }
+  } finally {
+    if (!sourceStopped) await source.stop();
+  }
+}
+
+async function main() {
+  const dataDir = process.env.LEXI_DATA_DIR;
+  check(dataDir, "需要显式 LEXI_DATA_DIR");
+  check(process.env.LEXI_ISOLATED_PREVIEW === "1", "需要隔离预览会话");
+  const match = process.env.LEXI_APP_ORIGIN?.match(/^http:\/\/127\.0\.0\.1:(\d{4,5})$/);
+  check(match && process.env.LEXI_PWA_ORIGIN === process.env.LEXI_APP_ORIGIN, "源仅可为同端口回环地址");
+  const port = Number(match[1]);
+  check(port >= 41981 && port <= 41985, "CLI 端口必须在本任务预留范围");
+  const base = taskBase(dataDir, true);
+  const label = randomUUID().replaceAll("-", "").replace(/[0-9]/g, "a").slice(0, 8);
+  await runDrill(base, label, port);
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => {
+    console.error(error instanceof DrillError ? error.message : "演练失败，详细信息未输出以避免暴露临时账号数据");
+    process.exitCode = 1;
+  });
 }
