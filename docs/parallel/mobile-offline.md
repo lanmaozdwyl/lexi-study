@@ -40,3 +40,9 @@ mobile2 改为键盘建数据后，调用 CDP 模拟安全区、切换视口和�
 ## 06 · 本机 WebKit 兼容性
 
 接续 54328f5。Playwright 自带的 webkit-2336 未安装，改用现有 macOS 26.5.1、Xcode Command Line Tools 的 WKWebView，测试脚本 tests/mobile-offline-webkit.swift 仅作本机专项，无项目依赖。初次和第二次隐藏窗口在加载界面超时（visibilityState 为 hidden），改为不接收鼠标的测试窗口。第三次把含滚动条的 innerWidth 与文档宽度硬比，实际滚动条占 17px。第四次测得 320 窗口中 clientWidth 和 scrollWidth 都是 303，第五次改以 clientWidth 为准。webkit5.log 通过游客入口、列表、80 字母、500 字符、四个宽度、24px 根字号、模拟按键、焦点、待传和刷新续答。只用非持久环境和合成数据、模拟 navigator.onLine，未做 WebKit SW 离线或真实设备验收。测试服务已停。下一步核对状态边界并在全新副本完成最终回归。
+
+## 07 · 旧版作答与混合队列（验证中）
+
+接续 d5d7ea2。增强升级测试，在 v4 实际断网作答，连同在线页另一条答案带到 v5，核对首个未答词和服务端计数。另用词书选择操作和答案复核待传分类。下一步在 check 临时副本顺序复验。
+
+extended 两套回归通过。v4 外壳答过 allocate 后同时保留在线页 vivid，主动升级前后两条记录和副本不变。v5 断网刷新从 resilient 继续，联网后 allocate 两次独立作答、vivid 一次。词书偏好加一条答案共 2 条，两个界面都明确只有 1 条答案。两脚本 ESLint、前后哈希通过。服务已停。

@@ -140,11 +140,22 @@ try {
   await page.getByRole("button", { name: "准备离线学习" }).click();
   await page.getByRole("button", { name: "移除离线副本" }).waitFor();
   const savedCopy = () => page.evaluate(() => localStorage.getItem("lexi-offline-book-v1:" + localStorage.getItem("lexi-active-account-v1") + ":daily"));
+  // Answer in the actual v4 shell before activating v5. The original
+  // online study tab also has its own unsynced operation below.
+  await context.setOffline(true);
+  const legacyRound = await context.newPage();
+  await legacyRound.goto(origin + "/app");
+  await legacyRound.getByRole("button", { name: "开始练习" }).click();
+  await legacyRound.getByRole("heading", { name: "allocate", exact: true }).waitFor();
+  await legacyRound.locator(".choice").first().click();
+  await legacyRound.getByRole("button", { name: "下一题" }).waitFor();
+  assert.equal(await pendingCount(), 1);
+  await context.setOffline(false);
   const before = await savedCopy();
-  assert.ok(before);
+  assert.equal(JSON.parse(before).words[0].pick, 0);
   await page.goto(origin + "/study/vivid");
   await page.locator(".answer-option").first().click();
-  await until(page, () => Object.keys(localStorage).some((key) => key.startsWith("lexi-pending-v1:")));
+  await until(page, () => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length === 2);
   await page.evaluate(async () => {
     window.pwaPageSentinel = "still-here";
     await caches.open("lexi-pwa-public-obsolete");
@@ -172,7 +183,8 @@ try {
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
   assert.equal(await second.evaluate(() => window.pwaDraftSentinel), "still-here");
   assert.equal(await second.getByRole("textbox", { name: "词书名称" }).inputValue(), "尚未保存的测试草稿");
-  assert.equal(await pendingCount(), 1);
+  assert.equal(await pendingCount(), 2);
+  await legacyRound.getByRole("button", { name: "下一题" }).waitFor();
   await until(page, async () => (await navigator.serviceWorker.getRegistration()).active.state === "activated");
   const names = await page.evaluate(() => caches.keys());
   console.log("Update cache names", names);
@@ -180,7 +192,14 @@ try {
   assert.ok(names.includes("unrelated-test-cache"));
   assert.equal(await savedCopy(), before);
   assert.equal(await page.evaluate(async () => (await (await caches.match("/offline.html", { cacheName: "lexi-pwa-public-v5" })).text()).includes("viewport-fit=cover")), true);
-  console.log("PASS v4 → v5 with unchanged prepared copy", { legacyShell: Boolean(legacy) });
+  await context.setOffline(true);
+  await legacyRound.reload();
+  await legacyRound.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+  await legacyRound.getByText(/其中有 2 条答案/).waitFor();
+  assert.equal(await savedCopy(), before);
+  await legacyRound.close();
+  await context.setOffline(false);
+  console.log("PASS v4 → v5 with unchanged prepared copy and position, both pending answers retained", { legacyShell: Boolean(legacy) });
   assert.ok(!names.includes("lexi-pwa-public-v4") && !names.includes("lexi-pwa-public-obsolete"));
   await page.getByRole("button", { name: "确认并刷新" }).click();
   await page.getByText("请先在账号页确认记录同步成功，再刷新。当前页面会继续保留。", { exact: true }).waitFor();
@@ -189,6 +208,7 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await until(page, () => !Object.keys(localStorage).some((key) => key.startsWith("lexi-pending-v1:")));
   assert.equal(await page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words.vivid.attempts), 1);
+  assert.equal(await page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words.allocate.attempts), 2);
   await second.getByRole("button", { name: "确认并刷新" }).click();
   await second.getByText(/本页还有已填写的内容/).waitFor();
   assert.equal(await second.evaluate(() => window.pwaDraftSentinel), "still-here");

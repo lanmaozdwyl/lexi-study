@@ -337,8 +337,27 @@ try {
   await panel().getByRole("link", { name: "打开离线练习 · " + name }).tap();
   await page.getByRole("heading", { name: "trail", exact: true }).waitFor();
   assert.deepEqual(await copy(), previous);
-  assert.deepEqual(errors, []);
   console.log("PASS unconfirmed reply / retry, round restart, expired login, logout, account switch and exact original snapshot restored", browser.version());
+  const library = await context.newPage();
+  await library.goto("/wordbooks");
+  await library.getByText("已准备 3 本 · 离线可练 11 词").waitFor();
+  await context.setOffline(true);
+  await library.locator(".library-card").filter({ hasText: "日常核心" }).getByRole("button", { name: "设为当前" }).tap();
+  await page.getByText(/其中有 0 条答案/).waitFor();
+  await page.locator(".choice").first().tap();
+  await page.getByText(/其中有 1 条答案/).waitFor();
+  await library.getByText(/本机 2 条待同步（答案 1 条）/).waitFor();
+  await shot("mixed");
+  assert.equal((await pending()).length, 2);
+  await context.setOffline(false);
+  await until(async () => !(await pending()).length, "Mixed queue did not drain");
+  await page.getByText(/答题记录已同步/).waitFor();
+  const mixed = await progress();
+  assert.equal(mixed.progress.activeWordbook, "daily");
+  assert.equal(mixed.progress.words[book.wordIds[1]].attempts, 2);
+  await library.close();
+  assert.deepEqual(errors, []);
+  console.log("PASS mixed preference and answer count in library and offline round");
 } catch (error) {
   console.error("Page errors", errors, "path", new URL(page.url()).pathname);
   console.error((await page.locator('#status, #connection, #warning, #practice, section[aria-label="离线学习"], .auth-error').allInnerTexts()).join("\n").slice(0, 720));
