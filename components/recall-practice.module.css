@@ -1,0 +1,16 @@
+.wrap { width: min(100%, 710px); margin: 0 auto; }
+.card { padding: clamp(18px, 4vw, 40px); background: white; border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.heading, .heading span, .actions { display: flex; align-items: center; gap: 9px; }
+.heading { justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--green); }
+.card h1 { margin: 20px 0; font-size: clamp(20px, 4vw, 26px); font-weight: 680; }
+.card blockquote { padding: 18px 20px; margin: 0; background: #f4f7f1; color: var(--green-dark); font: 23px/1.6 Georgia, serif; border-left: 3px solid #8dad8d; border-radius: 0 10px 10px 0; }
+.card p { font-size: 14px; line-height: 1.7; margin: 16px 0; color: #516257; }
+.card input { display: block; width: 100%; padding: 13px 14px; border: 1px solid #ccd9cb; border-radius: 10px; font-size: 16px; }
+.card input:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+.card .feedback { min-height: 45px; display: flex; align-items: center; }
+.card .feedback p { margin: 10px 0; color: #85582e; }
+.card .feedback strong { color: var(--green); font-size: 16px; }
+.actions { flex-wrap: wrap; }
+.actions button { font-size: 13px; min-height: 42px; }
+.actions button:disabled { opacity: .6; cursor: default; }
+.card small { display: block; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.7; color: #5c7063; }

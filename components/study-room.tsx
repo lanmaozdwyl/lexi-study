@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { RecallPractice } from "./recall-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, RotateCcw, Sparkles } from "lucide-react";
@@ -32,6 +33,7 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
     : getStudyQueue(initialProgress, mode));
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [recalling, setRecalling] = useState(false);
   const [finished, setFinished] = useState(false);
   const [answers, setAnswers] = useState<{ word: WordItem; correct: boolean }[]>([]);
   const [dueAt, setDueAt] = useState("");
@@ -105,6 +107,9 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
   }
 
   if (finished) {
+    const visible = new Set(catalogWords(initialProgress, false).map(item => item.id));
+    const items = answers.map(answer => answer.word).filter(item => visible.has(item.id));
+    if (recalling && items.length) return <RecallPractice key={items.length} words={items} onExit={() => setRecalling(false)} />;
     return (
       <div className="study-page">
         <Link className="back-link" href="/app"><ArrowLeft size={15} />返回学习首页</Link>
@@ -115,7 +120,12 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
           <p>本轮的答题记录和下次复习时间已经更新。{wrongAnswers.length ? "答错的词已加入错题本，可以单独再练。" : "下次到期时，再试着把这些词想起来。"}</p>
           <div className="finish-stats"><span><strong>{answers.length}</strong>完成练习</span><span><strong>{correctCount}</strong>回答正确</span><span><strong>{Math.round(correctCount / answers.length * 100)}%</strong>本轮正确率</span></div>
           {wrongAnswers.length > 0 && <div className="session-mistakes"><span>待巩固</span>{wrongAnswers.map(({ word }) => <Link href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>)}</div>}
-          <div className="finish-actions">{wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}<Link href="/stats" className="button button-soft">学习统计</Link><Link href="/app" className="button button-primary">回到首页<ArrowRight size={15} /></Link></div>
+          <div className="finish-actions">
+            {items.length > 0 && <button type="button" className="button button-primary" onClick={() => setRecalling(true)}>语境填空自测<ArrowRight size={15} /></button>}
+            {wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}
+            <Link href="/stats" className="button button-soft">学习统计</Link>
+            <Link href="/app" className="button button-quiet">回到首页</Link>
+          </div>
         </section>
       </div>
     );
