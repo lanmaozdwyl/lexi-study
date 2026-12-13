@@ -3,6 +3,7 @@ import test from "node:test";
 import { authenticate, flushSync, operationBase, queueOperation, requestAccountExport } from "../lib/account-sync.ts";
 import { createProgress } from "../lib/study-engine.ts";
 import { applyPending } from "../lib/sync-engine.ts";
+import { offlineOwner, reconnect } from "../public/offline-store.js";
 import type { SyncOperation } from "../lib/sync-types.ts";
 
 test("export waits for a confirmed sync and rechecks the live queue, account and revision", async (t) => {
@@ -21,7 +22,7 @@ test("export waits for a confirmed sync and rechecks the live queue, account and
       key: (index: number) => [...storage.keys()][index] ?? null,
     },
   });
-  for (const [key, value] of Object.entries({ window: browser, navigator: { get onLine() { return online; } } })) {
+  for (const [key, value] of Object.entries({ window: browser, localStorage: browser.localStorage, navigator: { get onLine() { return online; } } })) {
     const previous = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { value, configurable: true });
     t.after(() => {
@@ -35,7 +36,7 @@ test("export waits for a confirmed sync and rechecks the live queue, account and
   let expired = false;
   let failSync = false;
   let downloads = 0;
-  let duringDownload = () => {};
+  let duringDownload: () => void | Promise<void> = () => {};
   const response = () => ({ ...remote, schemaVersion: 1, exportedAt: new Date().toISOString() });
   let snapshot = response;
   t.mock.method(globalThis, "fetch", async (path: string, options: RequestInit) => {
@@ -52,7 +53,7 @@ test("export waits for a confirmed sync and rechecks the live queue, account and
     assert.equal(options.credentials, "same-origin");
     downloads++;
     const data = snapshot();
-    duringDownload();
+    await duringDownload();
     return expired ? Response.json({ error: "登录过期" }, { status: 401 }) : Response.json(data);
   });
 
@@ -80,7 +81,7 @@ test("export waits for a confirmed sync and rechecks the live queue, account and
 
   // Another tab writes without a storage event reaching React yet.
   const extra = { ...operationBase(), type: "preferences", dailyGoal: 9 };
-  duringDownload = () => storage.set(`lexi-pending-v1:first:${extra.id}`, JSON.stringify(extra));
+  duringDownload = () => { storage.set(`lexi-pending-v1:first:${extra.id}`, JSON.stringify(extra)); };
   await assert.rejects(download, /待同步记录/);
   duringDownload = () => {};
   assert.equal((await download()).progress.dailyGoal, 9);
@@ -97,6 +98,18 @@ test("export waits for a confirmed sync and rechecks the live queue, account and
   duringDownload = () => { expired = true; };
   await assert.rejects(download, /重新登录/);
   expired = false;
-  duringDownload = () => storage.delete("lexi-active-account-v1");
+  // The offline tab can learn about expiry while the account tab still has
+  // a successful export response in flight and no storage event yet.
+  duringDownload = async () => {
+    expired = true;
+    await assert.rejects(reconnect(account.id), /学习空间已变化/);
+    expired = false;
+  };
+  await assert.rejects(download, /重新登录/);
+  assert.equal(offlineOwner(), null);
+  duringDownload = () => {};
+  assert.equal((await download()).account.id, account.id);
+  assert.equal(offlineOwner(), account.id);
+  duringDownload = () => { storage.delete("lexi-active-account-v1"); };
   await assert.rejects(download, /账号已切换/);
 });

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
 import type { Account, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
-import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
+import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, offlineOwner, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
 
 const EVENT = "lexi-progress-change";
 type Cache = ServerProgress;
@@ -210,6 +210,11 @@ function checkExportState(accountId: string) {
   if (status.pending || operationsFor(accountId, true).length) {
     throw new Error("还有待同步记录。请点击“立即同步”，待记录清零后再导出。");
   }
+  // An offline tab can revoke access before its storage event reaches React.
+  let owner: string | null;
+  try { owner = offlineOwner(); }
+  catch { throw new Error("无法确认当前账号。请检查浏览器存储权限后重新同步。"); }
+  if (owner !== accountId) throw new Error("无法确认登录状态。请检查浏览器存储权限，重新登录原账号后再导出。");
   return cache.revision;
 }
 
