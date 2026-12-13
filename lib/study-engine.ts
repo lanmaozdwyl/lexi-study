@@ -22,7 +22,7 @@ export type StudyProgress = {
   bookMetadata?: Record<string, BookMetadata>;
 };
 
-export type StudyMode = "learn" | "review" | "mistakes";
+export type StudyMode = "learn" | "review" | "review-all" | "extra" | "mistakes";
 const REVIEW_DAYS = [0, 1, 3, 7, 14, 30];
 const DAY = 86_400_000;
 
@@ -141,8 +141,9 @@ export function applyAnswer(progress: StudyProgress, wordId: string, correct: bo
 
 export function getStudyQueue(progress: StudyProgress, mode: StudyMode, now = new Date()): WordItem[] {
   if (mode === "mistakes") return catalogWords(progress, false).filter((word) => progress.words[word.id]?.mistaken);
-  const words = catalogBookWords(progress.activeWordbook, progress);
-  if (mode === "review") {
+  const words = mode === "review-all" ? catalogWords(progress, false) : catalogBookWords(progress.activeWordbook, progress);
+  if (mode === "extra") return words.filter(word => !progress.words[word.id]).slice(0, 5);
+  if (mode === "review" || mode === "review-all") {
     return words.filter((word) => progress.words[word.id] && Date.parse(progress.words[word.id].dueAt) <= now.getTime())
       .sort((a, b) => Date.parse(progress.words[a.id].dueAt) - Date.parse(progress.words[b.id].dueAt));
   }

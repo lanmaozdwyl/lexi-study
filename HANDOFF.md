@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 统计页、跨书复习、目标后加练已接入。新增 6 项单测，全套 80/80，lint、构建、API、隔离 Chrome 操作通过。已处理加练重复进入时保留旧题号的问题。下一步让两本原创词书在站内直接试学。
+
 - 2026-12-13 [study-framework](docs/parallel/study-framework.md) 已把 10 个页面放入共享布局，保留原 URL。手机现可查词，新增动态页加载状态。构建、临时库 API、lint、隔离 Chrome 搜索和切页通过。41931 开发服务仅用临时库。下一步补复习安排与学习统计。
 
 - 2026-12-13 开始 [study-framework](docs/parallel/study-framework.md)，分支 `codex/study-framework`、路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，基于集成版 `58ffc82`。已核对主目录和历史计划，下一步实测网站并按原计划补足框架。只使用独立临时数据与端口，主目录和主站保留。

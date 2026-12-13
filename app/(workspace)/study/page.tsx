@@ -10,6 +10,7 @@ export default function StudyPage({ searchParams }: Props) {
 
 async function StudyContent({ searchParams }: Props) {
   const { mode: requestedMode } = await searchParams;
-  const mode: StudyMode = requestedMode === "review" || requestedMode === "mistakes" ? requestedMode : "learn";
+  const mode: StudyMode = requestedMode === "review" || requestedMode === "mistakes" ||
+    requestedMode === "review-all" || requestedMode === "extra" ? requestedMode : "learn";
   return <StudyRoom key={mode} mode={mode} />;
 }

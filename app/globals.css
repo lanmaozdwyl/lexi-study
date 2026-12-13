@@ -104,6 +104,7 @@ h1, h2, h3, p { margin-top: 0; }
 .stat-card .progress-track { margin-top: 15px; }
 .stat-caption { display: flex; justify-content: space-between; gap: 6px; margin: 7px 0 0; color: #97a19a; font-size: 9px; }
 .stat-caption.single { margin-top: 12px; }
+a.stat-caption.single { font-size: 11px; color: var(--green); }
 .main-grid { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(270px,.9fr); gap: 16px; }
 .left-stack, .right-stack { display: grid; align-content: start; gap: 15px; }
 .panel { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: 0 2px 5px rgba(26,42,31,.015); }
@@ -332,7 +333,7 @@ h1, h2, h3, p { margin-top: 0; }
 .finish-stats { display: flex; gap: 35px; margin: 16px 0 23px; }
 .finish-stats span { display: flex; flex-direction: column; gap: 4px; color: #99a39b; font-size: 8px; }
 .finish-stats strong { color: #405247; font-size: 17px; }
-.finish-actions { display: flex; gap: 8px; }
+.finish-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
 .landing { overflow: hidden; min-height: 100vh; color: #1d2821; background: #f8faf6; }
 .landing-header { height: 73px; display: flex; align-items: center; justify-content: space-between; max-width: 1320px; margin: auto; padding: 0 42px; }

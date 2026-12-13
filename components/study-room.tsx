@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, RotateCcw, Sparkles } from "lucide-react";
 import type { WordItem } from "@/lib/study-data";
@@ -11,15 +12,17 @@ import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
 
 const subscribe = () => () => {};
-const modeLabels = { learn: "今日学习", review: "到期复习", mistakes: "错题巩固" };
+const modeLabels = { learn: "今日学习", review: "到期复习", "review-all": "到期复习", extra: "新词加练", mistakes: "错题巩固" };
 
 export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: string; mode?: StudyMode }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const progress = useStoredProgress();
   const sync = useAccountSync();
+  const { bfcacheId } = useRouter();
   if (!ready || sync.phase === "loading") return <div className="empty-state" role="status">正在准备你的学习计划…</div>;
   if (initialWordId && !catalogWords(progress, false).some((word) => word.id === initialWordId)) return <section className="empty-state"><h2>这个单词暂时不可用</h2><p>词书可能已归档。请在我的词书中恢复，或确认已登录收录它的账号。</p><Link href="/wordbooks" className="button button-primary">查看我的词书</Link></section>;
-  return <StudySession key={`${sync.account?.id ?? "guest"}-${mode}-${initialWordId ?? progress.activeWordbook}`} initialProgress={progress} initialWordId={initialWordId} mode={mode} />;
+  // A fresh click starts a new queue. Back/forward navigation restores the ongoing one.
+  return <StudySession key={`${bfcacheId}-${sync.account?.id ?? "guest"}-${mode}-${initialWordId ?? progress.activeWordbook}`} initialProgress={progress} initialWordId={initialWordId} mode={mode} />;
 }
 
 function StudySession({ initialProgress, initialWordId, mode }: { initialProgress: StudyProgress; initialWordId?: string; mode: StudyMode }) {
@@ -40,15 +43,17 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
   const correctCount = answers.filter((answer) => answer.correct).length;
   const wrongAnswers = answers.filter((answer) => !answer.correct);
 
+  const unavailable = !!word && !catalogWords(initialProgress, false).some(item => item.id === word.id);
+
   const choose = useCallback((answerIndex: number) => {
-    if (locked.current || !word || finished) return;
+    if (locked.current || !word || finished || unavailable) return;
     locked.current = true;
     const isCorrect = answerIndex === word.answerIndex;
     const saved = recordAnswer(word.id, answerIndex);
     setDueAt(saved.dueAt);
     setSelected(answerIndex);
     setAnswers((current) => [...current, { word, correct: isCorrect }]);
-  }, [word, finished]);
+  }, [word, finished, unavailable]);
 
   const next = useCallback(() => {
     if (!locked.current) return;
@@ -78,17 +83,22 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
     return () => window.removeEventListener("keydown", handleKey);
   }, [choose, next, resolved, finished]);
 
-  if (initialWordId && !word) return <section className="empty-state"><h2>这个单词暂时不可用</h2><p>请确认已登录收录这个词的账号，或回到词书选择其他内容。</p><Link href="/wordbooks" className="button button-primary">查看我的词书</Link></section>;
+  if (unavailable || (initialWordId && !word)) return <section className="empty-state"><h2>这个单词暂时不可用</h2><p>请确认已登录收录这个词的账号，或回到词书选择其他内容。</p><Link href="/wordbooks" className="button button-primary">查看我的词书</Link></section>;
   if (!queue.length) {
     const freshCount = catalogBookWords(book.id, initialProgress).filter((item) => !initialProgress.words[item.id]).length;
+    const canContinue = mode === "learn" && freshCount > 0;
     return (
       <div className="study-page">
         <Link className="back-link" href="/app"><ArrowLeft size={15} />返回学习首页</Link>
         <section className="empty-state">
           <div className="empty-state-icon"><Check size={24} /></div>
-          <h2>{mode === "mistakes" ? "错题已经全部巩固" : mode === "review" ? "现在没有到期的复习" : freshCount ? "今天的目标已完成" : "这本词书已全部学过"}</h2>
+          <h2>{mode === "mistakes" ? "错题已经全部巩固" : (mode === "review" || mode === "review-all") ? "现在没有到期的复习" : freshCount ? "今天的目标已完成" : "这本词书已全部学过"}</h2>
           <p>{mode === "mistakes" ? "继续学习新词，或等下一次复习。" : "学过的词会在到期后自动出现在复习计划里。你也可以换一本词书继续积累。"}</p>
-          <div className="finish-actions"><Link href="/wordbooks" className="button button-soft">挑选词书</Link><Link href="/app" className="button button-primary">查看学习计划<ArrowRight size={15} /></Link></div>
+          <div className="finish-actions">
+            <Link href="/stats" className="button button-soft">查看复习日历</Link>
+            {canContinue ? <Link href="/study?mode=extra" className="button button-primary">再学 {Math.min(5, freshCount)} 个新词<ArrowRight size={15} /></Link>
+              : <Link href="/wordbooks" className="button button-primary">挑选词书</Link>}
+          </div>
         </section>
       </div>
     );
@@ -105,7 +115,7 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
           <p>本轮的答题记录和下次复习时间已经更新。{wrongAnswers.length ? "答错的词已加入错题本，可以单独再练。" : "下次到期时，再试着把这些词想起来。"}</p>
           <div className="finish-stats"><span><strong>{answers.length}</strong>完成练习</span><span><strong>{correctCount}</strong>回答正确</span><span><strong>{Math.round(correctCount / answers.length * 100)}%</strong>本轮正确率</span></div>
           {wrongAnswers.length > 0 && <div className="session-mistakes"><span>待巩固</span>{wrongAnswers.map(({ word }) => <Link href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>)}</div>}
-          <div className="finish-actions">{wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}<Link href="/app" className="button button-primary">回到首页<ArrowRight size={15} /></Link></div>
+          <div className="finish-actions">{wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}<Link href="/stats" className="button button-soft">学习统计</Link><Link href="/app" className="button button-primary">回到首页<ArrowRight size={15} /></Link></div>
         </section>
       </div>
     );
@@ -115,7 +125,7 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
     <div className="study-page">
       <div className="study-top">
         <Link className="back-link" href="/app"><ArrowLeft size={15} />退出本轮</Link>
-        <div className="session-label"><Sparkles size={14} />{initialWordId ? "单词练习" : modeLabels[mode]}<span>·</span>{mode === "mistakes" ? "全部词书" : initialWordId ? word.unit : book.name}</div>
+        <div className="session-label"><Sparkles size={14} />{initialWordId ? "单词练习" : modeLabels[mode]}<span>·</span>{mode === "mistakes" || mode === "review-all" ? "全部词书" : initialWordId ? word.unit : book.name}</div>
         <details className="study-help"><summary aria-label="查看练习提示"><CircleHelp size={18} /></summary><p>读句子上下文，再选择最合适的含义。可按 1–4 选择，按 Enter 进入下一题。每题作答后立即保存，退出不会丢失已答记录。</p></details>
       </div>
       <div className="study-progress-row"><span>第 {index + 1} 题</span><div className="study-progress-track"><span style={{ width: ((index + Number(resolved)) / queue.length * 100) + "%" }} /></div><span>{index + 1} / {queue.length}</span></div>

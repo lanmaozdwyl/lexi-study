@@ -18,3 +18,9 @@
 - 从 c93cc65 继续。app/(workspace)/layout.tsx 统一挂载导航、同步订阅和存储提示，介绍页与 API 保持独立。components/app-shell.tsx 将搜索交给 vocabulary-search.tsx，切换账号/路径时清空，保留桌面快捷键。app/globals.css 处理手机顶部搜索、长词和短屏侧栏。
 - 初次构建遇到编辑页 usePathname 需要 Suspense，已加入布局等待状态。开发切换单词还遇到动态 params 提示，给动态词书和单词页加 loading.tsx 后复测不再出现。npm run build、npm run lint、npm run test:api 通过，API 使用临时库和 61479（已退出）。新增 tests/study-framework-browser.mjs 在 41931 通过查词、Esc、Ctrl+K、触屏选择，检查 320/390/1366 宽度。完整回归留到功能完成。
 - 开发服务 41931 在运行，数据仅在本任务 test 目录。最近轮数本地估计 20。下一步补跨词书复习与历史统计。
+
+## 二、复习与学习统计
+
+- 新增 /stats、study-stats 组件与样式、lib/study-insights.ts，调整 dashboard、app-shell、study-room、study 路由及 study-engine。近 7/30 日按 activity 日期中的词条 ID 去重，保留归档历史。累计正确率按 words 的总答对次数除以总尝试次数，不捏造每日正确率。未来 7 个本地自然日与已到期分列，已归档词不参与复习。今日详情与未来日期可点选。
+- /study?mode=review-all 跨书按到期顺序复习，共用的体验题按词条 ID 去重，原 review 和 learn 仍按当前书。extra 每次最多 5 个新词，不修改目标，作答沿用同步和判分。首页和结果页接入。无数据时不填示例。
+- tests/study-insights.test.ts 6/6，npm test 80/80、lint、生产构建、增强后的 scripts/verify-api.mts 通过。Chrome 触屏模拟复现离开加练再点新一轮时沿用旧题号，按 Next 16.5.1 状态保留指南使用 bfcacheId 区分新导航后，tests/study-framework-browser.mjs 复测通过。已实测改目标、作答、查看统计、再次加练和跨书复习。为避免等待，跨书测试仅提前了隔离游客的到期时间。宽度覆盖 320、390、768、1024、1366。端口 64493 临时 API 已退出，41931 仍在本任务 dev 环境中。本地轮数估计 37。

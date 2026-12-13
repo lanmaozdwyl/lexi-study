@@ -163,12 +163,13 @@ try {
   assert.equal((await deviceOne("/api/account/export")).status, 401);
   assert.equal((await deviceTwo("/api/progress")).status, 200);
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
-  for (const path of ["/account", "/app", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/daily", "/mistakes", "/ai-practice"]) {
+  for (const path of ["/account", "/app", "/stats", "/study?mode=extra", "/study?mode=review-all", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/daily", "/mistakes", "/ai-practice"]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.ok(html.includes(`体验版 ${version}`), path);
     assert.ok(html.includes('href="/ai-practice"'), path);
+    assert.ok(html.includes('href="/stats"'), path);
     if (path === "/wordbooks/import") {
       for (const { file } of starterWordbooks) {
         const url = `/wordbooks/${file}`;

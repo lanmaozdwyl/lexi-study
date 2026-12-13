@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, BookOpen, Compass, House, Languages, Sparkles, UserRound } from "lucide-react";
+import { AlertCircle, ArrowUpRight, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { version } from "@/package.json";
 import { catalogWords } from "@/lib/study-catalog";
@@ -15,7 +15,8 @@ const navItems = [
   { href: "/study", label: "开始学习", shortLabel: "学习", icon: Sparkles },
   { href: "/wordbooks", label: "我的词书", shortLabel: "词书", icon: BookOpen },
   { href: "/mistakes", label: "错题复习", shortLabel: "错题", icon: AlertCircle },
-  { href: "/ai-practice", label: "AI 翻译", shortLabel: "AI 翻译", icon: Languages },
+  { href: "/stats", label: "学习统计", shortLabel: "统计", icon: ChartNoAxesColumn },
+  { href: "/ai-practice", label: "AI 翻译", shortLabel: "翻译", icon: Languages },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
