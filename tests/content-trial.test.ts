@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { buildHtml, buildTrialDataset, writeTrial } from "../scripts/build-content-trial.mts";
 import { verifyContentQuality, loadQualityInputs } from "../scripts/verify-content-quality.mts";
+import { verifyTrialIsolation } from "../scripts/verify-content-trial-build.mts";
 import { blankResponse, choose, createPlan, resultFile, summarize } from "../tools/content-trial/core.js";
 
 const data = await buildTrialDataset();
@@ -154,5 +155,40 @@ test("single-file material is reproducible, offline, isolated and never overwrit
     assert.equal(await readFile(path, "utf8"), "保留");
   } finally {
     await rm(dir, { recursive: true });
+  }
+});
+
+test("production scan rejects absent outputs, leaked JS, RSC, worker and trial files", async () => {
+  const project = await mkdtemp(join(tmpdir(), "lexi-content-trial."));
+  try {
+    await assert.rejects(verifyTrialIsolation(project), { code: "ENOENT" });
+    const output = join(project, ".next");
+    const client = join(output, "static", "chunk.js");
+    const rsc = join(output, "server", "page.rsc");
+    const worker = join(project, "public", "sw.js");
+    for (const directory of ["public", ".next/static", ".next/server"]) {
+      await mkdir(join(project, directory), { recursive: true });
+    }
+    await writeFile(join(output, "BUILD_ID"), "isolated-test");
+    await writeFile(join(output, "server", "page.html"), "page");
+    await writeFile(client, "chunk");
+    await writeFile(worker, "worker");
+    await assert.rejects(verifyTrialIsolation(project), /缺少/);
+    await writeFile(rsc, "page");
+    assert.equal((await verifyTrialIsolation(project)).files, 4);
+    const pair = data.pairs[0];
+    for (const [path, value, match] of [
+      [client, pair.proposed.draft.context, /D05 建议句/],
+      [rsc, pair.reason, /D05 理由/],
+      [worker, pair.proposed.draft.explanation, /D05 解析/],
+      [client, "lexi-content-trial-results", /独立结果格式/],
+      [join(project, "public", "content-trial.html"), "test", /盲测文件/],
+    ] as const) {
+      await writeFile(path, value);
+      await assert.rejects(verifyTrialIsolation(project), match);
+      await writeFile(path, "cleared fixture");
+    }
+  } finally {
+    await rm(project, { recursive: true });
   }
 });

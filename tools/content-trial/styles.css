@@ -140,6 +140,8 @@ dialog::backdrop { background: #0a2c2370; }
   .actions .primary { min-width: auto; flex-grow: 2; }
   .feedback { margin: 10px 0 14px; }
   .feedback button { padding-inline: 10px; }
+  .below { flex-wrap: wrap; gap: 0; }
+  .below span { width: 100%; order: 1; text-align: center; }
   .pair article + article { border-top: 1px dashed #b7cbc0; padding-top: 12px; }
   dl { gap: 3px; }
   dt { font-size: 12px; }

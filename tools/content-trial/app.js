@@ -11,7 +11,17 @@ export function startTrial(materials, api) {
   let current = 0;
 
   function display(html) {
-    app.innerHTML = html;
+    app.innerHTML = html + (session ? `
+      <dialog id="dialog" aria-labelledby="clear-heading">
+        <h2 id="clear-heading">清空本次记录？</h2>
+        <p>本次选择和意见将从页面清除，已下载的文件会保留。</p>
+        <div class="row"><button id="cancel" autofocus>保留记录</button><button id="confirm" class="primary">确认清空</button></div>
+      </dialog>` : "");
+    if (session) {
+      on("clear", () => get("dialog").showModal());
+      on("cancel", () => get("dialog").close());
+      on("confirm", () => { get("dialog").close(); home(); });
+    }
     const heading = app.querySelector("h1");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -55,7 +65,7 @@ export function startTrial(materials, api) {
               <fieldset><legend>记录用途</legend>
                 <div class="switch">
                   <label><input type="radio" name="mode" value="demo" checked>演示测试</label>
-                  <label><input type="radio" name="mode" value="review">人工意见（自行选择）</label>
+                  <label><input type="radio" name="mode" value="review">人工意见</label>
                 </div>
               </fieldset>
               <div>
@@ -101,7 +111,10 @@ export function startTrial(materials, api) {
     const { plan, responses } = session;
     const { draft, masked, options, round } = plan[current];
     const response = responses[current];
-    const full = escape(masked).replaceAll("______", `<mark>${escape(draft.word)}</mark>`);
+    // Keep the source spelling, including sentence-initial capitals like “Rinse”.
+    const start = masked.indexOf("______");
+    const target = draft.context.slice(start, start + draft.word.length);
+    const full = escape(masked).replace("______", `<mark>${escape(target)}</mark>`);
     const last = current === plan.length - 1;
     const shown = response.opened;
     const choices = shown ? `
@@ -115,10 +128,10 @@ export function startTrial(materials, api) {
       </div>
       <div class="notes">
         <label>语境线索 <span>选填</span>
-          <textarea id="clue" maxlength="180" rows="2" placeholder="哪些词句帮助了你？" aria-label="语境线索"></textarea>
+          <textarea id="clue" maxlength="180" rows="2" autocomplete="off" placeholder="哪些词句帮助了你？" aria-label="语境线索"></textarea>
         </label>
         <label>简短意见 <span>选填</span>
-          <textarea id="opinion" maxlength="400" rows="2" placeholder="另一项为什么也合适？" aria-label="简短意见"></textarea>
+          <textarea id="opinion" maxlength="400" rows="2" autocomplete="off" placeholder="哪些选项也说得通？为什么？" aria-label="简短意见"></textarea>
         </label>
       </div>` : `
       <label class="label" for="guess">你的补法 <span>选填</span></label>
@@ -132,7 +145,7 @@ export function startTrial(materials, api) {
           <span class="number"><b>${current + 1}</b> / ${plan.length}</span>
         </div>
         <progress value="${current + 1}" max="${plan.length}" aria-label="当前题号"></progress>
-        <h1>${shown ? "标出的词在句中是什么意思？" : "空白处可以填什么？"}</h1>
+        <h1>${shown ? "标出的词是什么意思？" : "空白处可以填什么？"}</h1>
         <blockquote lang="en">${shown ? full : escape(masked)}</blockquote>
         ${choices}
         <div class="actions">
@@ -142,6 +155,7 @@ export function startTrial(materials, api) {
         </div>
       </section>
       <div class="row below">
+        <button class="link" id="clear">清空重来</button>
         <span>${shown ? "数字键 1–4 选择，Enter 继续" : "每个词会在两轮中各出现一次"}</span>
         <button class="link" id="finish">提前结束</button>
       </div>`);
@@ -211,6 +225,7 @@ export function startTrial(materials, api) {
         ${recover >= 0 ? '<button id="recover">回到漏答题</button>' : ""}
         <button id="reveal" class="primary" ${anyAnswer ? "" : "disabled"}>揭晓结果与理由</button>
       </div>
+      <button class="link" id="clear">清空重来</button>
     </section>`);
     on("back", question);
     if (recover >= 0) on("recover", () => { current = recover; question(); });
@@ -256,15 +271,7 @@ export function startTrial(materials, api) {
           <p class="reason"><b>候选编写理由 · 待审</b><br>${escape(reason)}</p>
         </details>`).join("")}
       </div>
-      <dialog id="dialog" aria-labelledby="clear-heading">
-        <h2 id="clear-heading">清空本次记录？</h2>
-        <p>选择和意见将从页面清除。已经下载的文件会保留。</p>
-        <div class="row"><button id="cancel" autofocus>保留记录</button><button id="confirm" class="primary">确认清空</button></div>
-      </dialog>
     </section>`);
-    on("clear", () => get("dialog").showModal());
-    on("cancel", () => get("dialog").close());
-    on("confirm", () => { get("dialog").close(); home(); });
     on("export", () => {
       const payload = resultFile(session, get("notes").checked);
       const link = document.createElement("a");
@@ -278,7 +285,7 @@ export function startTrial(materials, api) {
   }
 
   document.addEventListener("keydown", event => {
-    if (!get("next") || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+    if (!get("next") || get("dialog").open || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.target.closest("input, textarea, dialog, [contenteditable]")) return;
     if (/^[1-4]$/.test(event.key)) {
       const option = app.querySelector(`[data-choice="${Number(event.key) - 1}"]`);
