@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { choiceOrder } from "@/public/offline-store.js";
 import { RecallPractice } from "./recall-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -75,7 +76,7 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
       if (finished || event.repeat || event.metaKey || event.ctrlKey || event.altKey || target.closest("input, textarea, select, [contenteditable=true]")) return;
       if (!resolved && /^[1-4]$/.test(event.key)) {
         event.preventDefault();
-        choose(Number(event.key) - 1);
+        if (word) choose(choiceOrder(word.id)[Number(event.key) - 1]);
       } else if (resolved && event.key === "Enter") {
         event.preventDefault();
         next();
@@ -83,7 +84,7 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [choose, next, resolved, finished]);
+  }, [choose, next, resolved, finished, word]);
 
   if (unavailable || (initialWordId && !word)) return <section className="empty-state"><h2>这个单词暂时不可用</h2><p>请确认已登录收录这个词的账号，或回到词书选择其他内容。</p><Link href="/wordbooks" className="button button-primary">查看我的词书</Link></section>;
   if (!queue.length) {
@@ -145,11 +146,12 @@ function StudySession({ initialProgress, initialWordId, mode }: { initialProgres
         <div className="sentence-box"><span className="sentence-label">读句子，找线索</span><p>{word.context.split(new RegExp("(" + escapePattern(word.word) + ")", "i")).map((part, partIndex) => part.toLowerCase() === word.word.toLowerCase() ? <mark key={partIndex}>{part}</mark> : part)}</p></div>
         <h2 className="question-title">{word.prompt}</h2>
         <div className="answer-list">
-          {word.choices.map((choice, choiceIndex) => {
+          {choiceOrder(word.id).map((choiceIndex, position) => {
+            const choice = word.choices[choiceIndex];
             let state = "";
             if (resolved && choiceIndex === word.answerIndex) state = " answer-correct";
             else if (resolved && choiceIndex === selected) state = " answer-wrong";
-            return <button className={"answer-option" + state} type="button" key={choice} onClick={() => choose(choiceIndex)} disabled={resolved}><span className="answer-letter">{String.fromCharCode(65 + choiceIndex)}</span><span>{choice}</span>{resolved && choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}</button>;
+            return <button className={"answer-option" + state} type="button" key={choice} onClick={() => choose(choiceIndex)} disabled={resolved}><span className="answer-letter">{String.fromCharCode(65 + position)}</span><span>{choice}</span>{resolved && choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}</button>;
           })}
         </div>
         {resolved && <div className={correct ? "feedback-box feedback-good" : "feedback-box feedback-review"} role="status"><span className="feedback-icon">{correct ? <Check size={17} /> : <RotateCcw size={16} />}</span><div><strong>{correct ? "回答正确，抓住了语境线索。" : "这道题先记入错题复习。"}</strong><p>{word.explanation}</p><p>{correct ? `下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}` : "已安排 10 分钟后再复习，也可以从错题本立即重练。"}</p></div></div>}

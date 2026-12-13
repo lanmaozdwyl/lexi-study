@@ -1,5 +1,5 @@
 import {
-  offlineOwner, offlineBooks, pendingCount, prepareBook, removeBook, saveChoice, reconnect,
+  choiceOrder, offlineOwner, offlineBooks, pendingCount, prepareBook, removeBook, saveChoice, reconnect,
 } from "./offline-store.js";
 
 const panel = document.querySelector("#practice");
@@ -86,10 +86,11 @@ function showRound(book) {
   panel.append(element("small", `第 ${words.indexOf(word) + 1} / ${words.length} 题 · 已答 ${done} 题`), meter,
     element("h3", word.word), element("small", [word.phonetic, word.partOfSpeech].filter(Boolean).join("  ")),
     element("blockquote", word.context), element("strong", word.prompt));
-  word.choices.forEach((choice, index) => {
+  choiceOrder(word.id).forEach((index, position) => {
+    const choice = word.choices[index];
     const state = !picked ? "" : index === word.answerIndex ? "correct" : index === word.pick ? "wrong" : "";
     const label = state === "correct" ? " · 正确答案" : state === "wrong" ? " · 你的选择" : "";
-    const button = action(`${"ABCD"[index]}　${choice}${label}`, () => {
+    const button = action(`${"ABCD"[position]}　${choice}${label}`, () => {
       try {
         saveChoice(owner, book.id, word.operationId, index);
       } catch (error) {

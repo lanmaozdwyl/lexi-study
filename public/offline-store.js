@@ -239,3 +239,21 @@ export async function reconnect(id) {
     throw error;
   }
 }
+
+// Imported CSVs assign the answer by row number. Vary the visible positions
+// by word, retaining original indices for stored answers and server scoring.
+// This order is stable across reloads, trial questions and offline practice.
+export function choiceOrder(id) {
+  const order = [0, 1, 2, 3];
+  if (!id.startsWith("custom-")) return order;
+  let hash = 2166136261;
+  for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  for (let i = 3; i > 0; i--) {
+    hash ^= hash << 13;
+    hash ^= hash >>> 17;
+    hash ^= hash << 5;
+    const j = (hash >>> 0) % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}

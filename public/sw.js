@@ -1,6 +1,6 @@
 /* Bump this version whenever the worker or any public shell asset change. */
 const CACHE_PREFIX = "lexi-pwa-public-";
-const CACHE_NAME = `${CACHE_PREFIX}v3`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const OFFLINE_URL = "/offline.html";
 const STUDY_SHELL = [OFFLINE_URL, "/offline-study.js", "/offline-store.js"];
 const PUBLIC_ASSETS = [

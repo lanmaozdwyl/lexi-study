@@ -1,3 +1,4 @@
+import { choiceOrder } from "../public/offline-store.js";
 import { starterPreview } from "../lib/starter-preview.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -87,4 +88,20 @@ test("online trials and manual CSV imports share IDs and validated content", () 
 test("online trials reject unknown files and incomplete starter material", () => {
   assert.throws(() => starterPreview("unknown.csv", inputs[0].text), /找不到/);
   assert.throws(() => starterPreview(inputs[0].file, inputs[0].text.split("\n").slice(0, 10).join("\n")), /未通过/);
+});
+
+test("the learner sees varied, reproducible positions and the original answer IDs still score", () => {
+  assert.deepEqual(choiceOrder("allocate"), [0, 1, 2, 3]);
+  for (const { book } of verifyStarterWordbooks(inputs)) {
+    const positions = book.words.map(word => {
+      const order = choiceOrder(word.id);
+      assert.deepEqual(order, choiceOrder(word.id));
+      assert.deepEqual([...order].sort(), [0, 1, 2, 3]);
+      const position = order.findIndex(index => word.choices[index] === word.meaning);
+      assert.equal(order[position], word.answerIndex);
+      return position;
+    });
+    assert.equal(new Set(positions).size, 4);
+    assert.ok(positions.filter((value, i) => value !== i % 4).length > 25);
+  }
 });

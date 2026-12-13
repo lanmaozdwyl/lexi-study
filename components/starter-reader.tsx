@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Download, Plus } from "lucide-react";
+import { choiceOrder } from "@/public/offline-store.js";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { studyAction } from "@/lib/study-insights";
 import { importWordbook, readProgress, setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
@@ -84,10 +85,10 @@ function Reader({ preview }: { preview: StarterPreview }) {
           <blockquote lang="en">{word.context}</blockquote>
           <h3>选出句中最合适的意思</h3>
           <div className={styles.options}>
-            {word.choices.map((option, i) => (
-              <button type="button" key={option} disabled={answered} onClick={() => setChoice(i)}
+            {choiceOrder(word.id).map((i, position) => (
+              <button type="button" key={i} disabled={answered} onClick={() => setChoice(i)}
                 data-result={!answered ? "" : i === word.answerIndex ? "right" : i === choice ? "wrong" : ""}>
-                <b>{String.fromCharCode(65 + i)}</b>{option}{answered && i === word.answerIndex && <Check size={16} />}
+                <b>{String.fromCharCode(65 + position)}</b>{word.choices[i]}{answered && i === word.answerIndex && <Check size={16} />}
               </button>
             ))}
           </div>

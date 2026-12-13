@@ -132,7 +132,7 @@ try {
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("lexi-study-progress-v2"))), guest);
   await button("加入并开始学习").click();
   await page.getByRole("heading", { name: "kettle", exact: true }).waitFor();
-  await page.locator(".answer-option:visible").first().click();
+  await page.locator(".answer-option:visible").filter({ hasText: "烧水壶" }).click();
   await nav("词书").tap();
   await link("试学日常生活").tap();
   await link("查看已有词书").click();
@@ -162,7 +162,12 @@ try {
   assert.equal((await snapshot()).customBooks?.length ?? 0, 0);
   await button("加入并开始学习").click();
   await page.getByRole("heading", { name: "notebook", exact: true }).waitFor();
-  await page.locator(".answer-option:visible").first().click();
+  await page.waitForURL("**/study");
+  await page.locator(".answer-option:visible").filter({ hasText: "笔记本" }).waitFor();
+  const choices = await page.locator(".answer-option:visible").allTextContents();
+  const correctPosition = choices.findIndex(choice => choice.includes("笔记本"));
+  assert.ok(correctPosition >= 0);
+  await page.keyboard.press(String(correctPosition + 1));
   await page.getByText("本题已记录").waitFor();
   await page.getByText("已同步", { exact: true }).first().waitFor();
   const account = await snapshot();
