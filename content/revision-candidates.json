@@ -23,7 +23,7 @@
       "context": "On cold nights I spread an extra woollen blanket over the sheet to keep my whole body warm.",
       "phonetic": "/ˈblæŋkɪt/",
       "partOfSpeech": "noun",
-      "explanation": "冷夜在床单上再铺一层羊毛织物盖住全身保暖，blanket 指毯子。",
+      "explanation": "天冷时在床单上方加盖一层羊毛织物，让全身暖和起来。blanket 指毯子。",
       "unit": "居家与家务",
       "distractor1": "床笠",
       "distractor2": "枕套",
@@ -134,7 +134,7 @@
       "context": "I took a wire basket from the stack by the supermarket door and carried it by its two folding handles as I shopped.",
       "phonetic": "/ˈbɑːskɪt/",
       "partOfSpeech": "noun",
-      "explanation": "从超市入口成摞的金属网容器中取一个，提起双把手在货架间选购，basket 在这里指购物篮。",
+      "explanation": "从超市门口一摞金属网容器里取出一个，购物时用两个折叠提手拎着。basket 在这里指购物篮。",
       "unit": "购物与消费",
       "distractor1": "购物推车",
       "distractor2": "购物背包",
@@ -177,7 +177,7 @@
       "distractor2": "倒掉的",
       "distractor3": "已经吃完的"
     },
-    "reason": "放进冰箱没有说明为什么剩。交代人数和份量，已经煮好且还可取来做炒饭，排除未煮、扔掉和吃完。",
+    "reason": "放进冰箱没有说明为什么会剩下。说明米饭已经煮好，只吃掉一半，另一半还可取来做炒饭，排除未煮、扔掉和吃完。",
     "versionStrategy": {
       "keepOriginal": true,
       "release": "opt-in-new-edition-only",
@@ -214,7 +214,7 @@
       "distractor2": "驾车人",
       "distractor3": "车上乘客"
     },
-    "reason": "售票员也能走路。按镜头中当时的动作分类，步行者没有骑车、开车或坐在车内。",
+    "reason": "售票员也能走路。交通调查按过街时的通行方式分类，步行者当时没有骑车、开车或乘车。",
     "versionStrategy": {
       "keepOriginal": true,
       "release": "opt-in-new-edition-only",
@@ -251,7 +251,7 @@
       "distractor2": "换乘",
       "distractor3": "检票"
     },
-    "reason": "为免误车也可能查检票或换乘信息。用驶出车站的实际时刻对比计划时刻，区分列车出发、进站、旅客查票和换乘。",
+    "reason": "为免误车也可能查检票或换乘信息。对比列车驶离车站的实际时刻和计划时刻，区分出发、到达、换乘和检票。",
     "versionStrategy": {
       "keepOriginal": true,
       "release": "opt-in-new-edition-only",
@@ -325,7 +325,7 @@
       "distractor2": "已完工的",
       "distractor3": "已取消的"
     },
-    "reason": "费用和难度都可与紧急并存。改问维修当下的处理状态，漏水仍在继续且已立即出动，排除延期、完工和取消。",
+    "reason": "费用和难度都可与紧急并存。改用同一维修任务的处理状态作选项，漏水仍在继续且水管工已立即出动，排除暂缓、完工和取消。",
     "versionStrategy": {
       "keepOriginal": true,
       "release": "opt-in-new-edition-only",
