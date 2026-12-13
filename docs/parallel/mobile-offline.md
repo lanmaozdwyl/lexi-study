@@ -36,3 +36,7 @@
 接续 8dc9bdd。新增 tests/mobile-offline-browser.mjs。首跑 mobile1 使用 80 字母单词与 500 字符极端例句，导入预览页点击勾选超时，见 mobile1-mobile-offline.log、mobile1-shots/mobile-failure.png。导入页属于公共页面，暂不改。改用键盘建立测试数据，继续在离线功能上做触屏验收。
 
 mobile2 改为键盘建数据后，调用 CDP 模拟安全区、切换视口和刷新后，读权限失败测试曾读到“在线”。安全区验证后主动释放 CDP 会话，重新设置断网，再断言 navigator.onLine 为 false 及页首“离线”。mobile3 的退出已成功，断言误等注册按钮，实际保留“已有账号”选择。改为核对退出成功消息。mobile4 的 Chrome 159 专项全部通过。登录过期时保留同一操作 ID 及副本，原账号重登后补传，退出再换号无法看到旧内容，返回原账号续答。两页各反复发 online，扣住真实回执核实待传仍为 2，单次 POST，服务端每题各一次。错误回执后原 ID 重试不增计数。长词 80、例句 500、答案 100，320×640 根字号 24px、390×844、740×320、844×390、1280×900、模拟 34px 底部及 16px 左右安全区。断网重开，拒绝读、拒写、模拟额度不足和位置写入失败均通过。脚本每次在 check 副本运行并核验四文件哈希，服务均已停止。日志及截图 mobile1 至 mobile4。轮数本地估计 40。下一步 WebKit 与最终回归。
+
+## 06 · 本机 WebKit 兼容性
+
+接续 54328f5。Playwright 自带的 webkit-2336 未安装，改用现有 macOS 26.5.1、Xcode Command Line Tools 的 WKWebView，测试脚本 tests/mobile-offline-webkit.swift 仅作本机专项，无项目依赖。初次和第二次隐藏窗口在加载界面超时（visibilityState 为 hidden），改为不接收鼠标的测试窗口。第三次把含滚动条的 innerWidth 与文档宽度硬比，实际滚动条占 17px。第四次测得 320 窗口中 clientWidth 和 scrollWidth 都是 303，第五次改以 clientWidth 为准。webkit5.log 通过游客入口、列表、80 字母、500 字符、四个宽度、24px 根字号、模拟按键、焦点、待传和刷新续答。只用非持久环境和合成数据、模拟 navigator.onLine，未做 WebKit SW 离线或真实设备验收。测试服务已停。下一步核对状态边界并在全新副本完成最终回归。
