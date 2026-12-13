@@ -13,6 +13,9 @@
 
 ## 最新工作与下一步
 
+- **0.11.0 总协调已建立独立集成现场。** 聊天 01a26e6f-77a8-7b41-b5eb-a648272fe22c，任务 integration-v0.11，工作树 /Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study，分支 codex/integration-v0.11，固定基线 85511c9620d9dae5a38ae8c0109ec16538c33c7f。临时根 /tmp/lexi-integration-v0.11.k5BSZq，预览端口 127.0.0.1:41985 尚未启动。当前只有窗口 B export-check 明确停止写入，准确 HEAD 727ac225fb31e41c648bb61a4e99c8edad0793e5，工作树干净，报告和 HANDOFF 已更新，原预览 PID 95847 仍在 41982 监听且检查页 HTTP 200。窗口 A spelling-review、C content-trial、D restore-drill 的聊天均仍在运行，三个工作树有未提交改动，尚未收尾。当前仅做只读核对，未开始独立代码审查、复测或合并。完整快照和后续步骤见[0.11.0 集成报告](docs/parallel/integration.md#v011-start)。
+- **主目录现场已复核。** main 原有两份 CSV 和一份未跟踪浏览器脚本仍在原状态，暂存区为空。三项 SHA-256 分别为 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6、a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d 和 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200。保留主目录以及所有任务 worktree、临时数据和服务。
+
 - **0.10.0 已完成本机独立验收。** 分支 `codex/integration-v0.10`，工作目录 `/Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study`，基线 e51d8eb，功能提交 ff6d7d1。四项独立复测后按 C、A、B、D 合并，双亲为 39632ae、e34b325、4ad0967、135b258。保留开发交接，原阶段说明以最新结论为准。
 - 157 项单测、lint、51 页构建、API、词库、300 语境与候选校验、模拟 AI、14 套 Chrome、两段升级和 WKWebView 有限检查通过。联合回归修复菜单快捷键误答、长词撑宽页面及离线徽标。11 道候选未替换旧题。真机、Safari、人工听感、专业审校、真实 AI 待验。
 - [学习首页](http://127.0.0.1:41965/app) · [专项](http://127.0.0.1:41965/practice?scope=all) · [学习报告](http://127.0.0.1:41965/reports) · [完整报告与复验入口](docs/parallel/integration.md#v010-final)。22 棵工作树均保留，主目录三项原样，未动正式库或切换主站。后续默认并行交付提示词，优先学习巩固、数据预检、试题盲测和隔离恢复。

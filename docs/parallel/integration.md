@@ -391,3 +391,42 @@ node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41965
 **收尾核对与边界**　Git 登记 22 棵工作树。四聊天仍 idle，原 HEAD 和工作树干净，未停止 3000、41932、41941、41945、41961、41962。41945/app HTTP 200。main e40dab0 保留原两份未暂存 CSV 以及未跟踪 tests/integration-browser.mjs，三项 SHA-256 与本报告 0.9 末表逐一相同，暂存为空。正式库未读写、未做正式备份，未切主站、合 main、推送或发布。无远程或异地保障，临时目录可能被清理。
 
 手机与多设备为 Chrome 窗口尺寸、触控和独立会话模拟。覆盖 320、390、740、844、1280 等宽度，包含横屏、长词、500 字符句及模拟拒写。WKWebView 使用非持久存储和合成数据复验按键、焦点及刷新，未验证系统安装、Safari、物理手机、软键盘、实际磁盘耗尽。声音核实浏览器播放事件，未人工评听。内容尚待专业审校。下一步优先试做候选、真机体验和隔离恢复演练。
+
+<a id="v011-start"></a>
+
+## 0.11.0 四窗口集成协调 · 2026-12-13（洛杉矶）
+
+### 建立独立集成现场并记录首次状态
+
+协调聊天为 01a26e6f-77a8-7b41-b5eb-a648272fe22c，任务代号 integration-v0.11。集成 worktree /Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study 已建立并挂接到本聊天，分支 codex/integration-v0.11，完整 0.10.0 基线为 85511c9620d9dae5a38ae8c0109ec16538c33c7f。首次核对时工作树干净，HEAD 等于基线。参考目录为 /Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study。已带入本轮 AGENTS.md、docs/PARALLEL.md 和完整 [v0.11.0 窗口提示词](v0.11-prompts.md)，恢复说明与基线一致。后续阶段按本报告提交。
+
+临时根 /tmp/lexi-integration-v0.11.k5BSZq 已存在，预留 127.0.0.1:41985，首次核对时未监听。需要使用时新建本任务专用数据库与日志，不复用开发窗口数据。
+
+|窗口|代号|聊天状态与停止写入|当前 HEAD|工作树快照|临时根与服务|
+|---|---|---|---|---|---|
+|A|spelling-review|聊天 active，任务仍在执行|421e9d42cd7b9c3ba10cf582d3f3981a263291da|有 4 个已跟踪文件改动，未提交|/tmp/lexi-spelling-review.GyLY5A，端口 41981 当前无监听|
+|B|export-check|聊天 idle，已明确停止写入|727ac225fb31e41c648bb61a4e99c8edad0793e5|干净；任务报告与 HANDOFF 已提交|/tmp/lexi-export-check.lzm1I3，PID 95847 监听 41982，检查页 HTTP 200|
+|C|content-trial|聊天 active，任务仍在执行|208e46d5bc3da21e488eb804068e429a51f6f196|6 个已跟踪文件有改动，另有 1 个未跟踪浏览器测试|/tmp/lexi-content-trial.g4JAqp，端口 41983 当前无监听|
+|D|restore-drill|聊天 active，任务仍在执行|5b00282bd41f29b6a4529fb956936974c128f4ae|1 个已跟踪脚本有改动，另有 1 个未跟踪操作手册|/tmp/lexi-restore-drill.A12zNe，端口 41984 当前无监听|
+
+四个分支的 merge-base 均为指定基线。聊天状态来自 Codex 会话列表与最近任务记录，Git 状态、提交和报告路径来自各 worktree 的只读核对。A、C、D 尚未完整收尾，故此刻不锁定最终审查 SHA，不导出验收副本，不运行集成或分支复测，也不合并。先保留其本地 WIP，并等待各聊天明确停止写入。
+
+开发窗口 D 的报告记载，先前排查时曾误向 41982 的旧 PID 94066 发送 SIGTERM。B 当前报告明确已完成验收，现由 PID 95847 监听，/account/check-export 实测 HTTP 200。该记录不证明先前没有短时中断，具体持续时间和数据影响未知。本协调窗口没有启停任何任务服务，也不修改相关工作树或临时数据。
+
+主目录 /Users/lanmao/Documents/Codex/xingchi/lexi-study 仍在 main，保留两项修改及一项未跟踪文件。暂存区为空。当前 SHA-256 如下。
+
+|原有文件|SHA-256|
+|---|---|
+|public/wordbooks/daily-life-50.csv|86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6|
+|public/wordbooks/study-campus-50.csv|a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d|
+|tests/integration-browser.mjs|4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200|
+
+既有服务仍由各自进程监听：主目录 3000 PID 44272，41932 PID 60490，0.9 集成预览 41945 PID 71432，0.10 集成预览 41965 PID 87111，B 预览 41982 PID 95847。41985 未监听。以上服务均未由本协调窗口启停。未操作正式数据库、主站或正式备份，未推送、发布或删除工作树。
+
+### 下一阶段
+
+1. 等 A、C、D 的聊天均明确收尾并停止写入，再核对最终回复、报告、HANDOFF、分支、提交历史、工作树状态、临时库、端口和进程。
+2. 固定四个完整 HEAD，确认各自与基线的 merge-base，审阅完整 diff、权限、失败路径和测试断言。每个准确 SHA 单独 git archive 到新副本，独立安装、构建、临时数据库、端口、浏览器上下文，再按提示词复跑任务测试。若 HEAD 改变则重新审阅。
+3. 仅纳入通过审查的准确提交，顺序为 C、D、A、B。每次合并后复测，先更新本报告与 HANDOFF，再本地提交。协调窗口单独处理公共导航、首页、统计、周报、全局样式和版本文件。
+4. 补 0.10→0.11 新建临时库升级、旧版兼容、双账号与多设备、离线补传、导出只读及 PWA/浏览器回归。开发任务全部收尾之前不启动此阶段。
+5. 以功能提交另导出全新验收副本，执行通用测试、模拟 AI、内容质量、盲测生成、恢复演练和 14 套旧浏览器脚本及新增脚本。仅在确认实际 HTTP 与浏览器操作可用后提供独立预览。
