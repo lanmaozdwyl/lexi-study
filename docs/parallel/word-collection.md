@@ -1,6 +1,6 @@
 # 窗口 B · word-collection
 
-2026-12-13（洛杉矶）开始，进行中。聊天 `01a26eed-8a77-78a1-9402-64d9bd28e3a3`。任务来自 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study/docs/parallel/v0.9-prompts.md` 的窗口 B。
+2026-12-13（洛杉矶）完成，本地验收通过，待协调集成。聊天 `01a26eed-8a77-78a1-9402-64d9bd28e3a3`。任务来自 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study/docs/parallel/v0.9-prompts.md` 的窗口 B。
 
 - 本聊天原无附件，未见同名分支、任务报告、工作树或旧写入者。从已验收 0.8.0 的 `eb807bfc03f4e55b628eebdfedbae180add282a8` 新建 `codex/word-collection` 并挂接 `/Users/lanmao/.codex/worktrees/word-collection/lexi-study`。已核对起点、空暂存区和干净目录。主目录 e40dab0 的两份 CSV 修改和未跟踪浏览器脚本、参考目录 ddeda05、3000 和 41932 原服务保持原样。
 - 本轮仅用 `/tmp/lexi-word-collection.rV1ssk`。LEXI_DATA_DIR 为该目录下 database，LEXI_APP_ORIGIN 和 LEXI_PWA_ORIGIN 均用 `http://127.0.0.1:41942`。端口开工空闲，尚未启动。浏览器使用隔离上下文和临时账号。无正式数据变动、迁移或备份。
@@ -46,4 +46,56 @@
 
 扩展专项通过，包括页面断网后登录失效、隐藏旧账号词条、刷新仍有待传、重登原账号补传，导入同拼写的 allocate 与原体验词分别保存，80 字符词不溢出。npm run lint 和 node --check 通过。再顺序运行完整专项、基线学习、离线和导出浏览器回归，保留其他窗口服务。
 
-完整生词本浏览器脚本连续通过两次。原 `study-framework-browser.mjs`、`offline-study-browser.mjs`、`offline-export-browser.mjs` 在独立上下文依次通过。前两套离线与导出回归保留了原 Service Worker 路径，断网重开、重连、跨页退出和阻止旧下载均通过。未运行会改写公开脚本的 PWA 更新脚本。轮数本地记录估计 46。
+完整生词本浏览器脚本连续通过两次。原 `study-framework-browser.mjs`、`offline-study-browser.mjs`、`offline-export-browser.mjs` 在独立上下文依次通过。离线与导出回归保留了原 Service Worker 路径，断网重开、重连、跨页退出和阻止旧下载均通过。未运行会改写公开脚本的 PWA 更新脚本。轮数本地记录估计 46。
+
+## 四、交付与复验（2026-12-13，洛杉矶）
+
+最新代码和测试保存点 `198843b99c62e7cc99d269d78a23a0dbe1c8f2e6`。本次仅整理 HANDOFF 和报告，查 `git log -5 --oneline` 获取最终提交。无遗留 WIP 或需加入 Git 的忽略文件。另测注册带入未来时间或错误布尔值，均返回 400，临时库没有创建账号。临时库 integrity_check 为 ok。再次通过专项 7/7、npm run test:wordbooks 及基线以来的 git diff --check。已确认版本、锁文件、全局样式、公开资源、README 和 PLAN 均未改。
+
+- 41942 与 API 临时端口 64685 均已停止，无后台测试或编译。工作树仍挂接聊天。保留 /tmp/lexi-word-collection.rV1ssk 下的 database、日志和 guest-*.png 截图，仅供本机临时检查。正式库和正式备份未操作。3000 和 41932 保持初始监听进程。主目录两份 CSV 与 tests/integration-browser.mjs 的 SHA-256 和开始时一致，暂存区空。参考目录 ddeda05 保持干净。
+- 窗口 B 本轮已完成，提交本节后停止开发写入。收尾检查时轮数本地记录估计 54，未触发 80 预警。没有执行压缩。只在本地保存，无合并、推送、版本更改或发布。
+- 在已打开页面断网暂存，重新联网或重开在线页面由原账号补传。独立离线练习页未加入生词本，断网冷启动 /collection 不在本次范围。手机仅浏览器视口和触屏模拟，未验真实设备、Safari 或公网。跨设备先后以客户端时间为准，有时钟偏差时可能与实际操作顺序不同。请求上限和时钟校验沿用基线。
+
+### 协调接入
+
+`components/word-collection/controls.tsx` 提供可单独放置的两个客户端控件。由父组件读取当前进度和账号，传入可见词条，避免为每一行重复订阅进度。仅对在用词条渲染，加载中或过期时禁用。示例适用于已经引入并调用 useStoredProgress 和 useAccountSync 的父组件。
+
+```tsx
+import { FavoriteButton, FamiliarityPicker } from "@/components/word-collection/controls";
+
+const props = {
+  word,
+  ownerId: sync.account?.id ?? null,
+  entry: progress.wordCollection?.[word.id],
+  disabled: sync.phase === "loading" || sync.phase === "expired",
+};
+return <><FavoriteButton {...props} /><FamiliarityPicker {...props} /></>;
+```
+
+- `favorite.value` 是布尔值，`familiarity.value` 是 unmarked、known、unsure 或 unknown。缺失默认未收藏、未标记。生成的操作为 `{id, at, timezone, type: "word-collection", wordId, field, value}`。用户取消收藏后仍可在“全部词条”看自评。归档和取消记录均保留在个人 JSON。导出仍为 schemaVersion 1 的 progress v2。
+- 协调窗口统一接入主导航、学习室及详情。合并 D 时注意 study-engine、sync-types、sync-engine、account-sync、server/validation、server/database 和可能的注册带入路径。合并可选字段、队列白名单、校验和事务分支，避免整文件替换。交叉验证两边各改一个字段，叠加旧客户端答题和离线重传，再比对 JSON。大容量带入中第二个 import 只携带生词本和空的默认进度，合并不得清空 D 或既有历史。
+- 独立复验用锁定依赖和独立 .next。先检查端口，换端口时同步调整两项 origin。按 [基线浏览器复验](integration.md#复验方法) 设置 LEXI_PWA_PLAYWRIGHT、LEXI_PWA_CHROME，使用临时目录和账号。启动服务的终端与运行浏览器的终端使用相同环境变量。
+
+```sh
+export B_ROOT="$(mktemp -d /tmp/lexi-word-collection.XXXXXX)"
+export LEXI_DATA_DIR="$B_ROOT/database"
+export LEXI_APP_ORIGIN=http://127.0.0.1:41942
+export LEXI_PWA_ORIGIN="$LEXI_APP_ORIGIN"
+npm ci --no-fund --no-audit
+node --experimental-default-type=module --experimental-strip-types --test tests/word-collection*.test.ts
+npm test
+npm run lint
+npm run build
+TMPDIR="$B_ROOT" npm run test:api
+npm run test:wordbooks
+npm run start -- --hostname 127.0.0.1 --port 41942
+```
+
+第二个终端在服务就绪后顺序运行以下脚本，结束后停止自己的临时服务。
+
+```sh
+node tests/word-collection-browser.mjs
+node tests/study-framework-browser.mjs
+node tests/offline-study-browser.mjs
+node tests/offline-export-browser.mjs
+```

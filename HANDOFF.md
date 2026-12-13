@@ -13,35 +13,14 @@
 
 ## 最新工作与下一步
 
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 生词本 Chrome 159 完整专项连续通过两次，原学习、离线、导出三套回归通过。文件已与服务器实际进度核对。下一步收尾核对分支、端口及协调说明。
+### 窗口 B · word-collection 已完成，待协调集成
 
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 原账号恢复、同拼写及长词专项通过。准备复跑生产版学习、离线和导出脚本。
+- 2026-12-13（洛杉矶），[任务报告](docs/parallel/word-collection.md)。本聊天挂接 `/Users/lanmao/.codex/worktrees/word-collection/lexi-study`，`codex/word-collection` 从 `eb807bf` 开始。初始化 `bc78eb2`，数据 `eb167fa`，界面 `daaa3a7`，浏览器专项 `198843b`。后续仅整理交接，最新提交查 `git log -5 --oneline`。
+- 由词书或错题本进入 /collection。可收藏、撤销、搜索、按词书与熟悉程度筛选和单词重练。按 wordId 保存独立的收藏、自评和时间，清空和取消保留时间，归档隐藏，恢复重现。游客自选带入，账号可同步、断网补传与导出。没有变更选择题统计、排期、数据库表或离线脚本。
+- 专项 7/7、全套 93/93、lint、类型、生产构建 38/38、API 与词书检查通过。隔离 Chrome 159 完整专项连续通过两次，并通过原学习、离线与导出回归。实测同形词、两会话冲突、过期重登、重试去重、归档恢复、账号切换及 JSON 对照服务器。320/390/768/1024/1280px 均检查过。手机实机和 Safari 未验。
+- 41942、临时 API 与测试均已停止。临时根目录 `/tmp/lexi-word-collection.rV1ssk` 保留。正式数据和原服务未动。窗口 B 收尾提交后停止写入。协调窗口下一步独立复验、合并 B 与 D 的共享分支并交叉测试，统一主导航、详情与学习室入口。未合 main、推送或发布。
 
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 首轮隔离双会话、重复补传、归档恢复、账号切换、非法输入和下载核对通过。补测过期后原账号恢复与同形词分离。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已定位注册测试的用户名格式问题，修正模拟数据后重跑。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 生词本专项的游客端通过，注册自动化等待超时，正在核对表单与实际请求。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 准备在 41942 的临时库运行生词本专用浏览器脚本，检查下载文件、双上下文与服务器状态。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 界面已通过 93 项测试、lint、生产构建 38/38 和临时库 API。Chrome 159 游客收藏、重载和 320–1280px 初验通过。41942 独立服务用于下一步双会话验收。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已写入新路由、两种浏览范围、筛选、自评与单词练习入口，开始生产构建和临时库验证。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 开始界面阶段。新页覆盖收藏与全部词条，使用专用 CSS 和控件。共享外壳只纠正新路径标题，主导航交给协调窗口。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 数据阶段已通过专项 7/7、npm test 93/93、类型和 lint。500 词双日记录分批带入通过，临时内存 SQLite 验证去重。下一步做 /collection、词书与错题入口和浏览器实测。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 首批专项 6/6 通过。新工作树尚缺 LayoutProps，先用 next typegen 生成再查，补测 500 词带入。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已实现数据结构、同步、合并与校验并写入专项用例。待跑专项、全套和类型检查。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 核对游客带入容量，准备对包含大量收藏的合并请求分批。尚未运行阶段验收，未改请求大小上限。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 初始化 `bc78eb2`，已在报告先记下共享文件的修改范围。收藏与自评分开按时间合并，保留取消与清空。沿用导出和账号队列，待实现并测试。
-
-- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已在独立分支 `codex/word-collection` 从 0.8.0 固定起点 `eb807bf` 初始化并核对目录。临时库 /tmp/lexi-word-collection.rV1ssk/database，41942 尚未启动。下一步检查共享同步与导出后实现独立收藏及自评，待测试。
+### 0.8.0 基线记录
 
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
 - `d8585ba` 共享学习布局、手机搜索。`d133eb8` 新增 /stats、跨书复习与目标后加练。`b765206` 两本原创词书可在线试读并主动加入。`1e4428d` 选择题完成后可做原句填空，不重复计分。`d0ea42a` 统一 0.8.0。`f0f4609` 对导入题按词条调整显示顺序，沿用原始答案编号与同步协议，SW 缓存 v4。
