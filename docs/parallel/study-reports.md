@@ -22,3 +22,9 @@
 - 新增 lib/study-reports.ts 与 tests/study-reports.test.ts。以提交时的本地日期键聚合，周一至周日，当前周截至本机今天，与上周同样经过的自然日比较，未来不补零。按 ID 统计活跃天、不同词、跨日再练、当日词条和“首次有记录”。旧版无日期的词仅参与当前状态。累计拼写保留归档历史，可练词按当前目录过滤。依次建议到期批次、错题、拼写、自评、收藏或计划，沿用既有排期与链接。全为进度快照的只读计算。
 - `node --experimental-default-type=module --experimental-strip-types --test tests/study-reports.test.ts` 通过 9/9，TZ 分别为 Asia/Shanghai、UTC、America/Los_Angeles 时也各 9/9。覆盖跨年、闰日、七日边界、夏令时、两设备不同日期、上周为零、共享及同形词、旧版、归档恢复和建议次序。专项 eslint 通过。第一次直接 tsc 缺少基线页面使用的 PageProps、LayoutProps，执行 `node_modules/.bin/next typegen` 后 `node_modules/.bin/tsc --noEmit --incremental false` 通过。未改框架配置。日志在 logs/spec-*.log。最新本地估计 19。
 - 仍在开发，下一步完成页面与统计入口，待全套测试和浏览器验收。
+
+## 阶段二 · 页面与生产构建
+
+- 聚合提交 `e4cbf31028505fe4c76624f1eee70855c5ecb1ea`。新增 app/(workspace)/reports/page.tsx、components/study-reports/{report-page.tsx,review-advice.tsx,report.module.css}，仅在 components/study-stats.tsx 加一处入口。使用已有账号状态与进度订阅，按账号重新挂载，过期隐藏报告。日期输入、周与日切换、按日双柱趋势、最近一次练习、每日词义与详情、当前建议、状态、自评及累计拼写均在站内呈现。仅在用词条提供详情或练习。
+- 已通过 next typegen、tsc --noEmit --incremental false、npm test 139/139（无跳过）、npm run lint、npm run build（Next 16.5.1，50/50，/reports 静态入口）、npm run test:api（临时端口 55189，含临时备份，已停）、npm run test:wordbooks 和 npm run test:content（基线两册与三册 150 词、250 句）。见 logs/ui-*.log、books.log 和 content.log。
+- 公共 components/app-shell.tsx 暂无 /reports 映射，桌面面包屑会回落到“账号与同步”。请协调窗口接入学习统计导航与首页并统一标题。版本仍为 0.9.0。下一步启动 41962 隔离生产构建，补 Chrome 专项、截图和实际 API 对照，未完成浏览器验收。

@@ -19,6 +19,8 @@
 
 - 阶段一完成，初始化 cfe4b11 后离线安装，新增只读聚合与建议。周一到周日，未结束周比较相同天数。9 项专项在洛杉矶、上海和 UTC 均通过，专项 lint 通过，首次 tsc 缺基线 Next 类型，先 typegen 后复验通过。未开服务，下一步开发 /reports 与 /stats 最小入口。
 
+- 阶段二已接入学习报告与统计页入口，聚合提交 e4cbf31。139/139、lint、类型检查、生产构建 50/50、临时 API 55189、两套词库检查通过。公共面包屑待协调窗口识别 /reports。下一步在 41962 做浏览器与数据一致性验收。
+
 ### 0.9.0 历史交接
 
 - **0.9.0 已在本机独立验收，协调窗口停止开发写入。** 复用 `/Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study` 和 `codex/integration-v0.9`。基线 eb807bf，功能提交 5a6d060，文档收尾号用 `git log -1 --oneline` 核对。详见 [完整报告](docs/parallel/integration.md#v09-final)。
