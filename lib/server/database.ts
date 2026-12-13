@@ -1,4 +1,5 @@
 import { applyBookUpdate } from "../book-management.ts";
+import { applyCollectionUpdate } from "../word-collection.ts";
 import Database from "better-sqlite3";
 import { mkdirSync, chmodSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -80,6 +81,7 @@ export function applyOperations(db: Database.Database, account: Account, operati
         progress = applyAnswer(progress, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
       } else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
       else if (op.type === "wordbook-update") progress = applyBookUpdate(progress, op, op.at);
+      else if (op.type === "word-collection") progress = applyCollectionUpdate(progress, op);
       else if (op.type === "import") progress = mergeProgress(progress, op.progress);
       else {
         if (op.dailyGoal !== undefined && op.at >= goalAt) { progress.dailyGoal = op.dailyGoal; goalAt = op.at; }

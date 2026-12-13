@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { normalizeProgress, type StudyProgress } from "./study-engine.ts";
+import { createProgress, normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
 import type { Account, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
 import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, offlineOwner, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
@@ -76,7 +76,7 @@ function operationsFor(id: string, requireReadable = false): SyncOperation[] {
       const key = window.localStorage.key(i);
       if (!key?.startsWith(prefix) || acknowledgedInMemory.has(key)) continue;
       const op: SyncOperation = JSON.parse(window.localStorage.getItem(key)!);
-      if (typeof op.id === "string" && ["answer", "preferences", "import", "wordbook-import", "wordbook-update"].includes(op.type)) result.set(key, op);
+      if (typeof op.id === "string" && ["answer", "preferences", "import", "wordbook-import", "wordbook-update", "word-collection"].includes(op.type)) result.set(key, op);
       else if (requireReadable) throw new Error("Invalid pending operation");
     }
   } catch {
@@ -289,7 +289,14 @@ export function queueLocalImport(progress: StudyProgress) {
   let projected = normalizeProgress(JSON.parse(accountProgressSnapshot() ?? "{}"));
   for (const book of progress.customBooks ?? []) projected = addImportedBook(projected, book);
   for (const book of progress.customBooks ?? []) queueOperation({ ...operationBase(), type: "wordbook-import", book });
-  return queueOperation({ ...operationBase(), type: "import", progress: { ...progress, customBooks: undefined } });
+  const local = { ...progress, customBooks: undefined };
+  // A full collection adds about 100 KB. Keep history and marks within the
+  // existing batch budget without changing the import format or HTTP limit.
+  if (local.wordCollection && new TextEncoder().encode(JSON.stringify(local)).length > 210_000) {
+    queueOperation({ ...operationBase(), type: "import", progress: { ...local, wordCollection: undefined } });
+    return queueOperation({ ...operationBase(), type: "import", progress: { ...createProgress(), wordCollection: local.wordCollection } });
+  }
+  return queueOperation({ ...operationBase(), type: "import", progress: local });
 }
 export async function signOut() {
   await flushSync();

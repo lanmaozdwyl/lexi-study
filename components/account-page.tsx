@@ -100,7 +100,7 @@ export function AccountPage() {
               <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
             </button>
           </section>
-          <div className="account-import"><h3>带入本地体验记录</h3><p>将本浏览器登录前的单词与活动记录合并到此账号，保留账号已有进度。重复带入不会重复累计次数。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
+          <div className="account-import"><h3>带入本地体验记录</h3><p>带入本机的学习记录，不重复累计次数。收藏和自评分开合并，各自以最近一次操作为准，包括取消收藏和清空自评。本机记录会保留。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
             if (queueLocalImport(readLocalProgress())) { setImported(true); setNotice("本地记录已加入同步队列。"); }
           }}>{imported ? <><Check size={15} />已加入同步</> : "合并本地记录"}</button></div>
         </> : <><span className="section-kicker">从这里开始</span><h2>{action === "signup" ? "给积累一个家。" : "欢迎回来，接着学。"}</h2><p className="account-lede">{action === "signup" ? "创建账号，在这台服务器上保存你的学习记录。" : "登录后会载入账号进度，本地体验记录会另行保留。"}</p></>}
@@ -110,7 +110,7 @@ export function AccountPage() {
             {action === "signup" && <label>学习昵称<input name="displayName" autoComplete="nickname" placeholder="你希望怎样称呼自己" maxLength={24} required disabled={busy} /></label>}
             <label>用户名<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="3–24 位字母、数字或下划线" pattern="[A-Za-z0-9_]{3,24}" minLength={3} maxLength={24} required disabled={busy} /></label>
             <label>密码<input name="password" type="password" autoComplete={action === "signup" ? "new-password" : "current-password"} placeholder="至少 10 位，请使用独立密码" minLength={10} maxLength={128} required disabled={busy} /></label>
-            {action === "signup" && <label className="auth-checkbox"><input name="import" type="checkbox" defaultChecked disabled={busy} /><span>一并保存当前浏览器的本地学习记录</span></label>}
+            {action === "signup" && <label className="auth-checkbox"><input name="import" type="checkbox" defaultChecked disabled={busy} /><span>一并保存本机学习记录、收藏和自评</span></label>}
             <button className="button button-primary" type="submit" disabled={busy}>{busy ? "正在处理…" : action === "signup" ? "创建账号并开始同步" : "登录并同步"}<ArrowRight size={15} /></button>
           </form>
         </div>}

@@ -1,4 +1,5 @@
 import type { BookUpdate } from "./book-management.ts";
+import type { CollectionUpdate } from "./word-collection.ts";
 import type { ImportedBook } from "./wordbook-import.ts";
 import type { StudyProgress } from "./study-engine.ts";
 
@@ -7,6 +8,7 @@ export type SyncOperation = { id: string; at: string; timezone: string } & (
   | { type: "answer"; wordId: string; choiceIndex: number }
   | { type: "preferences"; dailyGoal?: number; activeWordbook?: string }
   | ({ type: "wordbook-update" } & BookUpdate)
+  | ({ type: "word-collection" } & CollectionUpdate)
   | { type: "wordbook-import"; book: ImportedBook }
   | { type: "import"; progress: StudyProgress }
 );

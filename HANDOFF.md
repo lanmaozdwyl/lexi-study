@@ -27,6 +27,15 @@
 
 ### 0.8.0 基线交接
 
+### 窗口 B · word-collection 已完成，待协调集成
+
+- 2026-12-13（洛杉矶），[任务报告](docs/parallel/word-collection.md)。本聊天挂接 `/Users/lanmao/.codex/worktrees/word-collection/lexi-study`，`codex/word-collection` 从 `eb807bf` 开始。初始化 `bc78eb2`，数据 `eb167fa`，界面 `daaa3a7`，浏览器专项 `198843b`。后续仅整理交接，最新提交查 `git log -5 --oneline`。
+- 由词书或错题本进入 /collection。可收藏、撤销、搜索、按词书与熟悉程度筛选和单词重练。按 wordId 保存独立的收藏、自评和时间，清空和取消保留时间，归档隐藏，恢复重现。游客自选带入，账号可同步、断网补传与导出。没有变更选择题统计、排期、数据库表或离线脚本。
+- 专项 7/7、全套 93/93、lint、类型、生产构建 38/38、API 与词书检查通过。隔离 Chrome 159 完整专项连续通过两次，并通过原学习、离线与导出回归。实测同形词、两会话冲突、过期重登、重试去重、归档恢复、账号切换及 JSON 对照服务器。320/390/768/1024/1280px 均检查过。手机实机和 Safari 未验。
+- 41942、临时 API 与测试均已停止。临时根目录 `/tmp/lexi-word-collection.rV1ssk` 保留。正式数据和原服务未动。窗口 B 收尾提交后停止写入。协调窗口下一步独立复验、合并 B 与 D 的共享分支并交叉测试，统一主导航、详情与学习室入口。未合 main、推送或发布。
+
+### 0.8.0 基线记录
+
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
 - `d8585ba` 共享学习布局、手机搜索。`d133eb8` 新增 /stats、跨书复习与目标后加练。`b765206` 两本原创词书可在线试读并主动加入。`1e4428d` 选择题完成后可做原句填空，不重复计分。`d0ea42a` 统一 0.8.0。`f0f4609` 对导入题按词条调整显示顺序，沿用原始答案编号与同步协议，SW 缓存 v4。
 - 86/86 测试、lint、生产构建、临时 API、词书、模拟 AI 和四套隔离 Chrome 159 回归通过。已实测登录后加入 50 词、作答同步、编辑并另存新版本、保留原历史。旧版离线、导出和更新回归通过。没有实机、Safari、真实模型或公网验证。
@@ -132,3 +141,5 @@ npm run dev
 - 0.9 集成 · 合入 C · content-expansion 95b6e26。已核对并保留开发交接。职场词库、100 条第二句和逐题复核记录已纳入，原两册未变，后续单独接入页面。 当前单测 95/95。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成 · 合入 A · word-audio 0a1a631。已核对并保留开发交接。保留 C 和 A 在 HANDOFF 同一位置新增的两段记录。详情、发音和独立听写已纳入，待与生词本和学习过程联动。 当前单测 104/104。 详见 [集成记录](docs/parallel/integration.md)。
+
+- 0.9 集成 · 合入 B · word-collection b3b3199。已核对并保留开发交接。并列保留 B 的交接。纳入生词本、收藏和独立自评，同步操作和导出随进度走，下一步合入 D。 当前单测 111/111。 详见 [集成记录](docs/parallel/integration.md)。

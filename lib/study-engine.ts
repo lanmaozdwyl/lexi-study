@@ -1,4 +1,5 @@
 import type { BookMetadata } from "./book-management.ts";
+import { parseWordCollection, type WordCollection } from "./word-collection.ts";
 import type { WordItem } from "./study-data.ts";
 import { catalogBooks, catalogWords, catalogBookWords } from "./study-catalog.ts";
 import { validateImportedBook, MAX_BOOKS, MAX_CATALOG_WORDS, type ImportedBook } from "./wordbook-import.ts";
@@ -20,6 +21,7 @@ export type StudyProgress = {
   activity: Record<string, string[]>;
   customBooks?: ImportedBook[];
   bookMetadata?: Record<string, BookMetadata>;
+  wordCollection?: WordCollection;
 };
 
 export type StudyMode = "learn" | "review" | "review-all" | "extra" | "mistakes";
@@ -81,6 +83,8 @@ export function normalizeProgress(value: unknown, now?: Date): StudyProgress {
     progress.activeWordbook = value.activeWordbook as string;
   }
   if (value.version === 2) {
+    const collection = parseWordCollection(value.wordCollection, knownIds);
+    if (collection) progress.wordCollection = collection;
     if (isRecord(value.words)) {
       for (const [id, item] of Object.entries(value.words)) {
         if (!knownIds.has(id) || !isRecord(item) || !validDate(item.dueAt) || !validDate(item.lastAnsweredAt)) continue;

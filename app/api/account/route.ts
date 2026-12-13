@@ -4,6 +4,7 @@ import { consumeAuthAttempt, createAccount, findSession, getDatabase, hashToken,
 import { hashPassword, verifyPassword } from "@/lib/server/password";
 import { ApiError, attachSession, failure, json, requestBody, SESSION_COOKIE } from "@/lib/server/http";
 import { normalizeProgress } from "@/lib/study-engine";
+import { validateImportedCollection } from "@/lib/server/validation";
 
 export async function GET() {
   try {
@@ -29,8 +30,13 @@ export async function POST(request: Request) {
       if (!displayName || displayName.length > 24) throw new ApiError(400, "学习昵称需为 1–24 个字符。");
       if (db.prepare("SELECT id FROM users WHERE username = ?").get(username)) throw new ApiError(409, "这个用户名已被使用，请换一个。");
       account = { id: randomUUID(), username, displayName };
+      const seed = body.progress ? normalizeProgress(body.progress) : undefined;
+      if (seed) {
+        try { validateImportedCollection(body.progress, seed); }
+        catch { throw new ApiError(400, "本地生词本记录有误。"); }
+      }
       const passwordHash = await hashPassword(password);
-      try { createAccount(db, account, passwordHash, body.progress ? normalizeProgress(body.progress) : undefined); }
+      try { createAccount(db, account, passwordHash, seed); }
       catch (error) {
         if ((error as { code?: string }).code === "SQLITE_CONSTRAINT_UNIQUE") throw new ApiError(409, "这个用户名已被使用，请换一个。");
         throw error;
