@@ -45,3 +45,20 @@
 接入提交 `ba9f6ac`。[质量脚本](../../scripts/verify-content-quality.mts) 调用原三册校验并补足第三册字节和 ID、旧补句哈希、三册试读和导出回导、运行时匹配、跨组去重、逐题编辑候选校验。[专项单测](../../tests/content-quality.test.ts) 含篡改字节、乱序、跨书、重号、缺词、多空、重复语境、候选漂移、原字段和待审状态、审阅表覆盖、改名归档恢复、编辑另存、无扩展字段的进度及带错题、排期、收藏、自评和拼写的快照。
 
 `node --experimental-default-type=module --experimental-strip-types scripts/verify-content-quality.mts` 通过 150 词、300 句，另验 11 题。`node --experimental-default-type=module --experimental-strip-types --test tests/content-quality.test.ts` 首次通过 8/8（quality-unit.log）。首次单独 tsc 在构建前因 PageProps、LayoutProps 尚未生成失败。执行 `./node_modules/.bin/next typegen` 后，`./node_modules/.bin/tsc --noEmit --incremental false` 和专项 eslint 均通过。未改页面。下一步执行全测、生产构建、临时 API，额外从基线导出临时副本用于旧账号对照，浏览器全程独立上下文。
+
+## 6 · 自动化与生产构建
+
+在 `b7f4a05` 独立目录实跑。所有日志均在本任务临时根，TMPDIR 同指该根。版本仍为 0.9.0，统一版本由协调窗口处理。
+
+| 命令 | 结果 | 日志 |
+| --- | --- | --- |
+| `npm test` | 138/138，0 跳过、0 失败，含 8 项新测试 | unit.log |
+| `npm run lint` | 通过 | lint.log |
+| `npm run test:wordbooks` | 旧双书 100 词 | wordbooks.log |
+| `npm run test:content` | 旧三书 150 词、旧补句 100、合计 250 句 | content.log |
+| 新质量脚本 | 150 词、300 句及 11 题候选独立验证 | quality.log |
+| `npm run build` | Next 16.5.1，类型检查、49/49 页面通过 | build.log |
+| `./node_modules/.bin/tsc --noEmit --incremental false` | 构建后再次通过 | typecheck.log |
+| `npm run test:api` | 临时端口 57214，预览隔离会话、账号隔离、双端同步、旧进度、编辑另存、三册下载、导出、临时库备份等通过。脚本已退出 | api.log |
+
+主构建无人使用时完成。原 SW 未改。下一步从 e51d8eb 导出旧版临时副本，单独构建，在 41963 先后运行新旧两版，用新建测试账号比对旧书和历史。仅本机验证。最近本地轮数估计 36。
