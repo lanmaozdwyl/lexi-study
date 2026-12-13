@@ -1,4 +1,6 @@
-# 词舟双窗口集成记录
+# 词舟集成记录
+
+最新版本见 [0.9.0 四窗口集成](#v09-start) 与 [最终验收](#v09-final)。以下 0.7、0.6 的服务状态和接手路径仅用于历史追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -155,6 +157,8 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 - 集成后通过 `npm test`（65/65）、`npm run lint`、`npm run build`（含类型检查）、`npm run test:api`、`npm run test:wordbooks` 和 `npm run test:ai`。API 逐字节核对了两份下载及页面入口。账号、同步、备份仅用临时库，AI HTTP 仅用本地模拟服务。
 - 下一步：在隔离的 Chrome 上执行 PWA 更新、桌面和移动端用户流程，确认无会话过期、下载和版本保存正常，再更新 README/PLAN。
 
+<a id="v09-start"></a>
+
 ## 0.9.0 四窗口集成 · 2026-12-13（洛杉矶）
 
 ### 初始化 integration-v0.9
@@ -199,7 +203,7 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 
 ### 验证旧记录、收藏、计划和拼写的混合同步
 
-合并节点 C 6c6c97e、A 6a32d41、B 05a4109、D 646c49b。增强 tests/study-planner-sync.test.ts，SQLite 内存库验证旧版答题 / 导入、清空、设置、拼写关停与设备迟到更新。断网队列混存收藏、自评、计划和拼写，模拟存储拒写、服务器已保存而客户端丢失回执，同批重投后仍为 6 个操作，导出等于服务端。5 本共 500 词、8 日活动、两类标记及拼写，未含书体的载荷超过 500000 字节，分批均不超过 256000 字节，逐项对比通过。npm test 129/129。未更改表结构和导出版本。
+合并节点 C 6c6c97e、A 6a32d41、B 05a4109、D 646c49b。增强 tests/study-planner-sync.test.ts，SQLite 内存库验证旧版答题 / 导入、清空、设置、拼写关停与设备迟到更新。断网队列混存收藏、自评、计划和拼写，模拟存储拒写、服务器已保存而客户端丢失回执，同批重投后仍为 6 个操作，导出等于服务端。5 本共 500 词、8 日活动、两类标记及拼写，不含词书正文的请求数据超过 500000 字节，分批均不超过 256000 字节，逐项对比通过。npm test 129/129。未更改表结构和导出版本。
 
 ### 接入第三册职场试读与按版本匹配的第二例句
 
@@ -224,3 +228,48 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 ### 修正窄屏排版并隔离本机预览登录
 
 避免 320px 试读主题与题号挤压、学习页退出按钮换行，长词可断行。介绍页列三本试用书。原两册填空重练第一题也优先使用第二例句。仅在显式 LEXI_ISOLATED_PREVIEW=1 且 LEXI_APP_ORIGIN 为 IPv4 本机回环时按端口区分 Cookie 名，默认登录名不变。预览使用该设置避免覆盖原服务登录，仍用独立测试上下文。npm test 130、lint、构建 49、预览模式 API 62474 及手机与桌面联合流程均通过。升级脚本新增原句切换、提前点练和不重复计分断言，待最终副本复验。
+
+<a id="v09-final"></a>
+
+### 0.9.0 最终验收与复验入口
+
+**结论**　2026-12-13 洛杉矶，四项全部纳入本地集成分支，独立验收通过。初始化 e946904，分支审查 b9c2ed3，四个双亲合并见上表及保存记录。联合数据测试 d6d8ead，内容接入 b080998，入口与版本 a7cda47，首次验收 0b59808，升级与联合浏览器测试 5143bd0、7a09e1a。最终功能和测试提交为 `5a6d060a57036221c07901edf7aed1ea943763b8`。此后仅有交接文档。用 `git log -1 --first-parent --oneline` 查询包含本报告的收尾提交，`git diff 5a6d060 HEAD --stat` 可核对差异。
+
+| 本机独立副本检查 | 结果和证据 |
+| --- | --- |
+| Node 22.24.0，Next 16.5.1，锁定安装 | final 副本按提交导出，npm ci --offline --no-audit --no-fund 成功。既有 ESLint 插件 peer 范围提示保留，未改依赖 |
+| npm test、npm run lint、npm run build | 130/130，0 跳过，lint 通过，TypeScript 和 49/49 页面通过 |
+| npm run test:api | 临时 62772，注册、登录、双会话、重复请求、跨账号权限、导出、词书版本、三书逐字节下载、页面和临时备份通过。另在 62474 验证预览模式 |
+| npm run test:wordbooks、npm run test:content | 旧两册各 50 词，文件与内容 ID 不变。三册共 150 词和 250 句，保留八个内置体验词。职场书号 custom-b9b4452ef4cd2c0da9c78c9b8346c09ad669bb0664fa9cbb98b8482d31f904ff |
+| npm run test:ai | 仅本地注入响应，验证未配置、权限、结构、超时与重试、限额和不改学习记录。真实请求 0 |
+| 学习与内容 | study-framework、content-expansion、study-planner、word-audio、word-collection、integration-v09 全部通过。320/390/1280px、键盘与触控、读音完成与不可用、拼写纠错、归档、跨设备收藏和计划、账号隔离、真实 JSON 下载均有覆盖 |
+| 离线与更新 | offline-study、offline-export、pwa 全部通过。断网重开、刷新、联网只补传一次，切换账号和下载中途变更时保护原数据。更新需用户同意，缓存不含账号页面和 API |
+| 跨版升级 | tests/upgrade-v09.mjs 在 63252 用 eb807bf 与 5a6d060 轮换，使用新建的 /tmp/lexi-upgrade-09.Az1MxS。旧会话、旧书、原进度逐项一致。旧待传答案仅入账一次，提前练对不推迟复习，第二句挖空未泄漏原词，未开启拼写时无记录，导出兼容 |
+
+**复验方法**　用 git archive 分别导出两个版本到不同 /tmp/lexi-* 目录，分别离线安装和生产构建，环境变量指向新建临时数据目录。按本文件前面的复验方法设置 LEXI_PWA_PLAYWRIGHT、LEXI_PWA_CHROME 和两个同源回环地址。在独立的 0.9 副本启动临时服务后，依次运行 `node tests/<名称>-browser.mjs`。九个名称及实际顺序为 content-expansion、integration-v09、offline-export、offline-study、pwa、study-framework、study-planner、word-audio、word-collection。PWA 只在无人使用的副本临时改写 SW。此次 41950 和所有复验端口已停，9 次 SW 恢复检查均与基线 v4 一致，SHA-256 为 `d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d`。之后在 0.9 副本运行 `LEXI_LEGACY_BUILD=<0.8临时副本绝对路径> node tests/upgrade-v09.mjs`，该脚本自行启动和关闭两个版本。日志在本次临时根 final-logs、full.log、upgrade-final.log，截图在 final-shots。不要把临时文件当作长期备份。
+
+**本机试用**　[学习首页](http://127.0.0.1:41945/app) · [三册词书](http://127.0.0.1:41945/wordbooks) · [职场沟通](http://127.0.0.1:41945/wordbooks/starter/workplace) · [单词详情](http://127.0.0.1:41945/words/allocate?from=cet4) · [听音默写](http://127.0.0.1:41945/words/listen/cet4?item=1) · [生词本](http://127.0.0.1:41945/collection) · [拼写记录](http://127.0.0.1:41945/stats#spelling)。
+
+- 预览由本集成目录的生产构建提供，PID 71432，仅监听 127.0.0.1:41945。实测 /、/app、/wordbooks、/wordbooks/starter/workplace、/collection、/stats、/words/allocate、/words/listen/cet4?item=1、/study、/account、/api/account 共 11 个地址均为 HTTP 200。首次预览截图脚本对“累计正确率”作精确文本匹配，未考虑同一元素内的数字，超时。按实际标签和数值重跑游客流程，职场试读、加入、答题、收藏、自评、详情、生词本、统计均通过，核实 reception 答对一次，正确率 100%。截图在本工作树忽略目录 data/preview-090。
+- 使用本地临时库 `/tmp/lexi-integration-v0.9.2kUUxn/database`，日志为同级 preview.log。临时文件可能被系统清理。仅当原进程已停、端口空闲且构建和数据仍存在时，才在此工作树用下列参数重启。保留预览期间勿在原处构建或跑 SW 更新脚本。
+
+```sh
+export LEXI_DATA_DIR=/tmp/lexi-integration-v0.9.2kUUxn/database
+export LEXI_APP_ORIGIN=http://127.0.0.1:41945
+export LEXI_PWA_ORIGIN="$LEXI_APP_ORIGIN"
+export LEXI_ISOLATED_PREVIEW=1
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41945
+```
+
+**原现场复核**
+
+- 四个聊天仍为 idle，四个分支均等于已验收提交且是集成 HEAD 的祖先。开发工作树、0.8 参考工作树干净。Git 登记 17 个工作树，全部保留。开工 3847 有监听，收尾已不在监听，本窗口未启停它。3000、41932、41941 仍由原进程提供。
+- 主目录 main 仍为 e40dab0。两份未暂存和一份未跟踪文件状态、SHA-256 均与开工前一致。暂存区为空。
+
+| 主目录原文件 | SHA-256 |
+| --- | --- |
+| public/wordbooks/daily-life-50.csv | 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6 |
+| public/wordbooks/study-campus-50.csv | a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d |
+| tests/integration-browser.mjs | 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200 |
+
+**限制与下一步**　未引入主目录未提交的五条修订。三册内容经过技术与编辑复核，仍需独立专业审校和学习者试做。新词上限按每台设备组题时的进度生效，直接点练和离线词书保留原行为。复习优先权未做长期效果对照。未测真实手机、Safari、操作系统安装、实际耗尽磁盘、人工评听、真实 AI 和公网。模拟写入失败时内存中的暂存内容可能在关页后丢失。未操作或备份正式数据库，未切主站、合 main、推送或发布。Git 和测试库均在本机，无远程或异地保障。优先安排语言审校和实机，随后验证账号恢复和数据恢复方案。

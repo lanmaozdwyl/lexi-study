@@ -5,13 +5,24 @@
 ## 产品方向与重要决定
 
 - 项目目录：`/Users/lanmao/Documents/Codex/xingchi/lexi-study`；与同级 `论文解读/` 是独立项目。
-- 暂定名：**词舟 / LEXI STUDY**，最新本机验收版本 `0.8.0`。
+- 暂定名：**词舟 / LEXI STUDY**，最新本机验收版本 `0.9.0`。
 - 原始参考网站已从归档聊天恢复：**ClingWord**。用户最初提供 `https://clingword.com/home`；历史调查确认官网为 `https://www.clingword.com/`，学习应用为 `https://next.clingword.com/home`。2026-12-13 已重新查看这两个公开页面，功能取舍见 PLAN。
 - 参考方向：学习仪表盘、词书选择、语境学习、错题复习、学习统计和 AI 翻译点评；总体阶段与验收见 `PLAN.md`。
 - 原先讨论的路线：先做响应式网站/PWA，Mac mini 开发和内测，后续 Android 复用同一套 API。正式公网部署环境仍待确认，原建议为云服务器。
 - 当前实际技术为 Next.js 16.5.1、React 19.3.1、TypeScript、SQLite（better-sqlite3），Node.js 需 22.6 或更新版本。原规划中的 PostgreSQL、完整 PWA 和 Android 均未实现。
 
 ## 最新工作与下一步
+
+- **0.9.0 已在本机独立验收，协调窗口停止开发写入。** 复用 `/Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study` 和 `codex/integration-v0.9`。基线 eb807bf，功能提交 5a6d060，文档收尾号用 `git log -1 --oneline` 核对。详见 [完整报告](docs/parallel/integration.md#v09-final)。
+- C、A、B、D 按顺序独立复验后分别合入 6c6c97e、6a32d41、05a4109、646c49b。后续增加四功能交叉测试、三册与第二句、统一入口及本机预览隔离。130/130、lint、构建 49/49、临时 API、两份词库检查、模拟 AI、9 套 Chrome 与旧版临时库升级通过。没有操作正式库或正式备份，未合 main、推送或发布。
+- [本机学习首页](http://127.0.0.1:41945/app) · [职场试读](http://127.0.0.1:41945/wordbooks/starter/workplace) · [生词本](http://127.0.0.1:41945/collection) · [统计与拼写](http://127.0.0.1:41945/stats#spelling)。正式站点保持原状。下一步按 [PLAN](PLAN.md) 进行语言复核、手机与 Safari 验收、账号恢复设计。
+- 旧记录按历史保留。接手先读本节和报告，检查附件、worktree、git status、分支和提交、未完操作、临时库与监听端口。已有预览在用时在副本构建。主目录 main 的两处 CSV 和未跟踪浏览器脚本保持原样。
+
+## 四窗口原始交接（历史）
+
+以下“待集成”是各窗口停止写入时的状态，四项现已全部纳入。
+
+### 窗口 C · content-expansion
 
 - 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 已完成本地验证，待协调窗口审阅。目录 `/Users/lanmao/.codex/worktrees/content-expansion/lexi-study`，分支 `codex/content-expansion`，基线 `eb807bf`。初始化 `7d227cd`，[100 词逐题复核](docs/content-expansion-review.md) `02c494c`，[100 条第二例句](content/second-examples.json) `e2b193d`，[职场沟通 50 词](public/wordbooks/workplace-50.csv) `0126728`。验证提交用 `git log -5 --oneline` 查询。两份旧 CSV 的字节、书号和词条 ID 不变，主目录原三文件仅比对。未操作正式库。
 - 内容脚本核对 150 个目标词、250 句、回导与原书标识。与内置 8 词无重复。95/95 单测（新专项 9/9）、原双书校验、lint、类型检查、构建 37/37、临时 API、模拟 AI、原学习流程 Chrome 均通过。新浏览器专项初次选文件过早超时，等待访客状态就绪后连续三次通过 50 题预览，未提交导入。41943 已停，临时根目录 `/tmp/lexi-content-expansion.ns2tXm`。
@@ -25,8 +36,6 @@
 - 仅本任务保留独立生产预览 127.0.0.1:41941，PID 65914，数据 `/tmp/lexi-word-audio.DP5YFH/database`，日志及截图在上级临时目录。预览运行时避免原地重建。浏览器测试已结束。原 3000、3847、41932 和主目录三文件未改。无正式库操作或备份。
 - 窗口 A 已停止开发写入。下一步由协调窗口独立审阅、复跑并接入学习室与收藏等入口。共享顶栏尚未识别 /words/，需把桌面面包屑“账号与同步”分为“单词详情”和“听音默写”。本分支保留 0.8.0 版本标记。
 
-### 0.8.0 基线交接
-
 ### 窗口 B · word-collection 已完成，待协调集成
 
 - 2026-12-13（洛杉矶），[任务报告](docs/parallel/word-collection.md)。本聊天挂接 `/Users/lanmao/.codex/worktrees/word-collection/lexi-study`，`codex/word-collection` 从 `eb807bf` 开始。初始化 `bc78eb2`，数据 `eb167fa`，界面 `daaa3a7`，浏览器专项 `198843b`。后续仅整理交接，最新提交查 `git log -5 --oneline`。
@@ -34,7 +43,7 @@
 - 专项 7/7、全套 93/93、lint、类型、生产构建 38/38、API 与词书检查通过。隔离 Chrome 159 完整专项连续通过两次，并通过原学习、离线与导出回归。实测同形词、两会话冲突、过期重登、重试去重、归档恢复、账号切换及 JSON 对照服务器。320/390/768/1024/1280px 均检查过。手机实机和 Safari 未验。
 - 41942、临时 API 与测试均已停止。临时根目录 `/tmp/lexi-word-collection.rV1ssk` 保留。正式数据和原服务未动。窗口 B 收尾提交后停止写入。协调窗口下一步独立复验、合并 B 与 D 的共享分支并交叉测试，统一主导航、详情与学习室入口。未合 main、推送或发布。
 
-### 0.8.0 基线记录
+### 窗口 D · study-planner
 
 - **2026-12-13，窗口 D 已收尾，停止开发写入，待协调窗口审阅集成。** [study-planner 任务报告](docs/parallel/study-planner.md) 包含阶段记录、固定对照样例与复验方法。独立路径 `/Users/lanmao/.codex/worktrees/study-planner/lexi-study`，分支 `codex/study-planner`，基线 eb807bf，最后代码提交 8313dd9，收尾文档号用 `git log -1 --oneline` 查询。保留原 worktree。
 - 首页支持新词额度、每轮复习量、顺序、可选重点排序、真实队列和到期积压，原排期和默认行为保留。语境填空默认不记录，可开启后到 /stats#spelling 查看或重练。仅接入可选 studyPlan、spelling 和 study-plan、spelling-attempt，兼容旧进度。合并 B 时保留双方标准化、队列、事务、验证和导出语义，特别检查大快照和两侧字段互不覆盖。
@@ -89,15 +98,17 @@
 - 已实现：介绍页、学习仪表盘、词书分类与搜索、语境选择题、结果页、错题重练、每日目标、到期复习与真实统计，电脑和手机布局。
 - 已实现：注册登录退出、服务端持久化、账号隔离、跨设备同步、操作去重、已打开页面断网答题暂存及恢复补传。
 - 已实现：CSV/TSV 导入、全题预览、自定义词书同步、词书详情与状态筛选、改名、CSV 导出、归档与恢复。
-- 当前内置仅 8 个体验词条，另有 12 个原创词条导入模板和两本各 50 词的可在线试学、加入或下载的原创词书；没有完整考试词库。
+- 当前内置仅 8 个体验词条，另有 12 个原创词条导入模板和三本各 50 词的可在线试学、加入或下载的原创词书；没有完整考试词库。
 - 待完成：原位覆盖题目、管理后台、真实 AI 质量验收、密码找回、邮箱验证、完整离线 PWA、正式公网部署。生产版支持已准备词书的离线重开与续答、主动更新和账号进度 JSON 下载，尚无 JSON 恢复功能。
 - 复习是基础规则（答错 10 分钟，答对逐步 1/3/7/14/30 天），不是 FSRS。
 - 字段、容量、同步规则及恢复流程详见 README，不把候选功能当作已实现。
 
 ## 当前运行状态
 
+- 0.9.0 本机预览 PID 71432，主机 127.0.0.1，端口 41945。临时根 `/tmp/lexi-integration-v0.9.2kUUxn` 下的 database、preview.log、final-logs 和 final-shots 分别为预览数据、运行日志、测试日志和截图。试用数据可能被系统清理。重启参数见 [集成报告](docs/parallel/integration.md#v09-final)。不要直接重建当前服务正在使用的 .next。
+
 - 0.8.0 本机预览 [学习首页](http://[::1]:41932/app) 和 [学习统计](http://[::1]:41932/stats)。仅监听 IPv6 回环 ::1，收尾时 PID 60490，数据 `/tmp/lexi-framework.55sfNa/preview-db`。Chrome 已验证首页进入、试学、加入、答题、统计。正式复验 41931 已停止。用 lsof 复查当前占用。预览运行中避免原地重建 .next。
-- 主目录 3000、原预览 3404 和 3847 保留。它们均未切换为本任务构建。手机和其他电脑不能用本机回环地址访问。
+- 本轮收尾仍见主目录 3000、参考版 41932 与 A 预览 41941。3847 开工时存在，收尾未监听。未对这些原服务做启停，未看到 3404 监听。手机和其他电脑不能用本机回环地址访问。
 
 ### 0.7.0 服务历史
 
@@ -136,10 +147,12 @@ npm run dev
 
 ## Git 与交接维护
 
-- 主目录分支 `main`。v0.5 功能保存点为 `98821a6`，此前初始提交为 `a0aa92c`。上一轮完整集成保存到 `codex/integration-v0.7`。
+- 主目录分支 `main`。v0.5 功能保存点为 `98821a6`，此前初始提交为 `a0aa92c`。0.7 和 0.9 集成分别在 `codex/integration-v0.7`、`codex/integration-v0.9`。
 - 接手用 `git status --short --branch` 和 `git log -3 --oneline` 核对实际保存点，保留后续未提交修改，不使用 reset、clean 或 checkout 丢弃文件。
 - 每完成一个可独立验收的小阶段、改变目标、遇到阻塞或结束工作前，更新本文的进度、真实验证结果和下一步；总体范围变化同时更新 `PLAN.md`。
 - 中断后在同一项目新建对话，要求读取 `AGENTS.md`、`HANDOFF.md` 和 `PLAN.md`，核对保存点后接手；旧对话仍在写同一目录时，不要同时开始修改。
+
+## 0.9 逐阶段保存记录
 
 - 0.9 集成 · 初始化 integration-v0.9。已挂接 /Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study，codex/integration-v0.9，基线 eb807bf，临时根 /tmp/lexi-integration-v0.9.2kUUxn，预留 41945。待核对四窗口收尾后复验。 详见 [集成记录](docs/parallel/integration.md)。
 
@@ -166,3 +179,5 @@ npm run dev
 - 0.9 集成 · 验证职场试读、手机断网与桌面自评的联合流程。第九套浏览器脚本通过，下一步优化窄屏换行并让 41945 和已有 IPv4 服务独立登录。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成 · 修正窄屏排版并隔离本机预览登录。窄屏和本机预览隔离已处理，130 项、lint、构建、隔离 API、联合流程通过。待最后复跑和归档。 详见 [集成记录](docs/parallel/integration.md)。
+
+- 0.9 集成收尾。5a6d060 最终副本通过 130 项单测、lint、生产构建、临时 API、双书及三书校验、模拟 AI、9 套 Chrome 回归和新版接续旧库试验。41945 的 11 个入口通过，预览实测职场题、收藏、统计。预览截图脚本首次精确匹配标签超时，改为核对完整显示值后通过。原三项文件哈希一致，无正式数据操作。收尾前本地轮数估计 66，未触发 80 次预警。下一步见 [计划](PLAN.md)。
