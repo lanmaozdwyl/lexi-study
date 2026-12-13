@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已在独立分支 `codex/word-collection` 从 0.8.0 固定起点 `eb807bf` 初始化并核对目录。临时库 /tmp/lexi-word-collection.rV1ssk/database，41942 尚未启动。下一步检查共享同步与导出后实现独立收藏及自评，待测试。
+
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
 - `d8585ba` 共享学习布局、手机搜索。`d133eb8` 新增 /stats、跨书复习与目标后加练。`b765206` 两本原创词书可在线试读并主动加入。`1e4428d` 选择题完成后可做原句填空，不重复计分。`d0ea42a` 统一 0.8.0。`f0f4609` 对导入题按词条调整显示顺序，沿用原始答案编号与同步协议，SW 缓存 v4。
 - 86/86 测试、lint、生产构建、临时 API、词书、模拟 AI 和四套隔离 Chrome 159 回归通过。已实测登录后加入 50 词、作答同步、编辑并另存新版本、保留原历史。旧版离线、导出和更新回归通过。没有实机、Safari、真实模型或公网验证。
