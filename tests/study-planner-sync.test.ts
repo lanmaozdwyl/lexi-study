@@ -11,6 +11,7 @@ import { defaultPlan } from "../lib/study-planner.ts";
 import { recordSpelling, saveStudyPlan } from "../lib/study-progress.ts";
 import { applyPending, mergeProgress } from "../lib/sync-engine.ts";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
+import { updateCollection } from "../lib/word-collection-client.ts";
 import { operationPrefix } from "../public/offline-store.js";
 
 const user = { id: "one", username: "one", displayName: "练习" };
@@ -148,24 +149,30 @@ test("offline client, lost commit response, retry, owner check and JSON export s
   recordSpelling({ wordId: "allocate", retry: false, outcome: "wrong" }, user.id);
   await flushSync();
   assert.equal([...entries.keys()].filter(k => k.startsWith(operationPrefix(user.id))).length, 3);
+  assert.equal(updateCollection(other.id, { wordId: "allocate", field: "favorite", value: true }), false);
+  assert.equal(updateCollection(user.id, { wordId: "allocate", field: "favorite", value: true }), true);
   storage.denied = true;
+  assert.equal(updateCollection(user.id, { wordId: "allocate", field: "familiarity", value: "unknown" }), true);
   recordSpelling({ wordId: "allocate", retry: false, outcome: "corrected" }, user.id);
   await flushSync();
   storage.denied = false;
   const offline = JSON.parse(accountProgressSnapshot()!);
   assert.equal(offline.spelling.words.allocate.first.corrected, 1);
+  assert.equal(offline.wordCollection.allocate.favorite.value, true);
+  assert.equal(offline.wordCollection.allocate.familiarity.value, "unknown");
+  assert.equal(offline.studyPlan.reviewLimit, 1);
   assert.equal(saved().revision, 0);
   await assert.rejects(requestAccountExport(user.id), /离线/);
   navigator.onLine = true;
   await refreshAndSync();
-  assert.equal(saved().revision, 4);
+  assert.equal(saved().revision, 6);
   loseReply = false;
   const copy = await requestAccountExport(user.id);
   assert.deepEqual(batches[0], batches[1]);
   assert.deepEqual(copy.progress, offline);
   assert.deepEqual(copy.progress, saved().progress);
   assert.deepEqual(JSON.parse(accountProgressSnapshot()!), offline);
-  assert.equal(copy.revision, 4);
+  assert.equal(copy.revision, 6);
   assert.equal([...entries.keys()].filter(k => k.startsWith(operationPrefix(user.id))).length, 0);
 });
 
@@ -202,11 +209,20 @@ test("guest import splits 500 words with spelling without changing the server re
       p = applySpelling(p, { wordId, outcome: "correct", retry: false }, at);
     }
   }
-  assert.ok(Buffer.byteLength(JSON.stringify({ ...p, customBooks: undefined })) > 256_000);
+  p.studyPlan = { ...plan, updatedAt: at };
+  p.wordCollection = Object.fromEntries(Object.keys(p.words).map(id => [id, {
+    favorite: { value: true, at }, familiarity: { value: "unknown", at },
+  }]));
+  for (let day = 10; day <= 16; day++) p.activity["2026-02-" + day] = Object.keys(p.words);
+  assert.ok(Buffer.byteLength(JSON.stringify({ ...p, customBooks: undefined })) > 500_000);
   assert.equal(queueLocalImport(p), true);
   await flushSync();
   assert.ok(sizes.length >= 2 && sizes.every(size => size <= 256_000));
   assert.equal(saved().progress.customBooks?.length, 5);
+  assert.deepEqual(saved().progress.wordCollection, p.wordCollection);
+  assert.deepEqual(saved().progress.studyPlan, p.studyPlan);
+  assert.deepEqual(saved().progress.activity, p.activity);
+  assert.deepEqual(saved().progress.words, p.words);
   assert.equal(spellingTotals(saved().progress.spelling).attempts, 500);
   assert.equal(Object.keys(saved().progress.words).length, 500);
   assert.equal(saved().progress.activity["2026-02-01"].length, 500);
@@ -220,4 +236,40 @@ test("server screens future guest timestamps, slow device reads accepted dates w
   const [safe] = validateOperations([{ ...base(0), type: "import", progress: imported }]);
   assert.ok(safe.type === "import");
   assert.deepEqual(safe.progress, createProgress());
+});
+
+test("0.8 activity, independent 0.9 operations, replay and opt-out survive a stale guest import", t => {
+  const db = setup();
+  t.after(() => db.close());
+  const submit = (raw: unknown[]) => applyOperations(db, user,
+    validateOperations(raw, Date.now(), readServerProgress(db, user).progress));
+  const legacy = submit([{ ...base(0), type: "answer", wordId: "allocate", choiceIndex: 0 }]).progress;
+  const favorite = { ...base(1), type: "word-collection", wordId: "allocate", field: "favorite", value: true };
+  const rating = { ...favorite, ...base(2), field: "familiarity", value: "unsure" };
+  const marked = submit([favorite, rating]).progress;
+  const planned = submit([settings(), enable(), attempt("wrong")]).progress;
+  assert.deepEqual(planned.wordCollection, marked.wordCollection);
+  const removal = { ...favorite, ...base(5), value: false };
+  const removed = submit([removal]).progress;
+  assert.deepEqual(removed.studyPlan, planned.studyPlan);
+  assert.deepEqual(removed.spelling, planned.spelling);
+  const mix = [
+    { ...base(6), type: "spelling-attempt", enabled: false },
+    { ...base(7), type: "import", progress: marked },
+    { ...base(8), type: "import", progress: legacy },
+    { ...base(9), type: "preferences", dailyGoal: 11 },
+    { ...favorite, ...base(3) },
+  ];
+  const first = submit(mix);
+  assert.deepEqual(submit(mix), first);
+  assert.deepEqual(first.progress, applyPending(removed, validateOperations(mix)));
+  assert.deepEqual(first.progress.words, legacy.words);
+  assert.deepEqual(first.progress.activity, legacy.activity);
+  assert.equal(first.progress.wordCollection?.allocate.favorite?.value, false);
+  assert.equal(first.progress.wordCollection?.allocate.familiarity?.value, "unsure");
+  assert.equal(first.progress.spelling?.enabled, false);
+  assert.equal(first.progress.spelling?.words.allocate.first.wrong, 1);
+  assert.deepEqual(first.progress.studyPlan, planned.studyPlan);
+  assert.equal(first.progress.dailyGoal, 11);
+  assert.deepEqual(readServerProgress(db, other).progress, createProgress());
 });
