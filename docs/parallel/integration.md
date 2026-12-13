@@ -1,40 +1,22 @@
-# 词舟协调与集成记录
+# 词舟 v0.6 集成记录
 
-更新时间：2026-12-12（America/Los_Angeles）。状态：协调文档已整理；开发任务待启动，尚无任务功能被集成。
+2026-12-12（America/Los_Angeles）。协调聊天 `01a26d30-bb64-7891-b7b9-cfb46626b199`。主目录 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`，`main` 起点 `c23aace`，上版功能保存点 `98821a6`。恢复约定见 [RECOVERY](../RECOVERY.md)，集成范围见 [PARALLEL](../PARALLEL.md)。
 
-## 身份与范围
+## 开工核对
 
-- 任务代号：`integration`。
-- 当前聊天 ID：`01a26d30-bb64-7891-b7b9-cfb46626b199`。
-- 当前目录：`/Users/lanmao/Documents/Codex/xingchi/lexi-study`，分支 `main`。
-- 本阶段基线：`f683584`（并行任务提示词）；v0.5 功能保存点 `98821a6`。
-- 本阶段授权：完善所有窗口的轮数检查、阶段保存及超限后的恢复提示词，不实施四项功能，不创建开发聊天或 worktree。
-- 当前目录仅本协调聊天写入；若接手时有其他写入者，先只读核对并确认交接。
+聊天附件为空。四个开发聊天均有收尾答复，已停止写入。逐个核对了工作区、任务报告、提交、差异和主要实现。主线、四个具名分支及额外的 detached 工作区均干净，没有未完成合并。额外目录 `/Users/lanmao/.codex/worktrees/ai-feedback/lexi-study` 在 `c23aace`，无任务提交。保留所有工作区。
 
-## 当前任务状态
+| 报告 | 分支 | worktree | 起点 | 审阅到 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| [wordbook-editor](wordbook-editor.md) | `codex/wordbook-editor` | `/Users/lanmao/Documents/Codex/worktrees/wordbook-editor` | `f683584` | `b20470c` | 待合并 |
+| [starter-wordbooks](starter-wordbooks.md) | `codex/starter-wordbooks` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-starter-wordbooks` | `f683584` | `0e3ead9` | 待合并 |
+| [ai-feedback](ai-feedback.md) | `codex/ai-feedback` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-ai-feedback` | `f683584` | `6b26f88` | 待合并 |
+| [pwa-foundation](pwa-foundation.md) | `codex/pwa-foundation` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation` | `c23aace` | `f3a798d` | 待合并 |
 
-本阶段开工 `git worktree list --porcelain` 仅看到主目录；截至此项记录，未发现四个开发任务的工作目录或任务提交。未来接手必须重新查看实际情况，不能把下表当作实时监控。
+A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798d`。独立分支分别通过 47、46、50、45 项单测及 lint、构建、API 测试。B 通过双 CSV 校验，C 通过本地模拟 HTTP，D 通过 Chrome 离线与更新流程。以上为分支检查，整合后另测。
 
-| 任务 | 任务记录 | 本次核对状态 | 已审阅/合并提交 |
-| --- | --- | --- | --- |
-| wordbook-editor | 原 worktree 的 docs/parallel/wordbook-editor.md | 未启动或未发现 | 无 |
-| starter-wordbooks | 原 worktree 的 docs/parallel/starter-wordbooks.md | 未启动或未发现 | 无 |
-| ai-feedback | 原 worktree 的 docs/parallel/ai-feedback.md | 未启动或未发现 | 无 |
-| pwa-foundation | 原 worktree 的 docs/parallel/pwa-foundation.md | 未启动或未发现 | 无 |
+## 合并与验证
 
-## 本阶段已完成与验证
-
-- 新建 `docs/RECOVERY.md`，包含新任务、接替开发任务、接替协调任务、旧窗口主动交接四种提示词及记录模板。
-- 更新 `AGENTS.md`、README、`docs/PARALLEL.md` 和 `HANDOFF.md`，将轮数检查与阶段保存写入长期规则及四个任务、集成任务的完整提示词。
-- 初始化本协调记录，便于当前聊天中断后恢复。
-- 本机 `compact-before-limit` 检查成功，本阶段开始时估计 33 次模型响应；服务端计数未验证，数值会随工作继续增加。之后的轮数以重新执行脚本为准。
-- 本阶段仅文档变更，检查 Markdown 结构、引用路径与 Git diff；未重新执行应用测试，未修改数据库，无新数据备份。
-- 官方文档终端抓取返回 Forbidden；没有以抓取失败的网页支持能力声明。当前环境无可调用压缩工具，按本机 skill 只提供检测与提醒。
-
-## 保存、运行与接手
-
-- 本阶段提交说明：`docs: define checkpoint and recovery for parallel chats`；最终提交号用 `git log -3 --oneline` 核对。本文件与上述文档一起保存。
-- 代码 Git 与被忽略的实际数据分别保存。正式数据库最近已知备份记录见 `HANDOFF.md`，本阶段未执行新的备份。
-- 本阶段未启动新的预览/测试服务，没有未结束的合并、冲突或应用测试。本阶段未改 .env 等被忽略的必要文件。
-- 接手时先核对附件、worktree、分支、未提交/未跟踪文件与进程，保留现场；确认旧协调聊天不再写入后接管。
-- 下一步：用户分别启动任务窗口并提供任务代号；各窗口按 `docs/PARALLEL.md` 和 `docs/RECOVERY.md` 独立开发，收尾后本协调窗口按任务报告逐项审阅集成。当前未授权开始功能实现。
+- 开工时 3000 和任务预览已停止。未改正式数据和数据库结构，无新备份。测试使用独立数据、端口与浏览器上下文。保留历史报告中的测试环境描述，当前运行状态以主交接为准。
+- 仅本地保存。预计版本 0.6.0。开工轮数本地估计 52 次，后续本地日志已出现一次压缩标记，服务端计数未知。
+- 下一步：依次合并 A、B、C、D，统一入口与版本，再执行集成验证。
