@@ -1,0 +1,44 @@
+.page { max-width: 1000px; margin: 0 auto; overflow-wrap: anywhere; }
+.back { display: inline-flex; align-items: center; gap: 7px; color: #52665b; font-size: 13px; min-height: 44px; margin-bottom: 12px; }
+.back:hover { color: var(--green); }
+.back svg { flex: none; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(310px, 1fr); gap: 20px; }
+.entry, .example { padding: clamp(24px, 3vw, 38px); min-width: 0; }
+.entry { display: flex; flex-direction: column; justify-content: center; }
+.sound { min-width: 0; padding: 23px 23px 13px; }
+.example { align-self: start; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+.badge, .mistake { border-radius: 20px; padding: 5px 12px; flex: none; font-size: 12px; background: var(--green-soft); }
+.mistake { color: #924810; background: #fff3dc; }
+.entry h1 { color: var(--green-dark); font: 600 clamp(36px, 4vw, 56px)/1.1 Georgia, serif; letter-spacing: -.035em; margin: 15px 0 7px; }
+.phonetic { color: #52665b; font-size: 17px; }
+.meaning { font-size: 19px; font-weight: 650; margin-top: 20px; }
+.meaning span { display: inline; color: var(--green); font-size: 14px; font-weight: 500; margin-right: 12px; }
+.page h2 { display: flex; align-items: center; gap: 8px; color: var(--green-dark); font-size: 15px; font-weight: 700; }
+.example blockquote { margin: 12px 0 25px; padding: 16px 18px; font: 20px/1.65 Georgia, serif; color: #203d32; background: #f2f7ef; border-radius: 12px; }
+.example mark { font-weight: bold; color: #185537; background: linear-gradient(transparent 65%, var(--mint) 65%); }
+.explanation { color: #495e53; margin-top: 9px; font-size: 15px; line-height: 1.85; }
+.side { align-self: start; display: grid; min-width: 0; gap: 16px; }
+.review { padding: 23px; }
+.review p { font-size: 13px; color: #53695e; margin-top: 10px; line-height: 1.7; }
+.review a { width: 100%; margin-top: 18px; min-height: 44px; font-size: 14px; }
+.entryLink { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border-radius: 9px; font-size: 12px; font-weight: 650; background: var(--green-soft); color: var(--green-dark); }
+.entryLink:hover { background: #dbeddd; }
+@media (max-width: 970px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+}
+@media (max-width: 520px) {
+  .entry, .review, .example, .sound { padding: 19px; }
+  .example blockquote { padding: 13px; font-size: 18px; }
+  .back { margin-bottom: 6px; }
+}
+button.back { cursor: pointer; }
+.entry .start { align-self: flex-start; min-height: 45px; margin-top: 22px; font-size: 14px; }
+.practice { display: grid; grid-template-columns: minmax(285px, 1fr) minmax(0, 1.42fr); align-items: start; gap: 20px; }
+.intro { grid-column: 1 / -1; }
+.intro h1 { font-size: 27px; font-weight: 750; letter-spacing: -.015em; color: var(--green-dark); outline: none; }
+.intro p { margin-top: 6px; line-height: 1.6; font-size: 14px; color: #52665b; }
+@media (max-width: 970px) {
+  .practice { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+.entry h1.long { font-size: clamp(24px, 2.5vw, 32px); letter-spacing: -.01em; line-height: 1.2; }

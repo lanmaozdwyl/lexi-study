@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, BookOpen, Check, Download, Pencil, Search } from "lucide-react";
+import { Volume2, Archive, ArchiveRestore, ArrowLeft, ArrowRight, BookOpen, Check, Download, Pencil, Search } from "lucide-react";
 import { catalogBooks, catalogBookWords } from "@/lib/study-catalog";
 import { setActiveWordbook, updateWordbook, useStudyTime, useStoredProgress } from "@/lib/study-progress";
 import { useAccountSync } from "@/lib/account-sync";
 import { getBookStats } from "@/lib/study-engine";
+import styles from "./word-audio/word-detail.module.css";
 import { exportWordbookCsv } from "@/lib/book-management";
 
 const wordFilters = ["全部", "未学", "已学", "待巩固", "到期复习"];
@@ -62,7 +63,7 @@ export function WordbookDetail({ bookId }: { bookId: string }) {
     <section className="panel detail-vocabulary"><div className="panel-heading"><div><span className="section-kicker">从认识到记住</span><h2>词条与例句</h2></div><span className="soft-chip">{visible.length} 个匹配</span></div><div className="detail-toolbar"><label className="library-search"><Search size={16} /><input aria-label="搜索本书词条" placeholder="搜索单词、释义或主题" value={query} onChange={(event) => { setQuery(event.target.value); setLimit(20); }} /></label><div className="filter-tabs" role="group" aria-label="按学习状态筛选">{wordFilters.map((value) => <button key={value} type="button" className={filter === value ? "filter-tab selected" : "filter-tab"} aria-pressed={filter === value} onClick={() => { setFilter(value); setLimit(20); }}>{value}</button>)}</div></div>
       <div className="detail-word-list">{visible.slice(0, limit).map((word) => {
         const record = progress.words[word.id];
-        return <article className="detail-word" key={word.id}><div className="detail-word-top"><div><h3>{word.word}</h3><span>{[word.phonetic, word.partOfSpeech, word.unit].filter(Boolean).join(" · ")}</span></div><span className={`word-state ${record?.mistaken ? "needs-review" : record ? "seen" : ""}`}>{record?.mistaken ? "待巩固" : record ? "已学" : "未学"}</span></div><strong className="detail-meaning">{word.meaning}</strong><p className="detail-context">{word.context}</p><details className="word-explanation"><summary>查看解析和选项</summary><p>{word.explanation}</p><div className="detail-options">{word.choices.map((choice, index) => <span key={choice} className={index === word.answerIndex ? "correct" : ""}>{String.fromCharCode(65 + index)} · {choice}{index === word.answerIndex && <Check size={13} />}</span>)}</div></details><div className="detail-word-footer"><span>{record ? `练习 ${record.attempts} 次 · 答对 ${record.correct} 次` : "还没有练习记录"}</span>{!archived && <Link href={`/study/${word.id}`} className="text-link">{record?.mistaken ? "巩固这个词" : "单词练习"}<ArrowRight size={13} /></Link>}</div></article>;
+        return <article className="detail-word" key={word.id}><div className="detail-word-top"><div><h3>{word.word}</h3><span>{[word.phonetic, word.partOfSpeech, word.unit].filter(Boolean).join(" · ")}</span></div><span className={`word-state ${record?.mistaken ? "needs-review" : record ? "seen" : ""}`}>{record?.mistaken ? "待巩固" : record ? "已学" : "未学"}</span></div><strong className="detail-meaning">{word.meaning}</strong><p className="detail-context">{word.context}</p><details className="word-explanation"><summary>查看解析和选项</summary><p>{word.explanation}</p><div className="detail-options">{word.choices.map((choice, index) => <span key={choice} className={index === word.answerIndex ? "correct" : ""}>{String.fromCharCode(65 + index)} · {choice}{index === word.answerIndex && <Check size={13} />}</span>)}</div></details><div className="detail-word-footer"><span>{record ? `练习 ${record.attempts} 次 · 答对 ${record.correct} 次` : "还没有练习记录"}</span>{!archived && <Link className={styles.entryLink} href={`/words/${word.id}?from=${book.id}`} prefetch={false}><Volume2 size={15} aria-hidden />单词详情</Link>}{!archived && <Link href={`/study/${word.id}`} className="text-link">{record?.mistaken ? "巩固这个词" : "单词练习"}<ArrowRight size={13} /></Link>}</div></article>;
       })}</div>
       {!visible.length && <div className="empty-search"><Search size={20} /><strong>没有找到匹配词条</strong><span>换个关键词，或切换学习状态。</span></div>}
       {visible.length > limit && <button type="button" className="button button-soft preview-expand" onClick={() => setLimit(limit + 20)}>再显示 20 个词</button>}

@@ -184,3 +184,7 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 ### 合入 C · content-expansion 95b6e26
 
 职场词库、100 条第二句和逐题复核记录已纳入，原两册未变，后续单独接入页面。 合并后 npm test 95/95 通过。来源 [任务记录](content-expansion.md)。
+
+### 合入 A · word-audio 0a1a631
+
+保留 C 和 A 在 HANDOFF 同一位置新增的两段记录。详情、发音和独立听写已纳入，待与生词本和学习过程联动。 合并后 npm test 104/104 通过。来源 [任务记录](word-audio.md)。

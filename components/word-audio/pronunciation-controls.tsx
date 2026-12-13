@@ -1,0 +1,163 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AudioLines, ListMusic, RotateCcw, Square, Volume2 } from "lucide-react";
+import { localEnglish, matchesAccent, selectVoice, speakLocal, type Accent, type PlaybackState } from "@/lib/word-audio";
+import styles from "./pronunciation-controls.module.css";
+
+type Voices = { state: "loading" | "unsupported" | "ready"; list: SpeechSynthesisVoice[] };
+type Target = "word" | "sentence";
+
+export type PronunciationProps = {
+  word: string;
+  sentence?: string;
+  round?: number;
+  settings?: ReturnType<typeof useVoiceSettings>;
+  onWordPlayed?: () => void;
+};
+
+function readVoices(): Voices {
+  try {
+    const engine = window.speechSynthesis;
+    if (typeof window.SpeechSynthesisUtterance === "function" && typeof engine?.speak === "function" && typeof engine.cancel === "function") {
+      return { state: "ready", list: localEnglish(engine.getVoices()) };
+    }
+  } catch { /* A browser may expose the API but block access. */ }
+  return { state: "unsupported", list: [] };
+}
+
+function useLocalVoices() {
+  const [voices, setVoices] = useState<Voices>({ state: "loading", list: [] });
+  function refresh() { setVoices(readVoices()); }
+  useEffect(() => {
+    // Some browsers return [] before voiceschanged, others never send the event.
+    const timers = [0, 400, 1600, 4000].map(delay => window.setTimeout(refresh, delay));
+    let engine: SpeechSynthesis | undefined;
+    try {
+      engine = window.speechSynthesis;
+      engine?.addEventListener?.("voiceschanged", refresh);
+    } catch { /* The scheduled check will show the unsupported state. */ }
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      timers.forEach(id => window.clearTimeout(id));
+      engine?.removeEventListener?.("voiceschanged", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, []);
+  return { voices, refresh };
+}
+
+const accents = { "en-US": "美式", "en-GB": "英式" } as const;
+const rates = [0.6, 0.8, 1, 1.2, 1.5];
+
+export function useVoiceSettings(locale?: string | null, speed?: string | null) {
+  const [accent, setAccent] = useState<Accent>(locale === "en-GB" ? "en-GB" : "en-US");
+  const [rate, setRate] = useState(rates.includes(Number(speed)) ? Number(speed) : 1);
+  return { accent, setAccent, rate, setRate };
+}
+
+export function PronunciationControls({ word, sentence, round, settings, onWordPlayed }: PronunciationProps) {
+  const { voices, refresh } = useLocalVoices();
+  const localSettings = useVoiceSettings();
+  const { accent, setAccent, rate, setRate } = settings ?? localSettings;
+  const voice = selectVoice(voices.list, accent);
+  const choices = (Object.keys(accents) as Accent[]).map(id => ({
+    id, name: accents[id], available: voices.list.some(item => matchesAccent(item, id)),
+  }));
+  const missing = choices.filter(item => !item.available).map(item => item.name);
+  const message = voices.state === "loading" ? "正在读取设备语音…"
+    : voices.state === "unsupported" ? "浏览器不支持语音朗读。请换用支持本机朗读的浏览器。"
+    : !voice ? "未找到本机英语语音。请稍候或在系统设置中安装英语语音，再重新检测。"
+    : missing.length ? `本机缺少${missing.join("和")}语音。当前使用 ${voice.lang}。` : "";
+
+  return (
+    <section className={styles.audio} aria-label="发音设置与播放">
+      <div className={styles.heading}>
+        <h2><AudioLines size={18} aria-hidden />听发音</h2>
+        {voice && <span>本机 · {voice.name}</span>}
+      </div>
+      <div className={styles.settings}>
+        <div className={styles.accents} role="group" aria-label="英语口音">
+          {choices.map(({ id, name, available }) => (
+            <button key={id} type="button" aria-pressed={!!voice && matchesAccent(voice, id)}
+              disabled={!available} onClick={() => setAccent(id)}>{name}</button>
+          ))}
+        </div>
+        <label>语速
+          <select value={rate} disabled={!voice} onChange={event => setRate(Number(event.target.value))}>
+            {rates.map(value => <option key={value} value={value}>{value}×</option>)}
+          </select>
+        </label>
+      </div>
+      {message && <p role="status" className={styles.message}>{message}</p>}
+      {!voice && voices.state === "ready" && (
+        <button className={styles.retry} type="button" onClick={refresh}>重新检测</button>
+      )}
+      <Playback key={JSON.stringify([word, sentence, round])} word={word} sentence={sentence} voice={voice}
+        rate={rate} onWordPlayed={onWordPlayed} refresh={refresh} />
+    </section>
+  );
+}
+
+function Playback({ word, sentence, voice, rate, onWordPlayed, refresh }: PronunciationProps & {
+  voice?: SpeechSynthesisVoice;
+  rate: number;
+  refresh: () => void;
+}) {
+  const [last, setLast] = useState<Target>();
+  const [state, setState] = useState<PlaybackState>();
+  const stop = useRef<() => void>(undefined);
+  const playing = state === "speaking" || state === "starting";
+  const label = last === "sentence" ? "例句" : "单词";
+  const status = state === "error" ? "朗读失败。请检查本机语音和播放权限，再重试。"
+    : state === "starting" ? "正在准备朗读…"
+    : state === "speaking" ? `正在朗读${label}…`
+    : state === "ended" ? `${label}朗读完成`
+    : state === "stopped" ? "已停止朗读" : "";
+
+  // React Activity can hide a route without unmounting it.
+  useLayoutEffect(() => {
+    const cancel = () => stop.current?.();
+    const onVisibility = () => { if (document.hidden) cancel(); };
+    window.addEventListener("pagehide", cancel);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", cancel);
+      document.removeEventListener("visibilitychange", onVisibility);
+      cancel();
+    };
+  }, [voice?.voiceURI, voice?.lang, voice?.name, rate]);
+
+  function play(target: Target) {
+    const text = target === "word" ? word : sentence;
+    if (!voice || !text) return;
+    setLast(target);
+    stop.current = speakLocal(text, voice, rate, next => {
+      setState(next);
+      if (next === "ended" && target === "word") onWordPlayed?.();
+      if (next === "error") refresh();
+    });
+  }
+
+  return (
+    <>
+      <div className={styles.play}>
+        <button type="button" disabled={!voice} onClick={() => play("word")}>
+          <Volume2 size={17} aria-hidden />朗读单词
+        </button>
+        {sentence && <button type="button" disabled={!voice} onClick={() => play("sentence")}>
+          <ListMusic size={17} aria-hidden />朗读例句
+        </button>}
+      </div>
+      <div className={styles.actions}>
+        <button type="button" disabled={!voice || !last} onClick={() => last && play(last)}>
+          <RotateCcw size={15} aria-hidden />重播
+        </button>
+        <button type="button" disabled={!playing} onClick={() => stop.current?.()}>
+          <Square size={14} aria-hidden />停止
+        </button>
+      </div>
+      <p className={styles.feedback} role="status">{status || (voice && "只使用本机语音")}</p>
+    </>
+  );
+}
