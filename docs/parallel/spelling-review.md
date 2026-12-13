@@ -114,3 +114,5 @@
 - CET4 分母改为 3 后，首段通过，但第二处再次证明脚本已消耗该书唯一的“提示后纠正”词，随后错误地从空组读取题量字段。失败日志仍是 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling-review-retry.log`。
 - 调整专项的离线步骤为：CET4 拼错组练 retain 并纠正；CET6 拼错后揭晓组练 deliberate；CET4 纠正组对 retain 主动揭晓；CET4 主动揭晓组按两题重练 retain 与 glimpse；CET6 纠正组对 resilient 拼错后返回；最后 CET4 余下的 allocate 拼错并揭晓。目标仍是恰好 9 笔仅含原协议字段的离线重练事件，并维持原题库、正式作答、计划与排期不变。
 - 预计全范围归档前分组为 [2,1,1,1]/9；归档工作室词书后为 [2,0,0,1]/7。须以专项实际结果为准。当前只改专项脚本，产品代码不变；41981 的持续会话仍在运行，下一步重跑脚本，若断言再失败则保留日志、重新核对实际样例后续改。
+
+- 第三轮脚本因先在已耗尽的纠正组查找题量输入框而超时，日志 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling-review-final.log` 保留。界面在空组隐藏题量表单是预期状态；下一次先点有两词的 CET4 主动揭晓组，再填题量 2。尚未执行该轮之后的队列与隔离断言。
