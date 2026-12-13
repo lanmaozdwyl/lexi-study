@@ -47,6 +47,10 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 - `git merge-base --is-ancestor` 证实 `1421c42` 和 `3ef95c8` 均已纳入，复查 `git show --remerge-diff e26f7aa`，共享队列与严格读取均保留。两侧差异和合入后的 `git diff --check` 通过。主目录 3 个文件 SHA-256 与上表一致，暂存为空。3000、3404、3462、3847 均有原进程，不操作。正式数据库无变更或备份。
 - 开工本地轮数估计 50。测试根目录 `/tmp/lexi-v070.Kd6eUh`，暂无集成服务。下一步复查实现，补足同步及下载联测，核对并行修复后运行 v0.7.0 全套回归。
 
+## 6. 离线补传后确认丢失
+
+从 `f3a04aa` 开始，独立执行 `npm ci --offline --no-audit --no-fund` 安装 357 个锁定包，已有 ESLint peer 警告。已读 Next 16.5.1 随包 PWA、public、客户端组件、Route Handler 和 connection 指南，核对准备、共享队列、上传确认、账号切换及导出逻辑。四项专项套件 13/13 通过。新增 `node --experimental-default-type=module --experimental-strip-types --test tests/offline-export.test.ts` 1/1 通过。用真实客户端存储逻辑与内存 SQLite 模拟网络，连续两次丢弃服务器确认时未下载，第三次按同一 ID 重试后导出副本与库一致，修订号、作答与答对次数均为 1。专项 ESLint、next typegen、tsc --noEmit 通过。本地估计 63，无集成服务。下一步纳入已审阅的 `b6609d8`、版本更新并回归。
+
 ---
 
 ## 上轮记录 · 词舟 v0.6

@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 在 `codex/integration-v0.7` 增加 [补传后导出回归](tests/offline-export.test.ts)。在内存 SQLite 上模拟连续两次丢失确认。未确认时阻止导出，第三次上传后只计一次。专项及类型检查通过，下一步合入跨页退出修复和版本说明后做最终回归。
+
 - 2026-12-13 正式集成 v0.7.0 使用 `codex/integration-v0.7`，目录 `/Users/lanmao/.codex/worktrees/integration-v0.7/lexi-study`，从 `2168439` 接续两个已合入的开发提交。并行的 `codex/integration` 仍在修复跨页退出，审阅其收尾后再纳入。见 [集成记录](docs/parallel/integration.md)。本轮尚未完成回归。
 
 - 2026-12-13 在 `codex/integration` 从 `e40dab0` 集成，主目录原改动保留。详见 [集成记录](docs/parallel/integration.md)。已分别复核并合入离线学习 `1421c42`（合并 `1efd8a9`）和账号导出 `3ef95c8`（合并 `e26f7aa`）。合并冲突保留共享队列与导出两次确认。集成初验 73/73、lint、构建、临时库 API、Chrome 断网答题和跨页下载通过。双页重连只补传一次，导出途中其他页面提交新答案会阻止旧文件。新增模拟测试复现了离线页先得知登录过期时，账号页仍会保存旧响应的问题。导出现在直接检查同一访问标记，锁定即停止。修复后专项 9/9、全集 73/73、lint、构建、API 和 Chrome 跨标签回归通过。下一步统一版本、说明和最终验证。
