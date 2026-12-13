@@ -1,0 +1,12 @@
+# 窗口 C · 词库复核、第二例句与职场沟通
+
+2026-12-13（洛杉矶），任务 `content-expansion`。当前阶段见文末。原聊天 `01a26eed-b117-7d71-a460-8fcd551ea147`。
+
+## 初始化与恢复
+
+- 独立目录 `/Users/lanmao/.codex/worktrees/content-expansion/lexi-study`，分支 `codex/content-expansion`，固定起点 `eb807bfc03f4e55b628eebdfedbae180add282a8`。窗口提示词在 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study/docs/parallel/v0.9-prompts.md`，属于后续文档提交。
+- 开工时附件为空，无同名分支、目录或历史报告。已用 git worktree add 从指定提交创建并挂接聊天，核对 HEAD、分支、暂存和工作区均符合预期。主目录 main 停在 e40dab0，两份 CSV 未暂存，tests/integration-browser.mjs 未跟踪。仅只读核对，保留原文件和其他服务（包括 41932）。
+- 临时根目录 `/tmp/lexi-content-expansion.ns2tXm`，LEXI_DATA_DIR 为其 database 子目录。LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 均为 `http://127.0.0.1:41943`，开工检查未占用。仅用本目录构建、隔离浏览器与临时数据。无正式库操作或备份。
+- 接替先按[恢复约定](../RECOVERY.md)核对附件、旧窗口停止写入、工作树、端口、临时目录、`git status -sb -uall`、暂存与未暂存差异及 `git log -6 --oneline`，保留所有现场。启用 compact-before-limit，开工本地估计 1 次，约每 10 次及收尾复查，80 次先保存 WIP。
+- 先逐题复核 0.8 两册与主目录修订，再按真实编号新增 100 条第二例句、创作五组 50 词新书，最后交付独立校验、测试、浏览器与集成清单。各阶段单独记录和提交。保留原 CSV 和注册表、学习及同步逻辑、UI、版本和依赖。页面接入由协调窗口负责。
+- 当前仅本报告与 HANDOFF 初始化，尚未运行内容或应用测试，未启服务。下一步按锁文件安装依赖，读取导入规则并复核首批词条。
