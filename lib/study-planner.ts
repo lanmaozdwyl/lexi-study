@@ -1,14 +1,15 @@
 import { catalogBookWords, catalogWords } from "./study-catalog.ts";
-import type { StudyMode, StudyProgress } from "./study-engine.ts";
+import type { StudyMode, StudyProgress, WordProgress } from "./study-engine.ts";
 
 export type PlanSettings = {
   newLimit: number | null;
   reviewLimit: number | null;
   order: "review-first" | "new-first";
+  strategy: "due" | "priority";
 };
 export type StudyPlan = PlanSettings & { updatedAt: string };
 
-export const defaultPlan: PlanSettings = { newLimit: null, reviewLimit: null, order: "review-first" };
+export const defaultPlan: PlanSettings = { newLimit: null, reviewLimit: null, order: "review-first", strategy: "due" };
 
 function limit(value: unknown, min: number) {
   return value === null || (typeof value === "number" && Number.isInteger(value) && value >= min && value <= 100);
@@ -17,9 +18,10 @@ function limit(value: unknown, min: number) {
 // Always reconstruct from allowed fields, including when importing a guest snapshot.
 export function readPlanSettings(raw: unknown): PlanSettings | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
-  const { newLimit, reviewLimit, order } = raw as PlanSettings;
+  const { newLimit, reviewLimit, order, strategy = "due" } = raw as PlanSettings;
   if (!limit(newLimit, 0) || !limit(reviewLimit, 1) || (order !== "review-first" && order !== "new-first")) return;
-  return { newLimit, reviewLimit, order };
+  if (strategy !== "due" && strategy !== "priority") return;
+  return { newLimit, reviewLimit, order, strategy };
 }
 
 export function normalizePlan(raw: unknown): StudyPlan | undefined {
@@ -46,10 +48,26 @@ export function newWordsOn(progress: StudyProgress, day: string) {
   return firstSeen.size;
 }
 
-export function dueWords(progress: StudyProgress, now: Date, acrossBooks = false) {
+// Only compare eligible words. The bounded boost cannot outrank an item more
+// than 75 minutes older and never changes its actual scheduled time.
+export function reviewPriority(word: WordProgress, now: Date) {
+  const overdue = (now.getTime() - Date.parse(word.dueAt)) / 60_000;
+  const mistakeBonus = word.mistaken ? 60 : 0;
+  const practiceBonus = word.attempts <= 2 ? 15 : 0;
+  return { overdue, mistakeBonus, practiceBonus, score: overdue + mistakeBonus + practiceBonus };
+}
+
+export function dueWords(progress: StudyProgress, now: Date, acrossBooks = false, strategy = progress.studyPlan?.strategy ?? "due") {
   const words = acrossBooks ? catalogWords(progress, false) : catalogBookWords(progress.activeWordbook, progress);
   return words.filter(word => Date.parse(progress.words[word.id]?.dueAt) <= now.getTime())
-    .sort((a, b) => Date.parse(progress.words[a.id].dueAt) - Date.parse(progress.words[b.id].dueAt));
+    .sort((a, b) => {
+      const left = progress.words[a.id], right = progress.words[b.id];
+      if (strategy === "priority") {
+        const difference = reviewPriority(right, now).score - reviewPriority(left, now).score;
+        if (difference) return difference;
+      }
+      return Date.parse(left.dueAt) - Date.parse(right.dueAt);
+    });
 }
 
 export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string) {

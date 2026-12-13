@@ -18,3 +18,10 @@
 - 每日目标沿用 dailyGoal（1–100，默认 6）。可选 studyPlan 含 newLimit（0–100）、reviewLimit（1–100）、order（review-first / new-first）、updatedAt。两项上限 null 表示不限。恢复默认保留时间戳，旧设备迟到不恢复旧设置。study-plan 只在改变目标或重置时携带 dailyGoal，沿用原 goal_at。手动合并填补缺失计划，已有计划优先。
 - 今日按设备自然日和 activity 中首次出现的词条 ID 扣新词额度。旧 v1 无日期只能从首次可靠活动起算。重复练习和归档不返还额度。额外加练仍一次最多 5 个，受新词额度限制，直接单词点练仍可用，首次作答消耗额度。混合轮次最多 dailyGoal 道，达到目标后可继续复习。单书和跨书复习不限轮数。首页、日历区分全部已到期、本轮、稍后到期。
 - 首次直接 tsc 缺少 LayoutProps，执行 next typegen 生成本工作树的路由类型后 tsc --noEmit 通过。npm test 90/90（新增 4 项），npm run lint 通过。尚未做生产 API 或浏览器检查。端口未启动，轮数本地估计最近 14。下一步验证可解释的复习排序。
+
+## 二、复习优先策略
+
+- 在 eba8086 之后只改 lib/study-planner.ts、components/study-plan.tsx 与样式和 tests/study-planner.test.ts。studyPlan.strategy 默认 due，按原到期顺序。可选 priority，先排除未到期、归档和范围外的词，按逾期分钟数加错题 60 分、练过 1–2 次加 15 分降序，同分较早到期的优先，再保留原书序。排序完成才截取当轮容量。首页可比较两套跨书队列。
+- 固定样例见专项。每轮 2 题，allocate 逾期 180 分钟已练 6 次，resilient 35 分钟已练 4 次，glimpse 25 分钟已练 2 次，deliberate 10 分钟已练 4 次且答错。原顺序先出 allocate、resilient。重点分依次为 180、35、40、70，先出 allocate、deliberate，下一位是 glimpse。尚差 1 分钟到期的错词 retain 不入队。按分钟而非取整值比较，页面只显示整数部分。
+- 加分最多 75，仅提供有限的错词和少练词优先权，不能证明记忆保持率提升。没有 FSRS、后台批量改排或学习历史写回。沿用 applyAnswer，包括错后 10 分钟、答对 1/3/7/14/30 天、已排正确词提前答对不推迟，以及原错题立即纠正转入次日的规则。
+- 计划、学习引擎和日历专项 24/24，tsc 与相关 ESLint 通过。本地记录估计 19。未启服务，下一步接入独立拼写。

@@ -88,3 +88,39 @@ test("archive removes reviews without refunding today's first encounters, restor
   assert.deepEqual(reviewPlan(p, now).due.map(w => w.id), [book.wordIds[0]]);
   assert.deepEqual(p.words, dates);
 });
+
+test("opt-in priority changes only the order and batch, default remains chronological", () => {
+  const p = backlog();
+  function set(id: string, overdue: number, attempts: number, mistaken = false) {
+    Object.assign(p.words[id], { dueAt: new Date(now.getTime() - overdue * 60_000).toISOString(), attempts, mistaken });
+  }
+  set("allocate", 180, 6);
+  set("resilient", 35, 4);
+  set("glimpse", 25, 2);
+  set("deliberate", 10, 4, true);
+  set("vivid", 0, 7);
+  set("retain", -1, 1, true);
+  const before = structuredClone(p);
+  const smart = planned(p, { strategy: "priority", reviewLimit: 2 });
+  assert.deepEqual(reviewPlan(p, now).due.map(w => w.id), ["allocate", "resilient", "glimpse", "deliberate", "vivid"]);
+  assert.deepEqual(reviewPlan(smart, now).due.map(w => w.id), ["allocate", "deliberate", "glimpse", "resilient", "vivid"]);
+  for (const mode of ["learn", "review", "review-all"] as const) {
+    assert.deepEqual(getStudyQueue(smart, mode, now).slice(0, 2).map(w => w.id), ["allocate", "deliberate"]);
+  }
+  assert.deepEqual(smart.words, before.words);
+  assert.deepEqual(p, before);
+});
+
+test("bounded boost, equal score and future eligibility respect actual due dates", () => {
+  let p = planned(createProgress(), { strategy: "priority", reviewLimit: 1 });
+  p = applyAnswer(p, "allocate", true, earlier);
+  p.words.allocate.attempts = 5;
+  p.words.allocate.dueAt = new Date(now.getTime() - 75 * 60_000).toISOString();
+  p = applyAnswer(p, "resilient", false, new Date(now.getTime() - 10 * 60_000));
+  assert.equal(getStudyQueue(p, "review", now)[0].id, "allocate");
+  p = applyAnswer(p, "allocate", true, now);
+  assert.equal(getStudyQueue(p, "review", now)[0].id, "resilient");
+  assert.equal(getStudyQueue(p, "review", new Date(now.getTime() - 1)).length, 0);
+  const early = applyAnswer(p, "allocate", true, new Date(now.getTime() + 10_000));
+  assert.equal(early.words.allocate.dueAt, p.words.allocate.dueAt);
+});

@@ -3,7 +3,7 @@ import { ArrowRight, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { dateKey, getStudyQueue, type StudyProgress } from "@/lib/study-engine";
 import { reviewPlan, studyAction } from "@/lib/study-insights";
-import { defaultPlan, newWordsOn, type PlanSettings } from "@/lib/study-planner";
+import { defaultPlan, dueWords, newWordsOn, reviewPriority, type PlanSettings } from "@/lib/study-planner";
 import { saveStudyPlan } from "@/lib/study-progress";
 import styles from "./study-plan.module.css";
 
@@ -15,8 +15,9 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
   const [fresh, setFresh] = useState(String(plan.newLimit ?? ""));
   const [review, setReview] = useState(String(plan.reviewLimit ?? ""));
   const [order, setOrder] = useState(plan.order);
+  const [strategy, setStrategy] = useState(plan.strategy);
   const [error, setError] = useState("");
-  const draft = { newLimit: fresh ? Number(fresh) : null, reviewLimit: review ? Number(review) : null, order };
+  const draft = { newLimit: fresh ? Number(fresh) : null, reviewLimit: review ? Number(review) : null, order, strategy };
   const preview = getStudyQueue({ ...progress, dailyGoal: Number(goal), studyPlan: { ...draft, updatedAt: now.toISOString() } }, "learn", now);
   const count = preview.filter(word => !progress.words[word.id]).length;
 
@@ -45,6 +46,10 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
       <label>出题顺序<select value={order} onChange={event => setOrder(event.target.value as PlanSettings["order"])}>
         <option value="review-first">复习优先</option><option value="new-first">新词优先</option>
       </select></label>
+      <label>复习排序<select value={strategy} onChange={event => setStrategy(event.target.value as PlanSettings["strategy"])}>
+        <option value="due">到期先后</option><option value="priority">重点优先</option>
+      </select></label>
+      <p>{strategy === "priority" ? "只排已到期的词。按逾期分钟排序，错题加 60 分，练过不超过 2 次再加 15 分。排期不变。" : "沿用原顺序，先练最早到期的词。"}</p>
       <output aria-live="polite">{preview.length ? "下一轮 · 复习 " + (preview.length - count) + " 词，新学 " + count + " 词" : "当前词书暂无计划内题目"}</output>
       {error && <p role="alert">{error}</p>}
       <div>
@@ -79,6 +84,19 @@ export function PlanSummary({ progress, now }: Props) {
     </details>}
     <p>今天已新学 {today} 词{plan.newLimit === null ? "，不限量" : "，上限 " + plan.newLimit + " 词"}。{plan.reviewLimit === null ? "单独复习不限量。" : "每轮最多复习 " + plan.reviewLimit + " 词，可分多轮。"} </p>
     <p>全部词书已到期 <b>{calendar.due.length}</b> 词，本轮未排入 {remaining} 词。今天稍后另有 {calendar.days[0].ids.length} 词到期。</p>
+    {calendar.due.length > 0 && <details>
+      <summary>比较跨书复习顺序 · {plan.strategy === "priority" ? "重点优先" : "到期先后"}</summary>
+      <p>只看已到期的词。重点分按逾期分钟计算，错题加 60 分，练过 1–2 次加 15 分。分数相同先练到期早的词。</p>
+      {(["due", "priority"] as const).map(strategy =>
+        <div key={strategy}>
+          <strong>{strategy === "priority" ? "重点优先" : "到期先后"} · 本轮</strong>
+          <ol>{dueWords(progress, now, true, strategy).slice(0, calendar.batch.length).map(word => {
+            const record = progress.words[word.id];
+            const rank = reviewPriority(record, now);
+            return <li key={word.id}>{word.word} <small>逾期 {Math.floor(rank.overdue)} 分钟{record.mistaken && " · 错题"} · 已练 {record.attempts} 次{strategy === "priority" && " · " + Math.floor(rank.score) + " 分"}</small></li>;
+          })}</ol>
+        </div>)}
+    </details>}
     <Link href={due.length ? "/study?mode=review" : href} className="plan-cta">{due.length ? "复习当前词书 · " + due.length + " 词" : label}<ArrowRight size={15} /></Link>
   </article>;
 }

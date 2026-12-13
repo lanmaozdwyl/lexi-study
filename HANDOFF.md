@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 复习策略完成，保留原到期顺序为默认，重点优先可在首页比较。上限筛选不改排期，24/24 专项、tsc 和相关 ESLint 通过。下一步拼写自测与独立统计。
+
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 计划设置、首页实际队列、复习日历与入队已接通。默认目标 6，复习优先，两项上限不限。已过 90/90、lint 和生成路由类型后的 tsc。尚未验证浏览器与生产 API，下一步复习优先策略。
 
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 已从 eb807bf 创建并挂接 `/Users/lanmao/.codex/worktrees/study-planner/lexi-study`，分支 codex/study-planner。临时根 /tmp/lexi-study-planner.W3wuqY，预留 127.0.0.1:41944。仅建交接，未启动服务、未做功能验证。下一步按报告先做计划。
