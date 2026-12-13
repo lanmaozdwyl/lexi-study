@@ -13,6 +13,7 @@
 
 ## 最新工作与下一步
 
+- 2026-12-12：为下一轮两窗口并行开发整理了 [双窗口任务提示词](docs/parallel/next-window-prompts.md)。新任务是 `offline-study`（准备过的词书可离线继续学习）与 `account-export`（导出当前账号学习数据 JSON），按 Service Worker/离线客户端代码与账号页面/API 分区，降低文件冲突。尚未创建窗口、worktree 或分支，也未实现功能。当前主目录已有 CSV 两处未提交修订和 `tests/integration-browser.mjs` 未跟踪文件，提示词明确要求保留且不得混入新任务。开始时须核对附件与 worktree 后从当时 main 基线创建独立 worktree；断线则用 `docs/RECOVERY.md` 接手原 worktree。当前聊天负责后续集成。
 - 集成基线 `c23aace`。四个任务已在独立目录收尾，已核对聊天状态、工作区、报告和分支提交，主目录开工时干净。进度和目录见 [集成记录](docs/parallel/integration.md)。
 - 协调窗口在四个分支上分别复查了单测、lint、生产构建和 API。集成版须单独回归。正式数据库无迁移，本次不修改实际学习数据，不重复备份。
 - A [任务报告](docs/parallel/wordbook-editor.md)（`b20470c`）。自定义词书可编辑十个字段、校验、预览或取消。内容相同复用，变更后另存、占整本容量、进度从零开始。原书历史、错题和排期保留。草稿在内存，刷新会丢失。 合入后专项 6/6 通过。分支浏览器曾出现会话过期，需在隔离上下文复查。
