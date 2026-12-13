@@ -19,3 +19,9 @@
 - public/offline-store.js 和 lib/account-sync.ts 共用原待传键、批量限制和同源 no-store 请求，确认返回账号和整批操作 ID 后清理，重新打开时只读本机当前账号。已知过期和退出禁用访问，切换账号不迁移记录。每本单独保存快照，固定每题的 UUID，先写队列再更新位置。移除不动待传记录。
 - 首次 tsc 缺 Next 路由生成类型和 JS 参数标注，已补 JSDoc。执行 `node_modules/.bin/next typegen`、`node_modules/.bin/tsc --noEmit`、`node_modules/.bin/eslint lib/account-sync.ts public/offline-store.js tests/offline-study.test.ts`、`git diff --check` 通过。`node --experimental-default-type=module --experimental-strip-types --test tests/{offline-study,account-sync}.test.ts` 6/6 通过，含失败写入、重放、账号切换和不正确的确认。
 - 本地轮数估计 12。无服务或临时库。下一步接入 UI、SW 和静态离线学习页，之后运行全量测试、生产构建和独立浏览器，尚未验证实际离线导航。
+
+## 阶段二 · 准备入口和断网重开（代码与自动化检查完成）
+
+- 接续 6dc3027。components/offline-books.tsx 和独立 CSS 在“我的词书”挂载，在线准备前确认控制中的 SW 和服务器可见的词书。components/pwa-register.tsx 标出待传数与另开入口，保留主动更新。public/sw.js v2 仅预装 offline.html、offline-study.js、offline-store.js 及四个固定图标，排除 API / Next / 预取，导航仍优先 no-store 网络。静态页仅用 textContent 显示私有内容。更新原 PWA 两个测试的缓存/页面预期。
+- `npm test` 70/70、`npm run lint`、`npm run build`（32 个页面、含类型检查）、`npm run test:api`（自建临时目录与随机端口，结束自动移除）、`git diff --check` 通过。无正式数据库变更、备份或迁移。
+- 新建临时根目录 `/tmp/lexi-offline-study.IPprM5`，生产预览拟用 `LEXI_DATA_DIR=/tmp/lexi-offline-study.IPprM5/database`、127.0.0.1:3847，端口已查空闲，尚未启动。轮数本地估计 17。下一步隔离浏览器覆盖准备、重开、刷新、失败和补传去重、账号和升级边界。

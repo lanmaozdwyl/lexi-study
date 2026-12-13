@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-12 [offline-study](docs/parallel/offline-study.md) 已接入“我的词书”准备与移除、公开离线练习页和 SW v2。70/70、lint、构建、临时库 API 通过，下一步在 3847 生产预览进行隔离浏览器测试。
+
 - 2026-12-12 [offline-study](docs/parallel/offline-study.md) 已完成客户端离线副本、共享队列与账号保护，6 项同步和离线测试、定向 lint 和类型检查通过。下一步接入词书入口、SW 和离线练习页并进行生产浏览器验证。
 
 - 2026-12-12 [offline-study 独立分支](docs/parallel/offline-study.md) 从 main e40dab0 建立，已核对工作区并关联聊天。仅初始化，无功能验收。接着读 Next.js 指南及同步和离线代码，独立验证后交协调窗口。

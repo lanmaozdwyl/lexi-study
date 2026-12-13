@@ -1,9 +1,10 @@
 /* Bump this version whenever the worker, offline page or listed icons change. */
 const CACHE_PREFIX = "lexi-pwa-public-";
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const OFFLINE_URL = "/offline.html";
+const STUDY_SHELL = [OFFLINE_URL, "/offline-study.js", "/offline-store.js"];
 const PUBLIC_ASSETS = [
-  OFFLINE_URL,
+  ...STUDY_SHELL,
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
@@ -15,7 +16,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(PUBLIC_ASSETS.map((path) => new Request(path, {
-      cache: "reload", credentials: "omit",
+      cache: "reload", credentials: "omit", redirect: "error",
     })));
   })());
 });
@@ -30,6 +31,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
+  // An older controller may still own this tab while an update waits.
+  if (event.data?.type === "CHECK_OFFLINE_STUDY" && event.ports[0]) {
+    event.waitUntil(Promise.all(STUDY_SHELL.map((url) => caches.match(url, { cacheName: CACHE_NAME })))
+      .then((items) => event.ports[0].postMessage(items.every(Boolean)))
+      .catch(() => event.ports[0].postMessage(false)));
+  }
   if (event.data?.type === "ACTIVATE_UPDATE") event.waitUntil(self.skipWaiting());
 });
 
@@ -42,7 +49,8 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname === "/api" || url.pathname.startsWith("/api/") ||
       url.pathname.startsWith("/_next/") || url.searchParams.has("_rsc") ||
       request.headers.has("RSC") || request.headers.has("Next-Router-Prefetch") ||
-      request.headers.has("Next-Router-State-Tree")) return;
+      request.headers.has("Next-Router-State-Tree") || request.headers.has("Next-Router-Segment-Prefetch") ||
+      request.headers.get("Purpose")?.includes("prefetch") || request.headers.get("Sec-Purpose")?.includes("prefetch")) return;
 
   if (request.mode === "navigate" && request.destination === "document") {
     event.respondWith((async () => {

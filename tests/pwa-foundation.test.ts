@@ -41,7 +41,7 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
     caches: {
       open: async () => cache,
       match: async (key: string) => cache.match(key),
-      keys: async () => ["lexi-pwa-public-v0", "lexi-pwa-public-v1", "other-app-cache"],
+      keys: async () => ["lexi-pwa-public-v1", "lexi-pwa-public-v2", "other-app-cache"],
       delete: async (name: string) => { deleted.push(name); return true; },
     },
     fetch: async (request: Request) => {
@@ -64,7 +64,7 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
 test("worker precaches exactly public offline assets without credentials and never auto-activates updates", async () => {
   const sw = worker();
   await sw.dispatch("install");
-  assert.deepEqual(sw.precached.map((r) => new URL(r.url).pathname), ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png"]);
+  assert.deepEqual(sw.precached.map((r) => new URL(r.url).pathname), ["/offline.html", "/offline-study.js", "/offline-store.js", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png"]);
   assert.ok(sw.precached.every((r) => r.credentials === "omit" && r.cache === "reload"));
   assert.equal(sw.counts().skipped, 0);
   await sw.dispatch("message", { data: { type: "UNKNOWN" } });
@@ -72,7 +72,7 @@ test("worker precaches exactly public offline assets without credentials and nev
   await sw.dispatch("message", { data: { type: "ACTIVATE_UPDATE" } });
   assert.equal(sw.counts().skipped, 1);
   await sw.dispatch("activate");
-  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v0"]);
+  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v1"]);
   assert.equal(sw.counts().claimed, 1);
   await assert.rejects(worker({ failedInstall: true }).dispatch("install"), /Download failed/);
 });
@@ -85,6 +85,8 @@ test("API, mutations, account fetches, RSC, prefetches, cross-origin and arbitra
     sw.request("/app?_rsc=1"), sw.request("/app", { headers: new Headers({ RSC: "1" }) }),
     sw.request("/app", { headers: new Headers({ "Next-Router-Prefetch": "1" }) }),
     sw.request("/app", { headers: new Headers({ "Next-Router-State-Tree": "test" }) }),
+    sw.request("/offline-study.js", { headers: new Headers({ "Next-Router-Segment-Prefetch": "/" }) }),
+    sw.request("/offline-store.js", { headers: new Headers({ "Sec-Purpose": "prefetch" }) }),
     sw.request("/_next/static/test.js"), sw.request("/file.svg"), sw.request("/icons/icon-192.png?user=1"),
     sw.request("/app", { url: "https://other.example/app", mode: "navigate", destination: "document" }),
   ];
