@@ -8,6 +8,7 @@ import type { SpellingOutcome } from "@/lib/spelling-progress";
 import { SpellingSwitch } from "./spelling-switch";
 import { ArrowLeft, ArrowRight, Check, PenLine } from "lucide-react";
 import type { WordItem } from "@/lib/study-data";
+import { secondExample } from "@/lib/second-example";
 import { matchesSpelling, recallSentence } from "@/lib/recall";
 import styles from "./recall-practice.module.css";
 
@@ -15,7 +16,9 @@ type Props = { words: WordItem[]; onExit: () => void; initialRetry?: boolean };
 
 export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
   const sync = useAccountSync();
-  const enabled = useStoredProgress().spelling?.enabled ?? false;
+  const progress = useStoredProgress();
+  const enabled = progress.spelling?.enabled ?? false;
+  const [alternate, setAlternate] = useState(initialRetry);
   const started = useRef(false);
   const recorded = useRef(false);
   const locked = useRef(false);
@@ -30,6 +33,8 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const queue = retry ? missed : words;
   const word = queue[index];
+  const book = word && progress.customBooks?.find(item => item.wordIds.includes(word.id) && !progress.bookMetadata?.[item.id]?.archived);
+  const example = word && secondExample(book?.id, word);
   const resolved = result === "correct" || result === "shown";
 
   function reset(next: number) {
@@ -37,6 +42,7 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
     recorded.current = false;
     locked.current = false;
     setChecked(false);
+    setAlternate(retry);
     setIndex(next);
     setValue("");
     setResult(null);
@@ -75,9 +81,10 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
           {word && <span>{index + 1} / {queue.length}</span>}
         </div>
         {word ? <>
-          <h1>把刚学的词填回原句</h1>
+          <h1>{alternate && example ? "在新语境里拼出这个词" : "把刚学的词填回原句"}</h1>
           <SpellingSwitch disabled={checked} />
-          <blockquote lang="en">{recallSentence(word)}</blockquote>
+          <blockquote lang="en">{recallSentence({ word: word.word, context: alternate && example ? example : word.context })}</blockquote>
+          {example && <button type="button" className="text-link" onClick={() => setAlternate(!alternate)}>{alternate ? "回到原句" : "换个语境"}</button>}
           <p>词义提示　{word.meaning}</p>
           <form onSubmit={event => {
             event.preventDefault();

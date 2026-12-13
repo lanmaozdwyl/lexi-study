@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:api": "node --experimental-default-type=module --experimental-strip-types scripts/verify-api.mts",
+    "test:content": "node --experimental-default-type=module --experimental-strip-types scripts/verify-content-expansion.mts",
     "test:wordbooks": "node --experimental-default-type=module --experimental-strip-types scripts/verify-starter-wordbooks.mts",
     "test:ai": "node --experimental-default-type=module --experimental-strip-types scripts/verify-ai-feedback.mts",
     "backup": "node --experimental-strip-types scripts/backup.mts",

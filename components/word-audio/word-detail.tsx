@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Headphones } from "lucid
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
+import { secondExample } from "@/lib/second-example";
 import { escapePattern } from "@/lib/wordbook-import";
 import type { WordItem, Wordbook } from "@/lib/study-data";
 import type { WordProgress } from "@/lib/study-engine";
@@ -103,7 +104,10 @@ function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; reco
   const { settings, query } = usePageSettings();
   const item = book.wordIds.indexOf(word.id) + 1;
   const due = record && Date.parse(record.dueAt) <= now;
-  const parts = word.context.split(new RegExp(`(?<![a-z])(${escapePattern(word.word)})(?![a-z])`, "gi"));
+  const alternate = secondExample(book.id, word);
+  const [useAlternate, setUseAlternate] = useState(false);
+  const sentence = useAlternate && alternate ? alternate : word.context;
+  const parts = sentence.split(new RegExp(`(?<![a-z])(${escapePattern(word.word)})(?![a-z])`, "gi"));
   return (
     <article className={styles.page} aria-label="单词详情">
       <Link href={`/wordbooks/${book.id}`} className={styles.back}>
@@ -126,15 +130,21 @@ function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; reco
           </Link>
         </section>
         <section className={`panel ${styles.sound}`}>
-          <PronunciationControls word={word.word} sentence={word.context} settings={settings} />
+          <PronunciationControls word={word.word} sentence={sentence} settings={settings} />
         </section>
         <section className={`panel ${styles.example}`}>
-          <h2>原句</h2>
+          <div className={styles.top}>
+            <h2>{useAlternate ? "第二例句" : "原句"}</h2>
+            {alternate && <button className="button button-soft" type="button"
+              onClick={() => setUseAlternate(value => !value)}>{useAlternate ? "回到原句" : "换个语境"}</button>}
+          </div>
           <blockquote lang="en">
             {parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}
           </blockquote>
-          <h2>语境解析</h2>
-          <p className={styles.explanation}>{word.explanation || "暂无解析"}</p>
+          {useAlternate ? <p className={styles.explanation}>同一个词义，换一个场景。点「朗读例句」听这句话。</p> : <>
+            <h2>语境解析</h2>
+            <p className={styles.explanation}>{word.explanation || "暂无解析"}</p>
+          </>}
         </section>
         <aside className={styles.side}>
           <section className={`panel ${styles.review}`}>

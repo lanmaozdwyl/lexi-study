@@ -189,7 +189,7 @@ try {
   backup.stdout.on("data", (chunk) => { backupOutput += chunk; });
   assert.equal(await new Promise((resolve) => backup.on("exit", resolve)), 0);
   assert.ok(backupOutput.includes("完整性检查"));
-  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, versioned account export authorization, data isolation, custom content and study history, secret exclusion, download headers and no-store, custom import and practice, editor version save and history preservation, content validation, rename/archive/restore sync, AI navigation, both starter downloads, page routes and temporary database backup.");
+  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, versioned account export authorization, data isolation, custom content and study history, secret exclusion, download headers and no-store, custom import and practice, editor version save and history preservation, content validation, rename/archive/restore sync, AI navigation, all three starter downloads, page routes and temporary database backup.");
 } finally {
   server.kill("SIGTERM");
   if (server.exitCode === null) await new Promise<void>((resolve) => server.once("exit", () => resolve()));

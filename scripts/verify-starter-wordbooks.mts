@@ -106,7 +106,8 @@ export function verifyStarterWordbooks(inputs: readonly StarterInput[]) {
 }
 
 export async function loadStarterInputs(): Promise<StarterInput[]> {
-  return Promise.all(starterWordbooks.map(async (entry) => {
+  const originals = starterWordbooks.filter(({ file }) => file === "daily-life-50.csv" || file === "study-campus-50.csv");
+  return Promise.all(originals.map(async (entry) => {
     const bytes = await readFile(new URL(`../public/wordbooks/${entry.file}`, import.meta.url));
     return { ...entry, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
   }));

@@ -154,3 +154,5 @@ npm run dev
 - 0.9 集成 · 合入 D · study-planner 34b2cd9。已核对并保留开发交接。交接并列保留。合并 account-sync 的 8 类操作和批量带入、study-engine 三个可选字段、服务端当前时间与收藏严格校验。复核自动合并的 sync-types、sync-engine 和 database 事务。大记录按历史、收藏、拼写拆分，超长活动按日期拆并携带对应词记录。下一步交叉验证。 当前单测 128/128。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成 · 验证旧记录、收藏、计划和拼写的混合同步。129 项通过，合并顺序 C → A → B → D。下一步接入新书、语境、统一导航与学习入口。 详见 [集成记录](docs/parallel/integration.md)。
+
+- 0.9 集成 · 接入第三册职场试读与按版本匹配的第二例句。150 词、250 个可挖空语境通过结构校验，职场试读已构建。待统一入口及浏览器验收。 详见 [集成记录](docs/parallel/integration.md)。
