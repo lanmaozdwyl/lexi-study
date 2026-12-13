@@ -12,3 +12,9 @@
 - 目前只新增本报告和更新 HANDOFF，开工本地轮数估计 2。41941 空闲，没有本任务进程、功能改动或测试结果。
 - 下一步安装锁定依赖，阅读 Next.js 本版指南。依次完成可见词条详情与返回练习、可复用本地发音组件、独立听写、生产回归与浏览器验收。每步保存两份记录和本地提交。
 - 边界为 app/(workspace)/words/、components/word-audio/、独立工具、CSS Module 与专项测试。为从原书进入详情并能准确返回，唯一既有组件改动限定为 components/wordbook-detail.tsx 的入口。复用 recall 规则，不写进度、排期和拼写记录。收藏、学习室联合入口、主导航、版本、依赖调整和公共文件留给协调或对应窗口。
+
+## 一、独立详情 · 逻辑检查通过
+
+- 初始化保存点 `663a447`。npm ci 安装锁定依赖，出现既有 ESLint 同级依赖警告，未改锁文件。已读 Next 16.5.1 动态路由、loading、客户端、导航、查询参数、CSS Module 与 Activity 状态保留指南。
+- 新增 words/[wordId] 页面与 loading、word-audio/word-detail 及样式、lib/word-audio-detail.ts、tests/word-audio-detail.test.ts。词书详情仅增加入口，归档书隐藏。只在客户端读当前空间，按可见词条 ID 查原句、复习与错题状态。来源参数只匹配实际包含它的书。访问标记失效或切换时清除词卡。
+- 协调建议在统一导航时将 app-shell.tsx 的 /words/ 面包屑改为“单词详情”，当前未匹配路由默认显示“账号与同步”。本窗口不改主导航。专项 2/2、next typegen、tsc --noEmit、npm run lint 和 diff 检查通过。尚未运行服务。下一步做发音与语音缺失反馈，浏览器留到完整流程验收。轮数本地估计 14。
