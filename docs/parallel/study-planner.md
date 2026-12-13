@@ -1,6 +1,6 @@
 # 窗口 D · 学习计划、拼写记录与复习策略
 
-2026-12-13（洛杉矶）开工，进行中。聊天 `01a26eed-dc3b-7491-90d3-8d3951f57896`。当前轮数本地记录估计开工为 1，约每 10 次复查，80 时先保存再按 [恢复约定](../RECOVERY.md) 处理。
+**2026-12-13（洛杉矶）已收尾，停止开发写入，待协调窗口审阅集成。** 聊天 `01a26eed-dc3b-7491-90d3-8d3951f57896`。轮数本地记录估计开工为 1，约每 10 次复查，80 时先保存再按 [恢复约定](../RECOVERY.md) 处理。
 
 - 本聊天初始无附件，原无同名分支或目录。从 0.8.0 固定基线 `eb807bfc03f4e55b628eebdfedbae180add282a8` 新建并挂接 `/Users/lanmao/.codex/worktrees/study-planner/lexi-study`，分支 `codex/study-planner`，核实 HEAD、工作区和暂存区干净。参考目录 study-framework 的 ddeda05 仅供读取提示词，41932 原进程保留。主目录 e40dab0 的两份 CSV 和 tests/integration-browser.mjs 保留，未暂存。
 - 临时根 `/tmp/lexi-study-planner.W3wuqY`，LEXI_DATA_DIR 为其 database 子目录，LEXI_APP_ORIGIN 和 LEXI_PWA_ORIGIN 均为 http://127.0.0.1:41944，开工时端口空闲，尚无本任务服务或测试。只用本目录构建、独立浏览器上下文、临时账号和库。无正式数据变更、迁移或备份。版本、依赖、全局样式、README、PLAN、主导航留给协调窗口。
@@ -30,7 +30,7 @@
 
 - 从 eb80a59 继续。新增 lib/spelling-progress.ts、components/spelling-records.tsx 与局部样式、spelling-switch.tsx 和 tests/spelling-progress.test.ts，接入 recall-practice、study-stats、进度及既有同步路径。开发中修正了一处导入行拼接错误，最终 tsc --noEmit、npm run lint、npm test 96/96 通过。尚未做正式构建与浏览器验收。
 - 结果页的语境填空自测和 /stats#spelling 均能打开开关。默认关闭，关掉保留历史。每题首次核对后固定选择，首错即时记一次，反复检查不重复记错。只在内存里按 lib/recall.ts 规则判断输入。累计首答正确率为首轮首次拼对数除以首轮实际首次提交数。直接揭晓无提交，单独展示。提示后纠正不增加分母，重练单列。统计页可查看逐词计数和最近结果，重练最近未独立拼对的在用词，归档仅留历史。
-- 可选 spelling 存 enabled、updatedAt、按 ID 索引的 words。每个词有 first 和 retry 两组 correct、wrong、corrected、shown、shownAfterWrong 计数，另存 lastAt、lastOutcome、lastRetry。spelling-attempt 分开传开关或匿名结果类别、词条 ID 与重练标志，自动附现有操作元数据。选择题与活动历史不写入。服务端和标准化逐项重建，不保留额外原文。开关按时间戳，关闭前已产生的离线记录可补传。拼写属自主核对，服务端只校验类别和词条，不重判用户输入。
+- 可选 spelling 存 enabled、updatedAt、按 ID 索引的 words。每个词有 first 和 retry 两组 correct、wrong、corrected、shown、shownAfterWrong 计数，另存 lastAt、lastOutcome、lastRetry。spelling-attempt 分开传开关或结果类别、词条 ID 与重练标志，自动附现有操作元数据。选择题与活动历史不写入。服务端和标准化逐项重建，不保留额外原文。开关按时间戳，关闭前已产生的离线记录可补传。拼写属自主核对，服务端只校验类别和词条，不重判用户输入。
 - 最近本地记录估计 26，无新服务。下一步专测同步、导出和断网。
 
 ## 四、同步与导出专项
@@ -56,3 +56,24 @@
 - 超过 200000 字节且有拼写的游客快照，先合并原进度，再用仅带拼写的进度合并，复用既有 nextBatch 和授权。5 本各 100 词经 previewWordbook、makeImportedBook、真实客户端队列、模拟网络、验证器和内存 SQLite，所有请求在原限额内，500 个选择记录及 500 个拼写记录全保留。此改动处理新增拼写的体积，原本就超过 256000 字节的超长非拼写历史仍受基线限制。注册与导入边界校验未来时间，读取已接受的缓存不依赖慢设备本地时钟。
 - 新词额度用完且本书无到期词时优先提示跨书可复习，避免引导换书继续无法组题。Chrome 验证零新词、其他书到期、统计页单词重练、关闭后保留历史和 320px 设置操作。最新脚本与第一轮不同，重练中保留一词未拼对，再切另一设备从统计页完成重练。
 - 新专项 17/17、全套 103/103、lint、build 37/37、API（53674 已退出）、双书、模拟 AI 和新版 study-planner-browser 全部通过。临时 41944 已停。轮数本地估计 57。下一步从这次保存的代码和构建复制到无人使用的临时目录，复跑旧版浏览器脚本并核对 SW 恢复、主目录与交接。
+
+## 七、最终验收与移交
+
+2026-12-13 02:55（洛杉矶）核对。最后代码提交 `8313dd930b56caf097fcfc643006fb15611319b3`。之后仅整理本报告和 HANDOFF。保存点依次为 9956f9b 初始化、eba8086 个人计划、eb80a59 复习优先、fac6f46 拼写、361e088 同步回归、9a91552 浏览器与连续复习、8313dd9 大快照与跨书边界。完整文件清单用 `git diff --name-status eb807bf HEAD`，含新逻辑、局部组件和样式、公共文件的限定接入、三份单测与一份浏览器脚本。最终提交用 `git log -8 --oneline` 查看。
+
+| 验证 | 最终结果 |
+| --- | --- |
+| `npm test` | 103/103 通过，含原 86 项和新增 17 项 |
+| `npm run lint`、`npm run build` | 均通过，含 TypeScript 与 37/37 静态页面 |
+| `npm run test:api` | 通过，53674 独立端口和临时库，含导出和临时备份，已退出 |
+| `npm run test:wordbooks`、`npm run test:ai` | 均通过，原两册 100 词，AI 仅注入本地模拟响应 |
+| 新专项 | `node --experimental-default-type=module --experimental-strip-types --test tests/study-planner*.test.ts tests/spelling-progress.test.ts` 17/17 |
+| 生产浏览器 | 8313dd9 快照复制到临时根 recheck，复用本任务独立生产构建的副本和锁定依赖，Chrome 159.0.8154.59 顺序通过 study-framework、pwa、offline-study、offline-export、study-planner。每套后检查 SW 恢复。工作树与副本 public/sw.js 的 SHA-256 同为 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d |
+
+### 复验和集成提示
+
+- 复验使用 [0.7 独立临时服务方法](integration.md#复验方法)，换成新建的 /tmp/lexi-study-planner.XXXXXX 和空闲回环端口。按相同方式设置两个 ORIGIN、LEXI_DATA_DIR、LEXI_PWA_PLAYWRIGHT 和 LEXI_PWA_CHROME。在临时副本里运行上述五份 `node tests/<名称>-browser.mjs`，PWA 脚本会临时替换其副本里的 sw.js。新脚本可选 LEXI_PLANNER_SHOTS 指向截图目录。入口为 /app、/study、/stats#spelling 和 /account。
+- 保留 B 与 D 的独立可选字段、操作白名单、词条校验、客户端投影、手动导入和 SQLite 事务分支。当前导出沿用 schemaVersion 1 内的 progress v2。集成时建议同一账号交错设置计划、收藏、自评、关开拼写与旧版答题，验证离线重复补传、旧版导入、全量导出和容量限制。D 未编写 B 的字段或操作，未对未合入分支声称验证完成。
+- 限制按组题时的已知本地进度计算，开始后固定本轮。多端离线或已在进行的轮次不会被远程中止，汇合后按活动 ID 去重并重新计算下一轮。重练、直接点练和原独立离线词书练习均保留原入口。单词点练及独立离线练习不强制拦截新词。未验证实机、Safari、正式环境、长期记忆效果。游客并集和超长历史限制见第四、六节。版本、依赖、README、PLAN、全局样式和统一入口由协调窗口处理。
+- 实测后确认 41944 无监听，主目录 3000、3847 及参考 41932 仍由原进程运行。临时根的 database、shots、final-*.log、recheck 留在本机，未纳入 Git，工作树中 node_modules 和 .next 可重建。主目录两册 CSV 与 tests/integration-browser.mjs 的 SHA-256 和开工一致，暂存区为空，参考目录干净。核对附件仍挂接本任务。无正式库变动、未做正式备份、无推送发布。收尾前轮数本地记录估计 61，未触发预警。
+- **D 范围内无待开发项或运行中的测试，已明确收尾并停止写入。** 下一步由协调窗口独立审阅和复测，保留本地分支及目录。
