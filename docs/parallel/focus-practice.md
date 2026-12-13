@@ -26,3 +26,9 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 - 新增 `lib/focus-practice.ts`、`tests/focus-practice.test.ts`。仅用在用书和可见 ID，范围与词书取交集。题量 1–100，预告取实际可组题数。目标词来自所选范围，干扰项可从当前空间全部在用词条取，支持单词专项。按拼写合并已知义项，排除同形、相同音标、共享释义、泄露目标拼写及非中文提示，题目保留独立 ID。无安全干扰项跳过，最多 4 项。该规则依赖词库已有释义与音标，不能判断所有自由文本的语义等价。
 - `node --experimental-default-type=module --experimental-strip-types --test tests/focus-practice.test.ts` 8/8，通过同形词、去重、归档、减项、乱序答案、重复点击、切换、重练与隔离检查。专项 ESLint 通过。首次 `tsc --noEmit --incremental false` 缺原有 PageProps、LayoutProps，运行 `node_modules/.bin/next typegen` 后同命令通过。未修改原有页面或配置。日志见 logs/install.log 和 logs/unit.log。
 - 本地轮数估计 18。未启动服务。下一步接入 /practice 和生词本入口，验证交互、听力与结果隔离。
+
+## 03 · 独立页面与入口
+
+- 上一阶段 `cfefe2c`。新增 `app/(workspace)/practice/page.tsx`、`components/focus-practice/{practice.tsx,training.tsx,practice.module.css}`，仅在 `components/word-collection/collection-page.tsx` 加入口。默认已收藏，支持改练全部、按词书筛选、题数预览和自定义。使用文字、听音或文字起步的交替混合模式。题目不写 URL。缺语音可切换当前和后续为文字，保留已完成项。结果分对错与揭晓，重练重新打乱，允许逐词进详情及主动收藏、自评。
+- 复用 PronunciationControls → lib/word-audio.ts，听力作答前仅传单词给本机点播，不渲染拼写、标签、原句或控制词条的链接。复用生词本 controls 和既有账号同步。按账号和本机离线访问标记限制显示，归档时结束原轮次。按 Next Activity 指南在离页清理本轮状态。共用顶栏未识别 /practice，仍回落“账号与同步”，需协调窗口接导航和面包屑。
+- 执行 next typegen、tsc --noEmit --incremental false、页面与组件 ESLint、专项单测 8/8，均通过。尚未启动服务。下一步全量回归、真实 Chrome 和跨账号验证。

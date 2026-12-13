@@ -186,3 +186,4 @@ npm run dev
 
 - 2026-12-13（洛杉矶）初始化，进行中。见 [专项练习报告](docs/parallel/focus-practice.md)。独立工作树 `/Users/lanmao/.codex/worktrees/focus-practice/lexi-study`，分支 `codex/focus-practice`，起点 `e51d8eb583ccb77ba6390f00889b4b0f1a35e996`，临时根 `/tmp/lexi-focus-practice.bu2Ta3`，预留 127.0.0.1:41961。已核对主目录原三项哈希、参考版本与独立目录干净状态。未启动服务或验证应用。接下来安装依赖并开发组题和独立练习页面，恢复时复用原目录。
 - 初始化 bf54471 后完成组题与本轮判分。按词书与五种范围筛选，题量 1–100，干扰项限当前空间可见词，错答和揭晓分开重练。固定数据 8/8、专项 ESLint 通过，首次类型检查缺 Next 路由类型，typegen 后通过。未改正式记录或公共文件。下一步做 /practice 和生词本入口。
+- 组题提交 cfefe2c。/practice、入口、两种题型和混合模式、重练及响应式结果已接入。本轮结果离开即清除，仅主动收藏和自评走已有控件。类型、页面 ESLint 与单测 8/8 通过。待全量构建与隔离 Chrome 验收。公共顶栏需协调窗口接入。
