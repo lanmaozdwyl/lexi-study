@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f8f5">
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
@@ -10,43 +10,67 @@
   <link rel="icon" href="/icons/icon-192.png">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f7f8f5; color: #153e35; font: 15px/1.65 system-ui, sans-serif; }
-    main { margin: 0 auto; max-width: 680px; padding: clamp(18px, 5vw, 48px) 16px; overflow-wrap: anywhere; }
-    header, footer, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    header, footer { padding: 0 4px; }
-    img { width: 38px; height: 38px; border-radius: 11px; }
-    h1 { font-size: 20px; margin: 0; }
-    #status { margin-left: auto; font-size: 13px; }
-    section { background: white; border: 1px solid #dce5d8; padding: clamp(16px, 5vw, 32px); border-radius: 22px; margin: 20px 0; }
-    h2 { margin: 0 0 8px; font-size: 20px; }
-    h3 { margin: 16px 0 0; font-size: 32px; line-height: 1.2; }
-    p { margin: 8px 0 15px; color: #53675d; }
-    small, footer { font-size: 13px; color: #53675d; }
+    body { margin: 0; background: #f7f8f5; color: #153e35; font: 1rem/1.6 system-ui, sans-serif; }
+    main {
+      margin: 0 auto;
+      max-width: 44rem;
+      padding: max(clamp(14px, 4vw, 36px), env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+        calc(20px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      overflow-wrap: anywhere;
+    }
+    header, footer, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    header, footer { padding: 0 3px; }
+    img { width: 34px; height: 34px; border-radius: 10px; }
+    h1, h2 { margin: 0; font-size: 1.2rem; line-height: 1.4; }
+    #status { margin-left: auto; font-size: .85rem; font-variant-numeric: tabular-nums; }
+    #connection { font-size: .875rem; margin: 8px 3px; }
+    section { background: white; border: 1px solid #dce5d8; padding: clamp(14px, 4vw, 30px); border-radius: 20px; margin: 14px 0 8px; }
+    h3 { margin: 14px 0 0; font-size: clamp(1.55rem, 6vw, 2rem); line-height: 1.18; }
+    p { margin: 8px 0; color: #465e52; }
+    small, footer { font-size: .875rem; color: #486055; }
     footer { justify-content: space-between; }
-    a, .text { color: #1c6b4d; text-underline-offset: 3px; }
-    button { min-height: 44px; font: inherit; cursor: pointer; border: 1px solid #d5e2d3; border-radius: 11px; padding: 10px 15px; color: inherit; background: white; }
-    .text { padding: 4px; border: 0; background: transparent; font-size: 13px; text-decoration: underline; }
+    a, .text { color: #1c6b4d; text-underline-offset: 4px; }
+    a, button {
+      min-height: 46px;
+      min-width: 46px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      touch-action: manipulation;
+    }
+    a { display: inline-flex; align-items: center; }
+    button { font: inherit; cursor: pointer; border: 1px solid #ceded2; border-radius: 11px; padding: 10px 14px; color: inherit; background: white; }
+    .text { padding: 4px; border: 0; background: transparent; font-size: .9rem; text-decoration: underline; }
     button:not(:disabled):hover { border-color: #1c6b4d; }
-    button:focus-visible, a:focus-visible { outline: 3px solid #deac70; outline-offset: 3px; }
-    button:disabled { cursor: default; opacity: 1; }
+    :focus-visible { outline: 3px solid #976021; outline-offset: 2px; }
+    :focus { scroll-margin-block: 12px; }
+    button:disabled { cursor: default; opacity: 1; -webkit-text-fill-color: currentColor; }
     .primary { background: #153e35; color: white; font-weight: 600; }
-    .row { justify-content: space-between; border-top: 1px solid #e4eae3; margin-top: 16px; padding-top: 14px; }
-    .row div { flex: 1 1 160px; }
-    .row small { display: block; }
-    blockquote { background: #f5f6f2; border-radius: 12px; margin: 18px 0; padding: 16px; font-size: 17px; }
-    .choice { display: block; text-align: left; width: 100%; margin: 9px 0; }
-    .correct { background: #e8f5ec; border-color: #96c9a8; }
-    .wrong, [role=alert]:not(:empty) { background: #fff0e7; border-color: #e4b999; color: #90411c; }
-    [role=alert]:not(:empty) { border-radius: 10px; padding: 12px; margin-top: 16px; }
-    #connection { font-size: 13px; margin: 8px 4px; }
-    progress { display: block; width: 100%; accent-color: #1c6b4d; height: 7px; margin-top: 10px; }
+    .row { border-top: 1px solid #e4eae3; margin-top: 14px; padding-top: 14px; }
+    .row div { flex: 1 1 12rem; min-width: 0; font-weight: 650; }
+    .row small { display: block; font-weight: 400; }
+    .row .text { margin-left: auto; }
+    blockquote { background: #f3f6f0; border-radius: 12px; margin: 14px 0; padding: 14px; font-size: 1.0625rem; line-height: 1.7; }
+    .choice { display: block; text-align: left; width: 100%; margin: 10px 0; }
+    .correct { background: #e8f5ec; border-color: #88bc98; }
+    .wrong, [role=alert]:not(:empty) { background: #fff0e7; border-color: #e4b999; color: #843c19; }
+    [role=alert]:not(:empty), .feedback { border-radius: 12px; padding: 12px; margin: 12px 0; }
+    .feedback { background: #f3f6f0; }
+    .next { width: 100%; }
+    .hint { display: block; margin-top: 12px; }
+    progress { display: block; width: 100%; accent-color: #1c6b4d; height: 8px; margin-top: 8px; }
+    @media (max-width: 26rem) { .row div { flex-basis: 100%; } }
+    @media (max-height: 26rem) {
+      main { padding-top: max(8px, env(safe-area-inset-top)); }
+      section { margin-top: 8px; padding-block: 10px; }
+      blockquote { margin-block: 10px; }
+    }
   </style>
 </head>
 <body>
   <main>
     <header><img src="/icons/icon-192.png" alt="词舟"><h1>离线学习</h1><span id="status" role="status"></span></header>
     <p id="connection" role="status"></p>
-    <div id="warning" role="alert"></div>
+    <div id="warning" role="alert" tabindex="-1"></div>
     <section id="practice" aria-label="离线练习">
       <h2>暂时无法连接词舟</h2>
       <p>如果离线练习没有载入，请联网后重新打开。请保留已打开的练习和未同步记录。</p>

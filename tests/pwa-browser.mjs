@@ -1,6 +1,8 @@
 // Production browser verification. Uses an external Playwright installation;
 // intentionally adds no application dependency. See docs/parallel/pwa-foundation.md.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -13,6 +15,30 @@ assert.ok(["localhost", "127.0.0.1"].includes(new URL(origin).hostname), "Use an
 assert.notEqual(new URL(origin).port, "3000", "Never run experimental SW tests on port 3000");
 const workerFile = new URL("../public/sw.js", import.meta.url);
 const originalWorker = await readFile(workerFile, "utf8");
+// Only a disposable production copy may host this test. The accepted v4
+// worker differs from v5 only by its cache version. Check its exact bytes.
+assert.match(fileURLToPath(workerFile), /^\/(?:private\/)?tmp\/lexi-[^/]+\//, "Run inside a /tmp/lexi-* test copy");
+assert.equal(origin, process.env.LEXI_APP_ORIGIN);
+const v4Worker = originalWorker.replace('`${CACHE_PREFIX}v5`', '`${CACHE_PREFIX}v4`');
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+assert.equal(hash(v4Worker), "d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d");
+const legacy = process.env.LEXI_V4_PUBLIC;
+const assets = [];
+if (legacy) {
+  for (const [file, expected] of [
+    ["offline.html", "1ada36e869a97894705fe16dda8c67b6ecd7522db8474eb90244436fe1330368"],
+    ["offline-study.js", "3d8f30553b2b75e5ef0b8116370c8586cb4d15180c23c8da00c2583afc497edc"],
+  ]) {
+    const url = new URL("../public/" + file, import.meta.url);
+    const previous = await readFile(join(legacy, file));
+    assert.equal(hash(previous), expected);
+    assets.push({ url, previous, current: await readFile(url) });
+  }
+}
+async function restore() {
+  for (const { url, current } of assets) await writeFile(url, current);
+  await writeFile(workerFile, originalWorker);
+}
 const profile = await mkdtemp(join(tmpdir(), "lexi-pwa-browser-"));
 const context = await chromium.launchPersistentContext(profile, { executablePath: process.env.LEXI_PWA_CHROME, headless: true, viewport: { width: 1365, height: 1000 } });
 const browser = context.browser();
@@ -46,6 +72,8 @@ async function until(target, predicate, description = "browser condition") {
 }
 let second;
 try {
+  for (const { url, previous } of assets) await writeFile(url, previous);
+  await writeFile(workerFile, v4Worker);
   await mkdir(new URL("../data/pwa-test/", import.meta.url), { recursive: true });
   await page.goto(origin + "/app");
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -107,22 +135,43 @@ try {
   // Keep a second answer pending while the browser remains online by failing only
   // progress requests. This exercises the refresh guard without changing sync code.
   await context.route("**/api/progress", (route) => route.abort("internetdisconnected"));
+  await page.goto(origin + "/wordbooks");
+  await page.getByLabel("离线词书", { exact: true }).selectOption("daily");
+  await page.getByRole("button", { name: "准备离线学习" }).click();
+  await page.getByRole("button", { name: "移除离线副本" }).waitFor();
+  const savedCopy = () => page.evaluate(() => localStorage.getItem("lexi-offline-book-v1:" + localStorage.getItem("lexi-active-account-v1") + ":daily"));
+  // Answer in the actual v4 shell before activating v5. The original
+  // online study tab also has its own unsynced operation below.
+  await context.setOffline(true);
+  const legacyRound = await context.newPage();
+  await legacyRound.goto(origin + "/app");
+  await legacyRound.getByRole("button", { name: "开始练习" }).click();
+  await legacyRound.getByRole("heading", { name: "allocate", exact: true }).waitFor();
+  await legacyRound.locator(".choice").first().click();
+  await legacyRound.getByRole("button", { name: "下一题" }).waitFor();
+  assert.equal(await pendingCount(), 1);
+  await context.setOffline(false);
+  const before = await savedCopy();
+  assert.equal(JSON.parse(before).words[0].pick, 0);
   await page.goto(origin + "/study/vivid");
   await page.locator(".answer-option").first().click();
-  await until(page, () => Object.keys(localStorage).some((key) => key.startsWith("lexi-pending-v1:")));
+  await until(page, () => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length === 2);
   await page.evaluate(async () => {
     window.pwaPageSentinel = "still-here";
     await caches.open("lexi-pwa-public-obsolete");
     await caches.open("unrelated-test-cache");
   });
-  const updatedWorker = originalWorker.replace('`${CACHE_PREFIX}v4`', '`${CACHE_PREFIX}v5-browser-test`');
-  assert.notEqual(updatedWorker, originalWorker);
-  await writeFile(workerFile, updatedWorker);
+  await restore();
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
   await page.getByRole("button", { name: "启用新版", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
   assert.ok(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)));
   assert.ok((await page.evaluate(() => caches.keys())).includes("lexi-pwa-public-v4"));
+  await page.setViewportSize({ width: 320, height: 620 });
+  await page.screenshot({ path: new URL("../data/pwa-test/update.png", import.meta.url).pathname });
+  await page.getByRole("button", { name: "稍后处理" }).click();
+  await page.getByRole("button", { name: "查看更新" }).click();
+  await page.getByRole("button", { name: "启用新版", exact: true }).waitFor();
   await page.getByRole("button", { name: "稍后处理" }).click();
   assert.ok(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)));
   // A later visit must rediscover the waiting update.
@@ -134,12 +183,23 @@ try {
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
   assert.equal(await second.evaluate(() => window.pwaDraftSentinel), "still-here");
   assert.equal(await second.getByRole("textbox", { name: "词书名称" }).inputValue(), "尚未保存的测试草稿");
-  assert.equal(await pendingCount(), 1);
+  assert.equal(await pendingCount(), 2);
+  await legacyRound.getByRole("button", { name: "下一题" }).waitFor();
   await until(page, async () => (await navigator.serviceWorker.getRegistration()).active.state === "activated");
   const names = await page.evaluate(() => caches.keys());
   console.log("Update cache names", names);
-  assert.ok(names.includes("lexi-pwa-public-v5-browser-test"));
+  assert.ok(names.includes("lexi-pwa-public-v5"));
   assert.ok(names.includes("unrelated-test-cache"));
+  assert.equal(await savedCopy(), before);
+  assert.equal(await page.evaluate(async () => (await (await caches.match("/offline.html", { cacheName: "lexi-pwa-public-v5" })).text()).includes("viewport-fit=cover")), true);
+  await context.setOffline(true);
+  await legacyRound.reload();
+  await legacyRound.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+  await legacyRound.getByText(/其中有 2 条答案/).waitFor();
+  assert.equal(await savedCopy(), before);
+  await legacyRound.close();
+  await context.setOffline(false);
+  console.log("PASS v4 → v5 with unchanged prepared copy and position, both pending answers retained", { legacyShell: Boolean(legacy) });
   assert.ok(!names.includes("lexi-pwa-public-v4") && !names.includes("lexi-pwa-public-obsolete"));
   await page.getByRole("button", { name: "确认并刷新" }).click();
   await page.getByText("请先在账号页确认记录同步成功，再刷新。当前页面会继续保留。", { exact: true }).waitFor();
@@ -148,6 +208,10 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await until(page, () => !Object.keys(localStorage).some((key) => key.startsWith("lexi-pending-v1:")));
   assert.equal(await page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words.vivid.attempts), 1);
+  assert.equal(await page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words.allocate.attempts), 2);
+  await second.getByRole("button", { name: "确认并刷新" }).click();
+  await second.getByText(/本页还有已填写的内容/).waitFor();
+  assert.equal(await second.evaluate(() => window.pwaDraftSentinel), "still-here");
   page.once("dialog", (dialog) => dialog.dismiss());
   await page.getByRole("button", { name: "确认并刷新" }).click();
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
@@ -181,7 +245,9 @@ try {
   console.log("PASS account switch isolation, API/pages/RSC absent from Cache Storage, mobile notice, no uncaught browser exceptions");
   console.log(JSON.stringify({ installability, caches: contents, browser: browser.version(), origin, screenshots: "data/pwa-test/" }, null, 2));
 } finally {
-  await writeFile(workerFile, originalWorker);
+  await restore();
+  assert.equal(hash(await readFile(workerFile)), hash(originalWorker));
+  for (const { url, current } of assets) assert.equal(hash(await readFile(url)), hash(current));
   await context.close();
   await rm(profile, { recursive: true, force: true });
 }
