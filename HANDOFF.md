@@ -185,3 +185,5 @@ npm run dev
 ## 0.10.0 协调阶段记录
 
 - **建立词舟 0.10.0 独立集成现场并固定四项审查版本**　本窗口 codex/integration-v0.10，目录 /Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study，基线 e51d8eb，临时根 /tmp/lexi-integration-v0.10.A6QRR5。四项已停止开发写入，待独立审查与验收，见 docs/parallel/integration.md 末节。
+
+- **完成四项独立审查与旧版升级复验**　A 139、B 139、C 138、D 131 项单测与独立构建、API、词库、各自 Chrome 专项通过。D 加测 WKWebView，旧版 0.8→0.9 临时库升级通过。四提交准入，待按 C A B D 合并，处理长词溢出、同步提示和跨页面联动。
