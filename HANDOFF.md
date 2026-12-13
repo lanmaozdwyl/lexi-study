@@ -181,3 +181,7 @@ npm run dev
 - 0.9 集成 · 修正窄屏排版并隔离本机预览登录。窄屏和本机预览隔离已处理，130 项、lint、构建、隔离 API、联合流程通过。待最后复跑和归档。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成收尾。5a6d060 最终副本通过 130 项单测、lint、生产构建、临时 API、双书及三书校验、模拟 AI、9 套 Chrome 回归和新版接续旧库试验。41945 的 11 个入口通过，预览实测职场题、收藏、统计。预览截图脚本首次精确匹配标签超时，改为核对完整显示值后通过。原三项文件哈希一致，无正式数据操作。收尾前本地轮数估计 66，未触发 80 次预警。下一步见 [计划](PLAN.md)。
+
+## 0.10.0 协调阶段记录
+
+- **建立词舟 0.10.0 独立集成现场并固定四项审查版本**　本窗口 codex/integration-v0.10，目录 /Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study，基线 e51d8eb，临时根 /tmp/lexi-integration-v0.10.A6QRR5。四项已停止开发写入，待独立审查与验收，见 docs/parallel/integration.md 末节。

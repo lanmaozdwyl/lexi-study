@@ -273,3 +273,20 @@ node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41945
 | tests/integration-browser.mjs | 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200 |
 
 **限制与下一步**　未引入主目录未提交的五条修订。三册内容经过技术与编辑复核，仍需独立专业审校和学习者试做。新词上限按每台设备组题时的进度生效，直接点练和离线词书保留原行为。复习优先权未做长期效果对照。未测真实手机、Safari、操作系统安装、实际耗尽磁盘、人工评听、真实 AI 和公网。模拟写入失败时内存中的暂存内容可能在关页后丢失。未操作或备份正式数据库，未切主站、合 main、推送或发布。Git 和测试库均在本机，无远程或异地保障。优先安排语言审校和实机，随后验证账号恢复和数据恢复方案。
+
+## 0.10.0 四窗口集成 · 2026-12-13（洛杉矶）
+
+### 建立词舟 0.10.0 独立集成现场并固定四项审查版本
+
+任务 integration-v0.10，聊天 01a26e6f-77a8-7b41-b5eb-a648272fe22c，工作树 /Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study，分支 codex/integration-v0.10，起点 e51d8eb583ccb77ba6390f00889b4b0f1a35e996。参考树 b22f2aa 仅多协作和交接文档，带入 AGENTS、并行入口和 0.10 提示词。轮数检查确认第三次压缩标记，开工估计 1。临时根 /tmp/lexi-integration-v0.10.A6QRR5，预览 database 子目录，计划仅 127.0.0.1:41965。未启动。
+
+四个聊天均 idle，最后回复明确停止开发写入。已对照各自报告、HANDOFF、提交历史、分支与临时目录。均为 codex/代号，原工作树在 /Users/lanmao/.codex/worktrees/代号/lexi-study，暂存、未暂存及未跟踪为空，merge-base 均为上述起点。
+
+|代号|聊天|固定 HEAD|原临时根与服务|
+|---|---|---|---|
+|focus-practice|01a26f35-9eac-7e23-abb1-2c6375120218|aa423a3e16913abeb5dfaf55b5107eb6ef0fa010|/tmp/lexi-focus-practice.bu2Ta3，41961 PID 78645，临时 final|
+|study-reports|01a26f35-ca37-7811-a577-745f36341401|081d933a863b87aa965c2c78fe516ec61edaa04b|/tmp/lexi-study-reports.j1mIld，41962 PID 76965，任务树|
+|content-quality|01a26f35-f0e4-7f12-b4c2-0a7e72d9a0bf|ae3f898626d52ce3a130846f571754f43d060809|/tmp/lexi-content-quality.YLlJTB，41963 已停|
+|mobile-offline|01a26f36-0ce7-7973-8e78-b93d8c065b50|6005bdc53707e5d441eea74e6126a1eeeec435a9|/tmp/lexi-mobile-offline.GKA8Us，41964 已停|
+
+main e40dab0 暂存为空，两份 CSV 和一份未跟踪浏览器脚本状态及 SHA-256 与上节三项相同。3000、41932、41941 和 41945 PID 71432 保持原状。无正式数据或生产操作。下一步逐项导出固定提交，独立安装、测试、审查，再按 C A B D 合入通过的提交，统一入口和升级复验。中断按 docs/RECOVERY.md 接管本树，核实聊天、Git、未完合并、服务、临时库和日志，保留现场。
