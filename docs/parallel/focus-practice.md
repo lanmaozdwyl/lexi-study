@@ -51,3 +51,9 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 - 首次扩展运行（logs/browser-03.log）结果页已有同名单词标题，等待这个标题时页面仍在 /practice，过早核对路径失败。改为等待准确详情路由与听写入口，`node tests/focus-practice-browser.mjs` 复跑通过（browser-04.log），专项 ESLint 通过。
 - 实测筛选四、六级和自定义书、模糊、不认识、待巩固、收藏，键盘和搜索框互不干扰。跨书 3 个 ID 含两个 allocate，混合一对一错一揭晓，双击答题只记一次，重练仅原错词。对比练习前后整个 /api/progress 响应一致（revision 10，待传 0），正式错词与排期、活动、计划、拼写均未改。主动取消收藏、自评认识后 revision 恰增 2，除 wordCollection 外逐项相同。详情跳转 ID 正确。
 - shots 下 long-word、long-answer、long-results、summary 各有 320/390/1280px 截图，宽度与按钮检查通过。轮数本地估计 41。下一步补跨标签归档、登录过期、换号与清理验证。
+
+## 07 · 归档、会话与换号
+
+- 统计对照提交 `fb13b43`。继续扩展同一浏览器专项，`node tests/focus-practice-browser.mjs` 全流程和脚本 ESLint 首轮通过，见 logs/browser-05.log。仅此账号上下文通过模拟语音保持播放，验证不选远端、揭晓、退出和离页停止，浏览器返回不恢复旧题。原账号、会话请求、词书、跨标签事件与 SQLite 同步使用临时服务真实流程。
+- 两次跨标签归档和恢复分别终止听力与结果，已归档词书不能再选，全部自定义词书归档时仍可选 8 个体验词。修订号只增 4，历史与标记不变。通过临时会话的 DELETE 接口模拟过期，在焦点同步检测后清空页面和播放，GET 进度返回 401。原账号重登数据完全相同，退出到游客再切换另一新账号，未出现旧练习、旧词或待传队列。新账号揭晓和刷新不写进度。
+- 下一步复核实现和截图，串行回归既有浏览器流程与最终专项，核对服务、工作区与交接。

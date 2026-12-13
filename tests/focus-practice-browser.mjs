@@ -391,6 +391,124 @@ async function accountPractice(page, before) {
   assert.equal(new URL(page.url()).pathname, "/words/" + target);
   console.log("Only explicit favorite and familiarity changed revision +2. Detail points to the right word ID.");
 }
+async function exerciseAudio(page, custom) {
+  await book(page).selectOption(custom.id);
+  await scope(page, "全部词条").click();
+  await listen(page).click();
+  await start(page).click();
+  await hear(page).click();
+  const word = await playing(page);
+  assert.ok([longWord, "allocate"].includes(word));
+  await privateQuestion(page, word, word === longWord ? sentence : "We allocate funds");
+  assert.deepEqual((await history(page)).at(-1), [word, "local"]);
+}
+
+async function cleared(page) {
+  assert.equal(await playing(page), null);
+  assert.equal(await options(page).count(), 0);
+  assert.doesNotMatch(await page.getByRole("main").innerText(), /专项独立词书|划拨经费|长词测试|abcdefghij|本轮结果/);
+  assert.equal(await pending(page), 0);
+}
+
+async function isolation(page, primary, custom) {
+  await page.goto("/practice");
+  await synced(page);
+  const before = await read(page);
+  await exerciseAudio(page, custom);
+  await button(page, "退出本轮").click();
+  assert.equal(await playing(page), null);
+  await button(page, "继续练习").click();
+  await hear(page).click();
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: /生词本/ }).click();
+  await page.waitForURL("**/collection");
+  assert.equal(await playing(page), null);
+  await page.goBack();
+  await start(page).waitFor();
+  assert.equal(await options(page).count(), 0);
+  assert.deepEqual(await read(page), before);
+  console.log("Simulated playback stopped on exit and navigation. Back did not restore the old question.");
+
+  const other = await page.context().newPage();
+  await other.goto("/wordbooks/" + custom.id);
+  await synced(other);
+  await exerciseAudio(page, custom);
+  await button(other, "归档词书").click();
+  await button(other, "恢复词书").waitFor();
+  await page.getByText(/本轮已结束。请重新选词/).waitFor();
+  await page.getByText(/自定义词书已全部归档/).waitFor();
+  await synced(other);
+  await cleared(page);
+  assert.equal(await preview(page).innerText(), "8");
+  assert.equal(await book(page).locator("option", { hasText: customName }).count(), 0);
+  await button(other, "恢复词书").click();
+  await synced(other);
+  await book(page).locator("option", { hasText: customName }).waitFor({ state: "attached" });
+  assert.equal(await options(page).count(), 0);
+  await book(page).selectOption(custom.id);
+  await button(page, "看中文选英文").click();
+  await count(page).fill("1");
+  await start(page).click();
+  await button(page, "揭晓答案").click();
+  await button(page, "查看结果").click();
+  await heading(page, "本轮结果").waitFor();
+  await button(other, "归档词书").click();
+  await start(page).waitFor();
+  await synced(other);
+  await cleared(page);
+  await button(other, "恢复词书").click();
+  await synced(other);
+  await book(page).locator("option", { hasText: customName }).waitFor({ state: "attached" });
+  const restored = await read(page);
+  assert.deepEqual(restored.progress.words, before.progress.words);
+  assert.deepEqual(restored.progress.wordCollection, before.progress.wordCollection);
+  assert.equal(restored.revision, before.revision + 4);
+  console.log("Two cross-tab archive/restore cycles cleared both listening and results. Only 4 book operations.");
+
+  await other.close();
+  await exerciseAudio(page, custom);
+  // Revoke this test session at the server without a client logout, then
+  // cause the real account refresh to detect expiry.
+  const revoke = await page.request.delete("/api/account", { headers, data: {} });
+  assert.equal(revoke.status(), 200);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await heading(page, "请重新确认账号").waitFor();
+  await cleared(page);
+  assert.equal((await page.request.get("/api/progress")).status(), 401);
+  await auth(page, primary, false);
+  assert.deepEqual(await read(page), restored);
+  await page.goto("/practice");
+  await synced(page);
+  await start(page).waitFor();
+  assert.equal(await options(page).count(), 0);
+  console.log("Server-revoked session detected, exercise cleared, original account reauthenticated unchanged.");
+
+  const control = await page.context().newPage();
+  await control.goto("/account");
+  await synced(control);
+  await exerciseAudio(page, custom);
+  await button(control, "退出登录").click();
+  await button(control, "创建账号").waitFor();
+  await page.getByText("本机体验", { exact: true }).waitFor();
+  await cleared(page);
+  await auth(control, credentials());
+  await synced(page);
+  await page.getByText("当前范围还没有可练习的词。").waitFor();
+  await cleared(page);
+  const second = await read(page);
+  assert.notEqual(second.account.id, before.account.id);
+  assert.equal(second.progress.customBooks?.length ?? 0, 0);
+  assert.deepEqual(second.progress.words, {});
+  await scope(page, "全部词条").click();
+  assert.equal(await preview(page).innerText(), "8");
+  await start(page).click();
+  await button(page, "揭晓答案").click();
+  assert.doesNotMatch(await page.getByRole("main").innerText(), /专项独立词书|划拨经费|长词测试|abcdefghij/);
+  assert.deepEqual(await read(page), second);
+  await page.reload();
+  await synced(page);
+  await cleared(page);
+  console.log("Cross-tab logout, guest boundary, new account, refresh, no old private content or pending operations.");
+}
 
 const browser = await chromium.launch(launch);
 try {
@@ -403,5 +521,6 @@ try {
   await auth(page, primary);
   const before = await setupAccount(page);
   await accountPractice(page, before);
+  await isolation(page, primary, before.progress.customBooks[0]);
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }
