@@ -1,0 +1,116 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const source = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+
+function worker(options: { offline?: boolean; missingFallback?: boolean; failedInstall?: boolean } = {}) {
+  const origin = "https://pwa.example";
+  const handlers: Record<string, (event: Record<string, unknown>) => void> = {};
+  const requests: Request[] = [];
+  const deleted: string[] = [];
+  const matched: string[] = [];
+  const precached: Request[] = [];
+  let claimed = 0;
+  let skipped = 0;
+  const cache = {
+    addAll: async (items: Request[]) => {
+      if (options.failedInstall) throw new Error("Download failed");
+      precached.push(...items);
+    },
+    match: async (key: string) => {
+      matched.push(key);
+      return options.missingFallback ? undefined : new Response("offline fallback");
+    },
+  };
+  // Resolve relative install Requests just as a browser worker does.
+  class WorkerRequest extends Request {
+    constructor(input: string | Request, init?: RequestInit) {
+      super(typeof input === "string" ? new URL(input, origin) : input, init);
+    }
+  }
+  vm.runInNewContext(source, {
+    URL, Request: WorkerRequest, Response,
+    self: {
+      location: { origin },
+      addEventListener: (name: string, callback: typeof handlers[string]) => { handlers[name] = callback; },
+      clients: { claim: async () => { claimed++; } },
+      skipWaiting: async () => { skipped++; },
+    },
+    caches: {
+      open: async () => cache,
+      keys: async () => ["lexi-pwa-public-v0", "lexi-pwa-public-v1", "other-app-cache"],
+      delete: async (name: string) => { deleted.push(name); return true; },
+    },
+    fetch: async (request: Request) => {
+      requests.push(request);
+      if (options.offline) throw new TypeError("Failed to fetch");
+      return new Response("network");
+    },
+  });
+  async function dispatch(name: string, fields = {}) {
+    const promises: Promise<unknown>[] = [];
+    let response: Promise<Response> | undefined;
+    handlers[name]({ ...fields, waitUntil: (promise: Promise<unknown>) => promises.push(promise), respondWith: (promise: Promise<Response>) => { response = promise; } });
+    await Promise.all(promises);
+    return response;
+  }
+  const request = (path: string, fields = {}) => ({ url: origin + path, method: "GET", headers: new Headers(), mode: "cors", destination: "", ...fields });
+  return { dispatch, request, requests, deleted, matched, precached, counts: () => ({ claimed, skipped }) };
+}
+
+test("worker precaches exactly public offline assets without credentials and never auto-activates updates", async () => {
+  const sw = worker();
+  await sw.dispatch("install");
+  assert.deepEqual(sw.precached.map((r) => new URL(r.url).pathname), ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png"]);
+  assert.ok(sw.precached.every((r) => r.credentials === "omit" && r.cache === "reload"));
+  assert.equal(sw.counts().skipped, 0);
+  await sw.dispatch("message", { data: { type: "UNKNOWN" } });
+  assert.equal(sw.counts().skipped, 0);
+  await sw.dispatch("message", { data: { type: "ACTIVATE_UPDATE" } });
+  assert.equal(sw.counts().skipped, 1);
+  await sw.dispatch("activate");
+  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v0"]);
+  assert.equal(sw.counts().claimed, 1);
+  await assert.rejects(worker({ failedInstall: true }).dispatch("install"), /Download failed/);
+});
+
+test("API, mutations, account fetches, RSC, prefetches, cross-origin and arbitrary assets bypass interception", async () => {
+  const sw = worker({ offline: true });
+  const requests = [
+    sw.request("/api/account"), sw.request("/api/progress", { mode: "navigate", destination: "document" }),
+    sw.request("/api"), sw.request("/account"), sw.request("/account", { method: "POST" }),
+    sw.request("/app?_rsc=1"), sw.request("/app", { headers: new Headers({ RSC: "1" }) }),
+    sw.request("/app", { headers: new Headers({ "Next-Router-Prefetch": "1" }) }),
+    sw.request("/app", { headers: new Headers({ "Next-Router-State-Tree": "test" }) }),
+    sw.request("/_next/static/test.js"), sw.request("/file.svg"), sw.request("/icons/icon-192.png?user=1"),
+    sw.request("/app", { url: "https://other.example/app", mode: "navigate", destination: "document" }),
+  ];
+  for (const request of requests) assert.equal(await sw.dispatch("fetch", { request }), undefined, request.url);
+  assert.equal(sw.requests.length, 0);
+  assert.equal(sw.matched.length, 0);
+});
+
+test("document navigation uses live no-store network and only returns generic offline HTML on network failure", async () => {
+  const online = worker();
+  const request = new Request("https://pwa.example/account");
+  Object.defineProperties(request, { mode: { value: "navigate" }, destination: { value: "document" } });
+  assert.equal(await (await online.dispatch("fetch", { request }))?.text(), "network");
+  assert.equal(online.requests[0].cache, "no-store");
+  assert.deepEqual(online.matched, []);
+  const offline = worker({ offline: true });
+  assert.equal(await (await offline.dispatch("fetch", { request }))?.text(), "offline fallback");
+  assert.deepEqual(offline.matched, ["/offline.html"]);
+  const empty = worker({ offline: true, missingFallback: true });
+  const fallback = await empty.dispatch("fetch", { request });
+  assert.equal(fallback?.status, 503);
+  assert.match(await fallback!.text(), /保留已打开/);
+});
+
+test("only allowlisted static paths can be served from the current public cache", async () => {
+  const sw = worker({ offline: true });
+  const response = await sw.dispatch("fetch", { request: sw.request("/icons/icon-192.png") });
+  assert.equal(await response?.text(), "offline fallback");
+  assert.deepEqual(sw.matched, ["/icons/icon-192.png"]);
+});

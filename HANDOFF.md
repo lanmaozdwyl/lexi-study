@@ -13,7 +13,7 @@
 
 ## 最新工作与下一步
 
-- 窗口 D 已在独立 worktree `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation`、分支 `codex/pwa-foundation` 启动 PWA 基础任务，基线 `c23aace`。任务记录见 `docs/parallel/pwa-foundation.md`；目前仅初始化，尚未实现或验收。缓存仅限公开离线页与图标，测试使用独立端口/数据/浏览器，不影响 3000。
+- 窗口 D 已在独立 worktree `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation`、分支 `codex/pwa-foundation` 启动 PWA 基础任务，基线 `c23aace`。任务记录见 `docs/parallel/pwa-foundation.md`；基础实现已落盘，45/45 测试、lint、生产构建通过；浏览器离线/更新验收尚待完成。缓存仅限公开离线页与图标，测试使用独立端口/数据/浏览器，不影响 3000。
 
 - 当前最新阶段：用户要求把各窗口超限、中断接替与文件保存考虑进提示词。已新增 `docs/RECOVERY.md`，更新所有并行提示词、AGENTS 和 README，初始化本协调任务记录 `docs/parallel/integration.md`。新任务开工就建记录并阶段提交；预警先保存/WIP，替换窗口接手原 worktree，保留未提交文件，确认旧窗口停止写入；不把总结当作真实压缩。
 - 本阶段使用 `compact-before-limit` skill，开工本地估计 33 次模型响应（不是服务端计数，之后需重查）。当前环境无可调用的自动压缩工具；默认 80 次预警，有需要时请用户在原聊天单独发送 `/compact`，已超限则用接替提示词。不是后台自动监听或自动恢复保证。
