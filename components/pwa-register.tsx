@@ -22,23 +22,32 @@ export function PwaRegister() {
   useEffect(() => {
     let disposed = false;
     let watched: ServiceWorker | null = null;
+    let activatingWorker: ServiceWorker | null = null;
     let controlled = Boolean(navigator.serviceWorker?.controller);
     const network = () => {
       setOffline(!navigator.onLine);
       if (navigator.onLine) void registration.current?.update().catch(() => {});
     };
-    const controllerChanged = () => {
-      // A controller change (also from another tab) NEVER reloads a document.
-      if (!registration.current?.active) return;
-      if (!controlled) { controlled = true; return; }
+    const activationFinished = () => {
+      if (disposed || activatingWorker?.state !== "activated") return;
+      activatingWorker.removeEventListener("statechange", activationFinished);
       setWaiting(false);
       setActivating(false);
       setActivated(true);
       setDeferred(false);
     };
+    const controllerChanged = () => {
+      // A controller change (also from another tab) NEVER reloads a document.
+      if (!registration.current?.active) return;
+      if (!controlled) { controlled = true; return; }
+      activatingWorker?.removeEventListener("statechange", activationFinished);
+      activatingWorker = registration.current.active;
+      activatingWorker.addEventListener("statechange", activationFinished);
+      activationFinished();
+    };
     const stateChanged = () => {
       if (watched?.state === "installed" && registration.current?.waiting && navigator.serviceWorker.controller) {
-        setWaiting(true); setDeferred(false);
+        setWaiting(true); setActivated(false); setDeferred(false); setMessage("");
       }
       if (watched?.state === "redundant") {
         setActivating(false); setMessage("新版未能启用，请联网后重试。");
@@ -84,6 +93,7 @@ export function PwaRegister() {
       navigator.serviceWorker?.removeEventListener("controllerchange", controllerChanged);
       registration.current?.removeEventListener("updatefound", updateFound);
       watched?.removeEventListener("statechange", stateChanged);
+      activatingWorker?.removeEventListener("statechange", activationFinished);
     };
   }, []);
 
@@ -123,7 +133,7 @@ export function PwaRegister() {
       {message && <small role="status">{message}</small>}
     </section>}
     {install && <section><strong>将词舟添加到设备</strong><p>安装后可从桌面打开；学习空间仍需联网加载。</p><div className={styles.actions}>
-      <button onClick={async () => { try { await install.prompt(); await install.userChoice; } finally { setInstall(null); } }}>安装词舟</button>
+      <button onClick={async () => { try { await install.prompt(); await install.userChoice; } catch { /* The browser may withdraw an install prompt. */ } finally { setInstall(null); } }}>安装词舟</button>
       <button onClick={() => setInstall(null)}>暂不安装</button>
     </div></section>}
   </aside>;

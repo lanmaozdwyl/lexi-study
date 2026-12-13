@@ -13,7 +13,7 @@
 
 ## 最新工作与下一步
 
-- 窗口 D 已在独立 worktree `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation`、分支 `codex/pwa-foundation` 启动 PWA 基础任务，基线 `c23aace`。任务记录见 `docs/parallel/pwa-foundation.md`；基础实现已落盘，45/45 测试、lint、生产构建通过；浏览器离线/更新验收尚待完成。缓存仅限公开离线页与图标，测试使用独立端口/数据/浏览器，不影响 3000。
+- 窗口 D 已在独立 worktree `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation`、分支 `codex/pwa-foundation` 启动 PWA 基础任务，基线 `c23aace`。任务记录见 `docs/parallel/pwa-foundation.md`；基础实现已落盘，45/45 测试、lint、生产构建通过；独立 Chrome 浏览器离线/恢复/主动更新/待传保护/草稿保留/账号切换检查已通过，最终构建与浏览器回归已通过，待集成。缓存仅限公开离线页与图标，测试使用独立端口/数据/浏览器，不影响 3000。
 
 - 当前最新阶段：用户要求把各窗口超限、中断接替与文件保存考虑进提示词。已新增 `docs/RECOVERY.md`，更新所有并行提示词、AGENTS 和 README，初始化本协调任务记录 `docs/parallel/integration.md`。新任务开工就建记录并阶段提交；预警先保存/WIP，替换窗口接手原 worktree，保留未提交文件，确认旧窗口停止写入；不把总结当作真实压缩。
 - 本阶段使用 `compact-before-limit` skill，开工本地估计 33 次模型响应（不是服务端计数，之后需重查）。当前环境无可调用的自动压缩工具；默认 80 次预警，有需要时请用户在原聊天单独发送 `/compact`，已超限则用接替提示词。不是后台自动监听或自动恢复保证。
@@ -81,3 +81,12 @@ npm run dev
 - 接手用 `git status --short --branch` 和 `git log -3 --oneline` 核对实际保存点，保留后续未提交修改，不使用 reset、clean 或 checkout 丢弃文件。
 - 每完成一个可独立验收的小阶段、改变目标、遇到阻塞或结束工作前，更新本文的进度、真实验证结果和下一步；总体范围变化同时更新 `PLAN.md`。
 - 中断后在同一项目新建对话，要求读取 `AGENTS.md`、`HANDOFF.md` 和 `PLAN.md`，核对保存点后接手；旧对话仍在写同一目录时，不要同时开始修改。
+
+## 窗口 D：PWA 基础完成（独立分支待集成）
+
+- worktree `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation`，分支 `codex/pwa-foundation`，基线 `c23aace`。初始化提交 `2143d21`，功能提交 `d2d768e`；最终验证保存点查询该分支 `git log -3 --oneline`。详细文件、命令、边界、回滚见 `docs/parallel/pwa-foundation.md`。
+- 已完善 Manifest、192/512 PNG、maskable 与 Apple 图标；生产环境安全上下文注册 SW。仅缓存公开离线页和四张图标，不缓存页面 HTML、API、用户进度、Next RSC/JS/CSS。文档导航网络失败时显示离线说明，不是完整离线学习。
+- 已验证已加载题目离线答题暂存和联网自动补传一次；用户主动启用新 worker，不自动刷新；多标签页草稿保留、待传时阻止刷新、用户取消/确认刷新、旧版自身缓存清理及其他缓存保留、账号切换进度隔离均通过。
+- `npm test` 45/45、lint、build（含 TypeScript）、API 回归通过；独立 Chrome 159 临时 profile 生产浏览器回归通过，安装条件无错误，390px 截图已检查。未实际安装到 OS，未做 Safari/iOS/Android 实机或公网 HTTPS 验收。
+- 本任务预览 `http://127.0.0.1:3404/app`，Next PID 34042，数据仅本 worktree `data/pwa-test/`；主 3000 PID 27827 保留且 /app HTTP 200。没有正式数据改动/迁移/备份，没有推送、发布或合并 main。保留 worktree 等待集成。
+- README/PLAN 及本文历史“尚无 SW”描述是本分支基线状态，集成窗口需按本条与任务报告统一更新；其他任务进度不由窗口 D 判断。

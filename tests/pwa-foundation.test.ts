@@ -40,6 +40,7 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
     },
     caches: {
       open: async () => cache,
+      match: async (key: string) => cache.match(key),
       keys: async () => ["lexi-pwa-public-v0", "lexi-pwa-public-v1", "other-app-cache"],
       delete: async (name: string) => { deleted.push(name); return true; },
     },

@@ -50,8 +50,9 @@ self.addEventListener("fetch", (event) => {
         // Never put HTML (including account or progress content) in Cache Storage.
         return await fetch(new Request(request, { cache: "no-store" }));
       } catch {
-        const cache = await caches.open(CACHE_NAME);
-        return await cache.match(OFFLINE_URL) ?? new Response(
+        // match() cannot recreate a retired cache while an old worker finishes
+        // an in-flight request after the new worker has cleaned it up.
+        return await caches.match(OFFLINE_URL, { cacheName: CACHE_NAME }) ?? new Response(
           "暂时无法连接。请保留已打开的学习页面，联网后重试。", {
             status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" },
           });
@@ -62,8 +63,7 @@ self.addEventListener("fetch", (event) => {
 
   if (!url.search && PUBLIC_ASSETS.includes(url.pathname)) {
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      return await cache.match(url.pathname) ?? fetch(request);
+      return await caches.match(url.pathname, { cacheName: CACHE_NAME }) ?? fetch(request);
     })());
   }
 });
