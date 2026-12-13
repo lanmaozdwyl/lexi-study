@@ -26,7 +26,8 @@ const signup = async (name, label) => {
   await page.getByRole("textbox", { name: "用户名", exact: true }).fill(name);
   await page.getByLabel("密码", { exact: true }).fill("temporary-pwa-browser-password");
   await page.getByRole("button", { name: "创建账号并开始同步" }).click();
-  await page.getByRole("button", { name: "退出登录" }).waitFor();
+  await page.getByRole("button", { name: "退出登录" }).or(page.locator(".auth-error")).waitFor();
+  assert.deepEqual(await page.locator(".auth-error").allTextContents(), [], "Temporary test account signup failed");
 };
 const pendingCount = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length);
 const cacheContents = () => page.evaluate(async () => {
@@ -80,11 +81,11 @@ try {
   assert.equal(await page.evaluate(async () => { try { await fetch("/api/account", { cache: "no-store" }); return "unexpected response"; } catch { return "network error"; } }), "network error");
   const fallback = await context.newPage();
   await fallback.goto(origin + "/study/never-visited");
-  assert.equal(await fallback.title(), "暂时离线 · 词舟");
-  assert.ok((await fallback.locator("body").innerText()).includes("尚不支持完整离线打开"));
+  assert.equal(await fallback.title(), "离线学习 · 词舟");
+  assert.ok((await fallback.locator("body").innerText()).includes("还没有准备词书"));
   assert.equal(await fallback.getByText("PWA 测试甲").count(), 0);
   await fallback.reload();
-  await fallback.getByRole("heading", { name: "暂时无法连接词舟" }).waitFor();
+  await fallback.getByRole("heading", { name: "离线学习" }).waitFor();
   const mobile = await context.newPage();
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.goto(origin + "/account");
@@ -99,7 +100,7 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await page.getByText("当前处于离线状态", { exact: true }).waitFor({ state: "hidden" });
   await fallback.getByRole("link", { name: "重新尝试当前页面" }).click();
-  await until(fallback, () => document.title !== "暂时离线 · 词舟");
+  await until(fallback, () => document.title !== "离线学习 · 词舟");
   await fallback.close();
   console.log("PASS reconnect removes offline notice, automatically syncs once, and retry leaves offline fallback");
 
@@ -114,14 +115,14 @@ try {
     await caches.open("lexi-pwa-public-obsolete");
     await caches.open("unrelated-test-cache");
   });
-  const updatedWorker = originalWorker.replace('`${CACHE_PREFIX}v1`', '`${CACHE_PREFIX}v2-browser-test`');
+  const updatedWorker = originalWorker.replace('`${CACHE_PREFIX}v3`', '`${CACHE_PREFIX}v4-browser-test`');
   assert.notEqual(updatedWorker, originalWorker);
   await writeFile(workerFile, updatedWorker);
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
   await page.getByRole("button", { name: "启用新版", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
   assert.ok(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)));
-  assert.ok((await page.evaluate(() => caches.keys())).includes("lexi-pwa-public-v1"));
+  assert.ok((await page.evaluate(() => caches.keys())).includes("lexi-pwa-public-v3"));
   await page.getByRole("button", { name: "稍后处理" }).click();
   assert.ok(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)));
   // A later visit must rediscover the waiting update.
@@ -137,9 +138,9 @@ try {
   await until(page, async () => (await navigator.serviceWorker.getRegistration()).active.state === "activated");
   const names = await page.evaluate(() => caches.keys());
   console.log("Update cache names", names);
-  assert.ok(names.includes("lexi-pwa-public-v2-browser-test"));
+  assert.ok(names.includes("lexi-pwa-public-v4-browser-test"));
   assert.ok(names.includes("unrelated-test-cache"));
-  assert.ok(!names.includes("lexi-pwa-public-v1") && !names.includes("lexi-pwa-public-obsolete"));
+  assert.ok(!names.includes("lexi-pwa-public-v3") && !names.includes("lexi-pwa-public-obsolete"));
   await page.getByRole("button", { name: "确认并刷新" }).click();
   await page.getByText("请先在账号页确认记录同步成功，再刷新。当前页面会继续保留。", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.pwaPageSentinel), "still-here");
@@ -168,7 +169,7 @@ try {
   const contents = await cacheContents();
   for (const [name, paths] of Object.entries(contents)) {
     if (!name.startsWith("lexi-pwa-public-")) continue;
-    assert.deepEqual([...paths].sort(), ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png"].sort());
+    assert.deepEqual([...paths].sort(), ["/offline.html", "/offline-study.js", "/offline-store.js", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png"].sort());
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await context.setOffline(true);

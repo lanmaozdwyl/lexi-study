@@ -18,7 +18,11 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 
 ## 本轮审阅与合并
 
-下一步先在隔离目录验证离线学习提交，再确认导出分支与合并后的学习数据一致。
+### 1. [离线学习](offline-study.md) · 已纳入
+
+- 初始记录 `579f6d9`。已确认两个聊天均空闲。复查 Next 16.5.1 随包 PWA、public、客户端组件、Route Handler、connection 指南。按 `git diff e40dab0 1421c42` 审阅 15 个文件，纳入 `aa54e2a`、`6dc3027`、`0508541`、`098fe76`、`a9c4b4d`、`1421c42`。检查了在线准备与移除、公开静态页、按账号隔离的浏览器存储、题目固定操作 ID、上传前修复练习位置及每账号 Web Locks。只有公开的页面、两个脚本和四个图标进入 SW v3 缓存。无 Web Locks 时仍由服务端按操作 ID 去重。
+- 先用 `git archive 1421c42` 在临时根目录的 `offline/` 解出已提交源码。与集成 worktree 各自用 `npm ci --offline --no-audit --no-fund` 安装锁定的 357 个包，已有 ESLint peer 提示。离线快照通过 `npm test` 72/72、`npm run lint`、`npm run build`、`npm run test:api`，构建使用 `build-offline/`。在 127.0.0.1:3896、`offline-db/` 串行运行 `node tests/pwa-browser.mjs` 和 `node tests/offline-study-browser.mjs`，Chrome 159 均通过。断网重开、刷新续答、写入失败提示、双页恢复一次上传、跨账号锁定、主动更新及 320/390px 检查通过。测试后 SW 校验值相同，3896 已停止。
+- `git merge --no-ff --no-commit 1421c42` 只在交接同段冲突。整合了历史、分支验收及运行边界，其他文件与任务提交一致。后续复核导出、共同的同步模块及集成版本。最近轮数本地估计 31。
 
 ---
 

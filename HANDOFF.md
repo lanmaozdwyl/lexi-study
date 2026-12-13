@@ -13,7 +13,10 @@
 
 ## 最新工作与下一步
 
-- 2026-12-13 双窗口集成已开工。离线学习 `1421c42` 和账号导出 `3ef95c8` 均已交付，下一步逐个审阅、验收与合并。仅在 `codex/integration` 工作，基线 `e40dab0`，主目录改动留在原处。目录、指纹、服务和进度见 [集成记录](docs/parallel/integration.md)。
+- 2026-12-13 在 `codex/integration` 从 `e40dab0` 集成，主目录原改动保留。详见 [集成记录](docs/parallel/integration.md)。已复核并合入离线学习 `1421c42`，下一步审阅、验证与合入账号导出 `3ef95c8`。两边都改动账号同步模块，合入后需实测补传与导出。
+- 2026-12-12 [offline-study 独立任务](docs/parallel/offline-study.md) 已纳入集成分支。分支 `codex/offline-study`，从 e40dab0 开始，保存点用 `git log -6 --oneline` 查询。登录后在“我的词书”准备本机副本，断网重开 /app 可逐本练习、刷新续答。离线页独立于今日计划。移除保留待传答案。游客沿用本机体验，退出或已知过期锁定离线副本。
+- SW v3 只预装公开离线页、两个脚本和四个图标，保持主动更新。私有内容按账号放入 localStorage，沿用原队列、判分和操作 ID。支持 Web Locks 的浏览器按账号串行补传。已修复同时重连的重复请求和练习位置单独写入失败的恢复问题。
+- 离线分支及其隔离复验 `npm test` 72/72、lint、生产构建、临时库 API 和两套隔离 Chrome 159 回归通过。预览 http://127.0.0.1:3847/wordbooks ，PID 47402，临时库目录 `/tmp/lexi-offline-study.IPprM5/database`。勿与主站共用浏览器上下文。实机、Safari、系统安装与公网未验。
 
 ## v0.6 历史交接
 

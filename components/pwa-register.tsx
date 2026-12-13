@@ -122,7 +122,7 @@ export function PwaRegister() {
 
   if (!offline && ((!waiting && !activated) || deferred) && !install) return null;
   return <aside className={styles.panel} aria-label="安装、网络与版本提示">
-    {offline && <section role="status"><strong>当前处于离线状态</strong><p>请保留当前页面。已加载的题目可继续作答，记录会尝试在浏览器暂存，联网后补传；暂存失败时请先恢复连接。离线打开或刷新学习空间目前只会显示提示页。</p></section>}
+    {offline && <section role="status"><strong>当前处于离线状态</strong><p>{sync.account ? `本账号 ${sync.pending} 条待同步，恢复连接后自动补传。` : "体验记录仅保存在本机。"}请保留本页练习和草稿。暂存失败时请先恢复连接。{sync.account && <a href="/offline.html" target="_blank" rel="noopener">另开已准备的离线练习 →</a>}</p></section>}
     {!deferred && (waiting || activated) && <section>
       <div role="status"><strong>{activated ? "新版已就绪，当前页面已保留" : "词舟有新版本"}</strong>
         <p>{activated ? "完成本轮、保存草稿并确认同步成功后，可主动刷新。其他标签页也会继续保留当前内容。" : "启用新版不会刷新页面。你可以继续本轮，之后再更新。"}</p></div>
@@ -132,7 +132,7 @@ export function PwaRegister() {
       </div>
       {message && <small role="status">{message}</small>}
     </section>}
-    {install && <section><strong>将词舟添加到设备</strong><p>安装后可从桌面打开；学习空间仍需联网加载。</p><div className={styles.actions}>
+    {install && <section><strong>将词舟添加到设备</strong><p>从桌面打开词舟。登录后可在“我的词书”准备离线练习。</p><div className={styles.actions}>
       <button onClick={async () => { try { await install.prompt(); await install.userChoice; } catch { /* The browser may withdraw an install prompt. */ } finally { setInstall(null); } }}>安装词舟</button>
       <button onClick={() => setInstall(null)}>暂不安装</button>
     </div></section>}
