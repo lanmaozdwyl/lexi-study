@@ -37,9 +37,11 @@ function spelling(text: string) {
 }
 
 function senses(text: string) {
-  return text.normalize("NFKC").toLowerCase()
-    .replace(/\([^)]*\)|【[^】]*】/g, "")
-    .split(/[,;、/|。或]/)
+  // Keep the whole key too. Removing annotations or splitting on 或 can
+  // otherwise erase the entire label, e.g. （开始） or 或.
+  const full = text.normalize("NFKC").toLowerCase();
+  const plain = full.replace(/\([^)]*\)|【[^】]*】/g, "");
+  return [full, ...plain.split(/[,;、/|。或]/)]
     .map(part => part.replace(/[\s\p{P}]/gu, ""))
     .filter(Boolean);
 }

@@ -61,3 +61,8 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 ## 08 · WIP 覆盖特殊释义
 
 - 隔离脚本提交 `cc82eb1`。额外复核时用真实导入发现，若中文释义整体被括号包住，去掉注释后为空，部分同义选项可能未去重。新增第 9 项固定回归，首跑 8/9，见 logs/parentheses-failed.log。此节点未通过验收。下一步保留完整规范化释义键再比较分义项，复跑全部检查和浏览器。运行中的旧构建保持不动，另导出临时副本构建。
+
+## 09 · 修复特殊释义去重
+
+- WIP `94be55e` 已有对应修复。lib/focus-practice.ts 在拆分义项前保留完整规范化文本，因此整体括号释义、单字“或”与重复选项仍能比较。新增回归保持原断言，专项 9/9 与专项 ESLint 通过，见 logs/unit-09.log。
+- 下一步用 git archive 导出修复提交至临时根 final，离线安装，所有应用检查及回归独立构建。旧预览只在确认是本窗口 PID 75642 且新副本构建成功后停止，再用 41961 启动新副本。
