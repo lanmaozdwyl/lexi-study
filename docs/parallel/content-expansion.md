@@ -30,3 +30,56 @@
 - 语言自查按五组逐条核对。区分 rota 与 shift、会前 agenda 与会后 minutes、forward 与 reply、draft 与 approval、workaround 与解决故障。特别限定 chair、brief、monitor 作动词，progress、vote 作名词，minutes 作复数名词，resume 为中断后继续。逐项替换检视后未见两个选项同为当前词的合理译义。集成前建议独立复核 reschedule、subject、progress、workaround、resume 的英美读音，attendee 的角色对照、escalate 的业务语域与选项可猜性。未做专业审校。
 - 用实际 previewWordbook、makeImportedBook、exportWordbookCsv 与 recallSentence 执行临时 Node 验证，50 题均可预览、挖一空，正确选项和四项唯一性通过。导出回导整书相等。与原 100 和内置 8 词合计 158 个不同目标词，无例外。CSV 共 13590 字节，SHA-256 为 `6a777485b9b89e48d12a1f793cc15ccd696a32e609da80e8097e4a6a72183ff2`，书号为 `custom-b9b4452ef4cd2c0da9c78c9b8346c09ad669bb0664fa9cbb98b8482d31f904ff`。
 - 本地轮数最近估计 23。无运行服务，未向账号加入任何书。下一步增加独立脚本和反例测试，再做全量、构建、临时 API 与浏览器验收。
+
+## 阶段四 · 验证进行中
+
+- 新书提交 `0126728`。新增 [内容脚本](../../scripts/verify-content-expansion.mts) 和 [专项测试](../../tests/content-expansion.test.ts)。直接读取规定的三本书，不依赖试读注册表是否已经扩充。两本旧书同时固定原始 SHA-256 和导入编号。每本逐字段复查，真实导出回导，再按两级 ID 校验第二例句。测试还固定本次职场书号，用于发现能通过格式检查的释义与干扰项互换。
+- 首次脚本与单独专项 9/9 通过。包括原始字节变化、字段遗漏和超长、隐式选项、词条重复、缺词与多次挖空、跨书或重复绑定、乱序读取、内存重导保留旧记录等。下一步执行全量验证与隔离浏览器预览。最近轮数本地估计 27。
+
+### 回归与浏览器
+
+- `npm test` 95/95，两个内容专项合跑 17/17（原 8 ＋ 新 9），`npm run test:wordbooks`、lint、生产构建 37/37、独立 tsc、临时库 API（65121）通过。`npm run test:ai` 只用本地模拟响应，通过，未调用真实模型。
+- 新增 [隔离浏览器专项](../../tests/content-expansion-browser.mjs)。首次刚打开页面就选择文件，等待校验提示超时。实查发现初始页面仍显示“正在打开学习空间”，待客户端就绪后同一文件通过。测试改为等访客 /api/account 请求完成再选文件，未改产品页面。独立 Chrome 159 随后三次连续通过。127.0.0.1:41943 静态 CSV 响应 200、13590 字节与本地逐字节相同。将响应文件传入现有导入页，比对 50 行单词、语境、200 个选项和 50 个正确标记，320、390、1280px 未见横向溢出。未提交导入表单，刷新后仍为零本。
+- 另跑 `tests/study-framework-browser.mjs` 通过，含原两册试读、原词书主动加入、同步、归档恢复和编辑保留历史，仅隔离临时数据。没有手机实机、Safari、真实听写、离线重开或新版第三册页面验收。本分支不含第三册试学入口与第二句 UI。
+
+### 复验方法
+
+进入本任务目录，使用锁定依赖。需要重建时先确认没有预览占用本目录 .next。浏览器可执行文件和外置 Playwright 的位置沿用[集成复验方法](integration.md#复验方法)。以下命令选择空闲的 41943，记录新建的临时路径。脚本只读词书，API 另起回环端口和临时库。
+
+```sh
+export TASK_ROOT="$(mktemp -d /tmp/lexi-content-expansion.XXXXXX)"
+export TMPDIR="$TASK_ROOT" LEXI_DATA_DIR="$TASK_ROOT/database"
+export LEXI_APP_ORIGIN=http://127.0.0.1:41943 LEXI_PWA_ORIGIN=http://127.0.0.1:41943
+export NEXT_TELEMETRY_DISABLED=1
+mkdir -p "$LEXI_DATA_DIR"
+node --experimental-default-type=module --experimental-strip-types scripts/verify-content-expansion.mts
+node --experimental-default-type=module --experimental-strip-types --test tests/content-expansion.test.ts tests/starter-wordbooks.test.ts
+npm run test:wordbooks
+npm test
+npm run lint
+npm run build
+./node_modules/.bin/tsc --noEmit --incremental false
+npm run test:api
+npm run test:ai
+```
+
+确认 41943 空闲后在这个环境用 `npm run start -- --hostname 127.0.0.1 --port 41943` 启动测试版。在继承同一 LEXI 环境并已配置 LEXI_PWA_CHROME、LEXI_PWA_PLAYWRIGHT 的终端中依次执行以下两项，结束后停止自己的测试服务。
+
+```sh
+node --experimental-default-type=module --experimental-strip-types tests/content-expansion-browser.mjs
+node tests/study-framework-browser.mjs
+```
+
+### 协调窗口接入清单
+
+1. 内容复核通过后，在 `lib/starter-wordbooks.ts` 加入 `{ slug: "workplace", file: "workplace-50.csv", topics: "排班、会议、邮件、协作与进度", title: "职场沟通", name: "职场沟通 50 词（原创测试）" }`。目前 `/wordbooks/workplace-50.csv` 仅为静态资源，用户可在导入页手动选文件并预览。检查 `components/starter-shelf.tsx` 的二选一图标、窄屏排列、导入页下载入口及 `/wordbooks/starter/workplace` 静态路由，沿用 starterPreview 和现有授权流程。
+2. **原双书检查有固定数量约束。** 原脚本的 loadStarterInputs 遍历整个注册表，verifyStarterWordbooks 要求恰好两本。注册第三册时请按原两个文件名明确取基线子集，保留原有断言，另跑本任务三册脚本。避免简单把三册全部传给双书校验。重跑生产 API 和浏览器，核对试学、手动导入和重复加入的书号一致。新书本次实际显示答案位置 A/B/C/D 为 8/19/12/11，均能映射回原判分索引，分布非均匀。未改出题逻辑。
+3. 试答不记分，只有主动确认才加入，新增 1 本 50 词。同内容已导入复用原进度，归档时先恢复。当前容量上限 10 本共 500 词。旧 CSV 路径和字节均保留。日常生活为 `custom-82f40035129716f0c5be6a83b60e5ccf7a19178685f68e0742ff1a8bbae1f661`，校园为 `custom-bd57166a51e9271d6d1dbef6389548d25281fdf7b37b4f53a00c30f1bc6afe6d`。若发布修订版，另列版本说明和容量，用户选择后加入，不迁移或覆盖旧记录。
+4. 详情、听写、复习只在用户可见词条中查找第二句。按 `group.bookId === book.id` 再按 `example.wordId === word.id` 精确匹配，`word` 核对拼写。不要用书名、数组位置或英语拼写跨版本推断。匹配时用 `recallSentence({ word: word.word, context: example.context })` 挖空。缺失、编辑另存或离线不可用时回落原句。第二句不写回原书，不复用依赖原场景的解析，不重复计入选择题进度。职场书目前每词一例。
+5. 检查旧账号原书、归档恢复、跨设备重导、离线重开及拼写记录。程序只核结构、编号和行为，不能判定各题语义唯一或难度。正式采用前请结合[逐题记录](../content-expansion-review.md)组织独立复核与试做。
+
+## 收尾 · 待协调窗口审阅
+
+- 2026-12-13（洛杉矶）最后一轮专用脚本、95 项测试、lint、tsc 与逐题记录 100 行覆盖检查通过。基线到本分支仅含 HANDOFF、本报告、逐题审阅、第二句 JSON、新书 CSV、校验脚本、单测及浏览器专项。最新保存点查 `git log -5 --oneline`。
+- 主目录 main 的两份未暂存 CSV 及未跟踪浏览器脚本 SHA-256 与开工时逐项相同，暂存区为空。测试进程均已结束，41943 已停。临时根目录保留测试日志和 database，忽略项为本工作树可重建的 node_modules、.next 和 next-env.d.ts。没有操作正式数据库、推送、合并 main 或发布。收尾时轮数本地估计 40，未到 80 次预警。
+- 本地开发到此收尾，提交后停止写入，保留分支与工作树。接下来由协调窗口独立复跑与决定接入，语言与教学验收边界如上。

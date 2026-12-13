@@ -13,13 +13,9 @@
 
 ## 最新工作与下一步
 
-- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 完成 `public/wordbooks/workplace-50.csv`，五组各 10 词，初步导入、选项、填空和导出回导通过。三册及内置 8 词共 158 个不同目标词。尚未注册新书或接入页面，下一步补独立校验与回归测试。
-
-- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 新增 `content/second-examples.json`，100 条原创第二例句均匹配原书和词条编号，原句与第二句共 200 句不重复，逐句填空通过。数据独立，尚未接入页面。下一步职场沟通 50 词及检查脚本。
-
-- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 已按 eb807bf 逐题复核 100 词，详见[逐题建议](docs/content-expansion-review.md)。双书校验和 100 行审阅覆盖检查通过，建议优先复测 11 题的场景线索。主目录五条修订仅比对，未做专业审校。下一步新增独立第二例句。
-
-- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 从 0.8.0 的 eb807bf 创建并挂接 `codex/content-expansion`，独立目录 `/Users/lanmao/.codex/worktrees/content-expansion/lexi-study`。初始化状态干净，41943 空闲，临时根 `/tmp/lexi-content-expansion.ns2tXm`。仅建立交接，未开发、未测试。下一步复核原两册，原文件保持不变。
+- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 已完成本地验证，待协调窗口审阅。目录 `/Users/lanmao/.codex/worktrees/content-expansion/lexi-study`，分支 `codex/content-expansion`，基线 `eb807bf`。初始化 `7d227cd`，[100 词逐题复核](docs/content-expansion-review.md) `02c494c`，[100 条第二例句](content/second-examples.json) `e2b193d`，[职场沟通 50 词](public/wordbooks/workplace-50.csv) `0126728`。验证提交用 `git log -5 --oneline` 查询。两份旧 CSV 的字节、书号和词条 ID 不变，主目录原三文件仅比对。未操作正式库。
+- 内容脚本核对 150 个目标词、250 句、回导与原书标识。与内置 8 词无重复。95/95 单测（新专项 9/9）、原双书校验、lint、类型检查、构建 37/37、临时 API、模拟 AI、原学习流程 Chrome 均通过。新浏览器专项初次选文件过早超时，等待访客状态就绪后连续三次通过 50 题预览，未提交导入。41943 已停，临时根目录 `/tmp/lexi-content-expansion.ns2tXm`。
+- 下一步按[接入清单](docs/parallel/content-expansion.md#协调窗口接入清单)复核读音、11 道需补线索的原题及选项难度，再由协调窗口注册第三册、按书号和词条 ID 接入第二句。保留原双书检查的两册输入。未做专业审校、实机或新页面验收，未改 UI、版本与依赖。
 
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
 - `d8585ba` 共享学习布局、手机搜索。`d133eb8` 新增 /stats、跨书复习与目标后加练。`b765206` 两本原创词书可在线试读并主动加入。`1e4428d` 选择题完成后可做原句填空，不重复计分。`d0ea42a` 统一 0.8.0。`f0f4609` 对导入题按词条调整显示顺序，沿用原始答案编号与同步协议，SW 缓存 v4。
