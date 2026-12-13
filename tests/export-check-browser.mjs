@@ -203,7 +203,7 @@ try {
   await choose(JSON.stringify(inconsistent));
   await resultHeading.waitFor();
   await page.getByText("发现需要留意的计数差异").waitFor();
-  assert.ok(await page.locator(".warnings").innerText().then((text) => text.includes("不一致")));
+  assert.ok(await page.getByRole("status").filter({ hasText: "发现需要留意的计数差异" }).innerText().then((text) => text.includes("不一致")));
   console.log("PASS old optional fields, account mismatch, unknown version, missing and mistyped fields, invalid JSON/UTF-8, size ceiling, inconsistent counts");
 
   // Two overlapping reads resolve out of order. The newest selection wins.
@@ -258,11 +258,14 @@ try {
   await resultHeading.waitFor();
   await page.getByRole("link", { name: "返回账号页" }).click();
   await page.getByRole("link", { name: "检查本地导出文件" }).waitFor();
-  await page.getByRole("link", { name: "检查本地导出文件" }).click();
+  await page.goBack();
+  await page.waitForURL("**/account/check-export");
   await waitForInputEnabled();
   assert.equal(await resultHeading.count(), 0, "Navigating away and back must discard the prior result");
 
   // Sign out in a second tab. The open checker must immediately discard its view.
+  await choose(JSON.stringify(rich));
+  await resultHeading.waitFor();
   await accountPage.goto(origin.origin + "/account");
   await accountPage.getByRole("button", { name: "退出登录", exact: true }).click();
   await page.waitForFunction(() => document.querySelector('input[type="file"]')?.disabled === true);
