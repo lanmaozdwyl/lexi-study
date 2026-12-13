@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 已按 eb807bf 逐题复核 100 词，详见[逐题建议](docs/content-expansion-review.md)。双书校验和 100 行审阅覆盖检查通过，建议优先复测 11 题的场景线索。主目录五条修订仅比对，未做专业审校。下一步新增独立第二例句。
+
 - 2026-12-13 窗口 C · [content-expansion](docs/parallel/content-expansion.md) 从 0.8.0 的 eb807bf 创建并挂接 `codex/content-expansion`，独立目录 `/Users/lanmao/.codex/worktrees/content-expansion/lexi-study`。初始化状态干净，41943 空闲，临时根 `/tmp/lexi-content-expansion.ns2tXm`。仅建立交接，未开发、未测试。下一步复核原两册，原文件保持不变。
 
 - **2026-12-13，0.8.0 本机验收通过。** 从 [study-framework](docs/parallel/study-framework.md) 继续，路径 `/Users/lanmao/.codex/worktrees/study-framework/lexi-study`，分支 `codex/study-framework`。完整起点为 0.7.0 的 `58ffc82`。最后功能提交 `f0f4609`，后续文档用 `git log -8 --oneline` 核对。不要从主目录旧版本重新做一遍。
