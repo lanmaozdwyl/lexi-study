@@ -52,6 +52,12 @@
 - 在临时根的 `database/probe-RLFSUB/backups/lexi-2026-12-13T14-28-10.719Z.sqlite` 验证原命令。空表的临时库能通过 SQLite 完整性检查，业务验收还须确认有两个账号及实际记录。发现原命令会留下空 WAL 和 SHM。better-sqlite3 13.2.0 直接打开 WAL 格式 Buffer 与 immutable URI 均报 SQLITE_CANTOPEN。改在新目录单独写入主文件，用只读连接核对结构、外键和记录。重读时核对文件身份及 SHA-256。只允许校验后从本次独立副本排他写入新目录。
 - 新增 `scripts/verify-restore-drill.mts` 和 `tests/restore-drill.test.ts`。先通过 6 项，首轮 tsc 提示子进程缺 NODE_ENV，显式指定 production，补了副本内容变化、非空 WAL 与链接目标测试。最终专项 7/7、next typegen、tsc --noEmit 和专项 ESLint 通过。日志在临时根 logs/files2.tap。无运行中服务，轮数本地估计 36。下一步接入同构建的两次独立启动与双账号内容核对。
 
+### 首次全流程启动与停止失败 · WIP
+
+- 使用已构建的 0.10.0 生产副本尝试脚本全流程。任务临时数据目录 `/tmp/lexi-restore-drill.A12zNe/database/2026-12-13T15-09-56-485Z-8y7oiD` 保留，源目录出现新生成的 4096 字节 SQLite 文件。演练在服务停止状态断言处退出，未进入快照复制或恢复；没有输出账号或数据内容。
+- 只读检查确认 41984 无监听，未发现本次 Next 服务遗留；原有服务保持原状态。停止函数对 Next CLI 包装进程退出状态的假设未通过，实际退出码与服务日志尚待通过最小的新临时根诊断确认。不得复用上述失败源库。
+- 下一步检查 Next 16.5.1 的 `next start` 进程信号传递，修复并在全新演练子目录从注册开始完整重跑。临时数据和失败日志保留。
+
 ## 恢复方法
 
 在 `/Users/lanmao/.codex/worktrees/restore-drill/lexi-study` 继续，先运行 `git status --short --branch -uall`、`git log -3 --oneline`，核对报告、HANDOFF、被忽略的临时根和运行进程。保留已有文件与提交，不从 main 重建、不 reset/clean、不覆盖数据库。每完成一个阶段先更新本报告和 HANDOFF，再只提交本任务文件。

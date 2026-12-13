@@ -17,6 +17,7 @@
 
 - 2026-12-13（洛杉矶）在 `/Users/lanmao/.codex/worktrees/restore-drill/lexi-study` 开发，分支 `codex/restore-drill`，基线 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`。初始化 3de4f9b、52883a2，聊天、隔离和中断恢复见[任务报告](docs/parallel/restore-drill.md)。任务根 `/tmp/lexi-restore-drill.A12zNe`，只用新建临时库、合成内容及虚构账号。
 - 第一步已核验文件边界。原命令在临时空库的备份通过完整性检查。直接以 Buffer 和 URI 打开 WAL 快照均报 SQLITE_CANTOPEN，已改在独立空目录只读检查主文件。专项 7/7、类型与专项 lint 通过。尚未启动 41984。下一步用同一生产构建跑双账号在线快照、后续写入、恢复、重登、重放及二次备份。
+- 全流程初跑在服务停止状态核验失败，源演练目录 `/tmp/lexi-restore-drill.A12zNe/database/2026-12-13T15-09-56-485Z-8y7oiD` 保留，未恢复、未覆盖，已确认没有监听 41984 或任务服务残留。报告记录排查结果前，本任务暂停启动后续轮次。
 
 - **0.10.0 已完成本机独立验收。** 分支 `codex/integration-v0.10`，工作目录 `/Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study`，基线 e51d8eb，功能提交 ff6d7d1。四项独立复测后按 C、A、B、D 合并，双亲为 39632ae、e34b325、4ad0967、135b258。保留开发交接，原阶段说明以最新结论为准。
 - 157 项单测、lint、51 页构建、API、词库、300 语境与候选校验、模拟 AI、14 套 Chrome、两段升级和 WKWebView 有限检查通过。联合回归修复菜单快捷键误答、长词撑宽页面及离线徽标。11 道候选未替换旧题。真机、Safari、人工听感、专业审校、真实 AI 待验。
