@@ -17,3 +17,9 @@
 | public/wordbooks/daily-life-50.csv | 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6 |
 | public/wordbooks/study-campus-50.csv | a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d |
 | tests/integration-browser.mjs | 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200 |
+
+## 1 · 日常、校园与旧补句复核
+
+初始化 `1a6fbe9`。Node 22.24.0，`npm ci --offline --no-audit --no-fund` 成功（既有 ESLint peer 警告，install.log）。已读 Next 16.5.1 App 的 public-folder、server-and-client-components 指南、两份旧审阅、前轮 C 报告、匹配和校验代码。核过三册基线字节，旧补句文件 SHA-256 为 `9c3b6a08d388825d74ebf2f7f315d2760ce5eb25dee4b66a893adf37b14753bb`。
+
+[逐条审阅](../content-quality-review.md)已覆盖 D、S 两册原题 100 行与 100 条旧补句。按 CSV 对照题号、拼写、音标、目标义及三个干扰项共 100 行，标出指定的 9+2 题。完整题面下未发现两项都是当前词义的明确例子，遮词仍有歧义。S03、S26 解析和 S36 第二句等需再审。未改原文。`npm run test:wordbooks` 与 `npm run test:content` 通过，后者实测基线 150 词和 250 句。未启服务。最近本地轮数估计 16。下一步保存 11 题候选和逐题排除依据。
