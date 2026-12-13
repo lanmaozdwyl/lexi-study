@@ -337,3 +337,57 @@ A 首轮临时脚本在运行中补入旧版外壳变量，读取中断导致 sh
 ### 隔离菜单与正式答题快捷键并验证四模块联合操作
 
 修复 9ddec54 记录的问题。弹窗拦截按键冒泡，正式练习跳过导航、对话框与输入法组合。新增作答前数字、作答后 Enter 两项验证。41972 复跑 integration-v010 通过，周报进入模糊专项，刻意错选后只重练错词，正文切换职场补句，正式错误与完整进度保持在 revision 5。返回错题和限定词书，缺失书号不扩展范围。离线准备 50 词，断网重开、答对、刷新及两页补传后仅增 1，下载 JSON 和服务端一致，退出锁定，320px 实际导入 80 字母词成功。157 单测、lint、构建 51 通过。下一步全新副本执行全部回归。
+
+### 确认词舟 0.10.0 本机完整验收并交接独立预览
+
+<a id="v010-final"></a>
+
+**本地验收通过**　功能与自动化测试提交 `ff6d7d1e906c19032aa01bc9f0ba1a6bff0da4cc`，先前的 WIP 已修复。四个准入提交均为本分支祖先，逐项顺序和双亲如下。各开发交接内容与分支仍保留。
+
+|顺序|合并|第一亲本|第二亲本|核对重点|
+|---|---|---|---|---|
+|C|39632ae|211d20f|ae3f898|三册 150 词、300 语境、11 道候选待审|
+|A|e34b325|39632ae|aa423a3|本轮练习不改正式记录，主动收藏、自评单独保存|
+|B|4ad0967|e34b325|081d933|只读日周回顾、同期对比，当前建议直达专项|
+|D|135b258|4ad0967|6005bdc|v5 公开外壳，按账号准备、断网恢复及补传|
+
+**全新副本**　临时根 `/tmp/lexi-integration-v0.10.A6QRR5`，git archive 功能提交到 final，独立库 final-db，服务 41974，生产构建 ID bKojQbap2fjTb7tBb98iK。final-logs/checks 和同目录逐命令日志、final-shots 及 final/data/pwa-test 保存本机证据。npm ci --offline --no-audit --no-fund、npm test 157/157（零失败、零跳过）、npm run lint、npm run build 含类型检查及 51/51、npm run test:api 64086 通过。临时 API 涵盖注册登录、授权、跨源拦截、多会话、隔离、去重、内容版本、导出隐私和测试备份。test:wordbooks 旧双册，test:content 三册与 250 语境历史断言，test:quality 300 语境及 11 待审稿，test:ai 仅本地 HTTP 模拟均通过。真实 AI 请求 0 次。
+
+**Chrome 159.0.8154.59 串行回归**　独立上下文，逐个运行全部 tests/*-browser.mjs。每套结束核验 public/sw.js、offline-store.js、offline-study.js、offline.html 的 SHA-256，共 56 项一致。旧 v4 脚本及两份外壳资源来自 old9/public。新 v5 与 6005bdc 相同。
+
+|顺序与脚本|实际检查|结果|
+|---|---|---|
+|1 content-expansion|原词书导入、旧版内容 ID 与导出回导|通过|
+|2 content-quality|50 词逐一换句，原句与补句朗读事件，另存版本回落|通过|
+|3 focus-practice|听音不泄题、无声转文字、混合、错词、自评、跨页清理|通过|
+|4 integration-v010|报告、专项、正式错误、改题型、离线正式作答补传、完整导出、菜单按键、320px 导入|通过|
+|5 integration-v09|新词上限、手机五笔离线操作、桌面较新自评、听写与 JSON|通过|
+|6 mobile-offline|150% 字号、安全区、触控、拒写、丢回执、双页与换号|通过|
+|7 offline-export|未同步拦截、下载中退出或进度改变丢弃旧文件|通过|
+|8 offline-study|重开、刷新、移除副本保留队列、双页补传、账号锁定|通过|
+|9 pwa|真实 v4 到 v5 等待与主动更新，草稿和旧页保留，API、RSC、私有页不入缓存|通过|
+|10 study-framework|计划、跨书、试读、首页和手机查词|通过|
+|11 study-planner|优先顺序、计划恢复、首答及重练拼写、自选开关、同步|通过|
+|12 study-reports|跨年及夏令时、本地日、空历史、归档、已过期、只读队列|通过|
+|13 word-audio|本机英美声音事件、听写、模拟失败、换号|通过|
+|14 word-collection|多端收藏取消、旧自评重放、同形词、跨账号导出隔离|通过|
+
+**升级与兼容**　旧 tests/upgrade-v09.mjs 保持原样，用上文的 0.8、0.9 真实构建通过。新 tests/upgrade-v010.mjs 在 final 副本与 old9 之间再次通过，端口 65241、临时库 /tmp/lexi-upgrade-010.KgUSI6。沿用真实会话和同一临时库，首次导出与升级前相同。旧排期、错题、计划、自评、收藏、拼写及书号保留，2 条待传仅记一次，revision 7 到 9。导出 schemaVersion 1、进度 version 2。无库表、会话、同步协议、旧书 CSV、旧 100 条补句或离线存储格式改动。复测服务均已停。
+
+**复验方法**　用 git archive 从 eb807bfc03f4e55b628eebdfedbae180add282a8、e51d8eb583ccb77ba6390f00889b4b0f1a35e996 与上述功能提交分别导出到同一新 /tmp/lexi-* 根下 old8、old9、final。每份单独离线安装并构建，独立设置临时 LEXI_DATA_DIR 和回环源。仅使用空闲端口，绝不原地改预览。新版本执行 README 验证命令。按本轮提示词设置 Chrome 和 Playwright，设置 LEXI_V4_PUBLIC 指向 old9/public。启动 final 临时 next start 后按上表串行逐个执行 node tests/名称-browser.mjs，逐项核对四个公开文件。关闭自己的测试服务后，分别在 old9、final 设 LEXI_LEGACY_BUILD 指向 old8、old9，执行 node tests/upgrade-v09.mjs、node tests/upgrade-v010.mjs。Swift 补测方法见 [移动验收](../mobile-acceptance.md)。
+
+**独立预览与截图**　[首页](http://127.0.0.1:41965/app) 仅 127.0.0.1，PID 87111，工具会话 1635，工作目录为本集成树，.next/BUILD_ID 为 kKrmrcBcW_zzuuMUzflSo。运行日志和预览库位于上述临时根的 preview.log 和 database。15 项 HTTP 200，涵盖 /、/app、/practice、/reports、/collection、/mistakes、/stats、/wordbooks、/wordbooks/starter/workplace、/words/allocate、/study、/account、/api/account、/offline.html、/sw.js。独立 Chrome 临时账号试做职场词书两题，收藏、自评、换句、周报、混合专项、手机导航和真实浏览器断网重开均通过。截图脚本调整窄屏时曾匹配到缓存页面隐藏标题，限定可见标题复跑通过。八张原始 PNG 在本树 data/preview-0100，分别为 home、practice、workplace、reports、menu-phone、listening-phone、reports-phone、offline-phone，未纳入 Git。临时账号只用于体验验证，未使用正式用户数据。
+
+仅当原进程已停、端口空闲且构建与临时库尚在时可从本树重启预览。服务在用时在独立副本构建与测试。
+
+```sh
+export LEXI_DATA_DIR=/tmp/lexi-integration-v0.10.A6QRR5/database
+export LEXI_APP_ORIGIN=http://127.0.0.1:41965
+export LEXI_PWA_ORIGIN="$LEXI_APP_ORIGIN"
+export LEXI_ISOLATED_PREVIEW=1
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41965
+```
+
+**收尾核对与边界**　Git 登记 22 棵工作树。四聊天仍 idle，原 HEAD 和工作树干净，未停止 3000、41932、41941、41945、41961、41962。41945/app HTTP 200。main e40dab0 保留原两份未暂存 CSV 以及未跟踪 tests/integration-browser.mjs，三项 SHA-256 与本报告 0.9 末表逐一相同，暂存为空。正式库未读写、未做正式备份，未切主站、合 main、推送或发布。无远程或异地保障，临时目录可能被清理。
+
+手机与多设备为 Chrome 窗口尺寸、触控和独立会话模拟。覆盖 320、390、740、844、1280 等宽度，包含横屏、长词、500 字符句及模拟拒写。WKWebView 使用非持久存储和合成数据复验按键、焦点及刷新，未验证系统安装、Safari、物理手机、软键盘、实际磁盘耗尽。声音核实浏览器播放事件，未人工评听。内容尚待专业审校。下一步优先试做候选、真机体验和隔离恢复演练。

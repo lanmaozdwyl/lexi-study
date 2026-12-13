@@ -5,13 +5,18 @@
 ## 产品方向与重要决定
 
 - 项目目录：`/Users/lanmao/Documents/Codex/xingchi/lexi-study`；与同级 `论文解读/` 是独立项目。
-- 暂定名：**词舟 / LEXI STUDY**，最新本机验收版本 `0.9.0`。
+- 暂定名：**词舟 / LEXI STUDY**，最新本机验收版本 `0.10.0`。
 - 原始参考网站已从归档聊天恢复：**ClingWord**。用户最初提供 `https://clingword.com/home`；历史调查确认官网为 `https://www.clingword.com/`，学习应用为 `https://next.clingword.com/home`。2026-12-13 已重新查看这两个公开页面，功能取舍见 PLAN。
 - 参考方向：学习仪表盘、词书选择、语境学习、错题复习、学习统计和 AI 翻译点评；总体阶段与验收见 `PLAN.md`。
 - 原先讨论的路线：先做响应式网站/PWA，Mac mini 开发和内测，后续 Android 复用同一套 API。正式公网部署环境仍待确认，原建议为云服务器。
 - 当前实际技术为 Next.js 16.5.1、React 19.3.1、TypeScript、SQLite（better-sqlite3），Node.js 需 22.6 或更新版本。原规划中的 PostgreSQL、完整 PWA 和 Android 均未实现。
 
 ## 最新工作与下一步
+
+- **0.10.0 已完成本机独立验收。** 分支 `codex/integration-v0.10`，工作目录 `/Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study`，基线 e51d8eb，功能提交 ff6d7d1。四项独立复测后按 C、A、B、D 合并，双亲为 39632ae、e34b325、4ad0967、135b258。保留开发交接，原阶段说明以最新结论为准。
+- 157 项单测、lint、51 页构建、API、词库、300 语境与候选校验、模拟 AI、14 套 Chrome、两段升级和 WKWebView 有限检查通过。联合回归修复菜单快捷键误答、长词撑宽页面及离线徽标。11 道候选未替换旧题。真机、Safari、人工听感、专业审校、真实 AI 待验。
+- [学习首页](http://127.0.0.1:41965/app) · [专项](http://127.0.0.1:41965/practice?scope=all) · [学习报告](http://127.0.0.1:41965/reports) · [完整报告与复验入口](docs/parallel/integration.md#v010-final)。22 棵工作树均保留，主目录三项原样，未动正式库或切换主站。后续默认并行交付提示词，优先学习巩固、数据预检、试题盲测和隔离恢复。
+- 以下为各窗口历史交接。接手当前任务先核对 Git、原聊天及预览服务，按 docs/RECOVERY.md 复用本树。
 
 ### 0.10.0 窗口 B · study-reports
 
@@ -127,6 +132,8 @@
 
 ## 当前运行状态
 
+- 0.10.0 本机回环 41965，PID 87111。临时根 `/tmp/lexi-integration-v0.10.A6QRR5`，预览库 database，日志 preview.log，截图在集成树 data/preview-0100。保留服务时勿在本目录重建或运行改写 SW 的测试。临时文件可能被清理。
+
 - 0.9.0 本机预览 PID 71432，主机 127.0.0.1，端口 41945。临时根 `/tmp/lexi-integration-v0.9.2kUUxn` 下的 database、preview.log、final-logs 和 final-shots 分别为预览数据、运行日志、测试日志和截图。试用数据可能被系统清理。重启参数见 [集成报告](docs/parallel/integration.md#v09-final)。不要直接重建当前服务正在使用的 .next。
 
 - 0.8.0 本机预览 [学习首页](http://[::1]:41932/app) 和 [学习统计](http://[::1]:41932/stats)。仅监听 IPv6 回环 ::1，收尾时 PID 60490，数据 `/tmp/lexi-framework.55sfNa/preview-db`。Chrome 已验证首页进入、试学、加入、答题、统计。正式复验 41931 已停止。用 lsof 复查当前占用。预览运行中避免原地重建 .next。
@@ -169,7 +176,7 @@ npm run dev
 
 ## Git 与交接维护
 
-- 主目录分支 `main`。v0.5 功能保存点为 `98821a6`，此前初始提交为 `a0aa92c`。0.7 和 0.9 集成分别在 `codex/integration-v0.7`、`codex/integration-v0.9`。
+- 主目录分支 `main`。v0.5 功能保存点为 `98821a6`，此前初始提交为 `a0aa92c`。0.7、0.9 和 0.10 集成分别在 `codex/integration-v0.7`、`codex/integration-v0.9`、`codex/integration-v0.10`。
 - 接手用 `git status --short --branch` 和 `git log -3 --oneline` 核对实际保存点，保留后续未提交修改，不使用 reset、clean 或 checkout 丢弃文件。
 - 每完成一个可独立验收的小阶段、改变目标、遇到阻塞或结束工作前，更新本文的进度、真实验证结果和下一步；总体范围变化同时更新 `PLAN.md`。
 - 中断后在同一项目新建对话，要求读取 `AGENTS.md`、`HANDOFF.md` 和 `PLAN.md`，核对保存点后接手；旧对话仍在写同一目录时，不要同时开始修改。
@@ -273,3 +280,5 @@ npm run dev
 - **WIP 记录手机工具菜单触发正式答题的失败用例**　新增联合测试。41972 复现手机进入正式题、键盘打开更多、按 1 再退出，4 个选项均被锁定。正式学习快捷键未过滤对话框，后续断言尚未执行。下一步隔离并重跑。
 
 - **隔离菜单与正式答题快捷键并验证四模块联合操作**　菜单内数字和 Enter 误触已修复。四模块联合测试、320 像素长词触控导入、157 项单测、lint 和构建通过。待独立副本全量复验。
+
+- **确认词舟 0.10.0 本机完整验收并交接独立预览**　功能 ff6d7d1 的全新导出副本 14 套 Chrome 和全部检查通过，预览 41965 已实测，四开发分支和原服务保留。最终验收号供后续任务使用，下个文档提交仅整理并行启动和接手提示词。
