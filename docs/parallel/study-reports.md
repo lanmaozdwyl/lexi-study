@@ -28,3 +28,14 @@
 - 聚合提交 `e4cbf31028505fe4c76624f1eee70855c5ecb1ea`。新增 app/(workspace)/reports/page.tsx、components/study-reports/{report-page.tsx,review-advice.tsx,report.module.css}，仅在 components/study-stats.tsx 加一处入口。使用已有账号状态与进度订阅，按账号重新挂载，过期隐藏报告。日期输入、周与日切换、按日双柱趋势、最近一次练习、每日词义与详情、当前建议、状态、自评及累计拼写均在站内呈现。仅在用词条提供详情或练习。
 - 已通过 next typegen、tsc --noEmit --incremental false、npm test 139/139（无跳过）、npm run lint、npm run build（Next 16.5.1，50/50，/reports 静态入口）、npm run test:api（临时端口 55189，含临时备份，已停）、npm run test:wordbooks 和 npm run test:content（基线两册与三册 150 词、250 句）。见 logs/ui-*.log、books.log 和 content.log。
 - 公共 components/app-shell.tsx 暂无 /reports 映射，桌面面包屑会回落到“账号与同步”。请协调窗口接入学习统计导航与首页并统一标题。版本仍为 0.9.0。下一步启动 41962 隔离生产构建，补 Chrome 专项、截图和实际 API 对照，未完成浏览器验收。
+
+## 阶段三 · WIP，浏览器验收中
+
+- 5010804250a4839eb926297078b8e8ebb2cac014 生产预览仅绑定 127.0.0.1:41962，PID 74951，日志 logs/preview.log。Chrome 159.0.8154.59，Playwright 1.62.1。tests/study-reports-browser.mjs 首轮已验证上海日期、空与旧本机进度、跨年、半周对照与长词布局，仍未完成。Next 保留了 /stats 的折叠项，宽泛的 main summary 同时命中两个元素导致严格模式失败（logs/browser-1.log），将按“日期与统计说明”定位后复验。
+
+## 阶段三 · 浏览器通过
+
+- 将脚本定位改为精确的“日期与统计说明”后，`node tests/study-reports-browser.mjs` 在独立 Chrome 159.0.8154.59 连续两轮通过（logs/browser-2.log、browser-3.log）。Node 22.24 直接导入 .ts 时提示按 ES 模块重解析，不影响校验。npm run lint 通过。
+- 独立上下文与随机临时账号，经 /api/progress 提交 23 个操作。固定浏览器时钟到洛杉矶 2025-01-01（周三），本周 3 天、4 个不同词、2 个跨日再练，上周同期 2 天、3 个词、0 个跨日再练。上周四在完整周计入，在周一至周三比较时排除。上海相同时刻为 1 月 2 日。验证跨年、夏令时边界、旧版 v1 未写回、上周为零、同形词、关闭后累计拼写、80 字母词。点击和 Enter、空格、触控通过。
+- 从 /stats 实测 7/30 天、七日复习日历与拼写可用。报告跳转到跨书复习、错题、生词本、拼写记录和详情并实际打开，前后 GET /api/progress 全对象与 revision 23 一致，页面没有进度写请求，队列为空。主动归档与恢复使 revision 到 25，活动量不变，归档词不再链接。另页断网实际作答 1 题，报告翻周后待传键值逐字节不变，服务端保持 25，重连仅到 26。跨页退出、换号、日期重置与过期隐藏通过。未观察到外部学习请求或页面错误。
+- 核看 shots/reports-{320,390,1280}.png、archived-{320,390}.png 和 empty-320.png，未见横向溢出。整页截图中的手机底栏固定在截取时的视口边缘。手机为 Chrome 模拟，未验真机与 Safari。下一步补查日期键盘编辑及离线访问标记，之后复核最终分支和服务。
