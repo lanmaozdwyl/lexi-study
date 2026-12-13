@@ -1,0 +1,38 @@
+.panel {
+  position: fixed;
+  z-index: 40;
+  right: 20px;
+  bottom: 20px;
+  width: min(390px, calc(100vw - 32px));
+  max-height: 55dvh;
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid #cdddc7;
+  border-radius: 15px;
+  background: #fbfdf9;
+  color: #153e35;
+  box-shadow: 0 8px 32px #153e3520;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.panel p { margin: 6px 0 12px; color: #53675d; }
+.panel strong { font-size: 15px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel button {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid #cdddc7;
+  border-radius: 8px;
+  background: white;
+  color: #153e35;
+  cursor: pointer;
+  font: inherit;
+}
+.panel button:focus-visible { outline: 3px solid #deac70; outline-offset: 2px; }
+.panel button:disabled { opacity: .6; cursor: default; }
+.panel .primary { background: #153e35; color: white; border-color: #153e35; }
+.panel section + section { margin-top: 14px; padding-top: 14px; border-top: 1px solid #dce5d8; }
+.panel small { display: block; margin-top: 8px; }
+@media (max-width: 760px) {
+  .panel { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); padding: 15px; }
+}

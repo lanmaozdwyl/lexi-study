@@ -10,8 +10,8 @@
 | --- | --- | --- | --- | --- | --- |
 | [wordbook-editor](wordbook-editor.md) | `codex/wordbook-editor` | `/Users/lanmao/Documents/Codex/worktrees/wordbook-editor` | `f683584` | `b20470c` | `3bcd0b0` |
 | [starter-wordbooks](starter-wordbooks.md) | `codex/starter-wordbooks` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-starter-wordbooks` | `f683584` | `0e3ead9` | `8fb468f` |
-| [ai-feedback](ai-feedback.md) | `codex/ai-feedback` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-ai-feedback` | `f683584` | `6b26f88` | 已合并 |
-| [pwa-foundation](pwa-foundation.md) | `codex/pwa-foundation` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation` | `c23aace` | `f3a798d` | 待合并 |
+| [ai-feedback](ai-feedback.md) | `codex/ai-feedback` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-ai-feedback` | `f683584` | `6b26f88` | `c695a46` |
+| [pwa-foundation](pwa-foundation.md) | `codex/pwa-foundation` | `/Users/lanmao/Documents/Codex/xingchi/lexi-study-pwa-foundation` | `c23aace` | `f3a798d` | 已合并 |
 
 A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798d`。独立分支分别通过 47、46、50、45 项单测及 lint、构建、API 测试。B 通过双 CSV 校验，C 通过本地模拟 HTTP，D 通过 Chrome 离线与更新流程。以上为分支检查，整合后另测。
 
@@ -22,4 +22,5 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 - A（`b20470c`）。合入后专项 6/6 通过。分支浏览器曾出现会话过期，需在隔离上下文复查。
 - B（`0e3ead9`）。专项 5/5 和 CSV 实际导入逻辑通过，跨书 100 个目标词无重复。已做作者自审，音标、地区用法与干扰项难度仍待独立复核。
 - C（`6b26f88`）。专项 9/9 通过，含结构化输出、超时重试、权限与限额。真实模型调用 0 次，单进程限额重启清零。
-- 下一步：合并 D 的 PWA 基础。
+- D（`f3a798d`）。专项 4/4 通过。离线导航仅显示提示，系统安装及手机实机待验。
+- 下一步：统一词库下载与 AI 导航入口、更新版本并执行集成回归。
