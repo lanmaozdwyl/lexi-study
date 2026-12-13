@@ -13,6 +13,10 @@
 
 ## 最新工作与下一步
 
+- 2026-12-12 [offline-study](docs/parallel/offline-study.md) 普通学习页与离线练习页同时重连现已通过单次请求检查，支持 Web Locks 时按账号串行，重试仍由服务器去重。全套单测、lint、构建、API 及两套 Chrome 测试已重跑通过，下一步收尾确认存储边界。
+
+- 2026-12-12 [offline-study](docs/parallel/offline-study.md) 补测发现两页一起联网会重复发请求，服务器仍只记一次。已停自己的 3847 服务，下一步补共享队列串行处理并复验。
+
 - 2026-12-12 [offline-study](docs/parallel/offline-study.md) Chrome 159 隔离验收通过，断网重开、刷新续答、移除保留答案、两题一次补传、切换隔离、存储失败提示、主动升级保留草稿和公开缓存白名单均已验证。预览临时库 3847。下一步收尾复核，实机未验。
 
 - 2026-12-12 [offline-study](docs/parallel/offline-study.md) 已接入“我的词书”准备与移除、公开离线练习页和 SW v2。70/70、lint、构建、临时库 API 通过，下一步在 3847 生产预览进行隔离浏览器测试。

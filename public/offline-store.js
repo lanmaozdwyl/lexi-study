@@ -154,6 +154,17 @@ export async function syncRequest(path, method = "GET", body = undefined) {
   return result;
 }
 
+// Read the queue *inside* this lock. The first tab may already have drained
+// it by the time the second one resumes. Older browsers rely on server IDs.
+/** @param {() => Promise<void>} task */
+export async function withSyncLock(id, task) {
+  if (globalThis.navigator?.locks) {
+    await navigator.locks.request("lexi-progress-sync:" + id, task);
+  } else {
+    await task();
+  }
+}
+
 export async function submitBatch(accountId, operations) {
   const data = await syncRequest("/api/progress", "POST", { accountId, operations });
   if (data.account?.id !== accountId || !data.progress || !Number.isInteger(data.revision) ||
@@ -178,15 +189,18 @@ export async function reconnect(id) {
     const current = await syncRequest("/api/account");
     requireOwner(id);
     if (current.account?.id !== id) throw Object.assign(new Error(changed), { status: 401 });
-    let batch = nextBatch(readOperations(id));
-    if (!batch.length) updateCache(id, current);
-    while (batch.length) {
-      const data = await submitBatch(id, batch);
+    await withSyncLock(id, async () => {
       requireOwner(id);
-      for (const key of data.acknowledged) localStorage.removeItem(operationPrefix(id) + key);
-      updateCache(id, data);
-      batch = nextBatch(readOperations(id));
-    }
+      let batch = nextBatch(readOperations(id));
+      if (!batch.length) updateCache(id, current);
+      while (batch.length) {
+        const data = await submitBatch(id, batch);
+        requireOwner(id);
+        for (const key of data.acknowledged) localStorage.removeItem(operationPrefix(id) + key);
+        updateCache(id, data);
+        batch = nextBatch(readOperations(id));
+      }
+    });
   } catch (error) {
     if ([401, 409].includes(error.status) && offlineOwner() === id) localStorage.removeItem(ACCESS_KEY);
     throw error;

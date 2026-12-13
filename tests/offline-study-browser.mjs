@@ -161,7 +161,25 @@ try {
   await checkCache();
   console.log("PASS standalone reconnect, one POST for two answers, one attempt each after repeat online event");
 
+  // A normal tab and an offline round share the same pending operations.
+  const normal = await context.newPage();
+  await normal.goto(origin + "/app");
+  await normal.getByText("已同步", { exact: true }).waitFor();
+  await context.setOffline(true);
   await button("开始练习").click();
+  await page.locator(".choice").first().click();
+  assert.equal(await pending(), 1);
+  let concurrentUploads = 0;
+  context.on("request", (request) => {
+    if (request.url() === origin + "/api/progress" && request.method() === "POST") concurrentUploads++;
+  });
+  await context.setOffline(false);
+  await waitForSync();
+  await normal.getByText("已同步", { exact: true }).waitFor();
+  assert.equal((await server()).words.allocate.attempts, 1);
+  assert.equal(concurrentUploads, 1, "One shared outbox must only be drained once");
+  await normal.close();
+  console.log("PASS normal and offline tabs reconnect together without a second POST");
   const old = page;
   page = await context.newPage();
   await goto("/account");

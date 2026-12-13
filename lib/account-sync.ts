@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
 import type { Account, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
-import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, operationPrefix, submitBatch, syncRequest as api } from "../public/offline-store.js";
+import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
 
 const EVENT = "lexi-progress-change";
 type Cache = ServerProgress;
@@ -155,8 +155,11 @@ export function refreshAccount(): Promise<void> {
 export function flushSync(): Promise<void> {
   if (flushPromise) return flushPromise;
   const epoch = generation;
-  flushPromise = (async () => {
-    let cache = cacheFor(activeId());
+  const id = activeId();
+  if (!id) return Promise.resolve();
+  flushPromise = withSyncLock(id, async () => {
+    if (epoch !== generation || activeId() !== id) return;
+    let cache = cacheFor(id);
     if (!cache) return;
     if (status.phase === "expired") return;
     try {
@@ -176,7 +179,9 @@ export function flushSync(): Promise<void> {
         if ((error as { status?: number }).status === 409) void refreshAccount();
       }
     }
-  })().finally(() => { flushPromise = undefined; });
+  }).catch((error) => {
+    if (epoch === generation && activeId() === id) onSyncError(error, currentAccount());
+  }).finally(() => { flushPromise = undefined; });
   return flushPromise;
 }
 export async function refreshAndSync() {

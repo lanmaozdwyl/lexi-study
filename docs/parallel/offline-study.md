@@ -45,3 +45,12 @@ LEXI_TEST_OUTPUT=/tmp/lexi-offline-study.IPprM5 node tests/offline-study-browser
 
 - 原 PWA 回归通过，含未准备回退、原学习页、延后和主动升级、不自动刷新、保留跨标签草稿、待传阻止刷新、缓存清理及 390px。新回归通过游客提示、模板导入、准备内置和自定义两本书、强制准备与答题写入抛额度错误、关闭原页后断网从 /app 新标签进入、答题刷新到下一题、从 /study 再进、移除副本保留两条答案、联网仅一次 POST、重复 online 后服务端每题 1 次、退出锁定跨页、游客和另一账号不可见、公开缓存恰好 7 项且无个人内容。320px 宽度测量无横向溢出，检查了桌面和窄屏截图。专项脚本 ESLint 通过。临时截图在上述根目录及本 worktree 忽略的 data/pwa-test/。
 - 预览 PID 46730 在 127.0.0.1:3847 运行，测试进程已结束。本地轮数估计 32。下一步收尾复核并重跑最终测试。未做系统安装、Safari、手机实机或公网验证。
+
+## 补充复核 · 多标签同时恢复（修复中）
+
+- 接续 098fe76。新增普通 /app 与静态离线页一起恢复联网的专项场景，首次跑 tests/offline-study-browser.mjs 观测同一批发出 2 次 POST，数据库仍按操作 ID 只计 1 次。为满足单次补传，需在前述 lib/account-sync.ts 和 public/offline-store.js 的共享待传队列处按账号用 Web Locks 串行取批并重读队列，缺少该能力时维持服务端幂等。已停止自己的 3847 服务以重新构建。
+
+## 阶段四 · 多标签单次补传（通过）
+
+- 客户端共享 withSyncLock，在有 Web Locks 的浏览器内按账号串行处理，获取锁后重新读取当前待传项和账号，所有路径仍按操作 ID 去重。补充普通页和离线页共同恢复的断言，连续两次验证为 1 次 POST、服务端 1 次计数。
+- 重新运行 `npm run build`、`npm test`（70/70）、`npm run lint`、`npm run test:api`、`node tests/pwa-browser.mjs`、`node tests/offline-study-browser.mjs` 和 `git diff --check` 均通过，环境如上。3847 当前 PID 47066，临时库不变。本地轮数估计 37。下一步检查极端存储故障及最终交接。
