@@ -32,3 +32,9 @@
 - 结果页的语境填空自测和 /stats#spelling 均能打开开关。默认关闭，关掉保留历史。每题首次核对后固定选择，首错即时记一次，反复检查不重复记错。只在内存里按 lib/recall.ts 规则判断输入。累计首答正确率为首轮首次拼对数除以首轮实际首次提交数。直接揭晓无提交，单独展示。提示后纠正不增加分母，重练单列。统计页可查看逐词计数和最近结果，重练最近未独立拼对的在用词，归档仅留历史。
 - 可选 spelling 存 enabled、updatedAt、按 ID 索引的 words。每个词有 first 和 retry 两组 correct、wrong、corrected、shown、shownAfterWrong 计数，另存 lastAt、lastOutcome、lastRetry。spelling-attempt 分开传开关或匿名结果类别、词条 ID 与重练标志，自动附现有操作元数据。选择题与活动历史不写入。服务端和标准化逐项重建，不保留额外原文。开关按时间戳，关闭前已产生的离线记录可补传。拼写属自主核对，服务端只校验类别和词条，不重判用户输入。
 - 最近本地记录估计 26，无新服务。下一步专测同步、导出和断网。
+
+## 四、同步与导出专项
+
+- fac6f46 后新增 tests/study-planner-sync.test.ts。Node 运行 4/4、tsc 和专项 ESLint 通过。真实内存 SQLite、原验证器和事务，浏览器存储及网络用测试替身。覆盖两设备操作交错、老 preferences 与新目标时间戳、开关、错后纠正、重复 ID、账号与自定义词条隔离、归档前操作补传、无效范围和结果、合并、拒写、离线导出拦截、提交成功后丢响应再传。核对了 SQLite operations 只留白名单，导出副本、投影和数据库一致。未改导出路由。
+- 游客主动合并按每词每类取较大计数，已有账号的开关优先。可防重复带入，两个空间同词同类独立练习可能低于两者之和。两台已登录设备的不同操作按原 ID 累加。预计与 B 在进度字段和 normalizeProgress、操作联合、允许列表、applyPending、mergeProgress、validateOperations、applyOperations 有相邻修改，集成保留双方分支和测试。
+- 最近轮数本地估计 30。未启动本任务服务。下一步执行完整构建、临时 API 和浏览器实际交互、下载。

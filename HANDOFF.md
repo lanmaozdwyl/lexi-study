@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 同步专项 4/4，含 SQLite 重传、双设备、隔离、存储异常及模拟导出一致性，tsc 和专项 lint 通过。后续独立生产构建、API 与真实浏览器核验。
+
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 拼写默认关闭，支持首错、纠正、揭晓、重练及 /stats#spelling 查看，原文不入队。96/96、tsc、lint 通过。下一步双设备同步、导出与隔离 Chrome。
 
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 复习策略完成，保留原到期顺序为默认，重点优先可在首页比较。上限筛选不改排期，24/24 专项、tsc 和相关 ESLint 通过。下一步拼写自测与独立统计。
