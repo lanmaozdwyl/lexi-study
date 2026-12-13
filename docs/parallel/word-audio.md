@@ -7,7 +7,7 @@
 - 隔离根目录 `/tmp/lexi-word-audio.DP5YFH`（mktemp），LEXI_DATA_DIR 为其 database 子目录，LEXI_APP_ORIGIN 和 LEXI_PWA_ORIGIN 均用 `http://127.0.0.1:41941`，仅绑定 IPv4 回环。浏览器另开独立上下文，用临时账号、本目录构建。无正式数据库操作或备份。
 - 恢复时按 [恢复文档](../RECOVERY.md) 核对附件、`git worktree list --porcelain`、`git status -sb -uall`、`git diff`、`git diff --cached`、`git log -6 --oneline`、本报告和 HANDOFF。复查端口和临时目录，确认旧窗口停写后复用现场。轮数约每 10 次复查，本地估计到 80 先保存 WIP 与交接，再按技能检查真实压缩条件。
 
-## 初始化 · 进行中
+## 初始化 · 已提交
 
 - 目前只新增本报告和更新 HANDOFF，开工本地轮数估计 2。41941 空闲，没有本任务进程、功能改动或测试结果。
 - 下一步安装锁定依赖，阅读 Next.js 本版指南。依次完成可见词条详情与返回练习、可复用本地发音组件、独立听写、生产回归与浏览器验收。每步保存两份记录和本地提交。
@@ -31,7 +31,7 @@
 - 发音保存点 `757e586`。详情切换听写时收起词头与例句，保留口音和速度，完整播放单词后开放输入。只在本轮 React 状态中核对，可重听、提示、纠错、揭晓和再练。不会写选择题、同步、拼写统计或排期。
 - 新增 components/word-audio/dictation.tsx 及样式、lib/word-audio-dictation.ts、tests/word-audio-dictation.test.ts，调整详情布局与焦点。调用 lib/recall.ts 的 matchesSpelling，提示按英文字母计数。专项累计 8/8、tsc、lint 通过。增加可选 round 参数，重新开始时销毁上一轮播放，口音与语速保留。本地轮数估计 24。下一步生产回归及浏览器验收，尚未启动预览。
 
-## 四、生产验收 · 进行中
+## 四、首次生产验收 · 已通过
 
 - 听写保存点 `b16b324`。初次 npm test 94/94，lint、构建 46/46、临时库 API（65203，已结束）、test:wordbooks 及 test:ai 本地模拟通过。日志在隔离根目录。未使用真实模型或正式库。
 - 下一步在 127.0.0.1:41941 启动本目录生产构建，检查真实本地语音事件、仅在线声音/无 API/异步变化模拟、键盘触屏、跨页切换和 320/390/1280px 布局。
@@ -52,3 +52,33 @@
 
 - 已实现独立听写路由与 loading。新增 findDictation、useVoiceSettings 和序号/越界/归档测试，沿用发音组件，听写只传词书 ID、序号、口音和语速。返回详情时带回设置。超 18 个字符的词头缩小至 24–32px。补齐重开一轮、地址无答案与两页切换断言。准备复跑全部检查。
 - 专项 9/9，npm test 95/95，lint、生产构建 47/47、临时 API（52433 已退出）、test:wordbooks、模拟 test:ai 和完整 word-audio-browser.mjs 再次通过。新版预览 41941 PID 65914，沿用本任务临时数据库。地址栏与页面无原词，刷新未保留答案或草稿。下一步跑基线学习浏览器脚本与交接检查。轮数本地估计 48。
+
+## 收尾 · 已完成窗口 A，待协调集成
+
+2026-12-13（洛杉矶）。最后功能提交 `5a46e36f18867d711a4647a661388e8558491401`。此前分别为初始化 663a447、详情 674b2a5、发音 757e586、听写 b16b324、浏览器 9acd44b 和双页与长词 59a9728。收尾仅文档，最新哈希用 `git log -1 --format=%H` 查询。独立工作树、分支与聊天附件已核实，未合并、推送或发布。提交本记录后停止开发写入，不留 WIP。
+
+### 功能与集成
+
+- [从四级词书进入](http://127.0.0.1:41941/wordbooks/cet4) → [单词详情](http://127.0.0.1:41941/words/allocate?from=cet4) → [听音默写](http://127.0.0.1:41941/words/listen/cet4?item=1)。自定义书也从本书词条进入。详情支持查看复习安排、返回原书及进入已有单词练习。
+- `/words/[wordId]?from=书号` 的来源仅匹配真实收录此词的可见词书。`/words/listen/[bookId]?item=从1开始的序号` 使用书内位置防止内置词的拼写出现在地址栏。自定义书以内容哈希区分版本。参数只传编号、序号、口音和速度，未保存听写草稿。两页均在账号与访问状态确认后从当前空间解析，不向页面预渲染私人词条。
+- 发音控件入口为 `components/word-audio/pronunciation-controls.tsx` 的 `PronunciationControls`。最小使用方式见第二阶段。可选 `settings={useVoiceSettings()}` 在父组件顶层取得，供同页多控件共用。可选 `round` 变化会停止旧声音，`onWordPlayed` 只在完整朗读单词后触发。控件不主动播放。默认优先美式 1×，另有英式及 0.6、0.8、1.2、1.5×。改变设置会停止当前播放，点重播沿用新设置。声音依赖浏览器的 localService 标记，播放前重查。无本机声音时不使用在线服务，可手动查看提示和答案。
+- 保留 lib/recall.ts、StudyProgress、同步、服务端、数据库结构、离线脚本、学习室、全局样式及项目版本。协调窗口接入联合入口、收藏与主导航标题。当前共享顶栏未识别 /words/，桌面默认显示“账号与同步”，集成时为 /words/listen/ 和 /words/ 分别设置标题。正式拼写记录与学习计划归 D。本轮听写独立。
+
+### 最终验证与运行现场
+
+- 运行 `npm test` 95/95、`npm run lint`、`npm run build` 47/47、`npm run test:api`（52433）、`npm run test:wordbooks`、`npm run test:ai` 全部通过。AI 仅本地注入，无真实模型请求。账号 API 测试用脚本自建临时库与备份，已结束。正式库未使用、未迁移、未备份。
+- 以 `5a46e36` 对应构建在独立 Chrome 159.0.8154.59 连续两轮通过 `tests/word-audio-browser.mjs`。原 `tests/study-framework-browser.mjs` 通过搜索、今日计划、加练、跨书复习、填空、试读、自定义书归档及登录后保存、编辑、同步。未运行会改写 SW 的 PWA 更新套件，留给协调窗口在隔离副本复查。
+- 真实浏览器未注入语音时，收到 Samantha、Daniel 及例句播放完成事件。另做 0.6× 原句中途切到单词、重播、再从原句切入听写，核对引擎 speaking 和 pending 均为 false。独立进程关闭语音 API 确认不可用分支。列表晚到、缺口音、仅在线、失败、迟到回调、跨标签页取消使用模拟引擎。临时账号及服务器进度为真实本地测试，浏览器未观测到向外部发送请求。未人工试听、未验证 Safari 或手机实机。
+- 核对键盘、触屏模拟、320/390/1280px 和 80 字母长词，详情、听写、提示与答案均无横向溢出。截图和日志在 `/tmp/lexi-word-audio.DP5YFH`，包括 desktop-final.png、phone-final.png、browser-second.log、native-rapid.log、study-regression.log。临时文件无长期保存保证，不含正式数据，不入 Git。
+- 当前本任务仅保留 127.0.0.1:41941 生产预览，PID 65914，日志 preview.log。lsof 核实 cwd 和临时库，来源均为 http://127.0.0.1:41941。三个上述页面与 /api/account 均返回 200。仅供本机试用，请用独立浏览器上下文以隔离同主机 Cookie。预览运行时不要覆盖当前 .next。依赖与构建产物为本目录忽略文件。
+- 原目录 3000、3847、41932 监听者未变。主仓库仍为 e40dab0，原两份 CSV 与未跟踪 tests/integration-browser.mjs 的 SHA-256 和开工一致，暂存区空。0.8.0 参考目录 ddeda05 干净。本地轮数收尾检查估计 56，低于 80，未请求压缩。下一步由协调窗口独立复核上述提交与测试。
+
+### 隔离复验
+
+在新的测试副本安装锁定依赖，单独分配空闲端口，先构建再启动预览。依照 [集成复验环境](integration.md#复验方法) 设置 LEXI_PWA_PLAYWRIGHT、LEXI_PWA_CHROME。设置 LEXI_DATA_DIR 为新建的 /tmp/lexi- 开头的临时根下的 database，LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 均为该 127.0.0.1 端口。可选 WORD_AUDIO_TMP 指向已存在的临时截图目录。浏览器脚本会在临时库自行创建测试账号。
+
+```sh
+node --experimental-default-type=module --experimental-strip-types --test tests/word-audio*.test.ts
+node tests/word-audio-browser.mjs
+node tests/study-framework-browser.mjs
+```
