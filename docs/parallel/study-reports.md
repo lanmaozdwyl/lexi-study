@@ -15,3 +15,10 @@
 - main e40dab0 的两份 CSV 未暂存、tests/integration-browser.mjs 未跟踪，三者 SHA-256 与 0.9 验收报告一致，暂存区空。参考树 b22f2aa 干净。保留 3000、41932、41941、41945 的原进程。41962 空闲，尚未启动测试或预览。
 - 下一步先离线安装锁定依赖并阅读随包 Next 指南。分阶段实现只读聚合与单测、/reports 与 /stats 最小入口、隔离 Chrome 浏览器专项和回归。公共导航、首页、版本及跨任务联动交协调窗口。保持原历史、日历、拼写和同步行为。
 - 待验收 npm test、lint、生产 build、test:api、test:wordbooks、test:content、报告专项及 320/390/1280px 键盘触控、账号切换、归档恢复、前后进度与待传队列对照。统计只采信真实日期和词条 ID，当前状态与历史分开。
+
+## 阶段一 · 聚合与建议通过专项验证
+
+- 初始化 `cfe4b111c51f8ad37dbc1d6978be47932fa9bbab` 后执行 `npm ci --offline --no-audit --no-fund`，Node 22.24.0、357 个包，保留既有 ESLint 插件 peer 范围提示。随包 Next 16.5.1 指南位于 node_modules/next/dist/docs/app/getting-started/，已读页面、组件边界、use client、导航与 CSS Modules。
+- 新增 lib/study-reports.ts 与 tests/study-reports.test.ts。以提交时的本地日期键聚合，周一至周日，当前周截至本机今天，与上周同样经过的自然日比较，未来不补零。按 ID 统计活跃天、不同词、跨日再练、当日词条和“首次有记录”。旧版无日期的词仅参与当前状态。累计拼写保留归档历史，可练词按当前目录过滤。依次建议到期批次、错题、拼写、自评、收藏或计划，沿用既有排期与链接。全为进度快照的只读计算。
+- `node --experimental-default-type=module --experimental-strip-types --test tests/study-reports.test.ts` 通过 9/9，TZ 分别为 Asia/Shanghai、UTC、America/Los_Angeles 时也各 9/9。覆盖跨年、闰日、七日边界、夏令时、两设备不同日期、上周为零、共享及同形词、旧版、归档恢复和建议次序。专项 eslint 通过。第一次直接 tsc 缺少基线页面使用的 PageProps、LayoutProps，执行 `node_modules/.bin/next typegen` 后 `node_modules/.bin/tsc --noEmit --incremental false` 通过。未改框架配置。日志在 logs/spec-*.log。最新本地估计 19。
+- 仍在开发，下一步完成页面与统计入口，待全套测试和浏览器验收。

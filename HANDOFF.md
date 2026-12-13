@@ -17,6 +17,8 @@
 
 - 2026-12-13，已初始化并挂接 `/Users/lanmao/.codex/worktrees/study-reports/lexi-study`，分支 `codex/study-reports`，固定基线 `e51d8eb`。开工分支和空工作区已核实，临时根 `/tmp/lexi-study-reports.j1mIld`，预留 127.0.0.1:41962。无正式数据操作。[本窗口任务报告](docs/parallel/study-reports.md) 记录进度、范围、验证与恢复。下一步离线安装并开发只读日、周报告，尚未运行测试。
 
+- 阶段一完成，初始化 cfe4b11 后离线安装，新增只读聚合与建议。周一到周日，未结束周比较相同天数。9 项专项在洛杉矶、上海和 UTC 均通过，专项 lint 通过，首次 tsc 缺基线 Next 类型，先 typegen 后复验通过。未开服务，下一步开发 /reports 与 /stats 最小入口。
+
 ### 0.9.0 历史交接
 
 - **0.9.0 已在本机独立验收，协调窗口停止开发写入。** 复用 `/Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study` 和 `codex/integration-v0.9`。基线 eb807bf，功能提交 5a6d060，文档收尾号用 `git log -1 --oneline` 核对。详见 [完整报告](docs/parallel/integration.md#v09-final)。
