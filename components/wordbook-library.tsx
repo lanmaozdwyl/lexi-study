@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BookOpen, Check, Search, SlidersHorizontal, Upload } from "lucide-react";
+import { BookOpen, Check, Download, Search, SlidersHorizontal, Upload } from "lucide-react";
 import { formatCount } from "@/lib/study-data";
 import { catalogBooks } from "@/lib/study-catalog";
 import { getBookStats } from "@/lib/study-engine";
@@ -30,7 +30,7 @@ export function WordbookLibrary() {
     <div className="library-page">
       <section className="page-intro-row">
         <div><span className="section-kicker">词汇管理</span><h1>我的词书</h1><p className="page-lede">选择一本词书开始积累，也可以搜索你想学的主题。</p></div>
-        <div className="library-head-actions"><Link href="/wordbooks/import" className="button button-primary"><Upload size={16} />导入词书</Link><div className="library-total"><BookOpen size={18} /><span><strong>{catalogBooks(progress).filter((book) => book.wordIds.length > 0).length}</strong> 本可用词书</span></div></div>
+        <div className="library-head-actions"><Link href="/wordbooks/import#starter-wordbooks" className="button button-quiet"><Download size={16} />下载原创词书</Link><Link href="/wordbooks/import" className="button button-primary"><Upload size={16} />导入词书</Link><div className="library-total"><BookOpen size={18} /><span><strong>{catalogBooks(progress).filter((book) => book.wordIds.length > 0).length}</strong> 本可用词书</span></div></div>
       </section>
       <section className="library-toolbar">
         <label className="library-search"><Search size={17} /><input aria-label="搜索词书" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索词书名称或主题" /></label>

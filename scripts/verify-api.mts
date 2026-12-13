@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
 import { prepareWordbookVersion, wordbookDrafts } from "../lib/wordbook-editor.ts";
 import { randomUUID } from "node:crypto";
+import { starterWordbooks } from "../lib/starter-wordbooks.ts";
 
 const probe = createServer();
 await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
@@ -120,17 +121,30 @@ try {
   assert.equal((await deviceOne("/api/account", "DELETE", {})).status, 200);
   assert.equal((await deviceOne("/api/progress")).status, 401);
   assert.equal((await deviceTwo("/api/progress")).status, 200);
-  for (const path of ["/account", "/app", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/daily", "/mistakes"]) {
+  const { version } = JSON.parse(await readFile("package.json", "utf8"));
+  for (const path of ["/account", "/app", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/daily", "/mistakes", "/ai-practice"]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200);
-    assert.ok((await response.text()).includes("体验版 0.5"));
+    const html = await response.text();
+    assert.ok(html.includes(`体验版 ${version}`), path);
+    assert.ok(html.includes('href="/ai-practice"'), path);
+    if (path === "/wordbooks/import") {
+      for (const { file } of starterWordbooks) {
+        const url = `/wordbooks/${file}`;
+        assert.ok(html.includes(`href="${url}"`), url);
+        const download = await fetch(origin + url);
+        assert.equal(download.status, 200);
+        assert.deepEqual(Buffer.from(await download.arrayBuffer()), await readFile("public" + url), url);
+      }
+    }
   }
+  assert.equal((await fetch(origin + "/wordbooks/" + customBook.id + "/edit")).status, 200);
   const backup = spawn(process.execPath, ["--experimental-strip-types", "scripts/backup.mts"], { cwd: process.cwd(), env: { ...process.env, LEXI_DATA_DIR: dir }, stdio: "pipe" });
   let backupOutput = "";
   backup.stdout.on("data", (chunk) => { backupOutput += chunk; });
   assert.equal(await new Promise((resolve) => backup.on("exit", resolve)), 0);
   assert.ok(backupOutput.includes("完整性检查"));
-  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, custom import and practice, editor version save and history preservation, content validation, rename/archive/restore sync, page routes and database backup.");
+  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, custom import and practice, editor version save and history preservation, content validation, rename/archive/restore sync, AI navigation, both starter downloads, page routes and database backup.");
 } finally {
   server.kill("SIGTERM");
   if (server.exitCode === null) await new Promise<void>((resolve) => server.once("exit", () => resolve()));

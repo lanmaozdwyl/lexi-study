@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Download, FileText, Upload, X } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
 import { importWordbook, useStoredProgress } from "@/lib/study-progress";
+import { starterWordbooks } from "@/lib/starter-wordbooks";
 import { makeImportedBook, previewWordbook, type ImportPreview } from "@/lib/wordbook-import";
 
 export function WordbookImporter() {
@@ -58,6 +59,21 @@ export function WordbookImporter() {
   return <div className="import-page">
     <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回我的词书</Link>
     <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入词书</h1><p className="page-lede">上传词表，检查语境和选项，再开始一轮属于自己的练习。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
+    {!success && <section id="starter-wordbooks" className="starter-downloads" aria-labelledby="starter-title">
+      <div>
+        <h2 id="starter-title">下载原创词书</h2>
+        <p>下载后在下方选择文件，预览后再导入。来源可填“词舟原创”。</p>
+        <p>通用英语试用内容，尚未经专业审校。</p>
+      </div>
+      <div className="starter-links">
+        {starterWordbooks.map(({ file, title }) => (
+          <a key={file} href={`/wordbooks/${file}`} download>
+            <span>{title}<small>50 词 · CSV</small></span>
+            <Download size={17} aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </section>}
     {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {preview?.words.length} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : <div className="import-grid">
       <form className="panel import-main" onSubmit={submit}>
         <div className="import-step"><span>01</span><div><h2>选择词表文件</h2><p>CSV / TSV · UTF-8 · 每本 1–100 个词</p></div></div>

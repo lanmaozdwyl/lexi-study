@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, BookOpen, Compass, House, Search, Sparkles, UserRound } from "lucide-react";
+import { AlertCircle, ArrowUpRight, BookOpen, Compass, House, Languages, Search, Sparkles, UserRound } from "lucide-react";
+import { version } from "@/package.json";
 import { catalogWords } from "@/lib/study-catalog";
 import { startAccountSync, useAccountSync, refreshAndSync } from "@/lib/account-sync";
 import { useStorageWarning, useStoredProgress } from "@/lib/study-progress";
 
 const navItems = [
-  { href: "/app", label: "学习首页", icon: House },
-  { href: "/study", label: "开始学习", icon: Sparkles },
-  { href: "/wordbooks", label: "我的词书", icon: BookOpen },
-  { href: "/mistakes", label: "错题复习", icon: AlertCircle },
+  { href: "/app", label: "学习首页", shortLabel: "首页", icon: House },
+  { href: "/study", label: "开始学习", shortLabel: "学习", icon: Sparkles },
+  { href: "/wordbooks", label: "我的词书", shortLabel: "词书", icon: BookOpen },
+  { href: "/mistakes", label: "错题复习", shortLabel: "错题", icon: AlertCircle },
+  { href: "/ai-practice", label: "AI 翻译", shortLabel: "AI 翻译", icon: Languages },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -129,16 +131,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="page-content">{sync.message && <div className="storage-warning" role="status">{sync.message}<button type="button" onClick={() => { void refreshAndSync(); }}>重新连接</button></div>}{warning && <div className="storage-warning" role="alert">{warning}</div>}{children}</main>
-        <footer className="app-footer">词舟 · 让每一次回忆都更有把握 <span>体验版 0.5</span></footer>
+        <footer className="app-footer">词舟 · 让每一次回忆都更有把握 <span>{`体验版 ${version}`}</span></footer>
       </div>
 
       <nav className="mobile-nav" aria-label="移动端导航">
-        {navItems.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, shortLabel, icon: Icon }) => {
           const active = pathname === href || ((href === "/study" || href === "/wordbooks") && pathname.startsWith(href + "/"));
           return (
-            <Link className={active ? "mobile-nav-link active" : "mobile-nav-link"} href={href} key={href}>
+            <Link className={active ? "mobile-nav-link active" : "mobile-nav-link"} href={href} key={href} aria-current={active ? "page" : undefined}>
               <Icon size={19} />
-              <span>{label.replace("学习", "")}</span>
+              <span>{shortLabel}</span>
             </Link>
           );
         })}

@@ -1,6 +1,6 @@
 {
   "name": "lexi-study",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:api": "node --experimental-default-type=module --experimental-strip-types scripts/verify-api.mts",
+    "test:wordbooks": "node --experimental-default-type=module --experimental-strip-types scripts/verify-starter-wordbooks.mts",
+    "test:ai": "node --experimental-default-type=module --experimental-strip-types scripts/verify-ai-feedback.mts",
     "backup": "node --experimental-strip-types scripts/backup.mts",
     "test": "node --experimental-default-type=module --experimental-strip-types --test tests/*.test.ts"
   },

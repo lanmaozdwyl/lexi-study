@@ -46,15 +46,18 @@ export function AiPractice() {
             if (typeof saved.wordId === "string" && typeof saved.translation === "string" && saved.translation.length <= MAX_TRANSLATION_LENGTH) restored = saved;
           }
         } catch { setStorageNotice("浏览器无法恢复草稿；离开前请复制译文。"); }
-        setDraft(restored && next.words.some((word) => word.id === restored.wordId) ? restored : { wordId: next.words[0]?.id ?? "", translation: "" });
+        setDraft(restored ?? { wordId: next.words[0]?.id ?? "", translation: "" });
         setResult(null);
       }
       accountRef.current = next.account.id;
       setCatalog(next); setNeedsLogin(false);
     } catch (cause) {
       if (version !== loadVersion.current) return;
-      setError(cause instanceof Error ? cause.message : "无法连接服务器，请重试。");
-      if (cause instanceof RequestError && cause.status === 401) { setNeedsLogin(true); setCatalog(null); }
+      if (cause instanceof RequestError && cause.status === 401) {
+        setNeedsLogin(true); setCatalog(null);
+      } else {
+        setError("暂时无法读取词条，请检查网络后刷新。");
+      }
     } finally { if (version === loadVersion.current) setLoading(false); }
   }, []);
 
@@ -78,7 +81,7 @@ export function AiPractice() {
   }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busyRef.current || loading || !catalog?.configured) return;
+    if (busyRef.current || loading || !catalog?.configured || !selected) return;
     busyRef.current = true; setBusy(true); setError(""); setResult(null);
     const submitted = { ...draft };
     const accountId = catalog.account.id;
@@ -115,18 +118,21 @@ export function AiPractice() {
       {catalog?.configured && <p>提交时，例句、目标词释义、解析和你的译文会发送给已配置的 AI 服务。</p>}
     </section>
     {loading && <p role="status">正在检查账号与可用词条…</p>}
-    {error && <div className={styles.error} role="alert">{error}<p>提交失败后，可保留原译文再次尝试。</p></div>}
+    {error && <div className={styles.error} role="alert">{error}</div>}
     {needsLogin && <p><Link className="button button-primary" href="/account">前往登录</Link></p>}
     {!loading && <button type="button" className="button button-quiet" disabled={busy} onClick={() => { void load(); }}>刷新账号与词条</button>}
     {catalog && <div className={styles.grid}>
       <form className={styles.card} onSubmit={submit}>
         <div className={styles.identity}>正在使用 {catalog.account.displayName} 的词条</div>
         <label htmlFor="ai-word">选择词条</label>
-        <select id="ai-word" value={draft.wordId} disabled={busy || loading} onChange={(event) => {
+        <select id="ai-word" value={selected ? draft.wordId : ""} disabled={busy || loading} onChange={(event) => {
           // Switching explicitly replaces the current draft, as explained below the editor.
           changeDraft({ wordId: event.target.value, translation: "" });
-        }}>{catalog.words.map((word) => <option key={word.id} value={word.id}>{word.word} · {word.context}</option>)}</select>
-        {selected ? <><span className={styles.caption}>请将整个句子译成中文</span><blockquote lang="en">{selected.context}</blockquote></> : <p>没有可用词条，请先同步词书后刷新。</p>}
+        }}>
+          {!selected && <option value="" disabled>请选择可用词条</option>}
+          {catalog.words.map((word) => <option key={word.id} value={word.id}>{word.word} · {word.context}</option>)}
+        </select>
+        {selected ? <><span className={styles.caption}>请将整个句子译成中文</span><blockquote lang="en">{selected.context}</blockquote></> : <p role="status">{catalog.words.length ? "原词条暂不可用。请先复制需要保留的译文，再选择其他词条。" : "没有可用词条，请先同步词书后刷新。"}</p>}
         <label htmlFor="ai-translation">你的中文翻译</label>
         <textarea id="ai-translation" value={draft.translation} maxLength={MAX_TRANSLATION_LENGTH} rows={6} required disabled={busy} placeholder="写下你对整句的理解…" onChange={(event) => { changeDraft({ ...draft, translation: event.target.value }); }} aria-describedby="ai-draft-help" />
         <div id="ai-draft-help" className={styles.help}><span>草稿保存在当前标签页，按账号区分。切换词条会清空当前译文。</span><span>{draft.translation.length}/{MAX_TRANSLATION_LENGTH}</span></div>

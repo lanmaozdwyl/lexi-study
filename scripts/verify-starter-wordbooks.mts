@@ -12,10 +12,7 @@ import {
   readDelimited,
 } from "../lib/wordbook-import.ts";
 
-export const starterWordbooks = [
-  { file: "daily-life-50.csv", name: "日常生活 50 词（原创测试）" },
-  { file: "study-campus-50.csv", name: "学习与校园 50 词（原创测试）" },
-] as const;
+import { starterWordbooks } from "../lib/starter-wordbooks.ts";
 
 const columns = [
   "word", "meaning", "context", "phonetic", "partOfSpeech", "explanation", "unit",
