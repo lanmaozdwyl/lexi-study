@@ -140,6 +140,10 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
           <div className="finish-actions">
             {items.length > 0 && <button type="button" className="button button-primary" onClick={() => setRecalling(true)}>语境填空自测<ArrowRight size={15} /></button>}
             {wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}
+            <Link href={wrongAnswers.length ? "/practice?scope=mistaken" : "/practice?scope=all"} className="button button-soft">
+              {wrongAnswers.length ? "待巩固词专项" : "换个题型练习"}
+            </Link>
+            <Link href="/reports" className="button button-quiet">每日回顾</Link>
             <Link href="/stats" className="button button-soft">学习统计</Link>
             <Link href="/app" className="button button-quiet">回到首页</Link>
           </div>

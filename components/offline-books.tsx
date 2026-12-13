@@ -58,7 +58,7 @@ function checkShell(): Promise<boolean> {
 export function OfflineBooks() {
   const sync = useAccountSync();
   if (sync.phase === "loading") return null;
-  return <section className={styles.panel} aria-label="离线学习">
+  return <section id="offline" className={styles.panel} aria-label="离线学习">
     <h2><CloudDownload aria-hidden size={20} />离线学习</h2>
     {!sync.account ? <p>游客可以在已打开的页面练习，记录只保留在本机。<Link href="/account">登录</Link>后可准备词书，断网也能重新打开。</p>
       : sync.phase === "expired" ? <p>登录已过期，离线副本已锁定。请<Link href="/account">重新登录原账号</Link>后继续。</p>

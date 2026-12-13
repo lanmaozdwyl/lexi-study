@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound } from "lucide-react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound, Ellipsis, Headphones, CalendarDays, CloudDownload, X } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { version } from "@/package.json";
 import { catalogWords } from "@/lib/study-catalog";
@@ -15,10 +15,54 @@ const navItems = [
   { href: "/study", label: "开始学习", shortLabel: "学习", icon: Sparkles },
   { href: "/wordbooks", label: "我的词书", shortLabel: "词书", icon: BookOpen },
   { href: "/collection", label: "生词本", shortLabel: "生词", icon: Bookmark },
+  { href: "/practice", label: "专项练习", shortLabel: "专项", icon: Headphones },
   { href: "/mistakes", label: "错题复习", shortLabel: "错题", icon: AlertCircle },
   { href: "/stats", label: "学习统计", shortLabel: "统计", icon: ChartNoAxesColumn },
+  { href: "/reports", label: "学习报告", shortLabel: "报告", icon: CalendarDays },
   { href: "/ai-practice", label: "AI 翻译", shortLabel: "翻译", icon: Languages },
 ];
+
+const more = new Set(["/practice", "/mistakes", "/reports", "/ai-practice"]);
+const essentials = navItems.filter(item => !more.has(item.href));
+const tools = [
+  ...navItems.filter(item => more.has(item.href)),
+  { href: "/wordbooks#offline", label: "离线准备", icon: CloudDownload },
+];
+
+function subscribeNetwork(update: () => void) {
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  return () => {
+    window.removeEventListener("online", update);
+    window.removeEventListener("offline", update);
+  };
+}
+
+function MoreTools({ current }: { current?: string }) {
+  const menu = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 821px)");
+    const close = () => menu.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+  return <>
+    <button type="button" className={"mobile-nav-link" + (more.has(current ?? "") ? " active" : "")}
+      aria-haspopup="dialog" aria-controls="study-tools" onClick={() => menu.current?.showModal()}>
+      <Ellipsis size={19} /><span>更多</span>
+    </button>
+    <dialog id="study-tools" ref={menu} aria-labelledby="tools-title" className="study-tools" role="dialog">
+      <header><h2 id="tools-title">更多学习工具</h2>
+        <button type="button" aria-label="关闭工具" onClick={() => menu.current?.close()}><X size={20} /></button>
+      </header>
+      {tools.map(({ href, label, icon: Icon }) =>
+        <Link href={href} key={href} aria-current={current === href ? "page" : undefined}
+          onClick={() => menu.current?.close()}>
+          <Icon size={18} />{label}<ArrowUpRight size={16} />
+        </Link>)}
+    </dialog>
+  </>;
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const sync = useAccountSync();
@@ -34,6 +78,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mistakes = words.filter((word) => progress.words[word.id]?.mistaken).length;
   const savedCount = words.filter(word => progress.wordCollection?.[word.id]?.favorite?.value).length;
   const warning = useStorageWarning();
+  const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine, () => false);
+  const badge = !sync.account ? "登录 / 注册" : sync.phase === "expired" ? "需重新登录"
+    : !online ? (sync.pending ? `离线 · 待传 ${sync.pending}` : "已离线")
+    : sync.phase === "syncing" ? "同步中" : sync.pending ? `${sync.pending} 条待同步`
+    : sync.phase === "ready" ? "已同步" : "查看同步";
 
   return (
     <div className="app-frame">
@@ -83,7 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="breadcrumb"><span>学习空间</span><span className="crumb-divider">/</span><strong>{title}</strong></div>
           <div className="topbar-actions">
             <VocabularySearch key={pathname + ":" + (sync.account?.id ?? "guest")} words={words} />
-            <Link href="/account" className="sync-badge"><UserRound size={14} />{sync.account ? sync.phase === "syncing" ? "同步中" : sync.pending ? `${sync.pending} 条待同步` : sync.phase === "ready" ? "已同步" : "查看同步" : "登录 / 注册"}</Link>
+            <Link href="/account" className="sync-badge"><UserRound size={14} />{badge}</Link>
           </div>
         </header>
         <main className="page-content">{sync.message && <div className="storage-warning" role="status">{sync.message}<button type="button" onClick={() => { void refreshAndSync(); }}>重新连接</button></div>}{warning && <div className="storage-warning" role="alert">{warning}</div>}{children}</main>
@@ -91,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav className="mobile-nav" aria-label="移动端导航">
-        {navItems.map(({ href, shortLabel, icon: Icon }) => {
+        {essentials.map(({ href, shortLabel, icon: Icon }) => {
           const active = current?.href === href;
           return (
             <Link className={active ? "mobile-nav-link active" : "mobile-nav-link"} href={href} key={href} aria-current={active ? "page" : undefined}>
@@ -100,6 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
+        <MoreTools key={pathname} current={current?.href} />
       </nav>
     </div>
   );

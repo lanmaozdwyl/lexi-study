@@ -68,7 +68,7 @@ function Collection({ ownerId }: { ownerId: string | null }) {
           <p className="page-lede">收藏想再练的词，随时标记熟悉程度。自评不影响正确率和复习时间。</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link className="button button-primary button-large" href="/practice">专项练习<ArrowRight size={16} aria-hidden /></Link>
+          <Link className="button button-primary button-large" href={currentBook ? { pathname: "/practice", query: { book: currentBook.id } } : "/practice"}>专项练习<ArrowRight size={16} aria-hidden /></Link>
           <Link className="button button-quiet button-large" href="/wordbooks"><BookOpen size={16} />我的词书</Link>
         </div>
       </section>

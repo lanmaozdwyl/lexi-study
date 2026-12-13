@@ -14,6 +14,10 @@ export function ReviewAdvice({ report, signedIn }: { report: Report; signedIn: b
     { label: "待巩固", icon: CircleAlert, count: mistakes, href: "/mistakes" },
     { label: "已收藏", icon: Bookmark, count: favorites, href: "/collection" },
   ];
+  const practice = [
+    ["mistaken", "待巩固", mistakes], ["unknown", "不认识", ratings.unknown],
+    ["unsure", "模糊", ratings.unsure], ["favorite", "已收藏", favorites],
+  ] as const;
   return <aside className={styles.stack} aria-label="当前进度与建议">
     <section className={styles.advice} aria-labelledby="advice-title">
       <h2 id="advice-title" tabIndex={-1}><Compass size={18} />当前复习建议</h2>
@@ -38,6 +42,15 @@ export function ReviewAdvice({ report, signedIn }: { report: Report; signedIn: b
           <div key={rating}><dt>{familiarityLabels[rating]}</dt><dd>{ratings[rating]}</dd></div>
         )}
       </dl>
+    </section>
+    <section className={"panel " + styles.panel} aria-labelledby="practice-title">
+      <h2 id="practice-title">专项练习</h2>
+      <p className={styles.caption}>按当前状态选词。练习结果仅本轮可见，不改变周报和复习排期。</p>
+      <div className={styles.links}>
+        {practice.map(([scope, label, count]) => count > 0 &&
+          <Link key={scope} href={"/practice?scope=" + scope}>{label}专项<strong>{count} 词</strong><ArrowUpRight size={15} /></Link>)}
+        <Link href="/practice?scope=all">全部在用词条<ArrowRight size={15} /></Link>
+      </div>
     </section>
     <section className={"panel " + styles.panel} aria-labelledby="spell-title">
       <div className={styles.row}>

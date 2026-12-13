@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, Headphones, Languages, Shuffle } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
@@ -34,6 +35,9 @@ function readableOwner() {
 
 export function FocusPractice() {
   const sync = useAccountSync();
+  const query = useSearchParams();
+  const initialScope = scopes.find(scope => scope === query.get("scope")) ?? "favorite";
+  const initialBook = query.get("book") ?? "";
   const owner = useSyncExternalStore(subscribe, readableOwner, () => null);
   if (sync.phase === "loading") return <p role="status">正在打开专项练习…</p>;
   const ownerId = sync.account?.id ?? null;
@@ -44,15 +48,18 @@ export function FocusPractice() {
       <Link href="/account" className="button button-primary">前往账号与同步</Link>
     </section>;
   }
-  return <Practice key={owner} ownerId={ownerId} />;
+  return <Practice key={JSON.stringify([owner, initialScope, initialBook])}
+    ownerId={ownerId} initialScope={initialScope} initialBook={initialBook} />;
 }
 
 type Session = { initial: PracticeRound; books: string[] };
 
-function Practice({ ownerId }: { ownerId: string | null }) {
+function Practice({ ownerId, initialScope, initialBook }: {
+  ownerId: string | null; initialScope: PracticeScope; initialBook: string;
+}) {
   const progress = useStoredProgress();
-  const [bookId, setBookId] = useState("");
-  const [scope, setScope] = useState<PracticeScope>("favorite");
+  const [bookId, setBookId] = useState(initialBook);
+  const [scope, setScope] = useState<PracticeScope>(initialScope);
   const [mode, setMode] = useState<PracticeMode>("text");
   const [count, setCount] = useState("10");
   const [session, setSession] = useState<Session | null>(null);
