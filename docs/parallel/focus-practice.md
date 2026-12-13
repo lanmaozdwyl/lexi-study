@@ -44,3 +44,10 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 - 新增 `tests/focus-practice-browser.mjs`。执行 `node tests/focus-practice-browser.mjs` 两轮通过（logs/browser-01.log、browser-02.log）。初版脚本 ESLint 有后续账号测试用的未使用导入，移除后通过。Chrome 159.0.8154.59 隔离游客从生词本进入，空集无题、切换全部得 8 个不同 ID。触屏核对自定义题量、混合、揭晓、重练、退出和游客无进度写入。单收藏词听力题核对拼写、例句与答案标签隐藏，选对后进详情。
 - 真实 Web Speech 本机美式 Samantha、英式 Daniel 收到完成事件，重播与停止通过，未人工评听。另启 `--disable-speech-api` 的独立 Chrome，确认 API 不存在，改为文字后连续完成 2 题。320/390/1280px 实测没有横向滚动，主区按钮高度至少 44px。截图在 shots 下，empty、setup、text、listening 分三种宽度，no-voice-320。初次全页截图跨宽度时底部出现重复顶栏图像，DOM 与重新实截核对仅一处，已改为滚回顶部后截取。
 - 下一步补真实账号、跨标签、归档恢复、长词、结果与服务端对照。
+
+## 06 · 真实账号与统计对照
+
+- 游客脚本提交 `868f1c8`。扩展同一浏览器脚本，浏览器真实注册并导入自编两词（80 个字母长词和另一语境 allocate）。专项前用临时 API 设有正式错答、排期、每日计划及开启的拼写记录。账号场景只替换语音引擎以固定播放时长，确认忽略远程声音，未操作时无播放。
+- 首次扩展运行（logs/browser-03.log）结果页已有同名单词标题，等待这个标题时页面仍在 /practice，过早核对路径失败。改为等待准确详情路由与听写入口，`node tests/focus-practice-browser.mjs` 复跑通过（browser-04.log），专项 ESLint 通过。
+- 实测筛选四、六级和自定义书、模糊、不认识、待巩固、收藏，键盘和搜索框互不干扰。跨书 3 个 ID 含两个 allocate，混合一对一错一揭晓，双击答题只记一次，重练仅原错词。对比练习前后整个 /api/progress 响应一致（revision 10，待传 0），正式错词与排期、活动、计划、拼写均未改。主动取消收藏、自评认识后 revision 恰增 2，除 wordCollection 外逐项相同。详情跳转 ID 正确。
+- shots 下 long-word、long-answer、long-results、summary 各有 320/390/1280px 截图，宽度与按钮检查通过。轮数本地估计 41。下一步补跨标签归档、登录过期、换号与清理验证。
