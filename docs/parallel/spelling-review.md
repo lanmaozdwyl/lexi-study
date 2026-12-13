@@ -1,0 +1,60 @@
+# spelling-review · 按最近拼写结果分组重练
+
+## 初始化记录
+
+- 聊天：`01a26f99-4e13-7461-a4fc-7b54a583b8a2`
+- 项目：词舟英语学习网站 0.11.0，窗口 A
+- 工作树：`/Users/lanmao/.codex/worktrees/spelling-review/lexi-study`
+- 分支：`codex/spelling-review`
+- 固定基线：`85511c9620d9dae5a38ae8c0109ec16538c33c7f`
+- 临时根：`/tmp/lexi-spelling-review.GyLY5A`
+- 临时数据目录：`/tmp/lexi-spelling-review.GyLY5A/database`
+- 预览端口：`41981`，只绑定 `127.0.0.1`
+- `LEXI_APP_ORIGIN` 与 `LEXI_PWA_ORIGIN`：`http://127.0.0.1:41981`
+- 预览隔离：`LEXI_ISOLATED_PREVIEW=1`
+- 阶段：初始化已落盘，待提交；代码开发尚未开始
+
+## 开工现场
+
+已从主仓库创建新 worktree，HEAD 与分支起点均精确匹配基线，初始状态干净。任务附件核对为空。当前聊天列表中 A–D 为本轮启动的独立任务窗口，未发现另一个 spelling-review 工作树、分支或报告。41981–41985 均无监听进程。未触碰主目录与其他工作树。
+
+主目录已有修改 `public/wordbooks/daily-life-50.csv`、`public/wordbooks/study-campus-50.csv` 和未跟踪文件 `tests/integration-browser.mjs` 保持原位，其只读 SHA-256 如下：
+
+| 文件 | SHA-256 |
+|---|---|
+| `public/wordbooks/daily-life-50.csv` | `86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6` |
+| `public/wordbooks/study-campus-50.csv` | `a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d` |
+| `tests/integration-browser.mjs` | `4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200` |
+
+检查时保留了已有 `127.0.0.1:41965`（PID 87111）、`127.0.0.1:41945`（PID 71432）和主目录开发服务 `127.0.0.1:3000`（PID 44271）。本任务不使用这些服务或其构建目录。
+
+## 目标与范围
+
+在拼写记录中增加基于已保存 `lastOutcome`、`lastRetry`、`lastAt` 的分组练习。支持按最近一次拼错、提示后纠正、主动揭晓、拼错后揭晓筛选，可缩小至一本词书并选择本轮题量。保留原有一键重练。展示分组含义、分母、当前可练数及无结果空状态，不推断原始输入、错误原因或每日正确率。
+
+沿用 `RecallPractice` 的 `initialRetry` 和拼写记录开关。关闭开关不落成绩，开启时仅按既有协议记录重练。不得增加原始输入记录，不修改正式选择题记录、每日目标、复习排期、统计首页和周报入口。归档只保留历史；退出、会话过期或换号时清理旧练习内容。换句只用当前版本可匹配的句子。
+
+主改范围为 `components/spelling-records.tsx`、对应 CSS Module、`components/spelling-review/`、`lib/spelling-review.ts`、`tests/spelling-review.test.ts` 和 `tests/spelling-review-browser.mjs`。统计入口、公共导航、首页及周报由协调窗口处理。
+
+## 验收计划
+
+1. 复测 0.10.0 原有“重练未独立拼对的词”和累计拼写统计，记录基线行为。
+2. 固定样例覆盖四种最近拼写结果、分母、实际可练数量、筛选与空状态，运行新增专项单测。
+3. 隔离 Chrome 用合成数据与临时账号验证重练前后服务端进度、导出和断网队列。覆盖同形词、多书、关闭拼写记录、重复点击及新旧账号切换。
+4. 在 320、390、1280px 检查页面和操作，覆盖键盘及触控。
+5. 执行 `npm test`、`npm run lint`、`npm run build`、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality`、本任务专项，以及 `study-planner`、`study-reports`、`integration-v010` 浏览器回归。记录失败、重试和实际边界，不把未跑项目描述为通过。
+
+浏览器依赖按提示词使用 `/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright` 与 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。所有数据库、账号和构建均位于本任务临时根或独立 worktree。本任务不读取、写入或备份正式数据库，不改主目录或其他窗口文件，不合并、不推送、不发布。
+
+## 恢复方法
+
+中断后先确认本聊天已停止写入，再复用本 worktree、分支和临时根。核对 `git status -sb -uall`、HEAD、暂存区、未暂存及未跟踪文件、任务报告、HANDOFF、41981 监听和临时库。保留所有现场，不使用 `reset`、`clean`、强制检出或删除工作树。若阶段未完成，明确标记 WIP 后继续。最终提交后停止开发写入，交由总协调窗口独立审查。
+
+## 阶段记录
+
+### 初始化 · WIP
+
+- 已读取 0.11.0 完整窗口 A 提示词、主目录和参考目录交接资料及 0.10.0 完整验收段。
+- 已检查本地轮数，开工时估计为 1 次，低于 80 次预警。该值为本地估计，未验证服务端计数。
+- 已建立 worktree、分支和临时数据库目录并挂接到本聊天。尚未运行依赖安装或任何测试。
+- 初始化文件提交后，下一步离线安装锁定依赖，复测 0.10.0 原拼写记录与重练行为，然后开始实现。
