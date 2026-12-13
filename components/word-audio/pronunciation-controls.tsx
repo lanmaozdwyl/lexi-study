@@ -12,6 +12,7 @@ export type PronunciationProps = {
   word: string;
   sentence?: string;
   round?: number;
+  settings?: ReturnType<typeof useVoiceSettings>;
   onWordPlayed?: () => void;
 };
 
@@ -49,10 +50,16 @@ function useLocalVoices() {
 const accents = { "en-US": "美式", "en-GB": "英式" } as const;
 const rates = [0.6, 0.8, 1, 1.2, 1.5];
 
-export function PronunciationControls({ word, sentence, round, onWordPlayed }: PronunciationProps) {
+export function useVoiceSettings(locale?: string | null, speed?: string | null) {
+  const [accent, setAccent] = useState<Accent>(locale === "en-GB" ? "en-GB" : "en-US");
+  const [rate, setRate] = useState(rates.includes(Number(speed)) ? Number(speed) : 1);
+  return { accent, setAccent, rate, setRate };
+}
+
+export function PronunciationControls({ word, sentence, round, settings, onWordPlayed }: PronunciationProps) {
   const { voices, refresh } = useLocalVoices();
-  const [accent, setAccent] = useState<Accent>("en-US");
-  const [rate, setRate] = useState(1);
+  const localSettings = useVoiceSettings();
+  const { accent, setAccent, rate, setRate } = settings ?? localSettings;
   const voice = selectVoice(voices.list, accent);
   const choices = (Object.keys(accents) as Accent[]).map(id => ({
     id, name: accents[id], available: voices.list.some(item => matchesAccent(item, id)),
@@ -150,7 +157,7 @@ function Playback({ word, sentence, voice, rate, onWordPlayed, refresh }: Pronun
           <Square size={14} aria-hidden />停止
         </button>
       </div>
-      <p className={styles.feedback} role="status">{status}</p>
+      <p className={styles.feedback} role="status">{status || (voice && "只使用本机语音")}</p>
     </>
   );
 }

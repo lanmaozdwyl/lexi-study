@@ -6,13 +6,13 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Headphones } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
-import { findWordDetail } from "@/lib/word-audio-detail";
+import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
 import { escapePattern } from "@/lib/wordbook-import";
 import type { WordItem, Wordbook } from "@/lib/study-data";
 import type { WordProgress } from "@/lib/study-engine";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import { Dictation } from "./dictation";
-import { PronunciationControls } from "./pronunciation-controls";
+import { PronunciationControls, useVoiceSettings } from "./pronunciation-controls";
 import styles from "./word-detail.module.css";
 
 // Removing access in another tab need not change the progress snapshot.
@@ -32,15 +32,20 @@ function readableOwner() {
   }
 }
 
-export function WordDetail({ wordId }: { wordId: string }) {
+type WordRoute = { wordId: string } | { listenBookId: string };
+
+export function WordDetail(route: WordRoute) {
   const sync = useAccountSync();
   const owner = useSyncExternalStore(subscribeOwner, readableOwner, () => null);
   const progress = useStoredProgress();
-  const from = useSearchParams().get("from");
+  const params = useSearchParams();
   const { bfcacheId } = useRouter();
   if (sync.phase === "loading") return <div className="empty-state" role="status">正在读取词条…</div>;
   const visible = sync.phase !== "expired" && owner === (sync.account?.id ?? "guest");
-  const detail = visible && findWordDetail(progress, wordId, from);
+  const listening = "listenBookId" in route;
+  const detail = visible && (listening
+    ? findDictation(progress, route.listenBookId, params.get("item"))
+    : findWordDetail(progress, route.wordId, params.get("from")));
   if (!detail) return (
     <section className="empty-state">
       <BookOpen className="empty-state-icon" aria-hidden />
@@ -49,90 +54,102 @@ export function WordDetail({ wordId }: { wordId: string }) {
       <Link href="/wordbooks" className="button button-primary">查看我的词书</Link>
     </section>
   );
-  return <WordCard key={`${bfcacheId}:${owner}:${wordId}`} {...detail} />;
+  const key = `${bfcacheId}:${owner}:${detail.word.id}`;
+  return listening
+    ? <ListeningCard key={key} word={detail.word} book={detail.book} />
+    : <WordCard key={key} {...detail} />;
+}
+
+function usePageSettings() {
+  const params = useSearchParams();
+  const settings = useVoiceSettings(params.get("accent"), params.get("rate"));
+  const query = `accent=${settings.accent}&rate=${settings.rate}`;
+  return { settings, query };
+}
+
+function ListeningCard({ word, book }: { word: WordItem; book: Wordbook }) {
+  const { settings, query } = usePageSettings();
+  const router = useRouter();
+  const [round, setRound] = useState(1);
+  const [heard, setHeard] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => { title.current?.focus(); }, [round]);
+  return (
+    <article className={styles.page} aria-label="听音默写">
+      <button type="button" className={styles.back}
+        onClick={() => router.replace(`/words/${word.id}?from=${book.id}&${query}`)}>
+        <ArrowLeft size={16} aria-hidden />返回单词详情
+      </button>
+      <div className={styles.practice}>
+        <header className={styles.intro}>
+          <h1 ref={title} tabIndex={-1}>听音默写</h1>
+          <p>听完再拼写。没听清时，可以重播或调慢语速。</p>
+        </header>
+        <section className={`panel ${styles.sound}`}>
+          <PronunciationControls round={round} settings={settings} word={word.word}
+            onWordPlayed={() => setHeard(true)} />
+        </section>
+        <Dictation key={round} word={word} heard={heard} onRetry={() => {
+          setHeard(false);
+          setRound(round + 1);
+        }} />
+      </div>
+    </article>
+  );
 }
 
 function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; record?: WordProgress }) {
   const now = useStudyTime();
-  const [round, setRound] = useState(0);
-  const [heard, setHeard] = useState(false);
-  const start = useRef<HTMLButtonElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const wasPracticing = useRef(false);
-  useLayoutEffect(() => {
-    if (round) title.current?.focus();
-    else if (wasPracticing.current) start.current?.focus();
-    wasPracticing.current = !!round;
-  }, [round]);
-  function changeRound(next: number) {
-    setHeard(false);
-    setRound(next);
-  }
+  const { settings, query } = usePageSettings();
+  const item = book.wordIds.indexOf(word.id) + 1;
   const due = record && Date.parse(record.dueAt) <= now;
   const parts = word.context.split(new RegExp(`(?<![a-z])(${escapePattern(word.word)})(?![a-z])`, "gi"));
   return (
-    <article className={styles.page} aria-label={round ? "听音默写" : "单词详情"}>
-      {round ? (
-        <button type="button" className={styles.back} onClick={() => changeRound(0)}>
-          <ArrowLeft size={16} aria-hidden />返回单词详情
-        </button>
-      ) : (
-        <Link href={`/wordbooks/${book.id}`} className={styles.back}>
-          <ArrowLeft size={16} aria-hidden />返回《{book.name}》
-        </Link>
-      )}
-      <div className={round ? styles.practice : styles.grid}>
-        {round ? (
-          <header className={styles.intro}>
-            <h1 ref={title} tabIndex={-1}>听音默写</h1>
-            <p>点击“朗读单词”开始。可以重听，也可以调慢语速。</p>
-          </header>
-        ) : (
-          <section className={`panel ${styles.entry}`}>
-            <div className={styles.top}>
-              <span>{word.unit || "单词详情"}</span>
-              <span className={record?.mistaken ? styles.mistake : styles.badge}>
-                {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}
-              </span>
-            </div>
-            <h1 lang="en">{word.word}</h1>
-            <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
-            <p className={styles.meaning}><span>{word.partOfSpeech || "未标词性"}</span>{word.meaning}</p>
-            <button type="button" className={`button button-primary ${styles.start}`} ref={start} onClick={() => changeRound(1)}>
-              <Headphones size={17} aria-hidden />听音默写
-            </button>
-          </section>
-        )}
-        <section className={`panel ${styles.sound}`}>
-          <PronunciationControls round={round} word={word.word} sentence={round ? undefined : word.context}
-            onWordPlayed={round ? () => setHeard(true) : undefined} />
+    <article className={styles.page} aria-label="单词详情">
+      <Link href={`/wordbooks/${book.id}`} className={styles.back}>
+        <ArrowLeft size={16} aria-hidden />返回《{book.name}》
+      </Link>
+      <div className={styles.grid}>
+        <section className={`panel ${styles.entry}`}>
+          <div className={styles.top}>
+            <span>{word.unit || "单词详情"}</span>
+            <span className={record?.mistaken ? styles.mistake : styles.badge}>
+              {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}
+            </span>
+          </div>
+          <h1 lang="en" className={word.word.length > 18 ? styles.long : undefined}>{word.word}</h1>
+          <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
+          <p className={styles.meaning}><span>{word.partOfSpeech || "未标词性"}</span>{word.meaning}</p>
+          <Link className={`button button-primary ${styles.start}`}
+            href={`/words/listen/${book.id}?item=${item}&${query}`}>
+            <Headphones size={17} aria-hidden />听音默写
+          </Link>
         </section>
-        {round ? (
-          <Dictation key={round} word={word} heard={heard} onRetry={() => changeRound(round + 1)} />
-        ) : <>
-          <section className={`panel ${styles.example}`}>
-            <h2>原句</h2>
-            <blockquote lang="en">
-              {parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}
-            </blockquote>
-            <h2>语境解析</h2>
-            <p className={styles.explanation}>{word.explanation || "暂无解析"}</p>
+        <section className={`panel ${styles.sound}`}>
+          <PronunciationControls word={word.word} sentence={word.context} settings={settings} />
+        </section>
+        <section className={`panel ${styles.example}`}>
+          <h2>原句</h2>
+          <blockquote lang="en">
+            {parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}
+          </blockquote>
+          <h2>语境解析</h2>
+          <p className={styles.explanation}>{word.explanation || "暂无解析"}</p>
+        </section>
+        <aside className={styles.side}>
+          <section className={`panel ${styles.review}`}>
+            <h2><CalendarDays size={17} aria-hidden />复习安排</h2>
+            {record ? (
+              <>
+                <p>已练习 {record.attempts} 次，答对 {record.correct} 次</p>
+                <p>{due ? "已到期" : "下次复习"} · <time dateTime={record.dueAt}>
+                  {new Date(record.dueAt).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })}
+                </time></p>
+              </>
+            ) : <p>完成单词练习后，这里会显示复习时间。</p>}
+            <Link className="button button-soft" href={`/study/${word.id}`}>单词练习<ArrowRight size={16} aria-hidden /></Link>
           </section>
-          <aside className={styles.side}>
-            <section className={`panel ${styles.review}`}>
-              <h2><CalendarDays size={17} aria-hidden />复习安排</h2>
-              {record ? (
-                <>
-                  <p>已练习 {record.attempts} 次，答对 {record.correct} 次</p>
-                  <p>{due ? "已到期" : "下次复习"} · <time dateTime={record.dueAt}>
-                    {new Date(record.dueAt).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })}
-                  </time></p>
-                </>
-              ) : <p>完成单词练习后，这里会显示复习时间。</p>}
-              <Link className="button button-soft" href={`/study/${word.id}`}>单词练习<ArrowRight size={16} aria-hidden /></Link>
-            </section>
-          </aside>
-        </>}
+        </aside>
       </div>
     </article>
   );

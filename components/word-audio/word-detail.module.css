@@ -41,3 +41,4 @@ button.back { cursor: pointer; }
 @media (max-width: 970px) {
   .practice { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
+.entry h1.long { font-size: clamp(24px, 2.5vw, 32px); letter-spacing: -.01em; line-height: 1.2; }

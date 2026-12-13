@@ -12,3 +12,12 @@ export function findWordDetail(progress: StudyProgress, wordId: string, from: st
   if (!book) return null;
   return { word, book, record: progress.words[word.id] };
 }
+
+// Demo IDs are the answers. Resolve a one-based position in a visible,
+// immutable book version instead of putting the spelling in the address bar.
+export function findDictation(progress: StudyProgress, bookId: string, item: string | null) {
+  if (!item || !/^[1-9]\d*$/.test(item)) return null;
+  const book = catalogBooks(progress).find(book => book.id === bookId);
+  const id = book?.wordIds[Number(item) - 1];
+  return id ? findWordDetail(progress, id, bookId) : null;
+}

@@ -81,7 +81,8 @@ async function nativeSpeech(browser) {
     await button(page, "停止").tap();
     await page.getByText("已停止朗读", { exact: true }).waitFor();
     await fit(page, "native");
-    await button(page, "听音默写").click();
+    await link(page, "听音默写").click();
+    await heading(page, "听音默写").waitFor();
     assert.equal(await speed(page).inputValue(), "1.2");
     await button(page, "朗读单词").tap();
     await page.getByText("单词朗读完成", { exact: true }).waitFor();
@@ -90,6 +91,8 @@ async function nativeSpeech(browser) {
     await page.getByText("拼写正确", { exact: true }).waitFor();
     assert.equal(await guestProgress(page), before);
     await button(page, "返回单词详情").click();
+    await link(page, "返回《大学英语四级》").waitFor();
+    assert.equal(await speed(page).inputValue(), "1.2");
     console.log("Native sentence, stop, dictation and unchanged guest progress passed.");
   }
   await link(page, "单词练习").click();
@@ -114,7 +117,8 @@ async function disabledSpeech() {
     assert.equal(await page.evaluate(() => typeof speechSynthesis), "undefined");
     await page.getByText(/浏览器不支持语音朗读/).waitFor();
     assert.ok(await button(page, "朗读单词").isDisabled());
-    await button(page, "听音默写").tap();
+    await link(page, "听音默写").tap();
+    await heading(page, "听音默写").waitFor();
     assert.ok(await input(page).isDisabled());
     await button(page, "看答案").tap();
     await page.getByText("参考答案", { exact: true }).waitFor();
@@ -192,11 +196,13 @@ async function controlledSpeech(browser) {
   assert.equal(await page.evaluate(() => speechSynthesis.current), null);
   await page.goBack();
   await page.waitForURL("**/words/allocate");
-  await button(page, "听音默写").waitFor();
+  await link(page, "听音默写").waitFor();
   assert.equal((await played(page)).length, 5);
   await fit(page, "detail");
-  await button(page, "听音默写").press("Enter");
+  await link(page, "听音默写").press("Enter");
+  await heading(page, "听音默写").waitFor();
   assert.ok(await input(page).isDisabled());
+  assert.doesNotMatch(page.url(), /allocate/);
   assert.doesNotMatch(await page.locator("main").innerText(), /allocate|图书馆/);
   assert.equal(await button(page, "朗读例句").count(), 0);
   await button(page, "朗读单词").tap();
@@ -225,6 +231,13 @@ async function controlledSpeech(browser) {
   await input(page).press("Enter");
   await page.getByText("拼写正确", { exact: true }).waitFor();
   assert.equal(await guestProgress(page), null);
+  await page.reload();
+  await heading(page, "听音默写").waitFor();
+  assert.equal(await input(page).inputValue(), "");
+  assert.ok(await input(page).isDisabled());
+  assert.doesNotMatch(await page.locator("main").innerText(), /allocate|图书馆/);
+  await page.goto("/words/listen/cet4?item=999");
+  await heading(page, "这个词条暂时不可用").waitFor();
   await context.close();
   console.log("Simulated late/local/missing voices, rapid replay, stale events, errors, exit, touch and keyboard passed.");
 }
@@ -275,13 +288,14 @@ async function accountWorkflow(browser) {
   assert.equal(await detailLinks.count(), 2);
   await detailLinks.first().tap();
   await page.waitForURL("**/words/" + book.wordIds[0] + "?from=" + book.id);
-  await button(page, "听音默写").waitFor();
+  await link(page, "听音默写").waitFor();
   await languages(page, "en-GB");
   await fit(page, "long-word");
   const before = await progress();
   await button(page, "朗读单词").tap();
   assert.deepEqual(await played(page), [[longWord, "en-GB", 1]]);
-  await button(page, "听音默写").tap();
+  await link(page, "听音默写").tap();
+  await heading(page, "听音默写").waitFor();
   assert.equal(await page.evaluate(() => speechSynthesis.current), null);
   await button(page, "朗读单词").tap();
   await finish(page);
@@ -296,7 +310,8 @@ async function accountWorkflow(browser) {
   await page.waitForURL("**/words/" + book.wordIds[1] + "?from=" + book.id);
   await button(page, "朗读例句").tap();
   assert.deepEqual((await played(page)).at(-1), ["I'm here to help.", "en-GB", 1]);
-  await button(page, "听音默写").tap();
+  await link(page, "听音默写").tap();
+  await heading(page, "听音默写").waitFor();
   await button(page, "朗读单词").tap();
   await finish(page);
   await input(page).fill("  I’M   HERE  ");
@@ -320,10 +335,10 @@ async function accountWorkflow(browser) {
   assert.equal(await page.evaluate(() => speechSynthesis.current), null);
   assert.doesNotMatch(await page.locator("main").innerText(), /听写测试词书|I'm here|我在这里/);
   await button(other, "恢复词书").click();
-  await heading(page, "I'm here").waitFor();
+  await heading(page, "听音默写").waitFor();
+  assert.ok(await input(page).isDisabled());
   await other.goto("/account");
   await button(other, "退出登录").waitFor();
-  await button(page, "听音默写").click();
   await button(page, "朗读单词").click();
   await finish(page);
   await input(page).fill("discard this draft");

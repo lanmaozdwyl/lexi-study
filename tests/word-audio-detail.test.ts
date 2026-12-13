@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findWordDetail } from "../lib/word-audio-detail.ts";
+import { findDictation, findWordDetail } from "../lib/word-audio-detail.ts";
 import { applyAnswer, createProgress } from "../lib/study-engine.ts";
 import { addImportedBook } from "../lib/sync-engine.ts";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
@@ -35,4 +35,17 @@ test("look up the exact id and history, excluding archived and other spaces", ()
   assert.equal(findWordDetail(archived, id, book.id), null);
   assert.equal(findWordDetail(createProgress(), id, book.id), null);
   assert.deepEqual(findWordDetail(applyBookUpdate(archived, { bookId: book.id, archived: false }, at), id, null), detail);
+});
+
+test("dictation resolves only valid positions from the current visible book", () => {
+  const state = addImportedBook(createProgress(), book);
+  assert.equal(findDictation(state, "cet4", "1")?.word.word, "allocate");
+  assert.equal(findDictation(state, "cet6", "1")?.word.word, "resilient");
+  for (const item of ["-1", "0", "5", "1.5", "01", null]) {
+    assert.equal(findDictation(state, "cet4", item), null);
+  }
+  assert.equal(findDictation(state, book.id, "1")?.word.id, book.wordIds[0]);
+  const archived = applyBookUpdate(state, { bookId: book.id, archived: true }, at);
+  assert.equal(findDictation(archived, book.id, "1"), null);
+  assert.equal(findDictation(createProgress(), book.id, "1"), null);
 });
