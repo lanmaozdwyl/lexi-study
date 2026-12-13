@@ -12,7 +12,7 @@
 - 预览端口：`41981`，只绑定 `127.0.0.1`
 - `LEXI_APP_ORIGIN` 与 `LEXI_PWA_ORIGIN`：`http://127.0.0.1:41981`
 - 预览隔离：`LEXI_ISOLATED_PREVIEW=1`
-- 阶段　WIP。定向及完整生产检查通过，最新版隔离浏览器专项已发现一个固定样例分母断言错误，报告和代码待修正复验。
+- 阶段　已完成本机验收，交接提交后停止开发写入，等待总协调窗口独立审查。
 
 
 
@@ -114,5 +114,17 @@
 - CET4 分母改为 3 后，首段通过，但第二处再次证明脚本已消耗该书唯一的“提示后纠正”词，随后错误地从空组读取题量字段。失败日志仍是 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling-review-retry.log`。
 - 调整专项的离线步骤为：CET4 拼错组练 retain 并纠正；CET6 拼错后揭晓组练 deliberate；CET4 纠正组对 retain 主动揭晓；CET4 主动揭晓组按两题重练 retain 与 glimpse；CET6 纠正组对 resilient 拼错后返回；最后 CET4 余下的 allocate 拼错并揭晓。目标仍是恰好 9 笔仅含原协议字段的离线重练事件，并维持原题库、正式作答、计划与排期不变。
 - 预计全范围归档前分组为 [2,1,1,1]/9；归档工作室词书后为 [2,0,0,1]/7。须以专项实际结果为准。当前只改专项脚本，产品代码不变；41981 的持续会话仍在运行，下一步重跑脚本，若断言再失败则保留日志、重新核对实际样例后续改。
+
+### 最终验收与独立审查交接 · 2026-12-13
+
+- **完成状态**：分组重练、空状态、触控调整及专项测试通过。修正 `components/spelling-records.tsx` 对完整 review 结果的传参后生产构建通过。最终专项再次通过，此后无未解决测试失败。任务仍只在本 worktree 和临时根内进行。最终代码、测试、交接文档提交后，窗口停止开发写入，等待总协调独立审查。
+- **完整命令**：`npm test` 164/164、`npm run lint`、`npm run build`（51/51 页面）、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality` 均通过。另 `npx next typegen`、`npx tsc --noEmit`、四个改动源码和专项脚本的 ESLint、拼写进度/分组/填空定向单测 11/11 通过。Node 对未声明 package module type 的既有测试文件给出性能提示，不影响检查。详细日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`，构建 ID `MHzmBN8coE6VKAfQUpHr`。
+- **Chrome 159.0.8154.59 浏览器验收**：最新版 `spelling-review` 专项、`study-planner`、`study-reports` 与 `integration-v010` 均通过。实际检查四组和分母、词书筛选、题量、空组及无记录账号、同形词版本、320/390/1280px、键盘触控、关闭开关不记成绩、开启开关只写原协议的拼写重练、九条断网结果补传、重复提交去重、导出一致、归档/恢复、访问撤销、过期、重新登录、退出和换号隔离。样例 revision 为 22→23→32；重放队列仍为 32。正式选择题、错词、收藏、每日目标、学习计划、活动及排期字段核对未变。首次组名检查曾在错误旧构建运行，不计入通过；后来一轮固定样例分母和空组题量断言经修正，最新版专项完整重跑通过。测试首次后台服务连接失败也已改用持续会话重跑，不作为功能失败。
+- **Service Worker 边界**：四项 `public/sw.js`、`public/offline-store.js`、`public/offline-study.js`、`public/offline.html` 的 SHA-256 在浏览器回归前后保持一致。生产构建不需要改这些文件。
+- **截图**：保存在 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/`。分组窄屏 [320px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-320.png>)、标准手机 [390px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-390.png>)、桌面 [1280px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-1280.png>)；另有 [空组提示](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/empty-320.png>)、[长书名](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/long-title-320.png>)、[断网队列](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/queued-390.png>)、[归档状态](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/archived-390.png>) 与填空页三尺寸截图。日志在同级 `browser-final/`。
+- **服务与隔离**：本机预览继续运行于 `http://127.0.0.1:41981/stats#spelling`，仅绑定回环地址，PID 691，构建 ID 如上。使用临时数据 `/tmp/lexi-spelling-review.GyLY5A/database` 和隔离模式。`/stats` HTTP 200。后续若停服，先核对监听 PID 与目录，再在本 worktree 用相同环境变量及 `next start --hostname 127.0.0.1 --port 41981` 恢复；不要原地重建被该服务使用的 `.next`。
+- **边界**：账号与词书为合成测试数据，临时目录可能被系统清理；浏览器尺寸和触控为 Chrome 模拟，未验真机、Safari/WKWebView、真实软键盘或正式账号。未读取、写入或备份正式数据库，未改主目录及其他工作树，未改 README/PLAN/依赖/版本/公共导航或 Service Worker，未合并、推送或发布。主目录原有两份 CSV 和 `tests/integration-browser.mjs` 的 SHA-256 与开工记录一致。
+- **本地轮数**：最终收尾前检查为 51 次模型响应本地估计，低于 80 次预警；服务端计数未核验。
+- **总协调下一步**：使用本分支 `codex/spelling-review` 最终 HEAD 做独立审阅，核对本报告、完整 diff 和专项证据。可由 `git rev-parse codex/spelling-review` 查询准确 SHA。未经审查不合并或清理本 worktree。
 
 - 第三轮脚本因先在已耗尽的纠正组查找题量输入框而超时，日志 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling-review-final.log` 保留。界面在空组隐藏题量表单是预期状态；下一次先点有两词的 CET4 主动揭晓组，再填题量 2。尚未执行该轮之后的队列与隔离断言。

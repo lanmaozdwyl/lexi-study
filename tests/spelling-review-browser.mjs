@@ -258,18 +258,19 @@ try {
   await button(section, "查看自测结果").tap();
   await button(section, "结束自测").tap();
   await controls.waitFor();
-  await expectGroups([1, 2, 1, 0], 4);
+  await expectGroups([1, 1, 1, 0], 3);
   await begin("cet6", 3);
   await answer("deliberate");
   await finish();
   await begin("cet4", 1);
   await reveal.tap();
   await finish();
+  await group(2).tap();
   await count.fill("2");
-  await begin("cet4", 1);
+  await begin("cet4", 2);
   await answer("retain");
   await button(section, "下一个词").click();
-  await answer("resilient");
+  await answer("glimpse");
   await button(section, "查看自测结果").tap();
   await button(section, "结束自测").tap();
   await controls.waitFor();
@@ -277,11 +278,17 @@ try {
   await answer(draft);
   await back.tap();
   await expectGroups([1, 0, 0, 0], 3);
+  await begin("cet4", 0);
+  await answer(draft);
+  await reveal.tap();
+  await finish();
+  await books.selectOption("");
+  await expectGroups([2, 1, 1, 1], 9);
   await layout(page, controls, "queued", [390]);
   const queue = await pending(page);
   const expected = [
-    ["retain", "wrong"], ["retain", "corrected"], ["allocate", "wrong"], ["allocate", "shownAfterWrong"],
-    ["deliberate", "correct"], ["retain", "shown"], ["retain", "correct"], ["glimpse", "correct"], ["resilient", "wrong"],
+    ["retain", "wrong"], ["retain", "corrected"], ["deliberate", "correct"], ["retain", "shown"],
+    ["retain", "correct"], ["glimpse", "correct"], ["resilient", "wrong"], ["allocate", "wrong"], ["allocate", "shownAfterWrong"],
   ];
   assert.deepEqual(queue.map(op => [op.wordId, op.outcome]), expected);
   for (const op of queue) {
@@ -312,8 +319,6 @@ try {
   await verifyDownload(exportPage, savedRetry);
   await submit(primary, account.id, queue);
   assert.deepEqual(await saved(observer), savedRetry);
-  await books.selectOption("");
-  await expectGroups([3, 2, 2, 0], 9);
   console.log("Opt-in, double clicks, 9 offline retry events, all fields, replay, queue and downloads passed.",
     before.revision, enabled.revision, savedRetry.revision);
 
@@ -335,12 +340,12 @@ try {
   assert.equal(await section.locator("li").filter({ hasText: "已归档" }).count(), 2);
   await section.getByText(/查看逐词结果/).tap();
   await books.selectOption("");
-  await expectGroups([3, 1, 1, 0], 7);
+  await expectGroups([2, 0, 0, 1], 7);
   await button(peer, "恢复词书").click();
   await synced(peer);
   await books.locator("option[value='" + studio.id + "']").waitFor({ state: "attached" });
   assert.equal(await field.count(), 0);
-  await expectGroups([3, 2, 2, 0], 9);
+  await expectGroups([2, 1, 1, 1], 9);
   const restored = await saved(observer);
   assert.deepEqual(restored.progress.spelling, savedRetry.progress.spelling);
   assert.equal(restored.revision, savedRetry.revision + 2);
