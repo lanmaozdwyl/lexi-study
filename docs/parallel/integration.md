@@ -95,6 +95,11 @@ kill -TERM "$server_pid"
 
 原集成聊天已结束，核对 `892f3a0` 并合入。与 `cf417e8` 只发生两份交接文档冲突。合并双方记录，保留所有同步与页面修复、0.7.0 版本号和上一轮验证边界。五份专项套件 14/14 通过。将审阅提交 `770f4e2` 的跨页下载联测整理为 `tests/offline-export-browser.mjs`，只运行两项功能已合并的路径，语法和 ESLint 已通过。下阶段在隔离环境运行完整检查和 Chrome 联测。轮数本地估计 68。
 
+### 正式集成后的自动化验收
+
+- `ad1449b` 以 `cf417e8` 和 `892f3a0` 为父提交。用 `git merge-base --is-ancestor` 确认两个交付提交、两个跨页修复及重试专项均在历史中。客户端、API、静态文件与 `892f3a0` 一致。新测试、记录和版本检查保留在本分支。
+- `npm test` 74/74 通过，无跳过。`npm run lint`、`npm run build`（TypeScript、33/33、动态下载接口）、`npm run test:api`（临时库含备份检查，端口 52920）、`npm run test:wordbooks`（基线两本各 50 词，无重复）、`npm run test:ai`（本机模拟服务，真实调用 0 次）、`git diff --check e40dab0 HEAD` 通过。构建使用 `/tmp/lexi-v070.Kd6eUh/build`，不操作主目录。预留本机 3897 做浏览器验证。轮数本地估计 70。
+
 ---
 
 ## 上轮记录 · 词舟 v0.6

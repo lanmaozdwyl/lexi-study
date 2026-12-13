@@ -13,6 +13,8 @@
 
 ## 最新工作与下一步
 
+- `ad1449b` 合并后，全套 74/74、lint、生产构建、临时库 API、基线词书和本地模拟 AI 均通过。接下来在临时服务器上做离线、断网补传、导出与升级联测。
+
 - 2026-12-13 正式集成分支 `codex/integration-v0.7` 保留在 `/Users/lanmao/.codex/worktrees/integration-v0.7/lexi-study`。从 `2168439` 续接，保留 `cf417e8` 的离线重传专项，已合入 `892f3a0` 的 0.7.0 版本和 `b6609d8` 的跨页退出修复。5 份专项套件 14/14 通过，下一步在本目录运行全量回归和浏览器联测。见 [集成记录](docs/parallel/integration.md)。
 
 - **2026-12-13 前序集成记录。** 该聊天挂接 `/Users/lanmao/.codex/worktrees/integration/lexi-study`，分支 `codex/integration`。用 `git log -1 --oneline codex/integration` 查最终提交。主目录 `main` 保持 `e40dab0`，两个未暂存 CSV 和未跟踪的浏览器脚本均已核对 SHA-256，原样保留。没有推送、发布、删除 worktree 或修改正式库。
