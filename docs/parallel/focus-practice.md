@@ -19,3 +19,10 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 - 主目录 main e40dab0 及参考目录 codex/integration-v0.9 b22f2aa 已只读检查。主目录暂存为空，两份 CSV 和未跟踪 tests/integration-browser.mjs 的 SHA-256 与 0.9 集成报告末表一致。保留 3000、41932、41941、41945。初查未发现同任务聊天、分支、工作树、合并、报告、临时根或进程，41961 空闲。新工作树起点核对干净。开工轮数本地估计 3，预警 80。
 - 进行中。仅建立本报告和 HANDOFF，尚无应用测试或服务。下一步离线安装、读本版 Next 指南，分阶段交付组题与单测、/practice 与生词本入口、浏览器验收和交接。仅本轮保存成绩，检查统计、归档、跨账号与语音清理。公共导航、版本、依赖、学习室留给协调窗口。
 - 验收计划包括 npm test、npm run lint、npm run build、npm run test:api、npm run test:wordbooks、npm run test:content、固定数据专项和隔离 Chrome 320/390/1280 宽度，区分设备语音事件、模拟与人工评听。
+
+## 02 · 组题与判分
+
+- 初始化提交 `bf54471`。Node 22.24.0 下 `npm ci --offline --no-audit --no-fund` 安装 357 包，沿用 ESLint 插件既有 peer 提示。最初查找带数字前缀的文档目录未找到，改查安装版 Next 16.5.1 的 app/getting-started 和 api-reference，已读页面与布局、导航、服务端和客户端边界、use client 与 CSS Modules 指南。
+- 新增 `lib/focus-practice.ts`、`tests/focus-practice.test.ts`。仅用在用书和可见 ID，范围与词书取交集。题量 1–100，预告取实际可组题数。目标词来自所选范围，干扰项可从当前空间全部在用词条取，支持单词专项。按拼写合并已知义项，排除同形、相同音标、共享释义、泄露目标拼写及非中文提示，题目保留独立 ID。无安全干扰项跳过，最多 4 项。该规则依赖词库已有释义与音标，不能判断所有自由文本的语义等价。
+- `node --experimental-default-type=module --experimental-strip-types --test tests/focus-practice.test.ts` 8/8，通过同形词、去重、归档、减项、乱序答案、重复点击、切换、重练与隔离检查。专项 ESLint 通过。首次 `tsc --noEmit --incremental false` 缺原有 PageProps、LayoutProps，运行 `node_modules/.bin/next typegen` 后同命令通过。未修改原有页面或配置。日志见 logs/install.log 和 logs/unit.log。
+- 本地轮数估计 18。未启动服务。下一步接入 /practice 和生词本入口，验证交互、听力与结果隔离。
