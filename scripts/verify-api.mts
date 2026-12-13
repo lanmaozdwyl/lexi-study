@@ -5,6 +5,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
+import { prepareWordbookVersion, wordbookDrafts } from "../lib/wordbook-editor.ts";
 import { randomUUID } from "node:crypto";
 
 const probe = createServer();
@@ -70,6 +71,26 @@ try {
   const wordAnswer = { ...op, id: randomUUID(), at: new Date().toISOString(), wordId: customBook.wordIds[0], choiceIndex: customBook.words[0].answerIndex };
   assert.equal((await deviceOne("/api/progress", "POST", { ...payload, operations: [wordAnswer] })).status, 200);
   assert.equal((await deviceTwo("/api/progress")).data.progress.words[customBook.wordIds[0]].correct, 1);
+  const beforeEdit = (await deviceOne("/api/progress")).data.progress;
+  const drafts = wordbookDrafts(customBook);
+  assert.equal(prepareWordbookVersion(beforeEdit, customBook.id, drafts, "未变化", new Date().toISOString()).kind, "unchanged");
+  drafts[0].explanation = "通过编辑器保存的新版本解析。";
+  const editedBook = prepareWordbookVersion(beforeEdit, customBook.id, drafts, "题目编辑新版本", new Date().toISOString()).book;
+  const editOperation = { ...importOperation, id: randomUUID(), at: new Date().toISOString(), book: editedBook };
+  const edited = await deviceOne("/api/progress", "POST", { ...payload, operations: [editOperation] });
+  assert.equal(edited.status, 200, JSON.stringify(edited.data));
+  assert.equal(edited.data.progress.customBooks.length, 2);
+  assert.deepEqual(edited.data.progress.customBooks[0], customBook);
+  assert.deepEqual(edited.data.progress.words, beforeEdit.words);
+  assert.deepEqual(edited.data.progress.activity, beforeEdit.activity);
+  assert.equal(edited.data.progress.words[editedBook.wordIds[0]], undefined);
+  assert.equal((await deviceTwo("/api/progress")).data.progress.customBooks[1].id, editedBook.id);
+  assert.equal((await deviceOne("/api/progress", "POST", { ...payload, operations: [editOperation] })).data.revision, edited.data.revision);
+  const repeatedVersion = await deviceTwo("/api/progress", "POST", { ...payload, operations: [{ ...editOperation, id: randomUUID(), at: new Date().toISOString() }] });
+  assert.equal(repeatedVersion.status, 200);
+  assert.equal(repeatedVersion.data.progress.customBooks.length, 2);
+  assert.deepEqual(repeatedVersion.data.progress.words, beforeEdit.words);
+  assert.equal((await fetch(origin + "/wordbooks/" + customBook.id + "/edit")).status, 200);
   assert.equal((await stranger("/api/progress")).data.progress.customBooks, undefined);
   assert.equal((await stranger("/api/progress", "POST", { accountId: (await stranger("/api/account")).data.account.id, operations: [wordAnswer] })).status, 400);
   const tampered = structuredClone(customBook);
@@ -78,6 +99,7 @@ try {
   const renameOperation = { ...op, id: randomUUID(), at: new Date().toISOString(), type: "wordbook-update", bookId: customBook.id, name: "跨设备词书管理" };
   assert.equal((await deviceOne("/api/progress", "POST", { ...payload, operations: [renameOperation] })).status, 200);
   assert.equal((await deviceTwo("/api/progress")).data.progress.bookMetadata[customBook.id].name, "跨设备词书管理");
+  assert.equal((await deviceTwo("/api/progress", "POST", { ...payload, operations: [{ ...op, id: randomUUID(), at: new Date().toISOString(), type: "preferences", activeWordbook: customBook.id }] })).status, 200);
   const archiveOperation = { ...renameOperation, id: randomUUID(), at: new Date().toISOString(), name: undefined, archived: true };
   const archiveResult = await deviceTwo("/api/progress", "POST", { ...payload, operations: [archiveOperation] });
   assert.equal(archiveResult.status, 200);
@@ -108,7 +130,7 @@ try {
   backup.stdout.on("data", (chunk) => { backupOutput += chunk; });
   assert.equal(await new Promise((resolve) => backup.on("exit", resolve)), 0);
   assert.ok(backupOutput.includes("完整性检查"));
-  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, custom import and practice, content validation, rename/archive/restore sync, page routes and database backup.");
+  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, custom import and practice, editor version save and history preservation, content validation, rename/archive/restore sync, page routes and database backup.");
 } finally {
   server.kill("SIGTERM");
   if (server.exitCode === null) await new Promise<void>((resolve) => server.once("exit", () => resolve()));
