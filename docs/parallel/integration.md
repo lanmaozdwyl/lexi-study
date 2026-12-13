@@ -208,3 +208,7 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 ### 连通 0.9.0 导航、学习过程和账号入口
 
 桌面和移动导航加入生词本，查词保留回车点练并提供详情。首页接入生词本、拼写与焦点词，统计逐词链接到详情。详情可收藏和自评，学习室按需展开设备朗读，作答后显示详情、听写和标记，避免提前展示释义。按当前词的来源书生成跨书听写链接。保留数字键、工具自身的键盘操作及归档保护。账号页交代带入和 JSON 边界。package 与锁文件同步为 0.9.0，依赖未变。npm test 130/130、lint、生产构建 49/49 和临时库 API（59174）通过，下一步全量串行浏览器回归及交叉体验。
+
+### 完成首轮八套浏览器回归
+
+从 a7cda47 导出 rc1 副本，临时端口 41950，rc1-db、rc1-logs、rc1-shots。npm ci、130 项单测、lint、build 49/49、API、双书和三书校验、test:ai 本地模拟通过。Chrome 159 串行通过 content-expansion、offline-export、offline-study、pwa、study-framework、study-planner、word-audio、word-collection 共 8 套。检查 320px 详情与 390px 计划截图。每次脚本后校验 public/sw.js 与 v4 的 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d 一致。41950 已停，下一步补四功能联合流程及真实 0.8 临时库升级试验。
