@@ -1,430 +1,297 @@
-(function runContentTrial() {
-  "use strict";
-
+export function startTrial(materials, api) {
+  const { createPlan, blankResponse, choose, summarize, resultFile } = api;
   const app = document.getElementById("app");
-  const data = JSON.parse(document.getElementById("trial-data").textContent);
-  const { createPlan } = window.ContentTrialCore;
-  const state = {
-    screen: "start",
-    seed: "",
-    plan: null,
-    index: 0,
-    responses: new Map(),
-    draft: null,
-  };
-
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+  const get = id => document.getElementById(id);
+  const on = (id, fn) => get(id).addEventListener("click", fn);
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character]);
+  })[char]);
+  const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+  let session;
+  let current = 0;
 
-  function makeSeed() {
-    return "trial-" + Math.random().toString(36).slice(2, 8);
+  function display(html) {
+    app.innerHTML = html;
+    const heading = app.querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
-  function openTrial(seed) {
-    state.seed = seed.trim() || makeSeed();
-    state.plan = createPlan(state.seed, data);
-    state.index = 0;
-    state.responses.clear();
-    state.draft = null;
-    state.screen = "trial";
-    renderQuestion();
-  }
-
-  function responseCounts() {
-    let answered = 0;
-    let skipped = 0;
-    let uncertain = 0;
-    let doubles = 0;
-    for (const response of state.responses.values()) {
-      if (response.status === "answered") {
-        answered += 1;
-        if (response.selectedIndexes.length === 2) doubles += 1;
-      } else if (response.status === "cannot-judge") {
-        answered += 1;
-        uncertain += 1;
-      } else if (response.status === "skipped") {
-        skipped += 1;
-      }
-    }
-    return { answered, skipped, uncertain, doubles };
-  }
-
-  function loadDraft(item) {
-    const saved = state.responses.get(item.id);
-    state.draft = saved ? {
-      itemId: item.id,
-      selectedIndexes: [...saved.selectedIndexes],
-      status: saved.status,
-      clue: saved.clue,
-      opinion: saved.opinion,
-    } : { itemId: item.id, selectedIndexes: [], status: "unanswered", clue: "", opinion: "" };
-  }
-
-  function captureTextFields() {
-    if (!state.draft) return;
-    state.draft.clue = document.getElementById("clue")?.value ?? state.draft.clue;
-    state.draft.opinion = document.getElementById("opinion")?.value ?? state.draft.opinion;
-  }
-
-  function storeCurrent() {
-    const item = state.plan.items[state.index];
-    captureTextFields();
-    if (state.draft.status === "cannot-judge" || state.draft.selectedIndexes.length > 0 || state.draft.clue.trim() || state.draft.opinion.trim()) {
-      state.responses.set(item.id, {
-        status: state.draft.status === "cannot-judge" ? "cannot-judge" : state.draft.selectedIndexes.length ? "answered" : "unanswered",
-        selectedIndexes: [...state.draft.selectedIndexes],
-        clue: state.draft.clue.trim(),
-        opinion: state.draft.opinion.trim(),
-      });
-    } else {
-      state.responses.delete(item.id);
-    }
-  }
-
-  function setOption(index) {
-    if (!state.draft) state.draft = { selectedIndexes: [], status: "unanswered", clue: "", opinion: "" };
-    if (state.draft.status === "cannot-judge") state.draft.status = "unanswered";
-    const selected = state.draft.selectedIndexes;
-    const existing = selected.indexOf(index);
-    if (existing >= 0) selected.splice(existing, 1);
-    else if (selected.length < 2) selected.push(index);
-    else return false;
-    state.draft.status = selected.length ? "answered" : "unanswered";
-    return true;
-  }
-
-  function renderStart() {
-    state.screen = "start";
-    app.innerHTML = `
-      <section class="panel" aria-labelledby="start-title">
-        <p class="eyebrow">11 道候选 · 22 次独立试做</p>
-        <h2 id="start-title">先看语境，再选词义</h2>
-        <p class="lead">每道候选会以两个版本分别出现。作答时不显示版本名称、正确标记或编写理由，完成后再集中揭晓。</p>
-        <p class="notice">后出现的版本会受到前一次作答的练习影响。结果只按现有目标释义进行程序比对，不能代替真实学习者反馈或专业审校。</p>
-        <p>可选择一个答案，也可选择两个答案并记录双解意见。无法判断的题目可以单独标记。语境线索和题面意见均为可选内容。</p>
-        <form class="seed-form" id="seed-form">
-          <label class="field-label" for="seed">试做种子
-            <input id="seed" name="seed" maxlength="80" autocomplete="off" placeholder="留空时自动生成">
-          </label>
-          <button class="primary" type="submit">开始试做</button>
-        </form>
-        <p class="subtle">填写同一个种子会复现题目和选项顺序。种子只用于排列，不用作身份标识。</p>
-      </section>`;
-    document.getElementById("seed-form").addEventListener("submit", event => {
+  function home() {
+    session = null;
+    current = 0;
+    display(`
+      <section class="sheet">
+        <div class="intro">
+          <div>
+            <p class="kicker">11 个词　/　2 轮　/　22 题</p>
+            <h1>一句话，几种理解？</h1>
+            <p>试试只凭语境能猜出什么，再看目标词和四个选项。两种写法会分开出现，结束后再一起揭晓。</p>
+          </div>
+          <svg class="sea" viewBox="0 0 250 165" aria-hidden="true">
+            <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="#d28d43" stroke-width="1"/>
+            </pattern></defs>
+            <circle cx="167" cy="64" r="53" fill="#ffcf85"/>
+            <path d="M63 45q9-4 15 4 4-10 14-10m-53 27q7-3 13 3 2-7 10-8" fill="none" stroke="#175345" stroke-width="2.5"/>
+            <path fill="#8bc5b1" d="M34 119q30-37 78-23l65 8q33-35 65 15z"/>
+            <path fill="#428672" d="M10 118q38-6 69-22t73 10q60-15 92 12z"/>
+            <path d="M135 24v96" stroke="#133f3a" stroke-width="3"/>
+            <path d="M135 26l-21 7 21 5" fill="#ce542f"/>
+            <path d="M130 39L78 109h52z" fill="#fffef6" stroke="#174c41" stroke-width="2"/>
+            <path d="M140 55l38 54h-38z" fill="#fff3d6" stroke="#174c41" stroke-width="2"/>
+            <path d="M144 68l26 37h-26z" fill="url(#hatch)"/>
+            <path d="M67 114h128l-20 16H90z" fill="#153e38"/>
+            <path d="M20 126q13 6 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0M36 136q13 6 26 0t26 0 26 0 26 0 26 0 26 0 26 0M70 147q13 6 26 0t26 0 26 0 26 0" stroke="#24775f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="body">
+          <h2>开始前</h2>
+          <p>每题可选一项。如果两项都说得通，请同时选中并写下理由。也可以标记「无法判断」或跳过。</p>
+          <p class="hint">第二轮可能受第一轮的练习影响。请按当下判断作答，尽量注明你依据的句中线索。</p>
+          <form id="setup" autocomplete="off">
+            <div class="settings">
+              <fieldset><legend>记录用途</legend>
+                <div class="switch">
+                  <label><input type="radio" name="mode" value="demo" checked>演示测试</label>
+                  <label><input type="radio" name="mode" value="review">人工意见（自行选择）</label>
+                </div>
+              </fieldset>
+              <div>
+                <label class="label" for="seed">随机种子</label>
+                <div class="row seed">
+                  <input id="seed" inputmode="numeric" required pattern="[0-9]{1,10}" value="${randomSeed()}" aria-describedby="seed-help">
+                  <button type="button" id="change">换一组</button>
+                </div>
+              </div>
+            </div>
+            <p class="small" id="seed-help">相同数字可复现题序和选项顺序。请勿在种子或意见中填写个人信息。</p>
+            <button type="submit" class="primary wide">开始试做 <span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+      </section>`);
+    const seed = get("seed");
+    on("change", () => {
+      seed.value = String(randomSeed());
+      seed.setCustomValidity("");
+    });
+    seed.oninput = () => seed.setCustomValidity("");
+    get("setup").onsubmit = event => {
       event.preventDefault();
-      openTrial(document.getElementById("seed").value);
-    });
-  }
-
-  function optionMarkup(item, index) {
-    const selected = state.draft.selectedIndexes.includes(index);
-    return `<button class="choice" type="button" data-option="${index}" aria-pressed="${selected}">
-      <span class="choice-number" aria-hidden="true">${index + 1}</span><span>${escapeHtml(item.options[index])}</span>
-    </button>`;
-  }
-
-  function updateCounters() {
-    for (const [field, max] of [["clue", 180], ["opinion", 400]]) {
-      const input = document.getElementById(field);
-      const counter = document.getElementById(field + "-counter");
-      if (input && counter) counter.textContent = `${input.value.length}/${max}`;
-    }
-  }
-
-  function renderQuestion(keepDraft = false) {
-    const item = state.plan.items[state.index];
-    if (!keepDraft || state.draft?.itemId !== item.id) loadDraft(item);
-    const counts = responseCounts();
-    app.innerHTML = `
-      <section class="panel trial-panel" aria-labelledby="question-title">
-        <div class="progress-line">
-          <span class="round-label">第 ${item.round} 轮</span>
-          <progress value="${state.index + 1}" max="${state.plan.items.length}" aria-label="试做进度"></progress>
-          <span>${state.index + 1} / ${state.plan.items.length}</span>
-        </div>
-        <h2 class="question-title" id="question-title">根据语境选择合适的词义</h2>
-        <p class="target-word" lang="en">${escapeHtml(item.word)}</p>
-        <blockquote lang="en">${escapeHtml(item.context)}</blockquote>
-        <div class="choices" aria-label="词义选项">${item.options.map((_, index) => optionMarkup(item, index)).join("")}</div>
-        <p class="selection-note" id="selection-note">已选 ${state.draft.selectedIndexes.length} 项，可选一项作答，或选两项记录双解。</p>
-        <div class="uncertain"><button type="button" id="cannot-judge" aria-pressed="${state.draft.status === "cannot-judge"}">无法判断</button><span>无法判断会单独记录，不参与对错统计。</span></div>
-        <div class="opinion-grid">
-          <label class="field-label" for="clue">你注意到的语境线索
-            <textarea id="clue" maxlength="180" placeholder="例如，句中哪个动作或信息帮助你判断？">${escapeHtml(state.draft.clue)}</textarea>
-            <span class="counter" id="clue-counter">0/180</span>
-          </label>
-          <label class="field-label" for="opinion">对题面或语境的意见
-            <textarea id="opinion" maxlength="400" placeholder="可记录另一种合理解释或改写建议。请勿填写姓名或联系方式。">${escapeHtml(state.draft.opinion)}</textarea>
-            <span class="counter" id="opinion-counter">0/400</span>
-          </label>
-        </div>
-        <div class="nav-row">
-          <button type="button" id="previous" ${state.index === 0 ? "disabled" : ""}>上一题</button>
-          <button type="button" id="skip">跳过本题</button>
-          <span class="spacer"></span>
-          <span class="subtle">已记录 ${counts.answered} 题</span>
-          <button type="button" class="primary" id="next">${state.index === state.plan.items.length - 1 ? "提交并完成试做" : "确认并继续"}</button>
-          <button type="button" class="finish-link" id="finish-early">结束并揭晓</button>
-        </div>
-      </section>
-      <dialog id="finish-dialog" aria-labelledby="finish-title">
-        <h2 id="finish-title">结束本次试做？</h2>
-        <p>已记录 ${counts.answered} 题，当前题目和其余未答题目会按现有状态保留。结束后将揭晓题号、版本与编写理由。</p>
-        <div class="nav-row"><button type="button" id="keep-going">继续试做</button><button type="button" class="primary" id="confirm-finish">结束并查看结果</button></div>
-      </dialog>`;
-    updateCounters();
-
-    for (const button of app.querySelectorAll("[data-option]")) {
-      button.addEventListener("click", () => {
-        const index = Number(button.dataset.option);
-        if (state.draft.selectedIndexes.length === 2 && !state.draft.selectedIndexes.includes(index)) {
-          document.getElementById("selection-note").textContent = "最多选择两个词义，用于记录双解意见。";
-          return;
-        }
-        captureTextFields();
-        setOption(index);
-        renderQuestion(true);
-        document.querySelector(`[data-option="${index}"]`)?.focus();
-      });
-    }
-
-    document.getElementById("cannot-judge").addEventListener("click", () => {
-      captureTextFields();
-      if (state.draft.status === "cannot-judge") {
-        state.draft.status = "unanswered";
-      } else {
-        state.draft.status = "cannot-judge";
-        state.draft.selectedIndexes = [];
-      }
-      renderQuestion(true);
-      document.getElementById("cannot-judge").focus();
-    });
-
-    for (const field of ["clue", "opinion"]) {
-      document.getElementById(field).addEventListener("input", event => {
-        state.draft[field] = event.currentTarget.value;
-        updateCounters();
-      });
-    }
-
-    document.getElementById("next").addEventListener("click", () => {
-      const valid = state.draft.status === "cannot-judge" || state.draft.selectedIndexes.length > 0;
-      if (!valid) {
-        document.getElementById("selection-note").textContent = "请先选择词义、标记无法判断，或跳过本题。";
+      if (Number(seed.value) > 0xffffffff) {
+        seed.setCustomValidity("请填写 0 到 4294967295 之间的整数。");
+        seed.reportValidity();
         return;
       }
-      storeCurrent();
-      advance();
-    });
-    document.getElementById("skip").addEventListener("click", () => {
-      captureTextFields();
-      state.responses.set(item.id, {
-        status: "skipped", selectedIndexes: [], clue: state.draft.clue.trim(), opinion: state.draft.opinion.trim(),
-      });
-      advance();
-    });
-    document.getElementById("previous").addEventListener("click", () => {
-      if (state.index === 0) return;
-      storeCurrent();
-      state.index -= 1;
-      renderQuestion();
-      app.focus();
-    });
-    document.getElementById("finish-early").addEventListener("click", () => {
-      document.getElementById("finish-dialog").showModal();
-    });
-    document.getElementById("keep-going").addEventListener("click", () => document.getElementById("finish-dialog").close());
-    document.getElementById("confirm-finish").addEventListener("click", () => {
-      storeCurrent();
-      document.getElementById("finish-dialog").close();
-      showReady();
-    });
-    app.focus();
-  }
-
-  function advance() {
-    if (state.index + 1 >= state.plan.items.length) showReady();
-    else {
-      state.index += 1;
-      renderQuestion();
-      app.focus();
-    }
-  }
-
-  function showReady() {
-    state.screen = "ready";
-    const counts = responseCounts();
-    const notRecorded = state.plan.items.length - counts.answered - counts.skipped;
-    app.innerHTML = `
-      <section class="panel" aria-labelledby="ready-title">
-        <p class="eyebrow">试做种子 · ${escapeHtml(state.seed)}</p>
-        <h2 id="ready-title">已完成当前试做</h2>
-        <p class="lead">现在可以统一查看候选编号、两个版本和作者提供的理由。所有结果只作为这次本地试做的记录。</p>
-        <div class="summary-grid">
-          <div class="summary-tile"><strong>${counts.answered}</strong><span>已作答或无法判断</span></div>
-          <div class="summary-tile"><strong>${counts.skipped + notRecorded}</strong><span>跳过或尚未作答</span></div>
-          <div class="summary-tile"><strong>${counts.doubles}</strong><span>双解记录</span></div>
-        </div>
-        <p class="notice">揭晓后显示的程序比对只检查是否选中当前目标释义。它不会判断另一选项在句子里是否也说得通。</p>
-        <div class="nav-row"><button type="button" id="review-last">返回试做</button><span class="spacer"></span><button type="button" class="primary" id="reveal">揭晓结果与理由</button></div>
-      </section>`;
-    document.getElementById("review-last").addEventListener("click", () => {
-      renderQuestion();
-      app.focus();
-    });
-    document.getElementById("reveal").addEventListener("click", renderResults);
-  }
-
-  function responseDescription(item, key) {
-    const response = state.responses.get(item.id);
-    if (!response || response.status === "skipped") return { label: "未作答", selected: [], comparison: "没有程序比对结果。" };
-    if (response.status === "cannot-judge") return { label: "无法判断", selected: [], comparison: "没有程序比对结果。" };
-    const selected = response.selectedIndexes.map(index => item.options[index]);
-    const includesTarget = selected.includes(key.meaning);
-    if (selected.length === 2) {
-      return {
-        label: "记录双解",
-        selected,
-        comparison: includesTarget ? "两个选择中包含当前目标释义。" : "所选内容与当前目标释义不一致。",
+      const plan = createPlan(Number(seed.value), materials);
+      session = {
+        mode: new FormData(event.target).get("mode"), seed: Number(seed.value),
+        materialsSha256: materials.materialsSha256, plan, responses: plan.map(blankResponse),
       };
-    }
-    return {
-      label: includesTarget ? "符合当前目标释义" : "未选中当前目标释义",
-      selected,
-      comparison: includesTarget ? "所选词义与当前目标释义文字相同。" : "所选词义与当前目标释义文字不同。",
+      question();
     };
   }
 
-  function renderVersion(item, key, label) {
-    const response = state.responses.get(item.id);
-    const result = responseDescription(item, key);
-    const notes = response && (response.clue || response.opinion) ? `
-      <p class="result-meta"><strong>语境线索</strong></p><p class="result-notes">${escapeHtml(response.clue || "未填写")}</p>
-      <p class="result-meta"><strong>题面意见</strong></p><p class="result-notes">${escapeHtml(response.opinion || "未填写")}</p>` : `<p class="result-meta">未记录语境线索或题面意见。</p>`;
-    return `<section class="result-version">
-      <h4>${label}</h4>
-      <blockquote lang="en">${escapeHtml(item.context)}</blockquote>
-      <p class="result-meta">作答状态为 ${result.label}</p>
-      <p><strong>所选词义</strong> ${result.selected.length ? result.selected.map(escapeHtml).join("、") : "未选择"}</p>
-      <p class="result-meta">${result.comparison} 程序仅按当前目标释义比对，不判断语境内的其他解读。</p>
-      ${notes}
-      <p class="key-answer"><strong>当前目标释义</strong> ${escapeHtml(key.meaning)}<br><strong>当前解析</strong> ${escapeHtml(key.explanation)}</p>
-    </section>`;
+  function modeLabel() {
+    return session.mode === "demo" ? "演示测试" : "人工意见（自选标记）";
   }
 
-  function renderResults() {
-    state.screen = "results";
-    const groups = new Map();
-    for (const item of state.plan.items) {
-      const key = data.reveal[item.id];
-      if (!groups.has(key.code)) groups.set(key.code, {});
-      groups.get(key.code)[key.version] = { item, key };
-    }
-    const orderedCodes = [...groups.keys()].sort((left, right) => {
-      const book = left[0].localeCompare(right[0]);
-      return book || Number(left.slice(1)) - Number(right.slice(1));
-    });
-    const counts = responseCounts();
-    app.innerHTML = `
-      <section class="panel" aria-labelledby="results-title">
-        <p class="eyebrow">试做种子 · ${escapeHtml(state.seed)}</p>
-        <h2 id="results-title">本次试做记录</h2>
-        <p class="result-intro">后出现的版本受到前次作答的练习影响。程序比对只按当前目标释义进行，不代表候选通过审校。</p>
-        <div class="summary-grid">
-          <div class="summary-tile"><strong>${counts.answered}</strong><span>已作答或无法判断</span></div>
-          <div class="summary-tile"><strong>${counts.doubles}</strong><span>双解记录</span></div>
-          <div class="summary-tile"><strong>${counts.skipped}</strong><span>跳过题目</span></div>
+  function question() {
+    const { plan, responses } = session;
+    const { draft, masked, options, round } = plan[current];
+    const response = responses[current];
+    const full = escape(masked).replaceAll("______", `<mark>${escape(draft.word)}</mark>`);
+    const last = current === plan.length - 1;
+    const shown = response.opened;
+    const choices = shown ? `
+      <div class="choices" role="group" aria-label="词义选项">
+        ${options.map((value, i) => `<button data-choice="${i}" aria-pressed="false">
+          <kbd>${i + 1}</kbd>${escape(value)}<span aria-hidden="true">✓</span></button>`).join("")}
+      </div>
+      <div class="row feedback">
+        <button id="unsure" aria-pressed="false">无法判断</button>
+        <span id="message" class="small" role="status"></span>
+      </div>
+      <div class="notes">
+        <label>语境线索 <span>选填</span>
+          <textarea id="clue" maxlength="180" rows="2" placeholder="哪些词句帮助了你？" aria-label="语境线索"></textarea>
+        </label>
+        <label>简短意见 <span>选填</span>
+          <textarea id="opinion" maxlength="400" rows="2" placeholder="另一项为什么也合适？" aria-label="简短意见"></textarea>
+        </label>
+      </div>` : `
+      <label class="label" for="guess">你的补法 <span>选填</span></label>
+      <input id="guess" maxlength="100" placeholder="写下想到的词或短语，可填多个" autocomplete="off">
+      <p class="small">查看选项后会保留这次直觉判断，不能再修改。补法不计分。</p>`;
+
+    display(`
+      <section class="sheet body">
+        <div class="row progress">
+          <span class="kicker">第 ${round} 轮 <span>· ${modeLabel()}</span></span>
+          <span class="number"><b>${current + 1}</b> / ${plan.length}</span>
         </div>
-        <p class="notice">“候选编写理由”来自候选稿，不是教师或其他审阅者的结论。请结合真实人工意见复核。</p>
-        <div id="results-list">${orderedCodes.map(code => {
-          const versions = groups.get(code);
-          const first = versions.original || versions.proposed;
-          return `<details class="result-item" open><summary>${code} · ${escapeHtml(first.item.word)}</summary>
-            <div class="result-body">
-              ${versions.original ? renderVersion(versions.original.item, versions.original.key, "原题") : ""}
-              ${versions.proposed ? renderVersion(versions.proposed.item, versions.proposed.key, "建议稿") : ""}
-              <p class="author-reason"><strong>候选编写理由（作者自述，待独立审核）</strong><br>${escapeHtml(first.key.reason)}</p>
-            </div>
-          </details>`;
-        }).join("")}</div>
-        <div class="result-actions"><button type="button" class="primary" id="export">导出匿名 JSON</button><button type="button" id="clear">清空并重新开始</button></div>
+        <progress value="${current + 1}" max="${plan.length}" aria-label="当前题号"></progress>
+        <h1>${shown ? "标出的词在句中是什么意思？" : "空白处可以填什么？"}</h1>
+        <blockquote lang="en">${shown ? full : escape(masked)}</blockquote>
+        ${choices}
+        <div class="actions">
+          <button id="previous" ${current === 0 ? "disabled" : ""}>上一题</button>
+          <button id="skip">跳过</button>
+          <button id="next" class="primary">${shown ? (last ? "核对进度" : "下一题") : "查看单词和选项"} <span aria-hidden="true">→</span></button>
+        </div>
       </section>
-      <dialog id="clear-dialog" aria-labelledby="clear-title">
-        <h2 id="clear-title">清除本次试做？</h2>
-        <p>清除后，当前页面内存中的选择和意见都会丢弃。</p>
-        <div class="nav-row"><button type="button" id="keep-results">返回结果</button><button type="button" class="primary" id="confirm-clear">清空并重新开始</button></div>
-      </dialog>`;
-    document.getElementById("export").addEventListener("click", exportResults);
-    document.getElementById("clear").addEventListener("click", () => document.getElementById("clear-dialog").showModal());
-    document.getElementById("keep-results").addEventListener("click", () => document.getElementById("clear-dialog").close());
-    document.getElementById("confirm-clear").addEventListener("click", () => {
-      const seed = state.seed;
-      document.getElementById("clear-dialog").close();
-      state.responses.clear();
-      state.index = 0;
-      state.plan = null;
-      state.draft = null;
-      state.screen = "start";
-      renderStart();
-      const input = document.getElementById("seed");
-      input.value = seed;
-      input.focus();
+      <div class="row below">
+        <span>${shown ? "数字键 1–4 选择，Enter 继续" : "每个词会在两轮中各出现一次"}</span>
+        <button class="link" id="finish">提前结束</button>
+      </div>`);
+    for (const name of shown ? ["clue", "opinion"] : ["guess"]) {
+      const field = get(name);
+      field.value = response[name];
+      field.oninput = () => { response[name] = field.value; };
+    }
+    function updateSelection(index) {
+      const limit = index !== undefined && choose(response, index) === false;
+      app.querySelectorAll("[data-choice]").forEach((button, i) => {
+        button.setAttribute("aria-pressed", String(response.selected.includes(i)));
+      });
+      get("unsure").setAttribute("aria-pressed", String(response.status === "cannot-judge"));
+      const status = response.status === "cannot-judge" ? "已标记无法判断" :
+        response.status === "skipped" ? "已跳过，可重新选择" :
+        ["可选一项，或选两项记录双解", "已选一项，可再选一项记录双解", "已记录双解，可再次点选取消"][response.selected.length];
+      get("message").textContent = limit ? "最多选两项。请先取消其中一项。" : status;
+    }
+    if (shown) {
+      updateSelection();
+      app.querySelectorAll("[data-choice]").forEach((button, i) => {
+        button.onclick = () => updateSelection(i);
+      });
+      on("unsure", () => updateSelection(null));
+    }
+    const advance = () => {
+      if (last) check();
+      else { current++; question(); }
+    };
+    on("previous", () => { current--; question(); });
+    on("skip", () => {
+      response.status = "skipped";
+      response.selected = [];
+      advance();
     });
+    on("next", () => {
+      if (!shown) {
+        response.opened = true;
+        question();
+      } else if (response.status === "unanswered") {
+        get("message").textContent = "请选择词义、标记无法判断或跳过。";
+      } else advance();
+    });
+    on("finish", check);
   }
 
-  function exportResults() {
-    const answers = state.plan.items.map(item => {
-      const key = data.reveal[item.id];
-      const response = state.responses.get(item.id);
-      const selectedAnswers = response?.status === "answered"
-        ? response.selectedIndexes.map(index => item.options[index]) : [];
-      const targetIncluded = selectedAnswers.includes(key.meaning);
-      return {
-        code: key.code,
-        version: key.version,
-        word: item.word,
-        context: item.context,
-        status: response?.status ?? "unanswered",
-        selectedAnswers,
-        targetIncluded: response?.status === "answered" ? targetIncluded : null,
-        clue: response?.clue ?? "",
-        opinion: response?.opinion ?? "",
-      };
+  function stats() {
+    const { single, double, uncertain, skipped, unanswered } = summarize(session.responses);
+    const fields = { 单选: single, 双解: double, 无法判断: uncertain, 跳过: skipped, 未作答: unanswered };
+    return `<dl>${Object.entries(fields).map(([key, value]) =>
+      `<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
+  }
+
+  function check() {
+    const { responses } = session;
+    const recover = responses.findIndex(r => r.status === "unanswered" || r.status === "skipped");
+    const anyAnswer = responses.some(r => r.status === "answered" || r.status === "cannot-judge");
+    display(`<section class="sheet body">
+      <p class="kicker">${modeLabel()} · 种子 ${session.seed}</p>
+      <h1>揭晓前，核对进度</h1>
+      ${stats()}
+      <p>${anyAnswer ? "揭晓后，本轮选择和意见将锁定。未作答和跳过的题目会单独列出。" :
+        "请至少作答一题或标记一次无法判断，再揭晓结果。"}</p>
+      <div class="actions">
+        <button id="back">继续试做</button>
+        ${recover >= 0 ? '<button id="recover">回到漏答题</button>' : ""}
+        <button id="reveal" class="primary" ${anyAnswer ? "" : "disabled"}>揭晓结果与理由</button>
+      </div>
+    </section>`);
+    on("back", question);
+    if (recover >= 0) on("recover", () => { current = recover; question(); });
+    on("reveal", results);
+  }
+
+  function versionSummary(code, version) {
+    const i = session.plan.findIndex(p => p.code === code && p.version === version);
+    const { draft, round, options } = session.plan[i];
+    const { status, selected, guess, clue, opinion } = session.responses[i];
+    const chosen = selected.map(index => options[index]);
+    const match = chosen.includes(draft.meaning);
+    const answer = status === "answered"
+      ? (chosen.length === 2 ? "双解 · " : "") + chosen.join("、") + (match ? "（含目标义）" : "（未含目标义）")
+      : { "cannot-judge": "无法判断", skipped: "跳过", unanswered: "未作答" }[status];
+    const comments = [["补法", guess], ["线索", clue], ["意见", opinion]].filter(([, value]) => value);
+    return `<article>
+      <h3>${version === "original" ? "原题" : "建议稿"} <small>第 ${round} 轮 · 第 ${i + 1} 题</small></h3>
+      <p lang="en">${escape(draft.context)}</p>
+      <p>选项　${options.map(escape).join(" / ")}</p>
+      <p><b>你的判断</b>　${escape(answer)}</p>
+      ${comments.map(([label, text]) => `<p class="note"><b>${label}</b>　${escape(text)}</p>`).join("")}
+      <p class="answer"><b>目标义　${escape(draft.meaning)}</b><br>${escape(draft.explanation)}</p>
+    </article>`;
+  }
+
+  function results() {
+    display(`<section class="sheet body">
+      <p class="kicker">${modeLabel()} · 种子 ${session.seed}</p>
+      <h1>逐题对照</h1>
+      <p>${session.mode === "demo" ? "本次为演示测试，请与人工意见分开保存。" : "本次为个人试做记录，未经过专业审校。"}
+        第二轮可能有练习效应。程序只比对目标义，其他选项是否合理还需独立复核。</p>
+      ${stats()}
+      <label class="opt"><input type="checkbox" id="notes">附上补法、线索和意见（请先移除个人信息）</label>
+      <div class="row exports">
+        <button class="primary" id="export">导出匿名 JSON</button>
+        <button id="clear">清空并重新开始</button>
+      </div>
+      <div class="results">${materials.pairs.map(({ code, reason, original }, i) =>
+        `<details ${i === 0 ? "open" : ""}>
+          <summary>${code}　<span lang="en">${escape(original.draft.word)}</span></summary>
+          <div class="pair">${versionSummary(code, "original")}${versionSummary(code, "proposed")}</div>
+          <p class="reason"><b>候选编写理由 · 待审</b><br>${escape(reason)}</p>
+        </details>`).join("")}
+      </div>
+      <dialog id="dialog" aria-labelledby="clear-heading">
+        <h2 id="clear-heading">清空本次记录？</h2>
+        <p>选择和意见将从页面清除。已经下载的文件会保留。</p>
+        <div class="row"><button id="cancel" autofocus>保留记录</button><button id="confirm" class="primary">确认清空</button></div>
+      </dialog>
+    </section>`);
+    on("clear", () => get("dialog").showModal());
+    on("cancel", () => get("dialog").close());
+    on("confirm", () => { get("dialog").close(); home(); });
+    on("export", () => {
+      const payload = resultFile(session, get("notes").checked);
+      const link = document.createElement("a");
+      const file = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
+      const url = URL.createObjectURL(file);
+      link.href = url;
+      link.download = `content-trial-${session.mode}-${session.seed}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-    const payload = {
-      format: "lexi-content-trial-results",
-      schemaVersion: 1,
-      seed: state.seed,
-      responses: answers,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "content-trial-results.json";
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   document.addEventListener("keydown", event => {
-    if (state.screen !== "trial") return;
-    const target = event.target;
-    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+    if (!get("next") || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.target.closest("input, textarea, dialog, [contenteditable]")) return;
     if (/^[1-4]$/.test(event.key)) {
-      const index = Number(event.key) - 1;
-      if (setOption(index)) {
-        renderQuestion(true);
-        app.focus();
-      } else {
-        const note = document.getElementById("selection-note");
-        if (note) note.textContent = "最多选择两个词义，用于记录双解意见。";
+      const option = app.querySelector(`[data-choice="${Number(event.key) - 1}"]`);
+      if (option) {
+        event.preventDefault();
+        option.click();
+        get("next").focus({ preventScroll: true });
       }
-    } else if (event.key === "Enter" && (target === document.body || target === app)) {
+    } else if (event.key === "Enter" && !event.target.closest("button")) {
       event.preventDefault();
-      document.getElementById("next")?.click();
+      get("next").click();
     }
   });
-
-  renderStart();
-})();
+  window.addEventListener("pagehide", home);
+  home();
+}

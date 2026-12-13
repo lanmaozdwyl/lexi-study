@@ -1,109 +1,61 @@
 import assert from "node:assert/strict";
-import { readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, readFile, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { recallSentence } from "../lib/recall.ts";
 import { loadQualityInputs, verifyContentQuality } from "./verify-content-quality.mts";
 
-const expectedCodes = ["D05", "D09", "D13", "D16", "D30", "D36", "D38", "D43", "D49", "S23", "S41"];
-const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = fileURLToPath(new URL("../", import.meta.url));
 
-export type TrialQuestion = {
-  id: string;
-  word: string;
-  context: string;
-  choices: string[];
-};
-
-export type TrialReveal = {
-  code: string;
-  version: "original" | "proposed";
-  meaning: string;
-  explanation: string;
-  reason: string;
-};
-
-export type TrialDataset = {
-  questions: TrialQuestion[];
-  reveal: Record<string, TrialReveal>;
-};
-
-const inputPromise = loadQualityInputs();
-
-export async function buildTrialDataset(): Promise<TrialDataset> {
-  const inputs = await inputPromise;
-  const { books } = verifyContentQuality(inputs);
-  assert.deepEqual(inputs.candidates.map(candidate => candidate.code).sort(), expectedCodes);
-  const questions: TrialQuestion[] = [];
-  const reveal: Record<string, TrialReveal> = {};
-
-  for (const candidate of inputs.candidates) {
-    const bookIndex = candidate.code.startsWith("D") ? 0 : 1;
-    const wordIndex = Number(candidate.code.slice(1)) - 1;
-    const sourceWord = books[bookIndex].words[wordIndex];
-    assert.ok(sourceWord, `${candidate.code} 原题行缺失`);
-    assert.equal(sourceWord.id, candidate.wordId, `${candidate.code} 原题编号未匹配`);
-    assert.equal(sourceWord.choices[sourceWord.answerIndex], candidate.original.meaning);
-
-    for (const [version, draft] of [["original", candidate.original], ["proposed", candidate.proposed]] as const) {
-      const id = `${candidate.code}.${version}`;
-      const choices = version === "original" ? [...sourceWord.choices] : [draft.distractor1, draft.distractor2, draft.distractor3];
-      const answerIndex = sourceWord.answerIndex;
-      if (version === "proposed") choices.splice(answerIndex, 0, draft.meaning);
-      assert.equal(choices.length, 4, `${id} 应有四项`);
-      assert.equal(choices[answerIndex], draft.meaning, `${id} 正确选项映射错误`);
-      questions.push({ id, word: draft.word, context: draft.context, choices: [...choices] });
-      reveal[id] = { code: candidate.code, version, meaning: draft.meaning, explanation: draft.explanation, reason: candidate.reason };
+export async function buildTrialDataset() {
+  const input = await loadQualityInputs();
+  // Pins the CSV bytes and IDs, both ten-column versions, review status and edition strategy.
+  const { books } = verifyContentQuality(input);
+  const pairs = [...input.candidates].sort((a, b) => a.code < b.code ? -1 : 1).map(candidate => {
+    const { code, reason, original, proposed } = candidate;
+    const source = books[code.startsWith("D") ? 0 : 1].words[Number(code.slice(1)) - 1];
+    function form(draft: typeof original) {
+      const choices = [draft.distractor1, draft.distractor2, draft.distractor3];
+      choices.splice(source.answerIndex, 0, draft.meaning);
+      if (draft === original) assert.deepEqual(choices, source.choices, code);
+      assert.equal(choices[source.answerIndex], source.meaning, code);
+      return { draft, choices, answerIndex: source.answerIndex, masked: recallSentence(draft) };
     }
-  }
-  assert.equal(questions.length, 22);
-  return { questions, reveal };
+    return { code, reason, original: form(original), proposed: form(proposed) };
+  });
+  const materialsSha256 = createHash("sha256").update(JSON.stringify(pairs)).digest("hex");
+  return { pairs, materialsSha256 };
 }
 
-export async function buildHtml(): Promise<string> {
-  const template = await readFile(join(sourceRoot, "tools/content-trial/index.html"), "utf8");
-  const styles = await readFile(join(sourceRoot, "tools/content-trial/styles.css"), "utf8");
-  const core = await readFile(join(sourceRoot, "tools/content-trial/core.js"), "utf8");
-  const app = await readFile(join(sourceRoot, "tools/content-trial/app.js"), "utf8");
-  const dataset = await buildTrialDataset();
-  const json = JSON.stringify(dataset).replaceAll("<", "\\u003c");
-  const html = template
-    .replace("__INLINE_STYLES__", styles)
-    .replace("__TRIAL_DATA__", json)
-    .replace("__INLINE_CORE__", core)
-    .replace("__INLINE_APP__", app);
-  assert.doesNotMatch(html, /__[A-Z_]+__/u, "静态模板存在未替换标记");
-  assert.match(html, /<!doctype html>/iu);
-  assert.ok(!html.includes("<script src=") && !html.includes("<link rel="), "离线文件不能引用外部脚本或样式");
-  return html;
+export async function buildHtml() {
+  const read = (name: string) => readFile(join(root, "tools/content-trial", name), "utf8");
+  const [template, css, core, app, materials] = await Promise.all([
+    read("index.html"), read("styles.css"), read("core.js"), read("app.js"), buildTrialDataset(),
+  ]);
+  // Inline a single module. No file: imports, network resources or global answer key.
+  const packed = Buffer.from(JSON.stringify(materials)).toString("base64");
+  const contents: Record<string, string> = { CSS: css, CORE: core, APP: app, MATERIALS: packed };
+  return template.replace(/__(CSS|CORE|APP|MATERIALS)__/g, (_, key) => contents[key]);
 }
 
-export async function resolveOutputDirectory(argument?: string): Promise<string> {
-  const requested = argument || process.env.LEXI_CONTENT_TRIAL_OUT;
-  assert.ok(requested && isAbsolute(requested), "请使用绝对路径指定输出目录");
-  const output = resolve(requested);
-  const realTemporaryRoot = await realpath(tmpdir());
-  const realOutputParent = await realpath(dirname(output));
-  assert.equal(realOutputParent === realTemporaryRoot || realOutputParent.startsWith(realTemporaryRoot + sep), true,
-    "输出目录必须位于系统临时目录");
-  const parts = relative(realTemporaryRoot, output).split(sep);
-  assert.ok(parts[0]?.startsWith("lexi-content-trial."), "输出目录必须位于 lexi-content-trial.* 临时根内");
-  assert.notEqual(output, sourceRoot, "不能把生成文件写回源工作树根目录");
-  return output;
-}
-
-async function main() {
-  const argumentIndex = process.argv.indexOf("--out");
-  const outputArgument = argumentIndex >= 0 ? process.argv[argumentIndex + 1] : undefined;
-  const outputDirectory = await resolveOutputDirectory(outputArgument);
-  const { mkdir } = await import("node:fs/promises");
-  await mkdir(outputDirectory, { recursive: true });
-  const outputFile = join(outputDirectory, "content-trial.html");
-  await writeFile(outputFile, await buildHtml(), { mode: 0o600 });
-  console.log(`已生成离线试做工具：${outputFile}`);
-  console.log("内容来自 11 道待审候选，仅用于本地试做，不代表真人测试或专业审校。");
+// Write one new file in an existing mktemp root. Check the physical directory
+// as well as the user's path (/tmp and $TMPDIR can differ on macOS).
+export async function writeTrial(directory: string) {
+  assert.ok(directory && isAbsolute(directory), "请指定绝对路径的临时根");
+  const path = resolve(directory);
+  const parents = await Promise.all([realpath("/tmp"), realpath(tmpdir())]);
+  const physical = await realpath(path);
+  assert.ok((await lstat(path)).isDirectory() && parents.includes(dirname(physical))
+    && /^lexi-content-trial\.[\w-]+$/.test(basename(physical)), "请使用独立的 lexi-content-trial.* 临时根");
+  const file = join(physical, "content-trial.html");
+  await writeFile(file, await buildHtml(), { mode: 0o600, flag: "wx" });
+  return join(path, basename(file));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  await main();
+  assert.ok(process.argv.length === 4 && process.argv[2] === "--out",
+    "用法：node --experimental-default-type=module --experimental-strip-types scripts/build-content-trial.mts --out <独立临时根>");
+  console.log(await writeTrial(process.argv[3]));
 }

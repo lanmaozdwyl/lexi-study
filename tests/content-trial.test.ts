@@ -1,107 +1,158 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import test from "node:test";
-import { buildHtml, buildTrialDataset, resolveOutputDirectory } from "../scripts/build-content-trial.mts";
+import { buildHtml, buildTrialDataset, writeTrial } from "../scripts/build-content-trial.mts";
 import { verifyContentQuality, loadQualityInputs } from "../scripts/verify-content-quality.mts";
-import "../tools/content-trial/core.js";
+import { blankResponse, choose, createPlan, resultFile, summarize } from "../tools/content-trial/core.js";
 
-type TrialCore = {
-  createPlan: (seed: string, data: Awaited<ReturnType<typeof buildTrialDataset>>) => {
-    seed: string;
-    items: { id: string; round: number; word: string; context: string; options: string[] }[];
-    balance: { originalFirst: string[]; correctOptionPositions: Record<string, number> };
-  };
-};
-const trialCore = (globalThis as typeof globalThis & { ContentTrialCore: TrialCore }).ContentTrialCore;
-const candidates = ["D05", "D09", "D13", "D16", "D30", "D36", "D38", "D43", "D49", "S23", "S41"];
+const data = await buildTrialDataset();
+const ids = ["D05", "D09", "D13", "D16", "D30", "D36", "D38", "D43", "D49", "S23", "S41"];
+const versions = ["original", "proposed"] as const;
+const columns = ["word", "meaning", "context", "phonetic", "partOfSpeech",
+  "explanation", "unit", "distractor1", "distractor2", "distractor3"].sort();
 
-test("generated material maps all 11 original and proposed versions to their ten-column answer", async () => {
+test("all 22 versions match the ten columns and the source book answer index", async () => {
   const input = await loadQualityInputs();
   const { books } = verifyContentQuality(input);
-  const data = await buildTrialDataset();
-  assert.equal(data.questions.length, 22);
-  assert.equal(Object.keys(data.reveal).length, 22);
-  assert.deepEqual([...new Set(Object.values(data.reveal).map(value => value.code))].sort(), candidates);
-
-  for (const candidate of input.candidates) {
-    const book = books[candidate.code.startsWith("D") ? 0 : 1];
-    const originalIndex = Number(candidate.code.slice(1)) - 1;
-    const source = book.words[originalIndex];
-    for (const version of ["original", "proposed"] as const) {
-      const id = `${candidate.code}.${version}`;
-      const question = data.questions.find(item => item.id === id)!;
-      const key = data.reveal[id];
-      const draft = candidate[version];
-      assert.equal(question.word, draft.word);
-      assert.equal(question.context, draft.context);
-      assert.deepEqual(Object.keys(draft).sort(), ["word", "meaning", "context", "phonetic", "partOfSpeech", "explanation", "unit", "distractor1", "distractor2", "distractor3"].sort());
-      assert.equal(key.meaning, draft.meaning);
-      assert.equal(question.choices.length, 4);
-      assert.equal(new Set(question.choices).size, 4);
-      const expected = version === "original"
-        ? source.choices
-        : [candidate.proposed.distractor1, candidate.proposed.distractor2, candidate.proposed.distractor3];
-      if (version === "proposed") expected.splice(source.answerIndex, 0, candidate.proposed.meaning);
-      assert.deepEqual(question.choices, expected);
-      assert.equal(question.choices[source.answerIndex], key.meaning, `${id} answerIndex`);
+  assert.deepEqual(data.pairs.map(p => p.code), ids);
+  assert.match(data.materialsSha256, /^[a-f0-9]{64}$/);
+  for (const pair of data.pairs) {
+    const row = input.candidates.find(c => c.code === pair.code)!;
+    const source = books.find(book => book.id === row.bookId)!.words[Number(pair.code.slice(1)) - 1];
+    assert.equal(source.id, row.wordId);
+    assert.equal(pair.reason, row.reason);
+    for (const version of versions) {
+      const { draft, answerIndex, choices, masked } = pair[version];
+      assert.deepEqual(Object.keys(draft).sort(), columns);
+      assert.deepEqual(draft, row[version]);
+      assert.equal(answerIndex, source.answerIndex);
+      assert.equal(choices[answerIndex], draft.meaning);
+      assert.deepEqual(choices.filter((_, i) => i !== answerIndex),
+        [draft.distractor1, draft.distractor2, draft.distractor3]);
+      assert.equal(masked.toLowerCase().replace("______", draft.word), draft.context.toLowerCase());
     }
   }
 });
 
-test("seed fixes paired rounds, hides labels from presentation objects and balances first and answer order", async () => {
-  const data = await buildTrialDataset();
-  const first = trialCore.createPlan("review-run-2026", data);
-  assert.deepEqual(trialCore.createPlan("review-run-2026", data), first);
-  const second = trialCore.createPlan("review-run-2027", data);
-  assert.notDeepEqual(second.items, first.items);
-
-  assert.equal(first.items.length, 22);
-  assert.deepEqual(first.items.slice(0, 11).map(item => item.round), Array(11).fill(1));
-  assert.deepEqual(first.items.slice(11).map(item => item.round), Array(11).fill(2));
-  assert.equal(first.balance.originalFirst.length, 6);
-  const roundOneCodes = first.items.slice(0, 11).map(item => data.reveal[item.id].code);
-  const roundTwoCodes = first.items.slice(11).map(item => data.reveal[item.id].code);
-  assert.equal(new Set(roundOneCodes).size, 11);
-  assert.equal(new Set(roundTwoCodes).size, 11);
-  assert.deepEqual([...roundOneCodes].sort(), [...roundTwoCodes].sort());
-
-  const firstByCode = new Map(first.items.slice(0, 11).map(item => [data.reveal[item.id].code, data.reveal[item.id].version]));
-  for (const item of first.items.slice(11)) {
-    assert.notEqual(firstByCode.get(data.reveal[item.id].code), data.reveal[item.id].version);
-    assert.deepEqual(Object.keys(item).sort(), ["id", "round", "word", "context", "options"].sort());
-    assert.ok(item.options.every(option => !/^(原题|建议稿|正确答案)/u.test(option)));
-  }
-
-  for (const version of ["original", "proposed"] as const) {
-    const versionItems = first.items.filter(item => data.reveal[item.id].version === version);
-    const positionCounts = [0, 0, 0, 0];
-    for (const item of versionItems) {
-      const meaning = data.reveal[item.id].meaning;
-      const index = item.options.indexOf(meaning);
-      assert.ok(index >= 0);
-      positionCounts[index] += 1;
-      assert.equal(item.options.length, 4);
+test("each seed balances answer slots per round, per version and overall with separated pairs", () => {
+  const original = structuredClone(data);
+  for (let seed = 0; seed < 128; seed++) {
+    const plan = createPlan(seed, data);
+    assert.deepEqual(plan, createPlan(seed, data));
+    assert.equal(plan.length, 22);
+    const first = plan.slice(0, 11);
+    const second = plan.slice(11);
+    assert.equal(first.filter(p => p.version === "original").length, seed % 2 ? 5 : 6);
+    for (const round of [first, second]) assert.deepEqual(round.map(p => p.code).sort(), ids);
+    for (const code of ids) {
+      const i = first.findIndex(p => p.code === code);
+      const j = second.findIndex(p => p.code === code);
+      assert.ok(11 + j - i >= 6);
+      assert.notEqual(first[i].version, second[j].version);
     }
-    assert.ok(Math.max(...positionCounts) - Math.min(...positionCounts) <= 1, `${version} option positions ${positionCounts}`);
+    for (const group of [plan, first, second, ...versions.map(v => plan.filter(p => p.version === v))]) {
+      const counts = [0, 0, 0, 0];
+      for (const { options, draft } of group) {
+        assert.deepEqual([...options].sort(),
+          [draft.meaning, draft.distractor1, draft.distractor2, draft.distractor3].sort());
+        counts[options.indexOf(draft.meaning)]++;
+      }
+      assert.deepEqual(counts.sort(), group.length === 22 ? [5, 5, 6, 6] : [2, 3, 3, 3]);
+    }
+    for (const round of [first, second]) for (const version of versions) {
+      const cell = round.filter(item => item.version === version);
+      const counts = [0, 0, 0, 0];
+      for (const item of cell) counts[item.options.indexOf(item.draft.meaning)] += 1;
+      assert.ok(Math.max(...counts) - Math.min(...counts) <= 1, `round/version slot balance ${seed}: ${counts}`);
+    }
   }
+  assert.deepEqual(data, original);
 });
 
-test("single-file output is self-contained and can only be written under a task temp root", async () => {
-  const html = await buildHtml();
-  assert.match(html, /仅本机/u);
-  assert.match(html, /content-trial-results/u);
-  assert.ok(!html.includes("<script src=") && !html.includes("<link rel="));
-  assert.ok(!html.includes("fetch(") && !html.includes("localStorage") && !html.includes("indexedDB"));
+test("paired seeds reverse every version and separate seed pairs change order and options", () => {
+  const a = createPlan(42, data);
+  const b = createPlan(43, data);
+  const c = createPlan(44, data);
+  assert.deepEqual(a.map(p => p.code), b.map(p => p.code));
+  assert.notDeepEqual(a.map(p => p.code), c.map(p => p.code));
+  a.forEach((p, i) => assert.notEqual(p.version, b[i].version));
+  assert.ok(a.some(p => {
+    const other = c.find(q => q.code === p.code && p.version === q.version)!;
+    return p.options.join() !== other.options.join();
+  }));
+  assert.equal(createPlan(0xffffffff, data).length, 22);
+  for (const invalid of [-1, 0x100000000, NaN, 2.5]) assert.throws(() => createPlan(invalid, data), /种子/);
+  const copy = structuredClone(data);
+  copy.pairs[0].original.answerIndex = 1;
+  assert.throws(() => createPlan(7, copy), /映射/);
+  copy.pairs.pop();
+  assert.throws(() => createPlan(7, copy), /11 对/);
+});
 
-  const root = await mkdtemp(join(tmpdir(), "lexi-content-trial.test."));
+test("two answers, cannot judge, skipping and missing responses are distinct", () => {
+  const responses = Array.from({ length: 5 }, blankResponse);
+  const [single, double, uncertain, skip] = responses;
+  choose(single, 2);
+  choose(single, 2);
+  assert.equal(single.status, "unanswered");
+  choose(single, 1);
+  choose(double, 3);
+  choose(double, 0);
+  assert.equal(choose(double, 1), false);
+  assert.deepEqual(double.selected, [3, 0]);
+  choose(uncertain, 2);
+  choose(uncertain, null);
+  assert.deepEqual(uncertain.selected, []);
+  skip.status = "skipped";
+  assert.deepEqual(summarize(responses), { single: 1, double: 1, uncertain: 1, skipped: 1, unanswered: 1 });
+  choose(uncertain, 0);
+  assert.equal(uncertain.status, "answered");
+});
+
+test("anonymous file keeps the displayed order, opt-in notes and nullable comparisons", () => {
+  const plan = createPlan(71, data);
+  const responses = plan.map(blankResponse);
+  const session = { seed: 71, mode: "demo", plan, responses, materialsSha256: data.materialsSha256 };
+  const target = plan[0].options.indexOf(plan[0].draft.meaning);
+  choose(responses[0], target);
+  choose(responses[0], (target + 1) % 4);
+  choose(responses[1], (plan[1].options.indexOf(plan[1].draft.meaning) + 1) % 4);
+  choose(responses[2], null);
+  responses[3].status = "skipped";
+  Object.assign(responses[0], { guess: "测试补法", clue: "测试线索", opinion: "测试意见" });
+  const raw = JSON.stringify(resultFile(session, false));
+  assert.doesNotMatch(raw, /测试|account|cookie|token|user|device|timestamp|explanation|reason/i);
+  const full = JSON.parse(JSON.stringify(resultFile(session, true)));
+  assert.equal(full.responses[0].opinion, "测试意见");
+  assert.deepEqual(full.responses.slice(0, 5).map((r: {targetIncluded: boolean | null}) => r.targetIncluded),
+    [true, false, null, null, null]);
+  assert.equal(full.mode, "demo");
+  assert.equal(full.responses.length, 22);
+  assert.equal(full.responses[0].selectedAnswers[0], plan[0].draft.meaning);
+  assert.deepEqual(full.responses[0].options, plan[0].options);
+});
+
+test("single-file material is reproducible, offline, isolated and never overwritten", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "lexi-content-trial."));
   try {
-    const output = join(root, "generated");
-    assert.equal(await resolveOutputDirectory(output), resolve(output));
-    await assert.rejects(resolveOutputDirectory(process.cwd()), /temporary directory|temp/i);
-    await assert.rejects(resolveOutputDirectory(join(root, "..", "unsafe")), /lexi-content-trial/);
+    await assert.rejects(writeTrial("."), /绝对路径/);
+    await assert.rejects(writeTrial(process.cwd()), /临时根/);
+    await symlink(dir, join(dir, "alias"));
+    await assert.rejects(writeTrial(join(dir, "alias")), /临时根/);
+    const path = await writeTrial(dir);
+    const html = await readFile(path, "utf8");
+    assert.equal(html, await buildHtml());
+    assert.match(html, /connect-src 'none'/);
+    assert.doesNotMatch(html, /<script[^>]*\bsrc=|<link |fetch\(|localStorage|sessionStorage|indexedDB|serviceWorker|__MATERIALS__/i);
+    const packed = html.match(/atob\("([A-Za-z0-9+/=]+)"\)/)![1];
+    assert.deepEqual(JSON.parse(Buffer.from(packed, "base64").toString()), data);
+    assert.deepEqual((await readdir(dir)).sort(), ["alias", "content-trial.html"]);
+    await writeFile(path, "保留");
+    await assert.rejects(writeTrial(dir), { code: "EEXIST" });
+    assert.equal(await readFile(path, "utf8"), "保留");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(dir, { recursive: true });
   }
 });
