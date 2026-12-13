@@ -76,7 +76,7 @@ function operationsFor(id: string, requireReadable = false): SyncOperation[] {
       const key = window.localStorage.key(i);
       if (!key?.startsWith(prefix) || acknowledgedInMemory.has(key)) continue;
       const op: SyncOperation = JSON.parse(window.localStorage.getItem(key)!);
-      if (typeof op.id === "string" && ["answer", "preferences", "study-plan", "import", "wordbook-import", "wordbook-update"].includes(op.type)) result.set(key, op);
+      if (typeof op.id === "string" && ["answer", "preferences", "study-plan", "spelling-attempt", "import", "wordbook-import", "wordbook-update"].includes(op.type)) result.set(key, op);
       else if (requireReadable) throw new Error("Invalid pending operation");
     }
   } catch {

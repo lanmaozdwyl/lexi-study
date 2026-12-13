@@ -1,5 +1,6 @@
 "use client";
 
+import { applySpelling, type SpellingEvent } from "./spelling-progress.ts";
 import { applyPlan, readPlanSettings, type PlanSettings } from "./study-planner.ts";
 import { applyBookUpdate, type BookUpdate } from "./book-management.ts";
 import { useSyncExternalStore } from "react";
@@ -107,6 +108,16 @@ export function setDailyGoal(dailyGoal: number) {
   if (!Number.isInteger(dailyGoal) || dailyGoal < 1 || dailyGoal > 100) return;
   if (currentAccount() && queueOperation({ ...operationBase(), type: "preferences", dailyGoal })) return;
   saveProgress({ ...readProgress(), dailyGoal });
+}
+
+export function recordSpelling(event: SpellingEvent, owner: string | undefined) {
+  if (currentAccount()?.id !== owner) return false;
+  const current = readProgress();
+  if ("wordId" in event && (!current.spelling?.enabled || !catalogWords(current, false).some(word => word.id === event.wordId))) return false;
+  const base = operationBase();
+  if (owner) return queueOperation({ ...base, type: "spelling-attempt", ...event });
+  saveProgress(applySpelling(current, event, base.at));
+  return true;
 }
 
 export function saveStudyPlan(settings: PlanSettings, dailyGoal: number, owner: string | undefined, restore = false) {

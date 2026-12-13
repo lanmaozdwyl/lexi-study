@@ -1,3 +1,4 @@
+import { applySpelling } from "../spelling-progress.ts";
 import { applyPlan } from "../study-planner.ts";
 import { applyBookUpdate } from "../book-management.ts";
 import Database from "better-sqlite3";
@@ -79,7 +80,8 @@ export function applyOperations(db: Database.Database, account: Account, operati
       if (op.type === "answer") {
         const word = catalogWords(progress).find((word) => word.id === op.wordId)!;
         progress = applyAnswer(progress, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
-      } else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
+      } else if (op.type === "spelling-attempt") progress = applySpelling(progress, op, op.at);
+      else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
       else if (op.type === "wordbook-update") progress = applyBookUpdate(progress, op, op.at);
       else if (op.type === "import") progress = mergeProgress(progress, op.progress);
       else {

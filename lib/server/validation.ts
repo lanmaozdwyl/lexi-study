@@ -1,3 +1,4 @@
+import { isOutcome } from "../spelling-progress.ts";
 import { readPlanSettings } from "../study-planner.ts";
 import { validateBookUpdate, applyBookUpdate } from "../book-management.ts";
 import { catalogBooks, catalogWords } from "../study-catalog.ts";
@@ -21,6 +22,15 @@ export function validateOperations(value: unknown, now = Date.now(), progress: S
       const word = catalogWords(catalog).find((word) => word.id === item.wordId);
       if (!word || typeof item.choiceIndex !== "number" || !Number.isInteger(item.choiceIndex) || item.choiceIndex < 0 || item.choiceIndex >= word.choices.length) throw new Error("单词或选项不存在。");
       return { ...base, type: "answer", wordId: word.id, choiceIndex: item.choiceIndex };
+    }
+    if (item.type === "spelling-attempt") {
+      if (typeof item.enabled === "boolean" && item.wordId === undefined && item.outcome === undefined && item.retry === undefined) {
+        return { ...base, type: "spelling-attempt", enabled: item.enabled };
+      }
+      // An archive on another device must not block previously queued results.
+      const word = catalogWords(catalog).find(word => word.id === item.wordId);
+      if (!word || item.enabled !== undefined || !isOutcome(item.outcome) || typeof item.retry !== "boolean") throw new Error("拼写记录格式有误。");
+      return { ...base, type: "spelling-attempt", wordId: word.id, outcome: item.outcome, retry: item.retry };
     }
     if (item.type === "preferences" || item.type === "study-plan") {
       if (item.dailyGoal !== undefined && (typeof item.dailyGoal !== "number" || !Number.isInteger(item.dailyGoal) || item.dailyGoal < 1 || item.dailyGoal > 100)) throw new Error("每日目标应为 1–100 词。");

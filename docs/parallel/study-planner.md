@@ -25,3 +25,10 @@
 - 固定样例见专项。每轮 2 题，allocate 逾期 180 分钟已练 6 次，resilient 35 分钟已练 4 次，glimpse 25 分钟已练 2 次，deliberate 10 分钟已练 4 次且答错。原顺序先出 allocate、resilient。重点分依次为 180、35、40、70，先出 allocate、deliberate，下一位是 glimpse。尚差 1 分钟到期的错词 retain 不入队。按分钟而非取整值比较，页面只显示整数部分。
 - 加分最多 75，仅提供有限的错词和少练词优先权，不能证明记忆保持率提升。没有 FSRS、后台批量改排或学习历史写回。沿用 applyAnswer，包括错后 10 分钟、答对 1/3/7/14/30 天、已排正确词提前答对不推迟，以及原错题立即纠正转入次日的规则。
 - 计划、学习引擎和日历专项 24/24，tsc 与相关 ESLint 通过。本地记录估计 19。未启服务，下一步接入独立拼写。
+
+## 三、可选拼写记录
+
+- 从 eb80a59 继续。新增 lib/spelling-progress.ts、components/spelling-records.tsx 与局部样式、spelling-switch.tsx 和 tests/spelling-progress.test.ts，接入 recall-practice、study-stats、进度及既有同步路径。开发中修正了一处导入行拼接错误，最终 tsc --noEmit、npm run lint、npm test 96/96 通过。尚未做正式构建与浏览器验收。
+- 结果页的语境填空自测和 /stats#spelling 均能打开开关。默认关闭，关掉保留历史。每题首次核对后固定选择，首错即时记一次，反复检查不重复记错。只在内存里按 lib/recall.ts 规则判断输入。累计首答正确率为首轮首次拼对数除以首轮实际首次提交数。直接揭晓无提交，单独展示。提示后纠正不增加分母，重练单列。统计页可查看逐词计数和最近结果，重练最近未独立拼对的在用词，归档仅留历史。
+- 可选 spelling 存 enabled、updatedAt、按 ID 索引的 words。每个词有 first 和 retry 两组 correct、wrong、corrected、shown、shownAfterWrong 计数，另存 lastAt、lastOutcome、lastRetry。spelling-attempt 分开传开关或匿名结果类别、词条 ID 与重练标志，自动附现有操作元数据。选择题与活动历史不写入。服务端和标准化逐项重建，不保留额外原文。开关按时间戳，关闭前已产生的离线记录可补传。拼写属自主核对，服务端只校验类别和词条，不重判用户输入。
+- 最近本地记录估计 26，无新服务。下一步专测同步、导出和断网。

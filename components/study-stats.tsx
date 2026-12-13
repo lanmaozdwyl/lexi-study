@@ -8,6 +8,7 @@ import { catalogBooks, catalogWords } from "@/lib/study-catalog";
 import { getBookStats, getProgressStats, type StudyProgress } from "@/lib/study-engine";
 import { reviewPlan, studyAction, studyHistory } from "@/lib/study-insights";
 import { useStoredProgress } from "@/lib/study-progress";
+import { SpellingRecords } from "./spelling-records";
 import styles from "./study-stats.module.css";
 
 export function StudyStats() {
@@ -119,6 +120,8 @@ function Report({ progress }: { progress: StudyProgress }) {
           </div>
         </section>
       </div>
+
+      <SpellingRecords progress={progress} />
 
       <section className={"panel " + styles.section} aria-labelledby="books-heading">
         <div className={styles.row}>

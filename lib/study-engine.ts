@@ -1,4 +1,5 @@
 import { dueWords, normalizePlan, planQueue, type StudyPlan } from "./study-planner.ts";
+import { normalizeSpelling, type SpellingProgress } from "./spelling-progress.ts";
 import type { BookMetadata } from "./book-management.ts";
 import type { WordItem } from "./study-data.ts";
 import { catalogBooks, catalogWords, catalogBookWords } from "./study-catalog.ts";
@@ -17,6 +18,7 @@ export type StudyProgress = {
   version: 2;
   dailyGoal: number;
   studyPlan?: StudyPlan;
+  spelling?: SpellingProgress;
   activeWordbook: string;
   words: Record<string, WordProgress>;
   activity: Record<string, string[]>;
@@ -85,6 +87,8 @@ export function normalizeProgress(value: unknown, now?: Date): StudyProgress {
   if (value.version === 2) {
     const plan = normalizePlan(value.studyPlan);
     if (plan) progress.studyPlan = plan;
+    const spelling = normalizeSpelling(value.spelling, knownIds);
+    if (spelling) progress.spelling = spelling;
     if (isRecord(value.words)) {
       for (const [id, item] of Object.entries(value.words)) {
         if (!knownIds.has(id) || !isRecord(item) || !validDate(item.dueAt) || !validDate(item.lastAnsweredAt)) continue;

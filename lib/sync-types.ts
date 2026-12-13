@@ -1,3 +1,4 @@
+import type { SpellingEvent } from "./spelling-progress.ts";
 import type { PlanSettings } from "./study-planner.ts";
 import type { BookUpdate } from "./book-management.ts";
 import type { ImportedBook } from "./wordbook-import.ts";
@@ -7,6 +8,7 @@ export type Account = { id: string; username: string; displayName: string };
 export type SyncOperation = { id: string; at: string; timezone: string } & (
   | { type: "answer"; wordId: string; choiceIndex: number }
   | { type: "study-plan"; plan: PlanSettings; dailyGoal?: number }
+  | ({ type: "spelling-attempt" } & SpellingEvent)
   | { type: "preferences"; dailyGoal?: number; activeWordbook?: string }
   | ({ type: "wordbook-update" } & BookUpdate)
   | { type: "wordbook-import"; book: ImportedBook }
