@@ -41,6 +41,12 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 - `lib/account-sync.ts` 现在两次检查导出条件时都调用共享的 `offlineOwner()`，只有本机活动账号和访问标记仍一致才继续。无法读取、过期或切换时中止，提示重新确认登录。登录状态重新核实后可再次导出。此检查用登录时已设置的标记，不要求先准备词书、安装 PWA 或启用 Service Worker。未改 API、协议或数据库。
 - 先失败后通过的场景为单测模拟。账号导出、同步、离线专项 9/9，全集 73/73、lint、生产构建、临时库 API 和 Chrome `--prepared` 联测再次通过。使用 `build-lock/`、`lock-db/`，3896 已停止。本地轮数估计 50。下一步整理集成版本说明、完整验证、保护主目录并收尾。
 
+## 5. v0.7.0 正式集成开工
+
+- 2026-12-13（洛杉矶）聊天 `01a26e34-4b7b-71e2-8ba6-c1d3d7bb5173`。`main` 仍在 `e40dab0`，两个开发聊天空闲，worktree 均干净。另有正在写入的 `codex/integration` 与独立评审 `codex/coordination-review`。本轮新建并挂接 `/Users/lanmao/.codex/worktrees/integration-v0.7/lexi-study`，分支 `codex/integration-v0.7`。复用前者的已提交合并历史和修复 `2168439`，只在本轮目录写文件。中断后用 `git status -sb -uall` 和 `git log -6 --first-parent --oneline` 恢复。
+- `git merge-base --is-ancestor` 证实 `1421c42` 和 `3ef95c8` 均已纳入，复查 `git show --remerge-diff e26f7aa`，共享队列与严格读取均保留。两侧差异和合入后的 `git diff --check` 通过。主目录 3 个文件 SHA-256 与上表一致，暂存为空。3000、3404、3462、3847 均有原进程，不操作。正式数据库无变更或备份。
+- 开工本地轮数估计 50。测试根目录 `/tmp/lexi-v070.Kd6eUh`，暂无集成服务。下一步复查实现，补足同步及下载联测，核对并行修复后运行 v0.7.0 全套回归。
+
 ---
 
 ## 上轮记录 · 词舟 v0.6
