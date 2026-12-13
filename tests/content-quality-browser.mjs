@@ -19,8 +19,13 @@ assert.ok(origin.port && !["3000", "3404", "3462", "3847", "41932", "41941", "41
 assert.match(await realpath(process.env.LEXI_DATA_DIR), /^\/(private\/)?tmp\/lexi-/);
 const shots = process.env.LEXI_QUALITY_SHOTS;
 const { bookId, examples } = workplace[0];
-const first = examples[0];
-const browser = await chromium.launch({ executablePath: process.env.LEXI_PWA_CHROME, headless: true });
+const first = examples.find(e => e.wordId === bookId + "-w1");
+assert.equal(first.word, "reception");
+const browser = await chromium.launch({
+  executablePath: process.env.LEXI_PWA_CHROME, headless: true,
+  // Avoid repeated pixel rows in headless Chrome after mobile-to-desktop resizing.
+  args: ["--disable-gpu", "--window-size=1440,1000"],
+});
 const errors = [];
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const link = (page, name) => page.getByRole("link", { name, exact: true });
@@ -58,11 +63,22 @@ async function signup(context) {
 async function fit(page, name) {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 860 });
+    const target = name === "trial" ? page.getByRole("button", { name: /前台/ })
+      : name === "edited" ? sentence(page) : button(page, "回到原句");
+    const reachable = await target.evaluate(el => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      const rect = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+    });
+    assert.ok(reachable, name + " is covered at " + width);
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
       [...document.querySelectorAll("blockquote, blockquote mark")].filter(el => el.getClientRects().length)
         .every(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth + 1));
     assert.ok(fits, name + " overflows at " + width);
-    if (shots) await page.screenshot({ path: join(shots, name + "-" + width + ".png"), fullPage: true });
+    if (shots) {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.screenshot({ path: join(shots, name + "-" + width + ".png") });
+    }
   }
   await page.setViewportSize({ width: 390, height: 860 });
 }
@@ -170,15 +186,23 @@ async function details(page, book) {
   await heading(page, "语境解析").waitFor();
   await page.getByRole("article", { name: "单词详情" }).getByText(word.explanation, { exact: true }).waitFor();
   assert.equal(await sentence(page).textContent(), word.context);
-  for (const i of [12, 49]) {
+  for (let i = 1; i < book.words.length; i++) {
     const alt = examples.find(e => e.wordId === book.wordIds[i]);
+    await page.setViewportSize({ width: [320, 390, 1280][i % 3], height: 860 });
     await page.goto("/words/" + alt.wordId);
+    await heading(page, alt.word).waitFor();
+    assert.equal(await sentence(page).textContent(), book.words[i].context);
     await button(page, "换个语境").tap();
+    await heading(page, "第二例句").waitFor();
+    assert.equal(await sentence(page).textContent(), alt.context);
+    assert.equal(await sentence(page).locator("mark").innerText(), alt.word);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), alt.word);
+    if (i !== 12 && i !== 49) continue;
     await observeSpeech(page);
     if (await button(page, "英式").isEnabled()) await button(page, "英式").tap();
-    assert.equal(await sentence(page).textContent(), alt.context);
     await listen(page, alt.context, alt.word);
   }
+  console.log("All 50 workplace detail pages switched context and highlighted the correct target.");
 }
 
 async function versionCheck(page, baseline) {
@@ -254,6 +278,16 @@ async function versionCheck(page, baseline) {
   await button(page, "换个语境").tap();
   assert.equal(await sentence(page).textContent(), first.context);
   assert.deepEqual(await saved(page), edited);
+  await page.goto("/study/" + copy.wordIds[0]);
+  await page.locator(".answer-option:visible").filter({ hasText: "前台" }).tap();
+  await button(page, "查看本轮结果").tap();
+  await button(page, "语境填空自测").tap();
+  await heading(page, "把刚学的词填回原句").waitFor();
+  assert.equal(await sentence(page).textContent(), changed.replace(first.word, "______"));
+  assert.equal(await button(page, "换个语境").count(), 0);
+  const practiced = await saved(page);
+  assert.deepEqual(practiced.progress.words[first.wordId], baseline.progress.words[first.wordId]);
+  assert.equal(practiced.progress.words[copy.wordIds[0]].correct, 1);
   console.log("Rename, CSV download and reimport (50 rows, 200 choices), edit, fallback and old progress passed.");
 }
 
