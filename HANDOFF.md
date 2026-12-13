@@ -181,3 +181,7 @@ npm run dev
 - 0.9 集成 · 修正窄屏排版并隔离本机预览登录。窄屏和本机预览隔离已处理，130 项、lint、构建、隔离 API、联合流程通过。待最后复跑和归档。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成收尾。5a6d060 最终副本通过 130 项单测、lint、生产构建、临时 API、双书及三书校验、模拟 AI、9 套 Chrome 回归和新版接续旧库试验。41945 的 11 个入口通过，预览实测职场题、收藏、统计。预览截图脚本首次精确匹配标签超时，改为核对完整显示值后通过。原三项文件哈希一致，无正式数据操作。收尾前本地轮数估计 66，未触发 80 次预警。下一步见 [计划](PLAN.md)。
+
+## 0.10.0 · 窗口 A · focus-practice
+
+- 2026-12-13（洛杉矶）初始化，进行中。见 [专项练习报告](docs/parallel/focus-practice.md)。独立工作树 `/Users/lanmao/.codex/worktrees/focus-practice/lexi-study`，分支 `codex/focus-practice`，起点 `e51d8eb583ccb77ba6390f00889b4b0f1a35e996`，临时根 `/tmp/lexi-focus-practice.bu2Ta3`，预留 127.0.0.1:41961。已核对主目录原三项哈希、参考版本与独立目录干净状态。未启动服务或验证应用。接下来安装依赖并开发组题和独立练习页面，恢复时复用原目录。
