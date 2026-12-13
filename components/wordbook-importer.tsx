@@ -62,7 +62,7 @@ export function WordbookImporter() {
     {!success && <section id="starter-wordbooks" className="starter-downloads" aria-labelledby="starter-title">
       <div>
         <h2 id="starter-title">下载原创词书</h2>
-        <p>下载后在下方选择文件，预览后再导入。来源可填“词舟原创”。</p>
+        <p><Link className="text-link" href="/wordbooks">在线试学并加入</Link>，或下载后在下方选择文件。来源可填“词舟原创”。</p>
         <p>通用英语试用内容，尚未经专业审校。</p>
       </div>
       <div className="starter-links">

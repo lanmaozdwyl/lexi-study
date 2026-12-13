@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const current = navItems.find(({ href }) => pathname === href || pathname.startsWith(href + "/"));
   const title = pathname === "/wordbooks/import" ? "导入词书" : pathname.endsWith("/edit") ? "编辑词书" :
-    pathname.startsWith("/wordbooks/") ? "词书管理" : pathname.startsWith("/study/") ? "单词练习" :
+    pathname.startsWith("/wordbooks/starter/") ? "原创词书试读" : pathname.startsWith("/wordbooks/") ? "词书管理" : pathname.startsWith("/study/") ? "单词练习" :
     current?.label ?? "账号与同步";
   const progress = useStoredProgress();
   const words = catalogWords(progress, false);

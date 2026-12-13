@@ -1,0 +1,68 @@
+.shelf, .compact { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); align-items: center; gap: 14px; padding: 17px 20px; margin-bottom: 16px; background: #f1f5eb; border: 1px solid #e0e8d9; border-radius: 15px; }
+.shelf h2, .compact h2, .save h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.shelf p, .compact p, .save p { color: #5c7063; font-size: 12px; margin: 4px 0 0; line-height: 1.7; }
+.shelf a, .compact a { display: flex; align-items: center; gap: 12px; min-width: 0; border: 1px solid #dfe8da; padding: 11px 14px; background: #fff; border-radius: 11px; }
+.shelf a:hover, .compact a:hover { border-color: #88ae94; }
+.cover { display: grid; place-items: center; background: #f8ebd3; color: #825831; width: 38px; height: 47px; flex: none; border-radius: 3px 7px 7px 3px; box-shadow: inset 4px 0 #47330d12; }
+a:last-child > .cover { background: #e6e8f7; color: #555c90; }
+.shelf strong, .compact strong { display: block; font-weight: 650; font-size: 14px; }
+.shelf small, .compact small { display: block; color: #637467; margin-top: 4px; font-size: 11px; }
+.shelf a > svg, .compact a > svg { color: var(--green); margin-left: auto; flex: none; }
+.compact { padding: 14px 17px; margin: 0; gap: 10px; }
+.compact a { padding: 9px 10px; gap: 8px; }
+.compact strong { font-size: 13px; }
+.compact .cover { width: 30px; height: 40px; }
+.reader { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .45fr); gap: 16px; align-items: start; }
+.practice, .save, .list { padding: 24px; border-radius: 16px; border: 1px solid var(--line); background: white; }
+.save { background: #edf4eb; border-color: #dee9dc; }
+.save p { margin-top: 9px; }
+.save button, .save a { width: 100%; margin-top: 14px; font-size: 13px; }
+.save button:disabled { opacity: .55; }
+.picker, .next, .picker label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #5b6a60; }
+.picker select { padding: 8px 12px; color: var(--green); border: 1px solid #dce6dc; border-radius: 8px; font-weight: 650; font-size: inherit; background: #f6f9f5; }
+.practice h2 { margin: 24px 0 0; font: 42px/1.15 Georgia, serif; color: var(--green-dark); }
+.practice p { font-size: 13px; color: #5b6a60; line-height: 1.8; margin: 7px 0 0; }
+.practice blockquote { background: #f5f7f2; padding: 18px; border-left: 3px solid #9cba8e; border-radius: 0 10px 10px 0; margin: 22px 0; color: #203c2e; font: 21px/1.6 Georgia, serif; }
+.practice h3 { font-size: 14px; margin: 0 0 14px; font-weight: 650; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.options button { display: flex; align-items: center; gap: 10px; padding: 12px; font-size: 13px; border: 1px solid #e0e6de; border-radius: 10px; text-align: left; }
+.options button b { font-size: 12px; color: #607b6b; }
+.options button:enabled:hover { border-color: var(--green); cursor: pointer; }
+.options button[data-result=right] { color: #165636; background: #e5f2e4; border-color: #94be99; }
+.options button[data-result=wrong] { color: #903925; background: #f9ede7; border-color: #e5baa4; }
+.practice .feedback { margin-top: 16px; color: #294334; }
+.next { margin-top: 20px; }
+.list { margin-top: 16px; }
+.list summary { font-size: 14px; cursor: pointer; font-weight: 650; }
+.list > div { padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.list span { margin-left: 10px; }
+.list p { margin: 4px 0 0; font: 16px/1.55 Georgia, serif; color: #526456; }
+@media (max-width: 1180px) {
+  .compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compact > div { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 960px) {
+  .reader { grid-template-columns: minmax(0, 1fr); }
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelf > div { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 10px; }
+  .compact a > svg { display: none; }
+}
+@media (max-width: 620px) {
+  .practice, .save, .list { padding: 16px; }
+  .practice h2 { font-size: 36px; margin-top: 16px; }
+  .practice blockquote { font-size: 18px; padding: 13px; margin: 14px 0; }
+  .picker select { font-size: 14px; padding: 7px 6px; }
+  .next { flex-wrap: wrap; }
+  .shelf, .compact { padding: 12px; gap: 8px; }
+  .compact a, .shelf a { padding: 9px; gap: 7px; }
+  .shelf .cover, .compact .cover { width: 26px; height: 38px; }
+  .shelf a > svg { display: none; }
+  .shelf strong, .compact strong { font-size: 12px; }
+  .shelf small { font-size: 10px; }
+  .options { gap: 6px; }
+  .options button { gap: 5px; padding: 10px; min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .shelf, .compact { grid-template-columns: 1fr; }
+  .shelf a > svg, .compact a > svg { display: block; }
+}

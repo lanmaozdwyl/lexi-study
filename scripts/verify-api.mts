@@ -171,7 +171,10 @@ try {
     assert.ok(html.includes('href="/ai-practice"'), path);
     assert.ok(html.includes('href="/stats"'), path);
     if (path === "/wordbooks/import") {
-      for (const { file } of starterWordbooks) {
+      for (const { file, slug, title } of starterWordbooks) {
+        const reader = await fetch(origin + "/wordbooks/starter/" + slug);
+        assert.equal(reader.status, 200);
+        assert.ok((await reader.text()).includes(title));
         const url = `/wordbooks/${file}`;
         assert.ok(html.includes(`href="${url}"`), url);
         const download = await fetch(origin + url);

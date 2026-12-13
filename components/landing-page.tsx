@@ -9,7 +9,7 @@ export function LandingPage() {
           <span className="brand-mark"><Sparkles size={19} strokeWidth={2.4} /></span>
           <span className="brand-copy"><strong>词舟</strong><small>LEXI STUDY</small></span>
         </Link>
-        <nav><a href="#method">学习方式</a><a href="#features">产品特点</a><Link href="/app">学习工作台</Link></nav>
+        <nav><a href="#method">学习方式</a><Link href="/wordbooks">挑选词书</Link><Link href="/app">学习工作台</Link></nav>
         <Link href="/app" className="button button-dark landing-login">进入学习<ArrowUpRight size={15} /></Link>
       </header>
       <main>
@@ -45,7 +45,7 @@ export function LandingPage() {
             <article className="method-card"><span className="method-number">03</span><div className="method-icon method-icon-orange"><RotateCcw size={19} /></div><h3>针对错题复习</h3><p>把不熟和答错的内容放进下一轮练习，集中解决真实薄弱点。</p></article>
           </div>
         </section>
-        <section className="landing-cta" id="features"><div className="cta-orb" /><div><span className="section-kicker">从一小组开始</span><h2>每天十分钟，慢慢积累自己的词汇。</h2><p>先体验一轮，再决定适合自己的学习节奏。</p></div><Link href="/app" className="button button-light button-large">进入学习空间<ArrowRight size={17} /></Link></section>
+        <section className="landing-cta" id="features"><div className="cta-orb" /><div><span className="section-kicker">从一小组开始</span><h2>每天十分钟，慢慢积累自己的词汇。</h2><p>先试试日常生活或学习与校园，每本 50 词，试学无需注册。</p></div><Link href="/wordbooks" className="button button-light button-large">挑选词书<ArrowRight size={17} /></Link></section>
       </main>
       <footer className="landing-footer"><Link className="brand" href="/"><span className="brand-mark"><Sparkles size={17} /></span><span className="brand-copy"><strong>词舟</strong><small>LEXI STUDY</small></span></Link><span>一份持续打磨中的学习产品原型</span><span>© 2026 词舟</span></footer>
     </div>

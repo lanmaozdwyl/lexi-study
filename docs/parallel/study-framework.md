@@ -24,3 +24,9 @@
 - 新增 /stats、study-stats 组件与样式、lib/study-insights.ts，调整 dashboard、app-shell、study-room、study 路由及 study-engine。近 7/30 日按 activity 日期中的词条 ID 去重，保留归档历史。累计正确率按 words 的总答对次数除以总尝试次数，不捏造每日正确率。未来 7 个本地自然日与已到期分列，已归档词不参与复习。今日详情与未来日期可点选。
 - /study?mode=review-all 跨书按到期顺序复习，共用的体验题按词条 ID 去重，原 review 和 learn 仍按当前书。extra 每次最多 5 个新词，不修改目标，作答沿用同步和判分。首页和结果页接入。无数据时不填示例。
 - tests/study-insights.test.ts 6/6，npm test 80/80、lint、生产构建、增强后的 scripts/verify-api.mts 通过。Chrome 触屏模拟复现离开加练再点新一轮时沿用旧题号，按 Next 16.5.1 状态保留指南使用 bfcacheId 区分新导航后，tests/study-framework-browser.mjs 复测通过。已实测改目标、作答、查看统计、再次加练和跨书复习。为避免等待，跨书测试仅提前了隔离游客的到期时间。宽度覆盖 320、390、768、1024、1366。端口 64493 临时 API 已退出，41931 仍在本任务 dev 环境中。本地轮数估计 37。
+
+## 三、两本原创词书可站内试学
+
+- 路由 /wordbooks/starter/daily-life 与 /wordbooks/starter/study-campus 只读已提交的两份公开 CSV，按名单查找文件，生产构建预生成试读页。新增 starter-preview、starter-shelf、starter-reader 及样式，更新入口、静态词书目录、API 与浏览器测试。用户可以选主题、试答、浏览、下载。试答不记分。明确点击加入才保存并切换当前书，占自定义容量。已导入相同内容则复用，归档时引导恢复。
+- 82/82、tsc、lint、词书、生产构建和临时 API（51762 已退出）通过。Chrome 访客切换主题、试学不写入、超目标加入、练习、归档恢复通过。临时账号实测加入校园词书、作答同步、重复进入不增副本、编辑首题解析并另存版本。服务器保留原来的 1 次答题，新版无答题历史。编辑页动态参数在开发日志中另有导航提示，补同级 loading.tsx 后复跑无提示。两个 CSV 未修改，测试不是专业语言审校。
+- 41931 开发环境继续，临时数据 test。Git 在保存上一阶段时未能推断作者，按 58ffc82 已有作者对单次提交指定身份，未改配置。轮数本地估计 52。接下来补一轮不重复计分的填空自测和整体回归。

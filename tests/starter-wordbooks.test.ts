@@ -1,3 +1,4 @@
+import { starterPreview } from "../lib/starter-preview.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -70,4 +71,20 @@ test("both starter books can be validated, studied and reimported entirely in me
     assert.equal(mistaken.words[first.id].correct, 0);
     assert.equal(mistaken.words[first.id].mistaken, true);
   }
+});
+
+test("online trials and manual CSV imports share IDs and validated content", () => {
+  inputs.forEach(({ file, text }) => {
+    const trial = starterPreview(file, text);
+    const manual = makeImportedBook("个人书名", "原创", previewWordbook(text).words, at);
+    assert.equal(trial.id, manual.id);
+    assert.deepEqual(trial.words, manual.words);
+    assert.equal(new Set(trial.words.map(w => w.unit)).size, 5);
+    assert.equal(makeImportedBook(trial.name, trial.source, trial.words, at).id, manual.id);
+  });
+});
+
+test("online trials reject unknown files and incomplete starter material", () => {
+  assert.throws(() => starterPreview("unknown.csv", inputs[0].text), /找不到/);
+  assert.throws(() => starterPreview(inputs[0].file, inputs[0].text.split("\n").slice(0, 10).join("\n")), /未通过/);
 });

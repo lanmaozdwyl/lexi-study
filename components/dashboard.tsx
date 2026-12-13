@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
+import { StarterShelf } from "./starter-shelf";
 import { formatCount } from "@/lib/study-data";
 import { catalogBooks, catalogWords, catalogBookWords } from "@/lib/study-catalog";
 import { useAccountSync } from "@/lib/account-sync";
@@ -103,6 +104,8 @@ function DashboardContent() {
               </div>
             </div>
           </article>
+
+          {!progress.customBooks?.length && <StarterShelf compact />}
 
           <article className="panel rhythm-panel">
             <div className="panel-heading">
