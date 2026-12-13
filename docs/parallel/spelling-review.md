@@ -12,11 +12,7 @@
 - 预览端口：`41981`，只绑定 `127.0.0.1`
 - `LEXI_APP_ORIGIN` 与 `LEXI_PWA_ORIGIN`：`http://127.0.0.1:41981`
 - 预览隔离：`LEXI_ISOLATED_PREVIEW=1`
-- 阶段　已完成本机验收，交接提交后停止开发写入，等待总协调窗口独立审查。
-
-
-
-
+- 阶段　已完成本机验收，交接提交后停止开发写入，等待总协调窗口独立审查。详见[最终验收](#review-final)。
 
 ## 开工现场
 
@@ -48,7 +44,7 @@
 4. 在 320、390、1280px 检查页面和操作，覆盖键盘及触控。
 5. 执行 `npm test`、`npm run lint`、`npm run build`、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality`、本任务专项，以及 `study-planner`、`study-reports`、`integration-v010` 浏览器回归。记录失败、重试和实际边界，不把未跑项目描述为通过。
 
-浏览器依赖按提示词使用 `/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright` 与 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。所有数据库、账号和构建均位于本任务临时根或独立 worktree。本任务不读取、写入或备份正式数据库，不改主目录或其他窗口文件，不合并、不推送、不发布。
+浏览器依赖按提示词使用 `/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright` 与 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。浏览器使用本任务临时库和独立工作树的构建。API 脚本另建一次性测试目录。本任务不读取、写入或备份正式数据库，不改主目录或其他窗口文件，不合并、不推送、不发布。
 
 ## 恢复方法
 
@@ -71,7 +67,7 @@
 ### 分组、题量与账号边界
 
 - 初始化 1255291，锁定安装 75995a0，原行为单测 106d3f1。产品改动前原单测 11/11 和源码核对完成。初稿落盘后，从固定基线单独 git archive 到临时根 baseline，离线安装、生产构建并在 41981 复验原 study-planner 浏览器脚本，未用初稿。Chrome 159.0.8154.59 验证 50% 首答、原一键 1 词、断网 7 笔、导出和切换账号通过。原服务已停，证据见 logs/baseline-* 和 baseline-shots。主站及旧版服务未动。
-- 分组只看可见词条的 lastOutcome，lastRetry 区分重练，lastAt 倒序、同时间用 ID 排序。分母含当前所选词书内最近独立拼对的词，按有记录的可见 ID 去重。多个版本同形词按不同 ID 单独保留。筛书只按当前成员关系，不反推作答来源。首次拼错指该次还没有后续纠正或揭晓记录。独立拼对退出四组，累计值仍含归档。揭晓合计沿用既有算法，包括首轮直接揭晓和拼错后揭晓。
+- 分组只看可见词条的 lastOutcome，lastRetry 区分重练，lastAt 倒序、同时间用 ID 排序。分母含当前所选词书内最近独立拼对的词，按有记录的可见 ID 去重。多个版本同形词按不同 ID 单独保留。筛书只按当前成员关系，不反推作答来源。“最近一次拼错”指该题首次提交拼错，尚无后续纠正或揭晓记录。独立拼对退出四组，累计值仍含归档。揭晓合计沿用既有算法，包括首轮直接揭晓和拼错后揭晓。
 - 分组题量沿用专项习惯，默认 10，限定 1–100，实际取组内词数与题量较小值。原一键入口仍取全部可见未独立拼对词。固定本轮 ID，复用 RecallPractice initialRetry 与原开关。中途归档导致本轮有词不可见时结束整轮，所选书失效不会自动转全部。退出、账号或共享访问标记失效时卸载本轮。无任何记录时保留原开关和入门提示，有历史但分组为空时按原因提示。
 - 初测合跑 7/8，四级实际含 allocate、retain 和 glimpse，修正预期并补考研交集。首次 tsc 缺少路由声明，next typegen 后解决。接入草稿的效果中同步清理状态触发 ESLint，改为渲染前校验和清理，未屏蔽规则。修正输入框焦点类型后 tsc --noEmit、相关 ESLint、专项 7/7、连同原拼写和填空 14/14 通过。轮数检查依次估计 16、29、42。待生产构建、全套检查及专项 Chrome。
 
@@ -89,42 +85,37 @@
 - 临时账号 9 词有记录，四组分别为 3/9、2/9、2/9、1/9，另 1 词独立拼对。共用 ID、不同书的同形词、书筛选和旧一键 8 词、题量合法性与实际不足、键盘回车与空格、双击和触摸通过。职场 reception 切换补句与原句，另一同形词只有本书原句。
 - 关闭记录时服务端 revision 22 不变，待传为空，无成绩请求。开启只加 1 至 23。离线 9 条均为原拼写重练事件，联网到 32，重放不增加。4 次下载比对账号、进度、修订号一致。核对正式答题、错词、收藏、计划、活动、目标、排期和首答字段不变，检查浏览器存储、请求和下载未出现测试输入。跨页归档、恢复、导航离开、撤销会话后另一页无法联网、登录旧账号、退出和新账号均通过。下一步用固定版本复验。
 
-### 最近组名与新账号空状态（WIP）
+### 新账号空状态与专项重试记录
 
-- `421e9d4` 之后的未提交改动把“首次拼错”改为“最近一次拼错”，让无历史记录的账号也能看到四个零计数组，并调整浏览器专项以覆盖新账号空状态及筛书后结束重练的筛选保留。
-- 当前生产构建失败，记录在 `/tmp/lexi-spelling-review.GyLY5A/logs/empty-state-build`。`components/spelling-records.tsx` 将 `spellingReview()` 返回值解构为 `history`、`visible`、`missed` 与 `review`，随后只将删去前三项的 `review` 传给 `SpellingReviewControls`；该组件现接收完整返回类型，TypeScript 因 `visible`、`history`、`missed` 缺失而拒绝构建。下一步保留完整对象，再从对象读取展示所需字段。
-- 最近组名、新账号空状态和这一版专项改动均未通过新的生产构建和浏览器验收。此前一轮浏览器曾使用旧 `.next`，其组名断言失败不能视为源码验收。本轮修复后须停服再构建，确认新构建 ID，再启动 41981 重跑专项并检查四份公开 Service Worker 文件哈希。当前 41981 未监听，数据库仍位于本任务临时根。
-- 工作树在 `421e9d42cd7b9c3ba10cf582d3f3981a263291da` 有四个未提交文件，暂存区为空，`git diff --check` 通过。轮数检查为本地日志估计 2 次，未验证服务端计数。下一步先提交本节与 HANDOFF 的 WIP 记录，再修复类型错误并继续完整验收。
+- 在 `421e9d4` 后将第一组名称改为“最近一次拼错”。无记录时显示四组零计数和入门说明。曾在 `browser-4` 等待错误的题量，在 `browser-5` 用旧构建查找新组名，均超时。接着生产构建发现分组控件收到的对象缺少 history、visible、missed，见 `logs/empty-state-build`。在 `acf1335` 记录失败后，`ff3ec33` 改为保留完整结果对象。next typegen、tsc --noEmit、相关 ESLint 和两套拼写测试 11/11 通过。Node 曾提示模块类型，复验用项目的模块和类型剥离参数。
+- 首次启动的后台进程在命令结束后退出，四套浏览器脚本连接被拒，zsh 也将四个资源路径当成了一个参数。该轮不计入验收。`browser-final/preview.pid` 和 `preview.log` 对应已退出的 379。改用持续会话和四个独立路径后，三套旧回归通过。
+- 专项首先在 CET4 保留筛选后误用了分母 4。该书四个词中只有 allocate、retain 和 glimpse 有记录，retain 纠正后实测四组为 1、1、1、0，分母 3。随后脚本两次在纠正组已空时查找题量，见 `browser-final/spelling-review.log`、`spelling-review-retry.log` 和 `spelling-review-final.log`。这些尝试都尚未执行末尾的新账号检查。
+- 调整为先选有两个词的主动揭晓组，再填 2 题。保留 9 条有序事件校验，覆盖 retain 拼错后纠正、deliberate 独立拼对、retain 主动揭晓、retain 与 glimpse 独立拼对、resilient 拼错返回、allocate 拼错后揭晓。完整专项、空账号和换号均通过，见 `browser-final/spelling-review-final2.log`。之后又串行复跑全部四套，结果见下节。
 
-### 修复控件 props 类型并通过定向检查（WIP）
-
-- 在 `components/spelling-records.tsx` 保留 `spellingReview()` 的完整返回对象，再从它读取 `history`、`visible` 和 `missed`，因此传给 `SpellingReviewControls` 的对象仍包含完整结果字段。
-- 按已安装 Next.js 16.5.1 文档要求先检查了客户端组件、CSS Modules 与交互式应用相关指南。`npx next typegen`、`npx tsc --noEmit`、四个改动文件的 ESLint，以及拼写进度、分组重练与填空专项单测通过。定向测试为 **11/11**。首次运行有 Node 对未标记 ES module 的提示，不影响结果。`git diff --check` 通过。
-- 生产构建、全集单测、通用命令、API/内容检查和隔离浏览器回归尚未运行或复验。41981 当前空闲；下一步提交此次修复检查点，再在本树停服务状态下生产构建，确认构建标识后重新启动隔离预览执行最新版浏览器专项与三套旧回归。
-
-### 最新构建浏览器复验（WIP）
-
-- 修复后的干净本树生产构建 ID 为 `MHzmrBN8coE6VKAfQUpHr`。`npm test` **164/164**、lint、build、`test:api`、`test:wordbooks`、`test:content`、`test:quality` 均通过。日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`。
-- 首次浏览器尝试使用 shell 后台启动服务，执行环境回收了子进程；五套脚本因此遇到连接拒绝，该次不作为验收。改用持续前台会话托管后，端口 `127.0.0.1:41981` 持续可用。同一 Chrome 159 构建下 `study-planner`、`study-reports`、`integration-v010` 均通过，四个公开 SW/离线资源文件前后 SHA-256 均未变化。
-- 新版 `spelling-review` 在新账号零记录、分组、词书过滤、题量、触控与关闭记录阶段通过。接着在 CET4 筛选下完成一次离线重练后，测试在 `expectGroups` 把 CET4 的分母 `3` 错写成 `4` 而失败；实际可见显示为拼错组 `1/3`。该筛选在重练后按预期保留，固定样例 CET4 含三个有拼写记录词条，因此这是专项断言与筛选范围不一致，须调整为按该书的三个记录词检查四组，再重跑整套专项。
-- 持续预览当前仍运行于 41981，PID 由 `lsof -nP -iTCP:41981 -sTCP:LISTEN` 核对为 691。测试数据仍在本任务临时库，专项截图与日志在 `/tmp/lexi-spelling-review.GyLY5A/browser-final/`。接下来仅修改专项预期，不构建；用同一生产构建重新跑专项并核对截图和资源哈希，完成后停止本任务预览。
-
-### 离线专项后续组队流程修正（WIP）
-
-- CET4 分母改为 3 后，首段通过，但第二处再次证明脚本已消耗该书唯一的“提示后纠正”词，随后错误地从空组读取题量字段。失败日志仍是 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling-review-retry.log`。
-- 调整专项的离线步骤为：CET4 拼错组练 retain 并纠正；CET6 拼错后揭晓组练 deliberate；CET4 纠正组对 retain 主动揭晓；CET4 主动揭晓组按两题重练 retain 与 glimpse；CET6 纠正组对 resilient 拼错后返回；最后 CET4 余下的 allocate 拼错并揭晓。目标仍是恰好 9 笔仅含原协议字段的离线重练事件，并维持原题库、正式作答、计划与排期不变。
-- 预计全范围归档前分组为 [2,1,1,1]/9；归档工作室词书后为 [2,0,0,1]/7。须以专项实际结果为准。当前只改专项脚本，产品代码不变；41981 的持续会话仍在运行，下一步重跑脚本，若断言再失败则保留日志、重新核对实际样例后续改。
+<a id="review-final"></a>
 
 ### 最终验收与独立审查交接 · 2026-12-13
 
-- **完成状态**：分组重练、空状态、触控调整及专项测试通过。修正 `components/spelling-records.tsx` 对完整 review 结果的传参后生产构建通过。最终专项再次通过，此后无未解决测试失败。任务仍只在本 worktree 和临时根内进行。最终代码、测试、交接文档提交后，窗口停止开发写入，等待总协调独立审查。
-- **完整命令**：`npm test` 164/164、`npm run lint`、`npm run build`（51/51 页面）、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality` 均通过。另 `npx next typegen`、`npx tsc --noEmit`、四个改动源码和专项脚本的 ESLint、拼写进度/分组/填空定向单测 11/11 通过。Node 对未声明 package module type 的既有测试文件给出性能提示，不影响检查。详细日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`，构建 ID `MHzmrBN8coE6VKAfQUpHr`。
-- **Chrome 159.0.8154.59 浏览器验收**：最新版 `spelling-review` 专项、`study-planner`、`study-reports` 与 `integration-v010` 均通过。实际检查四组和分母、词书筛选、题量、空组及无记录账号、同形词版本、320/390/1280px、键盘触控、关闭开关不记成绩、开启开关只写原协议的拼写重练、九条断网结果补传、重复提交去重、导出一致、归档/恢复、访问撤销、过期、重新登录、退出和换号隔离。样例 revision 为 22→23→32；重放队列仍为 32。正式选择题、错词、收藏、每日目标、学习计划、活动及排期字段核对未变。首次组名检查曾在错误旧构建运行，不计入通过；后来一轮固定样例分母和空组题量断言经修正，最新版专项完整重跑通过。测试首次后台服务连接失败也已改用持续会话重跑，不作为功能失败。
-- **Service Worker 边界**：四项 `public/sw.js`、`public/offline-store.js`、`public/offline-study.js`、`public/offline.html` 的 SHA-256 在浏览器回归前后保持一致。生产构建不需要改这些文件。
-- **截图**：保存在 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/`。分组窄屏 [320px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-320.png>)、标准手机 [390px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-390.png>)、桌面 [1280px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-1280.png>)；另有 [空组提示](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/empty-320.png>)、[长书名](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/long-title-320.png>)、[断网队列](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/queued-390.png>)、[归档状态](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/archived-390.png>) 与填空页三尺寸截图。日志在同级 `browser-final/`。
-- **服务与隔离**：本机预览继续运行于 `http://127.0.0.1:41981/stats#spelling`，仅绑定回环地址，PID 691，构建 ID 如上。使用临时数据 `/tmp/lexi-spelling-review.GyLY5A/database` 和隔离模式。`/stats` HTTP 200。后续若停服，先核对监听 PID 与目录，再在本 worktree 用相同环境变量及 `next start --hostname 127.0.0.1 --port 41981` 恢复；不要原地重建被该服务使用的 `.next`。
-- **边界**：账号与词书为合成测试数据，临时目录可能被系统清理；浏览器尺寸和触控为 Chrome 模拟，未验真机、Safari/WKWebView、真实软键盘或正式账号。未读取、写入或备份正式数据库，未改主目录及其他工作树，未改 README/PLAN/依赖/版本/公共导航或 Service Worker，未合并、推送或发布。主目录原有两份 CSV 和 `tests/integration-browser.mjs` 的 SHA-256 与开工记录一致。
-- **本地轮数**：最后一次收尾检查为 57 次模型响应本地估计，低于 80 次预警；服务端计数未核验。
-- **总协调下一步**：使用本分支 `codex/spelling-review` 最终 HEAD 做独立审阅，核对本报告、完整 diff 和专项证据。可由 `git rev-parse codex/spelling-review` 查询准确 SHA。未经审查不合并或清理本 worktree。
+**窗口 A 完成本机验收，停止开发写入，等待总协调独立审查。** 应用代码固定于 `ff3ec33382cedae1e0d6645cbd22797136f73916`。包含最终专项的提交为 `2bf620c50452728f2b75cd5aa55a21b967af7f8d`，此后仅交接文档。含本文的完整交付号用 `git rev-parse codex/spelling-review` 核对。相对基线共 9 个文件，含拼写记录组件与样式、分组控件与样式、分组函数、两份新测试、任务报告和本树 HANDOFF。
 
-- 第三轮脚本因先在已耗尽的纠正组查找题量输入框而超时，日志 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling-review-final.log` 保留。界面在空组隐藏题量表单是预期状态；下一次先点有两词的 CET4 主动揭晓组，再填题量 2。尚未执行该轮之后的队列与隔离断言。
+| 验证 | 实测结果 | 临时根下证据 |
+|---|---|---|
+| 单测、类型、代码检查 | npm test 164/164，零失败、零跳过。专项单独 7/7，与原拼写进度、语境填空合跑 14/14。typegen、tsc、lint 通过 | `final-checks/`、`recheck/target.log`、`recheck/spelling-unit.log`、`recheck/lint.log` |
+| 生产构建与 API | npm run build 51/51，构建 ID `MHzmrBN8coE6VKAfQUpHr`。test:api 通过，脚本使用独立临时库并验证测试备份，60033 已停 | `final-checks/build.log`、`final-checks/api.log` |
+| 内容 | test:wordbooks、test:content、test:quality 均通过。三册 150 词、历史 250 句断言、质量校验 300 语境及 11 道待审候选 | `final-checks/` |
+| Chrome 159.0.8154.59 | spelling-review、study-planner、study-reports、integration-v010 串行通过。每套之后核对 sw.js、offline-store.js、offline-study.js、offline.html。16/16 项 SHA-256 一致 | `recheck/*.log`、`recheck/*.sha-check` |
+
+- 分母按所选词书中可见且有保存结果的词条 ID 去重，含最近独立拼对者。固定样例初始分母 9，拼错、纠正、主动揭晓、拼错后揭晓为 3、2、2、1，另有 1 词独立拼对。原一键仍练全部 8 词。离线重练后四组为 2、1、1、1，分母 9。归档工作室词书后为 2、0、0、1，分母 7，恢复后回到归档前计数。新账号四组全零，开关默认关闭。筛选不推断原始输入、错误成因或每日正确率。
+- 在独立 Chrome 上下文中，关闭记录时无成绩请求和待传，服务端 revision 保持 22。开关开启到 23，9 笔待传均为 `spelling-attempt` 且 `retry: true`。重连到 32，队列清空，重放仍为 32。四次实际下载与服务端快照一致。检查请求、存储和下载未发现测试输入原文。正式选择题、错词、收藏、目标、计划、活动、排期及拼写首答未变。双击、键盘、触控、同形词换句、跨页归档、离开、会话撤销、过期、重新登录、退出与换号均已复验。
+- 首次 1280px 截图底部有重复像素。另用临时脚本 `recheck/visual.mjs` 在同一构建关闭 Chrome GPU 加速，等待字体和两帧重绘，确认只有一个可见拼写区，截图前后进度相同。原图和失败日志均保留。请使用 [320px](/tmp/lexi-spelling-review.GyLY5A/recheck/visual/groups-320.png)、[390px](/tmp/lexi-spelling-review.GyLY5A/recheck/visual/groups-390.png)、[1280px](/tmp/lexi-spelling-review.GyLY5A/recheck/visual/groups-1280.png)、[新账号](/tmp/lexi-spelling-review.GyLY5A/recheck/visual/fresh-390.png)、[空组](/tmp/lexi-spelling-review.GyLY5A/recheck/visual/empty-320.png)、[重练](/tmp/lexi-spelling-review.GyLY5A/recheck/visual/context-390.png)、[断网](/tmp/lexi-spelling-review.GyLY5A/recheck/shots/queued-390.png)和[归档](/tmp/lexi-spelling-review.GyLY5A/recheck/shots/archived-390.png)。四组各自选中的截图也在 `recheck/visual/`。
+
+**预览与复验**　保留[本机拼写记录](http://127.0.0.1:41981/stats#spelling)供复查。仅监听 127.0.0.1，PID 691，前台工具会话 33683，/stats 返回 HTTP 200。已核对进程的工作目录和打开的临时库 `/tmp/lexi-spelling-review.GyLY5A/database/lexi.sqlite`。临时浏览器使用独立账号，打开新浏览器上下文时可能只看到空状态。预览运行期间不要在本树重建。协调窗口请另从交付 SHA 导出副本，按原提示独立安装、构建，用新的临时库、空闲回环端口及一致的 APP/PWA origin。启用隔离预览，按上文配置 Chrome 和 Playwright，设置 `LEXI_SPELLING_SHOTS` 指向已建的截图目录，在独立预览就绪后执行下列命令。
+
+```sh
+node --experimental-default-type=module --experimental-strip-types --test tests/spelling-review.test.ts tests/spelling-progress.test.ts tests/recall.test.ts
+for suite in spelling-review study-planner study-reports integration-v010; do
+  node --experimental-default-type=module --experimental-strip-types "tests/$suite-browser.mjs" || exit 1
+done
+```
+
+**验收边界**　仅使用隔离账号与测试数据。手机尺寸和触控由 Chrome 模拟，未测真机、Safari、WKWebView 和真实软键盘。临时库、日志、截图未纳入 Git，可能被系统清理。主目录三项文件哈希与开工一致，原服务保留。未操作或备份正式库，未改其他工作树、公共入口、README、PLAN、依赖、版本、锁文件、旧测试及 SW。未合 main、推送或发布。收尾阶段轮数本地估计 66，低于 80 次预警，未验证服务端计数。统计主页面、周报入口和版本由总协调统一处理。
