@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
 import { join } from "node:path";
+import { readFile } from "node:fs/promises";
 
 const { chromium } = createRequire(import.meta.url)(process.env.LEXI_PWA_PLAYWRIGHT || "playwright");
 const base = new URL(process.env.LEXI_PWA_ORIGIN);
@@ -178,13 +179,19 @@ try {
   await normal.getByText("已同步", { exact: true }).waitFor();
   assert.equal((await server()).words.allocate.attempts, 1);
   assert.equal(concurrentUploads, 1, "One shared outbox must only be drained once");
-  await normal.close();
   console.log("PASS normal and offline tabs reconnect together without a second POST");
+  // Keep the signed-in account page open while a different tab signs out.
+  await normal.goto(origin + "/account");
+  const download = normal.getByRole("button", { name: "导出学习数据", exact: true });
+  await download.waitFor();
   const old = page;
   page = await context.newPage();
   await goto("/account");
   await button("退出登录").click();
   await button("创建账号并开始同步").waitFor();
+  await normal.getByLabel("学习昵称").waitFor();
+  assert.equal(await download.count(), 0);
+  assert.equal(await normal.getByText("记录已与服务器同步", { exact: true }).count(), 0);
   await old.getByText("学习空间已变化").waitFor();
   assert.equal(await old.locator(".choice").count(), 0);
   await context.setOffline(true);
@@ -193,7 +200,14 @@ try {
   assert.equal(await page.getByText("日常核心").count(), 0);
   await context.setOffline(false);
   await signup();
-  assert.deepEqual((await server()).words, {});
+  await download.waitFor();
+  const [file] = await Promise.all([normal.waitForEvent("download"), download.click()]);
+  const copy = JSON.parse(await readFile(await file.path(), "utf8"));
+  assert.deepEqual(copy.progress, await server());
+  assert.deepEqual(copy.progress.words, {});
+  assert.equal(copy.progress.customBooks, undefined);
+  await normal.close();
+  console.log("PASS cross-tab logout hides export, new login downloads only the new account");
   await context.setOffline(true);
   await goto("/app");
   await page.getByText("还没有准备词书").waitFor();

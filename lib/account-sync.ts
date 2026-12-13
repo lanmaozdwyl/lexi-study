@@ -246,7 +246,19 @@ export function startAccountSync() {
   started = true;
   void refreshAndSync();
   const update = () => { void refreshAndSync(); };
-  const storage = () => { emit(); update(); };
+  const storage = (event: StorageEvent) => {
+    if (event.key !== ACTIVE_KEY && event.key !== null) { emit(); update(); return; }
+    // Sign-out removes the offline access key first. Its in-flight refresh
+    // cannot update this tab after the active account has changed.
+    let id: string | null;
+    try { id = window.localStorage.getItem(ACTIVE_KEY); }
+    catch { update(); return; }
+    generation++;
+    activeMemory = id;
+    setStatus({ phase: id ? "loading" : "guest", account: null, pending: 0, message: "" });
+    // Never reuse the previous account's refresh for a new login.
+    if (id) void Promise.resolve(refreshPromise).then(update);
+  };
   window.addEventListener("online", update);
   window.addEventListener("focus", update);
   window.addEventListener("storage", storage);
