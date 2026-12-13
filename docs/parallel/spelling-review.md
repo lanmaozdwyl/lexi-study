@@ -104,7 +104,7 @@
 
 ### 最新构建浏览器复验（WIP）
 
-- 修复后的干净本树生产构建 ID 为 `MHzmBN8coE6VKAfQUpHr`。`npm test` **164/164**、lint、build、`test:api`、`test:wordbooks`、`test:content`、`test:quality` 均通过。日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`。
+- 修复后的干净本树生产构建 ID 为 `MHzmrBN8coE6VKAfQUpHr`。`npm test` **164/164**、lint、build、`test:api`、`test:wordbooks`、`test:content`、`test:quality` 均通过。日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`。
 - 首次浏览器尝试使用 shell 后台启动服务，执行环境回收了子进程；五套脚本因此遇到连接拒绝，该次不作为验收。改用持续前台会话托管后，端口 `127.0.0.1:41981` 持续可用。同一 Chrome 159 构建下 `study-planner`、`study-reports`、`integration-v010` 均通过，四个公开 SW/离线资源文件前后 SHA-256 均未变化。
 - 新版 `spelling-review` 在新账号零记录、分组、词书过滤、题量、触控与关闭记录阶段通过。接着在 CET4 筛选下完成一次离线重练后，测试在 `expectGroups` 把 CET4 的分母 `3` 错写成 `4` 而失败；实际可见显示为拼错组 `1/3`。该筛选在重练后按预期保留，固定样例 CET4 含三个有拼写记录词条，因此这是专项断言与筛选范围不一致，须调整为按该书的三个记录词检查四组，再重跑整套专项。
 - 持续预览当前仍运行于 41981，PID 由 `lsof -nP -iTCP:41981 -sTCP:LISTEN` 核对为 691。测试数据仍在本任务临时库，专项截图与日志在 `/tmp/lexi-spelling-review.GyLY5A/browser-final/`。接下来仅修改专项预期，不构建；用同一生产构建重新跑专项并核对截图和资源哈希，完成后停止本任务预览。
@@ -118,7 +118,7 @@
 ### 最终验收与独立审查交接 · 2026-12-13
 
 - **完成状态**：分组重练、空状态、触控调整及专项测试通过。修正 `components/spelling-records.tsx` 对完整 review 结果的传参后生产构建通过。最终专项再次通过，此后无未解决测试失败。任务仍只在本 worktree 和临时根内进行。最终代码、测试、交接文档提交后，窗口停止开发写入，等待总协调独立审查。
-- **完整命令**：`npm test` 164/164、`npm run lint`、`npm run build`（51/51 页面）、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality` 均通过。另 `npx next typegen`、`npx tsc --noEmit`、四个改动源码和专项脚本的 ESLint、拼写进度/分组/填空定向单测 11/11 通过。Node 对未声明 package module type 的既有测试文件给出性能提示，不影响检查。详细日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`，构建 ID `MHzmBN8coE6VKAfQUpHr`。
+- **完整命令**：`npm test` 164/164、`npm run lint`、`npm run build`（51/51 页面）、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality` 均通过。另 `npx next typegen`、`npx tsc --noEmit`、四个改动源码和专项脚本的 ESLint、拼写进度/分组/填空定向单测 11/11 通过。Node 对未声明 package module type 的既有测试文件给出性能提示，不影响检查。详细日志在 `/tmp/lexi-spelling-review.GyLY5A/final-checks/`，构建 ID `MHzmrBN8coE6VKAfQUpHr`。
 - **Chrome 159.0.8154.59 浏览器验收**：最新版 `spelling-review` 专项、`study-planner`、`study-reports` 与 `integration-v010` 均通过。实际检查四组和分母、词书筛选、题量、空组及无记录账号、同形词版本、320/390/1280px、键盘触控、关闭开关不记成绩、开启开关只写原协议的拼写重练、九条断网结果补传、重复提交去重、导出一致、归档/恢复、访问撤销、过期、重新登录、退出和换号隔离。样例 revision 为 22→23→32；重放队列仍为 32。正式选择题、错词、收藏、每日目标、学习计划、活动及排期字段核对未变。首次组名检查曾在错误旧构建运行，不计入通过；后来一轮固定样例分母和空组题量断言经修正，最新版专项完整重跑通过。测试首次后台服务连接失败也已改用持续会话重跑，不作为功能失败。
 - **Service Worker 边界**：四项 `public/sw.js`、`public/offline-store.js`、`public/offline-study.js`、`public/offline.html` 的 SHA-256 在浏览器回归前后保持一致。生产构建不需要改这些文件。
 - **截图**：保存在 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/`。分组窄屏 [320px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-320.png>)、标准手机 [390px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-390.png>)、桌面 [1280px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-1280.png>)；另有 [空组提示](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/empty-320.png>)、[长书名](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/long-title-320.png>)、[断网队列](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/queued-390.png>)、[归档状态](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/archived-390.png>) 与填空页三尺寸截图。日志在同级 `browser-final/`。
