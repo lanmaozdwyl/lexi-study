@@ -297,6 +297,31 @@ async function canBind(port: number) {
   finally { await new Promise<void>(resolve => server.close(() => resolve())); }
 }
 
+async function waitForExit(child: import("node:child_process").ChildProcess, timeoutMs: number) {
+  if (child.exitCode !== null || child.signalCode !== null) return true;
+  return new Promise<boolean>(resolve => {
+    const finish = (exited: boolean) => {
+      clearTimeout(timer);
+      child.off("exit", onExit);
+      child.off("error", onError);
+      resolve(exited);
+    };
+    const onExit = () => finish(true);
+    const onError = () => finish(true);
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    child.once("exit", onExit);
+    child.once("error", onError);
+  });
+}
+
+async function stopOwnedChild(child: import("node:child_process").ChildProcess) {
+  if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM");
+  if (!(await waitForExit(child, 10_000))) {
+    child.kill("SIGKILL");
+    check(await waitForExit(child, 5_000), "临时服务无法关闭");
+  }
+}
+
 async function freePort() {
   const { createServer } = await import("node:net");
   for (let attempt = 0; attempt < 20; attempt++) {
@@ -325,27 +350,21 @@ async function startServer(dataDir: string, port: number) {
   child.stderr.on("data", collect);
   let ready = false;
   for (let attempt = 0; attempt < 240; attempt++) {
-    check(child.exitCode === null, "临时服务未能启动");
+    if (child.exitCode !== null || child.signalCode !== null) break;
     try {
       const response = await fetch(origin + "/api/account", { cache: "no-store" });
       if (response.ok) { ready = true; break; }
     } catch { /* Wait until this newly created listener responds. */ }
     await delay(125);
   }
-  check(ready, "临时服务启动超时");
+  if (!ready) {
+    await stopOwnedChild(child);
+    throw new DrillError("临时服务未能启动");
+  }
   return {
     origin,
     async stop() {
-      if (child.exitCode === null) child.kill("SIGTERM");
-      const timeout = setTimeout(() => { if (child.exitCode === null) child.kill("SIGTERM"); }, 10_000);
-      await new Promise<void>((resolve, reject) => {
-        if (child.exitCode !== null) resolve();
-        else {
-          child.once("exit", () => resolve());
-          child.once("error", reject);
-        }
-      });
-      clearTimeout(timeout);
+      await stopOwnedChild(child);
       check(child.exitCode === 0 || child.exitCode === 143 || child.signalCode === "SIGTERM", "临时服务未正常停止");
     },
   };
@@ -412,6 +431,7 @@ async function seedAccount(origin: string, label: string): Promise<SyntheticAcco
 async function runDrill(dataDir: string, label: string, preferredPort: number) {
   const { access } = await import("node:fs/promises");
   check(process.env.NODE_ENV === "production" && await access(join(project, ".next/BUILD_ID")).then(() => true, () => false), "需要先完成生产构建");
+  const totalStarted = performance.now();
   const drill = createRun(dataDir, label);
   const port = await canBind(preferredPort) ? preferredPort : await freePort();
   const source = await startServer(drill.database("source", true), port);
@@ -434,8 +454,11 @@ async function runDrill(dataDir: string, label: string, preferredPort: number) {
     const recoveryStarted = performance.now();
     await source.stop();
     sourceStopped = true;
+    const sourceStopMs = Math.round(performance.now() - recoveryStarted);
+    const copyStarted = performance.now();
     const restoredDir = drill.restore();
-    const copyAndShutdownMs = Math.round(performance.now() - recoveryStarted);
+    const copyMs = Math.round(performance.now() - copyStarted);
+    const restartAndCompareStarted = performance.now();
     const restored = await startServer(restoredDir, port);
     restoredStopped = false;
     try {
@@ -455,13 +478,18 @@ async function runDrill(dataDir: string, label: string, preferredPort: number) {
         check(repeated.revision === exported.revision, "重复操作未去重");
         same((await restoredClients[i].export()).progress, exported.progress, "重复操作改变了进度");
       }
+      const restartAndCompareMs = Math.round(performance.now() - restartAndCompareStarted);
+      const recoveryElapsedMs = Math.round(performance.now() - recoveryStarted);
       const recoveredBackup = drill.backup("restored", restored.origin);
       same(recoveredBackup.snapshot, sourceBackup.snapshot, "恢复后备份与恢复点不一致");
       await restored.stop();
       restoredStopped = true;
       drill.rejectCorruption();
       console.log("PASS " + label + ": two synthetic accounts, independent snapshot, re-login, revision/export, due/mistake, archive, collection, plan, spelling, dedup; source backup "
-        + sourceBackup.ms + " ms, copy/start/compare " + copyAndShutdownMs + " ms, recovery backup " + recoveredBackup.ms + " ms");
+        + sourceBackup.ms + " ms, recovered backup " + recoveredBackup.ms + " ms");
+      console.log("TIME " + label + ": source shutdown " + sourceStopMs + " ms, copy " + copyMs
+        + " ms, restart/login/data comparison " + restartAndCompareMs + " ms, full restore verification "
+        + recoveryElapsedMs + " ms, full drill " + Math.round(performance.now() - totalStarted) + " ms");
     } finally {
       if (!restoredStopped) await restored.stop();
     }
