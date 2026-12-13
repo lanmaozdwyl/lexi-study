@@ -32,3 +32,8 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 - 上一阶段 `cfefe2c`。新增 `app/(workspace)/practice/page.tsx`、`components/focus-practice/{practice.tsx,training.tsx,practice.module.css}`，仅在 `components/word-collection/collection-page.tsx` 加入口。默认已收藏，支持改练全部、按词书筛选、题数预览和自定义。使用文字、听音或文字起步的交替混合模式。题目不写 URL。缺语音可切换当前和后续为文字，保留已完成项。结果分对错与揭晓，重练重新打乱，允许逐词进详情及主动收藏、自评。
 - 复用 PronunciationControls → lib/word-audio.ts，听力作答前仅传单词给本机点播，不渲染拼写、标签、原句或控制词条的链接。复用生词本 controls 和既有账号同步。按账号和本机离线访问标记限制显示，归档时结束原轮次。按 Next Activity 指南在离页清理本轮状态。共用顶栏未识别 /practice，仍回落“账号与同步”，需协调窗口接导航和面包屑。
 - 执行 next typegen、tsc --noEmit --incremental false、页面与组件 ESLint、专项单测 8/8，均通过。尚未启动服务。下一步全量回归、真实 Chrome 和跨账号验证。
+
+## 04 · 首轮回归
+
+- 页面提交 `3eaba47`。串行执行 `npm test` 138/138（0 跳过）、`npm run lint`、`npm run build`（类型及静态页面 50/50，含 /practice）、`npm run test:api`（临时端口 55595，注册登录、同步去重、隔离、导入归档、导出与临时备份等）、`npm run test:wordbooks`（两册 100 词）、`npm run test:content`（三册 150 词，250 句）全部通过。工作区干净，SW v4 SHA-256 仍为 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d。
+- 日志在临时根 logs/<脚本名>.log。API 测试服务已停。轮数本地估计 27。下一步启动本任务独立生产预览，编写并执行浏览器专项。
