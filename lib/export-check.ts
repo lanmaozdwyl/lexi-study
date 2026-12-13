@@ -1,4 +1,10 @@
+import { isOutcome, outcomes } from "./spelling-progress.ts";
+import { isFamiliarity } from "./word-collection.ts";
+import type { Account } from "./sync-types.ts";
+import type { WordProgress } from "./study-engine.ts";
+
 export const MAX_EXPORT_BYTES = 10 * 1024 * 1024;
+export const exportSizeLabel = MAX_EXPORT_BYTES / (1024 * 1024) + " MiB";
 
 export type ExportSummary = {
   schemaVersion: 1;
@@ -21,207 +27,183 @@ export type ExportInspection =
   | { kind: "account-mismatch" }
   | { kind: "invalid"; message: string };
 
-type RecordValue = Record<string, unknown>;
-type Validator = (value: unknown) => value is RecordValue;
+type Owner = Pick<Account, "id" | "username">;
+type Fields = Record<string, unknown>;
 
-const isRecord: Validator = (value): value is RecordValue =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+function isRecord(value: unknown): value is Fields {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-function isoDate(value: unknown): value is string {
-  if (typeof value !== "string") return false;
+function nonempty(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function utcTime(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value)) return false;
   const time = Date.parse(value);
-  return Number.isFinite(time) && new Date(time).toISOString() === value;
+  return Number.isFinite(time) && new Date(time).toISOString() === (value.length === 20 ? value.slice(0, -1) + ".000Z" : value);
 }
 
 function integer(value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
 }
 
-function dateKey(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T12:00:00.000Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+function wordItem(value: unknown): value is { id: string } {
+  return isRecord(value) && nonempty(value.id) &&
+    ["word", "meaning", "context", "prompt"].every(key => nonempty(value[key])) &&
+    ["phonetic", "partOfSpeech", "explanation", "unit"].every(key => typeof value[key] === "string") &&
+    Array.isArray(value.choices) && value.choices.length === 4 && value.choices.every(nonempty) &&
+    integer(value.answerIndex, 0, 3) && value.choices[value.answerIndex] === value.meaning;
 }
 
-function wordItem(value: unknown): value is RecordValue {
-  if (!isRecord(value)) return false;
-  return ["id", "word", "phonetic", "partOfSpeech", "meaning", "context", "prompt", "explanation", "unit"]
-    .every((key) => typeof value[key] === "string") &&
-    Array.isArray(value.choices) && value.choices.length > 0 && value.choices.every((choice) => typeof choice === "string") &&
-    integer(value.answerIndex, 0, value.choices.length - 1);
-}
-
-function validWordProgress(value: unknown): value is RecordValue {
+function validWordProgress(value: unknown): value is WordProgress {
   return isRecord(value) && integer(value.attempts, 1) && integer(value.correct, 0) &&
-    integer(value.stage, 0, 5) && isoDate(value.dueAt) && isoDate(value.lastAnsweredAt) &&
+    integer(value.stage, 0, 5) && utcTime(value.dueAt) && utcTime(value.lastAnsweredAt) &&
     typeof value.mistaken === "boolean";
 }
 
 function validStudyPlan(value: unknown) {
   if (!isRecord(value)) return false;
-  const validLimit = (item: unknown, min: number) => item === null || integer(item, min, 100);
-  return validLimit(value.newLimit, 0) && validLimit(value.reviewLimit, 1) &&
+  const limit = (item: unknown, min: number) => item === null || integer(item, min, 100);
+  return limit(value.newLimit, 0) && limit(value.reviewLimit, 1) &&
     (value.order === "review-first" || value.order === "new-first") &&
-    (value.strategy === "due" || value.strategy === "priority") && isoDate(value.updatedAt);
+    (!Object.hasOwn(value, "strategy") || value.strategy === "due" || value.strategy === "priority") &&
+    utcTime(value.updatedAt);
 }
 
-const spellingOutcomes = ["correct", "wrong", "corrected", "shown", "shownAfterWrong"];
-function validSpellingCounts(value: unknown) {
-  return isRecord(value) && spellingOutcomes.every((key) => integer(value[key], 0, 1_000_000_000));
+function counts(value: unknown): value is Record<typeof outcomes[number], number> {
+  return isRecord(value) && outcomes.every(key => integer(value[key], 0, 1_000_000_000));
 }
 
-function validSpelling(value: unknown) {
-  if (!isRecord(value) || typeof value.enabled !== "boolean" || !isoDate(value.updatedAt) || !isRecord(value.words)) return false;
-  return Object.values(value.words).every((entry) => isRecord(entry) &&
-    validSpellingCounts(entry.first) && validSpellingCounts(entry.retry) &&
-    isoDate(entry.lastAt) && spellingOutcomes.includes(String(entry.lastOutcome)) &&
-    typeof entry.lastRetry === "boolean");
+function validSpelling(value: unknown, warnings: Set<string>) {
+  if (!isRecord(value) || typeof value.enabled !== "boolean" || !utcTime(value.updatedAt) || !isRecord(value.words)) return false;
+  for (const [id, entry] of Object.entries(value.words)) {
+    if (!nonempty(id) || !isRecord(entry) || !counts(entry.first) || !counts(entry.retry) ||
+        !utcTime(entry.lastAt) || !isOutcome(entry.lastOutcome) || typeof entry.lastRetry !== "boolean") return false;
+    const latest = entry.lastRetry ? entry.retry : entry.first;
+    if (latest[entry.lastOutcome] === 0) warnings.add("最近一次拼写结果与对应的累计次数不一致。");
+  }
+  return true;
 }
 
 function validWordCollection(value: unknown) {
   if (!isRecord(value)) return false;
-  return Object.values(value).every((entry) => {
-    if (!isRecord(entry)) return false;
-    const fields = Object.keys(entry);
-    if (!fields.length || fields.some((field) => field !== "favorite" && field !== "familiarity")) return false;
-    return fields.every((field) => {
-      const mark = entry[field];
-      if (!isRecord(mark) || !isoDate(mark.at)) return false;
-      if (field === "favorite") return typeof mark.value === "boolean";
-      return ["known", "unsure", "unknown"].includes(String(mark.value));
+  return Object.entries(value).every(([id, entry]) => {
+    if (!nonempty(id) || !isRecord(entry) || !Object.keys(entry).length) return false;
+    return Object.entries(entry).every(([field, mark]) => {
+      if (!isRecord(mark) || !utcTime(mark.at)) return false;
+      return field === "favorite" ? typeof mark.value === "boolean" : field === "familiarity" && isFamiliarity(mark.value);
     });
   });
 }
 
-function validCustomBooks(value: unknown): value is RecordValue[] {
-  if (!Array.isArray(value)) return false;
-  return value.every((book) => isRecord(book) &&
-    typeof book.id === "string" && typeof book.name === "string" &&
-    typeof book.subtitle === "string" && typeof book.category === "string" &&
-    typeof book.tint === "string" && typeof book.mark === "string" &&
-    typeof book.source === "string" && isoDate(book.importedAt) &&
-    Array.isArray(book.wordIds) && book.wordIds.every((id) => typeof id === "string") &&
-    Array.isArray(book.words) && book.words.every(wordItem));
-}
-
-function validBookMetadata(value: unknown) {
-  if (!isRecord(value)) return false;
-  return Object.values(value).every((item) => isRecord(item) &&
-    (item.name === undefined || typeof item.name === "string") &&
-    (item.nameAt === undefined || isoDate(item.nameAt)) &&
-    (item.archived === undefined || typeof item.archived === "boolean") &&
-    (item.archivedAt === undefined || isoDate(item.archivedAt)));
+function checkBooks(progress: Fields, warnings: Set<string>) {
+  const books = Object.hasOwn(progress, "customBooks") ? progress.customBooks : [];
+  const metadata = Object.hasOwn(progress, "bookMetadata") ? progress.bookMetadata : {};
+  if (!Array.isArray(books) || !isRecord(metadata)) return;
+  const bookIds = new Set<string>();
+  for (const book of books) {
+    if (!isRecord(book) || !nonempty(book.id) || !nonempty(book.name) || !nonempty(book.source) ||
+        !["subtitle", "category", "tint", "mark"].every(key => typeof book[key] === "string") ||
+        !utcTime(book.importedAt) || !Array.isArray(book.wordIds) || !book.wordIds.every(nonempty) ||
+        !Array.isArray(book.words) || !book.words.length || !book.words.every(wordItem)) return;
+    if (bookIds.has(book.id)) warnings.add("自定义词书编号有重复，词书和归档数已按编号去重。");
+    bookIds.add(book.id);
+    const ids = book.wordIds;
+    if (new Set(ids).size !== ids.length || ids.length !== book.words.length ||
+        book.words.some((word, index) => word.id !== ids[index])) {
+      warnings.add("词书的词条编号列表与实际词条不一致。");
+    }
+  }
+  let archivedBookCount = 0;
+  for (const [id, item] of Object.entries(metadata)) {
+    if (!nonempty(id) || !isRecord(item)) return;
+    const renamed = Object.hasOwn(item, "name") || Object.hasOwn(item, "nameAt");
+    const archived = Object.hasOwn(item, "archived") || Object.hasOwn(item, "archivedAt");
+    if ((!renamed && !archived) || (renamed && (!nonempty(item.name) || !utcTime(item.nameAt))) ||
+        (archived && (typeof item.archived !== "boolean" || !utcTime(item.archivedAt)))) return;
+    if (!bookIds.has(id)) warnings.add("词书设置引用了文件中不存在的词书。");
+    else if (item.archived) archivedBookCount++;
+  }
+  return { bookCount: bookIds.size, archivedBookCount };
 }
 
 function invalid(message: string): ExportInspection {
   return { kind: "invalid", message };
 }
 
-export function inspectExportText(text: string, expectedAccountId: string, now = new Date()): ExportInspection {
+export function checkFileSize(size: number) {
+  if (size > MAX_EXPORT_BYTES) return invalid("文件超过 " + exportSizeLabel + "，未读取内容。");
+  if (!size) return invalid("文件为空，请选择从账号页下载的 JSON 文件。");
+}
+
+// Do not propagate decoder or JSON parser errors. They can quote the file.
+export function inspectExportBytes(bytes: ArrayBuffer, owner: Owner): ExportInspection {
+  const sizeError = checkFileSize(bytes.byteLength);
+  if (sizeError) return sizeError;
+  let text: string;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { return invalid("文件不是有效的 UTF-8 文本。"); }
   let data: unknown;
   try { data = JSON.parse(text); }
   catch { return invalid("文件不是有效的 JSON，或内容已损坏。"); }
-  return inspectExportData(data, expectedAccountId, now);
+  return inspectExportData(data, owner);
 }
 
-export function inspectExportData(data: unknown, expectedAccountId: string, now = new Date()): ExportInspection {
-  if (!isRecord(data) || !isRecord(data.account) || typeof data.account.id !== "string") {
+// Work only on raw values. The normal study loader repairs or discards malformed fields.
+export function inspectExportData(data: unknown, owner: Owner): ExportInspection {
+  if (!isRecord(data) || !isRecord(data.account) || !nonempty(data.account.id)) {
     return invalid("文件缺少可识别的账号信息。");
   }
-
-  // Compare ownership before inspecting or exposing any other personal fields.
-  if (data.account.id !== expectedAccountId) return { kind: "account-mismatch" };
+  if (data.account.id !== owner.id) return { kind: "account-mismatch" };
+  if (!nonempty(data.account.username) || !nonempty(data.account.displayName)) return invalid("账号字段缺失或类型不正确。");
+  if (data.account.username !== owner.username) return { kind: "account-mismatch" };
   if (data.schemaVersion !== 1) return invalid("不支持此导出格式版本。请确认文件来自词舟账号导出。");
-  if (!isoDate(data.exportedAt) || !integer(data.revision, 0) ||
-      typeof data.account.username !== "string" || typeof data.account.displayName !== "string") {
-    return invalid("导出时间、修订号或账号字段类型不正确。");
-  }
-  if (!isRecord(data.progress) || data.progress.version !== 2) {
-    return invalid("不支持此进度版本，或缺少必需的进度字段。");
-  }
-
+  if (!utcTime(data.exportedAt) || !integer(data.revision, 0)) return invalid("导出时间或修订号不正确。");
   const progress = data.progress;
-  if (!integer(progress.dailyGoal, 1, 100) || typeof progress.activeWordbook !== "string" ||
-      !isRecord(progress.words) || !isRecord(progress.activity)) {
-    return invalid("必需的进度字段缺失或类型不正确。");
-  }
-  if (!Object.values(progress.words).every(validWordProgress)) {
-    return invalid("历史记录中有字段缺失或类型不正确。");
-  }
-  const wordEntries = Object.values(progress.words) as RecordValue[];
-  const activityEntries: unknown[] = Object.values(progress.activity);
-  for (const [day, ids] of Object.entries(progress.activity)) {
-    if (!dateKey(day) || !Array.isArray(ids) || !ids.every((id) => typeof id === "string")) {
-      return invalid("历史日期或词条列表的类型不正确。");
-    }
-  }
-
-  const hasCustomBooks = Object.hasOwn(progress, "customBooks");
-  const hasBookMetadata = Object.hasOwn(progress, "bookMetadata");
-  const hasWordCollection = Object.hasOwn(progress, "wordCollection");
-  const hasStudyPlan = Object.hasOwn(progress, "studyPlan");
-  const hasSpelling = Object.hasOwn(progress, "spelling");
-  if ((hasCustomBooks && !validCustomBooks(progress.customBooks)) ||
-      (hasBookMetadata && !validBookMetadata(progress.bookMetadata)) ||
-      (hasWordCollection && !validWordCollection(progress.wordCollection)) ||
-      (hasStudyPlan && !validStudyPlan(progress.studyPlan)) ||
-      (hasSpelling && !validSpelling(progress.spelling))) {
-    return invalid("词书、计划、生词本或拼写字段类型不正确。");
-  }
+  if (!isRecord(progress) || progress.version !== 2) return invalid("不支持此进度版本，或缺少必需的进度字段。");
+  if (!integer(progress.dailyGoal, 1, 100) || !nonempty(progress.activeWordbook) ||
+      !isRecord(progress.words) || !isRecord(progress.activity)) return invalid("必需的进度字段缺失或类型不正确。");
 
   const warnings = new Set<string>();
-  const historyIds = new Set(Object.keys(progress.words));
-  const activityIds = new Set<string>();
-  let duplicateActivityIds = false;
-  for (const ids of activityEntries as string[][]) {
-    const daily = new Set<string>();
+  const books = checkBooks(progress, warnings);
+  if (!books) return invalid("自定义词书、词条或归档字段有误。");
+  const hasStudyPlan = Object.hasOwn(progress, "studyPlan");
+  const hasSpelling = Object.hasOwn(progress, "spelling");
+  if (hasStudyPlan && !validStudyPlan(progress.studyPlan)) return invalid("学习计划字段有误。");
+  if (hasSpelling && !validSpelling(progress.spelling, warnings)) return invalid("拼写记录字段有误。");
+  if (Object.hasOwn(progress, "wordCollection") && !validWordCollection(progress.wordCollection)) {
+    return invalid("生词本字段有误。");
+  }
+
+  const exportedAt = Date.parse(data.exportedAt);
+  let historyWordCount = 0, pendingConsolidationCount = 0, dueReviewCount = 0, recordedDayCount = 0;
+  for (const [id, item] of Object.entries(progress.words)) {
+    if (!nonempty(id) || !validWordProgress(item)) return invalid("历史记录中有字段缺失或类型不正确。");
+    if (item.correct > item.attempts) warnings.add("部分历史记录的答对次数大于练习次数。");
+    historyWordCount++;
+    if (item.mistaken) pendingConsolidationCount++;
+    if (Date.parse(item.dueAt) <= exportedAt) dueReviewCount++;
+  }
+  // Legacy history may have no dated activity at all.
+  for (const [day, ids] of Object.entries(progress.activity)) {
+    if (!utcTime(day + "T00:00:00.000Z") || !Array.isArray(ids) || !ids.every(nonempty)) {
+      return invalid("历史日期或词条列表的类型不正确。");
+    }
+    if (ids.length) recordedDayCount++;
+    if (new Set(ids).size < ids.length) warnings.add("同一天的学习记录中有重复词条。");
     for (const id of ids) {
-      activityIds.add(id);
-      if (daily.has(id)) duplicateActivityIds = true;
-      daily.add(id);
+      if (!Object.hasOwn(progress.words, id)) warnings.add("按日期记录的词条与历史进度不一致。");
     }
   }
-  if ([...activityIds].some((id) => !historyIds.has(id))) {
-    warnings.add("部分按日期记录的词条没有对应的历史进度记录，相关计数可能不一致。");
-  }
-  if (duplicateActivityIds) warnings.add("部分日期包含重复词条，历史词数按去重后的进度记录计算。");
-  if (wordEntries.some((item) => (item.correct as number) > (item.attempts as number))) {
-    warnings.add("部分历史记录的答对次数大于练习次数，文件中的相关计数不一致。");
-  }
-
-  const books = hasCustomBooks ? progress.customBooks as RecordValue[] : [];
-  const bookIds = new Set<string>();
-  if (books.some((book) => {
-    if (bookIds.has(book.id as string)) return true;
-    bookIds.add(book.id as string);
-    return false;
-  })) warnings.add("词书编号有重复，词书数量按文件中的记录条数计算。");
-
-  const metadata = hasBookMetadata ? progress.bookMetadata as Record<string, RecordValue> : {};
-  if (Object.keys(metadata).some((id) => !bookIds.has(id))) {
-    warnings.add("归档信息引用了文件中不存在的词书。");
-  }
-  const archivedBookCount = [...bookIds].filter((id) => metadata[id]?.archived === true).length;
-  const historyWordCount = historyIds.size;
-  const pendingConsolidationCount = wordEntries.filter((item) => item.mistaken === true).length;
-  const dueReviewCount = wordEntries.filter((item) => Date.parse(item.dueAt as string) <= now.getTime()).length;
 
   return {
     kind: "match",
     summary: {
-      schemaVersion: 1,
-      progressVersion: 2,
-      exportedAt: data.exportedAt,
-      revision: data.revision,
-      bookCount: books.length,
-      archivedBookCount,
-      historyWordCount,
-      recordedDayCount: activityEntries.filter((ids) => Array.isArray(ids) && ids.length > 0).length,
-      pendingConsolidationCount,
-      dueReviewCount,
-      hasStudyPlan: hasStudyPlan && progress.studyPlan !== undefined,
-      hasSpelling: hasSpelling && progress.spelling !== undefined,
-      warnings: [...warnings],
+      schemaVersion: data.schemaVersion, progressVersion: progress.version,
+      exportedAt: data.exportedAt, revision: data.revision, ...books,
+      historyWordCount, recordedDayCount, pendingConsolidationCount, dueReviewCount,
+      hasStudyPlan, hasSpelling, warnings: [...warnings],
     },
   };
 }

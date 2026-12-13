@@ -55,7 +55,7 @@ function richCopy(copy, revision, marker = "LOCAL_PRIVATE_EXPORT_SENTINEL") {
     importedAt: "2026-12-01T00:00:00.000Z",
     words: [{
       id: "fixture-word", word: "synthetic", phonetic: "", partOfSpeech: "noun", meaning: marker,
-      context: "Synthetic local test content.", prompt: "synthetic", choices: ["fixture", "record"],
+      context: "Synthetic local test content.", prompt: "synthetic", choices: [marker, "record", "second", "third"],
       answerIndex: 0, explanation: marker, unit: "test",
     }],
   }];

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inspectExportData, inspectExportText, MAX_EXPORT_BYTES } from "../lib/export-check.ts";
+import { inspectExportData, inspectExportBytes, MAX_EXPORT_BYTES } from "../lib/export-check.ts";
 
-const checkedAt = new Date("2026-12-13T12:00:00.000Z");
+
 const currentAccount = { id: "account-current", username: "fixture_user", displayName: "虚构账号" };
 
 function baseExport() {
@@ -16,8 +16,8 @@ function baseExport() {
       dailyGoal: 6,
       activeWordbook: "daily",
       words: {
-        allocate: { attempts: 2, correct: 1, stage: 0, dueAt: "2020-01-01T00:00:00.000Z", lastAnsweredAt: "2026-12-01T00:00:00.000Z", mistaken: true },
-        retain: { attempts: 1, correct: 0, stage: 2, dueAt: "2030-01-01T00:00:00.000Z", lastAnsweredAt: "2026-12-02T00:00:00.000Z", mistaken: false },
+        allocate: { attempts: 2, correct: 1, stage: 0, dueAt: "2026-12-01T00:10:00.000Z", lastAnsweredAt: "2026-12-01T00:00:00.000Z", mistaken: true },
+        retain: { attempts: 1, correct: 1, stage: 2, dueAt: "2030-01-01T00:00:00.000Z", lastAnsweredAt: "2026-12-02T00:00:00.000Z", mistaken: false },
       },
       activity: { "2026-12-01": ["allocate"], "2026-12-02": ["retain"] },
       customBooks: [{
@@ -26,7 +26,7 @@ function baseExport() {
         importedAt: "2026-12-01T00:00:00.000Z",
         words: [{
           id: "fixture-word", word: "fixture", phonetic: "", partOfSpeech: "noun", meaning: "夹具",
-          context: "This fixture is synthetic.", prompt: "fixture", choices: ["夹具", "记录"],
+          context: "This fixture is synthetic.", prompt: "fixture", choices: ["夹具", "记录", "示例", "展示"],
           answerIndex: 0, explanation: "合成测试内容。", unit: "测试",
         }],
       }],
@@ -47,7 +47,7 @@ function baseExport() {
 }
 
 function inspect(value: unknown) {
-  return inspectExportData(value, currentAccount.id, checkedAt);
+  return inspectExportData(value, currentAccount);
 }
 
 test("summarizes only aggregate counts from a structurally valid current-account export", () => {
@@ -91,7 +91,7 @@ test("returns an account mismatch before inspecting private progress fields", ()
 });
 
 test("rejects malformed JSON, missing fields, unknown versions, and wrong field types", () => {
-  assert.deepEqual(inspectExportText("not json", currentAccount.id), {
+  assert.deepEqual(inspectExportBytes(new TextEncoder().encode("not json").buffer, currentAccount), {
     kind: "invalid", message: "文件不是有效的 JSON，或内容已损坏。",
   });
 
@@ -140,4 +140,81 @@ test("checks top-level timestamps and revisions and documents the byte ceiling",
   const badRevision = baseExport();
   badRevision.revision = -1;
   assert.equal(inspect(badRevision).kind, "invalid");
+});
+
+test("accepts real empty v2 structure and preserves previously cleared marks and older plan settings", () => {
+  const data = baseExport();
+  const empty = inspect({ ...data, revision: 0, progress: { version: 2, dailyGoal: 1, activeWordbook: "daily", words: {}, activity: {} } });
+  assert.equal(empty.kind, "match");
+  if (empty.kind === "match") {
+    assert.equal(empty.summary.historyWordCount, 0);
+    assert.equal(empty.summary.recordedDayCount, 0);
+    assert.deepEqual(empty.summary.warnings, []);
+  }
+  const cleared = { familiarity: { value: "unmarked", at: data.exportedAt } };
+  Object.assign(data.progress.wordCollection.allocate, cleared);
+  delete (data.progress.studyPlan as Partial<typeof data.progress.studyPlan>).strategy;
+  const legacy = inspect({ ...data, progress: { ...data.progress, activity: {} } });
+  assert.equal(legacy.kind, "match");
+  if (legacy.kind === "match") assert.deepEqual(legacy.summary.warnings, []);
+});
+
+test("does not coerce nested types or accept incomplete archive timestamps and malformed calendar dates", () => {
+  const data = baseExport();
+  const spelling = data.progress.spelling;
+  for (const fields of [
+    { studyPlan: null }, { spelling: [] }, { customBooks: {} }, { wordCollection: false },
+    { wordCollection: { allocate: { familiarity: { value: ["known"], at: data.exportedAt } } } },
+    { spelling: { ...spelling, words: { allocate: { ...spelling.words.allocate, lastOutcome: ["correct"] } } } },
+    { spelling: { ...spelling, words: { allocate: { ...spelling.words.allocate, first: {} } } } },
+    { activity: { "2026-02-29": [] } }, { activity: { "2024-02-29": [5] } },
+    { bookMetadata: { "book-1": { archived: true } } },
+    { customBooks: [{ ...data.progress.customBooks[0], words: [null] }] },
+    { words: { allocate: { ...data.progress.words.allocate, stage: 6 } } },
+    { activeWordbook: "" }, { dailyGoal: 1.5 },
+  ]) assert.equal(inspect({ ...data, progress: { ...data.progress, ...fields } }).kind, "invalid");
+  data.account.username = "other_user";
+  assert.deepEqual(inspect(data), { kind: "account-mismatch" });
+});
+
+test("deduplicates book IDs without skipping later archives and flags inconsistent word and spelling counts", () => {
+  const data = baseExport();
+  const book = data.progress.customBooks[0];
+  data.progress.customBooks.push(book, { ...book, id: "late", wordIds: [] });
+  Object.assign(data.progress.bookMetadata, { late: { archived: true, archivedAt: data.exportedAt } });
+  data.progress.spelling.words.allocate.retry.correct = 0;
+  const result = inspect(data);
+  assert.equal(result.kind, "match");
+  if (result.kind === "match") {
+    assert.equal(result.summary.bookCount, 2);
+    assert.equal(result.summary.archivedBookCount, 2);
+    assert.equal(result.summary.warnings.length, 3);
+  }
+});
+
+test("strict UTF-8 accepts a BOM, rejects truncated bytes and enforces the inclusive byte ceiling", () => {
+  const data = baseExport();
+  const bytes = new TextEncoder().encode("\uFEFF" + JSON.stringify(data));
+  const atLimit = new Uint8Array(MAX_EXPORT_BYTES).fill(32);
+  atLimit.set(bytes);
+  assert.deepEqual(inspectExportBytes(atLimit.buffer, currentAccount), inspect(data));
+  for (const input of [new ArrayBuffer(0), new ArrayBuffer(MAX_EXPORT_BYTES + 1), new Uint8Array([0xc3, 0x28]).buffer]) {
+    assert.equal(inspectExportBytes(input, currentAccount).kind, "invalid");
+  }
+  const bad = new TextEncoder().encode('{"private-content": "private-content", private-content}');
+  assert.doesNotMatch(JSON.stringify(inspectExportBytes(bad.buffer, currentAccount)), /private-content/);
+});
+
+test("counts archived history and compares schedules with export time, independent of the current clock", () => {
+  const data = baseExport();
+  Object.assign(data.progress.words, { "fixture-word": { ...data.progress.words.allocate, dueAt: data.exportedAt } });
+  data.progress.words.retain.dueAt = "2026-12-12T18:00:00.001Z";
+  const result = inspect(data);
+  assert.equal(result.kind, "match");
+  if (result.kind === "match") {
+    assert.equal(result.summary.historyWordCount, 3);
+    assert.equal(result.summary.pendingConsolidationCount, 2);
+    assert.equal(result.summary.dueReviewCount, 2);
+  }
+  assert.doesNotMatch(JSON.stringify(result), /fixture|allocate|虚构|synthetic|account-current/);
 });

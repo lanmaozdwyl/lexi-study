@@ -1,189 +1,163 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
-import { ArrowLeft, FileCheck2, ShieldCheck, Trash2 } from "lucide-react";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { ArrowLeft, CheckCircle2, FileJson, FolderOpen, ShieldCheck, Trash2 } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
-import { inspectExportText, MAX_EXPORT_BYTES, type ExportInspection, type ExportSummary } from "@/lib/export-check";
+import type { Account } from "@/lib/sync-types";
+import { checkFileSize, exportSizeLabel, inspectExportBytes, type ExportInspection, type ExportSummary } from "@/lib/export-check";
+import { ACCESS_KEY, ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import styles from "./export-check.module.css";
 
-type ViewState = { kind: "empty" } | { kind: "reading" } | ExportInspection;
+type View = { kind: "reading" } | ExportInspection | null;
 
-const initialState: ViewState = { kind: "empty" };
-const sizeLabel = "10 MiB";
-
-export function ExportChecker() {
-  const sync = useAccountSync();
-  const pathname = usePathname();
-  const accountId = sync.account?.id ?? null;
-  const expired = sync.phase === "expired";
-  const canCheck = !!accountId && sync.phase === "ready";
-  return <CheckerSession key={`${pathname}:${accountId ?? "guest"}:${expired}`} accountId={accountId} expired={expired} canCheck={canCheck} phase={sync.phase} />;
+// Another tab can revoke local access before the next account refresh.
+function readOwner() {
+  try { return offlineOwner(); }
+  catch { return null; }
 }
 
-function CheckerSession({ accountId, expired, canCheck, phase }: {
-  accountId: string | null;
-  expired: boolean;
-  canCheck: boolean;
-  phase: string;
-}) {
-  const [view, setView] = useState<ViewState>(initialState);
-  const generation = useRef(0);
-  const mounted = useRef(false);
-  const currentAccount = useRef({ id: accountId, expired, ready: canCheck });
+function subscribe(refresh: () => void) {
+  const events = ["storage", "lexi-progress-change", "pageshow", "focus"];
+  events.forEach(event => window.addEventListener(event, refresh));
+  return () => events.forEach(event => window.removeEventListener(event, refresh));
+}
 
-  useLayoutEffect(() => {
-    currentAccount.current = { id: accountId, expired, ready: canCheck };
-  }, [accountId, expired, canCheck]);
-
-  const clear = useCallback(() => {
-    generation.current++;
-    setView(initialState);
-  }, []);
-
-  useEffect(() => {
-    mounted.current = true;
-    const generationRef = generation;
-    return () => {
-      mounted.current = false;
-      generationRef.current++;
-    };
-  }, []);
-
-  async function selectFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    generation.current++;
-    const request = generation.current;
-    setView(initialState);
-    if (!file) return;
-    if (!currentAccount.current.id || !currentAccount.current.ready || currentAccount.current.expired) {
-      setView({ kind: "invalid", message: "请先登录并确认当前账号后再检查文件。" });
-      return;
-    }
-    if (file.size > MAX_EXPORT_BYTES) {
-      setView({ kind: "invalid", message: `文件超过 ${sizeLabel}，未读取内容。` });
-      return;
-    }
-
-    const expectedAccountId = currentAccount.current.id;
-    setView({ kind: "reading" });
-    try {
-      const bytes = await file.arrayBuffer();
-      if (!mounted.current || request !== generation.current) return;
-      const bytesView = new Uint8Array(bytes);
-      let text: string;
-      try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytesView); }
-      catch {
-        if (mounted.current && request === generation.current) {
-          setView({ kind: "invalid", message: "文件不是有效的 UTF-8 文本。" });
-        }
-        return;
-      }
-      const active = currentAccount.current;
-      if (!active.ready || active.expired || active.id !== expectedAccountId) return;
-      const result = inspectExportText(text, expectedAccountId);
-      text = "";
-      if (mounted.current && request === generation.current &&
-          currentAccount.current.ready && !currentAccount.current.expired &&
-          currentAccount.current.id === expectedAccountId) {
-        setView(result);
-      }
-    } catch {
-      if (mounted.current && request === generation.current) {
-        setView({ kind: "invalid", message: "无法在本机读取此文件，请重新选择后重试。" });
-      }
-    }
-  }
-
+export function ExportChecker() {
+  const { account, phase } = useAccountSync();
+  const owner = useSyncExternalStore(subscribe, readOwner, () => null);
+  const allowed = account && account.id === owner && phase !== "expired" && phase !== "loading" && phase !== "guest";
   return <div className={styles.page}>
     <div className="page-intro-row">
       <div>
         <span className="section-kicker">账号与同步</span>
         <h1>检查导出文件</h1>
-        <p className="page-lede">只在本机读取你主动选择的词舟 JSON 文件。</p>
+        <p className="page-lede">核对个人学习数据副本，文件只在本机读取。</p>
       </div>
-      <Link className="button button-quiet" href="/account"><ArrowLeft size={15} />返回账号页</Link>
+      <Link className="button button-quiet" href="/account" prefetch={false}><ArrowLeft size={16} />返回账号页</Link>
     </div>
-
     <div className={styles.grid}>
-      <section className={`panel ${styles.card}`} aria-labelledby="checker-title">
-        <div className={styles.cardHeading}>
-          <span className={styles.icon}><FileCheck2 size={20} /></span>
-          <div><h2 id="checker-title">选择导出文件</h2><p>支持 schemaVersion 1 与进度 version 2</p></div>
+      <section className={styles.card} aria-labelledby="checker-title">
+        <div className={styles.heading}>
+          <span className={styles.icon}><FileJson size={23} /></span>
+          <div><h2 id="checker-title">选择导出文件</h2>
+            <p>支持词舟导出的 UTF-8 JSON，最大 {exportSizeLabel}。</p>
+          </div>
         </div>
-
-        {phase === "loading" && <p role="status" className={styles.status}>正在确认当前账号…</p>}
-        {expired && <p role="alert" className={styles.alert}>登录已过期。旧检查结果已清除，请重新登录后再选择文件。</p>}
-        {!accountId && phase !== "loading" && <p role="status" className={styles.status}>请先登录账号，再核对文件所属账号。</p>}
-        {accountId && phase !== "ready" && !expired && phase !== "loading" &&
-          <p role="status" className={styles.status}>请恢复连接并确认账号状态后再选择文件。</p>}
-
-        <label className={styles.filePicker}>
-          <span>选择个人数据 JSON 文件</span>
-          <input type="file" accept=".json,application/json" disabled={!canCheck} onChange={(event) => { void selectFile(event); }} />
-        </label>
-        <p className={styles.hint}>文件大小上限为 {sizeLabel}。超过上限时不会读取文件内容。</p>
-
-        <div className={styles.actions}>
-          <button className="button button-quiet" type="button" onClick={clear} disabled={view.kind === "empty"}>
-            <Trash2 size={15} />清除检查结果
-          </button>
-        </div>
-
-        {view.kind === "reading" && <p className={styles.status} role="status">正在本机读取并检查文件…</p>}
-        {view.kind === "invalid" && <p className={styles.alert} role="alert">{view.message}</p>}
-        {view.kind === "account-mismatch" && <p className={styles.alert} role="alert">
-          此文件不属于当前登录账号，因此没有展开文件内容。请切换到文件对应账号，或清除后再选择其他文件。
-        </p>}
-        {view.kind === "match" && <Summary summary={view.summary} />}
+        {allowed ? <CheckerSession key={account.id} account={account} /> :
+          phase === "loading" ? <p role="status">正在确认当前账号…</p> :
+          <p className={styles.notice} role="alert">
+            {phase === "expired" ? "登录已过期。请重新登录后再选择文件。" :
+              account ? "无法确认当前账号。请检查浏览器存储权限并重新登录。" : "请先登录账号，再核对文件所属账号。"}
+            <Link href="/account" prefetch={false}>前往账号页</Link>
+          </p>}
       </section>
-
       <aside className={styles.note}>
-        <ShieldCheck size={20} />
-        <h2>本机只读检查</h2>
-        <ul>
-          <li>文件只在此页面的内存中读取，不上传、不写入账号或浏览器持久存储。</li>
-          <li>页面离开、退出、换号、登录过期、重新选文件或清除时，旧结果会丢弃。</li>
-          <li>只检查格式、字段结构和汇总计数，不显示词条正文。</li>
-          <li>检查结果不能证明服务器上的记录是最新版本，也不能保证文件可完整恢复。</li>
-        </ul>
-        <p>检查过程中请勿把文件内容粘贴到聊天或其他网站。</p>
+        <h2><ShieldCheck size={20} />本机只读检查</h2>
+        <p>只核对账号、版本、字段和部分计数。账号不符时不显示摘要。</p>
+        <p>文件只在页面内存中处理，不上传、不保存到浏览器，也不会导入或恢复到账号。</p>
+        <p>重新选择、离开页面、退出、换号或确认登录过期时，检查结果会清除。</p>
+        <p>检查无法确认文件真伪、远端数据是否最新，或能否完整恢复。</p>
       </aside>
     </div>
   </div>;
 }
 
+function CheckerSession({ account }: { account: Account }) {
+  const [view, setView] = useState<View>(null);
+  const generation = useRef(0);
+  const clear = useCallback(() => {
+    generation.current++;
+    setView(null);
+  }, []);
+
+  // Next.js Activity hides cached pages without unmounting them. Clear on hide,
+  // and also when the browser itself puts this document in its back/forward cache.
+  useLayoutEffect(() => {
+    function identityChanged(event: StorageEvent) {
+      if (!event.key || event.key === ACTIVE_KEY || event.key === ACCESS_KEY) clear();
+    }
+    window.addEventListener("pagehide", clear);
+    window.addEventListener("storage", identityChanged);
+    return () => {
+      window.removeEventListener("pagehide", clear);
+      window.removeEventListener("storage", identityChanged);
+      clear();
+    };
+  }, [clear]);
+
+  async function selectFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    clear();
+    if (!file || readOwner() !== account.id) return;
+    const sizeError = checkFileSize(file.size);
+    if (sizeError) return setView(sizeError);
+    const request = generation.current;
+    setView({ kind: "reading" });
+    try {
+      const bytes = await file.arrayBuffer();
+      if (request !== generation.current) return;
+      if (readOwner() !== account.id) return clear();
+      const result = inspectExportBytes(bytes, account);
+      if (readOwner() !== account.id) return clear();
+      setView(result);
+    } catch {
+      if (request === generation.current) setView({ kind: "invalid", message: "无法在本机读取此文件，请重新选择后重试。" });
+    }
+  }
+
+  return <>
+    <div className={styles.actions}>
+      <label className={styles.picker}>
+        <FolderOpen size={17} aria-hidden />选择 JSON 文件
+        <input type="file" aria-label="选择个人数据 JSON 文件" accept=".json,application/json"
+          onClick={clear} onChange={selectFile} />
+      </label>
+      {view && <button type="button" className="button button-quiet" onClick={clear}>
+        <Trash2 size={15} />清除检查结果
+      </button>}
+    </div>
+    {!view && <p className={styles.hint}>在账号页点击“导出学习数据”，然后在这里选择下载的文件。支持导出格式 1 和进度版本 2。</p>}
+    {view?.kind === "reading" && <p role="status">正在本机读取并检查文件…</p>}
+    {view?.kind === "invalid" && <p className={styles.notice} role="alert">{view.message}</p>}
+    {view?.kind === "account-mismatch" && <p className={styles.notice} role="alert">
+      此文件不属于当前登录账号，已隐藏所有摘要。请登录导出时使用的账号，或选择其他文件。
+    </p>}
+    {view?.kind === "match" && <Summary summary={view.summary} />}
+  </>;
+}
+
 function Summary({ summary }: { summary: ExportSummary }) {
   return <section className={styles.result} aria-labelledby="result-title" aria-live="polite">
-    <h2 id="result-title"><FileCheck2 size={18} />文件结构可识别</h2>
+    <h2 id="result-title"><CheckCircle2 size={18} />文件结构可识别</h2>
+    {summary.warnings.length > 0 && <div className={styles.notice} role="status">
+      <strong>发现需要留意的计数差异</strong>
+      <ul>{summary.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>
+    </div>}
     <dl className={styles.metadata}>
       <div><dt>导出格式</dt><dd>schemaVersion {summary.schemaVersion}</dd></div>
       <div><dt>进度格式</dt><dd>version {summary.progressVersion}</dd></div>
-      <div><dt>导出时间（UTC）</dt><dd><time dateTime={summary.exportedAt}>{summary.exportedAt}</time></dd></div>
+      <div><dt>导出时间（UTC）</dt><dd><time dateTime={summary.exportedAt}>{summary.exportedAt.replace("T", " ").slice(0, -1)}</time></dd></div>
       <div><dt>修订号</dt><dd>{summary.revision}</dd></div>
     </dl>
-    <div className={styles.counts}>
+    <dl className={styles.counts}>
       <Count label="自定义词书" value={summary.bookCount} />
       <Count label="其中已归档" value={summary.archivedBookCount} />
       <Count label="历史词数" value={summary.historyWordCount} />
-      <Count label="历史日期" value={summary.recordedDayCount} />
+      <Count label="学习天数" value={summary.recordedDayCount} />
       <Count label="待巩固词数" value={summary.pendingConsolidationCount} />
-      <Count label="已到期复习词数" value={summary.dueReviewCount} />
-    </div>
-    <div className={styles.fields}>
-      <p><span>学习计划字段</span><strong>{summary.hasStudyPlan ? "存在" : "未提供"}</strong></p>
-      <p><span>拼写记录字段</span><strong>{summary.hasSpelling ? "存在" : "未提供"}</strong></p>
-    </div>
-    <p className={styles.scope}>以上只表示文件通过本页检查的字段和计数范围，不会逐条显示或验证学习内容。</p>
-    {!!summary.warnings.length && <div className={styles.warnings} role="status">
-      <strong>发现需要留意的计数差异</strong>
-      <ul>{summary.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
-    </div>}
+      <Count label="导出时已到期" value={summary.dueReviewCount} />
+    </dl>
+    <dl className={styles.fields}>
+      <div><dt>学习计划字段</dt><dd>{summary.hasStudyPlan ? "存在" : "未提供"}</dd></div>
+      <div><dt>拼写记录字段</dt><dd>{summary.hasSpelling ? "存在" : "未提供"}</dd></div>
+    </dl>
+    <p className={styles.hint}>历史、待巩固和到期词数均含归档记录。待巩固指上次答错的词，学习天数只统计有词条的日期。</p>
+    {(!summary.hasStudyPlan || !summary.hasSpelling) && <p className={styles.hint}>旧版副本或未设置的账号可能没有这些可选字段。</p>}
   </section>;
 }
 
 function Count({ label, value }: { label: string; value: number }) {
-  return <div className={styles.count} data-count-label={label}><span>{label}</span><strong>{value.toLocaleString("zh-CN")}</strong></div>;
+  return <div><dt>{label}</dt><dd>{value.toLocaleString("zh-CN")}</dd></div>;
 }
