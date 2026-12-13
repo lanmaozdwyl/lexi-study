@@ -39,9 +39,12 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
       skipWaiting: async () => { skipped++; },
     },
     caches: {
-      open: async () => cache,
-      match: async (key: string) => cache.match(key),
-      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "other-app-cache"],
+      open: async (name: string) => { assert.equal(name, "lexi-pwa-public-v5"); return cache; },
+      match: async (key: string, options: { cacheName: string }) => {
+        assert.equal(options.cacheName, "lexi-pwa-public-v5");
+        return cache.match(key);
+      },
+      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "other-app-cache"],
       delete: async (name: string) => { deleted.push(name); return true; },
     },
     fetch: async (request: Request) => {
@@ -72,7 +75,7 @@ test("worker precaches exactly public offline assets without credentials and nev
   await sw.dispatch("message", { data: { type: "ACTIVATE_UPDATE" } });
   assert.equal(sw.counts().skipped, 1);
   await sw.dispatch("activate");
-  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3"]);
+  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3", "lexi-pwa-public-v4"]);
   assert.equal(sw.counts().claimed, 1);
   await assert.rejects(worker({ failedInstall: true }).dispatch("install"), /Download failed/);
 });
@@ -116,4 +119,17 @@ test("only allowlisted static paths can be served from the current public cache"
   const response = await sw.dispatch("fetch", { request: sw.request("/icons/icon-192.png") });
   assert.equal(await response?.text(), "offline fallback");
   assert.deepEqual(sw.matched, ["/icons/icon-192.png"]);
+});
+
+test("preparation checks the controlling v5 shell and reports a missing shell", async () => {
+  for (const missingFallback of [false, true]) {
+    const sw = worker({ missingFallback });
+    const replies: boolean[] = [];
+    await sw.dispatch("message", {
+      data: { type: "CHECK_OFFLINE_STUDY" },
+      ports: [{ postMessage: (ready: boolean) => replies.push(ready) }],
+    });
+    assert.deepEqual(sw.matched, ["/offline.html", "/offline-study.js", "/offline-store.js"]);
+    assert.deepEqual(replies, [!missingFallback]);
+  }
 });

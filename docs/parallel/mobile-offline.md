@@ -24,3 +24,9 @@
 按可用副本 wordId 去重，逐本显示位置。未确认服务器可见、已有其他页副本时不覆盖。按当前账号只读统计已落盘的总数和答案数。本页额外未确认操作另提示。PWA 提示放入页面顶部正常文档流，支持稍后再打开，刷新前检查持久队列、同步状态和表单。组件初次 tsc、准备面板 lint 通过。下一步重建及复测横屏、旧脚本兼容。
 
 两组件及 CSS Module 复测通过。node_modules/.bin/eslint 和 npm run build 49/49 成功。相同 Chrome 159 流程中，选择字号 16px，选择、打开、移除高 46px，740×320 的按钮中心命中自身。见 panel.log、shots/panel-320.png、shots/panel-landscape.png。旧独立页的键盘问题仍可复现，下一步处理。服务已停。此阶段未改 SW，未跑改写 SW 的脚本。
+
+## 04 · 独立页和升级验证（开发验证中）
+
+接续 6928f28。保持原 owner、快照、操作 ID、Web Locks 和服务端确认校验。更新静态 HTML 与练习脚本，SW 仅改 v4 到 v5。加入 1–4、Enter、焦点、长词换行、安全区及队列反馈。PWA 单测检查缓存版本和外壳探测。浏览器升级用 e51d8eb 的 v4 字节和临时副本，核对延后再打开、跨页草稿、刷新保护及无关缓存。下一步专项单测、三套原浏览器脚本和新增手机回归。
+
+专项命令 `node --experimental-default-type=module --experimental-strip-types --test tests/{offline-study,offline-export,pwa-foundation}.test.ts` 13/13，ESLint、生产构建通过。独立临时根 check/，从本分支导出并放入本阶段离线和测试文件，独立安装及构建。LEXI_V4_PUBLIC 指向从基线 git archive 提取的 legacy/public，串行运行 node tests/{pwa,offline-study,offline-export}-browser.mjs（逐项），全部通过，41964 已停。初版更新脚本现限定临时路径，旧版 SW 准确 SHA-256 为 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d。真实 v4 外壳到 v5、旧标签草稿、待传阻止刷新、稍后再查看、取消/确认、无关缓存、七项白名单、重连单次提交、账号和导出通过。每套前后四文件 shasum -a 256 -c check-hash 均一致。见 check-*.log、check-shots/、check/data/pwa-test/。轮数本地估计 30。下一步扩大手机专项和本机 WebKit 检查，再用准确代码提交导出全新副本回归。
