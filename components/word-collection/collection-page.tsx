@@ -67,7 +67,10 @@ function Collection({ ownerId }: { ownerId: string | null }) {
           <h1>生词本</h1>
           <p className="page-lede">收藏想再练的词，随时标记熟悉程度。自评不影响正确率和复习时间。</p>
         </div>
-        <Link className="button button-quiet" href="/wordbooks"><BookOpen size={16} />我的词书</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link className="button button-primary button-large" href="/practice">专项练习<ArrowRight size={16} aria-hidden /></Link>
+          <Link className="button button-quiet button-large" href="/wordbooks"><BookOpen size={16} />我的词书</Link>
+        </div>
       </section>
       <section aria-label="生词本筛选">
         <div className={styles.tabs} role="group" aria-label="浏览范围">
