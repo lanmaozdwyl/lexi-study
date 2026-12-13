@@ -67,7 +67,7 @@ function activate(account: Account) {
     if (window.localStorage.getItem(ACCESS_KEY) !== account.id) setItem(ACCESS_KEY, account.id);
   } catch { storageBroken = true; }
 }
-function operationsFor(id: string): SyncOperation[] {
+function operationsFor(id: string, requireReadable = false): SyncOperation[] {
   const prefix = operationPrefix(id);
   const result = new Map<string, SyncOperation>();
   for (const [key, op] of pendingMemory) if (key.startsWith(prefix)) result.set(key, op);
@@ -77,8 +77,12 @@ function operationsFor(id: string): SyncOperation[] {
       if (!key?.startsWith(prefix) || acknowledgedInMemory.has(key)) continue;
       const op: SyncOperation = JSON.parse(window.localStorage.getItem(key)!);
       if (typeof op.id === "string" && ["answer", "preferences", "import", "wordbook-import", "wordbook-update"].includes(op.type)) result.set(key, op);
+      else if (requireReadable) throw new Error("Invalid pending operation");
     }
-  } catch { /* Keep in-memory pending operations if storage is blocked. */ }
+  } catch {
+    // Ordinary study can continue in memory. Export needs a verifiable empty queue.
+    if (requireReadable) throw new Error("无法确认待同步记录。请保留此页，检查浏览器存储权限后重新同步。");
+  }
   return [...result.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
 }
 function acknowledge(id: string, ids: string[]) {
@@ -193,6 +197,45 @@ export async function refreshAndSync() {
   await refreshAccount();
   if (status.phase === "ready") await flushSync();
 }
+// React's click handler still holds the pre-sync snapshot. Check the live store
+// again after the response, including operations queued by a different tab.
+function checkExportState(accountId: string) {
+  if (!navigator.onLine) throw new Error("当前已离线。请恢复网络，点击“立即同步”后再导出。");
+  if (status.phase === "expired") throw new Error("登录已过期。请重新登录原账号，完成同步后再导出。");
+  const cache = cacheFor(activeId());
+  if (status.account?.id !== accountId || cache?.account.id !== accountId) {
+    throw new Error("账号已切换。请确认当前账号后重新导出。");
+  }
+  if (status.phase !== "ready") throw new Error("同步未完成。请检查网络，点击“立即同步”后再导出。");
+  if (status.pending || operationsFor(accountId, true).length) {
+    throw new Error("还有待同步记录。请点击“立即同步”，待记录清零后再导出。");
+  }
+  return cache.revision;
+}
+
+export async function requestAccountExport(accountId: string) {
+  if (!navigator.onLine) throw new Error("当前已离线。请恢复网络，点击“立即同步”后再导出。");
+  await refreshAndSync();
+  const revision = checkExportState(accountId);
+  let data: ServerProgress & { schemaVersion: number; exportedAt: string };
+  try {
+    data = await api("/api/account/export");
+  } catch (error) {
+    if ((error as { status?: number }).status === 401) {
+      await refreshAccount();
+      throw new Error("登录已过期。请重新登录原账号，完成同步后再导出。");
+    }
+    throw new Error("无法下载学习数据。请检查网络，确认同步成功后重试。");
+  }
+  const latest = checkExportState(accountId);
+  if (data?.account?.id !== accountId || data.schemaVersion !== 1 || data.progress?.version !== 2 ||
+      typeof data.exportedAt !== "string" || !Number.isFinite(Date.parse(data.exportedAt)) ||
+      !Number.isSafeInteger(data.revision) || data.revision < Math.max(revision, latest)) {
+    throw new Error("账号或学习数据已变化，未下载文件。请确认账号并重新同步后再导出。");
+  }
+  return data;
+}
+
 export function startAccountSync() {
   if (started) return () => {};
   started = true;

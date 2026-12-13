@@ -24,6 +24,13 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 - 先用 `git archive 1421c42` 在临时根目录的 `offline/` 解出已提交源码。与集成 worktree 各自用 `npm ci --offline --no-audit --no-fund` 安装锁定的 357 个包，已有 ESLint peer 提示。离线快照通过 `npm test` 72/72、`npm run lint`、`npm run build`、`npm run test:api`，构建使用 `build-offline/`。在 127.0.0.1:3896、`offline-db/` 串行运行 `node tests/pwa-browser.mjs` 和 `node tests/offline-study-browser.mjs`，Chrome 159 均通过。断网重开、刷新续答、写入失败提示、双页恢复一次上传、跨账号锁定、主动更新及 320/390px 检查通过。测试后 SW 校验值相同，3896 已停止。
 - `git merge --no-ff --no-commit 1421c42` 只在交接同段冲突。整合了历史、分支验收及运行边界，其他文件与任务提交一致。后续复核导出、共同的同步模块及集成版本。最近轮数本地估计 31。
 
+### 2. [账号导出](account-export.md) · 已纳入
+
+- 离线学习的合并提交为 `1efd8a9`，提交前离线、PWA 和账号同步专项 12/12 通过。导出分支按 `git diff e40dab0 3ef95c8` 复核 8 个文件，纳入 `a210ffb`、`1ac56fe`、`1e407f7`、`3ef95c8`。已确认 WIP 后有最终验收记录。接口只按服务端当前会话读取进度和修订号，账号只输出三个公开资料字段。导出时必须能读取实时队列，下载前后均核对登录账号、联网状态、进度版本及待传记录。同步模块需要暴露这项操作才能覆盖内存队列，分支报告已说明初版未先记原因。
+- 以相同方式解出 `3ef95c8` 到临时根目录的 `export/`，独立安装，运行 `npm test` 66/66、`npm run lint`、`npm run build` 和 `npm run test:api` 均通过。`/api/account/export` 是动态路由。匿名、退出后拒绝，两个账号内容隔离，含旧书历史、归档和新版本的完整进度一致，响应头、版本、时间和凭证排除通过。另用临时 `export-smoke.mjs`、`export-db/` 在 127.0.0.1:3896 隔离 Chrome 验证断网不请求或下载，重连下载 JSON 与服务器一致，320/390/1280px 无横向溢出，退出后按钮隐藏。3896 已停止。
+- `git merge --no-ff --no-commit 3ef95c8` 出现两个冲突。合并 HANDOFF 摘要，`lib/account-sync.ts` 保留离线模块共享的 `operationPrefix`、上传锁与确认逻辑，保留导出的 `operationsFor(id, requireReadable = false)` 签名和严格读取逻辑，移除旧的重复前缀函数。其余六个文件逐一与导出分支一致。四份专项测试（上轮三份加账号导出）13/13 通过。轮数本地估计 39。
+- 下一步补充同一临时账号从离线答题到下载 JSON 的浏览器回归，检查同时产生新记录时能否阻止旧文件下载。统一版本和说明，跑完整回归，最后再核对主目录。
+
 ---
 
 ## 上轮记录 · 词舟 v0.6
