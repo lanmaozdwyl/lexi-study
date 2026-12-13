@@ -13,6 +13,9 @@
 
 ## 最新工作与下一步
 
+- 当前最新阶段：用户要求把各窗口超限、中断接替与文件保存考虑进提示词。已新增 `docs/RECOVERY.md`，更新所有并行提示词、AGENTS 和 README，初始化本协调任务记录 `docs/parallel/integration.md`。新任务开工就建记录并阶段提交；预警先保存/WIP，替换窗口接手原 worktree，保留未提交文件，确认旧窗口停止写入；不把总结当作真实压缩。
+- 本阶段使用 `compact-before-limit` skill，开工本地估计 33 次模型响应（不是服务端计数，之后需重查）。当前环境无可调用的自动压缩工具；默认 80 次预警，有需要时请用户在原聊天单独发送 `/compact`，已超限则用接替提示词。不是后台自动监听或自动恢复保证。
+- 本阶段只修改文档，核对提示词/任务路径、Markdown 和 diff，未重跑应用测试、未改数据库、未创建四个开发窗口或 worktree；本地保存说明为 `docs: define checkpoint and recovery for parallel chats`，最新哈希查 Git。若本协调聊天中断，新聊天按 RECOVERY 的协调接手提示词恢复。
 - 用户计划多窗口并行推进，本次已整理 `docs/PARALLEL.md`：四个开发窗口分别负责题目编辑与新版本、100 个原创测试词条、AI 翻译点评独立入口、PWA 基础；当前聊天/集成窗口统一审阅合并。每份提示词要求独立 worktree、独立测试数据和端口、各自提交与任务报告；本次仅编写分工，尚未创建窗口/worktree 或开发上述功能。接手先看实际任务报告和 Git，不把分工当作完成结果。
 - 并行提示词阶段仅修改文档，已检查四份开发提示词、一份集成提示词、任务报告路径、Markdown 代码块和 diff 空白；未重跑应用测试，未修改学习数据。文档保存说明为 `docs: add isolated parallel task prompts`，实际最新提交以 Git 为准。
 - 词舟 v0.5 已在另一对话完成本地保存：`98821a6`，提交说明 `feat: save Lexi Study v0.5 platform and project plan`。包含网站功能、测试、总体计划和交接记录；不是仅有初始提交的状态。

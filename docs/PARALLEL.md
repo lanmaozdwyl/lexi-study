@@ -6,6 +6,8 @@
 
 每个新窗口只复制对应的完整提示词。每个窗口自行创建并使用独立 worktree，不能同时在主目录开发。优先用 Codex worktree 工具；没有该工具时可使用 Git worktree。各窗口提交留在自己的分支，最后由集成窗口审阅、合并、回归。
 
+所有窗口还须执行 [中断保存与接手约定](RECOVERY.md)：先建任务记录、阶段性提交、检查本地轮数，预警先保存，再压缩或换聊天。已经开过的任务使用其中的“替换开发窗口”提示词，复用原 worktree，不重复创建任务。集成窗口中断有单独的接替提示词。
+
 任务报告分别写到 `docs/parallel/<任务名>.md`。各窗口仍应按 AGENTS.md 更新自己 worktree 内的 HANDOFF.md；合并时由集成窗口整理这些交接，保留每条有效记录。README、PLAN、版本号、依赖清单和锁文件由集成窗口统一调整，其他窗口把建议写到任务报告，避免多方同时改动。
 
 不同端口仍可能共享同一主机的 Cookie。浏览器验收用独立浏览器上下文或临时测试账号，不能只依赖换端口隔离账号。所有测试使用自己 worktree 的临时数据目录，不能指向主项目 `data/`；不要操作正在运行的 3000 端口。
@@ -14,6 +16,8 @@
 
 ```text
 你负责词舟网站的“自定义词书题目编辑与新版本保存”。请实际实现、验证、记录并提交，不要停在方案。
+
+先读取主仓库最新 docs/RECOVERY.md，启用 compact-before-limit skill；开工、长任务约每 10 次模型响应及收尾检查本地轮数。先建立本 worktree 的 docs/parallel/wordbook-editor.md 并提交，再开发；每个小阶段更新记录与 HANDOFF 并保存，预警先做明确标注的 WIP 保存点再提示压缩。若本任务已存在，按恢复流程复用原 worktree，确认旧聊天停止写入后接手，不从 main 重建。不能保证自动压缩，不删除工作目录。
 
 主仓库：/Users/lanmao/Documents/Codex/xingchi/lexi-study。
 先读取 AGENTS.md、HANDOFF.md、README.md、PLAN.md 和 docs/PARALLEL.md，核对 Git 和已有实现。先检查当前聊天附件，复用本任务已有 worktree；没有则从主仓库当前已提交 main 创建独立 worktree，任务名 wordbook-editor、分支建议 codex/wordbook-editor；主目录若有未提交改动，保留它们，不复制或暂存。记录基线提交，之后只在独立 worktree 中开发和提交。
@@ -32,6 +36,8 @@
 ```text
 你负责词舟网站第一批原创测试词库。请完成可导入内容、校验脚本、质量记录与本地提交。
 
+先读取主仓库最新 docs/RECOVERY.md，启用 compact-before-limit skill；开工、长任务约每 10 次模型响应及收尾检查本地轮数。先建立本 worktree 的 docs/parallel/starter-wordbooks.md 并提交，再开发；每个小阶段更新记录与 HANDOFF 并保存，预警先做明确标注的 WIP 保存点再提示压缩。若本任务已存在，按恢复流程复用原 worktree，确认旧聊天停止写入后接手，不从 main 重建。不能保证自动压缩，不删除工作目录。
+
 主仓库：/Users/lanmao/Documents/Codex/xingchi/lexi-study。
 先读 AGENTS.md、HANDOFF.md、README.md、PLAN.md 和 docs/PARALLEL.md，检查当前实现。先检查附件并复用本任务 worktree；没有则从当前已提交 main 建独立 worktree，任务名 starter-wordbooks、分支建议 codex/starter-wordbooks；记录基线。保留主目录未提交修改，后续只在自己的 worktree 操作。
 
@@ -49,6 +55,8 @@
 ```text
 你负责词舟网站 AI 翻译点评的独立试用入口。请实现可验证的一条端到端流程并本地提交。
 
+先读取主仓库最新 docs/RECOVERY.md，启用 compact-before-limit skill；开工、长任务约每 10 次模型响应及收尾检查本地轮数。先建立本 worktree 的 docs/parallel/ai-feedback.md 并提交，再开发；每个小阶段更新记录与 HANDOFF 并保存，预警先做明确标注的 WIP 保存点再提示压缩。若本任务已存在，按恢复流程复用原 worktree，确认旧聊天停止写入后接手，不从 main 重建。不能保证自动压缩，不删除工作目录。
+
 主仓库：/Users/lanmao/Documents/Codex/xingchi/lexi-study。
 先读 AGENTS.md、HANDOFF.md、README.md、PLAN.md 和 docs/PARALLEL.md，检查已有账号与 HTTP 辅助函数。先检查附件并复用本任务 worktree；没有则从当前已提交 main 创建独立 worktree，任务名 ai-feedback、分支建议 codex/ai-feedback，记录基线。后续只在独立 worktree 操作，保留主目录修改。
 
@@ -65,6 +73,8 @@
 
 ```text
 你负责词舟网站 PWA 基础：安装入口条件、离线提示与版本更新。请完成一个可独立验收的小阶段并本地提交。
+
+先读取主仓库最新 docs/RECOVERY.md，启用 compact-before-limit skill；开工、长任务约每 10 次模型响应及收尾检查本地轮数。先建立本 worktree 的 docs/parallel/pwa-foundation.md 并提交，再开发；每个小阶段更新记录与 HANDOFF 并保存，预警先做明确标注的 WIP 保存点再提示压缩。若本任务已存在，按恢复流程复用原 worktree，确认旧聊天停止写入后接手，不从 main 重建。不能保证自动压缩，不删除工作目录。
 
 主仓库：/Users/lanmao/Documents/Codex/xingchi/lexi-study。
 先读 AGENTS.md、HANDOFF.md、README.md、PLAN.md 和 docs/PARALLEL.md，检查现有 manifest、layout、账号同步和断网暂存。先检查附件并复用本任务 worktree；没有则从当前已提交 main 创建独立 worktree，任务名 pwa-foundation、分支建议 codex/pwa-foundation，记录基线。只在独立 worktree 开发，保留主目录修改。
@@ -84,6 +94,8 @@
 
 ```text
 你负责词舟网站并行任务的最终集成。
+
+先读取主仓库最新 docs/RECOVERY.md，启用 compact-before-limit skill。立即建立或恢复 docs/parallel/integration.md，记录 worktree、基线、分支和各任务的实际集成状态；每次合并更新并提交，临近预警先保存。若原集成目录已有未完合并或冲突，先接手现场，不重建、不自动 abort/reset；确认原协调聊天已停止写入。没有真实压缩工具就提醒用户处理，不声称自动压缩成功。
 先读取 /Users/lanmao/Documents/Codex/xingchi/lexi-study 内的 AGENTS.md、HANDOFF.md、README.md、PLAN.md、docs/PARALLEL.md，核对主仓库状态。列出当前聊天附件、Git worktree、分支和各自提交，不仅凭分支名推断任务已完成。只读检查各任务报告与 diff，等待相应窗口明确收尾后再合并；不擅自结束其进程。
 
 四个任务分别是 wordbook-editor、starter-wordbooks、ai-feedback、pwa-foundation。优先按题目编辑→词库→AI 点评→PWA 的顺序逐个审阅并集成，每次保持可恢复的提交。主目录若有他人未提交修改，先在独立集成 worktree 操作，不混入这些修改。兼容性冲突由你解决，保留各任务有效行为；不要使用 git add -A 混入无关文件，也不自动删除任务 worktree。
