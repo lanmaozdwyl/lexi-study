@@ -39,3 +39,9 @@
 职场数据和复核提交 `d4dbaa1`。产品代码只在 [second-example.ts](../../lib/second-example.ts) 增加职场 JSON 输入。沿用精确 bookId、wordId、word 匹配及原详情和自测组件。旧 [second-example.test.ts](../../tests/second-example.test.ts) 仅把第三册改成同样的正向断言，未知版本、无书号及错误拼写仍逐词检查。
 
 `node --experimental-default-type=module --experimental-strip-types --test tests/second-example.test.ts tests/content-expansion.test.ts tests/starter-wordbooks.test.ts` 通过 18/18（legacy-unit.log）。`npm run test:wordbooks` 和 `npm run test:content` 仍通过 100 词和 250 句旧基线，分别见 legacy-wordbooks.log、legacy-content.log。下一步固化 300 句、11 候选、版本和旧数据测试。
+
+## 5 · 专项脚本与单测
+
+接入提交 `ba9f6ac`。[质量脚本](../../scripts/verify-content-quality.mts) 调用原三册校验并补足第三册字节和 ID、旧补句哈希、三册试读和导出回导、运行时匹配、跨组去重、逐题编辑候选校验。[专项单测](../../tests/content-quality.test.ts) 含篡改字节、乱序、跨书、重号、缺词、多空、重复语境、候选漂移、原字段和待审状态、审阅表覆盖、改名归档恢复、编辑另存、无扩展字段的进度及带错题、排期、收藏、自评和拼写的快照。
+
+`node --experimental-default-type=module --experimental-strip-types scripts/verify-content-quality.mts` 通过 150 词、300 句，另验 11 题。`node --experimental-default-type=module --experimental-strip-types --test tests/content-quality.test.ts` 首次通过 8/8（quality-unit.log）。首次单独 tsc 在构建前因 PageProps、LayoutProps 尚未生成失败。执行 `./node_modules/.bin/next typegen` 后，`./node_modules/.bin/tsc --noEmit --incremental false` 和专项 eslint 均通过。未改页面。下一步执行全测、生产构建、临时 API，额外从基线导出临时副本用于旧账号对照，浏览器全程独立上下文。
