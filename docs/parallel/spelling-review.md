@@ -52,10 +52,14 @@
 
 ## 阶段记录
 
-### 初始化与锁定依赖 · 已完成
+### 初始化、锁定依赖与原行为复测 · 已完成
 
 - 已读取 0.11.0 完整窗口 A 提示词、主目录和参考目录交接资料及 0.10.0 完整验收段。
 - 已检查本地轮数，开工时估计为 1 次，低于 80 次预警。该值为本地估计，未验证服务端计数。
 - 已建立 worktree、分支和临时数据库目录并挂接到本聊天。初始化文件提交为 `12552914474ef038bca54baa884f5bb9812d153e`。
 - `npm ci --offline --no-audit --no-fund` 完成，安装 357 个锁定依赖。npm 对 Next ESLint 插件与 ESLint 10 的 peer dependency 给出覆盖警告，安装退出成功，未改 package 或锁文件。
-- 尚未运行测试或修改产品代码。下一步阅读拼写协议、RecallPractice、原测试与 Next 文档，复测原有重练行为后开始实现。
+- 在产品代码变更前复跑现有拼写进度与学习计划单测：`tests/spelling-progress.test.ts`、`tests/study-planner.test.ts`，**11/11 通过**。
+- 基线复核确认 `lastOutcome` 有 correct、wrong、corrected、shown、shownAfterWrong 五种；`lastRetry` 标记最近结果是否发生于重练。现有一键入口取最近结果非 correct 且仍可见的词，点击后通过 `RecallPractice initialRetry` 练习。
+- `catalogWords` 与多本词书的 `wordIds` 说明同一内置词 ID 可能出现在多本书中。新词书筛选需按书的 ID 集合限制，并保持当前可见性。
+- 已读取 Next 16.5.1 的 Server/Client Components、`use client` 与 CSS Modules 文档。交互式筛选留在 Client Component，沿用现有 CSS Module。
+- 尚未修改产品代码。下一步实现纯函数分组、词书与题量筛选，并覆盖分母、状态、可见性、同形词与数量边界。

@@ -289,4 +289,5 @@ npm run dev
 - 临时根 `/tmp/lexi-spelling-review.GyLY5A`，数据库目录 `/tmp/lexi-spelling-review.GyLY5A/database`。预览预留 `127.0.0.1:41981`，APP 与 PWA origin 均为 `http://127.0.0.1:41981`，隔离模式 `LEXI_ISOLATED_PREVIEW=1`。开工核对端口空闲，未启动服务。
 - 开工时主目录 CSV 两处修改及未跟踪 `tests/integration-browser.mjs` 哈希已只读记录在任务报告。主目录服务 3000、旧预览 41945 与参考预览 41965 均保留。
 - 初始化报告与 HANDOFF 已提交 `12552914474ef038bca54baa884f5bb9812d153e`。`npm ci --offline --no-audit --no-fund` 安装 357 个锁定依赖并成功，npm 对 ESLint 10 与 Next ESLint 插件 peer dependency 有警告，锁文件未变。尚未运行测试或修改产品代码。
-- 下一步阅读拼写协议、RecallPractice、原测试和已安装 Next 文档，复测 0.10 原有拼写重练行为后开发。所有功能、测试、临时数据和预览仅在本任务 worktree 及临时根内进行。
+- 初始化与基线审计阶段已提交报告记录。原拼写进度和学习计划单测 **11/11 通过**。确认最近结果有五种，`lastRetry` 区分重练；现有一键重练取可见词中最近结果非独立拼对的词，并用 `RecallPractice initialRetry`。内置同一 ID 可跨词书出现，书筛选按各书 `wordIds` 执行。已读 Next 16.5.1 客户端边界和 CSS Modules 文档。
+- 下一步在 `lib/spelling-review.ts` 和 `components/spelling-review/` 增加结果分组、词书筛选与指定题量，保留旧一键入口。所有功能、测试、临时数据和预览仅在本任务 worktree 及临时根内进行。
