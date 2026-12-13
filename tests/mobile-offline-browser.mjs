@@ -41,7 +41,10 @@ const selector = () => page.getByLabel("离线词书", { exact: true });
 const pending = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).sort());
 const progress = () => page.evaluate(async () => (await fetch("/api/progress", { cache: "no-store" })).json());
 const shot = async (label, tab = page) => {
-  if (output) await tab.screenshot({ path: join(output, "mobile-" + label + ".png") });
+  if (!output) return;
+  // Wait for Chrome to repaint after orientation and text-size changes.
+  await tab.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await tab.screenshot({ path: join(output, "mobile-" + label + ".png") });
 };
 async function until(check, description) {
   for (let attempt = 0; attempt < 160; attempt++) {
@@ -196,6 +199,7 @@ try {
   assert.equal((await pending()).length, 0);
   await page.keyboard.press("2");
   await page.locator(".feedback:focus").waitFor();
+  await shot("answer");
   await page.keyboard.press("3");
   assert.equal((await pending()).length, 1);
   assert.equal(await page.locator(".choice:disabled").count(), 4);
@@ -355,6 +359,14 @@ try {
   const mixed = await progress();
   assert.equal(mixed.progress.activeWordbook, "daily");
   assert.equal(mixed.progress.words[book.wordIds[1]].attempts, 2);
+  await context.setOffline(true);
+  await library.locator(".library-card").filter({ hasText: "大学英语四级" }).getByRole("button", { name: "设为当前" }).tap();
+  await page.getByText(/其中有 0 条答案/).waitFor();
+  await context.setOffline(false);
+  await until(async () => !(await pending()).length, "Preference still pending");
+  await page.getByText(/本机暂无待同步记录/).waitFor();
+  assert.doesNotMatch(await page.locator("#connection").innerText(), /答题记录已同步/);
+  assert.equal((await progress()).progress.activeWordbook, "cet4");
   await library.close();
   assert.deepEqual(errors, []);
   console.log("PASS mixed preference and answer count in library and offline round");

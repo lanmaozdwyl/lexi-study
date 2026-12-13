@@ -157,9 +157,9 @@ function Preparation({ id }: { id: string }) {
       <span>{online ? "在线" : "离线"} · 本机 {pending} 条待同步（答案 {answers} 条）</span>
     </div>
     {!ready && <p>{ready === null ? "正在检查离线页面…" : "离线页面尚未就绪。请在支持离线功能的浏览器中通过 HTTPS 或本机生产版访问。如有新版，请先启用。"}</p>}
+    {sync.pending > pending && <p role="alert">本页还有未确认的记录，请勿关闭或刷新。</p>}
     {!online ? <p>联网后请保持词舟打开，在“账号与同步”确认记录已同步。</p>
       : needsSync && <p>{sync.phase === "syncing" ? "正在同步…" : "请先完成同步再准备词书。"}
-        {sync.pending > pending && "本页还有未确认的记录，请勿关闭。"}
         <button type="button" disabled={sync.phase === "syncing"} onClick={() => void refreshAndSync()}>重试同步</button></p>}
     <div className={styles.controls} aria-busy={busy}>
       <select aria-label="离线词书" value={current.id} disabled={busy} onChange={(e) => { setSelected(e.target.value); setMessage(""); }}>
@@ -169,14 +169,14 @@ function Preparation({ id }: { id: string }) {
         {busy ? copy ? "正在移除…" : "正在下载词书…" : copy ? "移除离线副本" : "准备离线学习"}
       </button>
     </div>
-    <div role="status">{message}</div>
+    <div role="status">{busy ? "正在检查并保存本机副本…" : message}</div>
     {list.length > 0 && <ul aria-label="本机副本">
       {list.map((entry) => <li key={entry.id}>
         <div><strong>{entry.name}</strong><span>{entry.unavailable ?? `${entry.count} 词 · 已答 ${entry.done} 题`}</span></div>
         {!entry.unavailable && ready && <a href={`/offline.html#${encodeURIComponent(entry.id)}`} aria-label={`打开离线练习 · ${entry.name}`}>打开离线练习 →</a>}
       </li>)}
     </ul>}
-    <p>仅在私人设备准备。断网后用此浏览器重开 <b>/app</b>，选书续练。{available.length > 1 && "共用词条只计一次。"}</p>
+    <p>仅在私人设备准备。{ready && <>断网后用此浏览器重开 <b>/app</b>，选书续练。</>}{available.length > 1 && "共用词条只计一次。"}</p>
     {list.length > 0 && <p>退出会锁定副本。移除只清除本机副本和本轮位置，原词书与待同步答案保留。</p>}
   </>;
 }

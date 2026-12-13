@@ -14,7 +14,9 @@ let syncing = false;
 let feedbackId;
 let view;
 let network = "";
-let sawPending = false;
+let pendingBefore = 0;
+let hadAnswers = false;
+let positionWarning = false;
 
 // Imported words and names are untrusted text. Never interpolate HTML.
 function element(tag, text, className = "") {
@@ -35,6 +37,7 @@ function action(label, callback, className = "primary") {
   const button = element("button", label, className);
   button.addEventListener("click", () => {
     warning.textContent = "";
+    positionWarning = false;
     try { callback(); }
     catch (error) {
       render();
@@ -49,7 +52,7 @@ function openBook(id) {
   feedbackId = null;
   history.replaceState(null, "", id ? "#" + encodeURIComponent(id) : location.pathname + location.search);
   render();
-  moveFocus(panel.querySelector("h3, h2"));
+  moveFocus(panel.querySelector("h3") ?? panel.querySelector("h2"));
 }
 
 function showLibrary(books) {
@@ -88,13 +91,19 @@ function answer(book, word, index) {
     // for a queued choice, never for a choice that failed to reach the outbox.
     feedbackId = word.operationId;
     render();
+    positionWarning = Boolean(panel.querySelector(".feedback"));
     warning.textContent = error instanceof DOMException ? "本题未保存，请在恢复存储后重新选择。" + storageError : error.message;
     moveFocus(warning);
     return;
   }
   feedbackId = word.operationId;
   render();
-  moveFocus(panel.querySelector(".feedback"));
+  const feedback = panel.querySelector(".feedback");
+  moveFocus(feedback);
+  const next = panel.querySelector(".next");
+  if (feedback && next && next.getBoundingClientRect().bottom - feedback.getBoundingClientRect().top < innerHeight - 28) {
+    next.scrollIntoView({ block: "nearest" });
+  }
   void connect();
 }
 
@@ -152,9 +161,11 @@ function showStatus() {
   const answers = keys.filter((key) => JSON.parse(localStorage.getItem(key)).type === "answer").length;
   const pending = keys.length;
   if (pending) {
-    sawPending = true;
+    if (!pendingBefore) hadAnswers = false;
+    if (answers) hadAnswers = true;
     if (network === "verified") network = "";
   }
+  pendingBefore = pending;
   status.textContent += ` · ${pending} 条待同步`;
   sync.hidden = !navigator.onLine || (!pending && network !== "failed");
   sync.disabled = syncing;
@@ -163,7 +174,7 @@ function showStatus() {
   else if (syncing) connection.textContent = count + (pending ? "正在核对并补传，请保留本页。" : "正在确认连接…");
   else if (network === "failed") connection.textContent = count + "同步未完成。请检查网络和存储权限，保留本页并重试。";
   else if (pending) connection.textContent = count + "等待补传，请保持本页打开。";
-  else if (network === "verified") connection.textContent = sawPending ? "已连接词舟，答题记录已同步。" : "已连接词舟，本机暂无待同步记录。";
+  else if (network === "verified") connection.textContent = hadAnswers ? "已连接词舟，答题记录已同步。" : "已连接词舟，本机暂无待同步记录。";
   else connection.textContent = "请保持本页打开，等待服务器确认。";
 }
 
@@ -206,13 +217,17 @@ function render() {
 
 async function connect() {
   if (!navigator.onLine) { network = ""; render(); return; }
-  if (syncing || !owner) return;
+  if (syncing || !owner) { render(); return; }
   syncing = true;
   render();
   try {
     if (offlineOwner() !== owner) return;
     await reconnect(owner);
     network = "verified";
+    if (positionWarning) {
+      warning.textContent = "";
+      positionWarning = false;
+    }
   } catch (error) {
     network = "failed";
     if (error instanceof DOMException && ["QuotaExceededError", "SecurityError"].includes(error.name)) {
@@ -234,6 +249,7 @@ window.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
       event.isComposing || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
   const number = /^[1-4]$/.test(event.key);
+  if (event.repeat && event.key === "Enter") { event.preventDefault(); return; }
   const next = event.key === "Enter" && !event.target.closest?.("a, button");
   if (!number && !next) return;
   const target = number ? panel.querySelectorAll(".choice:not(:disabled)")[Number(event.key) - 1] : panel.querySelector(".next");
