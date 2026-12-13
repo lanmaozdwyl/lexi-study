@@ -4,7 +4,7 @@ import styles from "./review-controls.module.css";
 
 export type ReviewFilters = { bookId: string; group: ReviewGroup; count: string };
 type Props = {
-  review: Omit<ReturnType<typeof spellingReview>, "history" | "visible" | "missed">;
+  review: ReturnType<typeof spellingReview>;
   filters: ReviewFilters;
   onChange: (next: ReviewFilters) => void;
   onStart: (ids: string[]) => void;
@@ -20,6 +20,7 @@ export function SpellingReviewControls({ review, filters, onChange, onStart }: P
 
   function emptyMessage() {
     if (missingBook) return "所选词书已归档或不可用，请重新选择词书。";
+    if (!review.history.length) return "还没有已保存的拼写结果。完成语境填空自测并开启记录后，可在这里按结果重练。";
     if (!recorded) return bookId ? "这本词书还没有拼写记录，可以换一本试试。" : "有记录的词都已归档，恢复词书后可以重练。";
     if (recorded === independent) return "这些词最近一次都独立拼对了，暂无需要重练的词。";
     return "这一组暂时没有可练的词。可以换一组或切换词书。";

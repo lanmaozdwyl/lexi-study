@@ -48,7 +48,8 @@ function SpellingSession({ progress }: { progress: StudyProgress }) {
   const round = useRef<HTMLDivElement>(null);
   const trigger = useRef<"all" | "group" | null>(null);
   const report = useRef<HTMLElement>(null);
-  const { history, visible, missed, ...review } = spellingReview(progress, filters.bookId);
+  const review = spellingReview(progress, filters.bookId);
+  const { history, visible, missed } = review;
   const active = practice?.flatMap(id => visible.get(id) ?? []);
 
   // A cached route may be hidden without unmounting. Discard the draft on exit.
@@ -114,7 +115,6 @@ function SpellingSession({ progress }: { progress: StudyProgress }) {
         重练未独立拼对的 {missed.length} 个词
       </button>}
       {archived && <p role="status">本轮有词书已归档，练习已结束。已记录的结果仍然保留。</p>}
-      <SpellingReviewControls review={review} filters={filters} onChange={setFilters} onStart={ids => start(ids, "group")} />
       <details>
         <summary>查看逐词结果 · {history.length} 词</summary>
         <ul>{history.map(([id, item]) => <li key={id}>
@@ -124,5 +124,6 @@ function SpellingSession({ progress }: { progress: StudyProgress }) {
         </li>)}</ul>
       </details>
     </> : <p>还没有拼写记录。完成一轮选择题后，在结果页进入「语境填空自测」，开启记录即可累计。</p>}
+    <SpellingReviewControls review={review} filters={filters} onChange={setFilters} onStart={ids => start(ids, "group")} />
   </section>;
 }

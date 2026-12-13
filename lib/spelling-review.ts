@@ -4,7 +4,7 @@ import type { SpellingOutcome } from "./spelling-progress.ts";
 
 export type ReviewGroup = Exclude<SpellingOutcome, "correct">;
 export const reviewGroups = [
-  { id: "wrong", label: "首次拼错", hint: "首次提交拼错，还没有后续纠正或揭晓的记录。" },
+  { id: "wrong", label: "最近一次拼错", hint: "最近一次已保存的拼写结果是拼错，还没有后续纠正或揭晓的记录。" },
   { id: "corrected", label: "提示后纠正", hint: "最近一次先拼错，后来在提示后拼对。" },
   { id: "shown", label: "主动揭晓", hint: "最近一次没有提交拼写，直接查看答案。" },
   { id: "shownAfterWrong", label: "拼错后揭晓", hint: "最近一次先拼错，随后查看答案。" },

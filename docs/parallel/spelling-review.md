@@ -12,7 +12,7 @@
 - 预览端口：`41981`，只绑定 `127.0.0.1`
 - `LEXI_APP_ORIGIN` 与 `LEXI_PWA_ORIGIN`：`http://127.0.0.1:41981`
 - 预览隔离：`LEXI_ISOLATED_PREVIEW=1`
-- 阶段　WIP。生产构建发现最近一轮空状态与分组文案变更中的 props 类型错误，已保留代码和浏览器专项改动，等待修复后重新构建、验收。
+- 阶段　WIP。分组控件 props 类型错误已修复，类型生成、TypeScript、相关 ESLint 与定向单测通过；完整生产构建和最新版浏览器专项仍待复验。
 
 
 
@@ -95,3 +95,9 @@
 - 当前生产构建失败，记录在 `/tmp/lexi-spelling-review.GyLY5A/logs/empty-state-build`。`components/spelling-records.tsx` 将 `spellingReview()` 返回值解构为 `history`、`visible`、`missed` 与 `review`，随后只将删去前三项的 `review` 传给 `SpellingReviewControls`；该组件现接收完整返回类型，TypeScript 因 `visible`、`history`、`missed` 缺失而拒绝构建。下一步保留完整对象，再从对象读取展示所需字段。
 - 最近组名、新账号空状态和这一版专项改动均未通过新的生产构建和浏览器验收。此前一轮浏览器曾使用旧 `.next`，其组名断言失败不能视为源码验收。本轮修复后须停服再构建，确认新构建 ID，再启动 41981 重跑专项并检查四份公开 Service Worker 文件哈希。当前 41981 未监听，数据库仍位于本任务临时根。
 - 工作树在 `421e9d42cd7b9c3ba10cf582d3f3981a263291da` 有四个未提交文件，暂存区为空，`git diff --check` 通过。轮数检查为本地日志估计 2 次，未验证服务端计数。下一步先提交本节与 HANDOFF 的 WIP 记录，再修复类型错误并继续完整验收。
+
+### 修复控件 props 类型并通过定向检查（WIP）
+
+- 在 `components/spelling-records.tsx` 保留 `spellingReview()` 的完整返回对象，再从它读取 `history`、`visible` 和 `missed`，因此传给 `SpellingReviewControls` 的对象仍包含完整结果字段。
+- 按已安装 Next.js 16.5.1 文档要求先检查了客户端组件、CSS Modules 与交互式应用相关指南。`npx next typegen`、`npx tsc --noEmit`、四个改动文件的 ESLint，以及拼写进度、分组重练与填空专项单测通过。定向测试为 **11/11**。首次运行有 Node 对未标记 ES module 的提示，不影响结果。`git diff --check` 通过。
+- 生产构建、全集单测、通用命令、API/内容检查和隔离浏览器回归尚未运行或复验。41981 当前空闲；下一步提交此次修复检查点，再在本树停服务状态下生产构建，确认构建标识后重新启动隔离预览执行最新版浏览器专项与三套旧回归。
