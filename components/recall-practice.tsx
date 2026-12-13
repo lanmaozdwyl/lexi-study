@@ -37,12 +37,12 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
   const example = word && secondExample(book?.id, word);
   const resolved = result === "correct" || result === "shown";
 
-  function reset(next: number) {
+  function reset(next: number, useAlternate = retry) {
     started.current = false;
     recorded.current = false;
     locked.current = false;
     setChecked(false);
-    setAlternate(retry);
+    setAlternate(useAlternate);
     setIndex(next);
     setValue("");
     setResult(null);
@@ -113,7 +113,7 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
             {!!missed.length && !retry && <button type="button" className="button button-primary" onClick={() => {
               setResults([]);
               setRetry(true);
-              reset(0);
+              reset(0, true);
             }}>重练未拼对的词<ArrowRight size={15} /></button>}
             <button type="button" className="button button-soft" onClick={onExit}>结束自测</button>
           </div>

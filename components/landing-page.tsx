@@ -42,10 +42,10 @@ export function LandingPage() {
           <div className="method-grid">
             <article className="method-card"><span className="method-number">01</span><div className="method-icon method-icon-green"><Sparkles size={19} /></div><h3>先读语境</h3><p>把目标词放进自然句子里，先用上下文建立含义，而不是先背一行翻译。</p></article>
             <article className="method-card"><span className="method-number">02</span><div className="method-icon method-icon-blue"><ArrowRight size={19} /></div><h3>主动回忆</h3><p>用语境选择练习，把词从记忆里提取出来；每题都有解释，帮你找到句子中的线索。</p></article>
-            <article className="method-card"><span className="method-number">03</span><div className="method-icon method-icon-orange"><RotateCcw size={19} /></div><h3>针对错题复习</h3><p>把不熟和答错的内容放进下一轮练习，集中解决真实薄弱点。</p></article>
+            <article className="method-card"><span className="method-number">03</span><div className="method-icon method-icon-orange"><RotateCcw size={19} /></div><h3>针对错题复习</h3><p>答错的词自动进入错题本。也可以收藏想再练的词，听发音、练拼写。</p></article>
           </div>
         </section>
-        <section className="landing-cta" id="features"><div className="cta-orb" /><div><span className="section-kicker">从一小组开始</span><h2>每天十分钟，慢慢积累自己的词汇。</h2><p>先试试日常生活或学习与校园，每本 50 词，试学无需注册。</p></div><Link href="/wordbooks" className="button button-light button-large">挑选词书<ArrowRight size={17} /></Link></section>
+        <section className="landing-cta" id="features"><div className="cta-orb" /><div><span className="section-kicker">从一小组开始</span><h2>每天十分钟，慢慢积累自己的词汇。</h2><p>从日常生活、学习与校园、职场沟通中选一本。每本 50 词，试学无需注册。</p></div><Link href="/wordbooks" className="button button-light button-large">挑选词书<ArrowRight size={17} /></Link></section>
       </main>
       <footer className="landing-footer"><Link className="brand" href="/"><span className="brand-mark"><Sparkles size={17} /></span><span className="brand-copy"><strong>词舟</strong><small>LEXI STUDY</small></span></Link><span>一份持续打磨中的学习产品原型</span><span>© 2026 词舟</span></footer>
     </div>

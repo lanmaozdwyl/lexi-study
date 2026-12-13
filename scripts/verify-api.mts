@@ -47,6 +47,8 @@ try {
   const credentials = { username: "api_test_user", password: "test-only-unique-password", displayName: "接口测试" };
   const signup = await deviceOne("/api/account", "POST", { action: "signup", ...credentials });
   assert.equal(signup.status, 200, JSON.stringify(signup.data));
+  const cookieName = process.env.LEXI_ISOLATED_PREVIEW === "1" ? "lexi_preview_" + port : "lexi_session";
+  assert.ok(signup.headers.get("set-cookie")?.startsWith(cookieName + "="));
   assert.ok(signup.headers.get("set-cookie")?.includes("HttpOnly"));
   assert.ok(signup.headers.get("cache-control")?.includes("no-store"));
   assert.equal((await stranger("/api/account", "POST", { action: "login", ...credentials, password: "wrong-password" })).status, 401);

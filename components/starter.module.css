@@ -54,7 +54,9 @@ a:nth-of-type(2) > .cover { background: #e6e8f7; color: #555c90; }
   .practice, .save, .list { padding: 16px; }
   .practice h2 { font-size: 36px; margin-top: 16px; }
   .practice blockquote { font-size: 18px; padding: 13px; margin: 14px 0; }
-  .picker select { font-size: 14px; padding: 7px 6px; }
+  .picker label { flex: 1; min-width: 0; white-space: nowrap; }
+  .picker > span { flex: none; white-space: nowrap; }
+  .picker select { flex: 1; min-width: 0; font-size: 14px; padding: 7px 6px; min-height: 44px; }
   .next { flex-wrap: wrap; }
   .shelf, .compact { padding: 12px; gap: 8px; }
   .compact a, .shelf a { padding: 9px; gap: 7px; }

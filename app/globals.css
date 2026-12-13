@@ -300,6 +300,7 @@ a.stat-caption.single { font-size: 11px; color: var(--green); }
 .study-progress-row span:last-child { text-align: right; }
 .study-progress-track { height: 4px; overflow: hidden; border-radius: 999px; background: #e8eee7; }
 .study-progress-track span { display: block; height: 100%; border-radius: inherit; background: #4c8a5d; transition: width .25s ease; }
+.session-label, .question-card, .focus-word, .focus-context, .detail-word { overflow-wrap: anywhere; }
 .question-card { padding: clamp(20px,4vw,34px); border: 1px solid #e4eae3; border-radius: 17px; background: white; box-shadow: var(--shadow); }
 .question-kicker { display: flex; align-items: center; gap: 7px; color: #6a816e; font-size: 9px; font-weight: 750; letter-spacing: .08em; }
 .question-dot { width: 6px; height: 6px; border-radius: 50%; background: #68a06c; }
@@ -522,7 +523,9 @@ a.stat-caption.single { font-size: 11px; color: var(--green); }
   .mistake-card { padding: 13px; }
   .mistake-card-actions .button { flex: 1; padding: 0 8px; }
   .study-page { margin: 0; }
-  .study-top { grid-template-columns: 1fr auto 1fr; }
+  .study-top { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px; }
+  .study-top .back-link { min-height: 40px; white-space: nowrap; }
+  .study-top .session-label { justify-self: center; text-align: center; flex-wrap: wrap; justify-content: center; }
   .session-label { font-size: 8px; }
   .study-progress-row { margin-bottom: 9px; }
   .question-card { padding: 18px 14px; border-radius: 14px; }

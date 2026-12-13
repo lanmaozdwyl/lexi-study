@@ -7,7 +7,6 @@ import { readFile, mkdtemp, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { createServer } from "node:net";
 import { createRequire } from "node:module";
-import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const old = await realpath(process.env.LEXI_LEGACY_BUILD);
@@ -29,7 +28,7 @@ const context = await browser.newContext({ baseURL: origin });
 context.setDefaultTimeout(10000);
 async function serve(cwd, fn) {
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", port], {
-    cwd, env: { ...process.env, LEXI_DATA_DIR: data, LEXI_APP_ORIGIN: origin, LEXI_PWA_ORIGIN: origin },
+    cwd, env: { ...process.env, LEXI_ISOLATED_PREVIEW: "0", LEXI_DATA_DIR: data, LEXI_APP_ORIGIN: origin, LEXI_PWA_ORIGIN: origin },
     stdio: ["ignore", "pipe", "inherit"],
   });
   const closed = once(child, "exit");
@@ -88,13 +87,27 @@ try {
     await page.getByRole("button", { name: "换个语境" }).click();
     await page.getByText(/At the campsite/).first().waitFor();
     await page.locator(".sync-badge:visible").filter({ hasText: "已同步" }).waitFor();
-    await delay(100);
+    await page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith("lexi-pending-v1:")));
+    await page.getByRole("link", { name: "单词练习", exact: true }).click();
+    await page.locator(".answer-option:visible").filter({ hasText: "烧水壶" }).click();
+    await page.getByRole("button", { name: "查看本轮结果" }).click();
+    await page.getByRole("button", { name: "语境填空自测" }).click();
+    await page.getByRole("button", { name: "换个语境" }).click();
+    const sentence = await page.locator("blockquote:visible").innerText();
+    assert.match(sentence, /At the campsite.*______/);
+    assert.doesNotMatch(sentence, /kettle/i);
+    await page.getByLabel("填写目标词").fill("kettle");
+    await page.getByRole("button", { name: "检查拼写" }).click();
+    await page.getByRole("button", { name: "查看自测结果" }).waitFor();
+    await page.locator(".sync-badge:visible").filter({ hasText: "已同步" }).waitFor();
     const upgraded = await api("/api/account/export");
     assert.equal(upgraded.schemaVersion, 1);
     assert.equal(upgraded.progress.version, 2);
-    assert.equal(upgraded.revision, previous.revision + 3);
+    assert.equal(upgraded.revision, previous.revision + 4);
+    assert.equal(upgraded.progress.spelling, undefined);
     assert.deepEqual(upgraded.progress.customBooks, previous.progress.customBooks);
-    assert.deepEqual(upgraded.progress.words[id], previous.progress.words[id]);
+    assert.equal(upgraded.progress.words[id].dueAt, previous.progress.words[id].dueAt);
+    assert.equal(upgraded.progress.words[id].correct, 2);
     assert.equal(upgraded.progress.words.allocate.attempts, 1);
     assert.equal(upgraded.progress.words.allocate.mistaken, true);
     assert.equal(upgraded.progress.wordCollection[id].familiarity.value, "unsure");

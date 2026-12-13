@@ -2,7 +2,12 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { findSession, getDatabase } from "./database";
 
-export const SESSION_COOKIE = "lexi_session";
+// Ports on the same loopback host share cookies. Only isolated local previews
+// opt in. The default name must keep existing installations signed in.
+const previewPort = process.env.LEXI_ISOLATED_PREVIEW === "1"
+  ? process.env.LEXI_APP_ORIGIN?.match(/^http:\/\/127\.0\.0\.1:(\d{1,5})$/)?.[1]
+  : undefined;
+export const SESSION_COOKIE = previewPort ? "lexi_preview_" + previewPort : "lexi_session";
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) { super(message); this.status = status; }
