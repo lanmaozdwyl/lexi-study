@@ -14,3 +14,7 @@
 已读入口、交接及 0.9 验收记录，检查聊天和附件、17 个原工作树、分支、历史、临时根、监听和任务记录。无同名任务或合并现场。新树已挂接，分支、基线和干净状态验证通过。main e40dab0 两个未暂存 CSV 和未跟踪的 integration-browser.mjs 仅核哈希，与集成报告一致，暂存区空。参考树 b22f2aa 干净。3000、41932、41941、41945 保留。开工本地轮数估计 2。41964 未启用。
 
 下一步依次在基线生产构建复现窄屏，优化准备状态、离线续答和更新提示，专项回归并写设备清单。验收包括 npm test、lint、build、test:api、test:wordbooks、test:content，临时副本串行 pwa、offline-study、offline-export、mobile-offline 浏览器验证和 SW 前后哈希。未做的设备验收单列。
+
+## 02 · 基线实测
+
+初始化 c395d94。锁定安装 npm ci --offline --no-audit --no-fund 成功，357 包，既有 ESLint peer 警告。已读 Next 16.5.1 的客户端边界、CSS Modules、PWA 和 public 指南，以及离线、PWA 旧报告及 0.9 复验方法。npm run build 49/49 通过。临时运行 41964，Chrome 159 触屏模拟复现横屏拦截、链接点按范围小、缺少汇总与键盘断点，见[复现记录](../mobile-acceptance.md)。该测试服务已停。轮数本地估计 17。Playwright 的 WebKit 二进制缺失，计划用本机 WKWebView 检查。下一步改离线准备和网络/更新提示，然后处理独立离线页及 SW v4 → v5 和测试。
