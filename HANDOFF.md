@@ -181,3 +181,7 @@ npm run dev
 - 0.9 集成 · 修正窄屏排版并隔离本机预览登录。窄屏和本机预览隔离已处理，130 项、lint、构建、隔离 API、联合流程通过。待最后复跑和归档。 详见 [集成记录](docs/parallel/integration.md)。
 
 - 0.9 集成收尾。5a6d060 最终副本通过 130 项单测、lint、生产构建、临时 API、双书及三书校验、模拟 AI、9 套 Chrome 回归和新版接续旧库试验。41945 的 11 个入口通过，预览实测职场题、收藏、统计。预览截图脚本首次精确匹配标签超时，改为核对完整显示值后通过。原三项文件哈希一致，无正式数据操作。收尾前本地轮数估计 66，未触发 80 次预警。下一步见 [计划](PLAN.md)。
+
+## 0.10.0 窗口 C · content-quality
+
+- 2026-12-13（洛杉矶）已初始化并挂接 `/Users/lanmao/.codex/worktrees/content-quality/lexi-study`。仅在 `codex/content-quality` 从 e51d8eb 开发。[任务报告](docs/parallel/content-quality.md) 含完整基线、原聊天、只读核对及恢复方法。临时根 `/tmp/lexi-content-quality.YLlJTB`，预留 127.0.0.1:41963，未启服务。下一步复核三册 150 词、100 条旧补句，独立保存 11 道候选与 50 条职场第二句，再做匹配、版本及浏览器验证。
