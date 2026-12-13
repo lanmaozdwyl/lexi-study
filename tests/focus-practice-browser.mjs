@@ -1,0 +1,190 @@
+// Run with the temporary production preview in docs/parallel/focus-practice.md.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
+const { chromium } = createRequire(import.meta.url)(process.env.LEXI_PWA_PLAYWRIGHT || "playwright");
+const origin = new URL(process.env.LEXI_APP_ORIGIN);
+assert.equal(origin.hostname, "127.0.0.1");
+assert.equal(origin.origin, process.env.LEXI_PWA_ORIGIN);
+assert.ok(origin.port && !["3000", "3404", "3462", "3847", "41932", "41941", "41945"].includes(origin.port));
+assert.match(process.env.LEXI_DATA_DIR, /^\/tmp\/lexi-/);
+const launch = { executablePath: process.env.LEXI_PWA_CHROME, headless: true };
+const errors = [];
+const shots = process.env.LEXI_PWA_SHOTS;
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const link = (page, name) => page.getByRole("link", { name, exact: true });
+const heading = (page, name) => page.getByRole("heading", { name, exact: true });
+const options = page => page.getByRole("group", { name: "答案选项" }).getByRole("button");
+const scope = (page, label) => page.getByRole("button", { name: new RegExp("^" + label + "\\s*\\d+$") });
+const preview = page => page.getByRole("complementary", { name: "本轮预览" }).locator("strong");
+const count = page => page.getByRole("spinbutton", { name: "自定义" });
+const hear = page => button(page, "朗读单词");
+const listen = page => button(page, "听发音选释义");
+const start = page => button(page, "开始练习");
+const fallback = page => button(page, "改用文字练习（本题及后续）");
+
+async function device(browser, touch) {
+  const context = await browser.newContext({
+    baseURL: origin.origin, hasTouch: touch, viewport: { width: touch ? 390 : 1280, height: 850 },
+  });
+  context.setDefaultTimeout(10000);
+  context.on("page", page => page.on("pageerror", error => errors.push(error.message)));
+  context.on("request", request => {
+    if (new URL(request.url()).origin !== origin.origin) errors.push("unexpected external request");
+  });
+  return context.newPage();
+}
+
+async function fit(page, name, widths = [320, 390, 1280]) {
+  const original = page.viewportSize();
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 850 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " overflow " + width);
+    const tooSmall = await page.locator("main button:visible").evaluateAll(items =>
+      items.filter(item => item.getBoundingClientRect().height < 44).map(item => item.textContent));
+    assert.deepEqual(tooSmall, [], name + " buttons at " + width);
+    if (shots) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: join(shots, name + "-" + width + ".png"), animations: "disabled", fullPage: true });
+    }
+  }
+  await page.setViewportSize(original);
+}
+
+async function labels(page) {
+  const list = await options(page).locator("b").allTextContents();
+  assert.ok(list.length >= 2 && list.length <= 4);
+  assert.equal(new Set(list).size, list.length);
+  assert.equal(page.url(), origin.origin + "/practice");
+  return list;
+}
+
+async function privateQuestion(page, word, sentence) {
+  await hear(page).waitFor();
+  const area = page.getByRole("region", { name: "练习题" });
+  const markup = await area.innerHTML();
+  assert.ok(!markup.toLowerCase().includes(word.toLowerCase()));
+  assert.ok(!markup.includes(sentence));
+  assert.equal(await area.locator("a, [data-result], [lang=en]").count(), 0);
+  assert.equal(await button(page, "朗读例句").count(), 0);
+  assert.ok((await labels(page)).every(label => /\p{Script=Han}/u.test(label)));
+}
+
+async function guest(browser) {
+  const page = await device(browser, true);
+  await page.goto("/collection");
+  await link(page, "专项练习").tap();
+  await page.waitForURL("**/practice");
+  await page.getByText("当前范围还没有可练习的词。").waitFor();
+  assert.ok(await start(page).isDisabled());
+  await fit(page, "empty");
+  await button(page, "改练全部词条").tap();
+  assert.equal(await preview(page).innerText(), "8");
+  await count(page).fill("0");
+  assert.ok(await start(page).isDisabled());
+  await count(page).fill("2");
+  await button(page, "混合练习").tap();
+  await fit(page, "setup");
+  await start(page).tap();
+  await heading(page, "看中文选英文").waitFor();
+  await fit(page, "text");
+  await button(page, "揭晓答案").tap();
+  await heading(page, "已揭晓").waitFor();
+  await button(page, "下一题").tap();
+  await heading(page, "听发音选释义").waitFor();
+  await fallback(page).tap();
+  await options(page).first().tap();
+  await button(page, "查看结果").tap();
+  await heading(page, "已揭晓的词 · 1").waitFor();
+  await button(page, "重练揭晓词").tap();
+  await page.getByText("第 1 / 1 题").waitFor();
+  await button(page, "退出本轮").tap();
+  await button(page, "继续练习").tap();
+  await button(page, "退出本轮").tap();
+  await button(page, "确认退出").tap();
+  await start(page).waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem("lexi-study-progress-v2")), null);
+  await page.context().close();
+  console.log("Guest touch, empty, 8 unique IDs, mixed, reveal, retry and exit passed.");
+}
+
+async function nativeSpeech(browser) {
+  const page = await device(browser, true);
+  await page.goto("/collection");
+  await button(page, "浏览全部词条").tap();
+  await button(page, "收藏 allocate").tap();
+  await link(page, "专项练习").tap();
+  await listen(page).tap();
+  assert.equal(await preview(page).innerText(), "1");
+  await start(page).tap();
+  await privateQuestion(page, "allocate", "The committee decided");
+  const local = await page.evaluate(async () => {
+    for (let i = 0; i < 15 && window.speechSynthesis; i++) {
+      const voices = speechSynthesis.getVoices().filter(voice => voice.localService && /^en(-|_|$)/i.test(voice.lang));
+      if (voices.length) return voices.map(voice => voice.lang);
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    return [];
+  });
+  if (local.length) {
+    await page.getByText(/本机 · /).waitFor();
+    assert.ok(await button(page, "重播").isDisabled());
+    for (const [label, pattern] of [["美式", /^en[-_]US/i], ["英式", /^en[-_]GB/i]]) {
+      if (!local.some(lang => pattern.test(lang))) continue;
+      await button(page, label).tap();
+      await hear(page).press("Enter");
+      await page.getByText("单词朗读完成").waitFor();
+      console.log("Native completion", label, await page.getByText(/本机 · /).innerText());
+    }
+    await page.getByRole("combobox", { name: "语速" }).selectOption("0.6");
+    if (await button(page, "重播").isDisabled()) await hear(page).tap();
+    await button(page, "重播").tap();
+    await button(page, "停止").tap();
+    await page.getByText("已停止朗读").waitFor();
+  } else {
+    assert.ok(await hear(page).isDisabled());
+    console.log("No native English voice available. No native playback verified.");
+  }
+  await fit(page, "listening");
+  await options(page).filter({ hasText: "分配；分派" }).tap();
+  await heading(page, "答对了").waitFor();
+  await button(page, "查看结果").tap();
+  await link(page, "单词详情").tap();
+  await heading(page, "allocate").waitFor();
+  await page.context().close();
+  console.log("One favorite, hidden spelling and context, listening answer and detail passed.");
+}
+
+async function noSpeech() {
+  const browser = await chromium.launch({ ...launch, args: ["--disable-speech-api"] });
+  try {
+    const page = await device(browser, true);
+    await page.goto("/practice");
+    assert.equal(await page.evaluate(() => typeof speechSynthesis), "undefined");
+    await scope(page, "全部词条").tap();
+    await count(page).fill("2");
+    await listen(page).tap();
+    await start(page).tap();
+    await page.getByText(/浏览器不支持语音朗读/).waitFor();
+    assert.ok(await hear(page).isDisabled());
+    await fit(page, "no-voice", [320]);
+    await fallback(page).tap();
+    for (const action of ["下一题", "查看结果"]) {
+      await heading(page, "看中文选英文").waitFor();
+      await options(page).first().tap();
+      await button(page, action).tap();
+    }
+    await heading(page, "本轮结果").waitFor();
+    console.log("Chrome with speech API disabled: two text questions completed.");
+  } finally { await browser.close(); }
+}
+
+const browser = await chromium.launch(launch);
+try {
+  console.log("Chrome", browser.version());
+  await guest(browser);
+  await nativeSpeech(browser);
+  await noSpeech();
+  assert.deepEqual(errors, []);
+} finally { await browser.close(); }

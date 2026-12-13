@@ -37,3 +37,10 @@ export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-run
 
 - 页面提交 `3eaba47`。串行执行 `npm test` 138/138（0 跳过）、`npm run lint`、`npm run build`（类型及静态页面 50/50，含 /practice）、`npm run test:api`（临时端口 55595，注册登录、同步去重、隔离、导入归档、导出与临时备份等）、`npm run test:wordbooks`（两册 100 词）、`npm run test:content`（三册 150 词，250 句）全部通过。工作区干净，SW v4 SHA-256 仍为 d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d。
 - 日志在临时根 logs/<脚本名>.log。API 测试服务已停。轮数本地估计 27。下一步启动本任务独立生产预览，编写并执行浏览器专项。
+
+## 05 · 游客与听力浏览器实测
+
+- 回归记录 `8c7f6e5` 后按开头参数启动独立生产构建，仅监听 127.0.0.1:41961，PID 75642，日志在临时根 preview.log。/practice HTTP 200，未覆盖已运行的构建。
+- 新增 `tests/focus-practice-browser.mjs`。执行 `node tests/focus-practice-browser.mjs` 两轮通过（logs/browser-01.log、browser-02.log）。初版脚本 ESLint 有后续账号测试用的未使用导入，移除后通过。Chrome 159.0.8154.59 隔离游客从生词本进入，空集无题、切换全部得 8 个不同 ID。触屏核对自定义题量、混合、揭晓、重练、退出和游客无进度写入。单收藏词听力题核对拼写、例句与答案标签隐藏，选对后进详情。
+- 真实 Web Speech 本机美式 Samantha、英式 Daniel 收到完成事件，重播与停止通过，未人工评听。另启 `--disable-speech-api` 的独立 Chrome，确认 API 不存在，改为文字后连续完成 2 题。320/390/1280px 实测没有横向滚动，主区按钮高度至少 44px。截图在 shots 下，empty、setup、text、listening 分三种宽度，no-voice-320。初次全页截图跨宽度时底部出现重复顶栏图像，DOM 与重新实截核对仅一处，已改为滚回顶部后截取。
+- 下一步补真实账号、跨标签、归档恢复、长词、结果与服务端对照。
