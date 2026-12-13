@@ -288,4 +288,5 @@ npm run dev
 - 初始化本任务 worktree `/Users/lanmao/.codex/worktrees/spelling-review/lexi-study`，分支 `codex/spelling-review`，固定基线 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`。已挂接到聊天 `01a26f99-4e13-7461-a4fc-7b54a583b8a2`。任务报告：[spelling-review](docs/parallel/spelling-review.md)。
 - 临时根 `/tmp/lexi-spelling-review.GyLY5A`，数据库目录 `/tmp/lexi-spelling-review.GyLY5A/database`。预览预留 `127.0.0.1:41981`，APP 与 PWA origin 均为 `http://127.0.0.1:41981`，隔离模式 `LEXI_ISOLATED_PREVIEW=1`。开工核对端口空闲，未启动服务。
 - 开工时主目录 CSV 两处修改及未跟踪 `tests/integration-browser.mjs` 哈希已只读记录在任务报告。主目录服务 3000、旧预览 41945 与参考预览 41965 均保留。
-- 当前阶段为初始化 WIP。下一步先本地提交本任务报告和本 HANDOFF 更新，再离线安装依赖，复测旧拼写重练行为并开发。所有功能、测试、临时数据和预览仅在本任务 worktree 及临时根内进行。
+- 初始化报告与 HANDOFF 已提交 `12552914474ef038bca54baa884f5bb9812d153e`。`npm ci --offline --no-audit --no-fund` 安装 357 个锁定依赖并成功，npm 对 ESLint 10 与 Next ESLint 插件 peer dependency 有警告，锁文件未变。尚未运行测试或修改产品代码。
+- 下一步阅读拼写协议、RecallPractice、原测试和已安装 Next 文档，复测 0.10 原有拼写重练行为后开发。所有功能、测试、临时数据和预览仅在本任务 worktree 及临时根内进行。
