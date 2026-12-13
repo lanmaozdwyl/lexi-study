@@ -12,7 +12,8 @@
 - 预览端口：`41981`，只绑定 `127.0.0.1`
 - `LEXI_APP_ORIGIN` 与 `LEXI_PWA_ORIGIN`：`http://127.0.0.1:41981`
 - 预览隔离：`LEXI_ISOLATED_PREVIEW=1`
-- 阶段　首轮七项通用检查通过，准备浏览器验收。
+- 阶段　三套原浏览器脚本通过，专项未验收。
+
 
 
 
@@ -76,3 +77,7 @@
 ### 首轮生产检查
 
 功能提交 d2bdc49b29634f7b8d0d5435535a9bc066e32063。工作树独立构建 rLPrpy_hcw-eMzqdUc5zN。npm test 164/164，lint、build（类型和 51/51）、test:api（58291，全新临时库与其备份）、test:wordbooks、test:content、test:quality 均通过。日志在临时根 first-checks。校验三册 150 词、300 语境和 11 道候选，旧检查仍按 250 语境。无正式数据变更。下一步先以该构建在 41981 串行复跑原三套，再跑新增专项。
+
+### 原浏览器通过，新增触控检查待修复（WIP）
+
+9ba1c32 后以原构建串行运行 study-planner、study-reports、integration-v010 均通过。各套运行后对 public 下 sw.js、offline-store.js、offline-study.js、offline.html 核对 SHA-256 共 12 项一致，临时服务已停止。新增 tests/spelling-review-browser.mjs 使用合成数据、两个 Chrome 上下文及另一标签页，单独 ESLint 通过。首测 browser-1 和带尺寸日志复测 browser-2 均停在 320px 的重练卡。检查拼写、显示答案实测 42px，低于本专项选取的 44px，保留失败截图和日志。后续队列与账号断言尚未执行。下一步仅调整本区局部 CSS 并复跑。
