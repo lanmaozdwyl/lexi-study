@@ -291,3 +291,5 @@ npm run dev
 - 初始化报告与 HANDOFF 已提交 `12552914474ef038bca54baa884f5bb9812d153e`。`npm ci --offline --no-audit --no-fund` 安装 357 个锁定依赖并成功，npm 对 ESLint 10 与 Next ESLint 插件 peer dependency 有警告，锁文件未变。尚未运行测试或修改产品代码。
 - 初始化与基线审计阶段已提交报告记录。原拼写进度和学习计划单测 **11/11 通过**。确认最近结果有五种，`lastRetry` 区分重练；现有一键重练取可见词中最近结果非独立拼对的词，并用 `RecallPractice initialRetry`。内置同一 ID 可跨词书出现，书筛选按各书 `wordIds` 执行。已读 Next 16.5.1 客户端边界和 CSS Modules 文档。
 - 下一步在 `lib/spelling-review.ts` 和 `components/spelling-review/` 增加结果分组、词书筛选与指定题量，保留旧一键入口。所有功能、测试、临时数据和预览仅在本任务 worktree 及临时根内进行。
+
+- **分组、题量与账号边界**　原 0.10.0 独立副本 study-planner 通过并已停。分组按可见词条最新结果，题量 1–100，默认 10。原一键、累计与开关保留，沿用 initialRetry。修正词书样例、路由类型和状态清理后专项 7/7、连同原拼写及填空 14/14、局部 ESLint 与 tsc 通过。下一步生产构建、通用检查和隔离浏览器。
