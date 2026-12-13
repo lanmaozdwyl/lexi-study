@@ -26,6 +26,7 @@ async function checkLayout(page, area) {
   for (const width of sizes) {
     await page.setViewportSize({ width, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), area + " overflows at " + width);
+    if (area === "stats") await page.locator("#spelling").evaluate(el => el.scrollIntoView({ block: "start" }));
     if (process.env.LEXI_PLANNER_SHOTS) await page.screenshot({ path: join(process.env.LEXI_PLANNER_SHOTS, area + "-" + width + ".png") });
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -33,7 +34,10 @@ async function checkLayout(page, area) {
 async function configure(page, { goal, fresh, review, order, strategy }, inspect = false) {
   await page.locator(".goal-control:visible summary").tap();
   const form = page.getByRole("form", { name: "学习计划设置" });
-  if (inspect) await checkLayout(page, "settings");
+  if (inspect) {
+    await checkLayout(page, "settings");
+    await page.setViewportSize({ width: 320, height: 690 });
+  }
   await form.getByRole("spinbutton").fill(String(goal));
   await form.getByLabel("每日新词上限").fill(String(fresh));
   await form.getByLabel("每轮复习量").fill(String(review));
@@ -41,6 +45,7 @@ async function configure(page, { goal, fresh, review, order, strategy }, inspect
   await form.getByLabel("复习排序").selectOption(strategy);
   await button(page, "保存目标").tap();
   await form.waitFor({ state: "hidden" });
+  if (inspect) await page.setViewportSize({ width: 390, height: 844 });
 }
 async function checkQueue(page, expected) {
   const plan = page.getByLabel("下一轮计划");
@@ -113,6 +118,17 @@ try {
   assert.equal(restored.studyPlan.newLimit, null);
   assert.equal(restored.studyPlan.strategy, "due");
   assert.equal(restored.studyPlan.order, "review-first");
+  await configure(page, { ...options, fresh: 0 });
+  await page.evaluate(() => {
+    const key = "lexi-study-progress-v2";
+    const p = JSON.parse(localStorage.getItem(key));
+    p.activeWordbook = "cet6";
+    localStorage.setItem(key, JSON.stringify(p));
+  });
+  await page.reload();
+  await page.getByLabel("下一轮计划").getByText("跨书复习", { exact: true }).waitFor();
+  await link(page, "开始跨书复习").click();
+  await page.getByRole("heading", { name: "allocate", exact: true }).waitFor();
   await guest.close();
   console.log("Guest actual queues, priority, mixed order, backlog, next batch and default restore passed.");
 
@@ -171,8 +187,7 @@ try {
   await input.fill("allocate");
   await input.press("Enter");
   await button(a, "下一个词").click();
-  await input.fill("resilient");
-  await input.press("Enter");
+  await button(a, "显示答案").tap();
   await button(a, "查看自测结果").click();
   const pending = await a.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("lexi-pending-v1:")).map(k => JSON.parse(localStorage[k])));
   assert.equal(pending.length, 7);
@@ -189,19 +204,35 @@ try {
   assert.equal(spelling.words.resilient.first.shown, 1);
   assert.equal(spelling.words.glimpse.first.correct, 1);
   assert.equal(spelling.words.allocate.retry.correct, 1);
-  assert.equal(spelling.words.resilient.retry.correct, 1);
+  assert.equal(spelling.words.resilient.retry.shown, 1);
   assert.ok(transmitted.every(body => !body.includes(secret)));
   await b.goto("/stats#spelling");
   await b.getByText("累计首答正确率", { exact: false }).filter({ hasText: "50%" }).first().waitFor();
   await b.getByText(/查看逐词结果/).click();
   await b.locator("#spelling").scrollIntoViewIfNeeded();
   await checkLayout(b, "stats");
+  await button(b, "重练未独立拼对的 1 个词").tap();
+  const again = b.getByLabel("填写目标词");
+  await again.fill("resilient");
+  await again.press("Enter");
+  await button(b, "查看自测结果").click();
+  await button(b, "返回拼写记录").click();
+  await synced(b);
+  const corrected = (await payload(one)).progress;
+  assert.equal(corrected.spelling.words.resilient.retry.correct, 1);
+  assert.deepEqual(corrected.words, baseline.words);
+  assert.equal(await b.getByRole("button", { name: /重练未独立/ }).count(), 0);
+  await b.getByRole("switch", { name: "记录拼写结果" }).tap();
+  await synced(b);
+  const final = (await payload(one)).progress;
+  assert.deepEqual(final.spelling.words, corrected.spelling.words);
+  assert.equal(final.spelling.enabled, false);
   await b.goto("/account");
   const download = b.waitForEvent("download");
   await button(b, "导出学习数据").click();
   const json = await readFile(await (await download).path(), "utf8");
   assert.ok(!json.includes(secret));
-  assert.deepEqual(JSON.parse(json).progress, after);
+  assert.deepEqual(JSON.parse(json).progress, final);
   await button(b, "退出登录").click();
   await b.getByLabel("学习昵称").waitFor();
   await register(two, "signup", { username: "other_" + randomUUID().slice(0, 8), password: randomUUID() });
@@ -211,7 +242,7 @@ try {
   const separate = await payload(two);
   assert.equal(separate.progress.studyPlan, undefined);
   assert.equal(separate.progress.spelling, undefined);
-  assert.deepEqual((await payload(one)).progress, after);
+  assert.deepEqual((await payload(one)).progress, final);
   assert.deepEqual(errors, []);
   console.log("Opt-in, repeated wrong answers, correction, reveal, retry, offline replay, two devices, export, switch and 320/390/1280 layouts passed.");
 } finally {

@@ -15,7 +15,7 @@
 .control input:checked { background: var(--green); }
 .control input::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 100%; background: white; }
 .control input:checked::before { transform: translateX(14px); }
-.report { padding: clamp(16px, 3vw, 26px); min-width: 0; scroll-margin-top: 95px; }
+.report { margin-bottom: 16px; padding: clamp(16px, 3vw, 26px); min-width: 0; scroll-margin-top: 95px; }
 .heading, .heading h2, .report li div { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: space-between; }
 .heading h2 { margin: 0; font-size: 18px; font-weight: 680; }
 .heading svg { color: var(--green); }

@@ -24,10 +24,10 @@ export function readPlanSettings(raw: unknown): PlanSettings | undefined {
   return { newLimit, reviewLimit, order, strategy };
 }
 
-export function normalizePlan(raw: unknown): StudyPlan | undefined {
+export function normalizePlan(raw: unknown, latest = Infinity): StudyPlan | undefined {
   const settings = readPlanSettings(raw);
   const at = (raw as StudyPlan | undefined)?.updatedAt;
-  if (settings && typeof at === "string" && Number.isFinite(Date.parse(at)) && Date.parse(at) <= Date.now() + 300_000) {
+  if (settings && typeof at === "string" && Number.isFinite(Date.parse(at)) && Date.parse(at) <= latest) {
     return { ...settings, updatedAt: new Date(at).toISOString() };
   }
 }

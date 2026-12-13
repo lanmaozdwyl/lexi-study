@@ -13,6 +13,10 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 已验证 500 词带入、服务器与设备时间差、零新词跨书复习和统计页重练。专项 17/17、全套 103/103、lint、生产构建、API、词书、模拟 AI 与窗口 D Chrome 回归通过，下一步临时副本复查原浏览器脚本和收尾。
+
+- 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 发现满容量游客快照加入拼写后可超过单请求上限，已在报告列出有限调整范围。41944 已停，下一步拆分拼写导入、测试后重新构建。
+
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 修复同地址下一轮并实测题序和默认恢复。Chrome 159 通过新脚本、原学习、离线及导出脚本，双上下文离线后真实 JSON 下载与服务器一致。临时 41944 运行中，待最终核对。
 
 - 2026-12-13 [窗口 D · study-planner](docs/parallel/study-planner.md) 原版 Chrome 脚本已通过。新脚本发现同地址的下一轮未刷新，调整本轮状态和手机按钮后复测。

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import test from "node:test";
-import { accountProgressSnapshot, flushSync, refreshAndSync, requestAccountExport } from "../lib/account-sync.ts";
+import test, { type TestContext } from "node:test";
+import { accountProgressSnapshot, flushSync, queueLocalImport, refreshAndSync, requestAccountExport } from "../lib/account-sync.ts";
 import { applyOperations, createAccount, openDatabase, readServerProgress } from "../lib/server/database.ts";
 import { validateOperations } from "../lib/server/validation.ts";
-import { spellingTotals } from "../lib/spelling-progress.ts";
+import { applySpelling, spellingTotals } from "../lib/spelling-progress.ts";
 import { createProgress, normalizeProgress } from "../lib/study-engine.ts";
 import { defaultPlan } from "../lib/study-planner.ts";
 import { recordSpelling, saveStudyPlan } from "../lib/study-progress.ts";
@@ -95,16 +95,14 @@ test("custom spelling history survives archive, retries, guest normalization and
   assert.deepEqual(mergeProgress(imported, guest), imported);
 });
 
-test("offline client, lost commit response, retry, owner check and JSON export share one queue", async t => {
-  const db = setup();
-  t.after(() => db.close());
+function mockBrowser(t: TestContext) {
   const entries = new Map<string, string>();
-  let denied = false;
+  const storage = { denied: false };
   const localStorage = {
     get length() { return entries.size; },
     key: (index: number) => [...entries.keys()][index] ?? null,
     getItem: (key: string) => entries.get(key) ?? null,
-    setItem: (key: string, value: string) => { if (denied) throw new Error("storage unavailable"); entries.set(key, value); },
+    setItem: (key: string, value: string) => { if (storage.denied) throw new Error("storage unavailable"); entries.set(key, value); },
     removeItem: (key: string) => { entries.delete(key); },
   };
   const window = Object.assign(new EventTarget(), { localStorage });
@@ -117,6 +115,13 @@ test("offline client, lost commit response, retry, owner check and JSON export s
       else Reflect.deleteProperty(globalThis, name);
     });
   }
+  return { storage, navigator, entries };
+}
+
+test("offline client, lost commit response, retry, owner check and JSON export share one queue", async t => {
+  const db = setup();
+  t.after(() => db.close());
+  const { storage, navigator, entries } = mockBrowser(t);
   const saved = () => readServerProgress(db, user);
   const batches: string[][] = [];
   let loseReply = true;
@@ -143,10 +148,10 @@ test("offline client, lost commit response, retry, owner check and JSON export s
   recordSpelling({ wordId: "allocate", retry: false, outcome: "wrong" }, user.id);
   await flushSync();
   assert.equal([...entries.keys()].filter(k => k.startsWith(operationPrefix(user.id))).length, 3);
-  denied = true;
+  storage.denied = true;
   recordSpelling({ wordId: "allocate", retry: false, outcome: "corrected" }, user.id);
   await flushSync();
-  denied = false;
+  storage.denied = false;
   const offline = JSON.parse(accountProgressSnapshot()!);
   assert.equal(offline.spelling.words.allocate.first.corrected, 1);
   assert.equal(saved().revision, 0);
@@ -162,4 +167,57 @@ test("offline client, lost commit response, retry, owner check and JSON export s
   assert.deepEqual(JSON.parse(accountProgressSnapshot()!), offline);
   assert.equal(copy.revision, 4);
   assert.equal([...entries.keys()].filter(k => k.startsWith(operationPrefix(user.id))).length, 0);
+});
+
+test("guest import splits 500 words with spelling without changing the server request limit", async t => {
+  const db = setup();
+  t.after(() => db.close());
+  mockBrowser(t);
+  const sizes: number[] = [];
+  const saved = () => readServerProgress(db, other);
+  t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+    if (url === "/api/account") return Response.json(saved());
+    const body = String(options.body);
+    sizes.push(Buffer.byteLength(body));
+    const ops = validateOperations(JSON.parse(body).operations, Date.now(), saved().progress);
+    return Response.json(applyOperations(db, other, ops));
+  });
+  await refreshAndSync();
+  const at = base(1).at;
+  let p = applySpelling(createProgress(), { enabled: true }, at);
+  p.activity["2026-02-01"] = [];
+  p.customBooks = [];
+  for (let book = 0; book < 5; book++) {
+    const rows = Array.from({ length: 100 }, (_, i) => {
+      const word = "term" + String.fromCharCode(97 + book, 97 + Math.floor(i / 10), 97 + i % 10);
+      return [word, "释义" + i, "Example " + word + "."].join(",");
+    });
+    const preview = previewWordbook(["word,meaning,context", ...rows].join("\n"));
+    assert.deepEqual(preview.issues, []);
+    const imported = makeImportedBook("测试" + book, "容量测试", preview.words, at);
+    p.customBooks!.push(imported);
+    for (const wordId of imported.wordIds) {
+      p.words[wordId] = { attempts: 1, correct: 1, mistaken: false, lastAnsweredAt: at, dueAt: at, stage: 1 };
+      p.activity["2026-02-01"].push(wordId);
+      p = applySpelling(p, { wordId, outcome: "correct", retry: false }, at);
+    }
+  }
+  assert.ok(Buffer.byteLength(JSON.stringify({ ...p, customBooks: undefined })) > 256_000);
+  assert.equal(queueLocalImport(p), true);
+  await flushSync();
+  assert.ok(sizes.length >= 2 && sizes.every(size => size <= 256_000));
+  assert.equal(saved().progress.customBooks?.length, 5);
+  assert.equal(spellingTotals(saved().progress.spelling).attempts, 500);
+  assert.equal(Object.keys(saved().progress.words).length, 500);
+  assert.equal(saved().progress.activity["2026-02-01"].length, 500);
+  assert.deepEqual(JSON.parse(accountProgressSnapshot()!), saved().progress);
+});
+
+test("server screens future guest timestamps, slow device reads accepted dates without resetting them", () => {
+  const future = new Date(Date.now() + 60 * 60_000).toISOString();
+  const imported = applySpelling({ ...createProgress(), studyPlan: { ...plan, updatedAt: future } }, { enabled: true }, future);
+  assert.deepEqual(normalizeProgress(imported), imported);
+  const [safe] = validateOperations([{ ...base(0), type: "import", progress: imported }]);
+  assert.ok(safe.type === "import");
+  assert.deepEqual(safe.progress, createProgress());
 });

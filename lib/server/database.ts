@@ -108,6 +108,6 @@ export function consumeAuthAttempt(db: Database.Database, key: string, now = Dat
 export function createAccount(db: Database.Database, account: Account, passwordHash: string, seed = createProgress()) {
   db.transaction(() => {
     db.prepare("INSERT INTO users(id, username, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)").run(account.id, account.username, account.displayName, passwordHash, new Date().toISOString());
-    db.prepare("INSERT INTO progress(user_id, data) VALUES (?, ?)").run(account.id, JSON.stringify(normalizeProgress(seed)));
+    db.prepare("INSERT INTO progress(user_id, data) VALUES (?, ?)").run(account.id, JSON.stringify(normalizeProgress(seed, new Date())));
   })();
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { normalizeProgress, type StudyProgress } from "./study-engine.ts";
+import { createProgress, normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
 import type { Account, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
 import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, offlineOwner, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
@@ -289,7 +289,15 @@ export function queueLocalImport(progress: StudyProgress) {
   let projected = normalizeProgress(JSON.parse(accountProgressSnapshot() ?? "{}"));
   for (const book of progress.customBooks ?? []) projected = addImportedBook(projected, book);
   for (const book of progress.customBooks ?? []) queueOperation({ ...operationBase(), type: "wordbook-import", book });
-  return queueOperation({ ...operationBase(), type: "import", progress: { ...progress, customBooks: undefined } });
+  const snapshot = { ...progress, customBooks: undefined };
+  // At the 500-word limit, spelling and regular history together can exceed
+  // the 256 KB endpoint. nextBatch will send the two snapshots separately.
+  if (snapshot.spelling && new TextEncoder().encode(JSON.stringify(snapshot)).length > 200_000) {
+    const { spelling, ...history } = snapshot;
+    if (!queueOperation({ ...operationBase(), type: "import", progress: history })) return false;
+    return queueOperation({ ...operationBase(), type: "import", progress: { ...createProgress(), spelling } });
+  }
+  return queueOperation({ ...operationBase(), type: "import", progress: snapshot });
 }
 export async function signOut() {
   await flushSync();

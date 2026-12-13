@@ -1,4 +1,4 @@
-import { dueWords } from "./study-planner.ts";
+import { dueWords, newWordsOn } from "./study-planner.ts";
 import { catalogWords } from "./study-catalog.ts";
 import { dateKey, getStudyQueue, type StudyProgress } from "./study-engine.ts";
 
@@ -45,5 +45,10 @@ export function studyAction(progress: StudyProgress, now: Date) {
   if (queue.length) return { href: "/study", label: "开始今天的学习", queue };
   const extra = getStudyQueue(progress, "extra", now);
   if (extra.length) return { href: "/study?mode=extra", label: "再学 " + extra.length + " 个新词", queue };
+  if (progress.studyPlan?.newLimit != null && newWordsOn(progress, dateKey(now)) >= progress.studyPlan.newLimit) {
+    return dueWords(progress, now, true).length
+      ? { href: "/study?mode=review-all", label: "继续跨书复习", queue }
+      : { href: "/stats", label: "查看学习安排", queue };
+  }
   return { href: "/wordbooks", label: "挑选下一本词书", queue };
 }

@@ -124,3 +124,11 @@ test("bounded boost, equal score and future eligibility respect actual due dates
   const early = applyAnswer(p, "allocate", true, new Date(now.getTime() + 10_000));
   assert.equal(early.words.allocate.dueAt, p.words.allocate.dueAt);
 });
+
+test("when the new allowance is exhausted, due reviews from other books stay reachable", () => {
+  const p = planned(applyAnswer(createProgress(), "allocate", false, earlier), { newLimit: 0 });
+  p.activeWordbook = "cet6";
+  assert.equal(studyAction(p, now).href, "/study?mode=review-all");
+  assert.deepEqual(getStudyQueue(p, "review-all", now).map(word => word.id), ["allocate"]);
+  assert.equal(studyAction(applyAnswer(p, "allocate", true, now), now).href, "/stats");
+});

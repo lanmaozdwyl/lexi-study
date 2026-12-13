@@ -85,9 +85,12 @@ export function normalizeProgress(value: unknown, now?: Date): StudyProgress {
     progress.activeWordbook = value.activeWordbook as string;
   }
   if (value.version === 2) {
-    const plan = normalizePlan(value.studyPlan);
+    // Enforce clock skew on incoming guest data, never against a different
+    // device's clock when reading an already accepted account snapshot.
+    const latest = now ? now.getTime() + 300_000 : Infinity;
+    const plan = normalizePlan(value.studyPlan, latest);
     if (plan) progress.studyPlan = plan;
-    const spelling = normalizeSpelling(value.spelling, knownIds);
+    const spelling = normalizeSpelling(value.spelling, knownIds, latest);
     if (spelling) progress.spelling = spelling;
     if (isRecord(value.words)) {
       for (const [id, item] of Object.entries(value.words)) {

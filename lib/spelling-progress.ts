@@ -39,20 +39,20 @@ function readCounts(raw: Counts | undefined) {
   return counts;
 }
 
-function timestamp(value: unknown) {
-  if (typeof value === "string" && Number.isFinite(Date.parse(value)) && Date.parse(value) <= Date.now() + 300_000) {
+function timestamp(value: unknown, latest: number) {
+  if (typeof value === "string" && Number.isFinite(Date.parse(value)) && Date.parse(value) <= latest) {
     return new Date(value).toISOString();
   }
 }
 
-export function normalizeSpelling(raw: unknown, knownIds: Set<string>): SpellingProgress | undefined {
+export function normalizeSpelling(raw: unknown, knownIds: Set<string>, latest = Infinity): SpellingProgress | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
   const item = raw as Partial<SpellingProgress>;
-  const updatedAt = timestamp(item.updatedAt);
+  const updatedAt = timestamp(item.updatedAt, latest);
   if (!updatedAt || typeof item.enabled !== "boolean" || !item.words || typeof item.words !== "object" || Array.isArray(item.words)) return;
   const words: Record<string, SpellingWord> = {};
   for (const [id, value] of Object.entries(item.words)) {
-    const lastAt = timestamp(value?.lastAt);
+    const lastAt = timestamp(value?.lastAt, latest);
     if (!knownIds.has(id) || !lastAt || !isOutcome(value.lastOutcome) || typeof value.lastRetry !== "boolean") continue;
     words[id] = {
       first: readCounts(value.first), retry: readCounts(value.retry),

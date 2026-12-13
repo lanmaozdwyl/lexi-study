@@ -57,7 +57,7 @@ export function validateOperations(value: unknown, now = Date.now(), progress: S
       if (!item.progress || typeof item.progress !== "object" || (item.progress as Record<string, unknown>).version !== 2) throw new Error("本地进度格式有误。");
       const extraBooks = (item.progress as StudyProgress).customBooks;
       if (extraBooks !== undefined && !Array.isArray(extraBooks)) throw new Error("本地词书格式有误。");
-      const imported = normalizeProgress({ ...(item.progress as Record<string, unknown>), customBooks: [...(catalog.customBooks ?? []), ...(extraBooks ?? [])] });
+      const imported = normalizeProgress({ ...(item.progress as Record<string, unknown>), customBooks: [...(catalog.customBooks ?? []), ...(extraBooks ?? [])] }, new Date(now));
       catalog = mergeProgress(catalog, imported);
       return { ...base, type: "import", progress: imported };
     }

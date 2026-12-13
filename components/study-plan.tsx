@@ -65,14 +65,15 @@ export function PlanSummary({ progress, now }: Props) {
   const { queue, href } = studyAction(progress, now);
   const calendar = reviewPlan(progress, now);
   const due = getStudyQueue(progress, "review", now);
-  const next = href === "/study?mode=extra" ? getStudyQueue(progress, "extra", now) : queue;
+  const across = href === "/study?mode=review-all";
+  const next = across ? calendar.batch : href === "/study?mode=extra" ? getStudyQueue(progress, "extra", now) : queue;
   const today = newWordsOn(progress, dateKey(now));
   const fresh = next.filter(word => !progress.words[word.id]).length;
   const remaining = calendar.due.length - (next.length - fresh);
-  const rows = [["本轮复习", next.length - fresh], [queue.length ? "本轮新词" : "加练新词", fresh]] as const;
+  const rows = [["本轮复习", next.length - fresh], [href === "/study?mode=extra" ? "加练新词" : "本轮新词", fresh]] as const;
   return <article className={"panel " + styles.summary} aria-label="下一轮计划">
     <div className="panel-heading compact">
-      <div><span className="section-kicker">当前词书 · {plan.order === "new-first" ? "新词优先" : "复习优先"}</span><h2>{queue.length ? "下一轮计划" : next.length ? "额外加练" : "暂无新一轮"}</h2></div>
+      <div><span className="section-kicker">{across ? "全部词书" : "当前词书"} · {plan.order === "new-first" ? "新词优先" : "复习优先"}</span><h2>{across ? "跨书复习" : queue.length ? "下一轮计划" : next.length ? "额外加练" : "暂无新一轮"}</h2></div>
       <span className="plan-count">{next.length} <small>词</small></span>
     </div>
     <div className={styles.counts}>
@@ -99,7 +100,7 @@ export function PlanSummary({ progress, now }: Props) {
     </details>}
     {due.length > 0 && <Link href="/study?mode=review" className="text-link">仅复习当前词书 · {due.length} 词</Link>}
     <Link href={next.length ? href : "/stats"} className="plan-cta">
-      {queue.length ? "按计划开始" : next.length ? "开始额外加练" : "打开复习日历"}<ArrowRight size={15} />
+      {across ? "开始跨书复习" : queue.length ? "按计划开始" : next.length ? "开始额外加练" : "打开复习日历"}<ArrowRight size={15} />
     </Link>
   </article>;
 }
