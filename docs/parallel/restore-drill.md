@@ -7,9 +7,9 @@
 - worktree：`/Users/lanmao/.codex/worktrees/restore-drill/lexi-study`，已挂接到当前聊天。
 - 分支：`codex/restore-drill`。
 - 基线：`85511c9620d9dae5a38ae8c0109ec16538c33c7f`。
-- 临时根：`/tmp/lexi-restore-drill.A12zNe`。此目录是本任务新建，当前为空，尚无数据库或备份。
+- 临时根：`/tmp/lexi-restore-drill.A12zNe`。本任务新建，临时库位于其 `database` 目录，每轮使用全新子目录。
 - 首选预览端口：`127.0.0.1:41984`，初始化检查时空闲。任务进程必须显式使用本临时根内的 `LEXI_DATA_DIR` 和回环源，测试预览启用 `LEXI_ISOLATED_PREVIEW=1`。
-- 当前阶段：初始化报告与 HANDOFF 已在 `3de4f9b` 提交。尚未安装依赖、改代码、建库、启动任务服务或运行测试。
+- 当前阶段：文件隔离与专项已通过，完整服务演练待做。
 - 演练只允许使用本任务每次新建的临时数据库、合成内容和虚构账号。禁止读取或操作正式数据库、正式备份、真实用户数据或主站。不得改数据库 schema、同步协议或生产备份逻辑，不得覆盖已有数据库。
 
 ## 开工现场核对
@@ -40,11 +40,17 @@
 
 ### 初始化 · 已提交
 
-- 已完整读取指定的 `v0.11-prompts.md`，并读取项目与 0.10 参考目录的 `AGENTS.md`、`HANDOFF.md`、`README.md`、`PLAN.md`、`docs/PARALLEL.md`、`docs/RECOVERY.md` 和 0.10 集成验收记录。
+- 已完整读取指定的 `v0.11-prompts.md`，已读主目录和 0.10 参考目录的 `AGENTS.md`、`HANDOFF.md`、`README.md`，以及参考目录的 `PLAN.md`、`docs/PARALLEL.md`、`docs/RECOVERY.md` 和 0.10 集成验收记录。
 - 已启用 `compact-before-limit`。开工本地估计为 2 次模型响应，预警 80 次。该技能当前没有真正可调用的压缩接口。
 - 已确认指定基线存在，worktree 从该提交建立且初始工作区干净。初始化提交为 `3de4f9b`，只含本报告与 HANDOFF。下一步执行 `npm ci --offline --no-audit --no-fund` 并检查备份、数据库、API 与导出实现。
 - 数据库备份路径、时间与完整性：尚未执行，无数据库。
 - 运行状态：本任务服务未启动；保留 41945 与 41965；下一步为依赖安装和实现前代码核对。
+
+### 文件与备份边界 · 2026-12-13（洛杉矶）
+
+- 初始化 3de4f9b、52883a2。Node 22.24.0、npm 10.9.9，独立 `npm ci --offline --no-audit --no-fund` 成功，已有 ESLint 插件同级依赖警告。已核对 Next 16.5.1 的 CLI、环境变量、自托管退出与 Playwright 文档，阅读了原备份、数据库、API、导出与离线测试。原脚本和数据库代码均保持原样。
+- 在临时根的 `database/probe-RLFSUB/backups/lexi-2026-12-13T14-28-10.719Z.sqlite` 验证原命令。空表的临时库能通过 SQLite 完整性检查，业务验收还须确认有两个账号及实际记录。发现原命令会留下空 WAL 和 SHM。better-sqlite3 13.2.0 直接打开 WAL 格式 Buffer 与 immutable URI 均报 SQLITE_CANTOPEN。改在新目录单独写入主文件，用只读连接核对结构、外键和记录。重读时核对文件身份及 SHA-256。只允许校验后从本次独立副本排他写入新目录。
+- 新增 `scripts/verify-restore-drill.mts` 和 `tests/restore-drill.test.ts`。先通过 6 项，首轮 tsc 提示子进程缺 NODE_ENV，显式指定 production，补了副本内容变化、非空 WAL 与链接目标测试。最终专项 7/7、next typegen、tsc --noEmit 和专项 ESLint 通过。日志在临时根 logs/files2.tap。无运行中服务，轮数本地估计 36。下一步接入同构建的两次独立启动与双账号内容核对。
 
 ## 恢复方法
 

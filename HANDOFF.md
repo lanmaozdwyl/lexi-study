@@ -13,7 +13,10 @@
 
 ## 最新工作与下一步
 
-- **0.11.0 窗口 D · restore-drill 已初始化，尚未开发或验收。** 当前聊天 `01a26f99-b8e4-76d2-807f-bb583ada82ce`，独立工作树 `/Users/lanmao/.codex/worktrees/restore-drill/lexi-study` 已挂接，分支 `codex/restore-drill`，固定基线 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`，初始化提交 `3de4f9b`。任务报告见 [restore-drill](docs/parallel/restore-drill.md)。全新临时根 `/tmp/lexi-restore-drill.A12zNe`，首选回环端口 `127.0.0.1:41984` 在初始化时空闲。尚未在临时根创建数据库、运行服务或执行备份。下一步离线安装依赖，阅读备份脚本、数据库实现和导出/API 测试，再实现隔离演练及失败场景。仅使用本任务合成数据和虚构账号；不读写正式数据库、正式备份、真实用户数据或主站，不改 schema、同步协议或生产备份逻辑。
+### 0.11.0 窗口 D · restore-drill
+
+- 2026-12-13（洛杉矶）在 `/Users/lanmao/.codex/worktrees/restore-drill/lexi-study` 开发，分支 `codex/restore-drill`，基线 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`。初始化 3de4f9b、52883a2，聊天、隔离和中断恢复见[任务报告](docs/parallel/restore-drill.md)。任务根 `/tmp/lexi-restore-drill.A12zNe`，只用新建临时库、合成内容及虚构账号。
+- 第一步已核验文件边界。原命令在临时空库的备份通过完整性检查。直接以 Buffer 和 URI 打开 WAL 快照均报 SQLITE_CANTOPEN，已改在独立空目录只读检查主文件。专项 7/7、类型与专项 lint 通过。尚未启动 41984。下一步用同一生产构建跑双账号在线快照、后续写入、恢复、重登、重放及二次备份。
 
 - **0.10.0 已完成本机独立验收。** 分支 `codex/integration-v0.10`，工作目录 `/Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study`，基线 e51d8eb，功能提交 ff6d7d1。四项独立复测后按 C、A、B、D 合并，双亲为 39632ae、e34b325、4ad0967、135b258。保留开发交接，原阶段说明以最新结论为准。
 - 157 项单测、lint、51 页构建、API、词库、300 语境与候选校验、模拟 AI、14 套 Chrome、两段升级和 WKWebView 有限检查通过。联合回归修复菜单快捷键误答、长词撑宽页面及离线徽标。11 道候选未替换旧题。真机、Safari、人工听感、专业审校、真实 AI 待验。
