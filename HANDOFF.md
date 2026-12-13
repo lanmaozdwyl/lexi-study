@@ -1,6 +1,6 @@
 # 词舟项目交接
 
-最后核对日期：2026-12-12，America/Los_Angeles。本文用于新对话接手；与 `AGENTS.md`、`README.md`、`PLAN.md` 一起阅读，再核对实际代码、Git 与运行状态。
+最后核对日期：2026-12-13，America/Los_Angeles。本文用于新对话接手；与 `AGENTS.md`、`README.md`、`PLAN.md` 一起阅读，再核对实际代码、Git 与运行状态。
 
 ## 产品方向与重要决定
 
@@ -12,6 +12,10 @@
 - 当前实际技术为 Next.js 16.5.1、React 19.3.1、TypeScript、SQLite（better-sqlite3），Node.js 需 22.6 或更新版本。原规划中的 PostgreSQL、完整 PWA 和 Android 均未实现。
 
 ## 最新工作与下一步
+
+- 2026-12-13 双窗口集成已开工。离线学习 `1421c42` 和账号导出 `3ef95c8` 均已交付，下一步逐个审阅、验收与合并。仅在 `codex/integration` 工作，基线 `e40dab0`，主目录改动留在原处。目录、指纹、服务和进度见 [集成记录](docs/parallel/integration.md)。
+
+## v0.6 历史交接
 
 - 2026-12-12：为下一轮两窗口并行开发整理了 [双窗口任务提示词](docs/parallel/next-window-prompts.md)。新任务是 `offline-study`（准备过的词书可离线继续学习）与 `account-export`（导出当前账号学习数据 JSON），按 Service Worker/离线客户端代码与账号页面/API 分区，降低文件冲突。尚未创建窗口、worktree 或分支，也未实现功能。当前主目录已有 CSV 两处未提交修订和 `tests/integration-browser.mjs` 未跟踪文件，提示词明确要求保留且不得混入新任务。开始时须核对附件与 worktree 后从当时 main 基线创建独立 worktree；断线则用 `docs/RECOVERY.md` 接手原 worktree。当前聊天负责后续集成。
 - 集成基线 `c23aace`。四个任务已在独立目录收尾，已核对聊天状态、工作区、报告和分支提交，主目录开工时干净。进度和目录见 [集成记录](docs/parallel/integration.md)。

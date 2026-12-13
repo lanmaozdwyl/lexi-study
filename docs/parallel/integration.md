@@ -1,8 +1,32 @@
-# 词舟 v0.6 集成记录
+# 词舟双窗口集成记录
+
+2026-12-13（America/Los_Angeles）。集成聊天 `01a26e6f-be67-75e3-b6fb-e67102ecdce9`，任务 `integration`。从主目录 `/Users/lanmao/Documents/Codex/xingchi/lexi-study` 的已提交 `main` 基线 `e40dab080811ae91fad8b0fefae8405fab900bda` 创建并挂接 `/Users/lanmao/.codex/worktrees/integration/lexi-study`，分支 `codex/integration`。恢复用 `git log -5 --oneline --first-parent`、`git status -sb -uall` 和 [中断接手说明](../RECOVERY.md)。
+
+## 本轮开工与主目录保护
+
+- 开始时本聊天没有附件，Git 未列出本轮集成 worktree。第一次只读核对时账号导出尚在开发，等到两个窗口都更新并提交最终报告、两个任务目录干净后才从基线创建独立 worktree，并在这里按提交重新读取两份报告。额外的 `codex/coordination-review` 是另一个窗口的独立审阅记录，不用于合并。
+- 两个任务 worktree 均在 `/Users/lanmao/.codex/worktrees/<任务代号>/lexi-study`，共同基线为 `e40dab0`。按 `codex/offline-study`（`1421c42`）再 `codex/account-export`（`3ef95c8`）的顺序审阅、测试、合并。两者都改动了 `HANDOFF.md` 和 `lib/account-sync.ts`，重点复验离线补传和导出。初始化时均未合入，尚未跑集成检查。
+- 主目录暂存区为空，以下为开工 SHA-256。两个 CSV 保持未暂存，浏览器脚本保持未跟踪。仅使用基线中保存的 CSV，不复制、暂存、还原或挪动主目录改动。收尾复查哈希、状态和分支差异。保留所有 worktree，不推送或发布。
+
+```text
+86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6  public/wordbooks/daily-life-50.csv
+a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordbooks/study-campus-50.csv
+4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200  tests/integration-browser.mjs
+```
+
+- 3000、3462、3847 已有监听，保持原状。3471 和拟用的 3896 未监听。测试只用隔离数据，临时根目录 `/tmp/lexi-integration.TKxxEt`，初始未启动集成服务。不涉及正式数据、迁移或备份。开工轮数本地估计 3，等待交付后再次估计 23，等待期间未按每约 10 次复查。
+
+## 本轮审阅与合并
+
+下一步先在隔离目录验证离线学习提交，再确认导出分支与合并后的学习数据一致。
+
+---
+
+## 上轮记录 · 词舟 v0.6
 
 2026-12-12（America/Los_Angeles）。协调聊天 `01a26d30-bb64-7891-b7b9-cfb46626b199`。主目录 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`，`main` 起点 `c23aace`，上版功能保存点 `98821a6`。恢复约定见 [RECOVERY](../RECOVERY.md)，集成范围见 [PARALLEL](../PARALLEL.md)。
 
-## 开工核对
+### 开工核对
 
 聊天附件为空。四个开发聊天均有收尾答复，已停止写入。逐个核对了工作区、任务报告、提交、差异和主要实现。主线、四个具名分支及额外的 detached 工作区均干净，没有未完成合并。额外目录 `/Users/lanmao/.codex/worktrees/ai-feedback/lexi-study` 在 `c23aace`，无任务提交。保留所有工作区。
 
@@ -15,7 +39,7 @@
 
 A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798d`。独立分支分别通过 47、46、50、45 项单测及 lint、构建、API 测试。B 通过双 CSV 校验，C 通过本地模拟 HTTP，D 通过 Chrome 离线与更新流程。以上为分支检查，整合后另测。
 
-## 合并与验证
+### 合并与验证
 
 - 开工时 3000 和任务预览已停止。未改正式数据和数据库结构，无新备份。测试使用独立数据、端口与浏览器上下文。保留历史报告中的测试环境描述，当前运行状态以主交接为准。
 - 仅本地保存。版本 0.6.0。开工轮数本地估计 52 次，后续本地日志已出现一次压缩标记，服务端计数未知。
