@@ -84,3 +84,82 @@
 精确测试提交 `f87554c5fae51dea44e76721a044fcd194d64f95` 经 git archive 导出至临时根 final，日志 final-logs，截图 final-shots。锁定离线安装、专项合跑 9/9、全套 138/138、lint、旧两套脚本、新脚本、49/49 构建（6zwJdFQtVD3so0j67QY6Z）、独立 tsc、临时 API 61867 均通过。222 份客户端及服务端 JS 搜索命中全部 50 条职场补句，未命中 11 条候选英文句。41963 先后运行基线对照和五套浏览器回归，详见下节。原 SW 哈希不变，测试服务已停。
 
 逐句回读候选发现 D36 的理由仍提及早期草稿的镜头，D16 解析提到货架间等未明说的细节。本阶段仅修正两条候选解析和四条修订理由（D05、16、30、36、38、49）。原字段与建议英文均不变。复测质量脚本和 8/8 专项通过（recheck-quality.log）。下一步从此次提交再作干净副本全量复验，复核服务与交接。
+
+## 11 · 最终复验与交接
+
+**窗口 C 已完成本地验证。收尾提交后停止开发写入，等待总协调窗口独立审查。** 本分支仅在 [second-example.ts](../../lib/second-example.ts) 中接入职场补句。没有改导航、样式、版本、依赖、数据库结构、下载文件或 SW。版本标记仍为 0.9.0，0.10.0 的集成和版本调整由总协调处理。
+
+### 内容与版本
+
+- 最终受测提交 `0666fddfb5df3aed13eaf21cbe5d3938c6ef64c9`，最后一项测试代码提交 `f87554c5fae51dea44e76721a044fcd194d64f95`，应用接入提交 `ba9f6ac1590dcecd96a34322dbedf57257b66460`。受测提交之后只补本报告和 HANDOFF。可用 `git log -1 --format='%H %s' codex/content-quality` 查交接提交，用 `git log --reverse --format='%H %s' e51d8eb..codex/content-quality` 逐阶段核对。
+- [逐题表及待审清单](../content-quality-review.md)记录三册各 50 题、450 个干扰项、100 条原有补句和 [50 条原创职场补句](../../content/workplace-second-examples.json)。150 个原句加 150 个补句共 **300** 个不同语境。每句按目标词挖一空并复原通过。完整题面下自查未发现明确的同义双答案。遮词后，仍有场景容许多种补法，部分干扰项也偏易。
+- [11 道修订候选](../../content/revision-candidates.json)均为 `pending-review`，在内存中逐题试编，未接入应用或计入 300 句。若通过独立审核，只建议另版供用户主动加入，保留原书，不自动迁移。优先盲测这 11 组，核 W14 的身份边界、W22 和 W50 的读法、S03、S26、W46 的解析依据等。未进行专业教师签审、逐词外部词典核对、学习者试做或人工听辨。
+- 下列原件在工作树与固定基线间均无差异。三册的 `-w1` 至 `-w50` 均逐个按书号、词条 ID 和拼写匹配。改名、归档恢复和回导原书保留关联，另存修改版不会套用原补句。
+
+| 原件 | SHA-256 | 原书号 |
+| --- | --- | --- |
+| daily-life-50.csv | `be12a824776e32dca3b89852a8bf4fab203d8d1bf9baec7f9d19337c1e765125` | `custom-82f40035129716f0c5be6a83b60e5ccf7a19178685f68e0742ff1a8bbae1f661` |
+| study-campus-50.csv | `29f800949331eb10c7013cb56d293bd51defe4063ab47ef629720cb865aada95` | `custom-bd57166a51e9271d6d1dbef6389548d25281fdf7b37b4f53a00c30f1bc6afe6d` |
+| workplace-50.csv | `6a777485b9b89e48d12a1f793cc15ccd696a32e609da80e8097e4a6a72183ff2` | `custom-b9b4452ef4cd2c0da9c78c9b8346c09ad669bb0664fa9cbb98b8482d31f904ff` |
+| content/second-examples.json | `9c3b6a08d388825d74ebf2f7f315d2760ce5eb25dee4b66a893adf37b14753bb` | 原两册共 100 句 |
+
+### 最终副本实测
+
+从受测提交用 `git archive` 导出至 `/tmp/lexi-content-quality.YLlJTB/verified`，与提交的 10 个变更文件逐一比对一致。日志均在同级 `verified-logs/`。整个复验退出码 0。
+
+| 验收 | 结果与日志 |
+| --- | --- |
+| 锁定依赖与自动化 | 离线安装成功，质量脚本 150 词、300 句及 11 项独立候选。专项 8 项加原匹配 1 项，合跑 9/9。全套 138/138，无跳过。lint 通过。见 install、quality、dedicated、unit、lint 日志。 |
+| 旧校验器 | test:wordbooks 核前两册 100 词，test:content 核三册 150 词和原有 100 条补句，仍应显示 250 句。两套原命令和原校验器均保留。见 wordbooks.log、content.log。 |
+| 生产构建与类型 | Next 16.5.1 构建 49/49，BUILD_ID 为 `5THUp-gUjXdm2LVVa0Poy`。构建后独立 tsc 通过。检索 .next/static 和 .next/server 下 222 份 JS，50 条职场补句均出现，11 条建议英文题面命中 0 条。见 build.log、typecheck.log。 |
+| API | 127.0.0.1 的临时端口 49711。注册、登录、隔离、双端同步、导出、导入、编辑另存、历史保留、三册下载和临时库备份等通过。见 api.log。 |
+| 跨构建 | 旧版 `Ls1ZluG69ihdwz5FqgIXP` 实际创建临时账号并答错、收藏、自评，新版打开同一旧词并换句。换句前后服务端进度整包与旧版深度相等，含 revision 和复习时间。见 upgrade.log。 |
+| 五套回归 | Chrome 159.0.8154.59 顺序跑 content-expansion、integration-v09、study-framework、word-audio、content-quality，全部通过。见对应的 `名称-browser.log`。旧语音脚本另测模拟异常和禁用语音时的回退。 |
+| 浏览器专项 | 职场试读、主动加入、50/50 详情换句和高亮，W01 两种语境填空、改错及重练，改名、真实下载回导 50 题和 200 选项、另存与独立作答、旧记录保留通过。原生朗读 W01 两句及 W13、W50 补句，文本、本机语音和可信 start/end 事件符合预期。 |
+| 视口 | 键盘及触控模拟通过。截图在 `/tmp/lexi-content-quality.YLlJTB/verified-shots/`，trial、detail、cloze、edited 各 320、390、1280px 共 12 张。四张桌面图未再出现 87 行重复。未做手机真机、Safari 或全站集成验收。 |
+
+安装时保留原 ESLint peer 依赖警告，旧 content-expansion 浏览器脚本有 Node 模块类型识别警告。两者均未导致失败。此前临时表筛选、构建前路由类型、严格定位和截图问题及复测见第 3、5、7–9 节。
+
+### 复验命令与运行状态
+
+以下为本次命令和环境记录。安装和构建只在未被预览使用的独立导出目录进行。跨版本模式要求已分别构建的 legacy 和 verified、存在的临时 database 与截图目录，以及空闲的 41963。它会自己依次启动及停止两个进程。普通模式只连接本任务隔离服务。需要本机 Chrome、Playwright 和可用的本机英语语音。重新留图时使用单独的输出目录以保存既有证据。
+
+```sh
+export ROOT=/tmp/lexi-content-quality.YLlJTB
+export TMPDIR="$ROOT" LEXI_DATA_DIR="$ROOT/database"
+export LEXI_APP_ORIGIN=http://127.0.0.1:41963 LEXI_PWA_ORIGIN=http://127.0.0.1:41963
+export LEXI_ISOLATED_PREVIEW=1 NEXT_TELEMETRY_DISABLED=1
+export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright
+export LEXI_PWA_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+cd "$ROOT/verified"
+npm ci --offline --no-audit --no-fund
+node --experimental-default-type=module --experimental-strip-types scripts/verify-content-quality.mts
+node --experimental-default-type=module --experimental-strip-types --test tests/content-quality.test.ts tests/second-example.test.ts
+npm test
+npm run lint
+npm run test:wordbooks
+npm run test:content
+npm run build
+./node_modules/.bin/tsc --noEmit --incremental false
+npm run test:api
+
+# 跨版本模式
+LEXI_QUALITY_LEGACY="$ROOT/legacy" LEXI_QUALITY_SHOTS="$ROOT/verified-shots" node tests/content-quality-browser.mjs
+
+# 普通模式仅在上述跨版服务退出后运行。先启动本次服务，确认 Ready 和监听 PID 后在同一环境执行五套脚本。
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41963
+```
+
+```sh
+node tests/content-expansion-browser.mjs
+node tests/integration-v09-browser.mjs
+node tests/study-framework-browser.mjs
+node tests/word-audio-browser.mjs
+node tests/content-quality-browser.mjs
+```
+
+实跑时用退出钩子只关闭本任务启动的普通模式进程。各套后复查 public/sw.js 的 SHA-256 均为 `d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d`，未运行改写 SW 的更新测试。未在服务使用中的目录重建。
+
+交接前检查 41963 和本次各临时 API 端口 57214、61867、49711 均已停止。保留临时根、构建、日志、截图与测试库供本机复查。3000、41932、41941、41945 仍由开工时的进程监听。主目录开工三项 SHA-256 和 Git 状态未变，未纳入五处词条修改。未操作或备份正式数据库，未合并、推送、发布或移除任何工作树。收尾前本地轮数检查未触及 80 次预警。
+
+本次代码与内容已全部提交，收尾仅更新两份交接文档。总协调可从固定基线独立审查本分支的 10 个文件及上述证据。待专业审核的 11 题继续与应用隔离。
