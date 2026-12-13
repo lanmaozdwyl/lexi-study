@@ -146,3 +146,22 @@ test("wrong and revealed each have a separate retry, with first pass unchanged",
   assert.equal(retryRound(round, "all", fixed).questions.length, 3);
   assert.deepEqual(round.answers.map(entry => entry.outcome), ["right", "wrong", "revealed"]);
 });
+
+test("parenthesized or punctuation-only sense keys cannot create duplicate options", () => {
+  const preview = previewWordbook([
+    "word,meaning,context,distractor1,distractor2,distractor3",
+    "begin,（开始）,Please begin.,甲,乙,丙",
+    "start,（开始）,Please start.,甲,乙,丙",
+    "commence,开始,Please commence.,甲,乙,丙",
+    "either,或,Use either.,甲,乙,丙",
+    "or,或,Stay or go.,甲,乙,丙",
+  ].join("\n"));
+  assert.deepEqual(preview.issues, []);
+  const { words } = makeImportedBook("标点测试", "自编", preview.words, at);
+  for (const card of prepareCards(words, words)) {
+    assert.equal(card.options.length, 2);
+    assert.equal(new Set(card.options.map(option => option.meaning.replace(/[（）]/g, ""))).size, 2);
+  }
+  assert.equal(prepareCards(words.slice(0, 3), words).length, 0);
+  assert.equal(prepareCards(words, words).length, 5);
+});
