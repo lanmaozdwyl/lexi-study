@@ -18,3 +18,9 @@
 ## 02 · 基线实测
 
 初始化 c395d94。锁定安装 npm ci --offline --no-audit --no-fund 成功，357 包，既有 ESLint peer 警告。已读 Next 16.5.1 的客户端边界、CSS Modules、PWA 和 public 指南，以及离线、PWA 旧报告及 0.9 复验方法。npm run build 49/49 通过。临时运行 41964，Chrome 159 触屏模拟复现横屏拦截、链接点按范围小、缺少汇总与键盘断点，见[复现记录](../mobile-acceptance.md)。该测试服务已停。轮数本地估计 17。Playwright 的 WebKit 二进制缺失，计划用本机 WKWebView 检查。下一步改离线准备和网络/更新提示，然后处理独立离线页及 SW v4 → v5 和测试。
+
+## 03 · 准备和提示（开发验证中）
+
+按可用副本 wordId 去重，逐本显示位置。未确认服务器可见、已有其他页副本时不覆盖。按当前账号只读统计已落盘的总数和答案数。本页额外未确认操作另提示。PWA 提示放入页面顶部正常文档流，支持稍后再打开，刷新前检查持久队列、同步状态和表单。组件初次 tsc、准备面板 lint 通过。下一步重建及复测横屏、旧脚本兼容。
+
+两组件及 CSS Module 复测通过。node_modules/.bin/eslint 和 npm run build 49/49 成功。相同 Chrome 159 流程中，选择字号 16px，选择、打开、移除高 46px，740×320 的按钮中心命中自身。见 panel.log、shots/panel-320.png、shots/panel-landscape.png。旧独立页的键盘问题仍可复现，下一步处理。服务已停。此阶段未改 SW，未跑改写 SW 的脚本。

@@ -1,38 +1,41 @@
 .panel {
-  position: fixed;
-  z-index: 40;
-  right: 20px;
-  bottom: 20px;
-  width: min(390px, calc(100vw - 32px));
-  max-height: 55dvh;
-  overflow: auto;
-  padding: 18px;
-  border: 1px solid #cdddc7;
-  border-radius: 15px;
-  background: #fbfdf9;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  background: #edf5e7;
+  border-bottom: 1px solid #cfdfca;
   color: #153e35;
-  box-shadow: 0 8px 32px #153e3520;
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-.panel p { margin: 6px 0 12px; color: #53675d; }
-.panel strong { font-size: 15px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.panel button {
-  min-height: 40px;
-  padding: 8px 13px;
-  border: 1px solid #cdddc7;
-  border-radius: 8px;
+.panel section, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.panel section { max-width: 70rem; margin: 0 auto; justify-content: space-between; }
+.panel section > :first-child { flex: 1 1 20rem; min-width: 0; }
+.panel section + section { margin-top: 10px; padding-top: 10px; border-top: 1px solid #cfdfca; }
+.panel p { color: #41594d; }
+.panel strong { font-size: 1rem; }
+.panel small { flex-basis: 100%; font-size: inherit; color: #8c401b; }
+.panel button, .panel a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 46px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #bacfc0;
+  border-radius: 10px;
   background: white;
-  color: #153e35;
+  color: inherit;
   cursor: pointer;
   font: inherit;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 10px calc(88px + env(safe-area-inset-bottom));
 }
-.panel button:focus-visible { outline: 3px solid #deac70; outline-offset: 2px; }
-.panel button:disabled { opacity: .6; cursor: default; }
+.panel :focus-visible { outline: 3px solid #976021; outline-offset: 2px; }
+.panel button:disabled { opacity: .65; cursor: default; }
 .panel .primary { background: #153e35; color: white; border-color: #153e35; }
-.panel section + section { margin-top: 14px; padding-top: 14px; border-top: 1px solid #dce5d8; }
-.panel small { display: block; margin-top: 8px; }
-@media (max-width: 760px) {
-  .panel { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); padding: 15px; }
-}

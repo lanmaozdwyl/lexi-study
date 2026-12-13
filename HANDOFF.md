@@ -186,3 +186,5 @@ npm run dev
 
 - 2026-12-13 初始化，已挂接 `/Users/lanmao/.codex/worktrees/mobile-offline/lexi-study`，分支 codex/mobile-offline，基线 e51d8eb。见[任务报告](docs/parallel/mobile-offline.md)。临时根 `/tmp/lexi-mobile-offline.GKA8Us`，预留 127.0.0.1:41964。先复现窄屏再开发，仅使用本任务临时数据。
 - 初始化 c395d94 后，基线构建通过，已实测并[记录窄屏问题](docs/mobile-acceptance.md)。740×320 断网浮层挡住移除，320px 链接高约 21px。临时服务已停止，下一步改准备与提示。
+- 准备面板和 PWA 提示已落盘，按 ID 去重并把提示移出悬浮层，待生产构建和同尺寸复验。
+- 同条件复测 320px 准备控件均高 46px，740×320 断网不再遮挡移除。两个组件 lint 和生产构建通过。下一步独立页、缓存版本和更新测试。
