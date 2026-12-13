@@ -25,3 +25,11 @@
 首跑专项 6/6 通过。全新工作树直接执行 tsc 遇到 Next 的 LayoutProps 尚未生成，先运行 next typegen 再查。新增 `tests/word-collection-import.test.ts` 走实际客户端队列与服务端验证，模拟 500 词带入。
 
 阶段验证通过。next typegen 后 tsc --noEmit、专项 7/7、npm test 93/93、npm run lint 通过。500 词双日样例通过 5 条词书与 2 条进度操作带入，历史和记录完全一致。内存 SQLite 重传两轮修订号只增一次，游客写入失败时内存可读。尚未跑生产端到端，未启动服务。轮数本地记录估计 23。
+
+## 二、界面与入口（2026-12-13）
+
+数据提交 `eb167fa`。新页面提供收藏与全部可用词条两种视图，未收藏也可自评，列表按词条编号匹配。页面可从词书列表与错题本进入。额外核对发现 `components/app-shell.tsx` 的面包屑将未知路径显示为“账号与同步”，仅给 /collection 增加标题分支，保持导航项目及其顺序不变。账号页只更新勾选与合并提示。
+
+已写入 `app/(workspace)/collection/page.tsx`、`components/word-collection/{collection-page.tsx,controls.tsx,controls.module.css,collection.module.css}`，以及前述词书、错题、账号、页面标题四处接入。默认按最近收藏展示，支持按单词、释义或例句搜索，联合筛选、自评清空、取消后撤销、每次加载 24 条。切换账号重新挂载筛选，过期时引导原账号登录。待验证。
+
+通过 npm test 93/93、lint、生产构建 38/38（含 /collection）、npm run test:api（临时库 64685，已退出）。Chrome 159 隔离上下文由词书入口进入空状态，再收藏 4 词、设置各状态并重载。320/390/768/1024/1280px 无横向溢出，已看桌面和手机尺寸截图。测试服务 127.0.0.1:41942 在运行，测试根目录下 guest-*.png 为游客示例。下一步补双会话进度、联网补传、词书、错题、账号切换、导出和非法输入实测。轮数本地记录估计 29。

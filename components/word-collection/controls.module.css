@@ -1,0 +1,42 @@
+.favorite, .picker button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  transition: background-color .15s, color .15s;
+}
+.favorite {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  min-height: 38px;
+  white-space: nowrap;
+  color: #506259;
+  border-color: #dce4dd;
+  background: white;
+}
+.favorite[aria-pressed="true"] { color: #87511a; background: #fff6e0; border-color: #f3e2b8; }
+.favorite:hover { color: #804b0f; border-color: #d7ae63; }
+.picker {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f2f4f1;
+}
+.picker button { padding: 0 10px; color: #536159; min-height: 34px; }
+.picker button:hover { background: #e5ebe4; }
+.picker button[aria-pressed="true"] { background: white; box-shadow: 0 1px 4px #152b2117; color: #26382d; }
+.picker button[aria-pressed="true"][data-rating="known"] { background: #1c6b4d; color: white; }
+.picker button[aria-pressed="true"][data-rating="unsure"] { background: #ffe5a3; color: #684414; }
+.picker button[aria-pressed="true"][data-rating="unknown"] { background: #ffdcd4; color: #892e22; }
+.favorite:disabled, .picker button:disabled { opacity: .65; cursor: default; }
+@media (max-width: 620px), (pointer: coarse) {
+  .favorite { min-height: 42px; }
+  .picker { display: grid; width: 100%; }
+  .picker button { padding: 0 4px; min-height: 40px; }
+}

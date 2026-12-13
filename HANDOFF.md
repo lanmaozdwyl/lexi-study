@@ -13,6 +13,12 @@
 
 ## 最新工作与下一步
 
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 界面已通过 93 项测试、lint、生产构建 38/38 和临时库 API。Chrome 159 游客收藏、重载和 320–1280px 初验通过。41942 独立服务用于下一步双会话验收。
+
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 已写入新路由、两种浏览范围、筛选、自评与单词练习入口，开始生产构建和临时库验证。
+
+- 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 开始界面阶段。新页覆盖收藏与全部词条，使用专用 CSS 和控件。共享外壳只纠正新路径标题，主导航交给协调窗口。
+
 - 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 数据阶段已通过专项 7/7、npm test 93/93、类型和 lint。500 词双日记录分批带入通过，临时内存 SQLite 验证去重。下一步做 /collection、词书与错题入口和浏览器实测。
 
 - 2026-12-13 [窗口 B · 生词本](docs/parallel/word-collection.md) 首批专项 6/6 通过。新工作树尚缺 LayoutProps，先用 next typegen 生成再查，补测 500 词带入。
