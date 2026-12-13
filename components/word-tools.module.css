@@ -1,0 +1,17 @@
+.tools { margin: 0 auto 10px; max-width: 510px; }
+.row, .marks { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; }
+.row a, .row button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 40px; color: var(--green); font-size: 13px; font-weight: 650;
+}
+.row button { padding: 0 12px; background: var(--green-soft); border-radius: 20px; cursor: pointer; }
+.row a:hover { text-decoration: underline; }
+.marks { margin-top: 14px; justify-content: flex-start; }
+.tools .marks { justify-content: center; }
+.panel { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 4px; }
+@media (max-width: 620px) {
+  .row { gap: 2px 10px; }
+  .row a, .row button { font-size: 12px; min-height: 44px; gap: 3px; }
+  .row button { padding: 0 9px; }
+  .panel { padding: 10px 10px 2px; }
+}

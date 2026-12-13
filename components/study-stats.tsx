@@ -43,7 +43,7 @@ function Report({ progress }: { progress: StudyProgress }) {
       const word = words.get(id);
       if (!word) return null;
       return visible.has(id)
-        ? <Link key={id} href={"/study/" + id}>{word.word}<ArrowUpRight size={12} /></Link>
+        ? <Link key={id} href={"/words/" + id} prefetch={false}>{word.word}<ArrowUpRight size={12} /></Link>
         : <span key={id}>{word.word} · 已归档</span>;
     })}</div>;
   }
@@ -55,6 +55,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           <span className="section-kicker">全部词书</span>
           <h1>学习统计</h1>
           <p className="page-lede">今天已练 {stats.dailyDone} / {progress.dailyGoal} 词，连续学习 {stats.streak} 天。</p>
+          <Link href="/collection" className="text-link">查看已收藏的 {Array.from(visible).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词 <ArrowUpRight size={14} /></Link>
         </div>
         <Link className="button button-primary" href={action.href}>{action.label}<ArrowRight size={16} /></Link>
       </section>

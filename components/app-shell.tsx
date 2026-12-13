@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { version } from "@/package.json";
 import { catalogWords } from "@/lib/study-catalog";
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/app", label: "学习首页", shortLabel: "首页", icon: House },
   { href: "/study", label: "开始学习", shortLabel: "学习", icon: Sparkles },
   { href: "/wordbooks", label: "我的词书", shortLabel: "词书", icon: BookOpen },
+  { href: "/collection", label: "生词本", shortLabel: "生词", icon: Bookmark },
   { href: "/mistakes", label: "错题复习", shortLabel: "错题", icon: AlertCircle },
   { href: "/stats", label: "学习统计", shortLabel: "统计", icon: ChartNoAxesColumn },
   { href: "/ai-practice", label: "AI 翻译", shortLabel: "翻译", icon: Languages },
@@ -23,13 +24,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sync = useAccountSync();
   useEffect(startAccountSync, []);
   const pathname = usePathname();
-  const current = navItems.find(({ href }) => pathname === href || pathname.startsWith(href + "/"));
-  const title = pathname === "/collection" ? "生词本" : pathname === "/wordbooks/import" ? "导入词书" : pathname.endsWith("/edit") ? "编辑词书" :
+  const inWord = pathname.startsWith("/words/");
+  const current = navItems.find(({ href }) => inWord ? href === "/wordbooks" : pathname === href || pathname.startsWith(href + "/"));
+  const title = pathname.startsWith("/words/listen/") ? "听音默写" : inWord ? "单词详情" : pathname === "/wordbooks/import" ? "导入词书" : pathname.endsWith("/edit") ? "编辑词书" :
     pathname.startsWith("/wordbooks/starter/") ? "原创词书试读" : pathname.startsWith("/wordbooks/") ? "词书管理" : pathname.startsWith("/study/") ? "单词练习" :
     current?.label ?? "账号与同步";
   const progress = useStoredProgress();
   const words = catalogWords(progress, false);
   const mistakes = words.filter((word) => progress.words[word.id]?.mistaken).length;
+  const savedCount = words.filter(word => progress.wordCollection?.[word.id]?.favorite?.value).length;
   const warning = useStorageWarning();
 
   return (
@@ -51,6 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link className={active ? "nav-link active" : "nav-link"} href={href} key={href} aria-current={active ? "page" : undefined}>
                 <Icon size={18} strokeWidth={active ? 2.25 : 1.8} />
                 <span>{label}</span>
+                {href === "/collection" && savedCount > 0 && <span className="nav-count">{savedCount}</span>}
                 {href === "/mistakes" && mistakes > 0 && <span className="nav-count">{mistakes}</span>}
               </Link>
             );

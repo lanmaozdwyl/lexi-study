@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { choiceOrder } from "@/public/offline-store.js";
+import { StudyWordTools } from "./word-tools";
 import { RecallPractice } from "./recall-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -44,7 +45,9 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
   const word = queue[index];
   const resolved = selected !== null;
   const correct = selected === word?.answerIndex;
-  const book = catalogBooks(initialProgress).find((book) => book.id === initialProgress.activeWordbook)!;
+  const books = catalogBooks(initialProgress);
+  const book = books.find(item => item.id === initialProgress.activeWordbook)!;
+  const source = word && !book.wordIds.includes(word.id) ? books.find(item => item.wordIds.includes(word.id)) : book;
   const correctCount = answers.filter((answer) => answer.correct).length;
   const wrongAnswers = answers.filter((answer) => !answer.correct);
 
@@ -75,7 +78,7 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
-      if (finished || event.repeat || event.metaKey || event.ctrlKey || event.altKey || target.closest("input, textarea, select, [contenteditable=true]")) return;
+      if (finished || event.repeat || event.metaKey || event.ctrlKey || event.altKey || target.closest("input, textarea, select, [contenteditable=true], [data-word-tools]")) return;
       if (!resolved && /^[1-4]$/.test(event.key)) {
         event.preventDefault();
         if (word) choose(choiceOrder(word.id)[Number(event.key) - 1]);
@@ -156,6 +159,7 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
       <section className="question-card" aria-label={`练习 ${word.word}`}>
         <div className="question-kicker"><span className="question-dot" />语境猜词</div>
         <div className="word-display"><span className="word-label">目标词</span><h1>{word.word}</h1><div className="word-meta"><span>{word.phonetic}</span><span>{word.partOfSpeech}</span></div></div>
+        {source && <StudyWordTools word={word} book={source} progress={initialProgress} resolved={resolved} />}
         <div className="sentence-box"><span className="sentence-label">读句子，找线索</span><p>{word.context.split(new RegExp("(" + escapePattern(word.word) + ")", "i")).map((part, partIndex) => part.toLowerCase() === word.word.toLowerCase() ? <mark key={partIndex}>{part}</mark> : part)}</p></div>
         <h2 className="question-title">{word.prompt}</h2>
         <div className="answer-list">

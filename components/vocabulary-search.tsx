@@ -63,11 +63,15 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
       {open && term && (
         <div className="search-results">
           {results.map((word) => (
-            <Link href={"/study/" + word.id} className="search-result" key={word.id}
+            <div className="search-row" key={word.id}>
+              <Link href={"/study/" + word.id} className="search-result"
               onMouseDown={(event) => event.preventDefault()} onClick={clear}>
               <span><strong>{word.word}</strong><small>{word.partOfSpeech}</small></span>
               <em>{word.meaning}</em>
-            </Link>
+              </Link>
+              <Link href={"/words/" + word.id} className="search-detail" aria-label={"查看 " + word.word + " 详情"}
+                onMouseDown={event => event.preventDefault()} onClick={clear}>详情</Link>
+            </div>
           ))}
           {!results.length && <span className="search-empty" role="status">没有匹配的词汇</span>}
         </div>

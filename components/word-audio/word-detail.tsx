@@ -12,6 +12,7 @@ import { escapePattern } from "@/lib/wordbook-import";
 import type { WordItem, Wordbook } from "@/lib/study-data";
 import type { WordProgress } from "@/lib/study-engine";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
+import { WordMarks } from "../word-tools";
 import { Dictation } from "./dictation";
 import { PronunciationControls, useVoiceSettings } from "./pronunciation-controls";
 import styles from "./word-detail.module.css";
@@ -101,6 +102,7 @@ function ListeningCard({ word, book }: { word: WordItem; book: Wordbook }) {
 
 function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; record?: WordProgress }) {
   const now = useStudyTime();
+  const progress = useStoredProgress();
   const { settings, query } = usePageSettings();
   const item = book.wordIds.indexOf(word.id) + 1;
   const due = record && Date.parse(record.dueAt) <= now;
@@ -124,6 +126,7 @@ function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; reco
           <h1 lang="en" className={word.word.length > 18 ? styles.long : undefined}>{word.word}</h1>
           <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
           <p className={styles.meaning}><span>{word.partOfSpeech || "未标词性"}</span>{word.meaning}</p>
+          <WordMarks word={word} progress={progress} />
           <Link className={`button button-primary ${styles.start}`}
             href={`/words/listen/${book.id}?item=${item}&${query}`}>
             <Headphones size={17} aria-hidden />听音默写

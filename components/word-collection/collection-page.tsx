@@ -129,6 +129,8 @@ function Collection({ ownerId }: { ownerId: string | null }) {
                 </div>
                 <div className={styles.actions}>
                   <FamiliarityPicker {...control} />
+                  <Link className={styles.practice} prefetch={false}
+                    href={"/words/" + word.id + (currentBook ? "?from=" + currentBook.id : "")}>详情与听写</Link>
                   <Link className={styles.practice} href={"/study/" + word.id} prefetch={false}
                     aria-label={"单词重练 " + word.word}>单词重练<ArrowRight size={15} /></Link>
                 </div>

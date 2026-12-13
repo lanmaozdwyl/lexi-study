@@ -103,6 +103,10 @@ function DashboardContent() {
             </div>
           </article>
 
+          <div className="study-shortcuts">
+            <Link href="/collection">我的生词本 <ArrowUpRight size={15} /></Link>
+            <Link href="/stats#spelling">拼写记录 <ArrowUpRight size={15} /></Link>
+          </div>
           {!progress.customBooks?.length && <StarterShelf compact />}
 
           <article className="panel rhythm-panel">
@@ -134,7 +138,10 @@ function DashboardContent() {
             <div className="focus-pronunciation">{focusWord.phonetic}<span>{focusWord.partOfSpeech}</span></div>
             <div className="focus-divider" />
             <p className="focus-context">{focusWord.context}</p>
-            <Link href={`/study/${focusWord.id}`} className="focus-link">放进语境里学 <ArrowRight size={15} /></Link>
+            <div className="focus-actions">
+              <Link href={`/words/${focusWord.id}`} className="focus-link">详情与听写 <ArrowUpRight size={14} /></Link>
+              <Link href={`/study/${focusWord.id}`} className="focus-link">放进语境里学 <ArrowRight size={15} /></Link>
+            </div>
             <span className="focus-watermark">Aa</span>
           </article>
 

@@ -85,7 +85,7 @@ export function AccountPage() {
           <section className={styles.section} aria-labelledby="export-title">
             <h3 id="export-title" className={styles.title}>保存学习数据副本</h3>
             <p className={styles.description}>
-              下载前会先同步本浏览器的记录。JSON 文件包含当前账号在服务器上保存的学习进度和自定义词书（含已归档词书），不含未提交的草稿。
+              下载前会先同步本浏览器的记录。JSON 文件包含当前账号在服务器上保存的学习进度、学习计划、生词本、自评、已记录的拼写结果及自定义词书（含已归档词书）。不含拼写输入原文和未提交的草稿。
             </p>
             <p className={styles.description}>请妥善保管这份个人副本。目前不支持自动导入或恢复。</p>
             {(sync.phase !== "ready" || sync.pending > 0) && (
@@ -100,7 +100,7 @@ export function AccountPage() {
               <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
             </button>
           </section>
-          <div className="account-import"><h3>带入本地体验记录</h3><p>带入本机的学习记录，不重复累计次数。收藏和自评分开合并，各自以最近一次操作为准，包括取消收藏和清空自评。本机记录会保留。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
+          <div className="account-import"><h3>带入本地体验记录</h3><p>带入本机的学习记录，不重复累计次数。收藏和自评分开合并，各自以最近一次操作为准，包括取消收藏和清空自评。账号已有计划和拼写开关保留。拼写次数按词取较大值。本机记录会保留。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
             if (queueLocalImport(readLocalProgress())) { setImported(true); setNotice("本地记录已加入同步队列。"); }
           }}>{imported ? <><Check size={15} />已加入同步</> : "合并本地记录"}</button></div>
         </> : <><span className="section-kicker">从这里开始</span><h2>{action === "signup" ? "给积累一个家。" : "欢迎回来，接着学。"}</h2><p className="account-lede">{action === "signup" ? "创建账号，在这台服务器上保存你的学习记录。" : "登录后会载入账号进度，本地体验记录会另行保留。"}</p></>}
@@ -110,7 +110,7 @@ export function AccountPage() {
             {action === "signup" && <label>学习昵称<input name="displayName" autoComplete="nickname" placeholder="你希望怎样称呼自己" maxLength={24} required disabled={busy} /></label>}
             <label>用户名<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="3–24 位字母、数字或下划线" pattern="[A-Za-z0-9_]{3,24}" minLength={3} maxLength={24} required disabled={busy} /></label>
             <label>密码<input name="password" type="password" autoComplete={action === "signup" ? "new-password" : "current-password"} placeholder="至少 10 位，请使用独立密码" minLength={10} maxLength={128} required disabled={busy} /></label>
-            {action === "signup" && <label className="auth-checkbox"><input name="import" type="checkbox" defaultChecked disabled={busy} /><span>一并保存本机学习记录、收藏和自评</span></label>}
+            {action === "signup" && <label className="auth-checkbox"><input name="import" type="checkbox" defaultChecked disabled={busy} /><span>一并保存本机学习记录、计划、生词本和拼写记录</span></label>}
             <button className="button button-primary" type="submit" disabled={busy}>{busy ? "正在处理…" : action === "signup" ? "创建账号并开始同步" : "登录并同步"}<ArrowRight size={15} /></button>
           </form>
         </div>}

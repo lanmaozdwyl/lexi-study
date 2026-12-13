@@ -163,7 +163,7 @@ try {
   assert.equal((await deviceOne("/api/account/export")).status, 401);
   assert.equal((await deviceTwo("/api/progress")).status, 200);
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
-  for (const path of ["/account", "/app", "/stats", "/study?mode=extra", "/study?mode=review-all", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/daily", "/mistakes", "/ai-practice"]) {
+  for (const path of ["/account", "/app", "/stats", "/collection", "/words/allocate", "/words/listen/cet4?item=1", "/study?mode=extra", "/study?mode=review-all", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/daily", "/mistakes", "/ai-practice"]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200);
     const html = await response.text();
