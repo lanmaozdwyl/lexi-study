@@ -7,3 +7,15 @@
 - 已读主仓六份文档。附件为空，`git worktree list --porcelain`、`git branch -avv`、`git log --all -- docs/parallel/offline-study.md` 和各目录未见旧任务。主仓 `git status --short --branch --untracked-files=all` 与 `git diff [--cached] --name-status` 确认暂存区空，两份 CSV 未暂存，tests/integration-browser.mjs 未跟踪，保留原状。3000 有服务，不使用。
 - `git worktree add -b codex/offline-study /Users/lanmao/.codex/worktrees/offline-study/lexi-study e40dab080811ae91fad8b0fefae8405fab900bda` 成功。仅建立本报告和 HANDOFF 记录。开工 check_turns.py 本地估计 3。无测试进程、临时库、备份或待保留的未提交文件。
 - 下一步阅读安装版本 Next.js 指南、同步与词书、学习和 PWA 代码，分阶段实现和测试。尚未运行功能测试、lint、构建和浏览器验收。
+
+## 设计与边界（实现前）
+
+- 初始化 aa54e2a。独立目录 `npm ci --offline --no-audit --no-fund` 已装锁定版本 357 个包，有 ESLint peer 提示。已读 Next 16.5.1 安装指南 progressive-web-apps、public-folder、server-and-client-components（相关章节），以及账号同步、学习/词书、服务器校验、SW 和原 PWA 测试。
+- 选用固定静态离线页和独立脚本。仅登录后在线准备，匿名保留原本机体验并提示登录。按账号和词书保存选择题快照与本轮位置，重开使用独立练习轮次。答案直接进入原本机待传队列，保留 UUID，原服务器判分和去重。不缓存 Next 文档、接口、RSC 或预取。
+- 必需的接入点在此提前记录。为避免两套队列和身份判断，lib/account-sync.ts 将共享客户端待传键、批次及确认校验，并在过期、退出和跨页切换时保护离线访问。原账号页面/API 不动。components/wordbook-library.tsx 需挂载一处 PWA 准备状态组件，使用户能在词书页找到入口，避免悬浮窗遮住学习页。原 tests/pwa-foundation.test.ts 和 tests/pwa-browser.mjs 固定写死 v1 与五个资源，升级时同步更新预期并保留更新/草稿检查。其余回归另加专项测试。
+
+## 阶段一 · 离线存储和同步（完成）
+
+- public/offline-store.js 和 lib/account-sync.ts 共用原待传键、批量限制和同源 no-store 请求，确认返回账号和整批操作 ID 后清理，重新打开时只读本机当前账号。已知过期和退出禁用访问，切换账号不迁移记录。每本单独保存快照，固定每题的 UUID，先写队列再更新位置。移除不动待传记录。
+- 首次 tsc 缺 Next 路由生成类型和 JS 参数标注，已补 JSDoc。执行 `node_modules/.bin/next typegen`、`node_modules/.bin/tsc --noEmit`、`node_modules/.bin/eslint lib/account-sync.ts public/offline-store.js tests/offline-study.test.ts`、`git diff --check` 通过。`node --experimental-default-type=module --experimental-strip-types --test tests/{offline-study,account-sync}.test.ts` 6/6 通过，含失败写入、重放、账号切换和不正确的确认。
+- 本地轮数估计 12。无服务或临时库。下一步接入 UI、SW 和静态离线学习页，之后运行全量测试、生产构建和独立浏览器，尚未验证实际离线导航。

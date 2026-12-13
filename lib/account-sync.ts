@@ -4,10 +4,8 @@ import { useSyncExternalStore } from "react";
 import { normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
 import type { Account, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
+import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, operationPrefix, submitBatch, syncRequest as api } from "../public/offline-store.js";
 
-const ACTIVE_KEY = "lexi-active-account-v1";
-const CACHE_PREFIX = "lexi-account-cache-v1:";
-const OP_PREFIX = "lexi-pending-v1:";
 const EVENT = "lexi-progress-change";
 type Cache = ServerProgress;
 const caches = new Map<string, Cache>();
@@ -61,9 +59,14 @@ function storeCache(incoming: ServerProgress) {
 }
 function activate(account: Account) {
   activeMemory = account.id;
-  setItem(ACTIVE_KEY, account.id);
+  // A failed account switch must not leave the previous offline space active.
+  try {
+    if (window.localStorage.getItem(ACTIVE_KEY) !== account.id && !setItem(ACTIVE_KEY, account.id)) {
+      setItem(ACTIVE_KEY, null);
+    }
+    if (window.localStorage.getItem(ACCESS_KEY) !== account.id) setItem(ACCESS_KEY, account.id);
+  } catch { storageBroken = true; }
 }
-function operationPrefix(id: string) { return OP_PREFIX + id + ":"; }
 function operationsFor(id: string): SyncOperation[] {
   const prefix = operationPrefix(id);
   const result = new Map<string, SyncOperation>();
@@ -121,46 +124,33 @@ export function operationBase() {
   lastOperationTime = Math.max(Date.now(), lastOperationTime + 1);
   return { id: newOperationId(), at: new Date(lastOperationTime).toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" };
 }
-async function api(path: string, method = "GET", body?: unknown) {
-  const response = await fetch(path, { method, credentials: "same-origin", cache: "no-store", headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
-  const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.error || "请求未完成，请稍后重试。"), { status: response.status });
-  return result;
-}
 function onSyncError(error: unknown, account: Account | null) {
   const code = (error as { status?: number }).status;
+  if (account && (code === 401 || code === 409) && activeId() === account.id) setItem(ACCESS_KEY, null);
   setStatus({ phase: code === 401 ? "expired" : "offline", account, pending: account ? operationsFor(account.id).length : 0, message: code ? (error as Error).message : storageBroken ? "暂时无法同步，且浏览器无法暂存。请保留当前页面并恢复连接。" : "暂时连接不上服务器，记录已在此浏览器暂存，恢复连接后会重试。" });
 }
 export function refreshAccount(): Promise<void> {
   if (refreshPromise) return refreshPromise;
   const epoch = generation;
+  const previous = activeId();
   refreshPromise = (async () => {
     try {
       const data: ServerProgress | { account: null } = await api("/api/account");
-      if (epoch !== generation) return;
+      if (epoch !== generation || activeId() !== previous) return;
       if (!data.account) {
+        setItem(ACCESS_KEY, null);
         const cached = currentAccount();
         setStatus({ phase: cached ? "expired" : "guest", account: cached, pending: cached ? operationsFor(cached.id).length : 0, message: cached ? "登录已过期，请重新登录后继续同步。" : "" });
         return;
       }
       const cache = storeCache(data as ServerProgress);
-      if (currentAccount()?.id !== cache.account.id) activate(cache.account);
+      activate(cache.account);
       setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
     } catch (error) {
       if (epoch === generation) onSyncError(error, currentAccount());
     }
   })().finally(() => { refreshPromise = undefined; });
   return refreshPromise;
-}
-function nextBatch(id: string) {
-  const batch: SyncOperation[] = [];
-  let bytes = 0;
-  for (const op of operationsFor(id)) {
-    const length = new TextEncoder().encode(JSON.stringify(op)).length;
-    if (batch.length && (bytes + length > 210_000 || batch.length >= 100)) break;
-    batch.push(op); bytes += length;
-  }
-  return batch;
 }
 export function flushSync(): Promise<void> {
   if (flushPromise) return flushPromise;
@@ -170,14 +160,14 @@ export function flushSync(): Promise<void> {
     if (!cache) return;
     if (status.phase === "expired") return;
     try {
-      let batch = nextBatch(cache.account.id);
+      let batch = nextBatch(operationsFor(cache.account.id));
       while (batch.length && epoch === generation) {
         setStatus({ phase: "syncing", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
-        const data = await api("/api/progress", "POST", { accountId: cache.account.id, operations: batch }) as ServerProgress & { acknowledged: string[] };
+        const data = await submitBatch(cache.account.id, batch) as ServerProgress & { acknowledged: string[] };
         if (epoch !== generation || activeId() !== cache.account.id) return;
         acknowledge(cache.account.id, data.acknowledged);
         cache = storeCache(data);
-        batch = nextBatch(cache.account.id);
+        batch = nextBatch(operationsFor(cache.account.id));
       }
       if (epoch === generation) setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
     } catch (error) {
@@ -238,6 +228,7 @@ export async function signOut() {
   await api("/api/account", "DELETE", {});
   generation++;
   activeMemory = null;
+  setItem(ACCESS_KEY, null);
   setItem(ACTIVE_KEY, null);
   setStatus({ phase: "guest", account: null, pending: 0, message: "" });
 }
