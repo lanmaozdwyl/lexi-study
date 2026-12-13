@@ -63,3 +63,12 @@
 - 内容质量 npm run test:quality 通过；本任务单测 6/6 通过。Chrome 159 专项测试通过，实测断网 file URL、320/390/1280px、无横向溢出、遮词、键盘、触控、双选、无法判断、跳过、未完成回查、两个版本结果、导出 JSON 回读、清空重来、零外部请求。当前轮次截图和材料见系统临时目录 /var/folders/cp/szmpplnn4h5fmv702rpywpm40000gn/T/lexi-content-trial.cl7CaG；便于复核的页面截图拷存于任务临时根 shots/verification-current/。
 - 用户须自行选择人工意见标签，程序不能核实参与者身份或试测真实性。结果 JSON 可选包含自由文本，分享前须人工检查去除身份信息。软件映射检查不代表语言审校，候选仍待独立专业审核。
 - 下一步更新阶段记录并提交当前 WIP，再运行 npm test、npm run lint、生产构建、API、词库、内容、质量和候选构建泄漏检查；随后用仅含临时账号及数据库的本机 41983 服务重跑 content-quality-browser.mjs。此时 41983 未启动，任务数据库目录为空。不得在本轮预览服务上原地构建或修改。
+
+## 阶段三 · WIP，自动化、生产构建及隔离回归
+
+- 先更新交接后保存阶段二及当前验证为 WIP 提交 d42ce2a13447352d3d8ff89a4c391934c0ef8049。其父为 208e46d5bc3da21e488eb804068e429a51f6f196，基于固定验收提交，尚未完成总验收。
+- npm test 163/163，零失败、零跳过；npm run lint 通过；npm run build 成功，TypeScript 检查通过，51/51 页面生成。构建仅写入本任务 worktree 的忽略 .next/；当时 41983 无监听服务，未覆盖预览。
+- npm run test:api 通过，在脚本创建的独立临时数据库与自动分配的回环端口 51912 上验证。npm run test:wordbooks、npm run test:content、npm run test:quality 均通过。另复跑 npm run test:quality 与候选工具单测 6/6。
+- 候选泄漏校验通过，扫描 280 个 .next/static 与 .next/server/app 浏览器脚本、样式和预渲染文件，未发现建议稿例句、解析、理由或独立导出标记。原始 CSV 属既有公开素材，不声称从其移除了原题。
+- 静态成品 /tmp/lexi-content-trial.g4JAqp/content-trial.html 为 49,319 字节，SHA-256 4ced5b9bf3473263ca23179369fa8e48938a137ec2aba1f3da2fbfb5b817be4f。本任务数据库目录当前为空，41983 未启动。
+- 尚未完成网站内容质量浏览器回归和最终现场复核。下一步在 41983 启动此构建的 next start，设置本任务临时数据库、回环 origin 和隔离预览标记，运行 tests/content-quality-browser.mjs，随后停止本次服务并核实无残留。本轮不得在正式主站或其他预览执行回归。

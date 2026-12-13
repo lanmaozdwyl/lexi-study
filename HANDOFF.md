@@ -11,7 +11,7 @@
 
 - 阶段一首轮专项失败已记录，映射与 macOS 临时路径问题已在阶段二修复。
 - 阶段二 WIP。单 HTML 工具、生成脚本、说明、6 项专项单测及 Chrome 浏览器脚本已完成。内容质量检查、单测及 Chrome 159 断网浏览器专项通过。已覆盖 320/390/1280 像素、键盘触控、遮词、双选、跳过、未完成回查、揭晓、导出回读、清空及零外部请求。截图位于任务临时根 `shots/verification-current/`。操作命令见 [工具说明](docs/content-trial.md)。
-- 阶段三 WIP。下一步完成通用单测、lint、生产构建、API、词库与内容检查、构建产物泄漏检查，并用隔离临时库的 41983 复跑 content-quality 浏览器回归。未完成前不得标记验收通过。
+- 阶段三 WIP。通用回归通过：npm test 163/163、lint、生产构建与 TypeScript、51/51 页面生成、临时 API、词库/内容/质量检查、候选泄漏扫描 280 个构建文件。本机静态成品为 49,319 字节。下一步以隔离临时库在 41983 运行 content-quality-browser.mjs，再停服务并核对现场。详细命令、SHA-256、截图和限制见 [任务报告](docs/parallel/content-trial.md)。
 
 最后核对日期：2026-12-13，America/Los_Angeles。本文用于新对话接手；与 `AGENTS.md`、`README.md`、`PLAN.md` 一起阅读，再核对实际代码、Git 与运行状态。
 
