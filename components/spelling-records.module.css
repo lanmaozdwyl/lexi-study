@@ -29,7 +29,7 @@
 .report ul { margin-top: 12px; max-height: 420px; overflow: auto; }
 .report > button { min-height: 44px; font-size: 13px; }
 .round { min-width: 0; margin-bottom: 16px; scroll-margin-top: 90px; }
-.round button { min-height: 44px; }
+.round button, .round form button, .round .control label, .report .control label { min-height: 44px; }
 @media (max-width: 560px) {
   .report > button { width: 100%; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 12px 8px; }
