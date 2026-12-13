@@ -2,7 +2,7 @@
 
 ## 任务现场
 
-- 状态：WIP，初始化已完成，尚未开始功能开发。
+- 状态为 WIP，已实现首版，浏览器尚未验收。
 - 当前聊天：`01a26f99-7382-7f63-9e4a-704653d85fe8`。
 - 独立工作树：`/Users/lanmao/.codex/worktrees/export-check/lexi-study`。
 - 分支：`codex/export-check`。
@@ -42,6 +42,14 @@
 - 已读 `app/api/account/export/route.ts`、`app/api/account/route.ts`、`components/account-page.tsx`、`lib/account-sync.ts`、`tests/account-export.test.ts` 和 `tests/offline-export-browser.mjs`。现有导出是本机用户主动触发下载，并严格复核在线、账号、revision 与待传队列。新检查页不复用下载路由处理文件，也不修改现有协议或拦截。
 - 已读取安装版本 Next.js 16.5.1 中 `getting-started/server-and-client-components.md`、`api-reference/file-conventions/page.md` 和 `api-reference/functions/use-pathname.md`。页面以服务组件路由壳搭配浏览器内交互组件，导航清理依据客户端页面卸载与 pathname 变化实现。
 - 本阶段未修改应用代码、API、同步逻辑或依赖。测试服务尚未启动。
+
+### 阶段 2 · 本机检查器与页面入口
+
+- 已完成：新增 `lib/export-check.ts` 严格原始结构检查器，支持 schemaVersion 1、progress.version 2、可选字段缺失、10 MiB 上限、严格 UTF-8、账号先行匹配、计数差异警告和汇总结果。检查器不调用进度归一化，不改输入对象，不展示词条正文。
+- 已完成：新增 `/account/check-export` 页面、响应式样式和账号页最小入口。文件仅在组件内存中处理，已实现账号和路径分隔、清除与读取序号，仍需实测导航与跨标签清理。账号不符时不展开私人摘要。
+- 已完成：新增 `tests/export-check.test.ts` 六项专项单测，覆盖有效和旧版文件、账号不符、损坏和类型错误、计数不一致、时间修订号及大小限制。新增 `tests/export-check-browser.mjs`，覆盖真实临时账号下载、空记录、虚构归档和拼写/计划摘要、320/390/1280px、键盘触控、换号退出、过期、竞态和无外发。
+- 本阶段验证：专项单测 6/6；全量 `npm test` 163/163；相关 ESLint 通过；`npm run build` 成功并生成 52 个页面；`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality` 通过。首轮全量 lint 在浏览器脚本发现 this 别名与未使用变量，第一次构建因类型检查失败，已修复后重新构建通过。
+- 运行状态：尚未启动本任务预览。下一步在独立临时数据库启动 127.0.0.1:41982，先跑 `npm run test:api`，再运行本任务 Chrome 脚本及 0.10 `offline-export`、`integration-v010`。
 
 ### 下一阶段
 

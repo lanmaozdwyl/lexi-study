@@ -286,4 +286,5 @@ npm run dev
 ## 0.11.0 · 窗口 B · export-check
 
 - 2026-12-13（洛杉矶）已从完整 0.10.0 验收基线 `85511c9620d9dae5a38ae8c0109ec16538c33c7f` 建立独立工作树 `/Users/lanmao/.codex/worktrees/export-check/lexi-study`，分支 `codex/export-check`，并挂接到当前聊天。详见[个人导出检查任务报告](docs/parallel/export-check.md)。当前聊天 `01a26f99-7382-7f63-9e4a-704653d85fe8`。临时根 `/tmp/lexi-export-check.lzm1I3`，数据库目录 `database/`，首选 `127.0.0.1:41982`，尚未启动服务。
-- 初始化提交 `eda90a7135fd29f1d00071f0caa9d96971c6ac74` 已保存，仅含报告与交接文档。离线安装 357 个依赖成功，锁文件不变。已核读导出 schema、原账号导出逻辑、同步状态、专项测试及 Next.js 16.5.1 App Router 指南。主目录三项未提交文件哈希与 0.10 记录一致，41965、41945 保留。下一步实现纯本地原结构检查函数、受保护摘要 UI 和隔离回归脚本。
+- 初始化提交 `eda90a7135fd29f1d00071f0caa9d96971c6ac74` 已保存，仅含报告与交接文档。离线安装 357 个依赖成功，锁文件不变。已核读导出 schema、原账号导出逻辑、同步状态、专项测试及 Next.js 16.5.1 App Router 指南。主目录三项未提交文件哈希与 0.10 记录一致，41965、41945 保留。
+- 窗口 B 首版为 WIP，浏览器尚未验收。新增 `lib/export-check.ts`、`components/export-check/`、`app/(workspace)/account/check-export/`、`tests/export-check.test.ts`、`tests/export-check-browser.mjs`，账号页仅增加检查入口。检查器严格读取原始 JSON，文件不上传、不持久化、不写账号。专项 6/6、全量单测 163/163、相关 lint、构建 52 页、词库/内容/质量检查通过。第一次构建类型检查失败后已修复并复跑成功。下一步启动 41982 临时预览，执行 API、Chrome 及 0.10 浏览器回归。
