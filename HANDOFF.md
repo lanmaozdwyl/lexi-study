@@ -110,3 +110,5 @@ npm run dev
 - 接手用 `git status --short --branch` 和 `git log -3 --oneline` 核对实际保存点，保留后续未提交修改，不使用 reset、clean 或 checkout 丢弃文件。
 - 每完成一个可独立验收的小阶段、改变目标、遇到阻塞或结束工作前，更新本文的进度、真实验证结果和下一步；总体范围变化同时更新 `PLAN.md`。
 - 中断后在同一项目新建对话，要求读取 `AGENTS.md`、`HANDOFF.md` 和 `PLAN.md`，核对保存点后接手；旧对话仍在写同一目录时，不要同时开始修改。
+
+- 0.9 集成 · 初始化 integration-v0.9。已挂接 /Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study，codex/integration-v0.9，基线 eb807bf，临时根 /tmp/lexi-integration-v0.9.2kUUxn，预留 41945。待核对四窗口收尾后复验。 详见 [集成记录](docs/parallel/integration.md)。

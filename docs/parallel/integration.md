@@ -154,3 +154,11 @@ A、B、C 分别是单个功能提交，D 包含 `2143d21`、`d2d768e`、`f3a798
 - 入口和版本已统一为 `0.6.0`。我的词书链接到导入页的两份 CSV，下载后由用户选择与确认。桌面和手机新增 AI 翻译，游客直接引导登录，归档词条保留草稿并提示重新选词。未增减依赖。
 - 集成后通过 `npm test`（65/65）、`npm run lint`、`npm run build`（含类型检查）、`npm run test:api`、`npm run test:wordbooks` 和 `npm run test:ai`。API 逐字节核对了两份下载及页面入口。账号、同步、备份仅用临时库，AI HTTP 仅用本地模拟服务。
 - 下一步：在隔离的 Chrome 上执行 PWA 更新、桌面和移动端用户流程，确认无会话过期、下载和版本保存正常，再更新 README/PLAN。
+
+## 0.9.0 四窗口集成 · 2026-12-13（洛杉矶）
+
+### 初始化 integration-v0.9
+
+- 协调聊天 01a26e6f-77a8-7b41-b5eb-a648272fe22c，已挂接 /Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study，codex/integration-v0.9 从 eb807bfc03f4e55b628eebdfedbae180add282a8 干净起步。遵循 study-framework 下 docs/parallel/v0.9-prompts.md 协调段。
+- 临时根 /tmp/lexi-integration-v0.9.2kUUxn，预览专用 database，LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 预留 http://127.0.0.1:41945。各复验用独立临时库、构建、账号和浏览器上下文。保留 3000、3847、41932、41941，主目录 e40dab0 原三项哈希与记录相同、无暂存。不开正式库，无迁移备份或推送。
+- 四聊天列表均 idle，待核对最终答复、现场和报告。通过后按 C、A、B、D 独立验收准确提交，再依次合并、连通入口、交叉测试及全量回归。断线按 docs/RECOVERY.md 复用此工作树，先核对旧写入者、状态、提交、合并现场、交接、临时库与进程，保留全部文件。开工本地轮数估计 1。
