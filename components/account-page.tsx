@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, Cloud, LogOut, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
-import { authenticate, queueLocalImport, refreshAndSync, signOut, useAccountSync } from "@/lib/account-sync";
+import { ArrowRight, Check, Cloud, Download, LogOut, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
+import { authenticate, queueLocalImport, refreshAndSync, requestAccountExport, signOut, useAccountSync } from "@/lib/account-sync";
 import { readLocalProgress, useStoredProgress } from "@/lib/study-progress";
+import styles from "./account-export.module.css";
 
 export function AccountPage() {
   const sync = useAccountSync();
   const progress = useStoredProgress();
   const [action, setAction] = useState<"signup" | "login">("signup");
-  const [busy, setBusy] = useState(false);
+  const [working, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const busy = working || exporting;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [imported, setImported] = useState(false);
@@ -40,6 +43,34 @@ export function AccountPage() {
     finally { setBusy(false); }
   }
 
+  async function exportLearningData() {
+    if (busy || !sync.account) return;
+    setExporting(true);
+    setError("");
+    setNotice("");
+    try {
+      const copy = await requestAccountExport(sync.account.id);
+      const content = new Blob([JSON.stringify(copy, null, 2), "\n"], { type: "application/json;charset=utf-8" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(content);
+      try {
+        link.href = url;
+        link.download = `lexi-study-export-${copy.exportedAt.replace(/[:.]/g, "-")}.json`;
+        document.body.append(link);
+        link.click();
+        setNotice("已发起 JSON 下载，请在浏览器的下载列表中确认并妥善保管。");
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      }
+    } catch (error) {
+      setError(error instanceof Error && !(error instanceof DOMException)
+        ? error.message : "无法保存文件。请检查浏览器下载权限后重试。");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return <div className="account-page">
     <section className="page-intro-row"><div><span className="section-kicker">你的学习空间</span><h1>账号与同步</h1><p className="page-lede">把每天的积累留在这里，换一台设备也能接着学。</p></div><span className="soft-chip"><ShieldCheck size={15} />独立账号 · 独立记录</span></section>
     <div className="account-grid">
@@ -51,7 +82,25 @@ export function AccountPage() {
           <div className={`sync-status ${sync.phase === "ready" && !sync.pending ? "synced" : ""}`}><Cloud size={18} /><div><strong>{sync.phase === "ready" && !sync.pending ? "记录已与服务器同步" : sync.phase === "syncing" ? "正在同步学习记录…" : sync.phase === "expired" ? "请重新登录以继续同步" : "等待恢复连接"}</strong><p>电脑与手机访问同一台服务器，登录相同账号即可接着学习。</p></div></div>
           {sync.phase === "expired" && <button type="button" className="button button-soft" onClick={() => { document.getElementById("reauth-form")?.scrollIntoView({ behavior: "smooth" }); }}>前往重新登录</button>}
           <div className="account-actions"><Link className="button button-primary" href="/study">继续学习<ArrowRight size={15} /></Link><button type="button" className="button button-quiet" disabled={busy} onClick={() => { void refreshAndSync(); }}><RefreshCw size={15} />立即同步</button><button type="button" className="button button-quiet" disabled={busy} onClick={logout}><LogOut size={15} />退出登录</button></div>
-          <div className="account-import"><h3>带入本地体验记录</h3><p>将本浏览器登录前的单词与活动记录合并到此账号，保留账号已有进度。重复带入不会重复累计次数。</p><button type="button" className="button button-soft" disabled={imported} onClick={() => {
+          <section className={styles.section} aria-labelledby="export-title">
+            <h3 id="export-title" className={styles.title}>保存学习数据副本</h3>
+            <p className={styles.description}>
+              下载前会先同步本浏览器的记录。JSON 文件包含当前账号在服务器上保存的学习进度和自定义词书（含已归档词书），不含未提交的草稿。
+            </p>
+            <p className={styles.description}>请妥善保管这份个人副本。目前不支持自动导入或恢复。</p>
+            {(sync.phase !== "ready" || sync.pending > 0) && (
+              <p className={styles.status} role="status">
+                {sync.phase === "expired" ? "请重新登录原账号，完成同步后再导出。"
+                  : sync.phase === "offline" ? "请恢复连接，点击“立即同步”后再导出。"
+                  : sync.phase === "syncing" ? "正在同步记录，完成后即可导出。"
+                  : `还有 ${sync.pending} 条待同步记录，点击导出后会先尝试同步。`}
+              </p>
+            )}
+            <button type="button" className="button button-soft" disabled={busy || sync.phase !== "ready"} onClick={exportLearningData}>
+              <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
+            </button>
+          </section>
+          <div className="account-import"><h3>带入本地体验记录</h3><p>将本浏览器登录前的单词与活动记录合并到此账号，保留账号已有进度。重复带入不会重复累计次数。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
             if (queueLocalImport(readLocalProgress())) { setImported(true); setNotice("本地记录已加入同步队列。"); }
           }}>{imported ? <><Check size={15} />已加入同步</> : "合并本地记录"}</button></div>
         </> : <><span className="section-kicker">从这里开始</span><h2>{action === "signup" ? "给积累一个家。" : "欢迎回来，接着学。"}</h2><p className="account-lede">{action === "signup" ? "创建账号，在这台服务器上保存你的学习记录。" : "登录后会载入账号进度，本地体验记录会另行保留。"}</p></>}

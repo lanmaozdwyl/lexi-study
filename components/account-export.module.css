@@ -1,0 +1,31 @@
+.section {
+  padding-top: 21px;
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.title {
+  margin: 0 0 9px;
+  color: #385d44;
+  font-size: 14px;
+}
+
+.description {
+  max-width: 640px;
+  margin: 0 0 9px;
+  color: #596f60;
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.status {
+  max-width: 640px;
+  margin: 0 0 12px;
+  color: #806235;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.section button {
+  margin-top: 6px;
+}
