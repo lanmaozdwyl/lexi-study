@@ -124,7 +124,7 @@
 - **截图**：保存在 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/`。分组窄屏 [320px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-320.png>)、标准手机 [390px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-390.png>)、桌面 [1280px](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/groups-1280.png>)；另有 [空组提示](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/empty-320.png>)、[长书名](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/long-title-320.png>)、[断网队列](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/queued-390.png>)、[归档状态](</tmp/lexi-spelling-review.GyLY5A/browser-final/spelling/archived-390.png>) 与填空页三尺寸截图。日志在同级 `browser-final/`。
 - **服务与隔离**：本机预览继续运行于 `http://127.0.0.1:41981/stats#spelling`，仅绑定回环地址，PID 691，构建 ID 如上。使用临时数据 `/tmp/lexi-spelling-review.GyLY5A/database` 和隔离模式。`/stats` HTTP 200。后续若停服，先核对监听 PID 与目录，再在本 worktree 用相同环境变量及 `next start --hostname 127.0.0.1 --port 41981` 恢复；不要原地重建被该服务使用的 `.next`。
 - **边界**：账号与词书为合成测试数据，临时目录可能被系统清理；浏览器尺寸和触控为 Chrome 模拟，未验真机、Safari/WKWebView、真实软键盘或正式账号。未读取、写入或备份正式数据库，未改主目录及其他工作树，未改 README/PLAN/依赖/版本/公共导航或 Service Worker，未合并、推送或发布。主目录原有两份 CSV 和 `tests/integration-browser.mjs` 的 SHA-256 与开工记录一致。
-- **本地轮数**：最终收尾前检查为 51 次模型响应本地估计，低于 80 次预警；服务端计数未核验。
+- **本地轮数**：最后一次收尾检查为 57 次模型响应本地估计，低于 80 次预警；服务端计数未核验。
 - **总协调下一步**：使用本分支 `codex/spelling-review` 最终 HEAD 做独立审阅，核对本报告、完整 diff 和专项证据。可由 `git rev-parse codex/spelling-review` 查询准确 SHA。未经审查不合并或清理本 worktree。
 
 - 第三轮脚本因先在已耗尽的纠正组查找题量输入框而超时，日志 `/tmp/lexi-spelling-review.GyLY5A/browser-final/spelling-review-final.log` 保留。界面在空组隐藏题量表单是预期状态；下一次先点有两词的 CET4 主动揭晓组，再填题量 2。尚未执行该轮之后的队列与隔离断言。
