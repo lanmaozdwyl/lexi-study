@@ -1,7 +1,8 @@
 import groups from "../content/second-examples.json" with { type: "json" };
+import workplace from "../content/workplace-second-examples.json" with { type: "json" };
 import type { WordItem } from "./study-data.ts";
 
-const examples = new Map(groups.map(group => [
+const examples = new Map([...groups, ...workplace].map(group => [
   group.bookId, new Map(group.examples.map(item => [item.wordId, item])),
 ]));
 

@@ -33,3 +33,9 @@
 候选提交 `21894f6`。新增 [职场补句](../../content/workplace-second-examples.json) 一组 50 条。按基线导入书号、词条 ID 取原词，另写具体动作和场景。W01 接待访客转为代收快递，W41 打包量转为看建房照片，W50 屋顶施工转为薪资谈判。逐题表和待审清单已齐，未作教师审校。W14 的参会者范围、W22 和 W50 的读法、W46 解析的推断强度等列入复审。实查 150 题共 450 个干扰项，尚未发现明确同义双答案，语境推断及题目难度仍待试做。
 
 首次临时审阅表对齐脚本误收三列候选索引而断言失败，按五列逐题表过滤后 150/150 与原拼写、音标、释义和干扰项相符，候选编号 11/11。Node 临时脚本用原真实导入结果核过新增 50/50 的绑定，300 个语境去重、单空、填回对照通过。基线三 CSV 和旧补句无差异。本地轮数估计 25。还未接入运行代码，下一步只扩展 secondExample 的输入和相应正向断言。
+
+## 4 · 三册第二句接入
+
+职场数据和复核提交 `d4dbaa1`。产品代码只在 [second-example.ts](../../lib/second-example.ts) 增加职场 JSON 输入。沿用精确 bookId、wordId、word 匹配及原详情和自测组件。旧 [second-example.test.ts](../../tests/second-example.test.ts) 仅把第三册改成同样的正向断言，未知版本、无书号及错误拼写仍逐词检查。
+
+`node --experimental-default-type=module --experimental-strip-types --test tests/second-example.test.ts tests/content-expansion.test.ts tests/starter-wordbooks.test.ts` 通过 18/18（legacy-unit.log）。`npm run test:wordbooks` 和 `npm run test:content` 仍通过 100 词和 250 句旧基线，分别见 legacy-wordbooks.log、legacy-content.log。下一步固化 300 句、11 候选、版本和旧数据测试。
