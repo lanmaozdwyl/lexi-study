@@ -1,6 +1,6 @@
 # 词舟项目交接
 
-最后核对日期：2026-12-12，America/Los_Angeles。本文用于新对话接手；与 `AGENTS.md`、`README.md`、`PLAN.md` 一起阅读，再核对实际代码、Git 与运行状态。
+最后核对日期：2026-12-13，America/Los_Angeles。本文用于新对话接手；与 `AGENTS.md`、`README.md`、`PLAN.md` 一起阅读，再核对实际代码、Git 与运行状态。
 
 ## 产品方向与重要决定
 
@@ -13,7 +13,8 @@
 
 ## 最新工作与下一步
 
-- 2026-12-13：确认 Android 实机 UI 验收可开始，但当前开发服务尚未开放局域网访问。`npm run dev --hostname 127.0.0.1 --port 3000` 对首页和 `/app` 返回 HTTP 200，监听地址为 `127.0.0.1:3000`；检查时 Mac 的局域网 IP 为 `192.168.43.108`。手机需与 Mac 在同一 Wi-Fi，先在运行开发服务的终端按 Ctrl+C，再运行 `npm run dev -- --hostname 0.0.0.0 --port 3000`，并在手机访问 `http://<Mac 当前局域网 IP>:3000`。局域网 IP 可能变化。建议先验收介绍页、学习空间、词书和导入页的显示、触控、软键盘遮挡与文件选择器；Android Chrome 实测尚未完成。
+- 2026-12-13：用户要求生成任何人都能打开的链接用于安卓验收。已用 Cloudflare Quick Tunnel 开通临时 HTTPS 预览，地址与停止方法见下方“当前运行状态”。可跨网络访问，无需重启 3000 服务。预览使用 v0.6.0 工作区快照（含当时两份 CSV 修改），不自动同步后续开发。排除了正式数据、`.env*` 和 Git 历史，未改动正式数据库。测试时使用访客或专用测试账号，不填写真实密码和敏感信息。
+- 临时目录最初软链接依赖导致 Turbopack 无法解析 Next.js，复制本地依赖后生产构建和类型检查通过。公网首页、`/app`、`/study`、`/wordbooks/import`、Manifest、`/sw.js` 和抽查的 CSS、JS 均返回 200。访客 `GET /api/account` 一次超时，重试返回 200 和空账号。同源空表单按预期返回 400，未注册账号。二维码已在本地反解核对。下一步核对浏览器操作及 Android Chrome 的触控、软键盘与文件选择。
 - 2026-12-12：为下一轮两窗口并行开发整理了 [双窗口任务提示词](docs/parallel/next-window-prompts.md)。新任务是 `offline-study`（准备过的词书可离线继续学习）与 `account-export`（导出当前账号学习数据 JSON），按 Service Worker/离线客户端代码与账号页面/API 分区，降低文件冲突。尚未创建窗口、worktree 或分支，也未实现功能。当前主目录已有 CSV 两处未提交修订和 `tests/integration-browser.mjs` 未跟踪文件，提示词明确要求保留且不得混入新任务。开始时须核对附件与 worktree 后从当时 main 基线创建独立 worktree；断线则用 `docs/RECOVERY.md` 接手原 worktree。当前聊天负责后续集成。
 - 集成基线 `c23aace`。四个任务已在独立目录收尾，已核对聊天状态、工作区、报告和分支提交，主目录开工时干净。进度和目录见 [集成记录](docs/parallel/integration.md)。
 - 协调窗口在四个分支上分别复查了单测、lint、生产构建和 API。集成版须单独回归。正式数据库无迁移，本次不修改实际学习数据，不重复备份。
@@ -27,7 +28,7 @@
 - 本轮开发预览 127.0.0.1:3404 已停止，使用的临时数据库保留在 `/tmp/lexi-browser-data.fYQVyO/`。当前仍有一个 3462 端口监听进程在本项目目录运行，并使用 `/private/tmp/lexi-integrated-3HkCfa/database/lexi.sqlite`；没有停止或修改它。项目工作区原有未跟踪 `tests/integration-browser.mjs` 本轮保持未改且未纳入提交。
 - 下一步：使用真正隔离的桌面 Chrome 复验 Service Worker 更新与离线提示，以及用户同意的登录后流程；随后按计划复核两份原创 CSV 的教学质量并决定 AI 服务配置方案。
 - 超限接替沿用 [恢复说明](docs/RECOVERY.md) 和 [分工](docs/PARALLEL.md)。本地轮数只供参考，历史上游 API 的模型不可用、轮数限制与 Git 保存状态分开排查。
-- 分阶段本地提交，沿用仓库已有作者身份，不改全局 Git 配置。当前无远程，未推送、发布或配置定时备份。
+- 分阶段本地提交，沿用仓库已有作者身份，不改全局 Git 配置。临时公开预览未涉及 Git 推送、正式部署或定时备份配置。
 
 ## 当前功能与边界
 
@@ -41,8 +42,9 @@
 
 ## 当前运行状态
 
-- 2026-12-13 实际检查：项目开发服务在 `127.0.0.1:3000` 运行，首页和 `/app` 均返回 HTTP 200；它只监听本机回环地址，安卓手机无法直接访问。检查时局域网 IP 为 `192.168.43.108`，地址可能变化。手机实测时需要重启为 `--hostname 0.0.0.0`，详见“最新工作与下一步”。
-- 没有已验证的公网域名或 HTTPS 地址。手机上的 localhost 指手机自身。
+- 2026-12-13 验证的临时入口为 <https://excessive-cottages-approve-roll.trycloudflare.com/>，直接学习可加 `/app`。只有本次隧道有效时可用。告知用户前须重新核对公网响应内容和本机进程，地址可能失效。Mac 需保持联网、唤醒和进程运行。Quick Tunnel 曾重连，重启通常更换域名，浏览器本地进度按域名隔离。尚无固定公网域名或自动启动配置。
+- 项目开发服务仍在 `127.0.0.1:3000`，未对外转发。公开预览单独在 `/tmp/lexi-public-preview.9B1Uid` 运行 `next start`，监听 `127.0.0.1:3404`。预览进程实际打开 `/tmp/lexi-public-data.b9CCpo/lexi.sqlite`，仅供临时测试。`LEXI_APP_ORIGIN` 对应隧道 HTTPS 源（不带末尾斜线）。勿将正式 data 目录用于临时预览。
+- 停止时先核对进程的命令、目录和端口，先停本次 cloudflared 再停 3404 预览，不动 3000。检查时 cloudflared PID 为 91106，Next.js PID 为 91211，PID 可能复用。若需重开，在确认端口归属后从预览目录用 `./cloudflared tunnel --url http://127.0.0.1:3404 --no-autoupdate` 取得新域名，配套更新独立预览的 `LEXI_APP_ORIGIN` 和二维码并复验。临时目录可能被系统清理。
 
 ## 实际验证结果
 
