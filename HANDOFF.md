@@ -13,7 +13,7 @@
 
 ## 最新工作与下一步
 
-- 2026-12-13 账号导出分支 `codex/account-export` 从 `e40dab0` 建立。初始化 `a210ffb`，详见 [账号导出记录](docs/parallel/account-export.md)。已验证当前会话的 JSON 下载、账号隔离、归档版本和完整进度，构建、lint 和临时库 API 通过。接口提交 `1ac56fe`。WIP 保存点已完成账号页和下载前后同步校验，专项、66/66 全套、lint、构建及临时库 API 均通过，待最后一次浏览器下载核验。
+- 2026-12-13 账号导出在 `codex/account-export` 完成，基线 `e40dab0`，初始化 `a210ffb`，接口 `1ac56fe`，客户端保存点 `1e407f7`。登录后在账号与同步页先同步、核对零待传及账号，再下载服务器 JSON 副本。66/66 单测、lint、构建、临时库 API 和隔离浏览器实际下载通过，已只读比对文件和临时数据库。3471 已停止，3000 保留。断网与并发仅自动化模拟，手机未验。详见 [账号导出记录](docs/parallel/account-export.md)，下一步由协调窗口集成和回归。
 
 - 2026-12-12：为下一轮两窗口并行开发整理了 [双窗口任务提示词](docs/parallel/next-window-prompts.md)。新任务是 `offline-study`（准备过的词书可离线继续学习）与 `account-export`（导出当前账号学习数据 JSON），按 Service Worker/离线客户端代码与账号页面/API 分区，降低文件冲突。尚未创建窗口、worktree 或分支，也未实现功能。当前主目录已有 CSV 两处未提交修订和 `tests/integration-browser.mjs` 未跟踪文件，提示词明确要求保留且不得混入新任务。开始时须核对附件与 worktree 后从当时 main 基线创建独立 worktree；断线则用 `docs/RECOVERY.md` 接手原 worktree。当前聊天负责后续集成。
 - 集成基线 `c23aace`。四个任务已在独立目录收尾，已核对聊天状态、工作区、报告和分支提交，主目录开工时干净。进度和目录见 [集成记录](docs/parallel/integration.md)。
