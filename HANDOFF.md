@@ -112,3 +112,5 @@ npm run dev
 - 中断后在同一项目新建对话，要求读取 `AGENTS.md`、`HANDOFF.md` 和 `PLAN.md`，核对保存点后接手；旧对话仍在写同一目录时，不要同时开始修改。
 
 - 0.9 集成 · 初始化 integration-v0.9。已挂接 /Users/lanmao/.codex/worktrees/integration-v0.9/lexi-study，codex/integration-v0.9，基线 eb807bf，临时根 /tmp/lexi-integration-v0.9.2kUUxn，预留 41945。待核对四窗口收尾后复验。 详见 [集成记录](docs/parallel/integration.md)。
+
+- 0.9 集成 · 独立审查四个已停止写入的开发分支。四个开发窗口确认收尾并二次核对，C 95、A 95、B 93、D 103 项单测及各自 lint、构建、API、词库、Chrome 专项均通过。进入逐项合并，重点处理 B/D 同步和大记录。 详见 [集成记录](docs/parallel/integration.md)。
