@@ -1,0 +1,44 @@
+# export-check · 个人导出文件的本机只读检查
+
+## 任务现场
+
+- 状态：WIP，初始化已完成，尚未开始功能开发。
+- 当前聊天：`01a26f99-7382-7f63-9e4a-704653d85fe8`。
+- 独立工作树：`/Users/lanmao/.codex/worktrees/export-check/lexi-study`。
+- 分支：`codex/export-check`。
+- 固定起点：`85511c9620d9dae5a38ae8c0109ec16538c33c7f`。
+- 临时根：`/tmp/lexi-export-check.lzm1I3`。测试数据库目录为 `/tmp/lexi-export-check.lzm1I3/database`，日志和截图分别放在 `logs/`、`screenshots/`。
+- 首选预览：`http://127.0.0.1:41982`，只绑定回环地址。初始化时端口空闲，没有启动服务。
+- 0.10.0 参考树：`/Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study`。已读取本轮提示词、项目交接、README、计划、并行与恢复说明、集成报告。参考树当前提交为 `b8511a6ac87ab377164d914728192e8ad2bd1ed0`，本任务仍固定从指定完整验收基线创建。
+
+## 初始化核对与保护范围
+
+- `git worktree list --porcelain` 中没有 export-check 工作树，`codex/export-check` 分支不存在，没有同名任务报告或已保存附件。本工作树已创建并挂接到当前聊天。
+- 基线提交作者为 `lanmao <lanmao@lanmaodeMac-mini.local>`，工作树初始状态干净，HEAD 与固定起点一致。
+- 主目录的两份 CSV 与 `tests/integration-browser.mjs` 保持原样。SHA-256 分别为 `86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6`、`a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d`、`4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200`，与 0.10 集成记录一致。没有复制或暂存这些文件。
+- 初始化检查发现 41982 空闲。既有 41965 与 41945 监听服务保持不变。
+- 仅使用本任务生成的虚构夹具和临时账号。不开正式数据库，不改导出协议、同步、API 或拦截逻辑。被选文件的正文不得上传、持久化、写入账号或日志。
+
+## 交付范围与验收
+
+交付 `/account/check-export` 页面及账号页最小入口，允许用户主动选择本地 JSON，检查 `schemaVersion: 1` 和 `progress.version: 2`，兼容可选字段缺失的旧文件。以最少摘要展示格式、导出时间、修订号、词书与归档数、历史词数、待巩固数，以及计划和拼写字段是否存在。账号不符时明确提示且不展开私人明细。明确检查范围，不声称远端最新或可完整恢复。
+
+选择本机内存处理，设定并说明文件大小上限。离开页面、退出、换号、过期、清除及重新选文件时丢弃旧结果，并处理异步读取竞态。覆盖 UTF-8、非 JSON、缺字段、类型错误、未知版本和不一致计数。无上传、自动导入、恢复、浏览器持久存储、账号写入及原文记录。
+
+使用虚构夹具和本任务真实下载复核原账号、其他账号、空记录、归档、无可选字段及损坏文件。对照检查前后 revision、完整进度、队列和本地存储，并验证没有文件内容外发。复跑 `offline-export`、`integration-v010` 与新增浏览器专项。执行 `npm test`、`npm run lint`、`npm run build`、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality`，并用隔离 Chrome 检查 320、390、1280px、键盘与触控，保存截图与失败重试记录。
+
+## 阶段记录
+
+### 阶段 0 · 建立隔离现场
+
+- 已完成：从固定基线创建分支和工作树，创建临时根，挂接当前聊天，核对基线、端口和主目录原有未提交项，建立本报告并更新本树 `HANDOFF.md`。
+- 本阶段验证：Git 初始状态干净；SHA-256 与 0.10 集成报告一致；41982 未监听。尚未安装依赖或启动测试服务。
+- 初始化提交：待保存。
+
+### 下一阶段
+
+先检查本报告与 `HANDOFF.md` 的差异并做初始化提交，再在本树执行 `npm ci --offline --no-audit --no-fund`。阅读 README 的导出格式、现有账号导出路由、`tests/account-export.test.ts`，并根据相关代码读取已安装 Next.js App Router 文档后开始实现。此后每个独立验收阶段先更新本报告与 HANDOFF，再仅提交该阶段相关文件。
+
+## 恢复方法
+
+中断后继续使用本报告、当前 worktree、临时根和分支，不从主目录重建。先检查 `git status -sb -uall`、暂存与未暂存差异、当前 HEAD、端口 41982、相关进程和临时数据库；保留所有现存文件。仅终止本任务自己启动的服务。页面开发期间若有失败，记录复现、修复和重试结果后再推进。最终提交后停止所有本任务写入，报告准确提交、未提交项、测试、截图、服务状态与验收边界，等待总协调窗口独立审查。
