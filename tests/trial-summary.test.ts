@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -211,9 +211,14 @@ test("build scan requires a complete site and detects summary markers in public 
       await writeFile(join(dir, path), "fixture");
     }
     assert.equal((await verifySummaryIsolation(dir)).summaryFiles, 5);
+    const root = await realpath(dir);
+    const manifest = join(dir, ".next/required-server-files.json");
+    await writeFile(manifest, JSON.stringify({ root, appDir: root, repoRoot: root, outputFileTracingRoot: root }));
+    assert.equal((await verifySummaryIsolation(dir)).summaryFiles, 6);
     for (const [where, marker] of [
       [".next/static/app.js", "lexi-trial-summary"], [".next/server/page.rsc", "\\u76f2测结果汇总"],
       ["public/sw.js", materials.materialsSha256], [".next/manifest.json", "trial-summary.html"],
+      [".next/required-server-files.json", JSON.stringify({ root, appDir: join(root, "tools/trial-summary") })],
     ]) {
       await writeFile(join(dir, where), marker);
       await assert.rejects(verifySummaryIsolation(dir), /汇总标记/);

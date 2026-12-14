@@ -37,3 +37,9 @@
 - 原 content-trial 和 content-quality 单测 15/15，合并汇总专项后 23/23，通过 ESLint 文件检查。原 content-trial-browser.mjs 通过，15 张图在 content-trial-shots，脚本另在系统临时根自动生成副本，见 logs/old-browser.log。新脚本实际打开上面两份独立 HTML，离线 Chrome 159.0.8154.59，独立上下文。首次使用原生选择框 ArrowDown 未选中 D05，失败留在 logs/summary-browser-1.log 和 browser-U5qMf7。单独复现后改用原生键盘前缀定位，保留原断言。logs/summary-browser-2.log 通过。browser-50JD3A 保留 18 张分段图、两份旧工具实际演示、改名合成副本和两次下载。抽看 320、390、1280 表格和拒绝提示，未见先前的长图重复。
 - 同种子两份演示，一完整一部分，改名重复另列。44 个计划题次，单选命中 22/23，双选含目标 1/1，未命中 1/24，无法判断 1、跳过 1、未作答 18（各以 44 为分母）。自选 review 均为独立标识的合成输入，未收集人工意见。8 类异常、重选、超限、迟到读取、一键清空、刷新、键盘与模拟触控通过。两页除各自本地 HTML 外未观察到请求或 WebSocket。检查了 Cookie、两类 Web Storage、IndexedDB 和缓存，均为空。
 - 轮数上次本地估计 33。待从准确功能提交做通用回归、生产隔离扫描、站点 content-quality 浏览器与最终现场复核。
+
+## 阶段四 · 生产构建与扫描纠正
+
+- 从 2ececa64c91b720fcce52b22491abbd474a13523 在任务根 final 独立导出并离线安装。npm test 197/197、lint、生产构建 52/52、tsc --noEmit、临时 API 57793、wordbooks、content、quality、本机模拟 AI 和专项 8+15 均通过。四个公开外壳哈希一致。旧候选检查通过 1020 项。日志见 logs/final-*.log、logs/initial-baseline-scan.log。
+- **新增扫描首次失败**。final/.next/required-server-files.js 和 .json 分别有 4 个 Next 构建根目录值含任务名。logs/paths-analysis.log 记录所有命中，移除真实目录值后 0 个，未发现工具文件。修正为只在这两份清单的四个路径字段匹配完整真实根目录时忽略，仍检查相对路径、标记、摘要与 UI 文本。新增同清单出现工具路径的负例。未改旧检查。
+- 同一构建 Ul2QcYIb_DdlfN3GuHAFn 修正复扫 1029 项及候选 1020 项通过，专项 8/8、文件级 ESLint 和 tsc 通过。见 logs/scan-*.log。轮数本地估计 41。下一步换新副本复验修正后的完整提交，执行三套浏览器并核对进程和现场。

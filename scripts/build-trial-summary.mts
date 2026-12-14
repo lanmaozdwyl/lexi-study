@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { lstat, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildTrialDataset } from "./build-content-trial.mts";
 import { verifyTrialIsolation } from "./verify-content-trial-build.mts";
@@ -44,6 +44,7 @@ export async function verifySummaryIsolation(root: string) {
   const trial = await verifyTrialIsolation(root);
   const markers = ["trial-summary", "盲测结果汇总", "选择匿名 JSON", digest];
   const build = join(root, ".next");
+  const quotedRoot = JSON.stringify(await realpath(root));
   const files = (await readdir(build, { withFileTypes: true }))
     .filter(entry => entry.isFile()).map(entry => join(build, entry.name));
   for (const dir of [join(build, "static"), join(build, "server"), join(root, "public")]) {
@@ -52,9 +53,15 @@ export async function verifySummaryIsolation(root: string) {
     }
   }
   for (const file of files) {
-    const text = (await readFile(file, "utf8")).replace(/\\u([0-9a-f]{4})/gi,
+    let text = (await readFile(file, "utf8")).replace(/\\u([0-9a-f]{4})/gi,
       (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-    assert.ok(!markers.some(token => text.includes(token) || basename(file).includes(token)),
+    // Next records the checkout's absolute path in the two server manifests.
+    // Mask only exact root values, never paths to files or tool directories.
+    if (/^required-server-files\.(js|json)$/.test(relative(build, file))) {
+      text = text.replace(/"(?:outputFileTracingRoot|root|repoRoot|appDir)"\s*:\s*("[^"]*")/g,
+        (entry, value) => value === quotedRoot ? "" : entry);
+    }
+    assert.ok(!markers.some(token => text.includes(token) || relative(root, file).includes(token)),
       "站点构建中发现盲测汇总标记 " + file);
   }
   return { trial, summaryFiles: files.length };
