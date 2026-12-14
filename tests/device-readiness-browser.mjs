@@ -25,7 +25,7 @@ const toggle = tab => button(tab, "检查这台设备");
 const retry = tab => button(tab, "重新检查");
 const display = tab => tab.locator("#device-check");
 const values = tab => display(tab).locator("dd").allTextContents();
-const text = (tab, value) => display(tab).getByText(value, { exact: true }).waitFor();
+const text = (tab, value) => display(tab).getByText(value, { exact: true }).first().waitFor();
 async function until(test, message) {
   for (let i = 0; i < 160; i++) {
     if (await test()) return;
@@ -106,11 +106,15 @@ async function state(tab) {
 // Observe direct effects as well as net changes. Existing background sync,
 // setup, deliberate offline transitions and fixture reads stay outside the window.
 async function readOnly(tab, action, label, expected, signedIn = true) {
-  await delay(150);
+  // Bring the control into view before measuring. Next prefetches unrelated
+  // library links on scroll. Keep the request assertion strict during clicks.
+  const control = await display(tab).isVisible() ? retry(tab) : toggle(tab);
+  await control.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await delay(650);
   const before = await state(tab);
   const remote = signedIn && await server(tab);
   const traffic = [];
-  const request = req => traffic.push([req.method(), new URL(req.url()).pathname]);
+  const request = req => traffic.push([req.method(), new URL(req.url()).pathname, req.headers()["next-router-prefetch"]]);
   const navigate = () => traffic.push("navigation");
   await tab.evaluate(() => {
     const unexpected = [];
@@ -231,7 +235,9 @@ async function mobile() {
     "trail,小路,The trail leads to the beach.,椅子,外套,糖",
   ].join("\n");
   await tab.goto("/wordbooks/import");
+  await tab.locator(".sync-badge:visible").filter({ hasText: "已同步" }).waitFor();
   await tab.getByLabel("选择 CSV 或 TSV 词表").setInputFiles({ name: "fixture.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await tab.getByText("fixture.csv", { exact: true }).waitFor();
   await tab.getByLabel("词书名称").fill(title);
   await tab.getByLabel("内容来源").fill("本机边界测试");
   await tab.getByRole("checkbox").check();
@@ -336,7 +342,7 @@ async function mobile() {
   await peer.close();
   assert.equal((await context.request.delete("/api/account", { headers, data: {} })).status(), 200);
   await context.setOffline(false);
-  await tab.locator("#offline").getByText(/登录已过期/).waitFor();
+  await tab.locator("#offline > p").filter({ hasText: /登录已过期/ }).waitFor();
   if (!(await display(tab).isVisible())) await toggle(tab).tap();
   await text(tab, "登录已过期");
   assert.deepEqual((await values(tab)).slice(3, 5), ["未知", "未知"]);
