@@ -73,7 +73,13 @@ export function Training({ initial, onExit, ...review }: Props) {
     </div>
   </section>;
 
-  return <div className={styles.exercise}>
+  return <div className={styles.exercise} onClickCapture={event => {
+    // A double-click on retry can land its second click on the new question.
+    if (retry && index === 0 && !answer && event.detail > 1) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }}>
     <div className={styles.row}>
       <h1 tabIndex={-1} ref={heading}>
         {retry ? "重练 " + retry : "专项练习"}<span>第 {index + 1} / {total} 题</span>
