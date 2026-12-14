@@ -1,0 +1,10 @@
+# 词舟 0.13.0 窗口 B · report-overlap
+
+## 开工与恢复 · 2026-12-14 07:54 洛杉矶
+
+- 任务为在 /reports 的周报中展开「对照两周词条」。仅聊天 01a27541-439f-7f23-bb2b-33afc9d52e1f 执行。已核查聊天、空附件、worktree、分支、三类改动、提交、报告、临时根与监听。无同任务旧现场。主仓库 main 4695265 暂存为空，参考树 codex/integration-v0.12 在 d30f61c，干净。指令见 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study/docs/parallel/v0.13-prompts.md 的窗口 B。
+- 从完整验收提交 fc1a4f97e0a3a66d369a71d769f63f03d7c88787 新建并挂接 /Users/lanmao/.codex/worktrees/report-overlap/lexi-study，分支 codex/report-overlap。初始 HEAD 等于基线，工作区与暂存干净，无未完合并。只改本报告、HANDOFF.md、components/study-reports/，新增 lib/report-overlap.ts、tests/report-overlap.test.ts 和 tests/report-overlap-browser.mjs。保留公共入口、统计、原测试、依赖、版本、SW、协议及服务端。
+- 新根 /tmp/lexi-report-overlap.xHI0Pn，仅在此放日志、截图和临时账号库。LEXI_DATA_DIR=/tmp/lexi-report-overlap.xHI0Pn/database，LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 同为 http://127.0.0.1:42032，LEXI_ISOLATED_PREVIEW=1。42032 空闲，未启服务。开工 lsof 和 netstat 在指定旧端口中仅见 3000、41961 监听。所有既有服务与工作树原样保留。无正式数据读写、迁移或备份。
+- 主树三项只读哈希保存在根下 main.sha，daily-life-50.csv 为 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6，study-campus-50.csv 为 a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d，未跟踪 tests/integration-browser.mjs 为 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200。
+- WIP，开工轮数本地估计 3，未验收。先离线安装、读本树 Next 指南、周报代码及原测试。核实日期截断、按 ID 去重、无日期/归档/不可识别边界，验证账号切换与只读性。待通用九项、专项和五套隔离 Chrome，含三种宽度、键盘及触控。只用模拟 AI。
+- 中断先确认本窗口停写，复用本树和临时根。核查 git status -sb -uall、git diff、git diff --cached、git log -5 --oneline、git rev-parse HEAD、端口归属、构建、日志及最新交接。保留未提交文件与忽略的本地依赖和构建，禁止重建覆盖在用服务。每阶段审查差异、暂存和本地提交，交总协调独立审阅。
