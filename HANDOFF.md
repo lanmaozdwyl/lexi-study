@@ -540,3 +540,4 @@ npm run dev
 - 功能 0f54d43。浏览器初测 320px 换日遇原链接预取，收起对照区也可复现。调整测试预加载视口后六个零请求零写入区间、三宽度、换号、离线 1 条待传和完整导出对照通过。见 logs/try1.log、mobile-control.log、try2.log 与 shots/try2。WIP，待补查键盘焦点和独立全验。
 - 浏览器测试 5456b8d 后补查发现键盘加载最后一批会跳过新词。已修复并验证中间批、末批及归档行焦点，定向 lint、tsc、生产构建与 Chrome 专项通过。本树 97077、99733 均已从直接句柄停止。WIP，待固定提交独立全验。
 - 最终功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c 在临时根 final 独立离线安装、219/219、专项 5/5、原统计周报与计划 41/41、lint、构建 52/52、类型、API、词库、内容、质量、模拟 AI 全通过。主树三项哈希一致。42032 空闲，待五套 Chrome 最终复验。
+- **窗口 B 已通过本机验收，停止开发写入，等待总协调窗口审阅。** 功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c，之后仅交接，最终提交用 git rev-parse codex/report-overlap 获取。final 的 study-reports、study-planner、integration-v010、integration-v012、report-overlap 五套 Chrome 全通过，外壳 40/40、截图 39 张、六段只读检查和同页跨时区及 508 词满容量复验均过。证据见[窗口报告](docs/parallel/report-overlap.md)、/tmp/lexi-report-overlap.xHI0Pn/logs/final 和 shots/final。已停 1323，42032 已释放，无本窗口常驻服务。原服务和主树三项均保留。触控限 Chrome 模拟，真机与 Safari 未验。

@@ -36,3 +36,29 @@
 - 功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c。git archive 精确提交到临时根 final，独立 npm ci --offline --no-audit --no-fund，使用开工段双 origin、临时库和隔离标志，NEXT_TELEMETRY_DISABLED=1。所有命令在 final 内执行，证据在 logs/final/source、results 和同名 .log，原 ESLint peer 警告未改依赖。
 - npm test 219/219，失败、跳过、取消均 0。node --experimental-default-type=module --experimental-strip-types --test tests/report-overlap.test.ts 5/5，原 tests/study-{reports,insights,engine,planner,planner-sync}.test.ts 用同一命令复验 41/41，专项已含在 219 中。npm run lint、npm run build（52/52，构建 qeEj53k2wQlB8F3EuKLK7）、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（临时回环 57490，原脚本自管库）、npm run test:wordbooks、npm run test:content、npm run test:quality、npm run test:ai 全部成功。三册 150 词、300 语境和 11 道候选校验通过。只用本地模拟响应，未调用真实模型。外壳和主目录三项哈希复核一致。
 - 当前 42032 空闲。WIP，待 final 内串行运行五套浏览器验收并检查进程与差异。
+
+## 窗口 B 本机验收通过 · 2026-12-14 洛杉矶
+
+**本节提交后停止开发写入，等待总协调窗口审阅。** 功能与测试固定为 `53cb51b0fa01bb018bb9cbd3f4bc172f5247564c`，通用验收文档 f02e814，之后只追加本报告和 HANDOFF.md。最终交接提交用 `git rev-parse codex/report-overlap` 核对。无待修失败或待提交文件。
+
+### 独立浏览器复验
+
+- final 的生产服务由本窗口使用 `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 42032` 启动，/reports HTTP 200。已核实本窗口 PID 1323、构建、目录、监听和临时库（logs/final/owner）。只用临时账号和独立浏览器上下文。按开工段环境另设 LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright，LEXI_PWA_CHROME 指向 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome。
+- 复跑方法为在无人使用的独立构建中，依次为下表每套建立独立截图目录，将 LEXI_REPORTS_SHOTS、LEXI_PLANNER_SHOTS、LEXI_INTEGRATION_SHOTS、LEXI_OVERLAP_SHOTS 设为该套目录，运行 `node --experimental-default-type=module --experimental-strip-types tests/<名称>-browser.mjs`。勿与其他套或展示服务共用构建。正式交接日志见 /tmp/lexi-report-overlap.xHI0Pn/logs/final/results 和同名 .log，截图在 /tmp/lexi-report-overlap.xHI0Pn/shots/final/<名称>/。
+
+|名称|Chrome 159.0.8154.59 结果|
+|---|---|
+|study-reports|通过，原日周、日历、归档、换号和过期，待传补传 25→26|
+|study-planner|通过，计划、拼写、双端与导出|
+|integration-v010|通过，报告进入专项、键盘重试、离线续答和导出|
+|integration-v012|通过，重练、离线补传 5→6、真实下载两份及换号|
+|report-overlap|通过，阶段三场景及键盘焦点全部复验，6 个区间零页面请求、零 Storage 写入，完整导出除生成时刻、进度、修订和队列不变|
+
+- 每套前后用 `shasum -a 256 -c` 核对 public 下 sw.js、offline.html、offline-store.js、offline-study.js，40/40 一致。五套共 39 张截图，logs/final/screens.sha 逐项复核通过。对照截图包括 overlap-320、overlap-390、overlap-1280、archived-390、undated-320、monday-390、disjoint-390。实测键盘、模拟触控、长词换行与页面宽度。
+- 额外同页复验使用 Chrome 时区模拟，2024-03-10T18:00Z 从洛杉矶周日切到上海周一再切回，每次将浏览器模拟时钟推进 31 秒，原周报刷新后面板折叠，重开依次 3、1、3 条，存储未变（logs/final/zone-live.log）。满容量合成游客用 5 本各 100 词及内置 8 词，两周全重合，390px 键盘连续 63 批后 508 个唯一详情链接、折叠移除、进度一致（logs/final/capacity.log 和 shots/capacity-390.png）。
+
+### 交接与限制
+
+- 只对照已有正式选择题的日期和 ID，含本机暂存进度。缺日期不推算，不以无记录判断遗忘。上游已清理的历史无法还原。归档与仍能传到对照区的未知记录只列状态，未知分支为合成单测。日期变化沿用原报告刷新节奏。零请求指隔离的对照操作区间，站点仍有原同步、其他入口视口预取和用户主动进入详情的导航。触控与时区为桌面 Chrome 模拟，未验真实手机、Safari 或系统安装。
+- 已经从本窗口直接句柄停止 1323，实测 42032 可重新绑定。开发预览、临时 API 和模拟 AI 已结束，无本窗口常驻服务。指定旧端口中开工与收尾仅观察到 3000、41961 在监听，均保留，未启停其他服务。主目录两份 CSV 和未跟踪脚本 SHA-256 一致，暂存为空。保留工作树、本树忽略的 node_modules 与 .next 及整个临时根，临时目录可能被系统回收。未使用正式库、切换主站、合入 main、推送或发布。
+- 收尾检查轮数本地估计 50，未达 80 预警。下一步由总协调按本分支准确交接提交从共同基线检查 8 个文件，独立归档复验，保留各窗口 HANDOFF 记录。公共版本仍为 0.12.0，版本、入口及集成统一由协调窗口处理。
