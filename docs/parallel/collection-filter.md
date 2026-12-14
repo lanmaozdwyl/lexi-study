@@ -36,3 +36,41 @@
 上一阶段 `572678baf8badd8dfa7d2909c84d0c27b3547a36`。filter-3 用另一账号的合成词条，先确认仅两个选项，再在结果页从同账号导入一本书，勾选重练实际出现第三个选项。跨标签归档后等待本轮清理超时，证实开练时书目快照漏掉后加选项。现由两个入口共用的会话逻辑跟踪后续新增或恢复的在用书目，新增不重置答题，移除则在渲染前结束本轮。合并归档信息，避免重复说明，保留原筛选。
 
 子进程 3071 已核实停止，随后本树 ESLint、tsc 和生产重建 NZxF_5Kyf_hrayivrhfzd 通过。filter-4 在 3946 独立服务通过完整新增脚本及 13 张截图，验证新书归档后重新开始实际只剩两个选项。新增场景中第二账号仅有测试导入和界面归档，修订 1→3，正式作答不变。两轮外壳 SHA 一致，服务已停。待从准确提交独立导出并重跑通用及五套 Chrome。
+
+<a id="collection-filter-final"></a>
+
+## 2026-12-14 · 窗口 A 本机验收完成，待总协调审阅
+
+最终功能与测试提交 `c925116ba148e8527d99d7f04bec14b9772f5936`，收尾只更新此报告和本树交接。准确收尾提交用 `git log -1 --format=%H codex/collection-filter` 核对。共同基线 `fc1a4f97e0a3a66d369a71d769f63f03d7c88787`。开工至此沿用基线作者。最终验收覆盖上文 WIP，窗口 A 无待修阻塞。
+
+### 已交付
+
+- `components/word-collection/collection-page.tsx` 与 `collection.module.css` 增加练习区和提示。原范围、搜索、词书、熟悉度共同筛选。默认文字，支持听音和混合。在 /collection 点“练习筛选结果”直接开始，保留原 /practice 和带 book 的链接。清除、退出、原筛选与分页恢复、不可用占位均已实测。
+- `lib/collection-filter.ts` 复用原专项逻辑，按 ID 处理全部命中词，可练数量与本轮题量分开，至多随机 100 题。只有在用词条能提供选项，词书只限制目标。开始时复读进度，校验账号、命中集合和实际题量。命中不同就提示重新确认。选词和结果仅在当前页内存中。未新增持久化、API、查询参数、同步操作或日志。原单词详情仍用单个词条 ID 和可选来源书号。
+- `components/focus-practice/practice.tsx` 和新增的 `session.ts` 共享访问检查、离页清理与归档保护。复用原 Training 和结果控件，无第二套判分逻辑。新增 `tests/collection-filter.test.ts` 和 `tests/collection-filter-browser.mjs`。加上本报告和 HANDOFF.md，相对基线仅 9 个授权文件。共享导航、版本 0.12.0、依赖、原测试、公共外壳、服务端和协议均未修改。
+
+### 最终独立验证
+
+从准确功能提交以 git archive 导出到 `/tmp/lexi-collection-filter.gR1uUG/final/site`，独立离线安装，构建 ID `kkef2uU2M5Y3AjpwVo76w`。收尾文档前与工作树逐一核对 283 个跟踪文件，字节一致。沿用开工声明的临时库、双 origin 和隔离标志，每套新 Chrome 上下文及临时数据。以下结果只对应本任务提交。
+
+|核验|结果|
+|---|---|
+|npm ci --offline --no-audit --no-fund|通过，保留原 ESLint peer 警告|
+|npm test|219/219，失败、取消和跳过均 0|
+|node --experimental-default-type=module --experimental-strip-types --test tests/collection-filter.test.ts|5/5，已包含在总数|
+|npm run lint、npm run build、node node_modules/typescript/bin/tsc --noEmit|全部通过，52/52 页|
+|npm run test:api|通过，脚本自建临时库与回环 61002，含临时备份检查|
+|npm run test:wordbooks、npm run test:content、npm run test:quality|全部通过，三册 150 词、300 个可挖空语境|
+|npm run test:ai|仅本机注入响应，真实调用 0 次|
+|Chrome 159.0.8154.59|word-collection、focus-practice、practice-recap、integration-v012、collection-filter 串行 5/5 通过|
+|外壳与截图|四项外壳每套前后逐一与基线比对，40/40 一致。53 张 PNG 校验通过，320/390/1280px 各 16/23/14 张。新增脚本 13 张，抽看布局与归档提示|
+
+浏览器使用 `LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright`，`LEXI_PWA_CHROME=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。站点命令 `NODE_ENV=production node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 42031`。逐套执行 `node --experimental-default-type=module --experimental-strip-types tests/<代号>-browser.mjs`，LEXI_PWA_SHOTS 与 LEXI_INTEGRATION_SHOTS 指向各自的 final/browser/<代号> 目录。上述脚本均不改写外壳。HTTP /collection 200。最终进程 4975 在启动和停止前均核实 cwd 与监听，只结束本次直接启动的进程，42031 已释放，无本任务运行中服务或长操作。
+
+最终证据均在临时根下。final/commit、final/results、final/*.log、final/browser/results、final/browser/*.log、final/browser/shell.sha、final/shots.sha 及 final/browser/collection-filter/。保留早期失败 filter-1、filter-3 和纠正后的 filter-2、filter-4。最终新增专项复现全部通过，答题和重练期间两账号进度、修订、导出、目标、排期、拼写、存储与队列一致。三次真实下载，七个不同的显式界面操作仅为收藏、自评和归档恢复。新增词书的准备由测试接口单独完成。请求与控制台抽查合成标记，最终服务与专项日志未见搜索标记或抽查内容。
+
+### 限制和接手
+
+- 沿用专项规则，开始后固定本轮词条，收藏与自评单独保存，重新选词按最新状态筛选。为避免显示失效选项，练习期间观察到在用书目减少即结束本轮，可能包括未直接出题的书。完全断网时服务端过期或异端归档须等本机收到变化才能识别。弱网为延迟真实账号请求及模拟断网。新脚本禁用语音验证回退，原专项另测本机美式和英式朗读完成。Chrome 窄屏及触控仿真不覆盖真机、Safari 或系统安装。没有评估教学语义准确性。
+- 主目录三项原文件 SHA-256 开工及收尾一致，原两处修改和一个未跟踪文件保留，未复制或暂存。仅观察旧监听，不启停其他服务。保留本树忽略的依赖、类型文件与构建及独立临时根，临时目录可能被系统清理。不接触正式库，不切站，不合 main，不推送、不发布。收尾前轮数本地估计 55 次，未触发 80 次预警，非网关计数。
+- **本窗口已停止开发写入，等待总协调窗口独立审阅。** 核对 `git status -sb -uall`、`git log -7 --oneline` 及本轮最终回复给出的分支头。协调窗口在所有任务明确停写后按本轮提示词独立验收，保留双方交接，再决定是否纳入。
