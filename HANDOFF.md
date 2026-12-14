@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+### 0.12.0 已纳入 A · practice-recap
+
+66407c75a2c01f01c44b868411373646582c923d 合并态 201/201 和专项回归通过。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。下步为B 导出对照。详见[集成记录](docs/parallel/integration.md#v012-start)。
+
 ### 0.12.0 已纳入 C · trial-summary
 
 f45cc2ba4235ec21ee361aad14aa86962e4da18b 合并态 197/197 和专项回归通过。自动合并，无冲突。下步为A 自选重练。详见[集成记录](docs/parallel/integration.md#v012-start)。
@@ -474,3 +478,15 @@ npm run dev
 - 阶段三已在任务根生成 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)。[使用说明](docs/trial-summary.md) 和浏览器测试完成。三项专项合跑 23/23。原盲测浏览器通过，新增专项修正键盘选择后通过。两份实际演示及合成夹具、下载回读、零外发和三宽度截图在 browser-50JD3A。未做真人盲测。待生产回归与站点隔离检查。
 - 阶段四首次独立副本 197/197、生产 52/52 和通用检查通过。新扫描初次误报 Next 清单的任务根绝对路径，已仅排除四个字段中的精确根值，补测真实工具路径仍会被发现。复扫 1029 项和候选检查 1020 项通过，详见报告。下一步以修正提交最终复验。
 - **已通过本机验收，停止开发写入。** 固定功能提交 `4d5f72e19ed39177150e7c8d5ecc7a270f7bbfb5`，此后仅交接。任务根 accepted 独立复验 197/197、构建 52/52、lint、tsc、API、词库、内容、质量、模拟 AI、专项 8+15、两类隔离扫描和三套 Chrome 全通过。41993 与临时 API 均已停，保留其他服务。成品 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)，演示、合成测试与 18 张截图在 browser-3CAxJQ。只用模拟触控，未验真机或真人盲测。主目录保护项不变。参见[任务报告](docs/parallel/trial-summary.md)和[生成方法](docs/trial-summary.md)。等待总协调按准确分支头独立审查。
+
+## 0.12.0 · 窗口 A · practice-recap
+
+- 2026-12-14（洛杉矶），WIP。专项结果自选词条与切换题型重练。独立树 `/Users/lanmao/.codex/worktrees/practice-recap/lexi-study`，codex/practice-recap 从 f858dcf5ae3f665b6edb8875230f775bf84041fb 起，已挂接。临时根 `/tmp/lexi-practice-recap.Vl7b9f`，独立 database，预留 127.0.0.1:41991，未启服务。已核对主树原三项与现场，待离线安装、阅读、基线复测及实施。接手须先确认旧窗口停写，复用本树与临时根，详见[专项报告](docs/parallel/practice-recap.md)。
+- 4c2d7cb 后离线安装，原专项 9/9、52 页构建和 Chrome 通过，额外验证整轮 3 题重练。已从本窗口句柄停止基线 41991。下一步实现按 ID 取交集、重新组题及专项单测。
+- e93bcd3 后完成自选重练组题和四项单测。专项合计 13/13，定向 ESLint 和 tsc 通过。按可见 ID 重新组题，混合从文字起。待接入结果页，验证离页与身份清理。
+- e03d8cf 后接入自选重练。首次标签覆盖复选框，已修正并复验 320/390/1280、触控及键盘。13/13、ESLint、类型及构建通过，41991 本树 PID 54237 暂供测试，禁止在用重建。下一步补双账号、双标签和离线验证。
+- WIP。ef65a8d 后新增浏览器用例，发现双击重练时第二次点击可能揭晓新题。已记录事件和失败，已停 54237。待修复和补验。
+- 67c9627 的双击穿透已修复。13/13、类型、定向 ESLint、构建及断网三题型初验通过，双账号修订号 8 和 0 不变。41991 由本树 PID 55085 临时使用，下一步补非空队列、归档与换号回归。
+- 42778d8 后专项浏览器通过，非空队列、双标签归档与恢复、题量不足、详情返回、刷新、退出、过期重登及换号均验证。修正归档当前词书会回到 daily 的测试预期。55085 已停，待独立复跑。
+- 固定 0cf39a1262bbca9c6f92113331d3831408fafd73 的独立 final 副本安装、193/193 单测、两专项、lint、52 页构建、类型、API、三项内容和模拟 AI 已通过。待五套 Chrome 回归及现场收尾。
+- **2026-12-14 窗口 A 验收通过，本节提交后停止开发写入，待协调窗口独立审查。** 功能和测试 0cf39a1262bbca9c6f92113331d3831408fafd73，后续仅交接。五套 Chrome 全通过，外壳哈希 40/40，另验 100 词、触控连点、访客和双账号进度。保留[本机预览](http://127.0.0.1:41991/practice?scope=all) PID 57662，目录 /tmp/lexi-practice-recap.Vl7b9f/final，同级 database、logs、shots。真机与 Safari 未验。原三项哈希和旧服务保持。交接 SHA 用 git rev-parse codex/practice-recap，详见[验收与接手](docs/parallel/practice-recap.md#9--窗口-a-本机验收通过待协调审查)。

@@ -44,7 +44,7 @@
 .field, .settings legend { display: block; font-weight: 680; font-size: 15px; }
 .settings fieldset { min-width: 0; margin: 25px 0 0; }
 .settings legend { margin-bottom: 10px; }
-.field select, .quantity input {
+.field select, .quantity input, .recap select {
   min-width: 0;
   padding: 0 12px;
   height: 46px;
@@ -146,11 +146,45 @@
 .buttons { margin-top: 16px; }
 .buttons button { font-size: 14px; }
 .totals { margin-block: 20px; gap: 8px; }
-.totals p { flex: 1; background: #f5f7f3; border-radius: 12px; text-align: center; padding: 11px 3px; }
+.totals button {
+  flex: 1;
+  padding: 9px 2px;
+  background: #f5f7f3;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+.totals button:hover { border-color: #8ab097; }
+.totals button[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); }
 .totals strong { display: block; font-size: 25px; }
 .totals [data-result="right"], .feedback [data-result="right"] { color: var(--green); }
 .totals [data-result="wrong"], .feedback [data-result="wrong"], .wrong { color: #a03825; }
-.group { margin-top: 26px; }
+.recap {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  margin-top: 20px;
+  padding: 12px 20px;
+  background: white;
+  border: 1px solid #d8e6da;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px #1639230d;
+}
+.selection { display: flex; align-items: center; gap: 12px; }
+.recap h2 { font-size: 17px; font-weight: 670; }
+.recap strong { color: var(--green); font-size: 17px; font-variant-numeric: tabular-nums; }
+.recap .exit { margin-right: auto; font-size: 13px; }
+.recap select { cursor: pointer; }
+.recap button:last-child { font-size: 14px; min-width: 145px; }
+.recap button:disabled { color: #657369; box-shadow: none; }
+.recap button:last-child:disabled { background: #eef1ed; }
+.recap .hint { margin-top: 4px; }
+.group { margin-top: 22px; }
+.group :is(button, input, a) { scroll-margin-block: 145px 100px; }
+.pick { display: flex; align-items: center; min-width: 0; flex: 1; }
+.pick input { width: 21px; height: 21px; accent-color: var(--green); flex: none; cursor: pointer; }
+.pick label { cursor: pointer; display: flex; align-items: center; min-height: 44px; }
+.pick > label { min-width: 44px; justify-content: center; margin-left: -11px; }
+.review[data-selected="true"] { border-color: var(--green); background: #f6fbf6; }
 .group h2 { font-weight: 670; font-size: 17px; }
 .review { padding: 18px 22px; margin-top: 12px; font-size: 15px; }
 .review .row:last-child { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
@@ -162,7 +196,21 @@
   .forecast svg { width: 52px; height: 52px; }
   .details { margin-block: 6px 12px; }
 }
+@media (max-width: 700px) {
+  .recap { padding: 10px 14px; margin-top: 14px; }
+  .recap .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; }
+  .recap .selection { grid-column: 1 / -1; grid-row: 1; padding-right: 58px; flex-wrap: wrap; }
+  .recap .row span { font-size: 13px; }
+  .recap select { width: 100%; padding-inline: 5px; font-size: 16px; }
+  .recap button:last-child { min-width: 0; padding-inline: 9px; }
+  .recap .exit { grid-column: 2; grid-row: 1; margin-left: auto; margin-right: 0; }
+  .group :is(button, input, a) { scroll-margin-top: 210px; }
+}
+@media (max-height: 570px) {
+  .recap { position: static; }
+}
 @media (max-width: 620px) {
+  .totals { gap: 5px; font-size: 13px; }
   .intro { margin: 0 0 16px; }
   .sheet, .review, .settings { border-radius: 16px; padding: 17px; }
   .settings fieldset { margin-top: 18px; }

@@ -753,3 +753,7 @@ C 和 A 自动合并。D 和 B 只有 HANDOFF 并列更新冲突，保留双方�
 ### 0.12 纳入 C · trial-summary
 
 双亲 0d005de24fd47c2e2a50407500eecd697acbb95b 和 f45cc2ba4235ec21ee361aad14aa86962e4da18b。自动合并，无冲突。非交接变更逐文件比对 Git blob。基于合并索引树 18a9dee11651ed4d09f20581694cbf79038bdc29 在 mergeC 独立归档复验，端口 42007。通用检查、197/197 单测、专项、52/52 页和 content-trial content-quality trial-summary 全过。外壳核验 24 项。服务已按子进程停止。下一步为A 自选重练。
+
+### 0.12 纳入 A · practice-recap
+
+首次合并态 mergeA 的 Python 导入将 /tmp 解析为 /private/tmp，focus-practice 的原路径断言在启动前拒绝。保留失败日志，明确指定原 /tmp 字符串，断言不变，复用未完合并重新归档。双亲 a9800027d0305e8f59632c1f1de12b4c5d1d92a1 和 66407c75a2c01f01c44b868411373646582c923d。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。非交接变更逐文件比对 Git blob。基于合并索引树 f312182351d20c89dc81f32c3f473e4e6773a78e 在 rerunA 独立归档复验，端口 42005。通用检查、201/201 单测、专项、52/52 页和 focus-practice word-collection integration-v010 integration-v011 practice-recap 全过。外壳核验 40 项。服务已按子进程停止。下一步为B 导出对照。
