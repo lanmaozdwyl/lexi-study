@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+### 0.12.0 审阅中
+
+四项差异已审阅，C 独立验收通过。临时根下 check.py 和 reviews.log 记录各副本执行。继续 A、B、D 复验，尚未合并。
+
 ## 0.12.0 总协调 WIP · 2026-12-14
 
 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study，codex/integration-v0.12，临时根 /tmp/lexi-integration-v0.12.nSG5p2，预留 41995。四窗口已停止写入，见[固定提交与接手方法](docs/parallel/integration.md#v012-start)。下一步独立审查和复验。未合并，以下为历史。
