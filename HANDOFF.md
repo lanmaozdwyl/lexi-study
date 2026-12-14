@@ -1,5 +1,33 @@
 # 词舟项目交接
 
+## 0.11.0 集成协调 · C 已纳入
+
+- 独立审查准入记录已保存，当前按 C、D、A、B 顺序集成。
+- C content-trial 准确 HEAD 064dd51c65261be86cacc0577c41a6b314d0eb72 已完成无冲突试合并。合并态全量单测 164/164、lint、TypeScript、生产构建、API、词库/内容/质量/模拟 AI、专项 7/7、盲测生成与生产泄漏扫描，以及 Chrome 离线盲测和内容质量浏览器回归均通过。41983 已释放。
+- C 工具只在文档提供，候选未进入站点或正式题库。当前工作区处于待创建 C 合并提交的状态，下一步会先保存 D 预合并记录，再纳入 D。
+
+
+## 当前 0.11.0 窗口 C · content-trial
+
+- 2026-12-13 已建立独立工作树 `/Users/lanmao/.codex/worktrees/content-trial/lexi-study`，分支 `codex/content-trial`，固定起点 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`，聊天 `01a26f99-9809-7522-813c-6ea263cc147a`。详细现场和阶段结果见[任务报告](docs/parallel/content-trial.md)。
+- 交付离线静态盲测工具，输入为已存在的 11 对候选，不接入学习网站或账号。不得修改原始 CSV、词条编号、第二例句、正式题库或进度，不伪造人工试测和教师审核。
+- 临时根为 `/tmp/lexi-content-trial.g4JAqp`，首选端口 `127.0.0.1:41983`，仅用于隔离网站验收，现已停止。临时数据库位于该根的 database 子目录。离线 HTML 不使用服务或数据库。
+- 初始化阶段先保存任务报告和本交接，后续每个可独立验收阶段也先更新两份记录再提交。恢复时保留本 worktree 与临时根，核对未提交文件和运行进程后继续，不从主目录重做。
+- **已完成本机验收并停止开发写入，等待总协调窗口独立审查。** 以下 WIP 条目是历史记录，按阶段六的功能提交、截图及状态复验。
+- 初始化提交 `1db2fb7` 已完成。`npm ci --offline --no-audit --no-fund` 成功，Node 22.24.0、npm 10.9.9、Playwright 和 Chrome 可用。npm 对 ESLint 10 与旧插件 peer 范围有警告，未改依赖或锁文件。详细结果与后续验收见任务报告。
+
+- 阶段一首轮专项失败已记录，映射与 macOS 临时路径问题已在阶段二修复。
+- 阶段二 WIP。单 HTML 工具、生成脚本、说明、6 项专项单测及 Chrome 浏览器脚本已完成。内容质量检查、单测及 Chrome 159 断网浏览器专项通过。已覆盖 320/390/1280 像素、键盘触控、遮词、双选、跳过、未完成回查、揭晓、导出回读、清空及零外部请求。截图位于任务临时根 `shots/verification-current/`。操作命令见 [工具说明](docs/content-trial.md)。
+- 阶段三 WIP。通用回归通过：npm test 163/163、lint、生产构建与 TypeScript、51/51 页面生成、临时 API、词库/内容/质量检查、候选泄漏扫描 280 个构建文件。本机静态成品为 49,319 字节。下一步以隔离临时库在 41983 运行 content-quality-browser.mjs，再停服务并核对现场。详细命令、SHA-256、截图和限制见 [任务报告](docs/parallel/content-trial.md)。
+
+- 阶段四 WIP。41983 隔离站点 content-quality 浏览器回归通过，四份公开离线资源哈希一致，服务已停止。逐句对照发现 D09 原题在遮词还原后句首 Rinse 大小写有误，待修正并加强 22 次作答及导出核对。原题与候选源文件未变。
+
+- 阶段五已修复 D09 原句大小写，支持中途确认清空。离线 Chrome 逐字核对 22 题、所有选项、理由及三次导出回读，15 张新截图均为演示模式。全套 164/164、专项 7/7、lint、类型检查和扩展扫描通过。新成品在临时根 content-trial.html。待从固定提交独立构建和复验后收尾。
+
+- **阶段六 · 收尾。** 从功能提交 `542e5ceba758e1c8a12d701fb19d8f0faa2e4489` 导出全新副本复跑。164/164（含专项 7/7）、lint、类型检查与生产构建 51/51、临时 API 58385、三项词库与内容校验、候选隔离扫描、独立离线 Chrome 及原 content-quality 浏览器均通过。41983 与临时 API 均已停。提交后用 `git rev-parse codex/content-trial` 核对含交接的最终 HEAD。
+- 直接打开 `/tmp/lexi-content-trial.g4JAqp/content-trial.html`。临时根的 final-logs、final-shots、final-quality-shots 分别为验收日志、15 张演示图、12 张网站回归图。使用方法和限制见[工具说明](docs/content-trial.md)。仅验 Chrome 159 键盘与模拟触控，未做真人盲测、教师审校或手机实机验收。候选仍待审，未接入站点或替换旧题。三份主目录保护文件的 SHA-256 不变。未动正式库、切站、合 main、推送或发布。
+- 下一步由协调窗口独立检查固定 HEAD，按[任务报告](docs/parallel/content-trial.md)复跑，入口仅放在文档中。
+
 最后核对日期：2026-12-13，America/Los_Angeles。本文用于新对话接手；与 `AGENTS.md`、`README.md`、`PLAN.md` 一起阅读，再核对实际代码、Git 与运行状态。
 
 ## 产品方向与重要决定

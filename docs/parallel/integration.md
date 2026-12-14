@@ -552,3 +552,9 @@ A、B、C、D 现均达到独立审查准入；接下来仍须依用户要求按
 ### 按 C、D、A、B 顺序纳入 · C 预合并检查点
 
 首项固定目标为 content-trial 的完整 HEAD 064dd51c65261be86cacc0577c41a6b314d0eb72。其独立归档、完整 diff、代码隔离检查、全量命令、生成器/泄漏扫描及两套 Chrome 脚本已通过，准入结论已在前节记录。当前集成 HEAD 为 0a7d476ff7c7cbe62c54756ed029357273ecf291，工作区干净。此提交只保存下一阶段目标与审查证据，不代表 C 已合入。接下来在本集成 worktree 中执行 --no-ff --no-commit 试合并，逐项核对 index、冲突、交接文本与 C 变更文件，然后执行合并态测试；通过后更新双方交接并作本地合并提交。任务分支与工作树保持原样。
+
+### C content-trial 已纳入 · 2026-12-13
+
+在已保存的 C 预合并检查点后，执行 git merge --no-ff --no-commit 064dd51c65261be86cacc0577c41a6b314d0eb72。Git 自动合并，没有冲突。合并暂存内容仅包含 C 的 11 个交付文件及其任务交接，未覆盖集成窗口的阶段报告。合并态独立测试全部通过：npm test 164/164、lint、TypeScript、生产 build、API、wordbooks、content、quality、AI 本地注入、C 专项 7/7、盲测生成、生产候选泄漏扫描，Chrome 159 的离线盲测和 content-quality-browser.mjs 均通过。41983 临时站点只绑定回环地址，测试完成后已停止且无监听。外壳四文件哈希前后保持一致。
+
+C 的盲测工具仍只通过文档提供，未接入站点、public、Service Worker、真实账号或正式题库。候选原题及修订稿未替换。该阶段合并提交待本段和 HANDOFF 更新后创建，之后进入 D 的预合并检查。
