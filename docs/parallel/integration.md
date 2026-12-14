@@ -504,3 +504,47 @@ A、C、D 都尚未发送最终停止写入的收尾状态。即使 A 和 C 的�
 另外在同一固定副本执行 `npm run test:api`，临时 API 使用自动分配的 `127.0.0.1:51083`，脚本临时数据目录位于任务临时根的 `tmp/lexi-api-test-NVqf6q`，测试清理后没有残留。Chrome 159 的 `tests/offline-export-browser.mjs` 在新的 `/tmp/lexi-restore-drill.j67VGk/database/export-browser` 中通过。实际核验断网下载拦截、答案保留、账号导出与 revision/进度匹配、陈旧文件拒绝、重试仅计入两笔答题、仅公开缓存和跨标签退出。测试自有的 `41984` 服务已停止，端口已释放。日志分别保存在 `api.log` 与 `offline-export.log`。
 
 **仍未完成的 D 独立复验**：还须重跑其余通用检查并完成 D 代码审查。此阶段没有合并 D 或其他分支。
+
+
+### 固定四个任务提交的独立审查 · 2026-12-13
+
+协调窗口重新读取四个开发聊天末尾记录。A 01a26f99-4e13-7461-a4fc-7b54a583b8a2、B 01a26f99-7382-7f63-9e4a-704653d85fe8、C 01a26f99-9809-7522-813c-6ea263cc147a、D 01a26f99-b8e4-76d2-807f-bb583ada82ce 均为 idle，最后交接均明确停止开发写入。任务工作树 git status -sb -uall 干净，四项任务报告和 HANDOFF 均在最终 HEAD，git diff --check 通过，merge-base 均为完整 0.10.0 基线 85511c9620d9dae5a38ae8c0109ec16538c33c7f。
+
+|窗口|分支固定 HEAD|功能/验收提交|独立副本|独立复验结论|
+|---|---|---|---|---|
+|A spelling-review|fd0f01ec668639d2b80a148fac2e515ed92a5df1|ff3ec33382cedae1e0d6645cbd22797136f73916|independent/A-spelling-review，标记与 HEAD 完全相同|通过，准入|
+|B export-check|727ac225fb31e41c648bb61a4e99c8edad0793e5|0c65f108371fb7fe7a62bf362a804c414ea0bf1c|independent/B-export-check，标记与 HEAD 完全相同|通过，准入|
+|C content-trial|064dd51c65261be86cacc0577c41a6b314d0eb72|542e5ceba758e1c8a12d701fb19d8f0faa2e4489|independent/C-content-trial，标记与 HEAD 完全相同|通过，准入|
+|D restore-drill|f11a2f4f4333b3618d60a3dcf38226c45d42241f|本分支较早功能提交 a886e03，最终固定 HEAD 含后续安全与时序复核|independent/D-restore-drill，标记与 HEAD 完全相同|通过，准入|
+
+每个副本由准确提交 git archive 到独立目录解出，独立 npm ci --offline --no-audit --no-fund。构建目录、临时账号、数据库、Chrome 上下文、日志与端口彼此独立。Node.js 22.24.0，Chrome 159。所有独立预览只绑定 127.0.0.1，各脚本完成后确认自有端口释放。
+
+#### C · 离线盲测
+
+审阅完整分支 diff 共 11 个文件。生成器从现有 11 对候选和原书数据生成单一 HTML，核实十列字段与正确答案索引。题面内容和选项均先后遮蔽，答案与理由仅在揭晓界面显示；动态字符串输出已转义，文件有 connect-src 'none' 的 CSP。工具不接入应用、不进入 public、站点构建、Service Worker 或真实账号，也不使用浏览器存储。独立材料写入新的 /tmp/lexi-content-trial.*，匿名结果需由用户主动下载。构建泄漏检查扫描 989 项产物，未命中建议句、解释、理由、候选材料名或导出标记。说明明确人工意见为自选标签，程序验证不代表真人试测或专业审校。
+
+独立命令结果：npm test 164/164，C 专项 7/7，lint、类型检查、build、API、wordbooks、content、quality、AI 注入响应均通过。生成器和构建泄漏扫描通过。Chrome 的 content-trial-browser.mjs 与旧 content-quality-browser.mjs 通过，实测离线打开、320/390/1280px、22 个题面、键盘和触控、乱序、双选、无法判断、跳过、未完成、揭晓、匿名 JSON 导出回读、清空和无外部请求。外壳四文件 SHA-256 在脚本前后相同。截图在 review-content-trial/shots/，构建与浏览器日志在该独立目录。未声称已有人类盲测。
+
+#### D · SQLite 临时备份恢复演练
+
+审阅完整分支 diff 共 5 个文件。路径保护只接受本任务特定形状的 /tmp/lexi-restore-drill.* /database，核对临时根、owner、权限、真实路径、inode、硬链接数、目标空目录、未知文件和旁路 WAL/SHM；数据库、导出、恢复与备份均只针对当次生成的合成数据库。每个子进程显式设置临时 LEXI_DATA_DIR 和回环 origin，进程只由脚本自身管理。异常不输出账号、凭证、Cookie、令牌、HTTP 正文或 SQLite 数据。未改正式数据库结构、服务或备份实现。
+
+D 固定副本使用既有隔离现场重新完成通用检查：npm test 164/164、D 专项 7/7、lint、build、类型检查、API、wordbooks、content、quality、AI 本地注入均通过。恢复演练在两个新的完整运行中分别 1,279 ms 与 1,127 ms，包括双合成账号、跨账号隔离、旧学习/错题/到期、收藏、自评、计划、拼写、归档、操作去重、独立副本完整性、恢复后再备份和损坏副本拒绝。复跑 offline-export-browser.mjs 通过，Chrome 159 验证离线下载阻止、待传队列、导出 revision、陈旧文件、重试计数、公开缓存与跨标签退出。API 测试服务自动选择 127.0.0.1:51083。两轮日志在 /tmp/lexi-restore-drill.j67VGk/，另外保留 /tmp/lexi-restore-drill.dOLmJy。没有接触用户数据库或宣称异地备份。
+
+#### A · 拼写分组与重练
+
+审阅完整 diff 共 9 个文件。分组数据来自持久化的最近 outcome/retry/time，不采集原始输入；按词条 ID 去重并区分不同词书版本，归档只保留历史。执行重练复用 RecallPractice initialRetry，正式答题、目标与排期逻辑未改。页面状态按账号持有，并在过期、跨标签所有者变化、离页时清除。需继续在合并后的 React/Next Activity 行为中复验导航隐藏、书籍归档和离线队列。
+
+独立命令结果：npm test 164/164，A 专项 7/7，lint、类型检查、build、API、wordbooks、content、quality、AI 本地注入均通过。spelling-review-browser.mjs、study-planner-browser.mjs、study-reports-browser.mjs 与旧 integration-v010-browser.mjs 全部通过。截图在 review-spelling-review/shots/，旧版宽屏/窄屏以及计划、统计、语境和重练均有现场图。独立浏览器断言覆盖正式进度与导出、重练队列和离线写入。
+
+#### B · 导出文件只读检查
+
+审阅完整 diff 共 9 个文件。检查器对原始 JSON 严格验证 schema、版本、可选字段、账号、字段类型和关联计数，不调用会修复数据的归一化逻辑。读取限制 10 MiB，使用 fatal UTF-8，结果只保存在当前页面内存，不上传、存储或写入账号；账号不符时先返回不包含摘要的结果。异步序号及账号/访问标记前后重核避免旧读取竞态。过期、账号切换、路径隐藏和清除均有边界处理。
+
+独立命令结果：npm test 168/168，B 专项 11/11，lint、类型检查、build、API、wordbooks、content、quality、AI 本地注入均通过。export-check-browser.mjs、offline-export-browser.mjs 和旧 integration-v010-browser.mjs 均通过，覆盖虚构/真实临时账号下载、错号隐藏摘要、损坏和警告文件、存储与 revision 不变、断网队列、跨页及跨标签清理、320/390/1280px 和触控。截图在 review-export-check/shots/。无真实用户文件外发。
+
+#### 三项主目录文件及阶段结论
+
+主目录仍为 main，原有两份词书 CSV 和 tests/integration-browser.mjs 未暂存，SHA-256 逐项与开工值一致，分别为 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6、a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d、4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200。历史 3000、41932、41945、41965 和其他既有 41961 未由本协调窗口启停。独立复验服务 41981、41982、41983 与 D 的 41984/临时 51083 均已停止。
+
+A、B、C、D 现均达到独立审查准入；接下来仍须依用户要求按 C、D、A、B 次序分别试合并，审核冲突解决及交接并运行合并态测试。以上准入结论不代表已纳入。此阶段还未修改功能分支、合入任何任务或启动 41985 新版预览。完整命令日志、独立构建和 PNG 截图保留在 /tmp/lexi-integration-v0.11.k5BSZq/；截图为独立 Chrome 实际输出。
