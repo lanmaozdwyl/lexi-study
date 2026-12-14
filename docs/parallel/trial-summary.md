@@ -43,3 +43,16 @@
 - 从 2ececa64c91b720fcce52b22491abbd474a13523 在任务根 final 独立导出并离线安装。npm test 197/197、lint、生产构建 52/52、tsc --noEmit、临时 API 57793、wordbooks、content、quality、本机模拟 AI 和专项 8+15 均通过。四个公开外壳哈希一致。旧候选检查通过 1020 项。日志见 logs/final-*.log、logs/initial-baseline-scan.log。
 - **新增扫描首次失败**。final/.next/required-server-files.js 和 .json 分别有 4 个 Next 构建根目录值含任务名。logs/paths-analysis.log 记录所有命中，移除真实目录值后 0 个，未发现工具文件。修正为只在这两份清单的四个路径字段匹配完整真实根目录时忽略，仍检查相对路径、标记、摘要与 UI 文本。新增同清单出现工具路径的负例。未改旧检查。
 - 同一构建 Ul2QcYIb_DdlfN3GuHAFn 修正复扫 1029 项及候选 1020 项通过，专项 8/8、文件级 ESLint 和 tsc 通过。见 logs/scan-*.log。轮数本地估计 41。下一步换新副本复验修正后的完整提交，执行三套浏览器并核对进程和现场。
+
+## 阶段五 · 已通过本机验收，停止开发写入，待协调复核
+
+**受测功能提交 `4d5f72e19ed39177150e7c8d5ecc7a270f7bbfb5`**。之后仅收尾本报告和本树 HANDOFF。最终含文档的分支头用 `git rev-parse codex/trial-summary` 核对。2026-12-14 洛杉矶。仅本窗口本地操作。
+
+- 在任务临时根的 accepted 全新导出该提交，单独 npm ci --offline --no-audit --no-fund、构建及复验，没有覆盖在用构建。独立安装有原 ESLint peer 警告。Next 16.5.1 构建 ID `cZvu4Y909hWzz2C4oKUvM`。实际证据在 [logs](/tmp/lexi-trial-summary.Qw6c9M/logs)，本轮为 accepted-head 和 accept-*.log。首轮 final 副本和失败日志另保留，勿以初次扫描失败当作最终结论。
+- npm test **197/197**，无跳过。npm run lint、npm run build（52/52）、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（临时库与 59028）、npm run test:wordbooks、npm run test:content、npm run test:quality、npm run test:ai 均通过。AI 只运行本机模拟。另跑汇总 8/8 和原盲测与质量 15/15，均包含在 197 项内。三册 150 词、300 个语境、11 对候选校验通过。
+- 执行原 verify-content-trial-build.mts 和新增 build-trial-summary.mts --check-build。建完后扫描原候选 1020 项、汇总标记 1029 项。站点浏览器操作后复扫为 1675 和 1684 项，未命中。四个公开外壳文件在回归前后 SHA-256 一致。已知文本检查有编码边界，未做任意编码保证。
+- Chrome 159.0.8154.59 三套均通过。新 [browser-3CAxJQ](/tmp/lexi-trial-summary.Qw6c9M/browser-3CAxJQ) 18 张图、两份 demo、一个改名重复副本、两次汇总下载。与阶段三两份汇总逐字节一致。另有 [18 图总览](/tmp/lexi-trial-summary.Qw6c9M/summary-shots.png)。旧盲测 accept-trial-shots 有 15 张，原脚本自行生成 /tmp/lexi-content-trial.jYpcOZ。汇总浏览器使用开工的旧工具专用根。logs/deliverables.sha256 与 logs/shots.sha256 已逐项通过，三套共 45 张截图。另补 320px 上限实测，200 份合成演示共恰好 8 MiB，其中一份恰好 128 KiB，全部纳入，44 格各 100 题次，下载回读 4400 个计划题次。见 logs/accept-boundary.log 和 synthetic-limit-320.png。
+- 站点只在 accepted 启动 `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 41993`，NODE_ENV=production，临时根 database 和开工所记两项 origin、隔离标记，LEXI_QUALITY_SHOTS 用独立 quality-shots.Wip4fC。核实直接子进程的工作目录、回环监听和 /app 200 后执行 `node --experimental-default-type=module --experimental-strip-types tests/content-quality-browser.mjs`。临时账号、50 条详情换句、4 次本机朗读事件、填空、CSV 回导及旧记录通过，12 张截图。已按直接子进程句柄停止，见 logs/accept-quality-browser.log。41993、两次 API 端口 57793 和 59028 均未监听。无本窗口存活服务或长操作。
+- 本树变更共 10 个路径，限指定新增文件及两份交接。原主树三项文件状态、SHA-256 和 main HEAD 重查一致，暂存仍为空。3000、41932、41945、41961、41965、41985 与其他窗口服务均未操作。未改应用、公共资源、SW、依赖、版本、既有脚本、题库或协议，未接触正式库、切站、合 main、推送或发布。临时文件、测试库、依赖和截图未提交，可能被系统清理。最近轮数本地估计 49，未到预警，网关计数未知。
+- 本次只验收桌面 Chrome、键盘和模拟触控。未验真实手机、Safari、真人盲测、专业审校或任意材料版本。相同内容去重可能合并来源不同的相同答卷，不同备注的导出分别计入。样本量仅按文件，第二次展示可能包含练习效应。没有教学结论或自动替换。
+- 下一步由总协调按准确分支头独立审查与复跑。建议仅在文档中链接 [工具说明](../trial-summary.md)。合并 HANDOFF 时保留本节与其他任务交接。此窗口收尾提交后停止开发写入，保留本树和临时根。

@@ -457,3 +457,4 @@ npm run dev
 - 阶段二完成离线模板、生成器和构建扫描。专项 8/8、文件级 ESLint 与类型检查通过。首次全页截屏有重复像素，保留初查证据。下一步用旧工具实际导出演示文件，增加三宽度分段截图与下载回读并复核。
 - 阶段三已在任务根生成 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)。[使用说明](docs/trial-summary.md) 和浏览器测试完成。三项专项合跑 23/23。原盲测浏览器通过，新增专项修正键盘选择后通过。两份实际演示及合成夹具、下载回读、零外发和三宽度截图在 browser-50JD3A。未做真人盲测。待生产回归与站点隔离检查。
 - 阶段四首次独立副本 197/197、生产 52/52 和通用检查通过。新扫描初次误报 Next 清单的任务根绝对路径，已仅排除四个字段中的精确根值，补测真实工具路径仍会被发现。复扫 1029 项和候选检查 1020 项通过，详见报告。下一步以修正提交最终复验。
+- **已通过本机验收，停止开发写入。** 固定功能提交 `4d5f72e19ed39177150e7c8d5ecc7a270f7bbfb5`，此后仅交接。任务根 accepted 独立复验 197/197、构建 52/52、lint、tsc、API、词库、内容、质量、模拟 AI、专项 8+15、两类隔离扫描和三套 Chrome 全通过。41993 与临时 API 均已停，保留其他服务。成品 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)，演示、合成测试与 18 张截图在 browser-3CAxJQ。只用模拟触控，未验真机或真人盲测。主目录保护项不变。参见[任务报告](docs/parallel/trial-summary.md)和[生成方法](docs/trial-summary.md)。等待总协调按准确分支头独立审查。
