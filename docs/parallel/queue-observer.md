@@ -13,3 +13,9 @@
 5ec8bf1 后本树 npm ci --offline --no-audit --no-fund 成功，357 包，原 ESLint peer 警告保留。已核读已装 Next 的客户端边界、use client 和 CSS Modules、原准备区、设备检查、同步、外壳、验证规则及浏览器断言。原摘要已经按当前账号读取队列中的类型来统计答案，沿用该次读取。按 8 个存储类型分别计数，操作时间、类型、键与编号、字段存在性异常整组隐藏，不探入正文，无法据此验证内容真伪。计划要求内存总量与持久键数相等，回执未定时隐藏明细。
 
 新增 lib/queue-observer.ts、tests/queue-observer.test.ts。node --experimental-default-type=module --experimental-strip-types --test tests/queue-observer.test.ts 通过 7/7（logs/logic），next typegen 后 tsc --noEmit、两文件 ESLint 通过。初查 public/offline-store.d.ts 不存在，实际 JS 由 allowJs 覆盖，按已存在的 sync-types.ts 核对。下一步接线并实测，尚未启动服务。本地估计 10 次时未预警。
+
+## 明细接入 · WIP
+
+a9a7fc1 后在原准备区统计操作，复用原有账号、存储警告和副本校验。校验待传键集合以识别同数量的换键。仅组件内保留键以便比对，明细组件只拿固定分类文案、数字和状态。展开与收起不启动设备检查。账号不明、权限或数据异常、内存与磁盘计数不符时隐藏数字。网络恢复期间其他标签可能先发起补传，本页同步中或仍有待传且不能确认已断网时，明细保守显示未知。设备检查仍可显示当下实际在盘、数量一致的队列总数。
+
+首次 tsc 提示短路表达式带入可空类型，改用布尔判定，复查 tsc、文件 ESLint 和独立树生产构建 52/52 通过。将原 Object.keys 枚举改为只取键名并在缺键时退出，再次通过上述检查，见 logs/ui-*。未启服务。下一步从本次提交归档，在 42034 做浏览器专项和原回归，保留日志。

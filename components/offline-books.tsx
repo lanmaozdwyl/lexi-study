@@ -10,6 +10,8 @@ import {
   BOOK_PREFIX, CACHE_PREFIX, offlineBooks, offlineOwner, operationPrefix, prepareBook, removeBook, syncRequest,
 } from "@/public/offline-store.js";
 import { checkOfflinePage, connectionHint, type OfflinePage } from "@/lib/device-readiness";
+import { canShowQueue, countOperations, queueRows, type QueueCounts } from "@/lib/queue-observer";
+import { QueueDetails } from "./queue-observer/queue-details";
 import { DeviceCheck } from "./device-readiness/device-check";
 import styles from "./offline-books.module.css";
 
@@ -20,7 +22,13 @@ function subscribe(update: () => void) {
 }
 
 type Copy = { id: string; name: string; unavailable?: string; count: number; done: number };
-type Summary = { list: Copy[]; total: number; pending: number; answers: number };
+type Summary = {
+  list: Copy[];
+  total: number;
+  pending: number;
+  keys: string[];
+  counts: QueueCounts;
+};
 
 function snapshot(id: string) {
   try {
@@ -36,17 +44,25 @@ function snapshot(id: string) {
     });
     // A plan change or a bookmark is a pending operation too, but not an answer.
     const prefix = operationPrefix(id);
-    const keys = Object.keys(localStorage).filter((key) => key.startsWith(prefix));
-    const answers = keys.filter((key) => JSON.parse(localStorage.getItem(key)!).type === "answer").length;
-    if (offlineOwner() !== id) return "";
-    return JSON.stringify({ list, total: words.size, pending: keys.length, answers });
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key === null) return "";
+      if (key.startsWith(prefix)) keys.push(key);
+    }
+    const counts = countOperations(prefix, keys, key => {
+      if (offlineOwner() !== id) return null;
+      return JSON.parse(localStorage.getItem(key)!);
+    });
+    if (!counts || offlineOwner() !== id) return "";
+    return JSON.stringify({ list, total: words.size, pending: keys.length, keys, counts });
   } catch { return ""; }
 }
 
 export function OfflineBooks() {
   const sync = useAccountSync();
   if (sync.phase === "loading") return <section id="offline" className={styles.panel} aria-label="离线学习">
-    <p role="status">正在确认本机离线状态…</p>
+    <p role="status">正在确认本机离线状态，待同步数量未知…</p>
   </section>;
   if (!sync.account || sync.phase === "expired" || sync.phase === "guest") return <OfflinePanel />;
   return <AccountBooks key={sync.account.id} id={sync.account.id} />;
@@ -72,13 +88,15 @@ function matchesSummary(id: string, summary: Summary) {
     const prefix = BOOK_PREFIX + id + ":";
     const copies = new Set(summary.list.map(book => prefix + book.id));
     const outbox = operationPrefix(id);
-    let pending = 0;
+    // Even a same-size replacement invalidates a previous breakdown.
+    const pending = new Set(summary.keys);
+    if (pending.size !== summary.pending) return false;
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key?.startsWith(prefix) && !copies.delete(key)) return false;
-      if (key?.startsWith(outbox)) pending++;
+      if (key === null || (key.startsWith(prefix) && !copies.delete(key))) return false;
+      if (key.startsWith(outbox) && !pending.delete(key)) return false;
     }
-    return copies.size === 0 && pending === summary.pending && offlineOwner() === id;
+    return copies.size === 0 && pending.size === 0 && offlineOwner() === id;
   } catch { return false; }
 }
 
@@ -89,6 +107,9 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
   const warning = useStorageWarning();
   const online = useSyncExternalStore(subscribe, connectionHint, () => null);
   const [page, setPage] = useState<OfflinePage>("checking");
+  // Toggle here so each open revalidates key names and access, without
+  // rendering AccountBooks again or starting a worker/device check.
+  const [expanded, setExpanded] = useState(false);
   const [checking, setChecking] = useState(false);
   const request = useRef<Promise<OfflinePage> | null>(null);
 
@@ -124,6 +145,9 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
   const active = sync.phase === "ready" || sync.phase === "syncing" || sync.phase === "offline";
   const allowed = active && id && sync.account?.id === id && summary && matchesSummary(id, summary);
   const confirmed = allowed && !warning && !/无法暂存|位置未能保存/.test(sync.message);
+  const consistent = !!confirmed && sync.pending === summary.pending;
+  const waiting = consistent && !canShowQueue(sync.phase, summary.pending, online);
+  const rows = expanded && consistent && !waiting ? queueRows(summary.counts, summary.pending, sync.pending) : null;
   const account = sync.phase === "expired" ? "expired" : sync.phase === "guest" ? "guest"
     : confirmed ? "confirmed" : "unknown";
 
@@ -131,16 +155,17 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
     <h2><CloudDownload aria-hidden size={20} />离线学习</h2>
     {!sync.account ? <p>游客可以在已打开的页面练习，记录只保留在本机。<Link href="/account">登录</Link>后可准备词书，断网也能重新打开。</p>
       : sync.phase === "expired" ? <p>登录已过期，离线副本已锁定。请<Link href="/account">重新登录原账号</Link>后继续。</p>
-      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} />
+      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} consistent={consistent} />
       : <p role="alert">无法确认本机副本和待同步数量。请保留本页，检查登录、空间与存储权限，切勿清除站点数据。
         <button type="button" onClick={() => void refreshAndSync()}>重新确认并同步</button></p>}
     {id && page !== "ready" && allowed && <p>{page === "checking" ? "正在检查离线页面…" :
       page === "unknown" ? "离线页面状态未知。请确认浏览器支持离线功能，再重新检查。" :
         "离线页面尚未就绪。请在支持离线功能的浏览器中通过 HTTPS 或本机生产版访问。如有新版，请先启用。"}</p>}
+    <QueueDetails expanded={expanded} toggle={() => setExpanded(!expanded)} rows={rows} waiting={waiting} />
     <DeviceCheck account={account} online={online} page={checking ? "checking" : page}
       books={confirmed ? summary.list.filter(item => !item.unavailable).length : null}
       unavailable={confirmed ? summary.list.filter(item => item.unavailable).length : 0}
-      pending={confirmed && sync.pending <= summary.pending ? summary.pending : null}
+      pending={consistent ? summary.pending : null}
       recheck={() => { setChecking(true); void check(); }} />
   </section>;
 }
@@ -152,15 +177,16 @@ type PreparationProps = {
   active?: string;
   online: boolean | null;
   ready: boolean;
+  consistent: boolean;
   verify: () => Promise<OfflinePage>;
 };
 
-function Preparation({ id, summary, books, active, online, ready, verify }: PreparationProps) {
+function Preparation({ id, summary, books, active, online, ready, verify, consistent }: PreparationProps) {
   const sync = useAccountSync();
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("");
-  const { list, total, pending, answers } = summary;
+  const { list, total, pending, counts } = summary;
   const available = list.filter((item) => !item.unavailable);
   const options = [...books];
   for (const copy of list) {
@@ -212,7 +238,8 @@ function Preparation({ id, summary, books, active, online, ready, verify }: Prep
   return <>
     <div className={styles.summary} role="status">
       <strong>{ready ? `已准备 ${available.length} 本 · 离线可练 ${total} 词` : `本机已存 ${available.length} 本 · ${total} 词`}</strong>
-      <span>{online === null ? "连接未知" : online ? "在线" : "离线"} · 本机 {pending} 条待同步（答案 {answers} 条）</span>
+      <span>{online === null ? "连接未知" : online ? "在线" : "离线"} · {consistent
+        ? `本机 ${pending} 条待同步（答案 ${counts.answer} 条）` : "本机待同步数量未知"}</span>
     </div>
     {sync.pending > pending && <p role="alert">本页还有未确认的记录，请勿关闭或刷新。</p>}
     {!online ? <p>联网后请保持词舟打开，在“账号与同步”确认记录已同步。</p>
