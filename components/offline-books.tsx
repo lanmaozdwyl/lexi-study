@@ -45,7 +45,9 @@ function snapshot(id: string) {
 
 export function OfflineBooks() {
   const sync = useAccountSync();
-  if (sync.phase === "loading") return null;
+  if (sync.phase === "loading") return <section id="offline" className={styles.panel} aria-label="离线学习">
+    <p role="status">正在确认本机离线状态…</p>
+  </section>;
   if (!sync.account || sync.phase === "expired" || sync.phase === "guest") return <OfflinePanel />;
   return <AccountBooks key={sync.account.id} id={sync.account.id} />;
 }

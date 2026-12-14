@@ -108,6 +108,8 @@ function DashboardContent() {
             <Link href="/practice?scope=all">专项练习 <ArrowUpRight size={15} /></Link>
             <Link href="/reports">每日回顾与周报 <ArrowUpRight size={15} /></Link>
             <Link href="/stats#spelling">拼写记录与重练 <ArrowUpRight size={15} /></Link>
+            <Link href="/wordbooks#offline">离线准备与检查 <ArrowUpRight size={15} /></Link>
+            <Link href="/account/check-export" prefetch={false}>检查与对照导出 <ArrowUpRight size={15} /></Link>
           </div>
           {!progress.customBooks?.length && <StarterShelf compact />}
 

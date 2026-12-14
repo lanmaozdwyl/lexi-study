@@ -35,7 +35,7 @@ export function ExportChecker() {
       <div>
         <span className="section-kicker">账号与同步</span>
         <h1>检查导出文件</h1>
-        <p className="page-lede">核对个人学习数据副本，文件只在本机读取。</p>
+        <p className="page-lede">检查单份副本，或对照同一账号的两次导出。文件只在本机读取。</p>
       </div>
       <Link className="button button-quiet" href="/account" prefetch={false}><ArrowLeft size={16} />返回账号页</Link>
     </div>

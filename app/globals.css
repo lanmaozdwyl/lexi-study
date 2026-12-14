@@ -780,7 +780,7 @@ button:disabled { cursor: default; }
 .import-page, .import-preview-grid > article, .preview-choices > span, .file-drop strong,
 .mistake-card, .detail-word, .book-info, .book-art-caption { min-width: 0; overflow-wrap: anywhere; }
 .study-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.study-shortcuts a { padding: 0 12px; }
+.study-shortcuts a { padding: 4px 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .study-shortcuts svg { flex-shrink: 0; }
 #offline { scroll-margin-top: 20px; }
 .study-tools {

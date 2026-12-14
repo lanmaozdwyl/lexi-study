@@ -142,6 +142,7 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
             填空自测不改变答题成绩或复习时间。开启记录后，可按最近的拼写结果重练。
             <Link href="/stats#spelling">查看拼写分组 <ArrowRight size={14} /></Link>
           </p>}
+          <p>专项练习结束后，可勾选想再练的词，换成听音或看中文选英文。重练不计入正式成绩。</p>
           <div className="finish-actions">
             {items.length > 0 && <button type="button" className="button button-primary" onClick={() => setRecalling(true)}>语境填空自测<ArrowRight size={15} /></button>}
             {wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}

@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+### 0.12.0 功能与测试已接入，待完整验收
+
+四项均已合并。初测通过，下一步用 /tmp/lexi-integration-v0.12.nSG5p2 的 finish.py 在 final 复验，独立 show 展示，切勿覆盖在用构建。交接保留各阶段历史。
+
 ### 0.12.0 已纳入 D · device-readiness
 
 f5ea868daad53bdb44df78d4959ccbfbd011f576 合并态 214/214 和专项回归通过。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。下步为公共入口、版本和两项联合测试。详见[集成记录](docs/parallel/integration.md#v012-start)。

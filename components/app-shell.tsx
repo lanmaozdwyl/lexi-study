@@ -110,6 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
           <Link className="nav-link" href="/stats#spelling"><PenLine size={18} /><span>拼写重练</span></Link>
+          <Link className="nav-link" href="/wordbooks#offline"><CloudDownload size={18} /><span>离线准备</span></Link>
         </nav>
 
         <div className="sidebar-spacer" />
@@ -120,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <Link href="/account" className="profile-card" aria-current={pathname.startsWith("/account") ? "page" : undefined}>
           <div className="avatar">舟</div>
-          <div className="profile-copy"><strong>{sync.account?.displayName ?? "学习者"}</strong><span>{sync.account ? "账号同步与数据导出" : "登录以同步进度"}</span></div>
+          <div className="profile-copy"><strong>{sync.account?.displayName ?? "学习者"}</strong><span>{sync.account ? "同步、导出与文件对照" : "登录以同步进度"}</span></div>
           <UserRound size={16} className="profile-menu" />
         </Link>
       </aside>
@@ -134,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="breadcrumb"><span>学习空间</span><span className="crumb-divider">/</span><strong>{title}</strong></div>
           <div className="topbar-actions">
             <VocabularySearch key={pathname + ":" + (sync.account?.id ?? "guest")} words={words} />
-            <Link href="/account" className="sync-badge" title="账号与同步 · 导出与文件检查"><UserRound size={14} />{badge}</Link>
+            <Link href="/account" className="sync-badge" title="账号与同步 · 导出、检查与对照"><UserRound size={14} />{badge}</Link>
           </div>
         </header>
         <main className="page-content">{sync.message && <div className="storage-warning" role="status">{sync.message}<button type="button" onClick={() => { void refreshAndSync(); }}>重新连接</button></div>}{warning && <div className="storage-warning" role="alert">{warning}</div>}{children}</main>

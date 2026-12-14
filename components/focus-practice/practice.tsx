@@ -182,6 +182,6 @@ function Practice({ ownerId, initialScope, initialBook }: {
         <p className={styles.finePrint}>成绩仅本轮可见，不计入每日目标、正式答题或拼写统计，不改变复习安排。</p>
       </aside>
     </div>
-    <p className={styles.note}>选项来自全部在用词书。相同词条只出一次，同形词的不同语境可分别练习。</p>
+    <p className={styles.note}>完成后可按结果筛选，勾选词条换个题型再练。选项来自全部在用词书，同形词的不同语境可分别练习。</p>
   </div>;
 }

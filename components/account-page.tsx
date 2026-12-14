@@ -87,7 +87,7 @@ export function AccountPage() {
             <p className={styles.description}>
               下载前会先同步本浏览器的记录。JSON 文件包含当前账号在服务器上保存的学习进度、学习计划、生词本、自评、已记录的拼写结果及自定义词书（含已归档词书）。不含拼写输入原文和未提交的草稿。
             </p>
-            <p className={styles.description}>下载后可以在本机检查文件格式和记录数量。检查时不会上传文件，也不会导入或恢复数据。请妥善保管个人副本。</p>
+            <p className={styles.description}>可在本机检查一份文件，或对照同一账号两次导出的记录数量。文件不会上传或写回账号。请妥善保管个人副本。</p>
             {(sync.phase !== "ready" || sync.pending > 0) && (
               <p className={styles.status} role="status">
                 {sync.phase === "expired" ? "请重新登录原账号，完成同步后再导出。"
