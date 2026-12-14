@@ -771,3 +771,20 @@ C 和 A 自动合并。D 和 B 只有 HANDOFF 并列更新冲突，保留双方�
 C a980002、A d11b31f、B 02b1642、D cfb282e 双亲核对通过。工作树中首页加离线与文件对照，桌面侧栏补离线准备，手机保留六项底栏和五项更多。稳定加载阶段的离线锚点，新增账号、专项和正式学习结果说明。包与锁文件根版本 0.12.0，依赖未变。编辑脚本发现两个 finish-actions 容器后中止，定位正式结果区再执行。未改旧测试。两项新脚本和公共入口已写入。
 
 smoke1 索引 fb74dc1e3a0f77422e0e562a6f6990361381b921 独立归档安装，42012 构建、lint、类型检查、integration-v010 / v011 / v012 通过。0.11→0.12 在 /tmp/lexi-upgrade-012.6norjH 和 55836 通过。实下载旧文件与新文件比对，旧离线词书可见，两个跨版本操作 9→11 且重放不变。联合初测 320/390/1280、双端换号、断网听音重练和键盘回退、离线重新答题、刷新位置和补传 5→6。下一步从本提交独立归档复验。
+
+<a id="v012-regression"></a>
+
+### 0.12.0 功能提交的完整独立回归 · 通用、内容、恢复和升级
+
+功能提交 3f1bc338c0d55898929ca4e039539cea3b6ce1d6。/tmp/lexi-integration-v0.12.nSG5p2 下 check.py、finish.py、again.py 为本次执行脚本，原始 results 逐步保留退出状态。勿在原地重跑或覆盖日志。Node 22.24.0、npm 10.9.9、Next 16.5.1。final/site 从功能提交单独归档及离线安装，构建 s9gSu-M8AUwESw_DzG4Iq。final/database、127.0.0.1:41995、独立会话与双 origin。通用 214/214，失败及跳过 0，专项 A 4、B 7、C 8、D 6 和上轮四项均单独复跑，已包含在总数中。lint、52/52 生产页、tsc、API 56273、词库、内容、质量、模拟 AI 成功。仅本地注入，未调用真实模型。npm ci 原 ESLint peer 提示未改依赖。
+
+三册 150 词 300 语境，旧专项另覆盖原 100 条补句。11 对候选未替换。使用 /tmp/lexi-content-trial.S4ZIys 和 /tmp/lexi-trial-summary.zkhpfZ 生成独立 HTML，双扫描 1020 及 1029 项，未检出候选或汇总工具标记。两个新根 /tmp/lexi-restore-drill.XynVMC 和 /tmp/lexi-restore-drill.f8mw3M 各自 database，production，隔离 41984，仅子进程覆盖环境。双合成账号在线备份、恢复、重登录、修订与导出、损坏拒绝、去重、再备份成功，整轮 1168/1160 ms。详见 final/restore{1,2}.log。未碰正式数据。
+
+|目标|LEXI_LEGACY_BUILD 在本根下的相对路径|旧提交与构建|结果和临时库|
+|---|---|---|---|
+|0.9|old8/site|eb807bfc03f4e55b628eebdfedbae180add282a8 · Q4Sp7ZrffIGNrsm2GbFCt|1 已存和 1 待传去重，/tmp/lexi-upgrade-09.GpuzMW，56338|
+|0.10|old9/site|e51d8eb583ccb77ba6390f00889b4b0f1a35e996 · EHsiLKJytKxHOzCu0Tr4c|7→9，/tmp/lexi-upgrade-010.AeNDwA，56377|
+|0.11|old10/site|85511c9620d9dae5a38ae8c0109ec16538c33c7f · QVaBz6xKxC54oq3eaWf3_|9→11，/tmp/lexi-upgrade-011.MQsJ6t，56633|
+|0.12|old11/site|f858dcf5ae3f665b6edb8875230f775bf84041fb · qAV7gPH1UTZoGuTlt7gy9|9→11，/tmp/lexi-upgrade-012.xE6AV6，56679|
+
+每版均从准确归档独立离线安装、生产构建。在各目标版本中执行原 upgrade-v09、v010、v011 与新 v012，逐份核对脚本。旧 v011 首次在 /tmp/lexi-upgrade-011.q9TBr1 和 56426 于第 137 行失败，恢复网络后的初始快照已经含两条排队操作。保留 final/upgrade11.log 和 FAIL 项，原版原断言新库复跑通过，见 upgrade11-retry.log。只读 SQLite 复核首次库、复跑库和新升级库的修订与唯一操作数量均为 11，allocate 答题与收藏各 1，quick_check 正常，见 final/queue-audit。与补传时序有关的可能性存在，触发条件未定。新段验证历史、归档、计划、排期、错题、收藏、自评、拼写、旧文件与新下载对照及离线词书，重放后进度不变。原 tests 文件逐个比较一致，public、lib/server 和 app/api 无差异。

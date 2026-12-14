@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+### 0.12.0 完整复验检查点
+
+功能 3f1bc338c0d55898929ca4e039539cea3b6ce1d6。214/214、52 页、通用、两轮隔离恢复和四段升级通过。旧 v011 一次初始快照失败，原脚本复跑通过，三个临时库均未重复入账。详见[独立回归](docs/parallel/integration.md#v012-regression)。浏览器串行中，查 again.log 与 final/results。show 已独立构建，未启动。
+
 ### 0.12.0 功能与测试已接入，待完整验收
 
 四项均已合并。初测通过，下一步用 /tmp/lexi-integration-v0.12.nSG5p2 的 finish.py 在 final 复验，独立 show 展示，切勿覆盖在用构建。交接保留各阶段历史。
