@@ -580,3 +580,8 @@ D 已以 c9236a5 纳入。A 的 no-ff/no-commit 合并已自动完成，没有�
 A 的 no-ff/no-commit 合并没有功能文件冲突。完成交接记录补写后，合并态测试通过：npm test 178/178、lint、生产 build、TypeScript、API、wordbooks、content、quality、AI 本地注入和 A 专项 7/7。41981 临时生产服务上串行运行 spelling-review-browser.mjs、study-planner-browser.mjs、study-reports-browser.mjs 与 integration-v010-browser.mjs，均通过，测试服务已停止且端口释放。独立截图和日志保留在 merge-A/。
 
 A 仍只使用已保存的拼写结果，重练走 RecallPractice initialRetry；未改正式答题、目标、排期、同步协议或原始输入。归档、账号切换、离页和断网队列的边界在合并态浏览器回归中通过。本阶段待本段和 HANDOFF 更新后创建 A 合并提交，之后进入 B 预合并检查。
+
+
+### B export-check 预合并检查点 · 2026-12-13
+
+A 已以 db8ecddfa55dc53006fbaff3b02fa34251238ba4 纳入，当前工作区干净。最后一项固定目标为 export-check 的准确 HEAD 727ac225fb31e41c648bb61a4e99c8edad0793e5。B 的完整 diff、168 项独立检查、专项 11/11、真实临时账号下载、离线导出和 0.10 联合浏览器回归均已在独立副本通过。接下来执行 no-ff/no-commit 试合并，检查账号页入口、检查页、交接冲突及合并态导出回归。
