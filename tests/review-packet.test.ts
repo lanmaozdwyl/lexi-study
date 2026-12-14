@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import test from "node:test";
+import { buildPacketHtml, verifyPacketIsolation, writePacket } from "../scripts/build-review-packet.mts";
 import { buildTrialDataset } from "../scripts/build-content-trial.mts";
 import { blankResponse, createPlan, resultFile } from "../tools/content-trial/core.js";
 import { summarizeBatch } from "../tools/trial-summary/core.js";
@@ -156,4 +159,62 @@ test("internally consistent cells cannot hide a broken crossover or impossible 5
     }
   }
   await assert.rejects(read(blob(skew)), /counts/);
+});
+
+test("single-file generator pins materials, contains no prompts, writes once in its own temporary root only", async () => {
+  const dir = await mkdtemp("/tmp/lexi-review-packet.");
+  try {
+    await assert.rejects(writePacket("."), /绝对路径/);
+    await assert.rejects(writePacket(process.cwd()), /临时根/);
+    const alias = join(dir, "alias");
+    await symlink(dir, alias);
+    await assert.rejects(writePacket(alias), /临时根/);
+    const nested = join(dir, "lexi-review-packet.nested");
+    await mkdir(nested);
+    await assert.rejects(writePacket(nested), /临时根/);
+    const file = await writePacket(dir);
+    const html = await readFile(file, "utf8");
+    assert.equal(html, await buildPacketHtml());
+    assert.match(html, /connect-src 'none'/);
+    assert.match(html, /script-src 'sha256-/);
+    assert.match(html, /@media print/);
+    assert.match(html, /type="file"/);
+    assert.doesNotMatch(html, /multiple|__SCRIPT|__STYLE|<script[^>]*src=|<link |fetch\(|localStorage|sessionStorage|indexedDB|serviceWorker|window\.open|innerHTML|textarea|contenteditable/i);
+    for (const item of data.pairs) {
+      for (const text of [item.reason, item.original.draft.context, item.proposed.draft.context,
+        item.original.draft.explanation, item.proposed.draft.explanation]) assert.ok(!html.includes(text));
+    }
+    await assert.rejects(writePacket(dir), { code: "EEXIST" });
+    assert.equal(await readFile(file, "utf8"), html);
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+});
+
+test("site scan requires build evidence, detects packet assets, escaped text and nested paths", async () => {
+  const dir = await mkdtemp("/tmp/lexi-review-packet.");
+  try {
+    await assert.rejects(verifyPacketIsolation(dir), { code: "ENOENT" });
+    for (const folder of ["public", ".next/static", ".next/server"]) {
+      await mkdir(join(dir, folder), { recursive: true });
+    }
+    const root = await realpath(dir);
+    const manifest = ".next/required-server-files.json";
+    for (const part of [".next/BUILD_ID", "public/sw.js", ".next/static/app.js", ".next/server/page.html", ".next/server/page.rsc"]) {
+      await writeFile(join(dir, part), "fixture");
+    }
+    await writeFile(join(dir, manifest), JSON.stringify({ root, appDir: root }));
+    assert.equal((await verifyPacketIsolation(dir)).packetFiles, 6);
+    for (const [part, value] of [
+      ["public/sw.js", "/review-packet.html"], [".next/server/page.rsc", "\\u76f2测审校清单"],
+      [".next/static/app.js", "startPacket("], [manifest, JSON.stringify({ root, appDir: join(root, "tools/review-packet") })],
+      ["public/review-packet.html", "fixture"],
+    ]) {
+      await writeFile(join(dir, part), value);
+      await assert.rejects(verifyPacketIsolation(dir), /审校清单标记/);
+      await writeFile(join(dir, part), "fixture");
+    }
+  } finally {
+    await rm(dir, { recursive: true });
+  }
 });

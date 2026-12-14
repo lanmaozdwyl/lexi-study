@@ -25,3 +25,9 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 新增 tools/review-packet/core.js 和 tests/review-packet.test.ts。只收 v1、固定材料摘要和 11 个题号。128 KiB 上限覆盖旧工具 200 份合成记录的缩进汇总。校验两组字段、拒绝原因、文件数、完成情况、各格分子分母、每题换版、每轮 5–6 题分配、版次小计和总计。拒绝重复键、未知字段、无纳入文件及非导出器的数字写法。只向页面提供自选审阅计数和演示纳入份数。汇总能校验内部一致性，不能回溯每人或证明来源。
 
 新增专项 6/6、文件级 ESLint 通过。初次 tsc 缺 PageProps、LayoutProps 且测试动态索引过宽，见 logs/core-tsc.log。用 node node_modules/next/dist/bin/next typegen 生成路由类型并收窄测试索引，重跑专项、ESLint 与 tsc --noEmit 通过，见 logs/core2-*。未启服务。下一步制作单文件、一键清空、打印和站点隔离检查。
+
+## 二 · 离线页面、生成器与扫描
+
+校验提交 ba1d149cd18a8625626b4ad5aa6fbcddceac4bc6。新增工具模板、样式、应用、生成脚本与两项生成/隔离单测。每次只读一份，打开文件后即清除输入框。切换、清空和离页使旧读取作废。两轮各表列出两版，分母为零显示横线，零计划明确标缺样本。演示组只标份数。A4 纸面提供判断及备注行。内联脚本和样式按哈希授权，禁用连接。生成器仅允许 /tmp 下专属临时根，不覆盖已有文件。扫描串联原两类检查并检查站点输出和 public。
+
+原 trial-summary-browser 初跑通过，含两次演示导出及两次真实汇总下载，见 /tmp/lexi-trial-summary.JuSxI8/browser-0TV1RF。用其合成混合汇总在 Chrome 初查打印 6 页，初稿和证据在 initial/。320px 首屏初图底部有重复像素，待用独立视口复验。已调整打印边线、分母说明和首题空行，临时根成品已重新生成。专项 8/8、文件级 ESLint 与 tsc 通过，见 logs/page2-*。待补浏览器专项与文档，独立归档复验生产构建、外壳和通用测试。
