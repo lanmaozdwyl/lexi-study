@@ -65,7 +65,7 @@ async function library(context) {
   await control(page).waitFor();
   assert.equal(await control(page).getAttribute("aria-expanded"), "false");
   assert.equal(await details(page).textContent(), "");
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await until(() => page.evaluate(() => !!navigator.serviceWorker.controller), "missing controller");
   return page;
 }
 
@@ -186,4 +186,103 @@ async function shot(page, name, width, height, font = 16) {
     item.scrollWidth <= item.clientWidth + 1 || item.getBoundingClientRect().right <= innerWidth)));
   await details(page).evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   if (output) await page.screenshot({ path: join(output, name + ".png"), animations: "disabled" });
+}
+
+async function desktop() {
+  const context = await profile();
+  const guest = await library(context);
+  await control(guest).focus();
+  await audit(guest, "guest, Enter", () => guest.keyboard.press("Enter"), unknown);
+  await shot(guest, "guest-1280", 1280, 900);
+  await audit(guest, "collapse, Space", () => guest.keyboard.press("Space"), null);
+  await guest.keyboard.press("Tab");
+  assert.ok(await button(guest, "检查这台设备").evaluate(el => el === document.activeElement));
+  await guest.close();
+  await signup(context);
+  const page = await library(context);
+  await audit(page, "confirmed empty queue", () => control(page).click(), empty);
+  await shot(page, "empty-1280", 1280, 900);
+  await context.close();
+}
+
+async function prepare(page) {
+  await page.getByLabel("离线词书", { exact: true }).selectOption("daily");
+  await button(page, "准备离线学习").tap();
+  await button(page, "移除离线副本").waitFor();
+}
+const one = "本机待同步 1 条 · 1 类操作";
+const oneRow = [["选择题作答", "1 条"]];
+const multiple = "本机待同步 9 条 · 8 类操作";
+const mixedRows = [
+  ["选择题作答", "1 条"], ["收藏与自评", "2 条"], ["拼写记录与设置", "1 条"],
+  ["学习计划", "1 条"], ["每日目标与当前词书", "1 条"], ["添加词书", "1 条"],
+  ["词书管理", "1 条"], ["带入本机进度", "1 条"],
+];
+
+// One actual offline answer. The remaining operation types come from an
+// explicit synthetic fixture, saved in the same format by a separate tab.
+async function answerOffline(context) {
+  const practice = await context.newPage();
+  await context.setOffline(true);
+  await practice.goto("/app");
+  await button(practice, "开始练习").tap();
+  await practice.getByRole("heading", { name: "allocate", exact: true }).waitFor();
+  await practice.locator(".choice").nth(1).tap();
+  await practice.reload();
+  await practice.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+  return practice;
+}
+
+async function addFixture(peer, accountId) {
+  const preview = previewWordbook([
+    "word,meaning,context,distractor1,distractor2,distractor3",
+    "trail,小路,The trail leads to the beach.,椅子,外套,糖",
+  ].join("\n"));
+  const book = makeImportedBook("私有词书", "本机测试", preview.words, new Date().toISOString());
+  const ops = [
+    { type: "word-collection", wordId: "allocate", field: "favorite", value: true },
+    { type: "word-collection", wordId: "allocate", field: "familiarity", value: "known" },
+    { type: "spelling-attempt", enabled: true },
+    { type: "study-plan", plan: { newLimit: 2, reviewLimit: 4, order: "review-first", strategy: "due" } },
+    { type: "preferences", dailyGoal: 12 },
+    { type: "wordbook-import", book },
+    { type: "wordbook-update", bookId: book.id, name: "私有改名" },
+    { type: "import", progress: { version: 2, words: {}, dailyGoal: 6, activeWordbook: "daily", activity: {} } },
+  ].map((item, index) => ({ ...item, at: new Date(Date.now() + index).toISOString(), id: randomUUID(), timezone: "UTC" }));
+  await peer.evaluate(({ accountId, ops }) => {
+    if (localStorage.getItem("lexi-active-account-v1") !== accountId) throw Error("wrong fixture owner");
+    for (const op of ops) localStorage.setItem("lexi-pending-v1:" + accountId + ":" + op.id, JSON.stringify(op));
+  }, { accountId, ops });
+}
+
+async function mobile() {
+  const context = await profile(true);
+  const accountId = await signup(context);
+  const page = await library(context);
+  await prepare(page);
+  const initial = await server(context);
+  const peer = await answerOffline(context);
+  await page.locator("#offline").getByText(/本机 1 条待同步（答案 1 条）/).waitFor();
+  await audit(page, "offline answer", () => control(page).tap(), one, oneRow);
+  await addFixture(peer, accountId);
+  await assertDetails(page, multiple, mixedRows);
+  await control(page).tap();
+  await audit(page, "all eight operation types", () => control(page).tap(), multiple, mixedRows);
+  await shot(page, "mixed-390", 390, 844);
+  await shot(page, "mixed-320", 320, 680);
+  await shot(page, "large-320", 320, 680, 24);
+  await shot(page, "landscape", 844, 390);
+  await audit(page, "landscape collapse", () => control(page).tap(), null);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.deepEqual(await server(context), initial);
+  await context.close();
+}
+
+try {
+  console.log("Chrome", browser.version());
+  await desktop();
+  await mobile();
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
 }
