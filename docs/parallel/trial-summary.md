@@ -17,3 +17,10 @@
 |tests/integration-browser.mjs（未跟踪）|4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200|
 
 本阶段只写报告和本树 HANDOFF。下一步离线安装并核对旧盲测实际导出，再在 tools/trial-summary/、scripts/build-trial-summary.mts、docs/trial-summary.md 与 tests/trial-summary.test.ts、tests/trial-summary-browser.mjs 实现和验证。目标为本地单 HTML。防止异版、缺失或重复污染计数，严格分开 demo 和自选 review、两个版本与两次展示。无法从匿名文件推断人数、真实性或教学效果。待验专项、通用命令、三套 Chrome 与站点隔离，尚未做真人试验或改题。
+
+## 阶段一 · 文件校验与匿名计数
+
+- 初始化 4684ca4 后在本树执行 npm ci --offline --no-audit --no-fund。Node 22.24.0、npm 10.9.9，离线安装 357 包，既有 ESLint 插件 peer 警告见 logs/ci.log，依赖未改。已查 Next 16.5.1 app/getting-started/project-structure.md 和 app/guides/production-checklist.md，工具独立于 Next。
+- 读取旧说明、模板、样式、逻辑、生成器和 Chrome 测试，用原 scripts/build-content-trial.mts 在旧工具专用根生成 content-trial.html。11 对的材料 SHA-256 为 `c140de2025624ba22783cf17955b204f89a90b850b5792cb1d1e1839d639b32e`。
+- 新增 tools/trial-summary/core.js 与 tests/trial-summary.test.ts。逐文件严格解码及校验，用原 createPlan 复算 22 个位置和选项。选择、命中标记和五类源计数须一致。拒绝无法揭晓的空答卷和额外字段。按完整 JSON 内容批内去重，排版和对象键序不影响，相同种子或相同选择本身不去重。仅保留分组计数，输入上限 200 份、单份 128 KiB、总计 8 MiB。
+- 6/6 合成专项、文件级 ESLint、next typegen 后 tsc --noEmit 通过。固定部分样本为单选命中 1/2、双选含目标 1/2、未命中 2/4、无法判断 1/22、跳过 1/22、未作答 16/22。日志在 logs/{unit-core,lint-core,typegen,types-core}.log。轮数上次本地估计 11。后续 WIP 为独立 HTML、实际演示交叉导出、浏览器及通用回归。
