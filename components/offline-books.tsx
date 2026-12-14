@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CloudDownload } from "lucide-react";
 import { useAccountSync, refreshAndSync } from "@/lib/account-sync";
 import { catalogBooks, catalogBookWords } from "@/lib/study-catalog";
-import { useStoredProgress } from "@/lib/study-progress";
-import { offlineBooks, offlineOwner, operationPrefix, prepareBook, removeBook, syncRequest } from "@/public/offline-store.js";
+import { useStorageWarning, useStoredProgress } from "@/lib/study-progress";
+import {
+  BOOK_PREFIX, CACHE_PREFIX, offlineBooks, offlineOwner, operationPrefix, prepareBook, removeBook, syncRequest,
+} from "@/public/offline-store.js";
+import { checkOfflinePage, connectionHint, type OfflinePage } from "@/lib/device-readiness";
+import { DeviceCheck } from "./device-readiness/device-check";
 import styles from "./offline-books.module.css";
 
 function subscribe(update: () => void) {
@@ -34,81 +38,134 @@ function snapshot(id: string) {
     const prefix = operationPrefix(id);
     const keys = Object.keys(localStorage).filter((key) => key.startsWith(prefix));
     const answers = keys.filter((key) => JSON.parse(localStorage.getItem(key)!).type === "answer").length;
+    if (offlineOwner() !== id) return "";
     return JSON.stringify({ list, total: words.size, pending: keys.length, answers });
   } catch { return ""; }
-}
-
-// Registration alone isn't enough. Ask the controlling worker to check its shell.
-function checkShell(): Promise<boolean> {
-  const worker = navigator.serviceWorker?.controller;
-  if (!worker || process.env.NODE_ENV !== "production") return Promise.resolve(false);
-  return new Promise((resolve) => {
-    const channel = new MessageChannel();
-    const finish = (ready: boolean) => {
-      window.clearTimeout(timeout);
-      channel.port1.close();
-      resolve(ready);
-    };
-    const timeout = window.setTimeout(() => finish(false), 2500);
-    channel.port1.onmessage = (event) => finish(event.data === true && navigator.serviceWorker.controller === worker);
-    worker.postMessage({ type: "CHECK_OFFLINE_STUDY" }, [channel.port2]);
-  });
 }
 
 export function OfflineBooks() {
   const sync = useAccountSync();
   if (sync.phase === "loading") return null;
+  if (!sync.account || sync.phase === "expired" || sync.phase === "guest") return <OfflinePanel />;
+  return <AccountBooks key={sync.account.id} id={sync.account.id} />;
+}
+
+type Option = { id: string; name: string; count: number };
+
+function AccountBooks({ id }: { id: string }) {
+  // Keep the existing copy scan outside the interactive check. Opening the
+  // disclosure only needs the counts, never the words or another account.
+  const saved = useSyncExternalStore(subscribe, () => snapshot(id), () => "");
+  const progress = useStoredProgress();
+  const books = saved ? catalogBooks(progress).filter(book => book.wordIds.length)
+    .map(({ id, name, wordIds }) => ({ id, name, count: wordIds.length })) : [];
+  return <OfflinePanel id={id} summary={saved ? JSON.parse(saved) : null} books={books} current={progress.activeWordbook} />;
+}
+
+// No storage event is sent to a document for its own changes. Compare
+// key names only, without reopening an account cache, a book or a queued op.
+function matchesSummary(id: string, summary: Summary) {
+  try {
+    if (offlineOwner() !== id || !(CACHE_PREFIX + id in localStorage)) return false;
+    const prefix = BOOK_PREFIX + id + ":";
+    const copies = new Set(summary.list.map(book => prefix + book.id));
+    const outbox = operationPrefix(id);
+    let pending = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix) && !copies.delete(key)) return false;
+      if (key?.startsWith(outbox)) pending++;
+    }
+    return copies.size === 0 && pending === summary.pending && offlineOwner() === id;
+  } catch { return false; }
+}
+
+type PanelProps = { id?: string; summary?: Summary | null; books?: Option[]; current?: string };
+
+function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
+  const sync = useAccountSync();
+  const warning = useStorageWarning();
+  const online = useSyncExternalStore(subscribe, connectionHint, () => null);
+  const [page, setPage] = useState<OfflinePage>("checking");
+  const [checking, setChecking] = useState(false);
+  const request = useRef<Promise<OfflinePage> | null>(null);
+
+  const check = useCallback(async () => {
+    const ticket = checkOfflinePage();
+    request.current = ticket;
+    const result = await ticket;
+    if (request.current === ticket) {
+      setPage(result);
+      setChecking(false);
+    }
+    return result;
+  }, []);
+
+  useEffect(() => {
+    if (id) void check();
+    const workers = navigator.serviceWorker;
+    workers?.addEventListener("controllerchange", check);
+    window.addEventListener("focus", check);
+    window.addEventListener("online", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      request.current = null;
+      workers?.removeEventListener("controllerchange", check);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("online", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, [check, id]);
+
+  // A cross-tab lock can precede the sync status update. Never store a
+  // personal result in the asynchronous worker callback.
+  const active = sync.phase === "ready" || sync.phase === "syncing" || sync.phase === "offline";
+  const allowed = active && id && sync.account?.id === id && summary && matchesSummary(id, summary);
+  const confirmed = allowed && !warning && !/无法暂存|位置未能保存/.test(sync.message);
+  const account = sync.phase === "expired" ? "expired" : sync.phase === "guest" ? "guest"
+    : confirmed ? "confirmed" : "unknown";
+
   return <section id="offline" className={styles.panel} aria-label="离线学习">
     <h2><CloudDownload aria-hidden size={20} />离线学习</h2>
     {!sync.account ? <p>游客可以在已打开的页面练习，记录只保留在本机。<Link href="/account">登录</Link>后可准备词书，断网也能重新打开。</p>
       : sync.phase === "expired" ? <p>登录已过期，离线副本已锁定。请<Link href="/account">重新登录原账号</Link>后继续。</p>
-      : <Preparation key={sync.account.id} id={sync.account.id} />}
+      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} />
+      : <p role="alert">无法确认本机副本和待同步数量。请保留本页，检查登录、空间与存储权限，切勿清除站点数据。
+        <button type="button" onClick={() => void refreshAndSync()}>重新确认并同步</button></p>}
+    {id && page !== "ready" && allowed && <p>{page === "checking" ? "正在检查离线页面…" :
+      page === "unknown" ? "离线页面状态未知。请确认浏览器支持离线功能，再重新检查。" :
+        "离线页面尚未就绪。请在支持离线功能的浏览器中通过 HTTPS 或本机生产版访问。如有新版，请先启用。"}</p>}
+    <DeviceCheck account={account} online={online} page={checking ? "checking" : page}
+      books={confirmed ? summary.list.filter(item => !item.unavailable).length : null}
+      unavailable={confirmed ? summary.list.filter(item => item.unavailable).length : 0}
+      pending={confirmed && sync.pending <= summary.pending ? summary.pending : null}
+      recheck={() => { setChecking(true); void check(); }} />
   </section>;
 }
 
-function Preparation({ id }: { id: string }) {
+type PreparationProps = {
+  id: string;
+  summary: Summary;
+  books: Option[];
+  active?: string;
+  online: boolean | null;
+  ready: boolean;
+  verify: () => Promise<OfflinePage>;
+};
+
+function Preparation({ id, summary, books, active, online, ready, verify }: PreparationProps) {
   const sync = useAccountSync();
-  const progress = useStoredProgress();
-  const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => false);
-  const saved = useSyncExternalStore(subscribe, () => snapshot(id), () => "");
-  const [ready, setReady] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    let disposed = false;
-    let request = 0;
-    function check() {
-      const ticket = ++request;
-      void checkShell().catch(() => false).then((value) => {
-        if (!disposed && ticket === request) setReady(value);
-      });
-    }
-    check();
-    navigator.serviceWorker?.addEventListener("controllerchange", check);
-    window.addEventListener("focus", check);
-    window.addEventListener("online", check);
-    return () => {
-      disposed = true;
-      navigator.serviceWorker?.removeEventListener("controllerchange", check);
-      window.removeEventListener("focus", check);
-      window.removeEventListener("online", check);
-    };
-  }, []);
-
-  if (!saved) return <p role="alert">无法确认本机副本和待同步数量。请保留本页，检查登录、空间与存储权限，切勿清除站点数据。
-    <button type="button" onClick={() => void refreshAndSync()}>重新检查</button></p>;
-
-  const { list, total, pending, answers }: Summary = JSON.parse(saved);
+  const { list, total, pending, answers } = summary;
   const available = list.filter((item) => !item.unavailable);
-  const books = catalogBooks(progress).filter((book) => book.wordIds.length);
-  const options = books.map(({ id, name, wordIds }) => ({ id, name, count: wordIds.length }));
+  const options = [...books];
   for (const copy of list) {
     if (!options.some((item) => item.id === copy.id)) options.push(copy);
   }
   const current = options.find((book) => book.id === selected) ??
-    options.find((book) => book.id === progress.activeWordbook) ?? options[0];
+    options.find((book) => book.id === active) ?? options[0];
   const copy = list.find((entry) => entry.id === current.id);
   const needsSync = pending > 0 || sync.pending > 0 || sync.phase !== "ready";
   const canPrepare = ready && online && !needsSync;
@@ -123,8 +180,7 @@ function Preparation({ id }: { id: string }) {
         removeBook(id, copy.id);
         setMessage("已移除本机副本和本轮位置，待同步答案仍保留。");
       } else {
-        if (!navigator.onLine || !(await checkShell())) {
-          setReady(false);
+        if (!navigator.onLine || await verify() !== "ready") {
           setMessage("离线页面未就绪，请联网重试。");
           return;
         }
@@ -154,9 +210,8 @@ function Preparation({ id }: { id: string }) {
   return <>
     <div className={styles.summary} role="status">
       <strong>{ready ? `已准备 ${available.length} 本 · 离线可练 ${total} 词` : `本机已存 ${available.length} 本 · ${total} 词`}</strong>
-      <span>{online ? "在线" : "离线"} · 本机 {pending} 条待同步（答案 {answers} 条）</span>
+      <span>{online === null ? "连接未知" : online ? "在线" : "离线"} · 本机 {pending} 条待同步（答案 {answers} 条）</span>
     </div>
-    {!ready && <p>{ready === null ? "正在检查离线页面…" : "离线页面尚未就绪。请在支持离线功能的浏览器中通过 HTTPS 或本机生产版访问。如有新版，请先启用。"}</p>}
     {sync.pending > pending && <p role="alert">本页还有未确认的记录，请勿关闭或刷新。</p>}
     {!online ? <p>联网后请保持词舟打开，在“账号与同步”确认记录已同步。</p>
       : needsSync && <p>{sync.phase === "syncing" ? "正在同步…" : "请先完成同步再准备词书。"}

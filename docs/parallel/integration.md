@@ -761,3 +761,7 @@ C 和 A 自动合并。D 和 B 只有 HANDOFF 并列更新冲突，保留双方�
 ### 0.12 纳入 B · export-compare
 
 双亲 d11b31f1f382147567755f8624647e7593c926df 和 b7e6636de85355968f74baa82c71d5291a23c18b。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。非交接变更逐文件比对 Git blob。基于合并索引树 4435837a5eeb4c240c4a8fbe058570e21dba0e69 在 mergeB 独立归档复验，端口 42006。通用检查、208/208 单测、专项、52/52 页和 export-check offline-export integration-v011 export-compare 全过。外壳核验 32 项。服务已按子进程停止。下一步为D 离线检查。
+
+### 0.12 纳入 D · device-readiness
+
+双亲 02b1642f41022aa145ec3782a462e9592fa481a9 和 f5ea868daad53bdb44df78d4959ccbfbd011f576。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。非交接变更逐文件比对 Git blob。基于合并索引树 80ac8f6153c89285a8a3dc4ccd60c0ae0e7b1898 在 mergeD 独立归档复验，端口 42008。通用检查、214/214 单测、专项、52/52 页和 mobile-offline offline-study offline-export integration-v011 pwa device-readiness 全过。外壳核验 56 项。服务已按子进程停止。下一步为公共入口、版本和两项联合测试。

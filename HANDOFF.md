@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+### 0.12.0 已纳入 D · device-readiness
+
+f5ea868daad53bdb44df78d4959ccbfbd011f576 合并态 214/214 和专项回归通过。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。下步为公共入口、版本和两项联合测试。详见[集成记录](docs/parallel/integration.md#v012-start)。
+
 ### 0.12.0 已纳入 B · export-compare
 
 b7e6636de85355968f74baa82c71d5291a23c18b 合并态 208/208 和专项回归通过。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。下步为D 离线检查。详见[集成记录](docs/parallel/integration.md#v012-start)。
@@ -502,3 +506,14 @@ npm run dev
 - 逻辑保存点 004335e。已接入单份与两份切换、独立重选、清除、离页失效、右减左和交换左右。组件 lint、构建 52/52 与类型检查通过。浏览器验证和通用回归 WIP，待启本机 41992。
 - 界面 660a160 后原三套 Chrome 及双文件专项通过。修正测试用户名与并发状态定位，改用分段手机截图。真实学习修订号 0→5，断网待传 1 条对照前后相同，重连后 6。离页、错号、过期和迟到读取未残留摘要。首轮 41992 已核实并停止。证据在临时根 logs、try4/compare。完整通用命令和独立副本复验 WIP。
 - **窗口 B 本机验收通过，停止开发写入，待协调独立审阅。** 功能 660a160，含测试 `14f8de742be465dc2728c206b29db202e3dd4a45`，收尾仅报告与交接。用 `git rev-parse codex/export-compare` 查最终提交。独立副本验证 196/196、专项 7/7、lint、52 页构建、tsc、API、词库、内容、质量、模拟 AI 与四套 Chrome 通过，16/16 外壳哈希一致。[仅本机检查页](http://127.0.0.1:41992/account/check-export) 在临时根 final 运行，PID 56795，构建 9PidyJLjWM9bckZbP-1Oh，临时库 database，日志 logs 和截图 accept/compare。进程归属、复验及限制见[报告第 5 节](docs/parallel/export-compare.md)。未验真实手机或 Safari。断网无法即时确认远端撤销。保留主树与旧服务，未合并或发布。
+
+## 0.12.0 · 窗口 D · device-readiness
+
+- 2026-12-14 洛杉矶，已从 f858dcf 建立并挂接 `/Users/lanmao/.codex/worktrees/device-readiness/lexi-study`，分支 codex/device-readiness。见[设备检查报告](docs/parallel/device-readiness.md)。临时根 `/tmp/lexi-device-readiness.pM4DHe`，使用 database 和 127.0.0.1:41994，尚未启动。仅初始化，WIP。下一步离线安装、核对原实现，开发只读检查并在独立归档验收。原三项哈希一致，保留原服务与全部工作树。
+- b47f4b6 后独立离线安装成功。检查逻辑和专项 6/6、文件 lint 通过。首次 tsc 缺生成路由类型，next typegen 后复查通过。WIP，下一步接入原准备区，验收隔离与只读性。
+- 只读规则 e4c2775 已接入原离线准备区。用本机确认、离线外壳、可用副本和待传分别提示。修复 ref 清理 lint 警告，组件 lint、tsc 和生产构建通过。WIP，下一步独立生产副本浏览器实测。
+- 647d938 首两次独立 Chrome 审计在模拟缺少离线脚本时发现准备区重绘多读一次账号缓存，已把原取数上移，保持检查只接收汇总。WIP，已停子进程，详见 probe1、probe2。待新归档复验，未降低断言。
+- 802e5fd 在 second 修复原读取问题。校正自动滚动、导入时机与多处未知的定位后，probe6 新专项通过，检查区间零请求和写入。断网 1 条、回执扣留 1 条、释放归零，跨页锁定及换号隐藏原账号。下一步全新归档做通用验收与六套复跑。
+- 功能与测试 de223a38e0e8f8a3022007bf4fbb0311c3c01942 已在 accept 完成独立验收。195/195、专项 6/6、lint、52 页构建、tsc、API、两册与三册内容、质量和模拟 AI 通过。Chrome 六套、外壳 48/48 和原 WKWebView 有限检查通过。41994 已停，下一步补测 WKWebView 新面板和真机清单。
+- 2fe250c 后 WKWebView 新面板游客展开、重查和收起补测通过。probe7 发现同文档静默移走临时副本时可显示过时数字，已增加当前账号键名一致性核对与回归断言。WIP，前轮结果保留，待从修正版全量复验。
+- **D 已完成本机验收并停止开发写入，待协调独立审查。** 最终功能及测试 d87f5018005c8e5342ca59053ce66bda37fb2a45，文档提交用 git rev-parse codex/device-readiness 核对。新归档 final 独立复跑 195/195、专项 6/6、lint、构建 52/52、tsc、临时 API、wordbooks、content、quality、模拟 AI、六套 Chrome 与两次有限 WKWebView 检查均通过。13 个检查区间无副作用，含静默缺键回归。Chrome 外壳 48/48，截图 40 项已核对。41994 已停，主树原三项哈希不变。见[最终证据](docs/parallel/device-readiness.md#device-final)及[设备复验清单](docs/device-readiness.md)。真机、系统安装和 Safari 尚待实际验证。
