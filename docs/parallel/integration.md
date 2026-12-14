@@ -649,3 +649,29 @@ B 的 HANDOFF 文本冲突已解决，保留集成状态和 B 的最终任务历
 公共接入 614d15d。新增 tests/integration-v011-browser.mjs。两个独立 Chrome 上下文，手机用临时账号加入职场词书，正式答错后收藏、自评、开启记录、拼错后揭晓，再按书选一题断网重练。核对队列仅一条允许字段的重练，修订号 8→9，另一端重放无额外计数。去掉拼写字段后完整进度与正式答题结束时逐字节一致。真实导出文件与服务器一致，检查、离页、重进和换号隐藏均通过。覆盖周报、桌面侧栏、首页、手机统计与账号入口、键盘和触摸，320、390、1280 无横向溢出。临时账号输入未落入导出及存储。
 
 首次试跑 joint.VmDFs8 用 Enter 操作了侧栏内的文字 span，未导航。改为等待首页渲染并操作链接本身，joint.h9NiNl 全流程通过，服务器无异常日志。下步从本次功能提交归档运行全套验收。轮数检查最近本地估计 25 次。
+
+<a id="v011-regression"></a>
+
+### 0.11 完整独立回归 · 2026-12-13
+
+最终功能提交为 `67b59f24d38ed9c8938991f15c368c0fc87fec80`。复验根 `/tmp/lexi-integration-v0.11.k5BSZq/accept.N7T92Q` 内的 refs、legacy.sh、accept.sh、final-proof/results 和同名日志为证。原有失败证据完整保留。四份 git archive 副本分别用 npm ci --offline --no-audit --no-fund 与 npm run build 构建，使用各自临时数据和回环地址。Next 16.5.1、Node 22.24.0、Chrome 159.0.8154.59。新功能副本在 final，构建 DX5sfH8YpyJ4okTplKjXl。自动化服务用 final-proof/database，41985 回归进程已按子进程句柄停止。
+
+|资料|准确提交|构建 ID|独立升级演练|
+|---|---|---|---|
+|old8|eb807bfc03f4e55b628eebdfedbae180add282a8|3iUuCnhF76ZAoip-kxk9n|0.8→0.9，/tmp/lexi-upgrade-09.C0ep5X，56094，已存与待传各一条，升级后去重、导出成功|
+|old9|e51d8eb583ccb77ba6390f00889b4b0f1a35e996|Dg3vq4xMssIjnaH6fbmHZ|0.9→0.10，/tmp/lexi-upgrade-010.Hc569f，56135，修订号 7→9|
+|old10|85511c9620d9dae5a38ae8c0109ec16538c33c7f|WCN4dyd-BvIz4lwlvigiQ|0.10→0.11，/tmp/lexi-upgrade-011.5328yP，56178，修订号 9→11|
+|final|67b59f24d38ed9c8938991f15c368c0fc87fec80|DX5sfH8YpyJ4okTplKjXl|旧账号直接沿用，旧文件只读显示 9，重放后仍为 11，初测的服务端异常日志未复现|
+
+三段各在目标版本目录运行原生 tests/upgrade-v09.mjs、upgrade-v010.mjs、upgrade-v011.mjs，LEXI_LEGACY_BUILD 分别指向 old8、old9、old10，使用各自全新临时库和独立上下文。旧两脚本与基线无差异。新段核对两侧换句、正式错题、计划、排期、拼写、收藏、自评、在用与归档词书、原下载文件检查、断网队列和重放。与基线对比，lib/server、app/api 和 public 无差异，导出 1、进度 2 及 SW v5 保持不变。
+
+|检查|实际结果|
+|---|---|
+|通用|npm test 189/189，跳过 0。lint、tsc --noEmit、生产构建 52/52、test:api、test:wordbooks、test:content、test:quality、test:ai 均成功。API 使用临时库及 56027，AI 只用本地注入响应。四专项单独重跑 C 7、D 7、A 7、B 11 均通过，包含于 189 项内|
+|内容|三册 150 词、300 个语境、11 对候选。生成 /tmp/lexi-content-trial.m4xgxv/content-trial.html，扫描 1020 项产物未见修订材料进入站点。无真人意见或替换原题|
+|恢复|NODE_ENV=production、隔离预览与回环 41984，新根 /tmp/lexi-restore-drill.ae0WOB 和 /tmp/lexi-restore-drill.c9rAzK 下各用 database。双合成账号核对、备份、恢复、重登录、导出、去重、损坏拒绝、再备份通过。源备份 267/265 ms，恢复核对 270/270 ms，恢复后备份 262/263 ms，整轮 1169/1165 ms。仅适用于本机合成库|
+|旧 14 套 Chrome|content-expansion、content-quality、focus-practice、integration-v09、integration-v010、mobile-offline、offline-export、offline-study、pwa、study-framework、study-planner、study-reports、word-audio、word-collection 全通过|
+|新增 4 套 Chrome|content-trial、export-check、spelling-review、integration-v011 全通过。双端联合重练修订号 8→9，离线重放、错账号隐藏、离页清理、导出一致性、320/390/1280 和键盘触摸通过|
+|外壳|在无人使用的 final 中串行执行全部 tests/*-browser.mjs，LEXI_V4_PUBLIC 明确为上述 old9/public，legacyShell 为 true。真实等待、延后和同意更新，v4→v5 保留离线位置与两条待传。每套前后核对 sw.js、offline.html、offline-store.js、offline-study.js，final-proof/verified 记录 18×2×4 共 144 项一致|
+
+复验时设置 LEXI_ISOLATED_PREVIEW=1、LEXI_DATA_DIR 为独立临时目录，LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 均为 http://127.0.0.1:41985。浏览器变量按本轮提示词，TS 脚本与浏览器入口用 node --experimental-default-type=module --experimental-strip-types，content-trial 另传 --shots 输出目录。两次演练和升级另设如上独立目录。预览副本 show 已从同一提交单独归档并离线安装构建，尚待启动、验证和截图。最近轮数检查本地估计 33 次。
