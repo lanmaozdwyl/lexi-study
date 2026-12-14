@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Eye, RotateCcw, X } from "lucide-react";
+import { currentAccount } from "@/lib/account-sync";
+import { readProgress } from "@/lib/study-progress";
 import type { StudyProgress } from "@/lib/study-engine";
 import {
-  advanceQuestion, answerQuestion, retryRound, switchToText, type PracticeRound,
+  advanceQuestion, answerQuestion, recapCards, retryRound, retrySelected, switchToText,
+  type PracticeMode, type PracticeRound,
 } from "@/lib/focus-practice";
 import { PronunciationControls, useVoiceSettings } from "../word-audio/pronunciation-controls";
 import { FavoriteButton, FamiliarityPicker } from "../word-collection/controls";
@@ -12,6 +15,7 @@ import styles from "./practice.module.css";
 type ReviewProps = { bookId: string; ownerId: string | null; progress: StudyProgress };
 type Props = ReviewProps & { initial: PracticeRound; onExit: () => void };
 const outcomes = { right: "答对了", wrong: "答错了", revealed: "已揭晓" };
+const filters = { all: "全部", wrong: "答错", revealed: "已揭晓", right: "答对" };
 const sections = { wrong: "本轮错词", revealed: "已揭晓的词", right: "已答对的词" };
 type Outcome = keyof typeof outcomes;
 
@@ -58,7 +62,7 @@ export function Training({ initial, onExit, ...review }: Props) {
   }, [index, question, answer, leaving]);
 
   if (!question) return <Results round={round} onExit={onExit} {...review}
-    onRetry={filter => setRound(retryRound(round, filter))} />;
+    onRetry={setRound} />;
 
   if (leaving) return <section className={styles.sheet}>
     <h1 tabIndex={-1} ref={heading}>结束本轮练习？</h1>
@@ -123,35 +127,82 @@ export function Training({ initial, onExit, ...review }: Props) {
 function Results({ round, progress, bookId, ownerId, onExit, onRetry }: ReviewProps & {
   round: PracticeRound;
   onExit: () => void;
-  onRetry: (filter: "wrong" | "revealed" | "all") => void;
+  onRetry: (next: PracticeRound) => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "start" });
   }, []);
+  const prefix = useId();
+  const [selected, setSelected] = useState(() => new Set<string>());
+  const [filter, setFilter] = useState<keyof typeof filters>("all");
+  const [mode, setMode] = useState<PracticeMode>("text");
+  const available = recapCards(round, selected, progress, bookId).length;
   const groups: Record<Outcome, number[]> = { right: [], wrong: [], revealed: [] };
   round.answers.forEach(({ outcome }, i) => groups[outcome].push(i));
+
+  function select(id: string, checked: boolean) {
+    setSelected(previous => {
+      const next = new Set(previous);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  function practiceSelected() {
+    // Another tab can alter the catalog before the next storage event.
+    if ((currentAccount()?.id ?? null) !== ownerId) return onExit();
+    const next = retrySelected(round, selected, readProgress(), bookId, mode);
+    if (next) onRetry(next);
+  }
 
   return <div className={styles.exercise}>
     <section className={styles.sheet}>
       <h1 tabIndex={-1} ref={heading}>{round.retry ? "第 " + round.retry + " 次重练结果" : "本轮结果"}</h1>
-      <div className={styles.totals}>
-        <p data-result="right">答对 <strong>{groups.right.length}</strong></p>
-        <p data-result="wrong">答错 <strong>{groups.wrong.length}</strong></p>
-        <p>揭晓 <strong>{groups.revealed.length}</strong></p>
+      <div className={styles.totals} role="group" aria-label="按本轮结果筛选词条">
+        {(Object.keys(filters) as (keyof typeof filters)[]).map(key =>
+          <button key={key} data-result={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+            {filters[key]} <strong>{key === "all" ? round.answers.length : groups[key].length}</strong>
+          </button>
+        )}
       </div>
       <div className={styles.buttons}>
-        {!!groups.wrong.length && <button className="button button-primary" onClick={() => onRetry("wrong")}>
+        {!!groups.wrong.length && <button className="button button-primary" onClick={() => onRetry(retryRound(round, "wrong"))}>
           <RotateCcw size={16} aria-hidden />重练错词
         </button>}
-        {!!groups.revealed.length && <button className="button button-soft" onClick={() => onRetry("revealed")}>重练揭晓词</button>}
-        <button className="button button-soft" onClick={() => onRetry("all")}>整轮重练</button>
+        {!!groups.revealed.length && <button className="button button-soft" onClick={() => onRetry(retryRound(round, "revealed"))}>重练揭晓词</button>}
+        <button className="button button-soft" onClick={() => onRetry(retryRound(round, "all"))}>整轮重练</button>
         <button className="button button-quiet" onClick={onExit}>重新选词</button>
       </div>
       <p className={styles.hint}>重练或离开将清除本轮结果。收藏与自评会单独保存。</p>
     </section>
-    {(Object.keys(sections) as Outcome[]).map(status => groups[status].length > 0 && (
+    <section className={styles.recap} aria-label="自选重练">
+      <div className={styles.row}>
+        <div className={styles.selection}>
+          <h2>自选重练</h2>
+          <span aria-live="polite">已选 <strong>{selected.size}</strong> 词</span>
+        </div>
+        <button className={styles.exit} disabled={!selected.size} onClick={() => setSelected(new Set())}>全部清空</button>
+        <select aria-label="重练题型" value={mode} onChange={event => setMode(event.target.value as PracticeMode)}>
+          <option value="text">看中文选英文</option>
+          <option value="listen">听发音选释义</option>
+          <option value="mixed">混合练习</option>
+        </select>
+        <button className="button button-primary" disabled={!available} onClick={practiceSelected}>
+          重练所选{available > 0 && ` · ${available} 题`}
+        </button>
+      </div>
+      <p role="status" className={styles.hint}>
+        {!selected.size ? "请先勾选词条。点上方数字可筛选结果。" : available < selected.size
+          ? `可练 ${available} 题。部分词条已不可用，或缺少合适的提示和选项。` : "切换筛选会保留已选词条。"}
+        {mode === "mixed" && "混合题从文字开始，交替出题。"}
+      </p>
+    </section>
+    {filter !== "all" && !groups[filter].length &&
+      <p className={styles.note}>本轮没有{filters[filter]}的词条。<button className={styles.exit} onClick={() => setFilter("all")}>查看全部</button></p>}
+    {(Object.keys(sections) as Outcome[]).map(status => (filter === "all" || filter === status) && groups[status].length > 0 && (
       <section className={styles.group} key={status}>
         <h2>{sections[status]} · {groups[status].length}</h2>
         {groups[status].map(i => {
@@ -159,9 +210,17 @@ function Results({ round, progress, bookId, ownerId, onExit, onRetry }: ReviewPr
           const { word } = q;
           const { choice } = round.answers[i];
           const control = { word, ownerId, entry: progress.wordCollection?.[word.id] };
-          return <article key={word.id} className={styles.review}>
+          const checked = selected.has(word.id);
+          return <article key={word.id} className={styles.review} data-selected={checked}>
             <div className={styles.row}>
-              <h3 lang="en">{word.word}</h3>
+              <div className={styles.pick}>
+                <label>
+                  <input id={prefix + i} type="checkbox" checked={checked}
+                    aria-label={`选择第 ${i + 1} 题 ${word.word}，${word.meaning}`}
+                    onChange={event => select(word.id, event.target.checked)} />
+                </label>
+                <h3 lang="en"><label htmlFor={prefix + i}>{word.word}</label></h3>
+              </div>
               <FavoriteButton {...control} />
             </div>
             <p>{word.meaning}</p>
