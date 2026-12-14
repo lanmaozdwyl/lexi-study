@@ -43,3 +43,7 @@ a9a7fc1 后在原准备区统计操作，复用原有账号、存储警告和副
 ## 双账号、锁定与迟到回执 · 待独立回归
 
 d2e5a69 后 probe/probe4 通过 19 个区间，含同账号另一标签锁定、真实临时会话失效、旧账号提交后延迟回执、同上下文另一标签切换账号。新账号区域默认收起，旧回执到达后只显示新账号 0 条，旧队列与位置字节不变。另一账号坏键使旧队列出现多条时，监测当前页在刷新摘要、接收存储事件和展开时读取旧账号内容的次数为零。probe/probe5 进一步用真实界面切词书，和实际答题共 2 类，再由合成夹具补齐另 6 类共 9 条。对照换号前后第二账号的完整进度与修订。20 个检查区间均无新增请求或禁止的调用，结果同前。已停止 42034，外壳新旧两组校验均通过。下步以当前功能与测试提交全新归档并跑通用和浏览器七套，补齐使用说明和复验文档。
+
+## 功能及测试提交的独立通用验收
+
+从 ef63ae2f04c07c528c4e11f23f18844215e4d772 用 git archive 新建 accept/site，日志 accept/{revision,results,*.log}。Node 22.24.0、npm 10.9.9，npm ci --offline --no-audit --no-fund 完成，保留原 ESLint peer 警告。npm test 221/221（0 跳过，内含新增 7 项），独立专项 7/7、npm run lint、npm run build 52/52（NA-xz0dkDyjIpUk_F5OSm）、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（回环 62327，仅临时库及其备份）、npm run test:wordbooks、test:content、test:quality、test:ai 通过。AI HTTP 仅本地注入，真实调用零。提交测试前 diff 检查曾提示报告末尾空行，已去除复核。无端口占用。接手本地估计 33 次。下一步仅在 accept/site 跑 7 套 Chrome，保留截图、逐步日志和每套前后外壳证据。
