@@ -135,6 +135,8 @@ async function audit(page, label, action, expected, rows) {
     watch(Navigator.prototype, "sendBeacon");
     watch(XMLHttpRequest.prototype, "send");
     watch(globalThis.LockManager?.prototype, "request");
+    watch(globalThis.Permissions?.prototype, "query");
+    watch(globalThis.StorageManager?.prototype, "estimate");
     watch(globalThis.IDBFactory?.prototype, "open");
     window.finishAudit = () => {
       for (const undo of restore) undo();
@@ -182,8 +184,10 @@ async function shot(page, name, width, height, font = 16) {
     return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth &&
       el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
   }), "touch target");
-  assert.ok(await details(page).evaluate(el => [el, ...el.querySelectorAll("dt, dd, strong, p")].every(item =>
-    item.scrollWidth <= item.clientWidth + 1 || item.getBoundingClientRect().right <= innerWidth)));
+  assert.ok(await details(page).evaluate(el => [el, ...el.querySelectorAll("dt, dd, strong, p")].every(item => {
+    const box = item.getBoundingClientRect();
+    return item.scrollWidth <= item.clientWidth + 1 && box.left >= 0 && box.right <= innerWidth;
+  })));
   await details(page).evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   if (output) await page.screenshot({ path: join(output, name + ".png"), animations: "disabled" });
 }
@@ -275,6 +279,65 @@ async function mobile() {
   await audit(page, "landscape collapse", () => control(page).tap(), null);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.deepEqual(await server(context), initial);
+  await control(page).tap();
+  await assertDetails(page, multiple, mixedRows);
+  const pending = await state(page);
+  assert.equal(pending.count, 9);
+
+  // Both tabs reconnect. Let the real server commit, withholding only the
+  // response from the browser. Never infer a receipt from navigator.onLine.
+  const posts = [];
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await context.route("**/api/progress", async route => {
+    const response = await route.fetch();
+    posts.push({ response: response.status(), data: route.request().postDataJSON() });
+    await hold;
+    await route.fulfill({ response });
+  });
+  let committed;
+  try {
+    await context.setOffline(false);
+    await until(() => posts.length > 0, "missing batch");
+    assert.equal(posts[0].response, 200);
+    assert.equal(posts[0].data.operations.length, 9);
+    committed = await server(context);
+    assert.equal(committed.revision, initial.revision + 9);
+    await assertDetails(page, unknown);
+    await control(page).tap();
+    await audit(page, "delayed receipt", () => control(page).tap(), unknown);
+    await shot(page, "delayed", 390, 844);
+    const waiting = await state(page);
+    assert.equal(waiting.queue, pending.queue);
+    assert.equal(waiting.copies, pending.copies);
+  } finally { release(); }
+  await assertDetails(page, empty);
+  await peer.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+  for (let i = 0; i < 2; i++) {
+    await context.setOffline(true);
+    await context.setOffline(false);
+    await page.locator(".sync-badge:visible").filter({ hasText: "已同步" }).waitFor();
+    await assertDetails(page, empty);
+  }
+  assert.equal(posts.length, 1);
+  assert.equal((await state(page)).count, 0);
+  assert.equal((await state(page)).copies, pending.copies);
+  assert.deepEqual(await server(context), committed);
+  // Also replay the very same batch against the disposable API. A second
+  // delivery of its IDs must not increment attempts or the revision.
+  const replay = await context.request.post("/api/progress", { headers, data: posts[0].data });
+  assert.equal(replay.status(), 200);
+  const { progress } = await replay.json();
+  assert.equal(progress.words.allocate.attempts, 1);
+  assert.equal(progress.wordCollection.allocate.favorite.value, true);
+  assert.equal(progress.wordCollection.allocate.familiarity.value, "known");
+  assert.equal(progress.dailyGoal, 12);
+  assert.deepEqual(await server(context), committed);
+  await context.setOffline(true);
+  await peer.reload();
+  await peer.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+  await assertDetails(page, empty);
+  console.log("PASS two tabs, delayed receipt, repeated reconnect and replay, revision +9, exact picks retained");
   await context.close();
 }
 
