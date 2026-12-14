@@ -54,3 +54,8 @@
 - 修复提交 42778d8。扩展 tests/practice-recap-browser.mjs。首测 logs/recap-3.log 误认为归档并恢复后当前词书不变。核对 lib/book-management.ts 第 22 行，归档当前书切换到 daily。已断言原书 ID、恢复状态、daily 和其余完整进度，不改原逻辑。
 - logs/recap-4.log、shots/recap-4 复跑通过。账号一断网取消收藏、自评认识后，对照两标签待传键及内容，选词重练期间两条完全一致。联网操作 ID 与两条队列逐项对应，服务端仅目标词两个字段和修订号 8→10 变化。详情返回、整轮、重选、确认退出及刷新清除勾选，无新增写入。归档和恢复 10→12，外加同形词释义冲突测试书 12→13，选 2 仅可练 1，选 1 且可练 0 时禁用。复练后仍为 13。撤销会话、同号重登、另一标签退出及换号后均无旧选择。另一账号在独立上下文也做单题听力，完整进度、导出及修订号 0 保持，队列为空。
 - 已复查专项 ESLint、diff、库路径，停本窗口 55085。近次轮数本地估计 41。接下来从本节提交归档独立复跑所有通用及专项验收。
+
+## 8 · 固定提交独立回归
+
+- 功能和测试固定为 `0cf39a1262bbca9c6f92113331d3831408fafd73`。git archive 归档在 `/tmp/lexi-practice-recap.Vl7b9f/final`，未覆盖在用构建。Node 22.24.0，Next 16.5.1，锁定离线安装 357 包，保留原 ESLint peer 提示。生产构建 LZvdgT1xHjEjbjtM9Uawo。
+- logs/final/source、results 及对应日志。npm test 193/193，0 跳过。单跑 practice-recap 4/4、focus-practice 9/9，npm run lint、npm run build 52/52、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（临时库，回环 57439）、test:wordbooks、test:content、test:quality、test:ai 均通过。AI 只用本机模拟响应。外壳四文件哈希前后一致。下一步在同一归档串行复验五套 Chrome。
