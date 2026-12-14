@@ -47,3 +47,7 @@ d2e5a69 后 probe/probe4 通过 19 个区间，含同账号另一标签锁定、
 ## 功能及测试提交的独立通用验收
 
 从 ef63ae2f04c07c528c4e11f23f18844215e4d772 用 git archive 新建 accept/site，日志 accept/{revision,results,*.log}。Node 22.24.0、npm 10.9.9，npm ci --offline --no-audit --no-fund 完成，保留原 ESLint peer 警告。npm test 221/221（0 跳过，内含新增 7 项），独立专项 7/7、npm run lint、npm run build 52/52（NA-xz0dkDyjIpUk_F5OSm）、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（回环 62327，仅临时库及其备份）、npm run test:wordbooks、test:content、test:quality、test:ai 通过。AI HTTP 仅本地注入，真实调用零。提交测试前 diff 检查曾提示报告末尾空行，已去除复核。无端口占用。接手本地估计 33 次。下一步仅在 accept/site 跑 7 套 Chrome，保留截图、逐步日志和每套前后外壳证据。
+
+## 独立浏览器回归 · 初次完整通过
+
+ef63ae2 的 accept/site 独占回环服务 42034 直接子进程 6711，按序运行 device-readiness、mobile-offline、offline-study、offline-export、integration-v012、pwa、queue-observer，全 7 套通过。每套启动前和结束后均在 site 与 old9/public 核对 sw.js、offline.html、offline-store.js、offline-study.js，112/112 一致。PWA 实测 legacyShell true。日志 accept/browser/{results,*.log}，截图在同名目录及 accept/site/data/pwa-test，55 个文件校验见 accept/screens.sha。新专项 20 个检查区间全部通过。子服务已停，确认 42034 无监听。仅本机桌面 Chrome 与模拟手机。抽查截图时发现提示中“当前账号在本机的队列为空”可能在有记录时被读成状态断言。接下来将说明改为显式条件句，随后按最终功能提交重新独立复验。
