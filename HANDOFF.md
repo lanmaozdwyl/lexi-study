@@ -536,3 +536,4 @@ npm run dev
 
 - 2026-12-14 洛杉矶，已从 fc1a4f97e0a3a66d369a71d769f63f03d7c88787 新建并挂接 /Users/lanmao/.codex/worktrees/report-overlap/lexi-study 的 codex/report-overlap。初始干净，主树三项只读校验完成。临时根 /tmp/lexi-report-overlap.xHI0Pn，独立 database，仅预留 127.0.0.1:42032，未启动。WIP，下一步离线安装并核读原周报，实现分组、只读详情和隔离回归。见[两周词条对照报告](docs/parallel/report-overlap.md)。
 - 初始化 0d91bbb 后独立离线安装成功。新增两周 ID 分组与专项，原统计和周报 27/27，合跑 32/32，定向 ESLint、tsc 通过。按周报截止日查日历，归档和未知只返状态。WIP，待接入界面并实测只读、换号与完整回归。
+- 逻辑提交 1e58441 后接入周报，独立三组按 4+8 分批，日期、当日及账号切换后折叠重建，详情关闭预取。组件 lint、tsc、构建 52/52 和三宽度游客 Chrome 初验通过。本树 127.0.0.1:42032 PID 97077 暂供测试。WIP，下一步补账号、导出、队列和隔离回归。

@@ -154,3 +154,34 @@
   .metrics dd:last-child, .chart button > span:last-child { font-size: 10px; }
   .legend { gap: 8px; }
 }
+
+.overlap { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.toggle, .group h4, .ranges div { display: flex; align-items: center; gap: 8px; }
+.toggle {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  color: var(--green);
+  background: var(--green-soft);
+  font-weight: 650;
+}
+.toggle:hover { background: #dfefe4; }
+.toggle svg:last-child { margin-left: auto; }
+.toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.comparison { padding: 18px 2px 0; }
+.ranges { margin-top: 12px; color: var(--secondary); font-size: 13px; }
+.ranges div { flex-wrap: wrap; gap: 2px 10px; }
+.ranges div + div { margin-top: 6px; }
+.ranges dt, .ranges dd:last-child { color: var(--green-dark); font-weight: 600; }
+.ranges time, .ranges dd:last-child { white-space: nowrap; }
+.ranges dd:last-child { margin-left: auto; }
+.group { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.group h4 { font-weight: 650; }
+.group h4 span { font-size: 13px; color: var(--green); }
+.group .words { margin-top: 9px; }
+.group .words li > div { min-height: 52px; font-size: 13px; }
+@media (max-width: 370px) {
+  .ranges { font-size: 12px; }
+  .ranges div { column-gap: 5px; }
+}

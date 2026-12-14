@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ChartColumn, ChevronLeft, ChevronRight } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
+import type { StudyProgress } from "@/lib/study-engine";
 import { useStoredProgress } from "@/lib/study-progress";
 import { currentStudyReport, reportHistory } from "@/lib/study-reports";
+import { WeekOverlap } from "./week-overlap";
 import { ReviewAdvice } from "./review-advice";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import styles from "./report.module.css";
@@ -85,7 +87,7 @@ function Report({ signedIn, pending }: { signedIn: boolean; pending: number }) {
     {pending > 0 && <p role="status" className={styles.notice}>本机有 {pending} 条记录待同步。以下报告包含本机暂存的进度。</p>}
     <div className={styles.columns}>
       <div className={styles.stack}>
-        <Week history={history} select={select} />
+        <Week history={history} select={select} progress={progress} />
         <Day history={history} select={select} />
         <details className={styles.source}>
           <summary>日期与统计说明</summary>
@@ -104,7 +106,7 @@ function difference(current: number, prior: number, unit: string) {
   return (current > prior ? "多 " : "少 ") + Math.abs(current - prior) + " " + unit;
 }
 
-function Week({ history, select }: Selection) {
+function Week({ history, select, progress }: Selection & { progress: StudyProgress }) {
   const { days, key, week, previous, nextWeek, previousWeek } = history;
   const peak = Math.max(1, ...days.flatMap(day => [day.count ?? 0, day.prior ?? 0]));
   const current = nextWeek === null;
@@ -155,6 +157,7 @@ function Week({ history, select }: Selection) {
       {history.latest ? "这段时间没有练习记录。" : "还没有带日期的练习记录。完成选择题后就能看到趋势。"}
       {history.latest && <button type="button" onClick={() => select(history.latest)}>看最近一次练习</button>}
     </p>}
+    <WeekOverlap key={key + ":" + history.today} history={history} progress={progress} />
   </section>;
 }
 

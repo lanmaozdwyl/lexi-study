@@ -14,3 +14,8 @@
 - 初始化 0d91bbb。Node 22.24.0、npm 10.9.9，npm ci --offline --no-audit --no-fund 安装 357 个包，保留原 ESLint peer 警告。阅读本地 Next 16.5.1 的客户端边界、CSS Modules 与 Link 预取指南，核实 report-page.tsx、review-advice.tsx、report.module.css、lib/study-reports.ts、study-insights、study-engine、原周报及统计测试。next typegen 成功，原 reports、insights、engine 合跑 27/27。
 - 新增 lib/report-overlap.ts 和 tests/report-overlap.test.ts。复用 reportHistory 返回的两段首日及截止日，本地日历逐日查活动，剔除无效日。每段按 ID 去重，保留首次出现顺序。只为当前可见词返回拼写及释义，归档及未知仅返回状态和内部键。原 normalizeProgress 通常已剔除未知 ID，保留到周报的未知 ID 用直接构造的进度验证，不读原始存储绕过清理。
 - node --experimental-default-type=module --experimental-strip-types --test tests/report-overlap.test.ts tests/study-{reports,insights,engine}.test.ts 通过 32/32，其中新增 5 项。各夹具核对三组 ID、总数、并集互斥、周报两个 distinct 与输入快照，含跨年、周一、闰日、夏令时、时区、空周、重合/无交集、旧进度、归档恢复、同形及跨书。文件级 ESLint、tsc --noEmit 均通过，日志在 logs/logic*。未启服务。WIP，待接入界面并验证真实操作。
+
+## 阶段二 · 周报界面
+
+- 逻辑提交 1e58441。仅接入 components/study-reports/report-page.tsx、week-overlap.tsx、report.module.css。使用原页面同一份进度和 history，复用原账号权限与计时刷新。默认折叠，展开才计算并挂载。选择日期、本机今日或账号变化时重建对照，三组各先显示 4 条，每次加 8 条。可用词按原 /words/ 详情路径并关闭预取，仅主动进入才导航。归档和未知无链接，不显示原文。空周、单侧无记录及无日期另提示。
+- 文件 ESLint、tsc --noEmit、npm run build 52/52 通过。本树构建 reJ1RrDnEvKVWKKgP7aJV，已核实直接子进程 97077 只监听 127.0.0.1:42032，暂供专项，禁止原地重建。Chrome 159.0.8154.59 合成游客初验，前周与所选周各 6，三组 5/1/1，共 7。键盘展开、触控加载与换日清空、1280/390/320px 无横向溢出，操作区间无请求。见根下 logs/ui-* 和 shots/probe-*.png。WIP，待账号、队列、完整导出、浏览器脚本与通用回归。
