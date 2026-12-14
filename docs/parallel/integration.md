@@ -558,3 +558,13 @@ A、B、C、D 现均达到独立审查准入；接下来仍须依用户要求按
 在已保存的 C 预合并检查点后，执行 git merge --no-ff --no-commit 064dd51c65261be86cacc0577c41a6b314d0eb72。Git 自动合并，没有冲突。合并暂存内容仅包含 C 的 11 个交付文件及其任务交接，未覆盖集成窗口的阶段报告。合并态独立测试全部通过：npm test 164/164、lint、TypeScript、生产 build、API、wordbooks、content、quality、AI 本地注入、C 专项 7/7、盲测生成、生产候选泄漏扫描，Chrome 159 的离线盲测和 content-quality-browser.mjs 均通过。41983 临时站点只绑定回环地址，测试完成后已停止且无监听。外壳四文件哈希前后保持一致。
 
 C 的盲测工具仍只通过文档提供，未接入站点、public、Service Worker、真实账号或正式题库。候选原题及修订稿未替换。该阶段合并提交待本段和 HANDOFF 更新后创建，之后进入 D 的预合并检查。
+
+### D restore-drill 合并冲突处理与合并态验收准备 · 2026-12-13
+
+C 已在 1f3b6cd 纳入。D 的 no-ff/no-commit 试合并随后自动合入功能文件，但 HANDOFF.md 因双方都追加了当前窗口交接而冲突。冲突只涉及交接文档，不涉及 D 的脚本、测试或操作手册。解决时保留集成窗口当前状态、C 的完整历史和 D 的最终历史，并在文件顶部补写本阶段当前状态。原定独立 D 预合并记录提交因本地脚本引号错误未生成，错误后命令进入了 no-commit 合并；未创建合并提交、未改变任何开发 worktree 或主目录。待本节、HANDOFF 和冲突状态更新后，执行合并态全量检查、D 两轮恢复演练和 offline-export 浏览器回归，再创建 D 合并提交。
+
+### D restore-drill 已纳入 · 2026-12-13
+
+D 的冲突已解决，保留集成窗口当前状态、C 的历史和 D 的最终交接。第一次合并态恢复命令因遗漏 NODE_ENV=production 被 D 脚本前置条件拒绝，没有启动服务、创建账号或写入恢复库；该次失败日志保留在 merge-D/logs/restore-1.log。随后修正命令环境并从全新临时根重跑。
+
+成功合并态检查结果：npm test 171/171、lint、生产 build、TypeScript、API、wordbooks、content、quality、AI 本地注入和 D 专项 7/7 均通过。恢复演练在两个新的 /tmp/lexi-restore-drill.* 根中均通过，覆盖双虚构账号、快照、停服、恢复、重新登录、revision/导出对照、收藏、自评、计划、拼写、归档、重放去重、恢复后二次备份及损坏副本拒绝。合并态 offline-export-browser.mjs 在 41984 通过，服务完成后已停止且端口释放。日志和恢复根路径在 /tmp/lexi-integration-v0.11.k5BSZq/merge-D/。本阶段待本段和 HANDOFF 更新后创建合并提交，之后进入 A 的预合并审查。
