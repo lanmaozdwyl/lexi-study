@@ -453,3 +453,4 @@ npm run dev
 ## 0.12.0 · 窗口 B · export-compare
 
 - 2026-12-14（洛杉矶）从 `f858dcf5ae3f665b6edb8875230f775bf84041fb` 新建并挂接 `/Users/lanmao/.codex/worktrees/export-compare/lexi-study`，分支 `codex/export-compare`。[阶段报告与接手](docs/parallel/export-compare.md) 记录聊天和验收范围。临时根 `/tmp/lexi-export-compare.rVxlWT`，数据在其 database 下，预留 127.0.0.1:41992，未启服务。WIP，下一步独立离线安装，核读 Next 指南与单文件检查，扩展同账号双文件只读对照，完成通用与四套浏览器实测。主树三项哈希与 0.11 记录一致。
+- 初始化 4c8c66a 后离线安装 357 包并核读已安装的 Next 指南。双文件逻辑和专项已落盘，计数警告阻止对照，单文件保留原提示。修正时差夹具并生成 Next 路由类型，新增 7 项与原 11 项、专项 lint 和 tsc 通过。尚无本任务服务，界面及完整验收 WIP。
