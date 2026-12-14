@@ -30,3 +30,9 @@
 
 - 浏览器脚本提交 5456b8d 后补查。320px 下 Enter 展开最后一批，原按钮卸载后焦点落到 BODY，再按 Tab 已跳过新增词。见 logs/focus-before.log。已从直接句柄停 97077，确认释放后重建。在 week-overlap.tsx 与模块样式中让键盘触发的加载聚焦首个新增链接或状态行，触控不主动抢焦点。补充脚本覆盖 Space 开第二批、Enter 开末批和归档行。
 - 定向 lint、tsc、生产构建 52/52 通过。已核实 PID 99733 目录、42032 和临时库。logs/focus-after.log、logs/try3.log 和 shots/try3/ 显示焦点正确、六个只读区间均通过。99733 已从直接句柄停止。WIP，下一步从本阶段提交导出 final 独立全验。
+
+## 阶段五 · 固定功能与测试提交的通用验收
+
+- 功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c。git archive 精确提交到临时根 final，独立 npm ci --offline --no-audit --no-fund，使用开工段双 origin、临时库和隔离标志，NEXT_TELEMETRY_DISABLED=1。所有命令在 final 内执行，证据在 logs/final/source、results 和同名 .log，原 ESLint peer 警告未改依赖。
+- npm test 219/219，失败、跳过、取消均 0。node --experimental-default-type=module --experimental-strip-types --test tests/report-overlap.test.ts 5/5，原 tests/study-{reports,insights,engine,planner,planner-sync}.test.ts 用同一命令复验 41/41，专项已含在 219 中。npm run lint、npm run build（52/52，构建 qeEj53k2wQlB8F3EuKLK7）、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（临时回环 57490，原脚本自管库）、npm run test:wordbooks、npm run test:content、npm run test:quality、npm run test:ai 全部成功。三册 150 词、300 语境和 11 道候选校验通过。只用本地模拟响应，未调用真实模型。外壳和主目录三项哈希复核一致。
+- 当前 42032 空闲。WIP，待 final 内串行运行五套浏览器验收并检查进程与差异。
