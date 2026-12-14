@@ -99,6 +99,7 @@ export function AccountPage() {
             <button type="button" className="button button-soft" disabled={busy || sync.phase !== "ready"} onClick={exportLearningData}>
               <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
             </button>
+            {" "}<Link className="button button-quiet" href="/account/check-export" prefetch={false}>检查本地导出文件<ArrowRight size={15} /></Link>
           </section>
           <div className="account-import"><h3>带入本地体验记录</h3><p>带入本机的学习记录，不重复累计次数。收藏和自评分开合并，各自以最近一次操作为准，包括取消收藏和清空自评。账号已有计划和拼写开关保留。拼写次数按词取较大值。本机记录会保留。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
             if (queueLocalImport(readLocalProgress())) { setImported(true); setNotice("本地记录已加入同步队列。"); }

@@ -585,3 +585,13 @@ A 仍只使用已保存的拼写结果，重练走 RecallPractice initialRetry�
 ### B export-check 预合并检查点 · 2026-12-13
 
 A 已以 db8ecddfa55dc53006fbaff3b02fa34251238ba4 纳入，当前工作区干净。最后一项固定目标为 export-check 的准确 HEAD 727ac225fb31e41c648bb61a4e99c8edad0793e5。B 的完整 diff、168 项独立检查、专项 11/11、真实临时账号下载、离线导出和 0.10 联合浏览器回归均已在独立副本通过。接下来执行 no-ff/no-commit 试合并，检查账号页入口、检查页、交接冲突及合并态导出回归。
+
+
+### B export-check 合并冲突处理与合并态验收准备 · 2026-12-13
+
+A 已以 db8ecdd 纳入。B 的 no-ff/no-commit 试合并在功能文件上没有冲突，HANDOFF.md 因双方都追加当前交接而产生文本冲突。解决时保留已有集成状态及四个任务的有效历史，B 的交接摘要也保留。当前尚未创建 B 合并提交，待合并态测试完成后提交。
+
+
+### B export-check 已纳入 · 2026-12-13
+
+B 的 HANDOFF 文本冲突已解决，保留集成状态和 B 的最终任务历史。合并态检查通过：npm test 189/189、lint、生产 build、TypeScript、API、wordbooks、content、quality、AI 本地注入和 B 专项 11/11。41982 临时生产服务上运行 export-check-browser.mjs、offline-export-browser.mjs 与 integration-v010-browser.mjs，均通过，测试服务已停止且端口释放。检查前后 revision、进度、待传队列和浏览器存储保持不变，错号文件没有展开摘要。B 不改变现有导出协议、同步协议或账号数据。四项开发提交现在均已按 C、D、A、B 纳入，当前合并提交待本段和 HANDOFF 更新后创建。
