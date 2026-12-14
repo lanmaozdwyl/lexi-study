@@ -254,8 +254,10 @@ async function checkGroups(page) {
       if (!index) {
         await section.getByRole("button").press("Space");
         assert.equal(await section.locator("li").count(), 12);
-      }
-      await section.getByRole("button").tap();
+        assert.equal(await section.locator("a:focus").getAttribute("href"), "/words/" + ids[4]);
+        await section.getByRole("button").press("Enter");
+        assert.equal(await section.locator("a:focus").getAttribute("href"), "/words/" + ids[12]);
+      } else await section.getByRole("button").tap();
       assert.equal(await section.getByRole("button").count(), 0);
       const links = await section.getByRole("link").evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
       assert.deepEqual(links, ids.map(id => "/words/" + id));
@@ -309,6 +311,10 @@ async function archive(page, id) {
       if (archived) {
         assert.doesNotMatch(await panel(page).innerHTML(), new RegExp(book.id + "|测试词义|" + long));
         await fit(page, 390, "archived");
+        const section = group(page, groups[1]);
+        await section.getByRole("button").press("Enter");
+        assert.match(await section.locator("li :focus").innerText(), /已归档/);
+        assert.equal(await section.getByRole("link").count(), 1);
       }
     });
   }

@@ -6,8 +6,8 @@
   overflow-wrap: anywhere;
   font-size: 14px;
 }
-.page :is(button, a, summary, input) { scroll-margin-block: 90px; }
-.page :is(button, a, summary, input):focus-visible { outline: 3px solid #bf8329; outline-offset: 2px; }
+.page :is(button, a, summary, input, .group [tabindex]) { scroll-margin-block: 90px; }
+.page :is(button, a, summary, input, .group [tabindex]):focus-visible { outline: 3px solid #bf8329; outline-offset: 2px; }
 .page button:not(:disabled), .source summary { cursor: pointer; }
 .page button:disabled { color: #8b988f; cursor: default; }
 .page svg { flex-shrink: 0; }
