@@ -22,3 +22,11 @@
 ## 初轮回归 · 213edc2fb23aa0c76ee55d4ebed89212947ea7cb
 
 本树独立构建 X1DXnVersYXk8_0T5GloN。临时根 first/results 记录 npm test 219/219（无失败或跳过）、专项 5/5、lint、生产构建 52/52、tsc --noEmit、test:api（临时端口 50790）、test:wordbooks、test:content、test:quality 和 test:ai（仅本机模拟）均通过。原四套浏览器脚本没有写外壳操作，依次 word-collection、focus-practice、practice-recap、integration-v012 通过，基线预览 42031 的 /collection HTTP 200。Chrome 159.0.8154.59，baseline-ui 下保留逐套日志、40 张原脚本截图、shell.sha 32 项前后哈希均一致。启动与停止前均核实本次子进程 97196 的目录与监听，已停。未覆盖在用构建。整体 WIP，下一步新增筛选直练浏览器覆盖及最终复验。
+
+## 新增 Chrome 专项 · 初验
+
+初轮检查提交 `7532ee4e820a7b306b113cc6aaeb52242388e7ed`。本树运行 `node --experimental-default-type=module --experimental-strip-types tests/collection-filter-browser.mjs`。filter-1 在详情返回等待入口时超时，原测试同时匹配了结果卡和详情标题，可能提前执行返回。补等真实详情 URL 与返回地址，保留原清理断言。filter-2 全流程通过，两次子进程 99147、99516 均核实后停止。脚本 node --check 和 ESLint 通过。
+
+- 320、390、1280、触控与键盘，103 命中抽 100，33 命中只展示 24 也逐题验证全部目标和详情 ID，展开后退出仍保留 33。空、部分和零可练、同形单词、两种不同语境、单词、无语音切文字、断网自选重练、延迟账号响应、双账号双标签、刷新及详情返回、归档恢复两轮、过期重登与换号已验。13 张截图在 filter-2/collection-filter。
+- 两账号完整进度和导出（剔除导出时间）一致，初始修订 11 和 1。包含真实正式错题、排期、目标、计划与拼写，浏览器存储与空队列一致。断网主动取消收藏和自评产生两笔，答题重练保持两笔，恢复后仅此两项更新 11→13。两次显式归档恢复到 17。共三次浏览器实际下载，在内存比对，不把账号、搜索或答案打印进日志。请求与控制台合成标记未命中。
+- WIP 补充边界。开练后新增的词书可以为自选重练提供选项，当前只记开练时的书目，要实测新增后再次归档时的清理，并整理归档提示再做最终复验。
