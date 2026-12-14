@@ -28,7 +28,7 @@ const context = await browser.newContext({ baseURL: origin });
 context.setDefaultTimeout(10000);
 async function serve(cwd, fn) {
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", port], {
-    cwd, env: { ...process.env, LEXI_ISOLATED_PREVIEW: "0", LEXI_DATA_DIR: data, LEXI_APP_ORIGIN: origin, LEXI_PWA_ORIGIN: origin },
+    cwd, env: { ...process.env, LEXI_ISOLATED_PREVIEW: "1", LEXI_DATA_DIR: data, LEXI_APP_ORIGIN: origin, LEXI_PWA_ORIGIN: origin },
     stdio: ["ignore", "pipe", "inherit"],
   });
   const closed = once(child, "exit");
@@ -54,7 +54,15 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 const synced = page => page.locator(".sync-badge:visible").filter({ hasText: "已同步" }).waitFor();
 const pending = page => page.evaluate(() => Object.keys(localStorage)
   .filter(key => key.startsWith("lexi-pending-v1:")).map(key => JSON.parse(localStorage.getItem(key))));
-let before, queued, id;
+async function checkContext(page, id) {
+  await page.goto("/words/" + id);
+  await button(page, "取消收藏 reception").waitFor();
+  await button(page, "换个语境").click();
+  await page.getByText(/The courier left a parcel/).first().waitFor();
+}
+let before, queued, id, legacyFile;
+let errors = 0;
+context.on("page", tab => tab.on("pageerror", () => errors++));
 try {
   await serve(old, async () => {
     await api("/api/account", {
@@ -80,17 +88,35 @@ try {
     await button(page, "检查拼写").click();
     await button(page, "查看自测结果").waitFor();
     await synced(page);
-    before = await api("/api/account/export");
-    id = before.progress.customBooks[0].wordIds[0];
+    const workplace = (await api("/api/account/export")).progress.customBooks[0];
+    id = workplace.wordIds[0];
+    await checkContext(page, id);
+    await page.goto("/wordbooks/starter/daily-life");
+    await button(page, "加入并开始学习").click();
+    // The first word used today’s new-word allowance, so the next book opens statistics.
+    await page.waitForURL("**/stats");
+    await synced(page);
+    const daily = (await api("/api/account/export")).progress.customBooks.find(book => book.id !== workplace.id);
+    await page.goto("/wordbooks/" + daily.id);
+    await button(page, "归档词书").click();
+    await button(page, "恢复词书").waitFor();
+    await synced(page);
+    await page.goto("/account");
+    const download = page.waitForEvent("download");
+    await button(page, "导出学习数据").click();
+    legacyFile = await (await download).path();
+    before = JSON.parse(await readFile(legacyFile, "utf8"));
+    const remote = await api("/api/account/export");
+    assert.deepEqual(before.progress, remote.progress);
+    assert.equal(before.revision, remote.revision);
+    assert.equal(before.progress.customBooks.length, 2);
+    assert.equal(before.progress.bookMetadata[daily.id].archived, true);
     assert.equal(before.progress.words[id].mistaken, true);
     assert.ok(before.progress.words[id].dueAt);
     assert.equal(before.progress.wordCollection[id].favorite.value, true);
     assert.equal(before.progress.wordCollection[id].familiarity.value, "unsure");
     assert.equal(before.progress.studyPlan.newLimit, 1);
     assert.equal(before.progress.spelling.words[id].first.correct, 1);
-    await page.goto("/words/" + id);
-    await button(page, "取消收藏 reception").waitFor();
-    assert.equal(await button(page, "换个语境").count(), 0);
     await page.goto("/study/allocate");
     await synced(page);
     await page.locator(".answer-option:visible").first().waitFor();
@@ -120,7 +146,7 @@ try {
     assert.equal(after.progress.version, 2);
     assert.deepEqual(after.account, before.account);
     assert.equal(after.revision, before.revision + queued.length);
-    for (const field of ["studyPlan", "dailyGoal", "activeWordbook", "customBooks", "spelling"]) {
+    for (const field of ["studyPlan", "dailyGoal", "activeWordbook", "customBooks", "bookMetadata", "spelling"]) {
       assert.deepEqual(after.progress[field], before.progress[field], field);
     }
     assert.deepEqual(after.progress.words[id], before.progress.words[id]);
@@ -131,14 +157,32 @@ try {
     for (const [date, ids] of Object.entries(before.progress.activity)) {
       assert.deepEqual(after.progress.activity[date].filter(key => key !== "allocate"), ids);
     }
-    await page.goto("/words/" + id);
-    await button(page, "换个语境").click();
-    await page.getByText(/The courier left a parcel/).first().waitFor();
+    await checkContext(page, id);
+    await page.goto("/stats#spelling");
+    await page.getByRole("region", { name: "按最近拼写结果重练" }).waitFor();
+    await page.getByText(/这些词最近一次都独立拼对了/).waitFor();
+    await page.goto("/account/check-export");
+    await page.getByLabel("选择个人数据 JSON 文件").setInputFiles(legacyFile);
+    const summary = page.getByRole("region", { name: "文件结构可识别" });
+    await summary.waitFor();
+    for (const [key, value] of Object.entries({
+      "修订号": before.revision, "自定义词书": 2, "其中已归档": 1, "待巩固词数": 1,
+      "学习计划字段": "存在", "拼写记录字段": "存在",
+    })) {
+      assert.equal(await summary.locator("dt").filter({ hasText: key }).locator("+ dd").innerText(), String(value));
+    }
+    await button(page, "清除检查结果").click();
+    await summary.waitFor({ state: "hidden" });
+    const checked = await api("/api/account/export");
+    assert.equal(checked.revision, after.revision);
+    assert.deepEqual(checked.progress, after.progress);
+    assert.deepEqual(await pending(page), []);
     const repeated = await api("/api/progress", { accountId: before.account.id, operations: queued });
     assert.equal(repeated.revision, after.revision);
     assert.deepEqual(repeated.progress, after.progress);
     assert.deepEqual(await pending(page), []);
-    console.log("0.11 export matches old data, v1/v2, two operations exactly once, new workplace context, revision", before.revision, after.revision);
+    assert.equal(errors, 0);
+    console.log("0.11 read-only legacy download, archive, v1/v2, two operations exactly once, both workplace contexts, revision", before.revision, after.revision);
   });
 } finally {
   await browser.close();
