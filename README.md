@@ -1,6 +1,6 @@
 # 词舟（暂定名）
 
-面向桌面和手机浏览器的英语词汇学习网站。当前版本 **0.10.0** 已包含本地学习、账号注册/登录、服务端持久化、跨设备同步、自定义词书编辑与版本保存、三册在线试学、单词详情与本机朗读、听写、生词本、中译英和听音专项、学习计划、统计、周报与复习日历、填空自测与可选拼写记录、AI 翻译试用入口、已准备词书的离线练习和账号学习数据导出。适合在 Mac mini 上进行小范围内测。
+面向桌面和手机浏览器的英语词汇学习网站。当前版本 **0.11.0** 已包含本地学习、账号注册/登录、服务端持久化、跨设备同步、自定义词书编辑与版本保存、三册在线试学、单词详情与本机朗读、听写、生词本、中译英和听音专项、学习计划、统计、周报与复习日历、填空自测与可选拼写记录、AI 翻译试用入口、已准备词书的离线练习、账号学习数据导出、导出文件本机只读检查和按拼写结果分组重练。内容盲测与 SQLite 恢复演练作为独立文档工具提供，不接入正式站点。适合在 Mac mini 上进行小范围内测。
 
 总体方向、参考网站和阶段验收见 [总体计划书](PLAN.md)；接手开发前先读 [项目交接](HANDOFF.md)，再核对代码和运行状态。
 
@@ -28,6 +28,7 @@ npm run dev
 
 - 学习空间：http://localhost:3000/app
 - 账号与同步：http://localhost:3000/account
+- 检查导出文件：http://localhost:3000/account/check-export
 - 导入词书：http://localhost:3000/wordbooks/import
 - 产品介绍：http://localhost:3000
 
@@ -195,6 +196,10 @@ npm run test:wordbooks
 npm run test:content
 npm run test:quality
 npm run test:ai
+node --experimental-default-type=module --experimental-strip-types --test tests/content-trial.test.ts
+node --experimental-default-type=module --experimental-strip-types --test tests/restore-drill.test.ts
+node --experimental-default-type=module --experimental-strip-types --test tests/spelling-review.test.ts
+node --experimental-default-type=module --experimental-strip-types --test tests/export-check.test.ts
 ```
 
 `test:api` 需要先构建，它会启动独立端口、使用临时数据库，验证注册/登录、双会话同步、账号隔离、重传去重、跨源请求拦截、退出、自定义词书导入与作答、内容隔离和校验、跨设备改名/归档/恢复、页面路由与备份，最后移除测试数据。不会创建到正式数据库中。
@@ -204,6 +209,12 @@ npm run test:ai
 生产构建的浏览器回归按顺序运行 [学习与词书](tests/study-framework-browser.mjs)、[PWA 更新](tests/pwa-browser.mjs)、[离线练习](tests/offline-study-browser.mjs) 和 [补传与 JSON 下载](tests/offline-export-browser.mjs)。请按[本轮复验方法](docs/parallel/integration.md#v010-final)准备独立目录、临时数据库、端口与浏览器上下文。PWA 更新测试会暂时替换并恢复 `public/sw.js` 和部分公开外壳文件，请勿在现有预览或正式服务目录运行。
 
 `test:wordbooks` 保留 0.8 两册断言。`test:content` 检查三册、第二例句、内容编号与回导。另在同一临时副本串行执行 `node tests/<名称>-browser.mjs`，名称为 `content-expansion`、`word-audio`、`word-collection`、`study-planner`、`integration-v09`。`test:quality` 检查全部 300 句及 11 份候选，补跑 `content-quality`、`focus-practice`、`study-reports`、`mobile-offline` 和 `integration-v010`。合计 14 套。两个真实版本升级测试、所需构建与环境变量见 [0.10 集成报告](docs/parallel/integration.md#v010-final)。
+
+## v0.11.0 本机验证
+
+本轮四项任务按 C content-trial、D restore-drill、A spelling-review、B export-check 顺序在独立集成工作树中审阅并纳入。离线盲测工具只在文档提供，11 道原题与修订稿没有替换正式题库；恢复演练只使用临时 SQLite、合成账号和回环服务；拼写分组重练沿用已有记录协议；导出检查在浏览器内存中读取用户主动选择的文件，不上传、不导入、不改变账号。
+
+自动化、内容质量、模拟 AI、API、词库、生产构建、独立数据库演练和 Chrome 回归的完整实测结果见 0.11.0 集成报告。最终版本预览只绑定本机回环地址，真实手机、Safari、真人内容审校、正式数据库恢复、异地备份和真实模型调用仍不在本轮结论内。
 
 ## 当前边界与下一阶段
 
