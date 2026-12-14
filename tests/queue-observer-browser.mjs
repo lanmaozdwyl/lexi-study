@@ -223,8 +223,8 @@ const mixedRows = [
   ["词书管理", "1 条"], ["带入本机进度", "1 条"],
 ];
 
-// One actual offline answer. The remaining operation types come from an
-// explicit synthetic fixture, saved in the same format by a separate tab.
+// Exercise the actual offline answer and current book controls. A synthetic
+// fixture in the second tab adds the remaining six operation types.
 async function answerOffline(context) {
   const practice = await context.newPage();
   await context.setOffline(true);
@@ -247,8 +247,7 @@ async function addFixture(peer, accountId) {
     { type: "word-collection", wordId: "allocate", field: "favorite", value: true },
     { type: "word-collection", wordId: "allocate", field: "familiarity", value: "known" },
     { type: "spelling-attempt", enabled: true },
-    { type: "study-plan", plan: { newLimit: 2, reviewLimit: 4, order: "review-first", strategy: "due" } },
-    { type: "preferences", dailyGoal: 12 },
+    { type: "study-plan", dailyGoal: 12, plan: { newLimit: 2, reviewLimit: 4, order: "review-first", strategy: "due" } },
     { type: "wordbook-import", book },
     { type: "wordbook-update", bookId: book.id, name: "私有改名" },
     { type: "import", progress: { version: 2, words: {}, dailyGoal: 6, activeWordbook: "daily", activity: {} } },
@@ -268,6 +267,13 @@ async function mobile() {
   const peer = await answerOffline(context);
   await page.locator("#offline").getByText(/本机 1 条待同步（答案 1 条）/).waitFor();
   await audit(page, "offline answer", () => control(page).tap(), one, oneRow);
+  const card = page.locator(".library-card").filter({ hasText: "大学英语四级" });
+  await card.getByRole("button", { name: "设为当前" }).tap();
+  const two = "本机待同步 2 条 · 2 类操作";
+  const pair = [...oneRow, ["每日目标与当前词书", "1 条"]];
+  await assertDetails(page, two, pair);
+  await control(page).tap();
+  await audit(page, "answer and preference from UI", () => control(page).tap(), two, pair);
   await addFixture(peer, accountId);
   await assertDetails(page, multiple, mixedRows);
   await control(page).tap();
@@ -423,6 +429,95 @@ async function faults() {
   await page.evaluate(() => window.restoreRead());
   await assertDetails(page, one, oneRow);
   assert.deepEqual(await state(page), before);
+
+  await peer.evaluate(() => localStorage.removeItem("lexi-offline-access-v1"));
+  await assertDetails(page, unknown);
+  await control(page).tap();
+  await audit(page, "locked by another tab", () => control(page).tap(), unknown);
+  assert.equal(await page.getByRole("link", { name: /打开离线练习/ }).count(), 0);
+  await shot(page, "locked", 390, 844);
+  assert.equal((await context.request.delete("/api/account", { headers, data: {} })).status(), 200);
+  await context.setOffline(false);
+  await page.locator("#offline > p").filter({ hasText: /登录已过期/ }).waitFor();
+  await audit(page, "expired session", () => control(page).tap(), unknown);
+  await shot(page, "expired", 390, 844);
+  assert.equal((await state(page)).queue, before.queue);
+  assert.equal((await state(page)).copies, before.copies);
+  await context.close();
+}
+
+async function switchWhileWaiting() {
+  const context = await profile(true);
+  const first = await signup(context);
+  const page = await library(context);
+  await prepare(page);
+  const peer = await answerOffline(context);
+  await control(page).tap();
+  await assertDetails(page, one, oneRow);
+  const pending = await state(page);
+  // Leave the second tab free to open the next account while the first tab
+  // alone is submitting the answer. Hold a real successful response.
+  await peer.goto("about:blank");
+  let release, committed = false;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route("**/api/progress", async route => {
+    const response = await route.fetch();
+    committed = response.status() === 200;
+    await hold;
+    await route.fulfill({ response });
+  });
+  let second, initial;
+  const late = page.waitForResponse("**/api/progress");
+  try {
+    await context.setOffline(false);
+    await until(() => committed, "no committed response");
+    await assertDetails(page, unknown);
+    assert.equal((await server(context)).revision, 1);
+    second = await signup(context);
+    assert.notEqual(first, second);
+    initial = await server(context);
+    assert.equal(initial.account, hash(second));
+    assert.equal(initial.revision, 0);
+    await peer.goto("/wordbooks");
+    await button(peer, "准备离线学习").waitFor();
+    await page.waitForFunction(id =>
+      localStorage.getItem("lexi-active-account-v1") === id &&
+      localStorage.getItem("lexi-offline-access-v1") === id, second);
+    await button(page, "准备离线学习").waitFor();
+    assert.equal(await control(page).getAttribute("aria-expanded"), "false");
+    assert.equal(await details(page).innerText(), "");
+    await control(page).tap();
+    await assertDetails(page, empty);
+  } finally { release(); }
+  assert.equal((await late).status(), 200);
+  await assertDetails(page, empty);
+  await control(page).tap();
+  await audit(page, "second account after first receipt", () => control(page).tap(), empty);
+  await shot(page, "switched", 390, 844);
+  assert.deepEqual(await server(context), initial);
+  assert.equal((await state(page)).queue, pending.queue);
+  assert.equal((await state(page)).copies, pending.copies);
+  assert.equal(await page.getByRole("link", { name: /打开离线练习/ }).count(), 0);
+
+  // Observe reads of the inactive namespace across a new snapshot, including
+  // an unrelated storage event. Only the harness inspects the saved bytes.
+  await context.setOffline(true);
+  await page.evaluate(first => {
+    const read = Storage.prototype.getItem;
+    window.foreignReads = 0;
+    Storage.prototype.getItem = function (key) {
+      if (key.includes(first)) window.foreignReads++;
+      return read.call(this, key);
+    };
+    window.dispatchEvent(new Event("lexi-offline-change"));
+  }, first);
+  await peer.evaluate(first => localStorage.setItem("lexi-pending-v1:" + first + ":bad", "{"), first);
+  await control(page).tap();
+  await audit(page, "unreadable foreign queue ignored", () => control(page).tap(), empty);
+  assert.equal(await page.evaluate(() => window.foreignReads), 0);
+  await peer.evaluate(first => localStorage.removeItem("lexi-pending-v1:" + first + ":bad"), first);
+  assert.equal((await state(page)).queue, pending.queue);
+  console.log("PASS old receipt after account switch, no prior-account data read, both outboxes isolated");
   await context.close();
 }
 
@@ -431,6 +526,7 @@ try {
   await desktop();
   await mobile();
   await faults();
+  await switchWhileWaiting();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
