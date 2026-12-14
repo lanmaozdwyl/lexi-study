@@ -37,3 +37,11 @@
 - probe6 使用本次脚本和 second 通过。Chrome 159.0.8154.59，12 个展开或重查区间内零页面请求、导航、异常调用或存储变化。临时夹具在区间前后读取 localStorage、sessionStorage、缓存清单及响应摘要、队列、含选择位置的完整副本，登录时另用测试请求核对服务端进度摘要与修订号。检查期间只允许本地访问标记的 getItem，不允许缓存、操作或词书正文的 getItem，不允许注册、更新、权限或空间探测和写入。
 - 模拟缺脚本仅由测试夹具删除临时浏览器里的一项，检查不补缓存。超时、缺 SW、拒读、跨页锁定期间迟到回复、确认过期、换账号均通过。离线后 1 笔待传，原修订号 1；模拟弱网扣住真实 POST 回执，服务端 2、本机仍待传 1，释放后归零且仅一次 POST，副本位置一致。键盘、触控、320/390/844 横屏/1280、24px 根字号、80 字母词已测。截图 11 张见 probe6/device-readiness-shots。probe3 至 probe6 各前后四项外壳一致，41994 子进程已停。轮数本地估计 46。
 - 下一步从本次修订的精确提交重新归档，在无人使用的副本完成通用命令、六套串行 Chrome、可用的原 WKWebView 脚本与文档。iOS Safari 和 Android 真机未测。
+
+## 6 · 正式独立回归通过，待补清单
+
+- 固定功能与测试 `de223a38e0e8f8a3022007bf4fbb0311c3c01942`。git archive 到临时根下 accept，npm ci --offline --no-audit --no-fund（原 ESLint peer 提示）、Node 22.24.0、Next 16.5.1、macOS 26.5.1。独占构建 `Hk6LcQHm55eIFRPSCkeco`，通用日志与执行结果在 accept-proof。只读日志汇总有一次 zsh 把等号当命令展开，改为引号后重读，验收进程不受影响。
+- npm test 195/195，无跳过。node --experimental-default-type=module --experimental-strip-types --test tests/device-readiness.test.ts 6/6（包含在 195 内）。npm run lint、npm run build 52/52、node node_modules/typescript/bin/tsc --noEmit 通过。npm run test:api 使用脚本自有 59663 临时库，含临时备份。npm run test:wordbooks、test:content、test:quality 通过，三册 150 词、300 个语境及 11 个候选。npm run test:ai 只用本机注入模拟，真实调用零次。
+- 独占 41994，生产构建下串行执行 node --experimental-default-type=module --experimental-strip-types tests/名称-browser.mjs。LEXI_PWA_PLAYWRIGHT 为 `/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright`，LEXI_PWA_CHROME 为 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`，LEXI_V4_PUBLIC 为临时根 v4/public。Chrome 159.0.8154.59，六套退出码全为 0。见 accept-browser/results、各套同名日志与 verified。每套前后逐一校验 sw.js、offline.html、offline-store.js、offline-study.js，共 48/48 与基线一致。单独复核旧 v4 四项亦一致。
+- mobile-offline 覆盖双标签、拒写、3 本 11 词、长词、大字和混合待传。offline-study 覆盖断网重开、位置、移除和换号。offline-export 覆盖双端 JSON 下载与过期响应。integration-v011 联测修订号 8→9。pwa 在无人使用的 accept 内旧外壳升级 v4→v5，legacyShell 为 true，等待及主动启用、草稿、位置和两条待传均通过。device-readiness 复现阶段 5 的全部通过结果，截图见 accept-browser/device-readiness-shots。
+- 另运行原 tests/mobile-offline-webkit.swift，xcrun swiftc 输出在临时根 webkit-check。非持久 macOS WKWebView 通过游客提示、合成词书、长词、焦点、模拟断网和刷新续答，外壳前后 8/8。见 accept-webkit，未覆盖新检查按钮。两次直接启动的 Next 子进程均已按句柄停妥，API 已停。最近轮数本地估计 53。下一步单独核对 WKWebView 新面板，写实测与真机清单。
