@@ -788,3 +788,32 @@ smoke1 索引 fb74dc1e3a0f77422e0e562a6f6990361381b921 独立归档安装，4201
 |0.12|old11/site|f858dcf5ae3f665b6edb8875230f775bf84041fb · qAV7gPH1UTZoGuTlt7gy9|9→11，/tmp/lexi-upgrade-012.xE6AV6，56679|
 
 每版均从准确归档独立离线安装、生产构建。在各目标版本中执行原 upgrade-v09、v010、v011 与新 v012，逐份核对脚本。旧 v011 首次在 /tmp/lexi-upgrade-011.q9TBr1 和 56426 于第 137 行失败，恢复网络后的初始快照已经含两条排队操作。保留 final/upgrade11.log 和 FAIL 项，原版原断言新库复跑通过，见 upgrade11-retry.log。只读 SQLite 复核首次库、复跑库和新升级库的修订与唯一操作数量均为 11，allocate 答题与收藏各 1，quick_check 正常，见 final/queue-audit。与补传时序有关的可能性存在，触发条件未定。新段验证历史、归档、计划、排期、错题、收藏、自评、拼写、旧文件与新下载对照及离线词书，重放后进度不变。原 tests 文件逐个比较一致，public、lib/server 和 app/api 无差异。
+
+<a id="v012-final"></a>
+
+## 0.12.0 本机集成验收 · 2026-12-14
+
+**四任务均已纳入，无暂缓。** 本机 Chrome 验收通过，最终构建原生 WKWebView 的正常可见窗口复测仍待解锁。分支 codex/integration-v0.12，目录 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study，聊天与四任务原现场见[开工表](#v012-start)。0.11.0 验收基线 f858dcf5ae3f665b6edb8875230f775bf84041fb，功能及测试 3f1bc338c0d55898929ca4e039539cea3b6ce1d6，升级记录 c8309be，此后只改文档。验收提交号可用 git log --first-parent --grep='close 0.12 local acceptance' -1 --format=%H 获取。
+
+|合并|第一亲本|第二亲本（核对过的任务提交）|
+|---|---|---|
+|C a9800027d0305e8f59632c1f1de12b4c5d1d92a1|0d005de24fd47c2e2a50407500eecd697acbb95b|f45cc2ba4235ec21ee361aad14aa86962e4da18b|
+|A d11b31f1f382147567755f8624647e7593c926df|a9800027d0305e8f59632c1f1de12b4c5d1d92a1|66407c75a2c01f01c44b868411373646582c923d|
+|B 02b1642f41022aa145ec3782a462e9592fa481a9|d11b31f1f382147567755f8624647e7593c926df|b7e6636de85355968f74baa82c71d5291a23c18b|
+|D cfb282e80d3c120aae59b82919793135216b4c53|02b1642f41022aa145ec3782a462e9592fa481a9|f5ea868daad53bdb44df78d4959ccbfbd011f576|
+
+C 自动合并。A、B、D 仅交接末尾冲突，双方记录均保留。审查、各阶段单测、失败及复跑见前文。四开发聊天最后仍 idle，HEAD 未变。主目录 main 469526557661466c4006920dcb68244b6ec96af3 暂存为空，三项原文件 SHA-256 与[上轮](#v011-final)相同，详见临时根 main.sha。保留旧版及各开发树，原 3000、41932、41945、41961、41965、41985、41991、41992 仍监听。没有访问正式库、改主站、合 main、推送或发布。
+
+### 最终浏览器结果
+
+- [独立检查与升级](#v012-regression)之后，在 final/site 用 LEXI_V4_PUBLIC=/tmp/lexi-integration-v0.12.nSG5p2/old9/site/public 和提示词指定的 Chrome 与 Playwright，依次运行原 18 套 content-expansion、content-quality、content-trial、export-check、focus-practice、integration-v010、integration-v011、integration-v09、mobile-offline、offline-export、offline-study、pwa、spelling-review、study-framework、study-planner、study-reports、word-audio、word-collection，再运行 practice-recap、export-compare、trial-summary、device-readiness、integration-v012。23/23 Chrome 159.0.8154.59 全通过。各套前后 sw.js、offline.html、offline-store.js、offline-study.js 逐项比对，共 184 项一致。PWA 实测 legacyShell true，v4→v5 延后与主动更新保留位置和两条待传答案。
+- 新联合测试覆盖正式记录、勾选重练、听音回退、断网重开与刷新续答、设备检查、补传和去重 5→6、两次真实下载、双端对照与跨标签换号。原有收藏、自评、拼写、计划和排期测试保留。C 真实演示导出 2 次，合成审阅、拒绝 8 类坏文件、迟到读取、清空、下载回读通过，无联网或持久化。证据在 final/results、verified、各套同名日志及 /tmp/lexi-trial-summary.zkhpfZ/browser-1wQbj9。只在文档给出[离线汇总](../trial-summary.md)入口。
+- D 独立和合并态均用原生 macOS WKWebView 原脚本通过。最终功能副本运行原脚本及独立端口重试，/wordbooks 在 hidden 状态停在加载提示。提高可见度、短时保持唤醒仍失败，系统报告锁屏。额外封装初次试图预检已被展示服务占用的端口，已改用 42017 等独立端口，未影响预览。最后仅在临时 frames.swift 为隐藏文档用 16ms 定时器提供动画帧，所有原断言保留，42024 通过游客、320/390/844/1280、24px 字号、长词、焦点、按键、暂存与刷新续答。见 final/webkit.log、wk-*.log。此项限定为模拟帧调度下的原生引擎复验。解锁后可在独立端口对 final/site 用 tests/mobile-offline-webkit.swift 原样再跑。未验真实手机、Safari 或系统安装。
+
+### 独立预览和接手
+
+- 仅限本机 [学习首页](http://127.0.0.1:41995/app)、[自选练习](http://127.0.0.1:41995/practice?scope=all)、[双文件对照](http://127.0.0.1:41995/account/check-export)、[设备检查](http://127.0.0.1:41995/wordbooks#offline)。另行归档构建在 /tmp/lexi-integration-v0.12.nSG5p2/show/site，构建 ID Cv8gnaAF00QbTJZUiFyzO。构建预检端口 42015，运行时两个 origin 均为 http://127.0.0.1:41995。PID 77164 的 cwd、监听和打开文件已核对，库在 /tmp/lexi-integration-v0.12.nSG5p2/database。show/live.pid、live.log、http-verified、capture.log、capture、screens.sha 保留。原回归临时服务均停。
+- 首次 HTTP 检查循环误用 zsh 的 path 变量影响 curl 查找，改用 endpoint 与绝对命令重测。首页、/app、/practice?scope=all、/account/check-export、/wordbooks、/stats、/reports、/offline.html、/sw.js 均 200。展示服务再独立跑通 integration-v012，临时账号及模拟数据，截图 9 张在本树忽略目录 data/preview-0120，含桌面及手机尺寸，核对哈希。预览禁止原地构建。若重启，先核对原进程已停、目录、ID、端口和独立数据库。使用 NODE_ENV=production、LEXI_ISOLATED_PREVIEW=1、上述双 origin 和 LEXI_DATA_DIR 的绝对路径，在 show/site 运行 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 41995。若临时文件已失效，重新独立导出并建临时库。
+- 保存仅在本机，临时根可能被回收。后续先用[真机清单](../device-readiness.md)与独立人工审校验证。没有组织真人审阅、替换题目、真实 AI、正式库恢复或异地备份。下一步基于验收提交准备并行建议，用户自行开窗。本地估计 72 次，8 个已确认压缩标记，网关计数未知。
+
+首次写入交接时脚本文本编码失败，已重新写入并检查 UTF-8。

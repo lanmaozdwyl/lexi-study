@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## 0.12.0 本机集成已收尾 · 2026-12-14
+
+[学习首页](http://127.0.0.1:41995/app) 已实际验证，PID 77164，临时根 /tmp/lexi-integration-v0.12.nSG5p2，展示副本 show/site，独立库 database。工作树 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study，codex/integration-v0.12。功能 3f1bc338c0d55898929ca4e039539cea3b6ce1d6。C、A、B、D 均纳入，仅有三次 HANDOFF 冲突。详见[最终记录](docs/parallel/integration.md#v012-final)和[完整回归](docs/parallel/integration.md#v012-regression)。
+
+214/214 单测，52 页、通用、两次合成恢复、四段升级及 23 套 Chrome 通过。旧升级有初次失败，重跑及去重核对通过。原生 WKWebView 在 D 和合并态通过，最终构建锁屏超时，仅模拟帧后通过，解锁原样复测待办。真机、Safari 和人工审校仍需安排。三项哈希一致，保留原服务与所有树，未切站或操作正式库。下一轮只准备提示词。以下均为历史快照。
+
 ### 0.12.0 完整复验检查点
 
 功能 3f1bc338c0d55898929ca4e039539cea3b6ce1d6。214/214、52 页、通用、两轮隔离恢复和四段升级通过。旧 v011 一次初始快照失败，原脚本复跑通过，三个临时库均未重复入账。详见[独立回归](docs/parallel/integration.md#v012-regression)。浏览器串行中，查 again.log 与 final/results。show 已独立构建，未启动。
@@ -32,7 +38,7 @@ f45cc2ba4235ec21ee361aad14aa86962e4da18b 合并态 197/197 和专项回归通过
 
 四项差异已审阅，C 独立验收通过。临时根下 check.py 和 reviews.log 记录各副本执行。继续 A、B、D 复验，尚未合并。
 
-## 0.12.0 总协调 WIP · 2026-12-14
+### 0.12.0 开工历史 · 2026-12-14
 
 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study，codex/integration-v0.12，临时根 /tmp/lexi-integration-v0.12.nSG5p2，预留 41995。四窗口已停止写入，见[固定提交与接手方法](docs/parallel/integration.md#v012-start)。下一步独立审查和复验。未合并，以下为历史。
 
