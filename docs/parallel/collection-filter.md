@@ -18,3 +18,7 @@
 上阶段 `582da1391cc8993fdedec883fd06e6a4a9aac321`。保留原 /practice 链接及其 book 参数。筛选区显示命中、可练与本轮题数，超过上限从完整集合抽题。原 Training 直接在 /collection 内呈现，复用三种题型、自选重练、收藏与自评。重新选词或确认退出将焦点送回筛选区，保留条件和加载量。共享专项原有的账号检查和 pagehide、Activity 清理。按原专项策略，开练时的在用词书有移除即结束本轮，避免遗留选项。所选词书归档后保留不可用占位，须主动更换、清除或恢复。原始成绩不持久化。切换账号、确认过期或离线访问权变化时卸载。
 
 受影响组件 ESLint 通过。首次在未构建树执行 tsc，三处基线 PageProps、LayoutProps 尚未生成，见 ui-tsc.log。执行 `node node_modules/next/dist/bin/next typegen` 后两次 tsc --noEmit 通过，未修改原页面和配置。collection-filter、word-collection、word-collection-import、focus-practice、practice-recap 五组单测合计 25/25，见 ui-unit.log。整体 WIP，下一步生产构建与浏览器专项。
+
+## 初轮回归 · 213edc2fb23aa0c76ee55d4ebed89212947ea7cb
+
+本树独立构建 X1DXnVersYXk8_0T5GloN。临时根 first/results 记录 npm test 219/219（无失败或跳过）、专项 5/5、lint、生产构建 52/52、tsc --noEmit、test:api（临时端口 50790）、test:wordbooks、test:content、test:quality 和 test:ai（仅本机模拟）均通过。原四套浏览器脚本没有写外壳操作，依次 word-collection、focus-practice、practice-recap、integration-v012 通过，基线预览 42031 的 /collection HTTP 200。Chrome 159.0.8154.59，baseline-ui 下保留逐套日志、40 张原脚本截图、shell.sha 32 项前后哈希均一致。启动与停止前均核实本次子进程 97196 的目录与监听，已停。未覆盖在用构建。整体 WIP，下一步新增筛选直练浏览器覆盖及最终复验。
