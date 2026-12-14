@@ -454,3 +454,4 @@ npm run dev
 
 - 2026-12-14 洛杉矶，已从 f858dcf 建立并挂接 `/Users/lanmao/.codex/worktrees/device-readiness/lexi-study`，分支 codex/device-readiness。见[设备检查报告](docs/parallel/device-readiness.md)。临时根 `/tmp/lexi-device-readiness.pM4DHe`，使用 database 和 127.0.0.1:41994，尚未启动。仅初始化，WIP。下一步离线安装、核对原实现，开发只读检查并在独立归档验收。原三项哈希一致，保留原服务与全部工作树。
 - b47f4b6 后独立离线安装成功。检查逻辑和专项 6/6、文件 lint 通过。首次 tsc 缺生成路由类型，next typegen 后复查通过。WIP，下一步接入原准备区，验收隔离与只读性。
+- 只读规则 e4c2775 已接入原离线准备区。用本机确认、离线外壳、可用副本和待传分别提示。修复 ref 清理 lint 警告，组件 lint、tsc 和生产构建通过。WIP，下一步独立生产副本浏览器实测。

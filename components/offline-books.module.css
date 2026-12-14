@@ -53,3 +53,44 @@
   .controls > * { width: 100%; }
   .panel li a { width: 100%; }
 }
+
+.check { margin-top: 12px; border-top: 1px solid #ccdccc; padding-top: 4px; }
+.check .toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 2px;
+  border: none;
+  background: transparent;
+  font-weight: 650;
+  text-align: left;
+}
+.check svg { flex: none; }
+.toggle svg:last-child { margin-left: auto; }
+.toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  background: #fff;
+  border: 1px solid #d9e6da;
+  border-radius: 12px;
+  padding: 4px 14px;
+  column-gap: 24px;
+}
+.signals > div, .next {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding: 10px 0;
+}
+.signals dt { color: #496155; }
+.signals dd { margin: 0; font-weight: 650; }
+.next { align-items: center; gap: 10px; padding: 12px 0 0; }
+.next strong { flex: 1 1 16rem; font-weight: 600; }
+.next button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+@media (max-width: 540px) {
+  .next button { width: 100%; }
+}

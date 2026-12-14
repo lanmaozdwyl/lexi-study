@@ -18,3 +18,9 @@
 - 初始化 b47f4b6 后执行 npm ci --offline --no-audit --no-fund，357 包，原 ESLint peer 警告保留。已读安装版 Next 16.5.1 客户端边界、CSS Modules 和 PWA 指南，以及 offline-books、offline-store、pwa-register、SW、同步状态、手机验收和现有 mobile-offline 测试。
 - 新增 lib/device-readiness.ts 和 tests/device-readiness.test.ts。只复用控制中 SW 的 CHECK_OFFLINE_STUDY 只读消息，不注册、不打开缓存、不请求网络。超时、换控制器、回复不可识别按未知。显示函数只接收匿名状态和数字，未确认时遮蔽本数及待传，在线与待传为独立行。
 - 专项 6/6、两文件 ESLint 通过。首次在新树构建前 tsc --noEmit 找不到 PageProps 与 LayoutProps，执行安装版 next typegen 后 tsc 通过。见 logs/ci.log、unit1.log、typegen.log。轮数本地估计 16，未启服务。下一步接入现有准备区，复核原操作和只读边界，补生产浏览器实测。
+
+## 3 · 设备面板，浏览器验收 WIP
+
+- 在 e4c2775 上修改 components/offline-books.tsx、offline-books.module.css，新增 components/device-readiness/device-check.tsx。原准备区追加键盘可用的折叠按钮、六行状态、针对性建议与主动重查。原失败区的联网重试改标“重新确认并同步”，原同步行为保留，检查按钮只查本机。
+- 沿用原副本快照和现有事件。检查只取汇总，账号切换重建面板，读取前后核对离线访问标记，待传条数不能确认时不报零。复用控制器只读消息，只有最近一次请求可更新页面状态，任何 SW 回复都不携带或写回账号信息。断网无法即时获知远端会话撤销。
+- 首次组件 lint 对 effect 清理中递增 ref 有警告，改为比对本次 Promise，清理时置空。相关 lint 零警告、tsc 和生产构建通过，见 logs/ui-build.log。未启服务，轮数本地估计 24。下一步在独立生产归档实测界面副作用、异常和原流程，最后全量复验。
