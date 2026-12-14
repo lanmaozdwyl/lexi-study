@@ -1,6 +1,13 @@
 # 词舟项目交接
 
-## 0.11.0 总协调 · 自动回归完成
+## 0.11.0 已通过本机集成验收 · 2026-12-13
+
+- [新版学习首页](http://127.0.0.1:41985/app) 已在本机实际访问。PID 39141，临时根 `/tmp/lexi-integration-v0.11.k5BSZq/accept.N7T92Q`，构建在 show，数据在 show-proof/database，日志在 show-proof/server.log。重启及证据见[验收报告](docs/parallel/integration.md#v011-final)。截图位于本树 data/preview-0110。不要原地重建现有服务。
+- 协调分支 codex/integration-v0.11，独立目录 /Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study。功能和测试提交 67b59f24d38ed9c8938991f15c368c0fc87fec80。C、D、A、B 已依次纳入，只有两次交接文档冲突。新导出检查与分组重练已接入。盲测和合成库演练只在文档提供。
+- 189/189 单测、lint、tsc、52/52 构建、API、词库与质量、模拟 AI、两轮恢复、18 套 Chrome、WKWebView 有限复验、三段升级及实际预览通过。旧升级失败及误记的 PASS 已作废。正式库与主站未变，主目录三项哈希一致。保留所有工作树、独立现场和旧版预览。Git 及数据仅在本机。
+- 后续优先内容审阅和真实手机试用。四项可并行建议见 PLAN。未启用自动恢复、真实模型、主站切换或部署。下方为历史快照，恢复时以本节和最新 Git 为准。
+
+### 自动回归历史
 
 功能 67b59f24d38ed9c8938991f15c368c0fc87fec80 已独立跑通 189 项、52 页、通用检查、四专项、两轮恢复、三段真实升级、18 套 Chrome、144 项外壳核验。详见[独立回归](docs/parallel/integration.md#v011-regression)。回归服务已停。接下来启用另建的 show 归档与 show-proof/database，核实 41985、截图、最终文档与下一轮并行提示词。
 
