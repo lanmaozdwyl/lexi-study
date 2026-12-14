@@ -37,3 +37,97 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 页面和生成器提交 1554ddbc276b627ea3f191c8ed8c1fcf1a3d1095。新增 tests/review-packet-browser.mjs、[工具说明](../review-packet.md)，并补充上游整批字节约束及跨轮缺口校验。部分文件每轮同一版本最多 6 次，两个相应轮次的缺口要放回同一组文件才能成立。增加第 7 次即拒绝的合成用例。专项 9/9，四类合计 32/32，文件级 ESLint、tsc 成功。
 
 浏览器首次检查 file: 下的 getRegistrations 被 Chrome 拒绝，见 logs/browser1.log。改用隔离上下文 serviceWorkers 与页面 controller，另查请求、错误、Cookie、两类存储、IndexedDB、缓存和下载。第二次 browser-x5iknT 成功。初图重复像素在各宽度独立上下文未复现。Poppler 渲染，pdfplumber 初查对 Chrome 字体的部首兼容字符匹配失败，NFKC 规范化后 18 页题号、手写栏和边距通过。检视可见字形正常。补完跨轮检查后再测见 browser-QAOp4n、logs/browser3.log 和 logs/special2.log。只用演示与合成夹具，尚无真人结论。待固定提交独立复验。
+
+## 四 · 独立验收通过，停止开发写入，待总协调审阅
+
+功能及测试提交 `c6932ac26939c1ff3ae08030db8623dfed8f76aa`，此后仅报告和本树交接。最终交付提交用 `git rev-parse codex/review-packet` 核对。独占源码副本 `/tmp/lexi-review-packet.hzwwNg/accepted/site` 从上述功能提交按 git archive 导出，独立离线安装。构建 ID `lYc-3SO81h8byur1AeQtL`。Node 22.24.0、npm 10.9.9、Next 16.5.1、Chrome 159.0.8154.59。本站版本由协调统一处理，本窗口保留 0.12.0。
+
+- [打开单文件](/tmp/lexi-review-packet.hzwwNg/review-packet.html)，25,244 字节，SHA-256 `2e8c5e1eb05fe23bb1f5e5e2258cba038af54e6747bcb8c7254e8c15b8748af4`。三份临时 HTML 均由浏览器脚本在使用前与该提交的源码生成值逐字比对。最终清单仅在任务临时根。目录可能被系统回收，可从源码重建。
+- 通用检查全部通过。npm test 223/223，失败和跳过均为 0。清单 9/9，四项专项 32/32，均包含在总数中。lint、52/52 页生产构建、tsc、API（127.0.0.1:58674，原脚本自建临时库、备份并清理）、两册原词书、内容扩展、内容质量和本地注入模拟 AI 通过。三册 150 词、300 个可挖空语境，11 对待审稿未替换，真实模型调用 0 次。
+- 生产构建后扫描原候选 1020、汇总 1029、审校清单 1029 项。网站回归后连同新产生的服务端输出复扫 1675、1684、1684 项。均未匹配工具或候选标记。扫描针对已知文件名、文本和常见转义，不能证明任意编码均可识别。
+- 原 content-quality、content-trial、trial-summary 及新增 review-packet 浏览器脚本串行 4/4 通过。各套前后四份外壳 SHA-256 共 32 项一致。原内容质量回归用临时账号，覆盖 50 个词条、切换例句、语音、答题、CSV 往返及编辑。原盲测覆盖 22 次展示及三次下载，原汇总另有两份实际演示和两次汇总下载。
+- 新脚本实操原盲测页面导出一份带测试备注的演示答卷，再用原汇总页面下载仅演示、合成混合、合成 200 份三份汇总。分别验证自选审阅 0、2、200 份。三种宽度逐格核对 11 对 × 两个轮次 × 两个版本 × 九行。实测键盘与模拟触控、重复、12 类拒绝、无旧表残留、清空、重选、模拟 pagehide、迟到成功/异常与刷新。离线页未见额外请求、控制台错误、Cookie、Web Storage、IndexedDB、缓存或 SW 控制，清单没有主动下载。
+- A4 纵向打印通过。三种各 6 页，首张 D05 及说明，后续每张两对。按 18 页检查题号、两表同页、手写栏、文字边界及敏感标记，渲染后抽查首页、末页、混合样张及窄屏截图。按钮调用只在测试中拦截确认，实际布局由 Chrome 打印引擎输出 PDF。未使用物理打印机、真机或 Safari。仅用演示和合成夹具，无真人盲测或教师审校结论。自选用途无法核验人数和资质，汇总仅能校验可观测的一致性，无法鉴定来源。
+- 本窗口直接启动的 Next 子进程 PID 3517 仅监听 127.0.0.1:42033。按 cwd、监听及打开的 `/tmp/lexi-review-packet.hzwwNg/database/lexi.sqlite` 核实后正常发 SIGTERM，已等待退出。复查 42033 和临时 API 58674 均无监听。无自有服务或待运行操作。保留所有既有进程和工作树。主目录三个保护项收尾 SHA-256 一致，索引未变。未读取或更改正式库，无需对其备份。未改原工具、原测试、网站入口、依赖、版本、SW、协议或题库，未切站、合 main、推送或发布。
+- 交接前本地估计 53 次，未到预警。已完成窗口 C 授权范围，收尾提交后停止写入。请总协调固定交付 HEAD 后独立审查、复验，按计划仅在文档提供入口。
+
+### 证据位置
+
+以下除另列者外相对于 `/tmp/lexi-review-packet.hzwwNg`。保留早期及失败证据，不在原路径重新覆盖。
+
+|项目|路径|
+|---|---|
+|固定提交、命令、结果和各步日志|accepted/source、accepted/accept.sh、accepted/browser.sh、accepted/check-quality.py、accepted/results、accepted/logs/|
+|主目录及外壳核对|main.sha、shell.sha、accepted/logs/shell-checks.log|
+|原内容质量、原盲测|content-quality-shots/（12 张）、content-trial-shots/（15 张）|
+|原汇总|/tmp/lexi-trial-summary.JuSxI8/browser-ltfN5V/（18 张及下载文件）|
+|清单最终截图、演示、合成汇总和样张|browser-pC80ac/（20 张，三份 PDF，文件名按 demo 和 synthetic 区分）|
+|打印核验|accepted/print-check.sh、accepted/logs/print-check.log、accepted/print-and-screen.sha、browser-pC80ac/print-check/（渲染 18 页和三张整套缩略图）|
+
+### 独立复验命令
+
+从窗口 C 工作树执行，先确认 42033 可用。以下使用全新临时根重现本轮结果。开发时已在工作树中生成三份 HTML，最终独立验收使用同一批文件并比对源码。原 content-trial-browser 还会自行生成一份系统临时副本。本次在 `/var/folders/cp/szmpplnn4h5fmv702rpywpm40000gn/T/lexi-content-trial.pjd0Ym`。
+
+```sh
+set -e
+ROOT="$(mktemp -d /tmp/lexi-review-packet.XXXXXX)"
+TRIAL="$(mktemp -d /tmp/lexi-content-trial.XXXXXX)"
+SUMMARY="$(mktemp -d /tmp/lexi-trial-summary.XXXXXX)"
+export LEXI_DATA_DIR="$ROOT/database" LEXI_ISOLATED_PREVIEW=1 NEXT_TELEMETRY_DISABLED=1
+mkdir "$LEXI_DATA_DIR"
+export LEXI_APP_ORIGIN=http://127.0.0.1:42033 LEXI_PWA_ORIGIN=http://127.0.0.1:42033
+export LEXI_PWA_PLAYWRIGHT="/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright"
+export LEXI_PWA_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+unset OPENAI_API_KEY LEXI_AI_API_KEY LEXI_QUALITY_LEGACY
+A="$ROOT/accepted"
+mkdir -p "$A/site" "$A/logs"
+git archive c6932ac26939c1ff3ae08030db8623dfed8f76aa | tar -xf - -C "$A/site"
+cd "$A/site"
+npm ci --offline --no-audit --no-fund
+node --experimental-default-type=module --experimental-strip-types scripts/build-content-trial.mts --out "$TRIAL"
+node --experimental-default-type=module --experimental-strip-types scripts/build-trial-summary.mts --out "$SUMMARY"
+node --experimental-default-type=module --experimental-strip-types scripts/build-review-packet.mts --out "$ROOT"
+npm test
+npm run lint
+npm run build
+node node_modules/typescript/bin/tsc --noEmit
+npm run test:api
+npm run test:wordbooks
+npm run test:content
+npm run test:quality
+npm run test:ai
+node --experimental-default-type=module --experimental-strip-types --test tests/review-packet.test.ts
+node --experimental-default-type=module --experimental-strip-types --test tests/content-quality.test.ts tests/content-trial.test.ts tests/trial-summary.test.ts tests/review-packet.test.ts
+node --experimental-default-type=module --experimental-strip-types scripts/verify-content-trial-build.mts
+node --experimental-default-type=module --experimental-strip-types scripts/build-trial-summary.mts --check-build
+node --experimental-default-type=module --experimental-strip-types scripts/build-review-packet.mts --check-build
+shasum -a 256 public/sw.js public/offline.html public/offline-store.js public/offline-study.js > "$ROOT/shell.sha"
+export LEXI_QUALITY_SHOTS="$ROOT/content-quality-shots"
+mkdir "$LEXI_QUALITY_SHOTS"
+```
+
+仅 content-quality-browser 需要站点服务。在同一环境的独占副本执行下列启动命令，确认就绪后运行下一段。完成该套后仅停止自己直接启动并核实归属的这个进程。实际验收由 accepted/check-quality.py 启停，启动参数如下。
+
+```sh
+NODE_ENV=production node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 42033
+```
+
+下面在同一组环境变量和源码副本中依次运行。首套结束且核对外壳后即可停站，其余三套直接读取本机文件。实际执行的前后校验结果在 accepted/logs/shell-checks.log。
+
+```sh
+shasum -a 256 -c "$ROOT/shell.sha"
+node --experimental-default-type=module --experimental-strip-types tests/content-quality-browser.mjs
+shasum -a 256 -c "$ROOT/shell.sha"
+shasum -a 256 -c "$ROOT/shell.sha"
+node --experimental-default-type=module --experimental-strip-types tests/content-trial-browser.mjs --shots "$ROOT/content-trial-shots"
+shasum -a 256 -c "$ROOT/shell.sha"
+shasum -a 256 -c "$ROOT/shell.sha"
+node --experimental-default-type=module --experimental-strip-types tests/trial-summary-browser.mjs --root "$SUMMARY" --trial "$TRIAL"
+shasum -a 256 -c "$ROOT/shell.sha"
+shasum -a 256 -c "$ROOT/shell.sha"
+node --experimental-default-type=module --experimental-strip-types tests/review-packet-browser.mjs --root "$ROOT" --trial "$TRIAL" --summary "$SUMMARY"
+shasum -a 256 -c "$ROOT/shell.sha"
+node --experimental-default-type=module --experimental-strip-types scripts/build-review-packet.mts --check-build
+```
+
+打印额外核验在本次临时根设置 `export ROOT=/tmp/lexi-review-packet.hzwwNg`，使用 `zsh "$ROOT/accepted/print-check.sh"`。该辅助脚本指向本次证据目录，新建验收时改用新 browser-* 路径。脚本以 `pdftoppm -png -scale-to 960` 渲染，再用 pdfplumber 按页核对。无需安装项目依赖或改动工具即可直接打开成品。
