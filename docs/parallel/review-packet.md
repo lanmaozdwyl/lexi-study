@@ -1,0 +1,19 @@
+# 窗口 C · review-packet · 2026-12-14 洛杉矶
+
+从一份匿名汇总生成可离线打印的 11 对人工审校清单。全程只在窗口 C 工作，按时间顺序追加记录，以末节为准。
+
+## 初始化 · WIP
+
+- 聊天 `01a27541-60ce-7f70-975a-56d68374eb32`。已核对最近聊天及附件、主仓与参考树交接、工作树清单、分支、历史、索引、工作区、报告、临时目录和监听。未发现同任务现场。按 `/Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study/docs/parallel/v0.13-prompts.md` 窗口 C，从指定 0.12.0 验收提交 `fc1a4f97e0a3a66d369a71d769f63f03d7c88787` 新建并挂接 `/Users/lanmao/.codex/worktrees/review-packet/lexi-study`。分支 `codex/review-packet`，已核对分支、HEAD、空索引差异及干净工作区。
+- 本任务 `/tmp/lexi-review-packet.hzwwNg`，临时库在其 `database` 子目录，日志在 `logs`。原盲测、原汇总各用新根 `/tmp/lexi-content-trial.a96wCs`、`/tmp/lexi-trial-summary.JuSxI8`。三者均用 mktemp -d。两个 origin 均为 `http://127.0.0.1:42033`，LEXI_ISOLATED_PREVIEW=1。开工未启动任何服务，42033 空闲。首查 lsof 见 3000、41961，未操作已有进程或其他保留端口。
+- 主目录 main 的两项 CSV 有修改，tests/integration-browser.mjs 未跟踪，暂存为空。仅只读核对 SHA-256，存于临时根 main.sha。
+
+```text
+86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6  public/wordbooks/daily-life-50.csv
+a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordbooks/study-campus-50.csv
+4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200  tests/integration-browser.mjs
+```
+
+仅写本报告、HANDOFF.md 及新增 tools/review-packet/、scripts/build-review-packet.mts、docs/review-packet.md、tests/review-packet.test.ts、tests/review-packet-browser.mjs。页面产物只进临时根。不改站点、原工具、协议、正式题目、版本、依赖或原测试。风险包括损坏汇总被误读、演示混算、读取竞态和打印截断。待离线安装、读原协议与测试、实现、专项、站点隔离及通用复验。只用演示和标明的合成数据及模拟 AI，不接触正式库。
+
+恢复前确认本窗口停写。复用原树、分支、索引和临时根，查 `git status -sb -uall`、暂存和未暂存差异、历史、未完成合并、日志与进程归属。按末节及 HANDOFF 继续，不从 main 重建。compact-before-limit 开工本地估计 3 次，每约 10 次及收尾复查，80 次预警。
