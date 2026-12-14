@@ -531,3 +531,7 @@ npm run dev
 - 功能与测试 de223a38e0e8f8a3022007bf4fbb0311c3c01942 已在 accept 完成独立验收。195/195、专项 6/6、lint、52 页构建、tsc、API、两册与三册内容、质量和模拟 AI 通过。Chrome 六套、外壳 48/48 和原 WKWebView 有限检查通过。41994 已停，下一步补测 WKWebView 新面板和真机清单。
 - 2fe250c 后 WKWebView 新面板游客展开、重查和收起补测通过。probe7 发现同文档静默移走临时副本时可显示过时数字，已增加当前账号键名一致性核对与回归断言。WIP，前轮结果保留，待从修正版全量复验。
 - **D 已完成本机验收并停止开发写入，待协调独立审查。** 最终功能及测试 d87f5018005c8e5342ca59053ce66bda37fb2a45，文档提交用 git rev-parse codex/device-readiness 核对。新归档 final 独立复跑 195/195、专项 6/6、lint、构建 52/52、tsc、临时 API、wordbooks、content、quality、模拟 AI、六套 Chrome 与两次有限 WKWebView 检查均通过。13 个检查区间无副作用，含静默缺键回归。Chrome 外壳 48/48，截图 40 项已核对。41994 已停，主树原三项哈希不变。见[最终证据](docs/parallel/device-readiness.md#device-final)及[设备复验清单](docs/device-readiness.md)。真机、系统安装和 Safari 尚待实际验证。
+
+## 0.13.0 · 窗口 D · queue-observer
+
+- 2026-12-14 洛杉矶，WIP。当前账号只读待同步分类，独立树 /Users/lanmao/.codex/worktrees/queue-observer/lexi-study，分支 codex/queue-observer，基线 fc1a4f97e0a3a66d369a71d769f63f03d7c88787。临时根 /tmp/lexi-queue-observer.dDnMpu，独立 database，回环端口 42034 未启动。[任务报告与接手](docs/parallel/queue-observer.md) 已建立。主树三项已核对，下一步离线安装、原协议核读与分阶段实现验收。
