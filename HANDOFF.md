@@ -454,3 +454,4 @@ npm run dev
 
 - 2026-12-14（洛杉矶），WIP。专项结果自选词条与切换题型重练。独立树 `/Users/lanmao/.codex/worktrees/practice-recap/lexi-study`，codex/practice-recap 从 f858dcf5ae3f665b6edb8875230f775bf84041fb 起，已挂接。临时根 `/tmp/lexi-practice-recap.Vl7b9f`，独立 database，预留 127.0.0.1:41991，未启服务。已核对主树原三项与现场，待离线安装、阅读、基线复测及实施。接手须先确认旧窗口停写，复用本树与临时根，详见[专项报告](docs/parallel/practice-recap.md)。
 - 4c2d7cb 后离线安装，原专项 9/9、52 页构建和 Chrome 通过，额外验证整轮 3 题重练。已从本窗口句柄停止基线 41991。下一步实现按 ID 取交集、重新组题及专项单测。
+- e93bcd3 后完成自选重练组题和四项单测。专项合计 13/13，定向 ESLint 和 tsc 通过。按可见 ID 重新组题，混合从文字起。待接入结果页，验证离页与身份清理。

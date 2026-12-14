@@ -151,3 +151,20 @@ export function retryRound(round: PracticeRound, filter: "wrong" | "revealed" | 
   const questions = shuffled(targets, random).map(item => ({ ...item, options: shuffled(item.options, random) }));
   return { questions, answers: [], index: 0, retry: round.retry + 1 };
 }
+
+// Filters only change which results are shown. Rebuild the selected questions
+// from the current catalog, even when a favorite or rating changed mid-round.
+export function recapCards(round: PracticeRound, selected: ReadonlySet<string>, progress: StudyProgress,
+  bookId: string, random?: () => number): Card[] {
+  if (!selected.size || round.index !== round.questions.length || round.answers.length !== round.index) return [];
+  const ids = new Set(round.questions.map(q => q.word.id));
+  const { visible, scopes } = practiceCatalog(progress, bookId);
+  return prepareCards(visible, scopes.all.filter(word => ids.has(word.id) && selected.has(word.id)), random);
+}
+
+export function retrySelected(round: PracticeRound, selected: ReadonlySet<string>, progress: StudyProgress,
+  bookId: string, mode: PracticeMode, random = Math.random): PracticeRound | null {
+  const cards = recapCards(round, selected, progress, bookId, random);
+  if (!cards.length) return null;
+  return { ...startRound(cards, mode, cards.length, random), retry: round.retry + 1 };
+}
