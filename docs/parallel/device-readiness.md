@@ -51,3 +51,21 @@
 - 2fe250c 已存阶段 6。另从原非持久 WKWebView 测试的初始化部分通过标准输入编译临时 guest-check，未改原脚本。accept-webkit-guest/guest.log 记录游客展开六行、重查与收起，320/390/844/1280 和 320 根字号 24px 下无横溢，按钮至少 44px。游客本数及队列均未知，前后 localStorage 与 sessionStorage 相同。外壳前后 8/8。未测 Safari 或 WebKit 断网导航。
 - 进一步用 probe7 让测试夹具在同一文档静默移去一份临时副本。原 de223a3 因未通知准备区刷新，重查仍报 1 本，扩展用例失败。上一阶段验收仅适用于当时场景。本次改为只遍历键名，比对当前账号缓存键存在性、当前副本键集合与待传条数，前后核对离线访问标记。摘要失配时隐去旧数字和旧入口，未重新读入词书或缓存正文。多个检查重叠时仅最新回报更新界面，独立准备动作仍可使用自身验证结果。
 - 已保留原审计并加入缺键与恢复断言，相关 lint 和 tsc 通过。probe7 前后外壳一致，服务已停。轮数本地估计 59。下一步从本提交导出新目录完整复跑，按新结果交接。
+
+<a id="device-final"></a>
+
+## 8 · 最终本机验收与交接 · 2026-12-14 洛杉矶
+
+**窗口 D 已完成本机验收，停止开发写入，等待协调窗口独立审查。** 功能与测试固定为 `d87f5018005c8e5342ca59053ce66bda37fb2a45`，最后一次提交仅增补[设备检查与真机复验单](../device-readiness.md)、本报告和 HANDOFF。用 `git rev-parse codex/device-readiness` 取得含收尾文档的准确提交。基线、分支、工作树、聊天和临时根见首节。
+
+### 最终证据
+
+- 从该功能提交单独导出临时根下 final。独立安装和生产构建 `G5QF2ZNFiG868wGAN_bsg`。保持 0.11.0 包版本，由协调窗口处理公共入口及版本。环境和命令同阶段 6，LEXI_DATA_DIR 为 `/tmp/lexi-device-readiness.pM4DHe/database`。两个 origin 同为 `http://127.0.0.1:41994`，LEXI_ISOLATED_PREVIEW=1，未开放其他地址。只读核对 0.11 参考树仍干净。
+- final-proof/ref、results 和各命令日志记录 npm ci 离线完成，npm test 195/195、专项 6/6、lint、构建 52/52、tsc --noEmit、临时 API 61867、wordbooks、content、quality、模拟 AI 全部通过。API 脚本自建临时库与临时备份，未触碰正式库。仅使用本机模拟响应，未调用真实模型。
+- final-browser/results、verified、同名日志记录 device-readiness、mobile-offline、offline-study、offline-export、integration-v011、pwa 六套串行通过，退出码均为 0。原五套断言保留。仅在无人使用的 final 归档执行外壳升级测试，LEXI_V4_PUBLIC 指向 `/tmp/lexi-device-readiness.pM4DHe/v4/public`。legacyShell 为 true，v4→v5 保留两条待传、草稿和位置。shell.sha 逐套前后 48/48 一致，v4.sha 复查一致，任务树公开文件与基线相同。
+- 新专项 13 个检查区间全部通过，包含旧版失败的静默缺键场景，失配后隐去数字和旧链接，恢复键后重查可见。无意外 getItem、页面请求、导航、注册、更新或写入。存储、缓存、队列、位置和登录态服务端进度不变。原定时和切网同步照常运行。模拟断网待传 1，延迟原 POST 回执期间浏览器在线仍待传 1，服务端修订 1→2，收到回执后待传归零，无重复提交。
+- final-browser-webkit 和 final-browser-guest 分别保存原离线脚本与额外游客面板检查。均退出 0，外壳前后各 8/8 一致。WKWebView 只验证本机游客展开、重查、收起与布局，以及合成样本的离线模拟和刷新续答，未验证该环境真实断网 SW 重开。
+- 截图清单 final-screens.sha 共 40 项已核对。11 张专项目录为 final-browser/device-readiness-shots，包括 device-320.png、device-prepared.png、device-pending.png、device-delayed.png、device-denied.png、device-expired.png、device-switched.png、device-unsupported.png、device-guest.png、device-large.png 和 device-landscape.png。其他截图在 final-browser 下原套件目录与 final/data/pwa-test。证据、临时库和构建不进入 Git。
+- 浏览器触控、根字号和网络异常均为模拟。iOS Safari、Android 真机和主屏模式、真实存储回收及系统软键盘仍待实机验收，真机表格留空。检查不会向服务器重新验证登录，也不能验证未发送事件的同键正文变化。已知会话失效或数据不可读时不显示旧账号状态。
+- 41994 各轮只按直接子进程句柄收尾，结果文件中的 143 记录测试结束后主动停止 Next。已确认本任务服务和临时 API 均未监听，无在跑长检。原 3000、41932、41945、41961、41965、41985 保留。主目录三项 SHA-256 与开工一致，未复制或暂存。无正式库操作、切站、合 main、推送或发布。轮数最近本地估计 65，未到预警。
+- 下一步由协调窗口核对交付 HEAD、对比固定基线、另建独占归档与临时库复验后决定纳入。执行入口为 `/wordbooks#offline`。启动时先查端口归属和构建 ID，再带上述环境从未被使用的独立生产副本运行 `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41994`。本窗口未保留运行预览。

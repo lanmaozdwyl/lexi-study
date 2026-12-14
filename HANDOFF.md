@@ -459,3 +459,4 @@ npm run dev
 - 802e5fd 在 second 修复原读取问题。校正自动滚动、导入时机与多处未知的定位后，probe6 新专项通过，检查区间零请求和写入。断网 1 条、回执扣留 1 条、释放归零，跨页锁定及换号隐藏原账号。下一步全新归档做通用验收与六套复跑。
 - 功能与测试 de223a38e0e8f8a3022007bf4fbb0311c3c01942 已在 accept 完成独立验收。195/195、专项 6/6、lint、52 页构建、tsc、API、两册与三册内容、质量和模拟 AI 通过。Chrome 六套、外壳 48/48 和原 WKWebView 有限检查通过。41994 已停，下一步补测 WKWebView 新面板和真机清单。
 - 2fe250c 后 WKWebView 新面板游客展开、重查和收起补测通过。probe7 发现同文档静默移走临时副本时可显示过时数字，已增加当前账号键名一致性核对与回归断言。WIP，前轮结果保留，待从修正版全量复验。
+- **D 已完成本机验收并停止开发写入，待协调独立审查。** 最终功能及测试 d87f5018005c8e5342ca59053ce66bda37fb2a45，文档提交用 git rev-parse codex/device-readiness 核对。新归档 final 独立复跑 195/195、专项 6/6、lint、构建 52/52、tsc、临时 API、wordbooks、content、quality、模拟 AI、六套 Chrome 与两次有限 WKWebView 检查均通过。13 个检查区间无副作用，含静默缺键回归。Chrome 外壳 48/48，截图 40 项已核对。41994 已停，主树原三项哈希不变。见[最终证据](docs/parallel/device-readiness.md#device-final)及[设备复验清单](docs/device-readiness.md)。真机、系统安装和 Safari 尚待实际验证。
