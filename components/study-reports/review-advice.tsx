@@ -64,9 +64,9 @@ export function ReviewAdvice({ report, signedIn }: { report: Report; signedIn: b
           <div><dt>主动揭晓</dt><dd>{totals.revealed}</dd></div>
           <div><dt>重练拼对 / 总题</dt><dd>{totals.retry.correct} / {totals.retries}</dd></div>
         </dl>
-        <p className={styles.caption}>汇总开启记录时保存的语境填空结果，含归档词。直接揭晓不计入首答。</p>
+        <p className={styles.caption}>汇总开启记录时保存的语境填空结果，含归档词。直接揭晓不计入首答。重练按每个词最近一次的结果分组，不受回顾日期影响。</p>
       </> : <p className={styles.caption}>{enabled ? "尚无拼写记录。完成语境填空后可在这里回顾。" : "暂无已保存的拼写结果。可在拼写记录中开启，之后的语境填空会单独统计。"}</p>}
-      <Link className={styles.back} href="/stats#spelling">查看拼写记录 <ArrowRight size={14} /></Link>
+      <Link className={styles.back} href="/stats#spelling">查看拼写记录与分组重练 <ArrowRight size={14} /></Link>
     </section>
   </aside>;
 }

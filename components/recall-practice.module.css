@@ -15,4 +15,4 @@
 .actions button:disabled { opacity: .6; cursor: default; }
 .card small { display: block; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.7; color: #5c7063; }
 .card blockquote { margin-top: 15px; }
-.card > a { margin-top: 14px; }
+.card > a { margin-top: 8px; min-height: 44px; font-size: 13px; color: var(--green); }

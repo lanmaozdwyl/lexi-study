@@ -120,7 +120,7 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
         </>}
         {warning && <p role="alert">学习空间或词书已变化，部分拼写结果未记录。</p>}
         <small>按原词拼写核对，忽略大小写。{enabled ? "独立记录拼写结果，重复检查不重复计数。" : "自测只在本轮显示，学习统计、错题和复习时间保持不变。"}</small>
-        {!initialRetry && <Link href="/stats#spelling" className="text-link">查看拼写记录 →</Link>}
+        {!initialRetry && <Link href="/stats#spelling" className="text-link">查看拼写记录与分组重练 →</Link>}
       </div>
     </section>
   );

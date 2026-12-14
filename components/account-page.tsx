@@ -87,7 +87,7 @@ export function AccountPage() {
             <p className={styles.description}>
               下载前会先同步本浏览器的记录。JSON 文件包含当前账号在服务器上保存的学习进度、学习计划、生词本、自评、已记录的拼写结果及自定义词书（含已归档词书）。不含拼写输入原文和未提交的草稿。
             </p>
-            <p className={styles.description}>请妥善保管这份个人副本。目前不支持自动导入或恢复。</p>
+            <p className={styles.description}>下载后可以在本机检查文件格式和记录数量。检查时不会上传文件，也不会导入或恢复数据。请妥善保管个人副本。</p>
             {(sync.phase !== "ready" || sync.pending > 0) && (
               <p className={styles.status} role="status">
                 {sync.phase === "expired" ? "请重新登录原账号，完成同步后再导出。"
@@ -96,10 +96,12 @@ export function AccountPage() {
                   : `还有 ${sync.pending} 条待同步记录，点击导出后会先尝试同步。`}
               </p>
             )}
-            <button type="button" className="button button-soft" disabled={busy || sync.phase !== "ready"} onClick={exportLearningData}>
-              <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
-            </button>
-            {" "}<Link className="button button-quiet" href="/account/check-export" prefetch={false}>检查本地导出文件<ArrowRight size={15} /></Link>
+            <div className={styles.actions}>
+              <button type="button" className="button button-soft" disabled={busy || sync.phase !== "ready"} onClick={exportLearningData}>
+                <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
+              </button>
+              <Link className="button button-quiet" href="/account/check-export" prefetch={false}>检查本地导出文件<ArrowRight size={15} /></Link>
+            </div>
           </section>
           <div className="account-import"><h3>带入本地体验记录</h3><p>带入本机的学习记录，不重复累计次数。收藏和自评分开合并，各自以最近一次操作为准，包括取消收藏和清空自评。账号已有计划和拼写开关保留。拼写次数按词取较大值。本机记录会保留。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
             if (queueLocalImport(readLocalProgress())) { setImported(true); setNotice("本地记录已加入同步队列。"); }

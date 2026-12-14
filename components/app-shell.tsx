@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound, Ellipsis, Headphones, CalendarDays, CloudDownload, X } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound, Ellipsis, Headphones, CalendarDays, CloudDownload, PenLine, X } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { version } from "@/package.json";
 import { catalogWords } from "@/lib/study-catalog";
@@ -109,6 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          <Link className="nav-link" href="/stats#spelling"><PenLine size={18} /><span>拼写重练</span></Link>
         </nav>
 
         <div className="sidebar-spacer" />
@@ -117,9 +118,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p>每天一点点，词汇会慢慢长成自己的。</p>
           <Link href="/study">继续今天的学习 <ArrowUpRight size={14} /></Link>
         </div>
-        <Link href="/account" className="profile-card">
+        <Link href="/account" className="profile-card" aria-current={pathname.startsWith("/account") ? "page" : undefined}>
           <div className="avatar">舟</div>
-          <div className="profile-copy"><strong>{sync.account?.displayName ?? "学习者"}</strong><span>{sync.account ? "账号学习空间" : "登录以同步进度"}</span></div>
+          <div className="profile-copy"><strong>{sync.account?.displayName ?? "学习者"}</strong><span>{sync.account ? "账号同步与数据导出" : "登录以同步进度"}</span></div>
           <UserRound size={16} className="profile-menu" />
         </Link>
       </aside>
@@ -133,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="breadcrumb"><span>学习空间</span><span className="crumb-divider">/</span><strong>{title}</strong></div>
           <div className="topbar-actions">
             <VocabularySearch key={pathname + ":" + (sync.account?.id ?? "guest")} words={words} />
-            <Link href="/account" className="sync-badge"><UserRound size={14} />{badge}</Link>
+            <Link href="/account" className="sync-badge" title="账号与同步 · 导出与文件检查"><UserRound size={14} />{badge}</Link>
           </div>
         </header>
         <main className="page-content">{sync.message && <div className="storage-warning" role="status">{sync.message}<button type="button" onClick={() => { void refreshAndSync(); }}>重新连接</button></div>}{warning && <div className="storage-warning" role="alert">{warning}</div>}{children}</main>

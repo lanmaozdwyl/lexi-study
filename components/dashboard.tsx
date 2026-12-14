@@ -107,7 +107,7 @@ function DashboardContent() {
             <Link href="/collection">我的生词本 <ArrowUpRight size={15} /></Link>
             <Link href="/practice?scope=all">专项练习 <ArrowUpRight size={15} /></Link>
             <Link href="/reports">每日回顾与周报 <ArrowUpRight size={15} /></Link>
-            <Link href="/stats#spelling">拼写记录 <ArrowUpRight size={15} /></Link>
+            <Link href="/stats#spelling">拼写记录与重练 <ArrowUpRight size={15} /></Link>
           </div>
           {!progress.customBooks?.length && <StarterShelf compact />}
 

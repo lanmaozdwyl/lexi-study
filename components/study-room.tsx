@@ -138,6 +138,10 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
           </p>}
           <div className="finish-stats"><span><strong>{answers.length}</strong>完成练习</span><span><strong>{correctCount}</strong>回答正确</span><span><strong>{Math.round(correctCount / answers.length * 100)}%</strong>本轮正确率</span></div>
           {wrongAnswers.length > 0 && <div className="session-mistakes"><span>待巩固</span>{wrongAnswers.map(({ word }) => <Link href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>)}</div>}
+          {items.length > 0 && <p className="spelling-guide">
+            填空自测不改变答题成绩或复习时间。开启记录后，可按最近的拼写结果重练。
+            <Link href="/stats#spelling">查看拼写分组 <ArrowRight size={14} /></Link>
+          </p>}
           <div className="finish-actions">
             {items.length > 0 && <button type="button" className="button button-primary" onClick={() => setRecalling(true)}>语境填空自测<ArrowRight size={15} /></button>}
             {wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}

@@ -26,6 +26,13 @@
   line-height: 1.8;
 }
 
-.section button {
-  margin-top: 6px;
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.actions > * { min-height: 44px; }
+@media (max-width: 520px) {
+  .actions > * { width: 100%; }
 }
