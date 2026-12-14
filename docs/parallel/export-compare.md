@@ -21,3 +21,9 @@
 新增 lib/export-compare.ts 与 tests/export-compare.test.ts。接收当前账号会话内原检查器的结果。两侧都匹配且无计数警告才返回限定字段。单文件仍可看原警告。计划和拼写按字段存在性显示，关闭也算提供。日期为非空活动日，历史及待巩固含归档。时间差取 UTC 毫秒，导出时已到期会随时点变化，不列入对照。没有生成文件优劣结论。
 
 logs/logic.log 首轮 17/18，夹具时差期望多算 1 小时。改为 1 天 1 小时 2 分 3.004 秒即 90123004 毫秒后 logs/logic2.log 两组共 18/18（新增 7），专项 ESLint 通过。全新目录直接运行 tsc 缺 PageProps、LayoutProps，见 logs/logic-tsc.log。next typegen 后 tsc --noEmit 通过，未改公共类型。轮数最近本地估计 12 次。本阶段未启动服务，下一步接入界面，再执行浏览器与完整回归。
+
+## 3 · 本机选择与展示（浏览器 WIP）
+
+逻辑提交 004335e。沿用检查页和账号访问判断，在 components/export-check/export-checker.tsx 增加默认单份与主动双份切换。选择器不保留文件名，大小先验，再对字节运行原检查器。按侧废弃旧请求，重选或取消该侧即撤下结果，切换方式或清除时废弃全部请求。离页、换号、访问标记失效或确认过期时回到未检查状态。左右均通过后才允许交换左右，直接交换内存内的检查结果。
+
+comparison.tsx 与 export-check.module.css 使用独立的数量表和字段表，列出 UTC 时间、右减左的时差和计数。状态、错误与控件按侧标明。组件 ESLint、生产构建 52/52、tsc --noEmit 通过，记录在 logs/ui-*，构建 ID fgiIZc0rfU4ngYWIdq1Rk。轮数本地估计 19 次。尚未启动服务，下一步 41992 临时库实测双文件及回归。

@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
-import { ArrowLeft, CheckCircle2, FileJson, FolderOpen, ShieldCheck, Trash2 } from "lucide-react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { ArrowLeft, ArrowLeftRight, CheckCircle2, Columns2, FileJson, FolderOpen, ShieldCheck, Trash2 } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
 import type { Account } from "@/lib/sync-types";
-import { checkFileSize, exportSizeLabel, inspectExportBytes, type ExportInspection, type ExportSummary } from "@/lib/export-check";
+import { checkFileSize, exportSizeLabel, inspectExportBytes, type ExportSummary } from "@/lib/export-check";
+import { comparableSummary, compareExports, type FileView } from "@/lib/export-compare";
+import { Comparison } from "./comparison";
 import { ACCESS_KEY, ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import styles from "./export-check.module.css";
 
-type View = { kind: "reading" } | ExportInspection | null;
+type Slot = "single" | "left" | "right";
+const emptyViews: Record<Slot, FileView> = { single: null, left: null, right: null };
 
 // Another tab can revoke local access before the next account refresh.
 function readOwner() {
@@ -44,7 +47,7 @@ export function ExportChecker() {
             <p>支持词舟导出的 UTF-8 JSON，最大 {exportSizeLabel}。</p>
           </div>
         </div>
-        {allowed ? <CheckerSession key={account.id} account={account} /> :
+        {allowed ? <CheckerSession key={JSON.stringify([account.id, account.username])} account={account} /> :
           phase === "loading" ? <p role="status">正在确认当前账号…</p> :
           <p className={styles.notice} role="alert">
             {phase === "expired" ? "登录已过期。请重新登录后再选择文件。" :
@@ -64,68 +67,142 @@ export function ExportChecker() {
 }
 
 function CheckerSession({ account }: { account: Account }) {
-  const [view, setView] = useState<View>(null);
-  const generation = useRef(0);
+  const [comparing, setComparing] = useState(false);
+  const [views, setViews] = useState(emptyViews);
+  const generation = useRef({ single: 0, left: 0, right: 0 });
+  const groupId = useId();
   const clear = useCallback(() => {
-    generation.current++;
-    setView(null);
+    generation.current.single++;
+    generation.current.left++;
+    generation.current.right++;
+    setViews(emptyViews);
   }, []);
+  const endSession = useCallback(() => {
+    clear();
+    setComparing(false);
+  }, [clear]);
 
   // Next.js Activity hides cached pages without unmounting them. Clear on hide,
   // and also when the browser itself puts this document in its back/forward cache.
   useLayoutEffect(() => {
     function identityChanged(event: StorageEvent) {
-      if (!event.key || event.key === ACTIVE_KEY || event.key === ACCESS_KEY) clear();
+      if (!event.key || event.key === ACTIVE_KEY || event.key === ACCESS_KEY) endSession();
     }
-    window.addEventListener("pagehide", clear);
+    window.addEventListener("pagehide", endSession);
     window.addEventListener("storage", identityChanged);
     return () => {
-      window.removeEventListener("pagehide", clear);
+      window.removeEventListener("pagehide", endSession);
       window.removeEventListener("storage", identityChanged);
-      clear();
+      endSession();
     };
-  }, [clear]);
+  }, [endSession]);
 
-  async function selectFile(event: ChangeEvent<HTMLInputElement>) {
+  // Invalidate only the slot being reselected, even if the chooser is cancelled.
+  function resetSlot(slot: Slot) {
+    generation.current[slot]++;
+    setViews(current => ({ ...current, [slot]: null }));
+  }
+
+  async function selectFile(slot: Slot, event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
-    clear();
-    if (!file || readOwner() !== account.id) return;
+    resetSlot(slot);
+    if (readOwner() !== account.id) return endSession();
+    if (!file) return;
+    const request = generation.current[slot];
+    function show(result: FileView) {
+      if (request !== generation.current[slot]) return;
+      if (readOwner() !== account.id) return endSession();
+      setViews(current => ({ ...current, [slot]: result }));
+    }
     const sizeError = checkFileSize(file.size);
-    if (sizeError) return setView(sizeError);
-    const request = generation.current;
-    setView({ kind: "reading" });
+    if (sizeError) return show(sizeError);
+    show({ kind: "reading" });
     try {
       const bytes = await file.arrayBuffer();
-      if (request !== generation.current) return;
-      if (readOwner() !== account.id) return clear();
-      const result = inspectExportBytes(bytes, account);
-      if (readOwner() !== account.id) return clear();
-      setView(result);
+      if (request !== generation.current[slot]) return;
+      if (readOwner() !== account.id) return endSession();
+      show(inspectExportBytes(bytes, account));
     } catch {
-      if (request === generation.current) setView({ kind: "invalid", message: "无法在本机读取此文件，请重新选择后重试。" });
+      show({ kind: "invalid", message: "无法在本机读取此文件，请重新选择后重试。" });
     }
   }
 
+  function switchMode(next: boolean) {
+    if (next === comparing) return;
+    clear();
+    setComparing(next);
+  }
+
+  const view = views.single;
+  const result = compareExports(views.left, views.right);
   return <>
-    <div className={styles.actions}>
-      <label className={styles.picker}>
-        <FolderOpen size={17} aria-hidden />选择 JSON 文件
-        <input type="file" aria-label="选择个人数据 JSON 文件" accept=".json,application/json"
-          onClick={clear} onChange={selectFile} />
-      </label>
-      {view && <button type="button" className="button button-quiet" onClick={clear}>
-        <Trash2 size={15} />清除检查结果
-      </button>}
+    <div className={styles.modes} role="group" aria-label="检查方式">
+      <button type="button" aria-pressed={!comparing} onClick={() => switchMode(false)}>
+        <FileJson size={16} aria-hidden />检查单份
+      </button>
+      <button type="button" aria-pressed={comparing} onClick={() => switchMode(true)}>
+        <Columns2 size={16} aria-hidden />对照两份文件
+      </button>
     </div>
-    {!view && <p className={styles.hint}>在账号页点击“导出学习数据”，然后在这里选择下载的文件。支持导出格式 1 和进度版本 2。</p>}
-    {view?.kind === "reading" && <p role="status">正在本机读取并检查文件…</p>}
-    {view?.kind === "invalid" && <p className={styles.notice} role="alert">{view.message}</p>}
-    {view?.kind === "account-mismatch" && <p className={styles.notice} role="alert">
-      此文件不属于当前登录账号，已隐藏所有摘要。请登录导出时使用的账号，或选择其他文件。
-    </p>}
-    {view?.kind === "match" && <Summary summary={view.summary} />}
+    {comparing ? <>
+      <p className={styles.hint}>分别选择当前账号的两份文件。两份都通过检查后显示差异，按右减左计算。</p>
+      <div className={styles.pair}>
+        {(["left", "right"] as const).map(slot => {
+          const side = slot === "left" ? "左侧" : "右侧";
+          const file = views[slot];
+          const status = comparableSummary(file) ? "已通过检查" : file?.kind === "reading" ? "正在检查…" :
+            file ? "请重新选择" : "未选择";
+          return <div key={slot}>
+            <label className={styles.picker}>
+              <FolderOpen size={17} aria-hidden />选择{side}文件
+              <input type="file" aria-label={"选择" + side + " JSON 文件"} accept=".json,application/json"
+                aria-describedby={groupId + slot} onClick={() => resetSlot(slot)}
+                onChange={event => selectFile(slot, event)} />
+            </label>
+            <p id={groupId + slot} role="status" aria-label={side + "文件状态"}>{status}</p>
+          </div>;
+        })}
+      </div>
+      <FileIssue side="左侧" file={views.left} />
+      <FileIssue side="右侧" file={views.right} />
+      {(views.left || views.right) && <div className={styles.tools}>
+        {result && <button type="button" className="button button-soft"
+          onClick={() => setViews(current => ({ ...current, left: current.right, right: current.left }))}>
+          <ArrowLeftRight size={16} aria-hidden />交换左右
+        </button>}
+        <button type="button" className="button button-quiet" onClick={clear}>
+          <Trash2 size={15} aria-hidden />清除对照
+        </button>
+      </div>}
+      {result && <Comparison result={result} />}
+    </> : <>
+      <div className={styles.actions}>
+        <label className={styles.picker}>
+          <FolderOpen size={17} aria-hidden />选择 JSON 文件
+          <input type="file" aria-label="选择个人数据 JSON 文件" accept=".json,application/json"
+            onClick={clear} onChange={event => selectFile("single", event)} />
+        </label>
+        {view && <button type="button" className="button button-quiet" onClick={clear}>
+          <Trash2 size={15} />清除检查结果
+        </button>}
+      </div>
+      {!view && <p className={styles.hint}>在账号页点击“导出学习数据”，然后在这里选择下载的文件。支持导出格式 1 和进度版本 2。</p>}
+      {view?.kind === "reading" && <p role="status">正在本机读取并检查文件…</p>}
+      {view?.kind === "invalid" && <p className={styles.notice} role="alert">{view.message}</p>}
+      {view?.kind === "account-mismatch" && <p className={styles.notice} role="alert">
+        此文件不属于当前登录账号，已隐藏所有摘要。请登录导出时使用的账号，或选择其他文件。
+      </p>}
+      {view?.kind === "match" && <Summary summary={view.summary} />}
+    </>}
   </>;
+}
+
+function FileIssue({ side, file }: { side: string; file: FileView }) {
+  if (!file || file.kind === "reading" || comparableSummary(file)) return null;
+  const message = file.kind === "account-mismatch" ? "不属于当前登录账号，已隐藏所有摘要。" :
+    file.kind === "invalid" ? file.message : "计数不一致，无法对照。可切换到单份检查查看详情。";
+  return <p className={styles.notice} role="alert"><strong>{side}文件</strong> · {message}</p>;
 }
 
 function Summary({ summary }: { summary: ExportSummary }) {
