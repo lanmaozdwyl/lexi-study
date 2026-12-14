@@ -39,7 +39,6 @@ function Collection({ ownerId }: { ownerId: string | null }) {
   const [limit, setLimit] = useState(24);
 
   const [mode, setMode] = useState<PracticeMode>("text");
-  const [session, setSession] = usePracticeSession();
   const [notice, setNotice] = useState("");
   const filterPanel = useRef<HTMLElement>(null);
   const returning = useRef(false);
@@ -49,24 +48,25 @@ function Collection({ ownerId }: { ownerId: string | null }) {
   const { books, visible: words, savedCount, matches } = collection;
   const currentBook = books.find(book => book.id === bookId);
   const missingBook = !!bookId && !currentBook;
+  const session = usePracticeSession(books.map(book => book.id));
 
   useLayoutEffect(() => {
-    if (!session && returning.current) {
+    if (!session.initial && returning.current) {
       returning.current = false;
       filterPanel.current?.focus();
     }
-  }, [session]);
+  }, [session.initial]);
 
   // Do not let an archived book supply a question, a distractor or a result.
-  if (session && session.books.some(id => !books.some(book => book.id === id))) {
-    setSession(null);
-    setNotice("词书已归档或移除，本轮已结束。请确认筛选结果后重新练习。");
+  if (session.invalidated) {
+    session.end();
+    setNotice(missingBook ? "本轮已结束。" : "词书已归档或移除，本轮已结束。请确认筛选结果后重新练习。");
     return null;
   }
-  if (session) return <Training initial={session.initial} bookId={bookId} progress={progress}
+  if (session.initial) return <Training initial={session.initial} bookId={bookId} progress={progress}
     ownerId={ownerId} onExit={() => {
       returning.current = true;
-      setSession(null);
+      session.end();
     }} />;
 
   const entries = progress.wordCollection ?? {};
@@ -84,7 +84,7 @@ function Collection({ ownerId }: { ownerId: string | null }) {
       return;
     }
     setNotice("");
-    setSession({ initial, books: books.map(book => book.id) });
+    session.start(initial);
   }
 
   function clearFilters() {
@@ -153,9 +153,9 @@ function Collection({ ownerId }: { ownerId: string | null }) {
           {available > MAX_ROUND_SIZE && <p>每轮上限 {MAX_ROUND_SIZE} 题，从所有可练词条中随机抽取。可缩小筛选范围。</p>}
           {skipped > 0 && <p>有 {skipped} 个词条缺少合适的中文提示或干扰项，已跳过。可调整筛选或补充在用词书。</p>}
           {count > 0 && <p>成绩仅本轮可见，不影响学习进度。</p>}
-          {missingBook && <p>所选词书已归档或移除，请更换词书或到<Link href="/wordbooks">我的词书</Link>恢复。</p>}
+          {missingBook && <p><span className={styles.notice}>{notice}</span>所选词书已归档或移除，请更换词书或到<Link href="/wordbooks">我的词书</Link>恢复。</p>}
           {!matches.length && !missingBook && <p>{empty ? "先收藏想练的词，或切换到全部词条。" : "请更换关键词或清除筛选。"}</p>}
-          {notice && <p className={styles.notice}>{notice}</p>}
+          {!missingBook && notice && <p className={styles.notice}>{notice}</p>}
         </div>
         <div className={styles.launch}>
           <select aria-label="练习题型" value={mode} onChange={event => setMode(event.target.value as PracticeMode)}>
@@ -203,7 +203,8 @@ function Collection({ ownerId }: { ownerId: string | null }) {
         <section className={styles.empty}>
           <div className={styles.icon}>{empty ? <Bookmark size={25} /> : <Search size={25} />}</div>
           <h2>{empty ? "还没有收藏的词" : "没有符合条件的词"}</h2>
-          <p>{empty ? "从全部词条里挑一个想记住的词，点一下「收藏」。" : "试试其他关键词，或清除筛选条件。"}</p>
+          <p>{missingBook ? "清除筛选后可查看其他在用词书。" : empty
+            ? "从全部词条里挑一个想记住的词，点一下「收藏」。" : "试试其他关键词，或清除筛选条件。"}</p>
           <button type="button" className="button button-primary" onClick={() => {
             clearFilters();
             if (empty) setFavoritesOnly(false);

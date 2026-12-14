@@ -48,21 +48,21 @@ function Practice({ ownerId, initialScope, initialBook }: {
   const [scope, setScope] = useState<PracticeScope>(initialScope);
   const [mode, setMode] = useState<PracticeMode>("text");
   const [count, setCount] = useState("10");
-  const [session, setSession] = usePracticeSession();
   const [archived, setArchived] = useState(false);
   const catalog = practiceCatalog(progress, bookId);
   const bookIds = catalog.books.map(book => book.id);
+  const session = usePracticeSession(bookIds);
 
   // Reset during render so neither options nor revealed results can flash
   // after an archive. Changing a favorite or rating does not change the round.
-  if (session && session.books.some(id => !bookIds.includes(id))) {
-    setSession(null);
+  if (session.invalidated) {
+    session.end();
     setArchived(true);
     if (!bookIds.includes(bookId)) setBookId("");
     return null;
   }
-  if (session) return <Training initial={session.initial} bookId={bookId} progress={progress}
-    ownerId={ownerId} onExit={() => setSession(null)} />;
+  if (session.initial) return <Training initial={session.initial} bookId={bookId} progress={progress}
+    ownerId={ownerId} onExit={session.end} />;
 
   const targets = catalog.scopes[scope];
   const available = prepareCards(catalog.visible, targets).length;
@@ -77,7 +77,7 @@ function Practice({ ownerId, initialScope, initialBook }: {
     if (!actual) return;
     const cards = prepareCards(catalog.visible, targets, Math.random);
     setArchived(false);
-    setSession({ books: bookIds, initial: startRound(cards, mode, actual) });
+    session.start(startRound(cards, mode, actual));
   }
 
   return <div className={styles.page}>

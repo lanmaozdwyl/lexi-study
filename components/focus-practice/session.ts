@@ -20,7 +20,7 @@ export function usePracticeOwner() {
 
 type Session = { initial: PracticeRound; books: string[] };
 
-export function usePracticeSession() {
+export function usePracticeSession(bookIds: string[]) {
   const [session, setSession] = useState<Session | null>(null);
 
   // Cache Components hides routes instead of unmounting them. Never restore an
@@ -34,5 +34,16 @@ export function usePracticeSession() {
     };
   }, []);
 
-  return [session, setSession] as const;
+  // A newly added or restored book can supply distractors on a selected
+  // retry. Keep watching that book too, without resetting Training on import.
+  const invalidated = session?.books.some(id => !bookIds.includes(id));
+  if (session && !invalidated && bookIds.length > session.books.length) {
+    setSession({ ...session, books: bookIds });
+  }
+  return {
+    initial: session?.initial,
+    invalidated,
+    start: (initial: PracticeRound) => setSession({ initial, books: bookIds }),
+    end: () => setSession(null),
+  };
 }

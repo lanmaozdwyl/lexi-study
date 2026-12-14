@@ -48,7 +48,10 @@ const rows = Array.from({ length: 103 }, (_, i) => {
 const first = makeBook("航标练习一", rows.slice(0, 33));
 const second = makeBook("航标练习二", rows.slice(33));
 const custom = makeBook("航海练习", ["allocate,划拨经费,We allocate funds.", "anchor,anchor,We anchor here."]);
-const collision = makeBook("海上练习", ["sail,分配、有韧性的、一瞥、深思熟虑的、生动的、保留、评估、出现,We sail home."]);
+const collision = makeBook("海上练习", [
+  "sail,分配、有韧性的、一瞥、深思熟虑的、生动的、保留、评估、出现,We sail home.",
+  "pier,分配、有韧性的、一瞥、深思熟虑的、生动的、保留、评估,We visit the pier.",
+]);
 const id = custom.wordIds[0];
 const query = "FuNdS";
 const errors = [];
@@ -428,6 +431,7 @@ async function weakNetwork(page) {
   await open(page);
   await all(page);
   await books(page).selectOption(collision.id);
+  await search(page).fill("sail");
   await preview(page, 1, 0);
   await page.getByText(/干扰项/).waitFor();
   await button(page, "清除筛选").tap();
@@ -459,6 +463,47 @@ async function weakNetwork(page) {
   await preview(page, 1);
   await cleared(page);
   console.log("PASS no compatible distractor and delayed account response during a complete round");
+}
+
+// Only one original distractor is compatible. A late import must supply a
+// third option on retry, and that option must disappear on archive.
+async function lateArchive(page, peer, independent) {
+  await all(page);
+  await books(page).selectOption(collision.id);
+  await search(page).fill("pier");
+  await preview(page, 1);
+  await launch(page).tap();
+  assert.equal((await question(page, 1, 1)).length, 2);
+  await reveal(page);
+  await page.getByRole("checkbox").tap();
+  const book = makeBook("新加入的词书", ["shore,海岸,We walk along the shore."]);
+  const imported = await peer.request.post("/api/progress", { headers, data: {
+    accountId: independent.account.id,
+    operations: [{ type: "wordbook-import", book, id: randomUUID(), timezone: "UTC", at: new Date().toISOString() }],
+  } });
+  assert.equal(imported.status(), 200);
+  await peer.goto("/wordbooks/" + book.id);
+  await synced(peer);
+  await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).progress.customBooks.length === 2,
+    "lexi-account-cache-v1:" + independent.account.id);
+  await page.getByRole("button", { name: /^重练所选/ }).tap();
+  const labels = await question(page, 1, 1);
+  assert.ok(labels.includes("shore") && labels.length === 3);
+  await button(peer, "归档词书").tap();
+  await button(peer, "恢复词书").waitFor();
+  await synced(peer);
+  await page.getByText(/本轮已结束/).waitFor();
+  await preview(page, 1);
+  await cleared(page);
+  await launch(page).tap();
+  const next = await question(page, 1, 1);
+  assert.ok(!next.includes("shore") && next.length === 2);
+  await reveal(page);
+  const after = await snapshot(page);
+  assert.equal(after.revision, independent.revision + 2);
+  assert.ok(after.progress.bookMetadata[book.id].archived);
+  same(after.progress.words, independent.progress.words, "retry has no formal answers");
+  console.log("PASS added a book during review, retried with its option, archived and restarted without it");
 }
 
 const browser = await chromium.launch({
@@ -505,11 +550,12 @@ try {
   const marked = await explicitMarks(page, peer, before);
   const restored = await leaveAndArchive(page, peer, marked);
   await switchAccounts(page, peer, other, primary, secondary, restored, independent);
+  await lateArchive(page, peer, independent);
   assert.ok(writes.every(op => ["word-collection", "wordbook-update"].includes(op.type)));
-  assert.equal(new Set(writes.map(op => op.id)).size, 6);
+  assert.equal(new Set(writes.map(op => op.id)).size, 7);
   assert.deepEqual(errors, []);
   assert.equal(downloads, 3);
-  console.log("PASS private markers absent from request and console checks, three real downloads, six distinct explicit operations");
+  console.log("PASS private markers absent from request and console checks, three real downloads, seven distinct UI operations");
 } finally {
   await browser.close();
 }
