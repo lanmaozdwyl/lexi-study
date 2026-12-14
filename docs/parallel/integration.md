@@ -736,3 +736,16 @@ C 和 A 自动合并。D 和 B 只有 HANDOFF 并列更新冲突，保留双方�
 临时根 audit 下保留各自全量 diff 与历史。用基线分别核对文件、删除项、断言、失败处理及修改边界。C 10 个文件，重放旧种子的题序、选项和命中计数，拒绝异常或空答卷。按完整内容去重，不推断参与人数。隔离页在取消、清空及离页时作废异步读取。A 7 个文件，按原词书、已完成题号对应词条 ID 和最新可见目录重建，保留三种原快捷操作，二次点击保护与主动标记分开测试。B 8 个文件，单份模式仍默认，两个选择位独立作废迟到读取，账号身份与无警告计数双重限制，按右减左展示，不用到期数推测变动。D 9 个文件，既有词书扫描与检查分离，键缺失、锁定、过期和消息超时均有分支。离线不能即时感知服务器撤销，键名校验不能判断同键内容静默变化。各自只涉及授权范围，未修改原测试、站点协议或依赖。
 
 已按要求独立安装，Next 16.5.1 已读布局、导航、Link、客户端组件与 CSS 指南。reviewC 在回环 42003 通用检查全过，197/197、专项 8/8、构建 52 页。两次真实 demo 导出与合成 review 分组、8 项拒绝、清空及迟到读取、零外发，content-trial、content-quality、trial-summary 及 24 项外壳核验通过。两次扫描 1020 / 1029 项，生成根 /tmp/lexi-content-trial.7LL1jk 和 /tmp/lexi-trial-summary.JHx142。C 保持文档入口。A、B、D 待复验。开工一次 zsh 变量后接冒号导致只读 git show 参数错误，已纠正重读。
+
+### 0.12.0 独立验收结论 · 四项均可纳入
+
+精确 SHA 见开工表。临时根下 reviewA、reviewB、reviewC、reviewD 依次对应 42001 至 42004，各自 site、database、ref、id、results、verified、server.log、各命令日志和截图。各自独立 git archive、npm ci --offline --no-audit --no-fund，独立生产构建、账号和 Chrome 上下文。单测无跳过，lint、52 页构建、tsc --noEmit、API、wordbooks、content、quality、模拟 AI 均成功。服务均已停。
+
+|项|单测及内含专项|构建|Chrome 复验|
+|---|---|---|---|
+|C|197 / 8|WjhkT1bYHPHXrJ8Z76Py7|content-trial、content-quality、trial-summary。详见上节|
+|A|193 / 4|1aFzwGL0_d30EpqfJXUJK|focus-practice、word-collection、integration-v010、integration-v011、practice-recap。同形词、零可练、连点、无语音和离线重练、撤销登录、归档、换号通过。正式进度、导出和队列不变，仅手动标记 8→10|
+|B|196 / 7|SbxAEO0lddhVoRJEfVu5R|export-check、offline-export、integration-v011、export-compare。实下载 0→5、换序、取消、异步读取、错误输入、过期、换号和断网对照，重连后 5→6。无附带上传|
+|D|195 / 6|ytZoewqbx8PjxVbdpc0_b|mobile-offline、offline-study、offline-export、integration-v011、pwa、device-readiness。弱网延迟回执时仍待传 1，单次补传。无 SW、静默缺键、过期和换号未泄露原计数。另测 macOS WKWebView 原离线脚本|
+
+逐套前后核对四项外壳，A 40、B 32、C 24、D 48 加 WKWebView 8 项一致。真实 v4 取自 old9/site/public。320、390、1280、键盘与触控使用 Chrome 桌面模拟。原任务历史失败已按各自报告核对，包括 A 连点、C 构建路径误报、D 静默缺键。开发聊天和提交复核未变，主目录仍一致。下一步依次 C、A、B、D。
