@@ -36,3 +36,25 @@ comparison.tsx 与 export-check.module.css 使用独立的数量表和字段表�
 - 实测 320×680、390×844、1280×1040、键盘和 Chrome 模拟触控，目标高度至少 44px，无横向溢出。Next 离页与后退、读取期间返回、模拟 pagehide、跨标签登出换号、实际撤销会话、迟到读取均未见摘要残留。旧字段样本由真实文件删除可选字段后模拟。两份同账号与另一账号共三次用户发起的下载，无额外导出请求。
 - 保存与比对完整服务端进度摘要、修订号、本地和会话存储、Cookie、IndexedDB、缓存键和待传队列，未记录原文。对照期间无写请求，允许原有账号状态 GET。控制台及请求无文件标记、无页面异常或 5xx。离线在另一标签真实答题生成一条待传，检查期间队列及完整进度不变，重连后 5→6。完全断网时无法即时得知远端撤销。
 - 核实后用原终端停止首轮进程，41992 已释放。最近轮数本地估计 33 次。下一步从本阶段提交单独导出无人使用的副本，离线安装，执行全部通用命令、专项及四套 Chrome，复查哈希、记录最终进程和边界。
+
+## 5 · 2026-12-14 本机验收通过，待协调审阅
+
+代码与测试固定在 `14f8de742be465dc2728c206b29db202e3dd4a45`，本次收尾只改两份交接文档。用 `git rev-parse codex/export-compare` 取得含报告的最终提交，`git log -5 --oneline` 核对保存点。以 git archive 导出该测试提交至 `/tmp/lexi-export-compare.rVxlWT/final`，独立依赖与构建，复核文件和工作树一致。Node 22.24.0、Next 16.5.1、Chrome 159.0.8154.59。对应日志均在临时根 logs/ 下。
+
+|检查|独立副本结果|日志|
+|---|---|---|
+|npm ci --offline --no-audit --no-fund|成功，原 ESLint peer 警告仍在，未更改依赖|final-install.log|
+|npm test、新增双文件专项单独复跑|196/196，无跳过，含专项 7/7，单独复跑 7/7|final-test.log、final-special.log|
+|npm run lint、npm run build、node node_modules/typescript/bin/tsc --noEmit|均通过，生成 52/52 页|final-lint.log、final-build.log、final-tsc.log|
+|npm run test:api、npm run test:ai|临时 API 回环 57275 验证通过，备份仅该脚本合成库。AI 仅本机注入响应，通过|final-api.log、final-ai.log|
+|npm run test:wordbooks、npm run test:content、npm run test:quality|均通过。最终质量检查覆盖三册 150 词、300 个语境和 11 道待审候选|final-wordbooks.log、final-content.log、final-quality.log|
+|export-check、offline-export、integration-v011、export-compare|在独立副本串行全部通过。原单份回归 9→10，0.11 联测 8→9。新增双份复验再次得到 0→5，待传期间保持 5，联网后 6。四套各对照四项公开外壳 SHA-256，16/16 一致|accept-*.log、accept-*.before、accept-*.verified|
+
+浏览器用 `node --experimental-default-type=module --experimental-strip-types tests/<名称>-browser.mjs`，开头所列隔离参数，`LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright` 和 `LEXI_PWA_CHROME=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。新增脚本截图变量 LEXI_EXPORT_COMPARE_SHOTS 指向临时根 accept/compare，另两组 LEXI_EXPORT_CHECK_SHOTS、LEXI_INTEGRATION_SHOTS 指向 accept/single、accept/integration。共 23 张，双文件 11 张均已核对哈希，见 logs/compare-shots.sha256。优先看 pair-1280-result.png、pair-390-scrolled.png、pair-320-result.png 和 mismatch-390.png。只做 Chrome 模拟尺寸、触控和文件选择，未验真实手机、Safari、操作系统原生选择器或真实浏览器跨文档缓存恢复。
+
+### 预览与接手
+
+- 留用上述独立副本供本机试用，工作树不承载服务。[账号页](http://127.0.0.1:41992/account) 和 [检查页](http://127.0.0.1:41992/account/check-export) 均已复核 HTTP 200。创建临时账号，在学习前后各导出一次。选择“对照两份文件”，左侧选学习前，右侧选学习后。交换左右可核对差值方向。缺少可选字段显示“未提供”。本功能不能判断真伪、远端最新状态或恢复能力。
+- 收尾时预览 PID 56795，已核对 cwd 为临时根的 final，仅监听 127.0.0.1:41992，构建 ID `9PidyJLjWM9bckZbP-1Oh`，数据库 `/tmp/lexi-export-compare.rVxlWT/database/lexi.sqlite`，日志 logs/server-final.log。测试及首次服务已结束。切勿按历史 PID 停服务或原地重建。在确认进程已停、端口空闲、目录、库及构建仍存在后，按首节环境在 final 中执行 `NODE_ENV=production node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 41992`。临时文件可能被系统回收，严禁回落到正式数据。
+- 复核基线差异仅含本任务六个实现与测试文件、报告和 HANDOFF。原公共入口、服务端、单份检查器 lib/export-check.ts、同步、协议、原测试、依赖、版本和公开资源无差异。主树原三项 SHA-256 复核一致，暂存为空。保留 3000、41932、41945、41961、41965、41985 和其他窗口服务。未动正式库、主站、main 或远端，未发布。本轮轮数收尾前本地估计 41 次，网关实际计数未知。
+- **本窗口交付后停止开发写入。** 总协调可固定最终分支头，从基线复核完整 diff，另建独立副本重跑，统一处理公共入口、说明、版本与 HANDOFF 并列内容。代码和现场留在本机。
