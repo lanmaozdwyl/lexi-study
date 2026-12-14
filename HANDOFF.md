@@ -13,8 +13,8 @@
 
 ## 最新工作与下一步
 
-- **0.11.0 总协调已建立独立集成现场。** 聊天 01a26e6f-77a8-7b41-b5eb-a648272fe22c，任务 integration-v0.11，工作树 /Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study，分支 codex/integration-v0.11，固定基线 85511c9620d9dae5a38ae8c0109ec16538c33c7f。临时根 /tmp/lexi-integration-v0.11.k5BSZq，预览端口 127.0.0.1:41985 尚未启动。当前只有窗口 B export-check 明确停止写入，准确 HEAD 727ac225fb31e41c648bb61a4e99c8edad0793e5，初始化报告、交接与提示词已在提交 553f1b2a 保存。随后 npm ci --offline --no-audit --no-fund 离线安装 357 个锁定依赖，退出成功，Git 工作树仍干净。npm 有 ESLint 10 与 Next ESLint 插件 peer dependency 覆盖警告。原预览 PID 95847 仍在 41982 监听且检查页 HTTP 200。窗口 A spelling-review、C content-trial、D restore-drill 的聊天均仍在运行，三个工作树有未提交改动，尚未收尾。当前仅做只读核对，未开始独立代码审查、复测或合并。完整快照和后续步骤见[0.11.0 集成报告](docs/parallel/integration.md#v011-start)。
-- **等待开发窗口收尾。** 2026-12-13 09:01 PST 再次核对时，A 已提交候选交付 2bf620c，工作树干净，聊天仍在做收尾核对。C 保存 WIP 提交 d42ce2a，工作树干净，正跑全量单测、lint 和构建。D 仍有未提交文件，正在修复冒烟脚本竞态。A 的 41981 与 B 的 41982 预览均 HTTP 200。三项聊天尚未明确停止写入，尚未独立审查或合并，详情见集成报告。
+- **0.11.0 总协调已进入独立审查阶段。** 集成聊天 `01a26e6f-77a8-7b41-b5eb-a648272fe22c` 使用 worktree `/Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study`、分支 `codex/integration-v0.11`，基线 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`，临时根 `/tmp/lexi-integration-v0.11.k5BSZq`，预览端口 `41985` 暂未启用。A、B、C、D 四个开发聊天现均 idle，最终交接均明确停止写入，worktree 干净，准确 HEAD 和基线核对已写入[集成报告](docs/parallel/integration.md#v011-start)。尚未合并任务。四个任务端口当前均无监听，开发窗口报告过的 A/B 预览 PID 已退出。旧预览 `41945`、0.10.0 预览 `41965`、主目录 `3000` 及旧预览 `41932` 均保留。下一步从新的独立临时目录重跑 D 的恢复脚本，再完成四个准确提交的审查与复测。
+- **当前复核缺口。** A、B、C 的独立副本已完成既有检查，D 的独立恢复脚本仍须在新建的合成数据目录中至少运行两次，并复跑 API 与 `offline-export` 浏览器回归。B 收尾报告中的预览进程目前已不在监听；此前误向 B 旧 PID 发送 SIGTERM 的事件及其未知影响仍保留在集成报告中。
 - **主目录现场已复核。** main 原有两份 CSV 和一份未跟踪浏览器脚本仍在原状态，暂存区为空。三项 SHA-256 分别为 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6、a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d 和 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200。保留主目录以及所有任务 worktree、临时数据和服务。
 
 - **0.10.0 已完成本机独立验收。** 分支 `codex/integration-v0.10`，工作目录 `/Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study`，基线 e51d8eb，功能提交 ff6d7d1。四项独立复测后按 C、A、B、D 合并，双亲为 39632ae、e34b325、4ad0967、135b258。保留开发交接，原阶段说明以最新结论为准。
