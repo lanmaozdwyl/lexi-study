@@ -341,10 +341,96 @@ async function mobile() {
   await context.close();
 }
 
+async function faults() {
+  const context = await profile(true);
+  const accountId = await signup(context);
+  const page = await library(context);
+  await prepare(page);
+  const peer = await answerOffline(context);
+  const prefix = "lexi-pending-v1:" + accountId + ":";
+  await control(page).tap();
+  await assertDetails(page, one, oneRow);
+  const before = await state(page);
+  const original = await page.evaluate(prefix => Object.entries(localStorage).find(([key]) => key.startsWith(prefix)), prefix);
+  const [key, value] = original;
+  const restore = async () => {
+    await peer.evaluate(([key, value]) => localStorage.setItem(key, value), original);
+    await assertDetails(page, one, oneRow);
+  };
+  for (const [label, bad] of [
+    ["invalid JSON", "{"],
+    ["unknown type", JSON.stringify({ ...JSON.parse(value), type: "private" })],
+    ["wrong operation ID", JSON.stringify({ ...JSON.parse(value), id: randomUUID() })],
+  ]) {
+    await peer.evaluate(([key, bad]) => localStorage.setItem(key, bad), [key, bad]);
+    await assertDetails(page, unknown);
+    await control(page).tap();
+    await audit(page, label, () => control(page).tap(), unknown);
+    await restore();
+  }
+  // A malformed key must not be mistaken for a second valid entry.
+  await peer.evaluate(prefix => localStorage.setItem(prefix + "bad", "{}"), prefix);
+  await assertDetails(page, unknown);
+  await control(page).tap();
+  await audit(page, "bad key", () => control(page).tap(), unknown);
+  await peer.evaluate(prefix => localStorage.removeItem(prefix + "bad"), prefix);
+  await assertDetails(page, one, oneRow);
+
+  // No event accompanies an edit in this document. Replacing a key must
+  // invalidate the summary even when the number of keys is unchanged.
+  await control(page).tap();
+  const swapped = randomUUID();
+  await page.evaluate(({ key, prefix, swapped }) => {
+    localStorage.removeItem(key);
+    localStorage.setItem(prefix + swapped, JSON.stringify({
+      id: swapped, type: "preferences", dailyGoal: 10, at: new Date().toISOString(), timezone: "UTC",
+    }));
+  }, { key, prefix, swapped });
+  await audit(page, "same count with replaced key", () => control(page).tap(), unknown);
+  await page.evaluate(({ prefix, swapped, key, value }) => {
+    localStorage.removeItem(prefix + swapped);
+    localStorage.setItem(key, value);
+    window.dispatchEvent(new Event("lexi-offline-change"));
+  }, { key, value, prefix, swapped });
+  await control(page).tap();
+  await audit(page, "restored snapshot", () => control(page).tap(), one, oneRow);
+  // Deliberately change the observed key count without a sync status event.
+  await page.evaluate(key => {
+    localStorage.removeItem(key);
+    window.dispatchEvent(new Event("lexi-offline-change"));
+  }, key);
+  await assertDetails(page, unknown);
+  await control(page).tap();
+  await audit(page, "memory and disk disagree", () => control(page).tap(), unknown);
+  await restore();
+  await page.evaluate(() => {
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key.startsWith("lexi-pending-v1:")) throw new DOMException("test", "SecurityError");
+      return read.call(this, key);
+    };
+    window.restoreRead = () => {
+      Storage.prototype.getItem = read;
+      delete window.restoreRead;
+      window.dispatchEvent(new Event("lexi-offline-change"));
+    };
+    window.dispatchEvent(new Event("lexi-offline-change"));
+  });
+  await assertDetails(page, unknown);
+  await control(page).tap();
+  await audit(page, "queue read denied", () => control(page).tap(), unknown);
+  await shot(page, "denied", 390, 844);
+  await page.evaluate(() => window.restoreRead());
+  await assertDetails(page, one, oneRow);
+  assert.deepEqual(await state(page), before);
+  await context.close();
+}
+
 try {
   console.log("Chrome", browser.version());
   await desktop();
   await mobile();
+  await faults();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
