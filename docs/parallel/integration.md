@@ -749,3 +749,7 @@ C 和 A 自动合并。D 和 B 只有 HANDOFF 并列更新冲突，保留双方�
 |D|195 / 6|ytZoewqbx8PjxVbdpc0_b|mobile-offline、offline-study、offline-export、integration-v011、pwa、device-readiness。弱网延迟回执时仍待传 1，单次补传。无 SW、静默缺键、过期和换号未泄露原计数。另测 macOS WKWebView 原离线脚本|
 
 逐套前后核对四项外壳，A 40、B 32、C 24、D 48 加 WKWebView 8 项一致。真实 v4 取自 old9/site/public。320、390、1280、键盘与触控使用 Chrome 桌面模拟。原任务历史失败已按各自报告核对，包括 A 连点、C 构建路径误报、D 静默缺键。开发聊天和提交复核未变，主目录仍一致。下一步依次 C、A、B、D。
+
+### 0.12 纳入 C · trial-summary
+
+双亲 0d005de24fd47c2e2a50407500eecd697acbb95b 和 f45cc2ba4235ec21ee361aad14aa86962e4da18b。自动合并，无冲突。非交接变更逐文件比对 Git blob。基于合并索引树 18a9dee11651ed4d09f20581694cbf79038bdc29 在 mergeC 独立归档复验，端口 42007。通用检查、197/197 单测、专项、52/52 页和 content-trial content-quality trial-summary 全过。外壳核验 24 项。服务已按子进程停止。下一步为A 自选重练。

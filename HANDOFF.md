@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+### 0.12.0 已纳入 C · trial-summary
+
+f45cc2ba4235ec21ee361aad14aa86962e4da18b 合并态 197/197 和专项回归通过。自动合并，无冲突。下步为A 自选重练。详见[集成记录](docs/parallel/integration.md#v012-start)。
+
 ### 0.12.0 四项独立验收已过
 
 各自归档及专项全部通过，决定按 C、A、B、D 纳入。每次用暂存树单独复验。中断注意 MERGE_HEAD 和临时根 merges.log，核对正在运行的脚本，勿重复执行。
@@ -461,3 +465,12 @@ npm run dev
 - 页面提交 `f182e21` 扩测通过。三次真实下载，归档和学习计数正确，断网后原队列 1 笔未变，检查前后修订号 9 和完整进度一致，恢复联网后为 10。过期重登和断网答题请求的等待时机已修正，保留原断言。已停 41982，下一步从精确提交导出全新副本验证。
 - **窗口 B 最终验收通过。** 从 `0c65f108371fb7fe7a62bf362a804c414ea0bf1c` 另导出 `/tmp/lexi-export-check.lzm1I3/final`。离线安装、单测 168/168（含专项 11/11）、lint、构建 52/52、临时 API、词库、内容和质量检查通过。隔离 Chrome 两轮 export-check 及 offline-export、integration-v010 通过。320、390、1280px，键盘与模拟触控通过，未验真机和 Safari。检查期间修订号、完整进度、待传和存储对照一致，无文件相关外发。仅检查不超过 10 MiB 的 UTF-8 JSON，无法确认真伪、远端最新状态和可恢复性。离线时无法即时获知远端会话撤销。
 - [账号页](http://127.0.0.1:41982/account) 和[检查页](http://127.0.0.1:41982/account/check-export) 均复查 HTTP 200。仅本机 41982，PID 95847，使用临时根下 `database/`。参见 `logs/final-server.log`、`final-logs/`、`repeat-shots/` 和[报告阶段 6](docs/parallel/export-check.md)。主目录三项哈希一致，保留 41945、41965，未动正式库、主站或其他工作树。未合并、推送或发布。交接后停止开发写入，总协调窗口按最终完整 HEAD 在独立副本复验，统一处理导航、面包屑和版本。
+
+## 0.12.0 窗口 C · trial-summary · 2026-12-14
+
+- 初始化 WIP。仅本聊天 `01a2740f-bdc6-7aa2-8dd7-1beed84d3576` 在 `/Users/lanmao/.codex/worktrees/trial-summary/lexi-study` 的 `codex/trial-summary` 开发。从 f858dcf 新建并挂接，开工干净。临时根 `/tmp/lexi-trial-summary.Qw6c9M`，旧工具单独用 `/tmp/lexi-content-trial.oS4hmK`。预留 127.0.0.1:41993，未启服务。详见[任务报告](docs/parallel/trial-summary.md)。下一步核对导出格式，完成 11 对匿名离线汇总、专项和回归。不改正式题库、站点或真实数据。
+- 阶段一已保存匿名校验和分组计数。离线安装成功，原工具已在旧工具专用根生成。合成专项 6/6、专项 ESLint、类型检查通过。演示与自选审阅严格分开，重复整份另计，未作答单列。下一步生成离线页面，验证旧工具实际导出和站点隔离。
+- 阶段二完成离线模板、生成器和构建扫描。专项 8/8、文件级 ESLint 与类型检查通过。首次全页截屏有重复像素，保留初查证据。下一步用旧工具实际导出演示文件，增加三宽度分段截图与下载回读并复核。
+- 阶段三已在任务根生成 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)。[使用说明](docs/trial-summary.md) 和浏览器测试完成。三项专项合跑 23/23。原盲测浏览器通过，新增专项修正键盘选择后通过。两份实际演示及合成夹具、下载回读、零外发和三宽度截图在 browser-50JD3A。未做真人盲测。待生产回归与站点隔离检查。
+- 阶段四首次独立副本 197/197、生产 52/52 和通用检查通过。新扫描初次误报 Next 清单的任务根绝对路径，已仅排除四个字段中的精确根值，补测真实工具路径仍会被发现。复扫 1029 项和候选检查 1020 项通过，详见报告。下一步以修正提交最终复验。
+- **已通过本机验收，停止开发写入。** 固定功能提交 `4d5f72e19ed39177150e7c8d5ecc7a270f7bbfb5`，此后仅交接。任务根 accepted 独立复验 197/197、构建 52/52、lint、tsc、API、词库、内容、质量、模拟 AI、专项 8+15、两类隔离扫描和三套 Chrome 全通过。41993 与临时 API 均已停，保留其他服务。成品 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)，演示、合成测试与 18 张截图在 browser-3CAxJQ。只用模拟触控，未验真机或真人盲测。主目录保护项不变。参见[任务报告](docs/parallel/trial-summary.md)和[生成方法](docs/trial-summary.md)。等待总协调按准确分支头独立审查。
