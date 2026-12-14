@@ -1,6 +1,6 @@
 # 词舟集成记录
 
-最新版本见 [0.9.0 四窗口集成](#v09-start) 与 [最终验收](#v09-final)。以下 0.7、0.6 的服务状态和接手路径仅用于历史追溯。
+当前进度见 [0.11.0 未验收交接](#v011-wip)。最近通过完整验收的是 [0.10.0](#v010-final)。以下 0.7、0.6 的服务状态和接手路径仅用于历史追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -527,7 +527,7 @@ A、C、D 都尚未发送最终停止写入的收尾状态。即使 A 和 C 的�
 
 #### D · SQLite 临时备份恢复演练
 
-审阅完整分支 diff 共 5 个文件。路径保护只接受本任务特定形状的 /tmp/lexi-restore-drill.* /database，核对临时根、owner、权限、真实路径、inode、硬链接数、目标空目录、未知文件和旁路 WAL/SHM；数据库、导出、恢复与备份均只针对当次生成的合成数据库。每个子进程显式设置临时 LEXI_DATA_DIR 和回环 origin，进程只由脚本自身管理。异常不输出账号、凭证、Cookie、令牌、HTTP 正文或 SQLite 数据。未改正式数据库结构、服务或备份实现。
+审阅完整分支 diff 共 5 个文件。路径保护只接受本任务特定形状的 /tmp/lexi-restore-drill.XXXXXX/database，核对临时根、owner、权限、真实路径、inode、硬链接数、目标空目录、未知文件和旁路 WAL/SHM；数据库、导出、恢复与备份均只针对当次生成的合成数据库。每个子进程显式设置临时 LEXI_DATA_DIR 和回环 origin，进程只由脚本自身管理。异常不输出账号、凭证、Cookie、令牌、HTTP 正文或 SQLite 数据。未改正式数据库结构、服务或备份实现。
 
 D 固定副本使用既有隔离现场重新完成通用检查：npm test 164/164、D 专项 7/7、lint、build、类型检查、API、wordbooks、content、quality、AI 本地注入均通过。恢复演练在两个新的完整运行中分别 1,279 ms 与 1,127 ms，包括双合成账号、跨账号隔离、旧学习/错题/到期、收藏、自评、计划、拼写、归档、操作去重、独立副本完整性、恢复后再备份和损坏副本拒绝。复跑 offline-export-browser.mjs 通过，Chrome 159 验证离线下载阻止、待传队列、导出 revision、陈旧文件、重试计数、公开缓存与跨标签退出。API 测试服务自动选择 127.0.0.1:51083。两轮日志在 /tmp/lexi-restore-drill.j67VGk/，另外保留 /tmp/lexi-restore-drill.dOLmJy。没有接触用户数据库或宣称异地备份。
 
@@ -565,7 +565,7 @@ C 已在 1f3b6cd 纳入。D 的 no-ff/no-commit 试合并随后自动合入功�
 
 ### D restore-drill 已纳入 · 2026-12-13
 
-D 的冲突已解决，保留集成窗口当前状态、C 的历史和 D 的最终交接。第一次合并态恢复命令因遗漏 NODE_ENV=production 被 D 脚本前置条件拒绝，没有启动服务、创建账号或写入恢复库；该次失败日志保留在 merge-D/logs/restore-1.log。随后修正命令环境并从全新临时根重跑。
+D 的冲突已解决，保留集成窗口当前状态、C 的历史和 D 的最终交接。第一次合并态恢复命令因遗漏 NODE_ENV=production 被 D 脚本前置条件拒绝，没有启动服务、创建账号或写入恢复库；首次失败标记保留在 merge-D/results，merge-D/logs/restore-1.log 已被成功重跑覆盖。随后修正命令环境并从全新临时根重跑。
 
 成功合并态检查结果：npm test 171/171、lint、生产 build、TypeScript、API、wordbooks、content、quality、AI 本地注入和 D 专项 7/7 均通过。恢复演练在两个新的 /tmp/lexi-restore-drill.* 根中均通过，覆盖双虚构账号、快照、停服、恢复、重新登录、revision/导出对照、收藏、自评、计划、拼写、归档、重放去重、恢复后二次备份及损坏副本拒绝。合并态 offline-export-browser.mjs 在 41984 通过，服务完成后已停止且端口释放。日志和恢复根路径在 /tmp/lexi-integration-v0.11.k5BSZq/merge-D/。本阶段待本段和 HANDOFF 更新后创建合并提交，之后进入 A 的预合并审查。
 
@@ -595,3 +595,35 @@ A 已以 db8ecdd 纳入。B 的 no-ff/no-commit 试合并在功能文件上没�
 ### B export-check 已纳入 · 2026-12-13
 
 B 的 HANDOFF 文本冲突已解决，保留集成状态和 B 的最终任务历史。合并态检查通过：npm test 189/189、lint、生产 build、TypeScript、API、wordbooks、content、quality、AI 本地注入和 B 专项 11/11。41982 临时生产服务上运行 export-check-browser.mjs、offline-export-browser.mjs 与 integration-v010-browser.mjs，均通过，测试服务已停止且端口释放。检查前后 revision、进度、待传队列和浏览器存储保持不变，错号文件没有展开摘要。B 不改变现有导出协议、同步协议或账号数据。四项开发提交现在均已按 C、D、A、B 纳入，当前合并提交待本段和 HANDOFF 更新后创建。
+
+<a id="v011-wip"></a>
+
+### 0.11.0 集成 WIP · 升级演练未通过，尚未验收
+
+以本节为当前结论。四分支均已按固定提交纳入，未暂缓任何分支。D 和 B 只有 HANDOFF 的并列增补冲突，保留了双方历史。C 和 A 自动合并。D、A 原拟另存的试合并前文档检查点因命令引号问题没有单独提交，两项都在试合并后、合并提交前补写了报告和交接。四项合并态单测依次 164、171、178、189 项通过。
+
+|顺序|合并提交|第一亲本|第二亲本|
+|---|---|---|---|
+|C|1f3b6cd254629877ee8940599678212041b4f728|98aa1067e1976c3812b76a540adf677cadfe4c06|064dd51c65261be86cacc0577c41a6b314d0eb72|
+|D|c9236a546890c671faa90a7ec5ad4281cd30b07f|1f3b6cd254629877ee8940599678212041b4f728|f11a2f4f4333b3618d60a3dcf38226c45d42241f|
+|A|db8ecddfa55dc53006fbaff3b02fa34251238ba4|c9236a546890c671faa90a7ec5ad4281cd30b07f|fd0f01ec668639d2b80a148fac2e515ed92a5df1|
+|B|327547c94858f47c449b5074ce6cf877db82a480|7878945adc429082d183b04644531ccfee70eb93|727ac225fb31e41c648bb61a4e99c8edad0793e5|
+
+**初版公共接入**　a632fbc0da3d6b3f5e2398b67927d4b4ce5be759 增加检查页面包屑、包版本、初稿说明和 tests/upgrade-v011.mjs。本次公共接入提交漏了同步更新报告及 HANDOFF，此处补录。该提交前 189 项、lint、构建通过。锁文件顶层已经是 0.11.0，但 packages 的空键仍是 0.10.0。公共接入和升级用例仍需完善，不可作为下一轮起点。
+
+**第一轮候选构建**　本轮临时根为 /tmp/lexi-integration-v0.11.k5BSZq。其下 final-regression/final 为 a632fbc 归档，构建 hcqeDUKDRC8UzRN_Q1JUq。初次归档旧版时填错提交末位，macOS sed 更正未成功，后改正提交号并跑通归档。首次回归使用 old8 ddeda059840e6fd75a5cbc6f8083ff44be571960、old9 b22f2aadb07fb15b7ebbe4bbf4c2a031a9ee55a0、old10 b8511a6ac87ab377164d914728192e8ad2bd1ed0。这些为旧版工作树历史提交，版本号分别 0.8.0、0.9.0、0.10.0。最终复验需按下方确定的验收提交重新导出，尤其是 v4 公开资源。
+
+- 四份副本独立离线安装和生产构建通过。初版 0.11.0 构建 52/52，189/189 单测，跳过 0，lint、tsc、临时 API、wordbooks、content、quality、模拟 AI 通过，未调用付费服务。四专项 C 7、D 7、A 7、B 11。盲测生成成功，扫描 1018 项站点产物未见候选标记。两轮合成库恢复核对 267/265 ms，整轮 1156/1145 ms。日志在 final-regression/logs，演练根见 restore-roots。
+- 当时 14 套原浏览器脚本及新增的 content-trial、spelling-review、export-check 共 17 套串行通过。逐套核对四份公开资源共 68 项一致。PWA 日志 legacyShell 为 true。截图见 final-regression/shots 和 final-regression/final/data/pwa-test。尚缺本轮跨模块联测。41985 为已停的临时回归服务，尚无交付预览。
+- 升级旧脚本均和基线相同。0.8→0.9 使用 /tmp/lexi-upgrade-09.91mOW9、61523，0.9→0.10 使用 /tmp/lexi-upgrade-010.ripzLb、61574，均通过，第二段 revision 7 到 9。保留两个原脚本全部断言。
+- **0.10→0.11 两次都失败。** 首次 LEXI_LEGACY_BUILD 沿用 old9，版本断言拒绝。改为 old10 后，新脚本第 93 行沿用 0.9 对职场第二句不存在的假设。0.10 已有换句，实际 1，预期 0。尚未执行到新版数据断言。外层命令无条件追加的 PASS upgrade-v011-retry 无效，已在 results 末尾追加更正。证据为 logs/upgrade-v011.log、logs/upgrade-v011-retry.log。不得据此判断数据丢失或升级成功。
+
+**接手次序**
+
+1. 复用原集成 worktree、分支、报告和临时根，核对所有现场。检查 compact-before-limit 的压缩完成标记。上次检查间隔超过约 10 次，发现预警时估计 84，复查 85，网关计数未知，当前无压缩接口。
+2. 先修正锁文件根包版本。只改新升级脚本，保留 0.10 和 0.11 版本断言。两边都实际换句并核对内容，核对旧账号、计划、归档、拼写、收藏、自评、复习排期、待传去重和旧版下载文件在新检查页的只读结果。外层使用失败即停和成功才记 PASS。
+3. 读已安装 Next App Router 的链接、客户端组件和保留状态指南，完成首页、统计、周报、桌面与手机导航、学习流程和账号入口，维持旧移动工具契约。增加 tests/integration-v011-browser.mjs 联测拼写开关、离线重练补传、正式答题不变、导出回读、错号不展开、页面离开清理和三档宽度下键盘触摸。C、D 只通过文档提供。先写报告和交接再提交。
+4. 从最新功能提交另导干净副本，另用 eb807bfc03f4e55b628eebdfedbae180add282a8、e51d8eb583ccb77ba6390f00889b4b0f1a35e996、85511c9620d9dae5a38ae8c0109ec16538c33c7f 准备 0.8、0.9、0.10，明确 LEXI_V4_PUBLIC 为 e51d8eb 的 public。原 final-regression.sh 会删除旧结果、引用旧 SHA 并漏设最后一段 old10，禁止照搬运行。使用全新临时子目录、独立回环端口与临时库，跑全套、两轮恢复、逐套外壳校验、三段真实升级和所有浏览器流程。保留本次失败和成功证据。
+5. 预览另建临时库和构建，41985 空闲后只绑定 127.0.0.1，验证 HTTP、浏览器及截图后提供。补全 README、PLAN、HANDOFF、完整报告和下一轮并行开发、协调、中断接手提示词。禁止合 main、动正式库、切换主站、推送、发布或删除工作树。
+
+主目录三项 SHA-256 复查与开工表逐项相同，仍两项未暂存、一项未跟踪。3000、41932、41945、41961、41965 仍监听。没有使用正式库、切站、合 main、推送或发布。
