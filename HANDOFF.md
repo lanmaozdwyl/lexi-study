@@ -535,3 +535,4 @@ npm run dev
 ## 0.13.0 · 窗口 D · queue-observer
 
 - 2026-12-14 洛杉矶，WIP。当前账号只读待同步分类，独立树 /Users/lanmao/.codex/worktrees/queue-observer/lexi-study，分支 codex/queue-observer，基线 fc1a4f97e0a3a66d369a71d769f63f03d7c88787。临时根 /tmp/lexi-queue-observer.dDnMpu，独立 database，回环端口 42034 未启动。[任务报告与接手](docs/parallel/queue-observer.md) 已建立。主树三项已核对，下一步离线安装、原协议核读与分阶段实现验收。
+- 5ec8bf1 后离线安装与 Next 指南核读完成。8 类计数与未知分支专项 7/7、文件 lint、类型检查通过。WIP，尚未启动服务，下一步接入原摘要并验收账号隔离、回执与零副作用。

@@ -7,3 +7,9 @@
 - 临时根 `/tmp/lexi-queue-observer.dDnMpu`，LEXI_DATA_DIR 使用根下 database，LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 同为 http://127.0.0.1:42034，LEXI_ISOLATED_PREVIEW=1。端口空闲，未启任务服务。保留所有既有服务和工作树。不访问正式库，不迁移或备份真实数据。
 - 仅可写本报告、HANDOFF.md、components/offline-books.tsx 及其 CSS Module、components/queue-observer/、lib/queue-observer.ts、docs/queue-observer.md 和同名专项单测、浏览器脚本。保留外壳、SW、协议、版本、原测试和公共入口。风险为账号变化、回执竞态、坏键与把未知误判为空，检查必须零副作用。
 - 当前仅初始化报告与交接。下一步独立离线安装并核读 Next 指南、原摘要与队列，再分阶段验证规则、界面与浏览器。通用九项、专项和七套 Chrome 均待验。只用模拟 AI，浏览器在独占归档验证，新旧外壳来源分别核实。中断时先确认本聊天停写，查本树 git status -sb -uall、git log、索引及本根 logs，核实进程和端口再复用，保留原 WIP。compact-before-limit 开工本地估计 2 次，阈值 80。
+
+## 分类逻辑 · WIP
+
+5ec8bf1 后本树 npm ci --offline --no-audit --no-fund 成功，357 包，原 ESLint peer 警告保留。已核读已装 Next 的客户端边界、use client 和 CSS Modules、原准备区、设备检查、同步、外壳、验证规则及浏览器断言。原摘要已经按当前账号读取队列中的类型来统计答案，沿用该次读取。按 8 个存储类型分别计数，操作时间、类型、键与编号、字段存在性异常整组隐藏，不探入正文，无法据此验证内容真伪。计划要求内存总量与持久键数相等，回执未定时隐藏明细。
+
+新增 lib/queue-observer.ts、tests/queue-observer.test.ts。node --experimental-default-type=module --experimental-strip-types --test tests/queue-observer.test.ts 通过 7/7（logs/logic），next typegen 后 tsc --noEmit、两文件 ESLint 通过。初查 public/offline-store.d.ts 不存在，实际 JS 由 allowJs 覆盖，按已存在的 sync-types.ts 核对。下一步接线并实测，尚未启动服务。本地估计 10 次时未预警。
