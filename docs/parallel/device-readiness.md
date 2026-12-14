@@ -12,3 +12,9 @@
 - 已读主树、0.11 参考树交接与规则、验收和 D 提示。附件原为空，近期聊天、工作树、分支、报告和 /tmp 无旧任务。主树 main 4695265 暂存为空，原两份 CSV 与未跟踪的 tests/integration-browser.mjs 只核对 SHA-256，依次为 `86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6`、`a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d`、`4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200`。参考树 6f804a7 干净。
 - 新树基线和分支已核实，起始无暂存、改动或未完合并。41994 空闲，未启动服务。原 3000、41932、41945、41961、41965、41985 及其他服务保留。未接触正式库，无正式数据变更或备份。开工轮数本地估计 1，预警 80。
 - 本阶段仅报告与交接。下一步离线 npm ci、读安装版指南与现有离线实现和测试。功能、专项和通用检查均待验。用独立无人使用的生产归档复跑六套 Chrome，每套前后比对四份外壳。验证账号隔离、存储、位置、待同步、服务端进度与请求，保留日志截图，另列真机清单。
+
+## 2 · 只读信号与显示规则，页面待接入
+
+- 初始化 b47f4b6 后执行 npm ci --offline --no-audit --no-fund，357 包，原 ESLint peer 警告保留。已读安装版 Next 16.5.1 客户端边界、CSS Modules 和 PWA 指南，以及 offline-books、offline-store、pwa-register、SW、同步状态、手机验收和现有 mobile-offline 测试。
+- 新增 lib/device-readiness.ts 和 tests/device-readiness.test.ts。只复用控制中 SW 的 CHECK_OFFLINE_STUDY 只读消息，不注册、不打开缓存、不请求网络。超时、换控制器、回复不可识别按未知。显示函数只接收匿名状态和数字，未确认时遮蔽本数及待传，在线与待传为独立行。
+- 专项 6/6、两文件 ESLint 通过。首次在新树构建前 tsc --noEmit 找不到 PageProps 与 LayoutProps，执行安装版 next typegen 后 tsc 通过。见 logs/ci.log、unit1.log、typegen.log。轮数本地估计 16，未启服务。下一步接入现有准备区，复核原操作和只读边界，补生产浏览器实测。
