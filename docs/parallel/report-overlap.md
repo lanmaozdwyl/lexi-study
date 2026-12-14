@@ -8,3 +8,9 @@
 - 主树三项只读哈希保存在根下 main.sha，daily-life-50.csv 为 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6，study-campus-50.csv 为 a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d，未跟踪 tests/integration-browser.mjs 为 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200。
 - WIP，开工轮数本地估计 3，未验收。先离线安装、读本树 Next 指南、周报代码及原测试。核实日期截断、按 ID 去重、无日期/归档/不可识别边界，验证账号切换与只读性。待通用九项、专项和五套隔离 Chrome，含三种宽度、键盘及触控。只用模拟 AI。
 - 中断先确认本窗口停写，复用本树和临时根。核查 git status -sb -uall、git diff、git diff --cached、git log -5 --oneline、git rev-parse HEAD、端口归属、构建、日志及最新交接。保留未提交文件与忽略的本地依赖和构建，禁止重建覆盖在用服务。每阶段审查差异、暂存和本地提交，交总协调独立审阅。
+
+## 阶段一 · 日期与词条分组
+
+- 初始化 0d91bbb。Node 22.24.0、npm 10.9.9，npm ci --offline --no-audit --no-fund 安装 357 个包，保留原 ESLint peer 警告。阅读本地 Next 16.5.1 的客户端边界、CSS Modules 与 Link 预取指南，核实 report-page.tsx、review-advice.tsx、report.module.css、lib/study-reports.ts、study-insights、study-engine、原周报及统计测试。next typegen 成功，原 reports、insights、engine 合跑 27/27。
+- 新增 lib/report-overlap.ts 和 tests/report-overlap.test.ts。复用 reportHistory 返回的两段首日及截止日，本地日历逐日查活动，剔除无效日。每段按 ID 去重，保留首次出现顺序。只为当前可见词返回拼写及释义，归档及未知仅返回状态和内部键。原 normalizeProgress 通常已剔除未知 ID，保留到周报的未知 ID 用直接构造的进度验证，不读原始存储绕过清理。
+- node --experimental-default-type=module --experimental-strip-types --test tests/report-overlap.test.ts tests/study-{reports,insights,engine}.test.ts 通过 32/32，其中新增 5 项。各夹具核对三组 ID、总数、并集互斥、周报两个 distinct 与输入快照，含跨年、周一、闰日、夏令时、时区、空周、重合/无交集、旧进度、归档恢复、同形及跨书。文件级 ESLint、tsc --noEmit 均通过，日志在 logs/logic*。未启服务。WIP，待接入界面并验证真实操作。
