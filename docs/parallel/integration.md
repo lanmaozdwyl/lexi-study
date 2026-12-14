@@ -501,4 +501,6 @@ A、C、D 都尚未发送最终停止写入的收尾状态。即使 A 和 C 的�
 
 日志为 `/tmp/lexi-restore-drill.j67VGk/restore-drill-1.log` 与 `restore-drill-2.log`。演练结束后复查 `41984` 无监听，旧任务演练根均未复用。上述仅验证此构建在本机合成数据上的流程，不代表真实数据库或异地备份已验证。
 
-**仍未完成的 D 独立复验**：重新运行全套 `npm run test:api`、`tests/offline-export-browser.mjs`，随后完成 D 代码审查。此阶段没有合并 D 或其他分支。
+另外在同一固定副本执行 `npm run test:api`，临时 API 使用自动分配的 `127.0.0.1:51083`，脚本临时数据目录位于任务临时根的 `tmp/lexi-api-test-NVqf6q`，测试清理后没有残留。Chrome 159 的 `tests/offline-export-browser.mjs` 在新的 `/tmp/lexi-restore-drill.j67VGk/database/export-browser` 中通过。实际核验断网下载拦截、答案保留、账号导出与 revision/进度匹配、陈旧文件拒绝、重试仅计入两笔答题、仅公开缓存和跨标签退出。测试自有的 `41984` 服务已停止，端口已释放。日志分别保存在 `api.log` 与 `offline-export.log`。
+
+**仍未完成的 D 独立复验**：还须重跑其余通用检查并完成 D 代码审查。此阶段没有合并 D 或其他分支。
