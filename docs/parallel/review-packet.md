@@ -17,3 +17,11 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 仅写本报告、HANDOFF.md 及新增 tools/review-packet/、scripts/build-review-packet.mts、docs/review-packet.md、tests/review-packet.test.ts、tests/review-packet-browser.mjs。页面产物只进临时根。不改站点、原工具、协议、正式题目、版本、依赖或原测试。风险包括损坏汇总被误读、演示混算、读取竞态和打印截断。待离线安装、读原协议与测试、实现、专项、站点隔离及通用复验。只用演示和标明的合成数据及模拟 AI，不接触正式库。
 
 恢复前确认本窗口停写。复用原树、分支、索引和临时根，查 `git status -sb -uall`、暂存和未暂存差异、历史、未完成合并、日志与进程归属。按末节及 HANDOFF 继续，不从 main 重建。compact-before-limit 开工本地估计 3 次，每约 10 次及收尾复查，80 次预警。
+
+## 一 · 核对来源并校验汇总
+
+开工提交 bb8a94a0c9f5e03b36283e42c3af50b791a61933。Node 22.24.0，npm 10.9.9。离线安装 357 个包，已有 ESLint peer 警告，锁文件未变。已读两份工具说明、汇总代码、原两套单测及浏览器脚本，核对了原版计划与导出。按下文复现命令生成两份原 HTML。原 content-quality、content-trial、trial-summary 单测合计 23/23。
+
+新增 tools/review-packet/core.js 和 tests/review-packet.test.ts。只收 v1、固定材料摘要和 11 个题号。128 KiB 上限覆盖旧工具 200 份合成记录的缩进汇总。校验两组字段、拒绝原因、文件数、完成情况、各格分子分母、每题换版、每轮 5–6 题分配、版次小计和总计。拒绝重复键、未知字段、无纳入文件及非导出器的数字写法。只向页面提供自选审阅计数和演示纳入份数。汇总能校验内部一致性，不能回溯每人或证明来源。
+
+新增专项 6/6、文件级 ESLint 通过。初次 tsc 缺 PageProps、LayoutProps 且测试动态索引过宽，见 logs/core-tsc.log。用 node node_modules/next/dist/bin/next typegen 生成路由类型并收窄测试索引，重跑专项、ESLint 与 tsc --noEmit 通过，见 logs/core2-*。未启服务。下一步制作单文件、一键清空、打印和站点隔离检查。

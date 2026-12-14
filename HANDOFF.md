@@ -535,3 +535,4 @@ npm run dev
 ## 0.13.0 窗口 C · review-packet · 2026-12-14
 
 - 初始化 WIP。从 `fc1a4f97e0a3a66d369a71d769f63f03d7c88787` 新建并挂接 `codex/review-packet`，独立树 `/Users/lanmao/.codex/worktrees/review-packet/lexi-study`，临时根 `/tmp/lexi-review-packet.hzwwNg`，预留 127.0.0.1:42033，未启服务。详见[窗口 C 报告](docs/parallel/review-packet.md)。下一步离线安装并核对原盲测汇总协议，开发只读可打印的 11 对审校清单，验证各项隔离。正式题库和站点保持原状。
+- 阶段一完成汇总校验。原工具已分别生成，原专项 23/23，新专项 6/6，专项 lint 与补齐路由类型、修正索引后的 tsc 通过。待生成离线页面、验证竞态、打印和站点隔离。
