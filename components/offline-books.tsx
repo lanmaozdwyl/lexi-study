@@ -155,7 +155,7 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
     <h2><CloudDownload aria-hidden size={20} />离线学习</h2>
     {!sync.account ? <p>游客可以在已打开的页面练习，记录只保留在本机。<Link href="/account">登录</Link>后可准备词书，断网也能重新打开。</p>
       : sync.phase === "expired" ? <p>登录已过期，离线副本已锁定。请<Link href="/account">重新登录原账号</Link>后继续。</p>
-      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} consistent={consistent} />
+      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} showPending={consistent && !waiting} />
       : <p role="alert">无法确认本机副本和待同步数量。请保留本页，检查登录、空间与存储权限，切勿清除站点数据。
         <button type="button" onClick={() => void refreshAndSync()}>重新确认并同步</button></p>}
     {id && page !== "ready" && allowed && <p>{page === "checking" ? "正在检查离线页面…" :
@@ -177,11 +177,11 @@ type PreparationProps = {
   active?: string;
   online: boolean | null;
   ready: boolean;
-  consistent: boolean;
+  showPending: boolean;
   verify: () => Promise<OfflinePage>;
 };
 
-function Preparation({ id, summary, books, active, online, ready, verify, consistent }: PreparationProps) {
+function Preparation({ id, summary, books, active, online, ready, verify, showPending }: PreparationProps) {
   const sync = useAccountSync();
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState("");
@@ -238,7 +238,7 @@ function Preparation({ id, summary, books, active, online, ready, verify, consis
   return <>
     <div className={styles.summary} role="status">
       <strong>{ready ? `已准备 ${available.length} 本 · 离线可练 ${total} 词` : `本机已存 ${available.length} 本 · ${total} 词`}</strong>
-      <span>{online === null ? "连接未知" : online ? "在线" : "离线"} · {consistent
+      <span>{online === null ? "连接未知" : online ? "在线" : "离线"} · {showPending
         ? `本机 ${pending} 条待同步（答案 ${counts.answer} 条）` : "本机待同步数量未知"}</span>
     </div>
     {sync.pending > pending && <p role="alert">本页还有未确认的记录，请勿关闭或刷新。</p>}

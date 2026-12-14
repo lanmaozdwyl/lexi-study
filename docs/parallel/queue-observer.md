@@ -51,3 +51,7 @@ d2e5a69 后 probe/probe4 通过 19 个区间，含同账号另一标签锁定、
 ## 独立浏览器回归 · 初次完整通过
 
 ef63ae2 的 accept/site 独占回环服务 42034 直接子进程 6711，按序运行 device-readiness、mobile-offline、offline-study、offline-export、integration-v012、pwa、queue-observer，全 7 套通过。每套启动前和结束后均在 site 与 old9/public 核对 sw.js、offline.html、offline-store.js、offline-study.js，112/112 一致。PWA 实测 legacyShell true。日志 accept/browser/{results,*.log}，截图在同名目录及 accept/site/data/pwa-test，55 个文件校验见 accept/screens.sha。新专项 20 个检查区间全部通过。子服务已停，确认 42034 无监听。仅本机桌面 Chrome 与模拟手机。抽查截图时发现提示中“当前账号在本机的队列为空”可能在有记录时被读成状态断言。接下来将说明改为显式条件句，随后按最终功能提交重新独立复验。
+
+## 明确空队列与未知的含义 · 待新归档复跑
+
+将“即使本机队列为空”写成条件句，提示同一个词的多次操作分开计数。等待回执时，离线准备区的概览和明细均隐藏待传数字。原“检查这台设备”仍可显示核对一致的在盘数量，不用它推断服务器确认。调整明细网格，大字号长标签可换行，数字保留在右侧。新增概览回执断言和数字对齐检查。文件 lint 与 tsc 通过，未改已存在的测试。接手本地估计 40 次。新提交后在 final/site 全新归档复跑通用、专项和七套浏览器。

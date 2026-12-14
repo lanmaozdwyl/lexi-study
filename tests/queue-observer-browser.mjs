@@ -94,7 +94,7 @@ async function assertDetails(page, expected, rows = []) {
   assert.deepEqual(await panel.locator("dl > div").evaluateAll(items =>
     items.map(item => [item.querySelector("dt").textContent, item.querySelector("dd").textContent])), rows);
   const text = await panel.innerText();
-  assert.match(text, /在线.*队列为空.*服务器/s);
+  assert.match(text, /在线.*即使本机队列为空.*不能确认服务器已收到全部记录/s);
   assert.match(text, /网络稳定后.*账号与同步/);
   if (expected === unknown) assert.doesNotMatch(text, /\d/);
   assert.doesNotMatch(await panel.innerHTML(), /[a-f0-9]{8}-[a-f0-9]{4}|lexi-|queue_|本机测试|私有|allocate|resilient|cet4|分配|daily|\.csv|UTC|password|cookie|token|devicePixelRatio/i);
@@ -188,6 +188,9 @@ async function shot(page, name, width, height, font = 16) {
     const box = item.getBoundingClientRect();
     return item.scrollWidth <= item.clientWidth + 1 && box.left >= 0 && box.right <= innerWidth;
   })));
+  assert.ok(await details(page).locator("dd").evaluateAll(items => items.every(item =>
+    Math.abs(item.getBoundingClientRect().top - item.previousElementSibling.getBoundingClientRect().top) <= 2
+  )), "keep the count beside its label");
   await details(page).evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   if (output) await page.screenshot({ path: join(output, name + ".png"), animations: "disabled" });
 }
@@ -310,6 +313,7 @@ async function mobile() {
     committed = await server(context);
     assert.equal(committed.revision, initial.revision + 9);
     await assertDetails(page, unknown);
+    await page.locator("#offline").getByText("在线 · 本机待同步数量未知", { exact: true }).waitFor();
     await control(page).tap();
     await audit(page, "delayed receipt", () => control(page).tap(), unknown);
     await shot(page, "delayed", 390, 844);
