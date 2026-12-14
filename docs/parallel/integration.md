@@ -712,3 +712,21 @@ C 和 A 自动合并。D 和 B 只有 HANDOFF 并列更新冲突，保留双方�
 |未跟踪|tests/integration-browser.mjs|4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200|
 
 原监听 3000、41932、41945、41961、41965 及开发树全部保留。未操作正式数据库、切换主站、合入 main、推送或发布。没有远程仓库或异地数据库备份，系统可能回收临时目录。最近检查本地估计 52 次，压缩完成标记 7 个，网关计数未知。下轮建议按 PLAN 并行拆为专项自选重练、同账号双文件对照、离线盲测汇总和离线准备检查。真实手机、Safari、人工审校、正式恢复、真实 AI 和部署均需另行安排。
+
+<a id="v012-start"></a>
+
+## 0.12.0 总协调开工 · 2026-12-14
+
+聊天 01a26e6f-77a8-7b41-b5eb-a648272fe22c，代号 integration-v0.12，从 f858dcf5ae3f665b6edb8875230f775bf84041fb 新建并挂接 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study，分支 codex/integration-v0.12。临时根 /tmp/lexi-integration-v0.12.nSG5p2，LEXI_DATA_DIR 为其 database，两个 origin 均为 http://127.0.0.1:41995，LEXI_ISOLATED_PREVIEW=1。尚未启动协调服务。复用参考提交 6f804a7 的[本轮提示词](v0.12-prompts.md)。
+
+四个聊天均 idle，逐一确认最后回复停写、任务报告和 HANDOFF。各树均在 /Users/lanmao/.codex/worktrees/任务代号/lexi-study，分支 codex/任务代号，工作区及暂存干净，无未完合并。第一次固定的四项 merge-base 均等于基线，原临时根下 database 和 SQLite 文件在场。A、B 的监听指向各自临时根 final。未接管开发进程。
+
+|窗口|聊天|固定 HEAD|原根|原服务|
+|---|---|---|---|---|
+|A practice-recap|01a2740f-3607-7010-9ab2-b85538e9c720|66407c75a2c01f01c44b868411373646582c923d|/tmp/lexi-practice-recap.Vl7b9f|41991 / 57662|
+|B export-compare|01a2740f-8382-72b0-b3a1-2e77e615db9e|b7e6636de85355968f74baa82c71d5291a23c18b|/tmp/lexi-export-compare.rVxlWT|41992 / 56795|
+|C trial-summary|01a2740f-bdc6-7aa2-8dd7-1beed84d3576|f45cc2ba4235ec21ee361aad14aa86962e4da18b|/tmp/lexi-trial-summary.Qw6c9M|41993 已释放|
+|D device-readiness|01a2740f-f9e5-7432-9c78-14cda8666e97|f5ea868daad53bdb44df78d4959ccbfbd011f576|/tmp/lexi-device-readiness.pM4DHe|41994 已释放|
+
+主仓库 main 4695265，暂存为空，[三项原文件](#v011-final)的状态及 SHA-256 与上轮相符。保留 3000、41932、41945、41961、41965、41985 和 A、B 预览。临时根可能清理，Git 与备份仅在本机。第 8 个压缩完成标记后本地估计 7 次。
+当前 WIP，未审查或验收。逐项独立导出、安装、测试并审查，再按 C、A、B、D 逐个决定纳入。关注错号信息、正式成绩隔离、外壳不变和旧队列。中断先按[接手段](v0.12-prompts.md#resume)核对聊天停写、原树 HEAD、索引、未完合并、临时根、日志和进程，再继续。不得接触正式库、原地重建预览、切站、合 main、推送、发布或删除工作树。

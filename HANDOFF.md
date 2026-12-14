@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.12.0 总协调 WIP · 2026-12-14
+
+/Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study，codex/integration-v0.12，临时根 /tmp/lexi-integration-v0.12.nSG5p2，预留 41995。四窗口已停止写入，见[固定提交与接手方法](docs/parallel/integration.md#v012-start)。下一步独立审查和复验。未合并，以下为历史。
+
 ## 0.11.0 已通过本机集成验收 · 2026-12-13
 
 - [新版学习首页](http://127.0.0.1:41985/app) 已在本机实际访问。PID 39141，临时根 `/tmp/lexi-integration-v0.11.k5BSZq/accept.N7T92Q`，构建在 show，数据在 show-proof/database，日志在 show-proof/server.log。重启及证据见[验收报告](docs/parallel/integration.md#v011-final)。截图位于本树 data/preview-0110。不要原地重建现有服务。
