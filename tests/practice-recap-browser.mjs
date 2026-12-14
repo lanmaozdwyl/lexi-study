@@ -224,6 +224,187 @@ async function offlineRetry(page, peer) {
   console.log("Offline mixed, listen and text retries, no speech, repeated clicks, no queued changes passed.");
 }
 
+async function explicitMarks(page, peer, before) {
+  const id = book.wordIds[0];
+  await check(page, custom).tap();
+  await page.context().setOffline(true);
+  await button(page, "取消收藏 allocate").tap();
+  await button(page, "认识").tap();
+  await selected(page, 1);
+  const queued = await pending(page);
+  assert.equal(queued.length, 2);
+  const ops = queued.map(([, value]) => JSON.parse(value));
+  assert.deepEqual(ops.map(item => [item.type, item.wordId, item.field, item.value]).sort(), [
+    ["word-collection", id, "familiarity", "known"], ["word-collection", id, "favorite", false],
+  ]);
+  await retry(page).tap();
+  await page.getByText(custom, { exact: true }).waitFor();
+  await reveal(page);
+  await selected(page, 0);
+  await selected(peer, 1);
+  for (const tab of [peer, page]) assert.deepEqual(await pending(tab), queued);
+  await page.context().setOffline(false);
+  await synced(page);
+  await synced(peer);
+  const expected = structuredClone(before);
+  for (const op of ops) expected.progress.wordCollection[id][op.field] = { at: op.at, value: op.value };
+  expected.revision += ops.length;
+  for (const tab of [page, peer]) {
+    assert.deepEqual(await pending(tab), []);
+    assert.deepEqual(await snapshot(tab), expected);
+  }
+  // Two tabs can try the same operation. Only these two IDs may be replayed.
+  assert.deepEqual(new Set(writes.map(item => item.id)), new Set(ops.map(item => item.id)));
+  console.log("Two queued marks unchanged across retry, replayed exactly once each.", before.revision, expected.revision);
+  return expected;
+}
+
+async function cleared(page) {
+  assert.equal(await page.getByRole("checkbox").count(), 0);
+  assert.equal(await retry(page).count(), 0);
+  assert.equal(await choices(page).count(), 0);
+  assert.deepEqual(await pending(page), []);
+}
+
+const inBook = "/practice?scope=all&book=" + book.id;
+async function selectBoth(page) {
+  await start(page, inBook, 2);
+  await reveal(page, false);
+  await reveal(page);
+  await selected(page, 0);
+  await check(page, custom).tap();
+  await check(page, sail).tap();
+  await selected(page, 2);
+}
+
+async function leaveAndArchive(page, peer, before) {
+  await button(peer, "整轮重练").tap();
+  for (let i = 1; i <= 3; i++) {
+    await question(peer, i, 3);
+    await reveal(peer, i === 3);
+  }
+  await selected(peer, 0);
+  await check(peer, basic).tap();
+  await button(peer, "重新选词").tap();
+  await button(peer, "开始练习").waitFor();
+  await cleared(peer);
+  await selectBoth(page);
+  const detail = row(page, custom).getByRole("link", { name: "单词详情" });
+  assert.equal(await detail.getAttribute("href"), "/words/" + book.wordIds[0] + "?from=" + book.id);
+  await detail.tap();
+  await page.waitForURL("**/words/" + book.wordIds[0] + "?from=" + book.id);
+  await heading(page, "allocate").waitFor();
+  await page.goBack();
+  await button(page, "开始练习").waitFor();
+  await cleared(page);
+  await selectBoth(page);
+  await retry(page).tap();
+  await button(page, "退出本轮").tap();
+  await button(page, "确认退出").tap();
+  await button(page, "开始练习").waitFor();
+  await cleared(page);
+  await selectBoth(page);
+  await page.reload();
+  await synced(page);
+  await button(page, "开始练习").waitFor();
+  await cleared(page);
+  assert.deepEqual(await snapshot(page), before);
+  await selectBoth(page);
+  await peer.goto("/wordbooks/" + book.id);
+  await synced(peer);
+  await button(peer, "归档词书").tap();
+  await page.getByText(/本轮已结束。请重新选词/).waitFor();
+  await synced(peer);
+  await cleared(page);
+  await button(peer, "恢复词书").tap();
+  await synced(peer);
+  await page.locator("option", { hasText: book.name }).waitFor({ state: "attached" });
+  await cleared(page);
+  const restored = await snapshot(page);
+  assert.equal(restored.revision, before.revision + 2);
+  // Archiving the active book switches to daily. Restoring it keeps that choice.
+  assert.equal(before.progress.activeWordbook, book.id);
+  assert.equal(restored.progress.bookMetadata[book.id].archived, false);
+  assert.deepEqual(restored.progress, { ...before.progress, activeWordbook: "daily", bookMetadata: restored.progress.bookMetadata });
+  console.log("Old retry, reselect, detail/back, exit, reload and archive/restore cleared state.", restored.revision);
+}
+
+async function fewerQuestions(page, peer) {
+  await selectBoth(page);
+  // This new sense of "sail" overlaps every other visible candidate. It makes
+  // that target unplayable without archiving or changing either selected ID.
+  const collision = makeBook("冲突检查",
+    "sail,分配、划拨经费、有韧性的、一瞥、深思熟虑的、生动的、保留、评估、出现,They sail here.,甲,乙,丙");
+  await submit(peer, [{ type: "wordbook-import", book: collision }]);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.getByText(/可练 1 题。部分词条/).waitFor();
+  await selected(page, 2);
+  await check(page, custom).tap();
+  await page.getByText(/可练 0 题。部分词条/).waitFor();
+  assert.ok(await retry(page).isDisabled());
+  await check(page, custom).tap();
+  await fit(page, "limited", 390);
+  const before = await snapshot(page);
+  await retry(page).tap();
+  await question(page, 1, 1);
+  await page.getByText(custom, { exact: true }).waitFor();
+  await reveal(page);
+  await selected(page, 0);
+  assert.equal(await page.getByRole("checkbox").count(), 1);
+  await check(page, custom).tap();
+  assert.deepEqual(await snapshot(page), before);
+  console.log("New overlapping sense: selected 2, available 1; zero available blocked.", before.revision);
+  return before;
+}
+
+async function login(page, user) {
+  await page.goto("/account");
+  await button(page, "已有账号").click();
+  await page.getByLabel("用户名", { exact: true }).fill(user.username);
+  await page.getByLabel("密码", { exact: true }).fill(user.password);
+  await button(page, "登录并同步").click();
+  await button(page, "退出登录").waitFor();
+  await synced(page);
+}
+
+async function isolation(page, peer, other, primary, second, before, independent) {
+  const revoke = await page.request.delete("/api/account", { headers, data: {} });
+  assert.equal(revoke.status(), 200);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await heading(page, "请重新确认账号").waitFor();
+  await cleared(page);
+  assert.equal((await page.request.get("/api/account/export")).status(), 401);
+  await login(peer, primary);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await synced(page);
+  await button(page, "开始练习").waitFor();
+  await cleared(page);
+  assert.deepEqual(await snapshot(page), before);
+  await start(page, inBook);
+  await reveal(page);
+  await check(page, custom).tap();
+  await button(peer, "退出登录").click();
+  await page.getByText("本机体验", { exact: true }).waitFor();
+  await cleared(page);
+  await login(peer, second);
+  await synced(page);
+  await cleared(page);
+  assert.doesNotMatch(await page.getByRole("main").innerText(), /航海练习|划拨经费|冲突检查/);
+  await start(other, "/practice?scope=all");
+  await reveal(other);
+  await other.getByRole("checkbox").tap();
+  await mode(other).selectOption("listen");
+  await retry(other).tap();
+  await question(other, 1, 1, "听发音选释义");
+  await reveal(other);
+  await selected(other, 0);
+  for (const tab of [page, peer, other]) {
+    assert.deepEqual(await snapshot(tab), independent);
+    assert.deepEqual(await pending(tab), []);
+  }
+  console.log("Revocation, re-login, cross-tab logout and switching to the second account passed.");
+}
+
 const browser = await chromium.launch({
   executablePath: process.env.LEXI_PWA_CHROME, headless: true, args: ["--disable-speech-api"],
 });
@@ -255,5 +436,9 @@ try {
   assert.deepEqual(await snapshot(other), independent);
   assert.deepEqual(writes, []);
   console.log("Both account exports, revisions, full progress and queues unchanged.", before.revision, independent.revision);
+  const marked = await explicitMarks(page, peer, before);
+  await leaveAndArchive(page, peer, marked);
+  const changed = await fewerQuestions(page, peer);
+  await isolation(page, peer, other, primary, second, changed, independent);
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }
