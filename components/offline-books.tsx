@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CloudDownload } from "lucide-react";
 import { useAccountSync, refreshAndSync } from "@/lib/account-sync";
 import { catalogBooks, catalogBookWords } from "@/lib/study-catalog";
@@ -43,12 +43,21 @@ function snapshot(id: string) {
 
 export function OfflineBooks() {
   const sync = useAccountSync();
-  const id = sync.phase === "expired" || sync.phase === "guest" || sync.phase === "loading" ? undefined : sync.account?.id;
+  if (sync.phase === "loading") return null;
+  if (!sync.account || sync.phase === "expired" || sync.phase === "guest") return <OfflinePanel />;
+  return <AccountBooks key={sync.account.id} id={sync.account.id} />;
+}
+
+type Option = { id: string; name: string; count: number };
+
+function AccountBooks({ id }: { id: string }) {
   // Keep the existing copy scan outside the interactive check. Opening the
   // disclosure only needs the counts, never the words or another account.
-  const saved = useSyncExternalStore(subscribe, () => id ? snapshot(id) : "", () => "");
-  if (sync.phase === "loading") return null;
-  return <OfflinePanel key={id ?? sync.phase} id={id} summary={saved ? JSON.parse(saved) : null} />;
+  const saved = useSyncExternalStore(subscribe, () => snapshot(id), () => "");
+  const progress = useStoredProgress();
+  const books = saved ? catalogBooks(progress).filter(book => book.wordIds.length)
+    .map(({ id, name, wordIds }) => ({ id, name, count: wordIds.length })) : [];
+  return <OfflinePanel id={id} summary={saved ? JSON.parse(saved) : null} books={books} current={progress.activeWordbook} />;
 }
 
 function hasAccess(id: string, pending: number) {
@@ -56,7 +65,9 @@ function hasAccess(id: string, pending: number) {
   catch { return false; }
 }
 
-function OfflinePanel({ id, summary }: { id?: string; summary: Summary | null }) {
+type PanelProps = { id?: string; summary?: Summary | null; books?: Option[]; current?: string };
+
+function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
   const sync = useAccountSync();
   const warning = useStorageWarning();
   const online = useSyncExternalStore(subscribe, connectionHint, () => null);
@@ -102,7 +113,7 @@ function OfflinePanel({ id, summary }: { id?: string; summary: Summary | null })
     <h2><CloudDownload aria-hidden size={20} />离线学习</h2>
     {!sync.account ? <p>游客可以在已打开的页面练习，记录只保留在本机。<Link href="/account">登录</Link>后可准备词书，断网也能重新打开。</p>
       : sync.phase === "expired" ? <p>登录已过期，离线副本已锁定。请<Link href="/account">重新登录原账号</Link>后继续。</p>
-      : allowed ? <Preparation id={id} summary={summary} online={online} ready={page === "ready"} verify={check} />
+      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} />
       : <p role="alert">无法确认本机副本和待同步数量。请保留本页，检查登录、空间与存储权限，切勿清除站点数据。
         <button type="button" onClick={() => void refreshAndSync()}>重新确认并同步</button></p>}
     {id && page !== "ready" && allowed && <p>{page === "checking" ? "正在检查离线页面…" :
@@ -119,26 +130,26 @@ function OfflinePanel({ id, summary }: { id?: string; summary: Summary | null })
 type PreparationProps = {
   id: string;
   summary: Summary;
+  books: Option[];
+  active?: string;
   online: boolean | null;
   ready: boolean;
   verify: () => Promise<OfflinePage>;
 };
 
-const Preparation = memo(function Preparation({ id, summary, online, ready, verify }: PreparationProps) {
+function Preparation({ id, summary, books, active, online, ready, verify }: PreparationProps) {
   const sync = useAccountSync();
-  const progress = useStoredProgress();
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("");
   const { list, total, pending, answers } = summary;
   const available = list.filter((item) => !item.unavailable);
-  const books = catalogBooks(progress).filter((book) => book.wordIds.length);
-  const options = books.map(({ id, name, wordIds }) => ({ id, name, count: wordIds.length }));
+  const options = [...books];
   for (const copy of list) {
     if (!options.some((item) => item.id === copy.id)) options.push(copy);
   }
   const current = options.find((book) => book.id === selected) ??
-    options.find((book) => book.id === progress.activeWordbook) ?? options[0];
+    options.find((book) => book.id === active) ?? options[0];
   const copy = list.find((entry) => entry.id === current.id);
   const needsSync = pending > 0 || sync.pending > 0 || sync.phase !== "ready";
   const canPrepare = ready && online && !needsSync;
@@ -207,4 +218,4 @@ const Preparation = memo(function Preparation({ id, summary, online, ready, veri
     <p>仅在私人设备准备。{ready && <>断网后用此浏览器重开 <b>/app</b>，选书续练。</>}{available.length > 1 && "共用词条只计一次。"}</p>
     {list.length > 0 && <p>退出会锁定副本。移除只清除本机副本和本轮位置，原词书与待同步答案保留。</p>}
   </>;
-});
+}
