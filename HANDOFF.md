@@ -537,3 +537,4 @@ npm run dev
 - 2026-12-14 洛杉矶，WIP。当前账号只读待同步分类，独立树 /Users/lanmao/.codex/worktrees/queue-observer/lexi-study，分支 codex/queue-observer，基线 fc1a4f97e0a3a66d369a71d769f63f03d7c88787。临时根 /tmp/lexi-queue-observer.dDnMpu，独立 database，回环端口 42034 未启动。[任务报告与接手](docs/parallel/queue-observer.md) 已建立。主树三项已核对，下一步离线安装、原协议核读与分阶段实现验收。
 - 5ec8bf1 后离线安装与 Next 指南核读完成。8 类计数与未知分支专项 7/7、文件 lint、类型检查通过。WIP，尚未启动服务，下一步接入原摘要并验收账号隔离、回执与零副作用。
 - a9a7fc1 后接入“待同步明细”。首次类型检查发现可空布尔，修正后 tsc、文件 lint、生产构建 52/52 通过。WIP，未启服务。下一步在独占归档核验断网、账号变更、迟到回执与只读区间。
+- 2026-12-14 原 D 上游中断，已核实停写并复用原树、临时根与 95a26a9。未跟踪浏览器辅助函数先按 WIP 保存，语法通过，尚无测试流程。42034 空闲。下一步补全并实测，再独立归档全量验收。见[接手记录](docs/parallel/queue-observer.md)。

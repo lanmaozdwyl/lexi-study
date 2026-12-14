@@ -1,0 +1,189 @@
+// Production loopback archive with synthetic accounts only. See docs/queue-observer.md.
+import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
+
+const origin = new URL(process.env.LEXI_PWA_ORIGIN);
+assert.equal(origin.origin, process.env.LEXI_APP_ORIGIN);
+assert.equal(origin.hostname, "127.0.0.1");
+assert.equal(origin.protocol, "http:");
+assert.ok(origin.port && !["3000", "3404", "41932", "41945", "41961", "41965", "41985", "41991", "41992", "41995"].includes(origin.port));
+assert.equal(process.env.LEXI_ISOLATED_PREVIEW, "1");
+assert.match(resolve(process.env.LEXI_DATA_DIR), /^\/tmp\/lexi-[^/]+\//);
+const output = process.env.LEXI_TEST_OUTPUT;
+if (output) await mkdir(output, { recursive: true });
+const { chromium } = createRequire(import.meta.url)(process.env.LEXI_PWA_PLAYWRIGHT || "playwright");
+const browser = await chromium.launch({ headless: true, executablePath: process.env.LEXI_PWA_CHROME });
+const headers = { Origin: origin.origin };
+const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const errors = [];
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const control = page => button(page, "待同步明细");
+const details = page => page.locator("#queue-details");
+const unknown = "本机待同步数量未知";
+const empty = "本机待同步 0 条";
+const summary = (page, expected) => details(page).getByText(expected, { exact: true }).waitFor();
+
+async function until(check, label) {
+  for (let i = 0; i < 150; i++) {
+    if (await check()) return;
+    await delay(50);
+  }
+  assert.fail(label);
+}
+async function profile(mobile = false) {
+  const context = await browser.newContext({
+    baseURL: origin.origin, hasTouch: mobile, isMobile: mobile,
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 },
+  });
+  context.setDefaultTimeout(8000);
+  context.on("page", page => {
+    page.on("download", () => errors.push("unexpected download"));
+    page.on("pageerror", error => errors.push(error.name));
+  });
+  return context;
+}
+async function signup(context) {
+  const data = { action: "signup", username: "queue_" + randomUUID().slice(0, 8), displayName: "本机测试", password: randomUUID() };
+  const response = await context.request.post("/api/account", { headers, data });
+  assert.equal(response.status(), 200);
+  return (await response.json()).account.id;
+}
+async function server(context) {
+  const response = await context.request.get("/api/account");
+  assert.equal(response.status(), 200);
+  const { account, progress, revision } = await response.json();
+  return account ? { progress: hash(progress), account: hash(account.id), revision } : null;
+}
+async function library(context) {
+  const page = await context.newPage();
+  await page.goto("/wordbooks");
+  await control(page).waitFor();
+  assert.equal(await control(page).getAttribute("aria-expanded"), "false");
+  assert.equal(await details(page).textContent(), "");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  return page;
+}
+
+// Only the harness examines bytes in the disposable fixture, outside each audit.
+async function state(page) {
+  const data = await page.evaluate(async () => {
+    const local = Object.entries(localStorage).sort();
+    const cache = [];
+    for (const name of await caches.keys()) {
+      const bucket = await caches.open(name);
+      for (const request of await bucket.keys()) {
+        const response = await bucket.match(request);
+        const bytes = await crypto.subtle.digest("SHA-256", await response.arrayBuffer());
+        cache.push([name, request.url, response.status, [...response.headers], [...new Uint8Array(bytes)]]);
+      }
+    }
+    return { local, cache, session: Object.entries(sessionStorage).sort(),
+      queue: local.filter(([key]) => key.startsWith("lexi-pending-v1:")),
+      copies: local.filter(([key]) => key.startsWith("lexi-offline-book-v1:")) };
+  });
+  return { count: data.queue.length, ...Object.fromEntries(Object.entries(data).map(([key, value]) => [key, hash(value)])) };
+}
+async function assertDetails(page, expected, rows = []) {
+  await summary(page, expected);
+  const panel = details(page);
+  assert.deepEqual(await panel.locator("dl > div").evaluateAll(items =>
+    items.map(item => [item.querySelector("dt").textContent, item.querySelector("dd").textContent])), rows);
+  const text = await panel.innerText();
+  assert.match(text, /在线.*队列为空.*服务器/s);
+  assert.match(text, /网络稳定后.*账号与同步/);
+  if (expected === unknown) assert.doesNotMatch(text, /\d/);
+  assert.doesNotMatch(await panel.innerHTML(), /[a-f0-9]{8}-[a-f0-9]{4}|lexi-|queue_|本机测试|私有|allocate|resilient|cet4|分配|daily|\.csv|UTC|password|cookie|token|devicePixelRatio/i);
+  assert.equal(await panel.locator("button, a, input, form").count(), 0);
+}
+async function audit(page, label, action, expected, rows) {
+  // Complete scrolling and automatic link prefetch before observing the interaction.
+  await control(page).evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await delay(520);
+  const context = page.context();
+  const before = await state(page);
+  const remote = await server(context);
+  const url = page.url();
+  const traffic = [];
+  const request = req => traffic.push([req.method(), new URL(req.url()).pathname]);
+  const navigate = () => traffic.push("navigation");
+  await page.evaluate(() => {
+    const unexpected = [];
+    const restore = [];
+    function watch(proto, method) {
+      const original = proto?.[method];
+      if (!original) return;
+      restore.push(() => { proto[method] = original; });
+      proto[method] = function (...args) {
+        if (method !== "getItem" || !["lexi-active-account-v1", "lexi-offline-access-v1"].includes(args[0])) {
+          unexpected.push(method === "getItem" ? "read " + args[0].split(":")[0] : method);
+        }
+        return original.apply(this, args);
+      };
+    }
+    for (const method of ["setItem", "removeItem", "clear", "getItem"]) watch(Storage.prototype, method);
+    for (const method of ["add", "addAll", "delete", "put"]) watch(Cache.prototype, method);
+    for (const method of ["open", "delete"]) watch(CacheStorage.prototype, method);
+    for (const method of ["update", "unregister"]) watch(ServiceWorkerRegistration.prototype, method);
+    watch(ServiceWorkerContainer.prototype, "register");
+    watch(ServiceWorker.prototype, "postMessage");
+    watch(globalThis, "fetch");
+    watch(Navigator.prototype, "sendBeacon");
+    watch(XMLHttpRequest.prototype, "send");
+    watch(globalThis.LockManager?.prototype, "request");
+    watch(globalThis.IDBFactory?.prototype, "open");
+    window.finishAudit = () => {
+      for (const undo of restore) undo();
+      delete window.finishAudit;
+      return unexpected;
+    };
+  });
+  context.on("request", request);
+  page.on("framenavigated", navigate);
+  let calls;
+  try {
+    await action();
+    if (expected === null) {
+      assert.equal(await control(page).getAttribute("aria-expanded"), "false");
+      assert.equal(await details(page).textContent(), "");
+    } else {
+      assert.equal(await control(page).getAttribute("aria-expanded"), "true");
+      await assertDetails(page, expected, rows);
+    }
+    await delay(140);
+  } finally {
+    context.off("request", request);
+    page.off("framenavigated", navigate);
+    calls = await page.evaluate(() => window.finishAudit());
+  }
+  assert.deepEqual(traffic, [], label);
+  assert.deepEqual(calls, [], label);
+  assert.equal(page.url(), url);
+  assert.deepEqual(await state(page), before, label);
+  assert.deepEqual(await server(context), remote, label);
+  console.log("PASS audit", label, { pending: before.count, revision: remote?.revision, requests: traffic.length, forbidden: calls.length });
+}
+
+async function shot(page, name, width, height, font = 16) {
+  await page.setViewportSize({ width, height });
+  await page.evaluate(async font => {
+    document.documentElement.style.fontSize = font + "px";
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, font);
+  assert.deepEqual(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [width, width]);
+  assert.ok(await control(page).evaluate(el => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    const box = el.getBoundingClientRect();
+    return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth &&
+      el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  }), "touch target");
+  assert.ok(await details(page).evaluate(el => [el, ...el.querySelectorAll("dt, dd, strong, p")].every(item =>
+    item.scrollWidth <= item.clientWidth + 1 || item.getBoundingClientRect().right <= innerWidth)));
+  await details(page).evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  if (output) await page.screenshot({ path: join(output, name + ".png"), animations: "disabled" });
+}
