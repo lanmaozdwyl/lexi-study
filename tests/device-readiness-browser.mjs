@@ -188,6 +188,21 @@ async function desktop() {
   assert.deepEqual(await values(tab), ["支持离线功能", "已就绪", "本机已确认", "1 本", "0 条", "浏览器显示在线"]);
   await shot(tab, "prepared", 1280, 900);
 
+  // Same-document edits have no storage event. A stale summary must not
+  // continue to advertise a copy after the corresponding key disappears.
+  await tab.evaluate(() => {
+    const key = Object.keys(localStorage).find(key => key.startsWith("lexi-offline-book-v1:"));
+    const copy = localStorage.getItem(key);
+    localStorage.removeItem(key);
+    window.restoreCopy = () => { localStorage.setItem(key, copy); delete window.restoreCopy; };
+  });
+  await readOnly(tab, () => retry(tab).click(), "missing local copy key", "已就绪");
+  assert.deepEqual((await values(tab)).slice(3, 5), ["未知", "未知"]);
+  assert.equal(await tab.getByRole("link", { name: /打开离线练习/ }).count(), 0);
+  await tab.evaluate(() => window.restoreCopy());
+  await retry(tab).click();
+  await text(tab, "1 本");
+
   // A missing shell is distinct from no reply. Only the test removes a
   // public asset, in this disposable context, before starting the audit.
   assert.equal(await tab.evaluate(async () => (await caches.open("lexi-pwa-public-v5")).delete("/offline-study.js")), true);

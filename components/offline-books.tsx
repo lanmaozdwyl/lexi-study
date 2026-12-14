@@ -6,7 +6,9 @@ import { CloudDownload } from "lucide-react";
 import { useAccountSync, refreshAndSync } from "@/lib/account-sync";
 import { catalogBooks, catalogBookWords } from "@/lib/study-catalog";
 import { useStorageWarning, useStoredProgress } from "@/lib/study-progress";
-import { offlineBooks, offlineOwner, operationPrefix, pendingCount, prepareBook, removeBook, syncRequest } from "@/public/offline-store.js";
+import {
+  BOOK_PREFIX, CACHE_PREFIX, offlineBooks, offlineOwner, operationPrefix, prepareBook, removeBook, syncRequest,
+} from "@/public/offline-store.js";
 import { checkOfflinePage, connectionHint, type OfflinePage } from "@/lib/device-readiness";
 import { DeviceCheck } from "./device-readiness/device-check";
 import styles from "./offline-books.module.css";
@@ -60,9 +62,22 @@ function AccountBooks({ id }: { id: string }) {
   return <OfflinePanel id={id} summary={saved ? JSON.parse(saved) : null} books={books} current={progress.activeWordbook} />;
 }
 
-function hasAccess(id: string, pending: number) {
-  try { return offlineOwner() === id && pendingCount(id) === pending; }
-  catch { return false; }
+// No storage event is sent to a document for its own changes. Compare
+// key names only, without reopening an account cache, a book or a queued op.
+function matchesSummary(id: string, summary: Summary) {
+  try {
+    if (offlineOwner() !== id || !(CACHE_PREFIX + id in localStorage)) return false;
+    const prefix = BOOK_PREFIX + id + ":";
+    const copies = new Set(summary.list.map(book => prefix + book.id));
+    const outbox = operationPrefix(id);
+    let pending = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix) && !copies.delete(key)) return false;
+      if (key?.startsWith(outbox)) pending++;
+    }
+    return copies.size === 0 && pending === summary.pending && offlineOwner() === id;
+  } catch { return false; }
 }
 
 type PanelProps = { id?: string; summary?: Summary | null; books?: Option[]; current?: string };
@@ -79,9 +94,10 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
     const ticket = checkOfflinePage();
     request.current = ticket;
     const result = await ticket;
-    if (request.current !== ticket) return "unknown";
-    setPage(result);
-    setChecking(false);
+    if (request.current === ticket) {
+      setPage(result);
+      setChecking(false);
+    }
     return result;
   }, []);
 
@@ -104,7 +120,7 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
   // A cross-tab lock can precede the sync status update. Never store a
   // personal result in the asynchronous worker callback.
   const active = sync.phase === "ready" || sync.phase === "syncing" || sync.phase === "offline";
-  const allowed = active && id && sync.account?.id === id && summary && hasAccess(id, summary.pending);
+  const allowed = active && id && sync.account?.id === id && summary && matchesSummary(id, summary);
   const confirmed = allowed && !warning && !/无法暂存|位置未能保存/.test(sync.message);
   const account = sync.phase === "expired" ? "expired" : sync.phase === "guest" ? "guest"
     : confirmed ? "confirmed" : "unknown";

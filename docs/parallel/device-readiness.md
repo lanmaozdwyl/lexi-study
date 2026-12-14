@@ -45,3 +45,9 @@
 - 独占 41994，生产构建下串行执行 node --experimental-default-type=module --experimental-strip-types tests/名称-browser.mjs。LEXI_PWA_PLAYWRIGHT 为 `/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright`，LEXI_PWA_CHROME 为 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`，LEXI_V4_PUBLIC 为临时根 v4/public。Chrome 159.0.8154.59，六套退出码全为 0。见 accept-browser/results、各套同名日志与 verified。每套前后逐一校验 sw.js、offline.html、offline-store.js、offline-study.js，共 48/48 与基线一致。单独复核旧 v4 四项亦一致。
 - mobile-offline 覆盖双标签、拒写、3 本 11 词、长词、大字和混合待传。offline-study 覆盖断网重开、位置、移除和换号。offline-export 覆盖双端 JSON 下载与过期响应。integration-v011 联测修订号 8→9。pwa 在无人使用的 accept 内旧外壳升级 v4→v5，legacyShell 为 true，等待及主动启用、草稿、位置和两条待传均通过。device-readiness 复现阶段 5 的全部通过结果，截图见 accept-browser/device-readiness-shots。
 - 另运行原 tests/mobile-offline-webkit.swift，xcrun swiftc 输出在临时根 webkit-check。非持久 macOS WKWebView 通过游客提示、合成词书、长词、焦点、模拟断网和刷新续答，外壳前后 8/8。见 accept-webkit，未覆盖新检查按钮。两次直接启动的 Next 子进程均已按句柄停妥，API 已停。最近轮数本地估计 53。下一步单独核对 WKWebView 新面板，写实测与真机清单。
+
+## 7 · WKWebView 新面板与静默移除补测，WIP
+
+- 2fe250c 已存阶段 6。另从原非持久 WKWebView 测试的初始化部分通过标准输入编译临时 guest-check，未改原脚本。accept-webkit-guest/guest.log 记录游客展开六行、重查与收起，320/390/844/1280 和 320 根字号 24px 下无横溢，按钮至少 44px。游客本数及队列均未知，前后 localStorage 与 sessionStorage 相同。外壳前后 8/8。未测 Safari 或 WebKit 断网导航。
+- 进一步用 probe7 让测试夹具在同一文档静默移去一份临时副本。原 de223a3 因未通知准备区刷新，重查仍报 1 本，扩展用例失败。上一阶段验收仅适用于当时场景。本次改为只遍历键名，比对当前账号缓存键存在性、当前副本键集合与待传条数，前后核对离线访问标记。摘要失配时隐去旧数字和旧入口，未重新读入词书或缓存正文。多个检查重叠时仅最新回报更新界面，独立准备动作仍可使用自身验证结果。
+- 已保留原审计并加入缺键与恢复断言，相关 lint 和 tsc 通过。probe7 前后外壳一致，服务已停。轮数本地估计 59。下一步从本提交导出新目录完整复跑，按新结果交接。
