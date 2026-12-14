@@ -24,3 +24,9 @@
 - 读取旧说明、模板、样式、逻辑、生成器和 Chrome 测试，用原 scripts/build-content-trial.mts 在旧工具专用根生成 content-trial.html。11 对的材料 SHA-256 为 `c140de2025624ba22783cf17955b204f89a90b850b5792cb1d1e1839d639b32e`。
 - 新增 tools/trial-summary/core.js 与 tests/trial-summary.test.ts。逐文件严格解码及校验，用原 createPlan 复算 22 个位置和选项。选择、命中标记和五类源计数须一致。拒绝无法揭晓的空答卷和额外字段。按完整 JSON 内容批内去重，排版和对象键序不影响，相同种子或相同选择本身不去重。仅保留分组计数，输入上限 200 份、单份 128 KiB、总计 8 MiB。
 - 6/6 合成专项、文件级 ESLint、next typegen 后 tsc --noEmit 通过。固定部分样本为单选命中 1/2、双选含目标 1/2、未命中 2/4、无法判断 1/22、跳过 1/22、未作答 16/22。日志在 logs/{unit-core,lint-core,typegen,types-core}.log。轮数上次本地估计 11。后续 WIP 为独立 HTML、实际演示交叉导出、浏览器及通用回归。
+
+## 阶段二 · 单文件页面与生成器
+
+- 在 412f8c8 上新增 tools/trial-summary/{index.html,styles.css,app.js}、scripts/build-trial-summary.mts 并扩展专项测试。复用原生成器及展示算法，固定材料摘要，只嵌入选项与目标义等校验用字段。目录检查后独占创建，已有文件拒绝覆盖。站点扫描沿用旧检查，再查汇总标记、文件名与摘要。
+- 主动多选，每次替换上一批。分用途、题号和两轮查看，分母为零用「—」。下载仅含固定格式、材料摘要、编号和匿名计数。可中途清空，迟到的读取不恢复结果。
+- 专项 8/8、文件级 ESLint、类型检查通过，见 logs/{unit-ui,lint-ui2,types-ui2}.log。断网 Chrome 初查 draft.html，合成 1 份成功纳入。长页面全页截图出现重复像素，draft-result-* 只保留排查，不能作为验收证据。正式浏览器专项改用分段视口截图和重绘等待。上次轮数本地估计 22。尚待交叉导出、验收脚本、使用文档与全套回归。

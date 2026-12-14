@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>词舟 · 盲测结果汇总</title>
+  <style>__CSS__</style>
+</head>
+<body>
+  <header class="wrap row">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#125948"/>
+      <path fill="#fcf7e7" d="M19 6 7 23h12zm3 6v11h10zM6 26h28l-6 6H12z"/>
+      <path stroke="#ffa760" stroke-width="2.5" d="M22 6v4"/>
+    </svg>
+    <strong>词舟</strong><span class="series">语境盲测</span>
+    <span class="local row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/>
+      </svg>本机离线
+    </span>
+  </header>
+  <main class="wrap">
+    <section class="sheet" aria-labelledby="title">
+      <div class="intro">
+        <div>
+          <p class="kicker">11 对语境　 /　 两轮展示</p>
+          <h1 id="title">盲测结果汇总</h1>
+          <p>选取词舟盲测工具导出的 JSON，对照原题和建议稿。演示与自选审阅分开统计。</p>
+        </div>
+        <svg class="scene" viewBox="0 0 280 156" aria-hidden="true">
+          <circle cx="195" cy="56" r="47" fill="#ffd18b"/>
+          <path d="M12 110Q49 70 91 92T174 95T270 108V117H12" fill="#91c8af"/>
+          <path d="M37 113Q73 85 107 109T182 107Q230 85 265 115" fill="#418e74"/>
+          <g stroke="#194b41" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M120 12v104"/><path d="M119 14l-23 7 23 6" fill="#e67949"/>
+            <path d="M113 34L49 104h64zM127 48l47 56h-47z" fill="#fffef3"/>
+            <path d="M137 80l15 17h-15z" fill="#efae55" stroke="none"/>
+            <path d="M37 111h156l-22 17H56z" fill="#194b41"/>
+            <path d="M24 61q9-6 16 5 4-11 15-9M54 31q9-5 15 5 5-10 14-8" fill="none"/>
+          </g>
+          <g stroke="#26836c" stroke-linecap="round" stroke-width="3" fill="none">
+            <path d="M9 127q13 6 26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0M31 139q13 6 26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0M76 150q13 6 26 0t26 0t26 0t26 0t26 0"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <div class="actions row">
+          <input id="files" type="file" multiple accept=".json,application/json" hidden autocomplete="off">
+          <button id="choose" class="primary" aria-describedby="limits">
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" aria-hidden="true">
+              <path d="M3 19V5h7l3 3h8v3M3 19l3-8h16l-3 8z"/>
+            </svg><span>选择匿名 JSON</span>
+          </button>
+          <button id="download" hidden>下载汇总 JSON</button>
+          <button id="clear" hidden>一键清空</button>
+        </div>
+        <p class="small" id="limits">可多选。每次选择替换上一批，最多 200 份，每份 128 KiB，合计 8 MiB。</p>
+        <p id="status" role="status" aria-live="polite"></p>
+        <div id="feedback" hidden>
+          <dl id="files-count"></dl>
+          <ul id="issues"></ul>
+          <p class="small">完整内容相同只纳入一份。相同种子或相同作答不能用来识别参与者。样本量按文件计，无法推算人数。</p>
+        </div>
+        <section id="guide">
+          <h2>开始前</h2>
+          <p>只选择这 11 对语境的原始导出文件。提前结束的结果也可以汇总，请保留全部 22 条记录。异版材料和损坏文件会单列。</p>
+          <p>可先用演示结果熟悉流程。页面和下载只显示计数，不会显示文件名、随机种子或备注。建议导出时取消勾选附加意见。</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="sheet body" id="results" hidden aria-label="匿名统计">
+      <div class="modes row" role="group" aria-label="用途">
+        <button id="demo" aria-pressed="true"></button>
+        <button id="review" aria-pressed="false"></button>
+      </div>
+      <p id="sample"></p>
+      <p class="small" id="purpose"></p>
+      <div id="comparison">
+        <div class="bar row">
+          <h2>版本对照</h2>
+          <label>题号 <select id="scope"><option value="">全部 11 对</option></select></label>
+        </div>
+        <p class="small" id="legend">各项显示次数 / 分母。单选与双选分别以该类选择数为分母，未命中以全部单、双选为分母。其余三项以计划题次为分母。分母为零时显示「—」。</p>
+        <div id="tables"></div>
+        <p class="hint">先看首次展示。第二次展示可能受到记忆和练习影响。轮次按原计划划分，跳过或未作答时无法确认是否看过题目。</p>
+        <p class="small">程序仅核对是否选中目标义。其他选项是否合理仍需人工复核。下载包含两组全部题号的计数。</p>
+      </div>
+    </section>
+    <noscript>请在允许 JavaScript 的本机浏览器中打开。</noscript>
+  </main>
+  <footer class="wrap">文件仅在本页内存中处理。清空、刷新或关闭后，已下载的文件仍保留。</footer>
+  <script type="module">
+__SCHEDULER__
+__CORE__
+__APP__
+    startSummary(__MATERIALS__, createPlan, summarizeBatch);
+  </script>
+</body>
+</html>

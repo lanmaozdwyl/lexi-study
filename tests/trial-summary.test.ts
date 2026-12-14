@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { buildSummaryHtml, verifySummaryIsolation, writeSummary } from "../scripts/build-trial-summary.mts";
 import { buildTrialDataset } from "../scripts/build-content-trial.mts";
 import { blankResponse, createPlan, resultFile } from "../tools/content-trial/core.js";
 import { limits, summarizeBatch } from "../tools/trial-summary/core.js";
@@ -170,4 +174,52 @@ test("size and count limits are enforced before reads, batch cancellation is hon
   const read = slow.arrayBuffer.bind(slow);
   slow.arrayBuffer = () => { controller.abort(); return read(); };
   await assert.rejects(batch([slow], controller.signal), { name: "AbortError" });
+});
+
+test("self-contained HTML is reproducible, excludes draft text and refuses overwrites and unsafe paths", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "lexi-trial-summary."));
+  try {
+    await assert.rejects(writeSummary("."), /绝对路径/);
+    await assert.rejects(writeSummary(process.cwd()), /临时根/);
+    const link = join(dir, "alias");
+    await symlink(dir, link);
+    await assert.rejects(writeSummary(link), /临时根/);
+    const path = await writeSummary(dir);
+    const html = await readFile(path, "utf8");
+    assert.equal(html, await buildSummaryHtml());
+    assert.match(html, /connect-src 'none'/);
+    assert.match(html, /<input [^>]+type="file" multiple/);
+    assert.doesNotMatch(html, /<script[^>]*\bsrc=|<link |fetch\(|localStorage|sessionStorage|indexedDB|serviceWorker|__MATERIALS__/i);
+    for (const item of materials.pairs) {
+      assert.ok(!html.includes(item.reason) && !html.includes(item.proposed.draft.context));
+    }
+    await assert.rejects(writeSummary(dir), { code: "EEXIST" });
+    assert.equal(await readFile(path, "utf8"), html);
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+});
+
+test("build scan requires a complete site and detects summary markers in public and generated files", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "lexi-trial-summary."));
+  try {
+    await assert.rejects(verifySummaryIsolation(dir), { code: "ENOENT" });
+    for (const folder of [".next/static", ".next/server", "public"]) {
+      await mkdir(join(dir, folder), { recursive: true });
+    }
+    for (const path of [".next/BUILD_ID", ".next/static/app.js", ".next/server/page.html", ".next/server/page.rsc", "public/sw.js"]) {
+      await writeFile(join(dir, path), "fixture");
+    }
+    assert.equal((await verifySummaryIsolation(dir)).summaryFiles, 5);
+    for (const [where, marker] of [
+      [".next/static/app.js", "lexi-trial-summary"], [".next/server/page.rsc", "\\u76f2测结果汇总"],
+      ["public/sw.js", materials.materialsSha256], [".next/manifest.json", "trial-summary.html"],
+    ]) {
+      await writeFile(join(dir, where), marker);
+      await assert.rejects(verifySummaryIsolation(dir), /汇总标记/);
+      await writeFile(join(dir, where), "fixture");
+    }
+  } finally {
+    await rm(dir, { recursive: true });
+  }
 });
