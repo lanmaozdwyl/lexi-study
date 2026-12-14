@@ -30,3 +30,10 @@
 - 在 412f8c8 上新增 tools/trial-summary/{index.html,styles.css,app.js}、scripts/build-trial-summary.mts 并扩展专项测试。复用原生成器及展示算法，固定材料摘要，只嵌入选项与目标义等校验用字段。目录检查后独占创建，已有文件拒绝覆盖。站点扫描沿用旧检查，再查汇总标记、文件名与摘要。
 - 主动多选，每次替换上一批。分用途、题号和两轮查看，分母为零用「—」。下载仅含固定格式、材料摘要、编号和匿名计数。可中途清空，迟到的读取不恢复结果。
 - 专项 8/8、文件级 ESLint、类型检查通过，见 logs/{unit-ui,lint-ui2,types-ui2}.log。断网 Chrome 初查 draft.html，合成 1 份成功纳入。长页面全页截图出现重复像素，draft-result-* 只保留排查，不能作为验收证据。正式浏览器专项改用分段视口截图和重绘等待。上次轮数本地估计 22。尚待交叉导出、验收脚本、使用文档与全套回归。
+
+## 阶段三 · 实际演示交叉导出与 Chrome 离线复验
+
+- 页面提交 6dbf27c 后用生成器在任务根生成 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)，31,380 字节，SHA-256 `14b454a42c0bc44e0e5cf21770c77f153f4993af5af84199241cff35b3dd8efd`。旧工具在单独根，SHA-256 `a61b71705fb2c1597055c79435d2850edee981fd10e01dcd4d322d83a748e88d`。生成、操作、分母和边界见[说明](../trial-summary.md)。新增 tests/trial-summary-browser.mjs。
+- 原 content-trial 和 content-quality 单测 15/15，合并汇总专项后 23/23，通过 ESLint 文件检查。原 content-trial-browser.mjs 通过，15 张图在 content-trial-shots，脚本另在系统临时根自动生成副本，见 logs/old-browser.log。新脚本实际打开上面两份独立 HTML，离线 Chrome 159.0.8154.59，独立上下文。首次使用原生选择框 ArrowDown 未选中 D05，失败留在 logs/summary-browser-1.log 和 browser-U5qMf7。单独复现后改用原生键盘前缀定位，保留原断言。logs/summary-browser-2.log 通过。browser-50JD3A 保留 18 张分段图、两份旧工具实际演示、改名合成副本和两次下载。抽看 320、390、1280 表格和拒绝提示，未见先前的长图重复。
+- 同种子两份演示，一完整一部分，改名重复另列。44 个计划题次，单选命中 22/23，双选含目标 1/1，未命中 1/24，无法判断 1、跳过 1、未作答 18（各以 44 为分母）。自选 review 均为独立标识的合成输入，未收集人工意见。8 类异常、重选、超限、迟到读取、一键清空、刷新、键盘与模拟触控通过。两页除各自本地 HTML 外未观察到请求或 WebSocket。检查了 Cookie、两类 Web Storage、IndexedDB 和缓存，均为空。
+- 轮数上次本地估计 33。待从准确功能提交做通用回归、生产隔离扫描、站点 content-quality 浏览器与最终现场复核。

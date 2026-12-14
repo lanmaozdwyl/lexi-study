@@ -455,3 +455,4 @@ npm run dev
 - 初始化 WIP。仅本聊天 `01a2740f-bdc6-7aa2-8dd7-1beed84d3576` 在 `/Users/lanmao/.codex/worktrees/trial-summary/lexi-study` 的 `codex/trial-summary` 开发。从 f858dcf 新建并挂接，开工干净。临时根 `/tmp/lexi-trial-summary.Qw6c9M`，旧工具单独用 `/tmp/lexi-content-trial.oS4hmK`。预留 127.0.0.1:41993，未启服务。详见[任务报告](docs/parallel/trial-summary.md)。下一步核对导出格式，完成 11 对匿名离线汇总、专项和回归。不改正式题库、站点或真实数据。
 - 阶段一已保存匿名校验和分组计数。离线安装成功，原工具已在旧工具专用根生成。合成专项 6/6、专项 ESLint、类型检查通过。演示与自选审阅严格分开，重复整份另计，未作答单列。下一步生成离线页面，验证旧工具实际导出和站点隔离。
 - 阶段二完成离线模板、生成器和构建扫描。专项 8/8、文件级 ESLint 与类型检查通过。首次全页截屏有重复像素，保留初查证据。下一步用旧工具实际导出演示文件，增加三宽度分段截图与下载回读并复核。
+- 阶段三已在任务根生成 [trial-summary.html](/tmp/lexi-trial-summary.Qw6c9M/trial-summary.html)。[使用说明](docs/trial-summary.md) 和浏览器测试完成。三项专项合跑 23/23。原盲测浏览器通过，新增专项修正键盘选择后通过。两份实际演示及合成夹具、下载回读、零外发和三宽度截图在 browser-50JD3A。未做真人盲测。待生产回归与站点隔离检查。
