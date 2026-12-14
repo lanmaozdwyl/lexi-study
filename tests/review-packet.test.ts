@@ -102,6 +102,7 @@ test("schema and counts fail closed at every level including ignored demo cells"
     x => Object.assign(x, { opinion: "private" }), x => Reflect.deleteProperty(x, "demo"),
     x => Object.assign(x.files, { mode: "demo" }), x => x.files.selected++, x => x.files.duplicates++,
     x => { x.files.selected = 201; x.files.rejected = 198; x.issues = { json: 198 }; },
+    x => { x.files.selected = 67; x.files.rejected = 64; x.issues = { size: 64 }; },
     x => x.issues = { unknown: 1 }, x => x.issues = { json: 0, size: 1 }, x => x.issues = {},
     x => x.issues = { read: 2 }, x => x.issues = { read: "1" }, x => x.issues = { constructor: 1 },
     x => x.review.duplicates++, x => x.demo.complete--, x => x.review.partial++,
@@ -159,6 +160,28 @@ test("internally consistent cells cannot hide a broken crossover or impossible 5
     }
   }
   await assert.rejects(read(blob(skew)), /counts/);
+});
+
+test("gaps across opposite rounds cannot require seven same-version first slots in one partial file", async () => {
+  const report = await batch([synthetic(42), synthetic(43)]);
+  const group = report.review;
+  group.complete = group.partial = 1;
+  // Four original-first gaps and three different proposed-second gaps sum
+  // correctly in each table, but require at least seven original-first slots.
+  for (const [i, code] of codes.slice(0, 7).entries()) {
+    const version = i < 4 ? "original" : "proposed";
+    const round = i < 4 ? "first" : "second";
+    const target = group.items[code][version][round];
+    assert.equal(target.selected, 1);
+    for (const key of ["single", "singleHit", "double", "doubleHit", "selected", "miss"] as const) {
+      group.totals[key] -= target[key];
+      group.byVersion[version][round][key] -= target[key];
+      target[key] = 0;
+    }
+    for (const cell of [target, group.byVersion[version][round], group.totals]) cell.skipped++;
+    if (i === 5) assert.equal((await read(blob(report))).partial, 1);
+  }
+  await assert.rejects(read(blob(report)), /counts/);
 });
 
 test("single-file generator pins materials, contains no prompts, writes once in its own temporary root only", async () => {

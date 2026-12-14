@@ -74,14 +74,24 @@ function verifyGroup(group) {
       check(a.planned + b.planned === included && missing(a) + missing(b) <= partial);
     }
   }
+  // A file assigned original first also has proposed second for that code.
+  // Gaps in either slot require a partial file with that same assignment.
+  for (const [first, second] of [["original", "proposed"], ["proposed", "original"]]) {
+    const required = codes.reduce((sum, code) => {
+      const a = items[code][first].first;
+      const b = items[code][second].second;
+      return sum + Math.max(missing(a), missing(b), a.planned - complete);
+    }, 0);
+    const planned = byVersion[first].first.planned;
+    check(required <= 6 * partial && planned - required >= 5 * complete);
+  }
   const cells = [];
   for (const version of versions) {
     for (const round of rounds) {
       const slot = byVersion[version][round];
       verifySum(slot, codes.map(code => items[code][version][round]));
       // The old scheduler assigns 5 or 6 items per version per round in every file.
-      check(slot.planned >= 5 * included && missing(slot) <= 6 * partial &&
-        slot.planned - missing(slot) >= 5 * complete);
+      check(slot.planned >= 5 * included);
       cells.push(slot);
     }
   }
@@ -103,6 +113,8 @@ function verifyReport(report) {
   check(keys.every(key => reasons.includes(key)), "format");
   counts(issues, keys, files.rejected);
   check(keys.every(key => issues[key] > 0) && keys.reduce((sum, key) => sum + issues[key], 0) === files.rejected);
+  // At 64 oversized inputs the upstream 8 MiB batch cap would prevent any export.
+  check((issues.size ?? 0) < 64);
   verifyGroup(demo);
   verifyGroup(review);
   check(files.included === demo.included + review.included && files.duplicates === demo.duplicates + review.duplicates);

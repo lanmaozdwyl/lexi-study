@@ -31,3 +31,9 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 校验提交 ba1d149cd18a8625626b4ad5aa6fbcddceac4bc6。新增工具模板、样式、应用、生成脚本与两项生成/隔离单测。每次只读一份，打开文件后即清除输入框。切换、清空和离页使旧读取作废。两轮各表列出两版，分母为零显示横线，零计划明确标缺样本。演示组只标份数。A4 纸面提供判断及备注行。内联脚本和样式按哈希授权，禁用连接。生成器仅允许 /tmp 下专属临时根，不覆盖已有文件。扫描串联原两类检查并检查站点输出和 public。
 
 原 trial-summary-browser 初跑通过，含两次演示导出及两次真实汇总下载，见 /tmp/lexi-trial-summary.JuSxI8/browser-0TV1RF。用其合成混合汇总在 Chrome 初查打印 6 页，初稿和证据在 initial/。320px 首屏初图底部有重复像素，待用独立视口复验。已调整打印边线、分母说明和首题空行，临时根成品已重新生成。专项 8/8、文件级 ESLint 与 tsc 通过，见 logs/page2-*。待补浏览器专项与文档，独立归档复验生产构建、外壳和通用测试。
+
+## 三 · 全链路初验与说明
+
+页面和生成器提交 1554ddbc276b627ea3f191c8ed8c1fcf1a3d1095。新增 tests/review-packet-browser.mjs、[工具说明](../review-packet.md)，并补充上游整批字节约束及跨轮缺口校验。部分文件每轮同一版本最多 6 次，两个相应轮次的缺口要放回同一组文件才能成立。增加第 7 次即拒绝的合成用例。专项 9/9，四类合计 32/32，文件级 ESLint、tsc 成功。
+
+浏览器首次检查 file: 下的 getRegistrations 被 Chrome 拒绝，见 logs/browser1.log。改用隔离上下文 serviceWorkers 与页面 controller，另查请求、错误、Cookie、两类存储、IndexedDB、缓存和下载。第二次 browser-x5iknT 成功。初图重复像素在各宽度独立上下文未复现。Poppler 渲染，pdfplumber 初查对 Chrome 字体的部首兼容字符匹配失败，NFKC 规范化后 18 页题号、手写栏和边距通过。检视可见字形正常。补完跨轮检查后再测见 browser-QAOp4n、logs/browser3.log 和 logs/special2.log。只用演示与合成夹具，尚无真人结论。待固定提交独立复验。
