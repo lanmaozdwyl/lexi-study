@@ -59,3 +59,21 @@
 
 - 功能和测试固定为 `0cf39a1262bbca9c6f92113331d3831408fafd73`。git archive 归档在 `/tmp/lexi-practice-recap.Vl7b9f/final`，未覆盖在用构建。Node 22.24.0，Next 16.5.1，锁定离线安装 357 包，保留原 ESLint peer 提示。生产构建 LZvdgT1xHjEjbjtM9Uawo。
 - logs/final/source、results 及对应日志。npm test 193/193，0 跳过。单跑 practice-recap 4/4、focus-practice 9/9，npm run lint、npm run build 52/52、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（临时库，回环 57439）、test:wordbooks、test:content、test:quality、test:ai 均通过。AI 只用本机模拟响应。外壳四文件哈希前后一致。下一步在同一归档串行复验五套 Chrome。
+
+## 9 · 窗口 A 本机验收通过，待协调审查
+
+**2026-12-14（洛杉矶），本节提交后停止开发写入。** 实施与测试固定在 `0cf39a1262bbca9c6f92113331d3831408fafd73`，其后 5fc451c 和本节只更新记录。交接 SHA 取 `git rev-parse codex/practice-recap`。本树与独立归档的 5 个产品和测试文件已逐一 cmp 一致，另两项变动为本报告与 HANDOFF。沿用基线作者。
+
+### 实际验证
+
+- 同一 final 副本，Chrome 159.0.8154.59，串行通过 focus-practice、word-collection、integration-v010、integration-v011、practice-recap。logs/final/results、各 *-browser.log 与 verified 留证。逐套前后校验 sw.js、offline.html、offline-store.js、offline-study.js 共 40 项全一致。未跑改写外壳的更新脚本。原专项英美本地语音完成事件通过，未人工评听。
+- 复验第 7 节全部行为，含键盘和触屏模拟、320/390/1280px、同形词独立勾选、无语音、断网、双账号、双标签、过期、归档与重练。双账号正式进度、修订号、导出内容（剔除生成时间）逐字段核对，非空待传队列按键和值核对。勾选和专项结果无持久写入。实测鼠标双击及 65 毫秒间隔同位置两次触控，四种视口首题进度仍为 0。logs/final/two-taps.log。
+- 额外用临时访客 100 词夹具，320px 键盘完成 100 题，触屏点末词，脚本勾满百词，混合重练从 1/100 开始，访客进度未变。logs/extra-100.log。另用全新访客验 5 题三组结果，勾两词混合练习，未写访客记录。logs/final/preview.log。
+- shots/final 共 40 张及 shots/extra 共 8 张 PNG，校验清单 logs/final/shots.sha。推荐查看 shots/extra/preview-1280.png、words-390.png、hundred-320.png 和 shots/final/practice-recap 下的 empty-320、limited-390、offline-390。原失败日志保留。手机为 Chrome 模拟，未验真机、Safari 或离线重新打开专项页面。
+
+### 预览与接手
+
+- 本机[专项练习](http://127.0.0.1:41991/practice?scope=all) HTTP 200。保留唯一自有服务，PID 57662，前台会话 11685，127.0.0.1:41991，归档 `/tmp/lexi-practice-recap.Vl7b9f/final`，构建 LZvdgT1xHjEjbjtM9Uawo，实际打开 `/tmp/lexi-practice-recap.Vl7b9f/database/lexi.sqlite`，日志 logs/verify-server.log。工作树不承载该服务，未保留测试脚本进程。临时路径可能被系统回收，切勿按历史 PID 操作或在用重建。
+- 新浏览器可直接按上面链接练全部在用词，先完成一轮，点结果数字筛选，勾选后换题型。混合按原规则从文字题开始，只有一个词时只出文字。无声时点击“改用文字练习（本题及后续）”。保留原三个快捷重练和重新选词。页面显示原 0.11.0，公共版本由协调窗口统一维护。
+- 协调复验请从固定提交另行导出干净副本，使用独立空闲回环、临时库、隔离配置与本轮指定的 LEXI_PWA_PLAYWRIGHT 和 LEXI_PWA_CHROME。执行第 8 节命令，启动生产服务。将 LEXI_PWA_SHOTS 和 LEXI_INTEGRATION_SHOTS 设为各套独立截图目录，依次执行 `node --experimental-default-type=module --experimental-strip-types tests/<名称>-browser.mjs`。保留本树及临时根。服务重启仅在确认自身原实例已结束、端口空闲、目录和库一致后按开工环境从 final 运行 `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 41991`。
+- 收尾复查主树仍为 4695265，暂存为空，原三项 SHA-256 与开工一致。旧服务均保留。未接触正式库，未切站、合 main、推送、发布或调付费模型。临时数据与图像未提交。轮数本地估计 52，未到 80 预警，网关实际计数未知。下一步由协调窗口按准确分支头独立审查和回归，再决定是否纳入。
