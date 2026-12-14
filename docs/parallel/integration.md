@@ -568,3 +568,15 @@ C 已在 1f3b6cd 纳入。D 的 no-ff/no-commit 试合并随后自动合入功�
 D 的冲突已解决，保留集成窗口当前状态、C 的历史和 D 的最终交接。第一次合并态恢复命令因遗漏 NODE_ENV=production 被 D 脚本前置条件拒绝，没有启动服务、创建账号或写入恢复库；该次失败日志保留在 merge-D/logs/restore-1.log。随后修正命令环境并从全新临时根重跑。
 
 成功合并态检查结果：npm test 171/171、lint、生产 build、TypeScript、API、wordbooks、content、quality、AI 本地注入和 D 专项 7/7 均通过。恢复演练在两个新的 /tmp/lexi-restore-drill.* 根中均通过，覆盖双虚构账号、快照、停服、恢复、重新登录、revision/导出对照、收藏、自评、计划、拼写、归档、重放去重、恢复后二次备份及损坏副本拒绝。合并态 offline-export-browser.mjs 在 41984 通过，服务完成后已停止且端口释放。日志和恢复根路径在 /tmp/lexi-integration-v0.11.k5BSZq/merge-D/。本阶段待本段和 HANDOFF 更新后创建合并提交，之后进入 A 的预合并审查。
+
+
+### A spelling-review 合并态检查准备 · 2026-12-13
+
+D 已以 c9236a5 纳入。A 的 no-ff/no-commit 合并已自动完成，没有功能文件冲突，当前只含 A 的交付文件和 HANDOFF 自动合并结果。原定 A 预合并检查点提交因本地 Python 字符串换行错误未生成，错误后命令进入 no-commit 合并，未创建 A 合并提交、未改开发 worktree 或主目录。现在补写此记录和 HANDOFF，运行合并态通用测试、A 专项和相关浏览器回归后再提交。
+
+
+### A spelling-review 已纳入 · 2026-12-13
+
+A 的 no-ff/no-commit 合并没有功能文件冲突。完成交接记录补写后，合并态测试通过：npm test 178/178、lint、生产 build、TypeScript、API、wordbooks、content、quality、AI 本地注入和 A 专项 7/7。41981 临时生产服务上串行运行 spelling-review-browser.mjs、study-planner-browser.mjs、study-reports-browser.mjs 与 integration-v010-browser.mjs，均通过，测试服务已停止且端口释放。独立截图和日志保留在 merge-A/。
+
+A 仍只使用已保存的拼写结果，重练走 RecallPractice initialRetry；未改正式答题、目标、排期、同步协议或原始输入。归档、账号切换、离页和断网队列的边界在合并态浏览器回归中通过。本阶段待本段和 HANDOFF 更新后创建 A 合并提交，之后进入 B 预合并检查。
