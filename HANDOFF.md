@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+### 0.12.0 已纳入 B · export-compare
+
+b7e6636de85355968f74baa82c71d5291a23c18b 合并态 208/208 和专项回归通过。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。下步为D 离线检查。详见[集成记录](docs/parallel/integration.md#v012-start)。
+
 ### 0.12.0 已纳入 A · practice-recap
 
 66407c75a2c01f01c44b868411373646582c923d 合并态 201/201 和专项回归通过。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。下步为B 导出对照。详见[集成记录](docs/parallel/integration.md#v012-start)。
@@ -490,3 +494,11 @@ npm run dev
 - 42778d8 后专项浏览器通过，非空队列、双标签归档与恢复、题量不足、详情返回、刷新、退出、过期重登及换号均验证。修正归档当前词书会回到 daily 的测试预期。55085 已停，待独立复跑。
 - 固定 0cf39a1262bbca9c6f92113331d3831408fafd73 的独立 final 副本安装、193/193 单测、两专项、lint、52 页构建、类型、API、三项内容和模拟 AI 已通过。待五套 Chrome 回归及现场收尾。
 - **2026-12-14 窗口 A 验收通过，本节提交后停止开发写入，待协调窗口独立审查。** 功能和测试 0cf39a1262bbca9c6f92113331d3831408fafd73，后续仅交接。五套 Chrome 全通过，外壳哈希 40/40，另验 100 词、触控连点、访客和双账号进度。保留[本机预览](http://127.0.0.1:41991/practice?scope=all) PID 57662，目录 /tmp/lexi-practice-recap.Vl7b9f/final，同级 database、logs、shots。真机与 Safari 未验。原三项哈希和旧服务保持。交接 SHA 用 git rev-parse codex/practice-recap，详见[验收与接手](docs/parallel/practice-recap.md#9--窗口-a-本机验收通过待协调审查)。
+
+## 0.12.0 · 窗口 B · export-compare
+
+- 2026-12-14（洛杉矶）从 `f858dcf5ae3f665b6edb8875230f775bf84041fb` 新建并挂接 `/Users/lanmao/.codex/worktrees/export-compare/lexi-study`，分支 `codex/export-compare`。[阶段报告与接手](docs/parallel/export-compare.md) 记录聊天和验收范围。临时根 `/tmp/lexi-export-compare.rVxlWT`，数据在其 database 下，预留 127.0.0.1:41992，未启服务。WIP，下一步独立离线安装，核读 Next 指南与单文件检查，扩展同账号双文件只读对照，完成通用与四套浏览器实测。主树三项哈希与 0.11 记录一致。
+- 初始化 4c8c66a 后离线安装 357 包并核读已安装的 Next 指南。双文件逻辑和专项已落盘，计数警告阻止对照，单文件保留原提示。修正时差夹具并生成 Next 路由类型，新增 7 项与原 11 项、专项 lint 和 tsc 通过。尚无本任务服务，界面及完整验收 WIP。
+- 逻辑保存点 004335e。已接入单份与两份切换、独立重选、清除、离页失效、右减左和交换左右。组件 lint、构建 52/52 与类型检查通过。浏览器验证和通用回归 WIP，待启本机 41992。
+- 界面 660a160 后原三套 Chrome 及双文件专项通过。修正测试用户名与并发状态定位，改用分段手机截图。真实学习修订号 0→5，断网待传 1 条对照前后相同，重连后 6。离页、错号、过期和迟到读取未残留摘要。首轮 41992 已核实并停止。证据在临时根 logs、try4/compare。完整通用命令和独立副本复验 WIP。
+- **窗口 B 本机验收通过，停止开发写入，待协调独立审阅。** 功能 660a160，含测试 `14f8de742be465dc2728c206b29db202e3dd4a45`，收尾仅报告与交接。用 `git rev-parse codex/export-compare` 查最终提交。独立副本验证 196/196、专项 7/7、lint、52 页构建、tsc、API、词库、内容、质量、模拟 AI 与四套 Chrome 通过，16/16 外壳哈希一致。[仅本机检查页](http://127.0.0.1:41992/account/check-export) 在临时根 final 运行，PID 56795，构建 9PidyJLjWM9bckZbP-1Oh，临时库 database，日志 logs 和截图 accept/compare。进程归属、复验及限制见[报告第 5 节](docs/parallel/export-compare.md)。未验真实手机或 Safari。断网无法即时确认远端撤销。保留主树与旧服务，未合并或发布。

@@ -757,3 +757,7 @@ C 和 A 自动合并。D 和 B 只有 HANDOFF 并列更新冲突，保留双方�
 ### 0.12 纳入 A · practice-recap
 
 首次合并态 mergeA 的 Python 导入将 /tmp 解析为 /private/tmp，focus-practice 的原路径断言在启动前拒绝。保留失败日志，明确指定原 /tmp 字符串，断言不变，复用未完合并重新归档。双亲 a9800027d0305e8f59632c1f1de12b4c5d1d92a1 和 66407c75a2c01f01c44b868411373646582c923d。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。非交接变更逐文件比对 Git blob。基于合并索引树 f312182351d20c89dc81f32c3f473e4e6773a78e 在 rerunA 独立归档复验，端口 42005。通用检查、201/201 单测、专项、52/52 页和 focus-practice word-collection integration-v010 integration-v011 practice-recap 全过。外壳核验 40 项。服务已按子进程停止。下一步为B 导出对照。
+
+### 0.12 纳入 B · export-compare
+
+双亲 d11b31f1f382147567755f8624647e7593c926df 和 b7e6636de85355968f74baa82c71d5291a23c18b。仅 HANDOFF.md 末尾追加冲突，核实索引三方与基线后，保留协调历史和两边全部记录。非交接变更逐文件比对 Git blob。基于合并索引树 4435837a5eeb4c240c4a8fbe058570e21dba0e69 在 mergeB 独立归档复验，端口 42006。通用检查、208/208 单测、专项、52/52 页和 export-check offline-export integration-v011 export-compare 全过。外壳核验 32 项。服务已按子进程停止。下一步为D 离线检查。
