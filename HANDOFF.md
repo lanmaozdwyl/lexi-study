@@ -14,7 +14,7 @@
 ## 最新工作与下一步
 
 - **0.11.0 总协调已进入独立审查阶段。** 集成聊天 `01a26e6f-77a8-7b41-b5eb-a648272fe22c` 使用 worktree `/Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study`、分支 `codex/integration-v0.11`，基线 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`，临时根 `/tmp/lexi-integration-v0.11.k5BSZq`，预览端口 `41985` 暂未启用。A、B、C、D 四个开发聊天现均 idle，最终交接均明确停止写入，worktree 干净，准确 HEAD 和基线核对已写入[集成报告](docs/parallel/integration.md#v011-start)。尚未合并任务。四个任务端口当前均无监听，开发窗口报告过的 A/B 预览 PID 已退出。旧预览 `41945`、0.10.0 预览 `41965`、主目录 `3000` 及旧预览 `41932` 均保留。下一步从新的独立临时目录重跑 D 的恢复脚本，再完成四个准确提交的审查与复测。
-- **当前复核缺口。** A、B、C 的独立副本已完成既有检查，D 的独立恢复脚本仍须在新建的合成数据目录中至少运行两次，并复跑 API 与 `offline-export` 浏览器回归。B 收尾报告中的预览进程目前已不在监听；此前误向 B 旧 PID 发送 SIGTERM 的事件及其未知影响仍保留在集成报告中。
+- **当前复核缺口。** D 固定提交 `f11a2f4` 的独立恢复脚本已在新临时根完成两次，合成数据一致性和端口清理通过。仍需复跑 `npm run test:api`、`offline-export` 浏览器回归及代码审查。B 收尾报告中的预览进程目前已不在监听；此前误向 B 旧 PID 发送 SIGTERM 的事件及其未知影响仍保留在集成报告中。
 - **主目录现场已复核。** main 原有两份 CSV 和一份未跟踪浏览器脚本仍在原状态，暂存区为空。三项 SHA-256 分别为 86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6、a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d 和 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200。保留主目录以及所有任务 worktree、临时数据和服务。
 
 - **0.10.0 已完成本机独立验收。** 分支 `codex/integration-v0.10`，工作目录 `/Users/lanmao/.codex/worktrees/integration-v0.10/lexi-study`，基线 e51d8eb，功能提交 ff6d7d1。四项独立复测后按 C、A、B、D 合并，双亲为 39632ae、e34b325、4ad0967、135b258。保留开发交接，原阶段说明以最新结论为准。
