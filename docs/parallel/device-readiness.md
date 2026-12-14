@@ -1,0 +1,14 @@
+# 0.12.0 窗口 D · device-readiness
+
+## 现场与接手 · 2026-12-14 洛杉矶
+
+- 聊天 `01a2740f-f9e5-7432-9c78-14cda8666e97` 已挂接 `/Users/lanmao/.codex/worktrees/device-readiness/lexi-study`。分支 `codex/device-readiness`，固定基线 `f858dcf5ae3f665b6edb8875230f775bf84041fb`。完整任务见 `/Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study/docs/parallel/v0.12-prompts.md` 中窗口 D。只在此窗口执行。
+- 临时根 `/tmp/lexi-device-readiness.pM4DHe`，LEXI_DATA_DIR 指向其 database，日志在 logs。LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 均为 `http://127.0.0.1:41994`，LEXI_ISOLATED_PREVIEW=1。只用独立依赖、构建、回环、临时账号和浏览器上下文。临时目录可能由系统清理。
+- 接手前确认本聊天已停写，再核对附件、git worktree list --porcelain、git status -sb -uall、git diff、git diff --cached、git log -5 --oneline、未完合并、本文件末段、HANDOFF、监听归属和临时目录。保留原树、暂存及证据，禁止按旧 PID 停服务或覆盖在用构建。仅本地提交，不合 main 或发布。
+- 只在原离线准备区增加只读检查和重查。范围为 offline-books 组件与专用样式、components/device-readiness/、lib/device-readiness.ts、两项专项测试、docs/device-readiness.md、此报告和本树 HANDOFF。保持公开外壳、同步存储协议、页面、版本和依赖原样。风险包括跨账号陈旧状态、检查副作用，以及把支持、连接或本地确认误报为断网可用或同步完成。
+
+## 1 · 现场初始化，WIP
+
+- 已读主树、0.11 参考树交接与规则、验收和 D 提示。附件原为空，近期聊天、工作树、分支、报告和 /tmp 无旧任务。主树 main 4695265 暂存为空，原两份 CSV 与未跟踪的 tests/integration-browser.mjs 只核对 SHA-256，依次为 `86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6`、`a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d`、`4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200`。参考树 6f804a7 干净。
+- 新树基线和分支已核实，起始无暂存、改动或未完合并。41994 空闲，未启动服务。原 3000、41932、41945、41961、41965、41985 及其他服务保留。未接触正式库，无正式数据变更或备份。开工轮数本地估计 1，预警 80。
+- 本阶段仅报告与交接。下一步离线 npm ci、读安装版指南与现有离线实现和测试。功能、专项和通用检查均待验。用独立无人使用的生产归档复跑六套 Chrome，每套前后比对四份外壳。验证账号隔离、存储、位置、待同步、服务端进度与请求，保留日志截图，另列真机清单。

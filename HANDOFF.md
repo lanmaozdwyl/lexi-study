@@ -449,3 +449,7 @@ npm run dev
 - 页面提交 `f182e21` 扩测通过。三次真实下载，归档和学习计数正确，断网后原队列 1 笔未变，检查前后修订号 9 和完整进度一致，恢复联网后为 10。过期重登和断网答题请求的等待时机已修正，保留原断言。已停 41982，下一步从精确提交导出全新副本验证。
 - **窗口 B 最终验收通过。** 从 `0c65f108371fb7fe7a62bf362a804c414ea0bf1c` 另导出 `/tmp/lexi-export-check.lzm1I3/final`。离线安装、单测 168/168（含专项 11/11）、lint、构建 52/52、临时 API、词库、内容和质量检查通过。隔离 Chrome 两轮 export-check 及 offline-export、integration-v010 通过。320、390、1280px，键盘与模拟触控通过，未验真机和 Safari。检查期间修订号、完整进度、待传和存储对照一致，无文件相关外发。仅检查不超过 10 MiB 的 UTF-8 JSON，无法确认真伪、远端最新状态和可恢复性。离线时无法即时获知远端会话撤销。
 - [账号页](http://127.0.0.1:41982/account) 和[检查页](http://127.0.0.1:41982/account/check-export) 均复查 HTTP 200。仅本机 41982，PID 95847，使用临时根下 `database/`。参见 `logs/final-server.log`、`final-logs/`、`repeat-shots/` 和[报告阶段 6](docs/parallel/export-check.md)。主目录三项哈希一致，保留 41945、41965，未动正式库、主站或其他工作树。未合并、推送或发布。交接后停止开发写入，总协调窗口按最终完整 HEAD 在独立副本复验，统一处理导航、面包屑和版本。
+
+## 0.12.0 · 窗口 D · device-readiness
+
+- 2026-12-14 洛杉矶，已从 f858dcf 建立并挂接 `/Users/lanmao/.codex/worktrees/device-readiness/lexi-study`，分支 codex/device-readiness。见[设备检查报告](docs/parallel/device-readiness.md)。临时根 `/tmp/lexi-device-readiness.pM4DHe`，使用 database 和 127.0.0.1:41994，尚未启动。仅初始化，WIP。下一步离线安装、核对原实现，开发只读检查并在独立归档验收。原三项哈希一致，保留原服务与全部工作树。
