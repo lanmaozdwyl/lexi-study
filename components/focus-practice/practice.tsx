@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, Headphones, Languages, Shuffle } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
 import { useStoredProgress } from "@/lib/study-progress";
 import {
   MAX_ROUND_SIZE, practiceCatalog, prepareCards, roundSize, scopeLabels, startRound,
-  type PracticeMode, type PracticeRound, type PracticeScope,
+  type PracticeMode, type PracticeScope,
 } from "@/lib/focus-practice";
-import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
+import { usePracticeOwner, usePracticeSession } from "./session";
 import { Training } from "./training";
 import styles from "./practice.module.css";
 
@@ -21,24 +21,12 @@ const modes = [
 ] as const;
 const scopes = Object.keys(scopeLabels) as PracticeScope[];
 
-// The offline page can revoke access before the next account refresh.
-function subscribe(refresh: () => void) {
-  const events = ["storage", "lexi-progress-change", "pageshow", "focus"];
-  events.forEach(event => window.addEventListener(event, refresh));
-  return () => events.forEach(event => window.removeEventListener(event, refresh));
-}
-
-function readableOwner() {
-  try { return localStorage.getItem(ACTIVE_KEY) ? offlineOwner() : "guest"; }
-  catch { return "guest"; }
-}
-
 export function FocusPractice() {
   const sync = useAccountSync();
   const query = useSearchParams();
   const initialScope = scopes.find(scope => scope === query.get("scope")) ?? "favorite";
   const initialBook = query.get("book") ?? "";
-  const owner = useSyncExternalStore(subscribe, readableOwner, () => null);
+  const owner = usePracticeOwner();
   if (sync.phase === "loading") return <p role="status">正在打开专项练习…</p>;
   const ownerId = sync.account?.id ?? null;
   if (sync.phase === "expired" || owner !== (ownerId ?? "guest")) {
@@ -52,8 +40,6 @@ export function FocusPractice() {
     ownerId={ownerId} initialScope={initialScope} initialBook={initialBook} />;
 }
 
-type Session = { initial: PracticeRound; books: string[] };
-
 function Practice({ ownerId, initialScope, initialBook }: {
   ownerId: string | null; initialScope: PracticeScope; initialBook: string;
 }) {
@@ -62,21 +48,10 @@ function Practice({ ownerId, initialScope, initialBook }: {
   const [scope, setScope] = useState<PracticeScope>(initialScope);
   const [mode, setMode] = useState<PracticeMode>("text");
   const [count, setCount] = useState("10");
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = usePracticeSession();
   const [archived, setArchived] = useState(false);
   const catalog = practiceCatalog(progress, bookId);
   const bookIds = catalog.books.map(book => book.id);
-
-  // Cache Components hides routes instead of unmounting them. Never restore an
-  // old exercise after navigation, even if the same account comes back.
-  useLayoutEffect(() => {
-    const clear = () => setSession(null);
-    window.addEventListener("pagehide", clear);
-    return () => {
-      window.removeEventListener("pagehide", clear);
-      clear();
-    };
-  }, []);
 
   // Reset during render so neither options nor revealed results can flash
   // after an archive. Changing a favorite or rating does not change the round.

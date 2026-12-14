@@ -12,3 +12,9 @@
 ## 筛选与出题逻辑
 
 开工提交 `8417279e848c3ced7c415f28d51e929bf4b1f3c0`。离线安装 npm ci --offline --no-audit --no-fund 成功，原 ESLint peer 提示见 ci.log。已读当前 Next 的 use-client、server-and-client-components、preserving-ui-state、css 指南及原生词本、专项和两份指定浏览器脚本。路由实际在 app/(workspace) 下。复用 practiceCatalog、prepareCards、roundSize 与 startRound，分页仅用于列表。对比当前完整命中集合，开始前同数量换词也不自动出题。空集与无适配选项返回空。单测 `node --experimental-default-type=module --experimental-strip-types --test tests/collection-filter.test.ts` 5/5，含 38 条分页、103 抽 100、同形、交集、归档、跨账号缺失与选项冲突。两份新文件 ESLint 通过。日志 core-unit.log。下一步接入界面，整体仍 WIP。
+
+## 当前页练习界面
+
+上阶段 `582da1391cc8993fdedec883fd06e6a4a9aac321`。保留原 /practice 链接及其 book 参数。筛选区显示命中、可练与本轮题数，超过上限从完整集合抽题。原 Training 直接在 /collection 内呈现，复用三种题型、自选重练、收藏与自评。重新选词或确认退出将焦点送回筛选区，保留条件和加载量。共享专项原有的账号检查和 pagehide、Activity 清理。按原专项策略，开练时的在用词书有移除即结束本轮，避免遗留选项。所选词书归档后保留不可用占位，须主动更换、清除或恢复。原始成绩不持久化。切换账号、确认过期或离线访问权变化时卸载。
+
+受影响组件 ESLint 通过。首次在未构建树执行 tsc，三处基线 PageProps、LayoutProps 尚未生成，见 ui-tsc.log。执行 `node node_modules/next/dist/bin/next typegen` 后两次 tsc --noEmit 通过，未修改原页面和配置。collection-filter、word-collection、word-collection-import、focus-practice、practice-recap 五组单测合计 25/25，见 ui-unit.log。整体 WIP，下一步生产构建与浏览器专项。

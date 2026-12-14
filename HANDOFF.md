@@ -537,3 +537,4 @@ npm run dev
 - 开工 WIP。基线 fc1a4f9，分支 codex/collection-filter，独立树 /Users/lanmao/.codex/worktrees/collection-filter/lexi-study 已挂接。临时根 /tmp/lexi-collection-filter.gR1uUG，预留回环 42031，未启动服务。主目录三项原文件已核对哈希。见[任务报告](docs/parallel/collection-filter.md)。
 - 下一步离线安装，实施生词本筛选直练，保留原专项与数据边界，逐阶段测试和提交。本窗口不改版本与共享入口。
 - 完整筛选与出题逻辑已过 5/5 专项单测和两文件 ESLint，含超页、100 题上限、同形、跨标签命中变化及不可用选项。下一步接入生词本与原答题界面，整体 WIP。
+- 当前页直练、三题型、计数与清理已接入。复用原 Training，重新选词保留条件和加载量。组件 ESLint 与五组 25/25 单测通过，首次 tsc 缺生成类型，Next typegen 后复查通过。仍待生产构建与浏览器及通用验收。
