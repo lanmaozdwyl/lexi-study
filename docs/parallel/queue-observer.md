@@ -1,5 +1,7 @@
 # 词舟 0.13.0 · 窗口 D · queue-observer
 
+**本机验收已完成，停止开发写入，等待协调窗口独立审阅。** 见[最终交付](#queue-final)及[使用说明与复验步骤](../queue-observer.md)。以下保留历史检查点。
+
 ## 2026-12-14 洛杉矶 · 开工 WIP
 
 - 聊天 `01a27541-8231-7f53-a0d4-3b8e2c15fbbd`。仅本窗口，目标为离线准备区主动展开的当前账号待同步操作分类。参考 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study/docs/parallel/v0.13-prompts.md 的窗口 D。
@@ -55,3 +57,24 @@ ef63ae2 的 accept/site 独占回环服务 42034 直接子进程 6711，按序�
 ## 明确空队列与未知的含义 · 待新归档复跑
 
 将“即使本机队列为空”写成条件句，提示同一个词的多次操作分开计数。等待回执时，离线准备区的概览和明细均隐藏待传数字。原“检查这台设备”仍可显示核对一致的在盘数量，不用它推断服务器确认。调整明细网格，大字号长标签可换行，数字保留在右侧。新增概览回执断言和数字对齐检查。文件 lint 与 tsc 通过，未改已存在的测试。接手本地估计 40 次。新提交后在 final/site 全新归档复跑通用、专项和七套浏览器。
+
+<a id="queue-final"></a>
+
+## 2026-12-14 洛杉矶 · 最终交付
+
+**窗口 D 本机验收通过，已停止开发写入，待总协调窗口独立复验。** 当前分支 `codex/queue-observer`，原工作树 `/Users/lanmao/.codex/worktrees/queue-observer/lexi-study`。固定基线 `fc1a4f97e0a3a66d369a71d769f63f03d7c88787`，最终功能与测试 `d740a699fd16a7a246ebf8f8dc1167c99b9c36ea`。随后仅补本文、HANDOFF.md 和 docs/queue-observer.md。交付提交用 `git rev-parse codex/queue-observer` 或 `git log -1 --format=%H --grep='close isolated acceptance and hand off to coordination'` 核对。接替聊天 `01a2755f-39e8-7d31-8bae-ff229feb2dcf`，旧聊天见开工记录。
+
+### 功能与边界
+
+- 入口在「我的词书 → 离线学习 → 待同步明细」，默认收起。修改 components/offline-books.tsx、同名 CSS Module，新增 components/queue-observer/queue-details.tsx、lib/queue-observer.ts 和两份同名专项测试。八种实际操作按类型统计，面板只展示匿名计数和建议，已知值与未知分开。等待回执时概览和明细隐藏原计数，原设备检查保留可核对的本机在盘数量。详见[使用说明与复验步骤](../queue-observer.md)。
+- 明细复用已有摘要，打开时只核对账号与键名。未触碰账号、同步、存储协议、SW、公开离线文件、原测试、共享入口、版本号或依赖。当前账号有待传但浏览器没有明确报告离线时保守显示未知，避免其他页先行补传造成误读。只校验记录头与必要字段存在性，不读正文判断有效性。同一文档静默覆盖同键值且无任何事件时须等待原摘要刷新。原自动同步独立运行，队列为空不代表云端完整。
+- 本机 Chrome 159.0.8154.59，移动尺寸和触控为模拟，尚未在手机实机或 Safari 验证。无真实 AI、正式数据库访问、迁移、正式备份、主站切换、合 main、推送或发布。未删除或归档工作树。
+
+### 最终证据
+
+- 复用 `/tmp/lexi-queue-observer.dDnMpu`。以下均为该根的相对路径。final/site 从 d740a69 全新归档安装构建，已逐一核对该提交相对基线的 8 份改动文件与归档内容。Node 22.24.0、npm 10.9.9、Next 16.5.1，构建 ID KJKQLg-JhKbtrjI-t6CyO。独立数据库目录 database。仅在本机临时保存，可能被系统回收。
+- final/revision、final/results 及 final/*.log 记录 npm ci、通用 9 项与独立专项。npm test **221/221**，失败和跳过均为 0，新增 7 项也单独复跑 **7/7**。lint、build **52/52**、tsc --noEmit、test:api（临时 65437）、test:wordbooks、test:content、test:quality 和 test:ai 通过。未变更已有的 npm peer 警告。只有 API 脚本的临时数据库备份，AI 只使用本地注入。
+- final/browser/results 记录回环 42034 的独占服务和各套起止哈希。device-readiness、mobile-offline、offline-study、offline-export、integration-v012、pwa、queue-observer 串行 **7/7** 通过。old9/public 取自 `e51d8eb583ccb77ba6390f00889b4b0f1a35e996` 的 git archive，和该提交四份公开文件逐字节一致。PWA 日志确认 legacyShell true。每套前后 site 与 old9 两组四文件哈希共 **112/112** 一致。截图在 final/browser 各套同名目录和 final/site/data/pwa-test，final/screens.sha 校验 **55/55**，其中明细专项 11 张。抽查 mixed-390、large-320、delayed 等画面，24px 字号下长标签换行、数字留在右侧。测试覆盖 320、390、1280px、844×390 横屏、键盘与触控。
+- final/browser/queue-observer.log 中 **20/20** 个展开或收起区间均无额外请求、禁止的读取与写操作、导航、下载或更新，完整本机存储、缓存、队列、练习位置及服务端进度与修订前后一致。双标签断网答题与切书实际产生两种记录，再用 7 条合成操作覆盖其他 6 类，合计 9 条 8 类。服务器已入账但回执暂扣时显示未知，放行后归零。两次重复联网共一次原批次提交，另行重放相同批次，修订仍为 9，原题计一次，断网刷新从第二题继续。
+- 拒读、坏键、坏 JSON、未知类型、编号不符、同数量换键、计数冲突、跨页锁定、真实过期和双账号换号均已验证。换号后才放行旧回执，新账号进度与修订未变，旧队列和位置保留，模拟其他账号坏键时未读取其内容。
+- 已核对并结束本次直接启动的服务（最终 PID 7881），42034 无监听，无本任务遗留测试。主树 main 4695265 的三项原文件 SHA-256 与 main.sha 一致，主树索引为空。接手本地估计 46 次时未触及预警。下一步由总协调在四个窗口停写后固定交付提交，另行归档、复验与审查决定是否纳入 0.13.0。合并时保留双方交接。
