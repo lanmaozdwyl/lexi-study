@@ -104,12 +104,17 @@ function DashboardContent() {
           </article>
 
           <div className="study-shortcuts">
+            <Link href="/mistakes" prefetch={false}>按词书筛选错题 <ArrowUpRight size={15} /></Link>
+            <Link href="/stats#review" prefetch={false}>本轮与后续到期词 <ArrowUpRight size={15} /></Link>
             <Link href="/collection">生词本筛选练习 <ArrowUpRight size={15} /></Link>
             <Link href="/practice?scope=all">专项练习 <ArrowUpRight size={15} /></Link>
             <Link href="/reports">每日回顾与周报 · 两周对照 <ArrowUpRight size={15} /></Link>
             <Link href="/stats#spelling">拼写记录与重练 <ArrowUpRight size={15} /></Link>
             <Link href="/wordbooks#offline">离线准备与待同步明细 <ArrowUpRight size={15} /></Link>
             <Link href="/account/check-export" prefetch={false}>检查与对照导出 <ArrowUpRight size={15} /></Link>
+            <Link className="import-shortcut" href="/wordbooks/import" prefetch={false}>
+              导入词书 · 先对照已有同形词 <ArrowUpRight size={15} />
+            </Link>
           </div>
           {!progress.customBooks?.length && <StarterShelf compact />}
 

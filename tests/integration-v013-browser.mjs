@@ -123,7 +123,8 @@ try {
   await peer.getByRole("region", { name: "两周词条对照" }).waitFor();
   await peer.goto("/app");
   await synced(peer);
-  await peer.locator(".app-footer").getByText("体验版 0.13.0").waitFor();
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  await peer.locator(".app-footer").getByText("体验版 " + version, { exact: true }).waitFor();
   await fit(peer, "home1280");
   await page.goto("/app");
   await synced();

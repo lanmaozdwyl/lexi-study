@@ -65,7 +65,7 @@ export function WordbookLibrary() {
         })}
         {books.length === 0 && <div className="empty-search"><Search size={20} /><strong>{filter === "已归档" ? "暂时没有归档词书" : "没有找到匹配的词书"}</strong><span>试试更短的关键词，或切换分类。</span></div>}
       </div>
-      <div className="local-note"><BookOpen size={15} /><span>内置 8 个体验词条。你可以导入自己的 CSV / TSV 词表，自定义词书会参与学习、错题和到期复习。</span></div>
+      <div className="local-note"><BookOpen size={15} /><span>内置 8 个体验词条。导入 CSV 或 TSV 时，可先在本机对照已有同形词。不同词条各自记录进度。</span></div>
     </div>
   );
 }

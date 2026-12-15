@@ -43,6 +43,11 @@ function Report({ progress }: { progress: StudyProgress }) {
   const { current, later } = dueBreakdown(plan);
   const changeAt = nextReviewChange(now, plan.next);
 
+  // On a direct visit the calendar mounts after account hydration.
+  useEffect(() => {
+    if (window.location.hash === "#review") document.getElementById("review")?.scrollIntoView();
+  }, []);
+
   // The shared 30-second clock can miss a due instant or a short focus change.
   useEffect(() => {
     const timer = window.setTimeout(refresh, Math.max(0, changeAt - Date.now()));
@@ -86,6 +91,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           <h1>学习统计</h1>
           <p className="page-lede">今天已练 {stats.dailyDone} / {progress.dailyGoal} 词，连续学习 {stats.streak} 天。</p>
           <nav className="stats-links" aria-label="学习记录快捷入口">
+            <a href="#review">复习日历与到期明细 ↓</a>
             <a href="#spelling">拼写记录与分组重练 ↓</a>
             <Link href="/reports">学习报告 · 每日回顾与两周对照 <ArrowUpRight size={14} /></Link>
             <Link href="/collection">查看已收藏的 {Array.from(words.keys()).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词，筛选后练习 <ArrowUpRight size={14} /></Link>
@@ -130,7 +136,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           </div>
         </section>
 
-        <section className={"panel " + styles.section} aria-labelledby="plan-heading">
+        <section id="review" className={"panel " + styles.section} aria-labelledby="plan-heading">
           <h2 id="plan-heading"><CalendarClock size={19} />复习日历</h2>
           <div className={styles.reviewCard}>
             <div className={styles.review}>

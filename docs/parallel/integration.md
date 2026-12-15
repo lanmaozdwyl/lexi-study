@@ -1044,3 +1044,24 @@ C 的四个工具均另建专用新根并通过隔离扫描，见 reviewC/toolpa
 ### 合并 D · import-overlap
 
 第一亲本 73b71c280408a3ef06b0717a51ef0e57e008ca3d，第二亲本 e6007604e84d33622995f87f7766e9558edc8ddd。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 e83bd2e16b294a94cad5a717a811a73c7b407282，mergeD/site，端口 42124，构建 rHbsTvbHqiLY6tri3b9Vs。通用九项通过，单测 265/265，专项和 study-framework content-expansion collection-filter integration-v013 import-overlap 通过。主目录哈希一致。
+
+<a id="v014-feature"></a>
+
+### 0.14.0 协调接入与初测
+
+公共介绍页、首页、桌面侧栏、手机更多菜单和原词书与统计入口提示已接入。保留原手机六个底栏入口、五个工具与练习方式。新增复习日历片段 #review，直接访问等待账号加载后再定位。结课保留巩固全部和专项，另提供筛选入口。工作表仅从文档进入。包文件与锁文件顶层及内部根均为 0.14.0，依赖无改动。
+
+原 integration-v013-browser.mjs 将体验版 0.13.0 写死，协调仅调整此处为从同目录归档的 package.json 读取期望版本并全字匹配。0.13 原脚本另在基线构建运行，新 integration-v014-browser.mjs 独立锁定 0.14.0。所有原升级脚本保持字节一致。历史验收版本已分别安装和生产构建，见 histories.log。WIP，待实际运行初测和完整验收。
+
+初验归档 smoke1/site，暂存树 426ad1dc5b63a4945b956396fc6ba5d7669dc29c，42146。lint、构建、tsc、integration-v014、v013、v010 全部通过。0.13 原版脚本已在 history13 原样通过。probe13 另按 9ebcbd5 归档，与 smoke1 完成实升，临时库 /tmp/lexi-upgrade-014.baFGpM，52126。停服且未恢复网络时为 9，补传两项和重复提交后为 11，停服核对每个 ID 只存一条。新联合测试用独立账号与设备、双页互通验证导入前零写、导入和错误作答分两次、两个同形 ID 分开，离线答对和收藏各入账一次，5→6→7→9。实际下载与两周分组、换号清理均通过。
+
+截图复查 1280×900 侧栏底部账号卡首屏仅显示上半部。短桌面隐藏原有装饰提示，侧栏仍可滚动。补充账号卡位置、首页锚点和桌面导入预览的键盘定位断言。待 smoke2。
+
+第二份归档 smoke2/site，索引 4efa11bae52a344c29ea1d51396dad9e0ae23ebb，端口 42147，构建 rd1nIYaKLqYbSwra4MyDo，lint、类型、52 页、升级和三套联测均通过。桌面 1280×900 账号卡可见，日历锚点及导入页当前导航项正确。PASS offline baseline, prepared copy, two distinct operation IDs persisted exactly once /tmp/lexi-upgrade-014.74tW0W。两次初测均已停服。下一步从该功能提交重新导出 final 与 show，完整运行后再作验收结论。
+
+|窗口|合并提交|第一亲本|第二亲本|
+|---|---|---|---|
+|C|eddc3d2cc0cb08349e2276f5fe2dcbac19e230e3|3cff685dc7d912e69c0f471e9c1a989ad3c2342d|b4b7f692cd49214fa99d93345734878a61469ab5|
+|A|a86e42f8ac0b74375b96deabce71a3af82fb6247|eddc3d2cc0cb08349e2276f5fe2dcbac19e230e3|44f57bae7edc1559925819f43b57b46f1dc44bfe|
+|B|73b71c280408a3ef06b0717a51ef0e57e008ca3d|a86e42f8ac0b74375b96deabce71a3af82fb6247|b94adf6aaca017aa709bd721e680e012bc841435|
+|D|0fe785603b6e109ff102080c950df1c21b7e3e3d|73b71c280408a3ef06b0717a51ef0e57e008ca3d|e6007604e84d33622995f87f7766e9558edc8ddd|

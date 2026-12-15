@@ -149,6 +149,8 @@ function StudySession({ initialProgress, initialWordId, mode, onNextRound }: { i
             <Link href={wrongAnswers.length ? "/practice?scope=mistaken" : "/practice?scope=all"} className="button button-soft">
               {wrongAnswers.length ? "待巩固词专项" : "换个题型练习"}
             </Link>
+            {wrongAnswers.length > 0 && <Link href="/mistakes" prefetch={false} className="button button-quiet">筛选错题</Link>}
+            <Link href="/stats#review" prefetch={false} className="button button-quiet">查看到期明细</Link>
             <Link href="/collection" className="button button-quiet">筛选生词练习</Link>
             <Link href="/reports" className="button button-quiet">每日回顾</Link>
             <Link href="/stats" className="button button-soft">学习统计</Link>

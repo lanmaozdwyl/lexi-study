@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound, Ellipsis, Headphones, CalendarDays, CloudDownload, PenLine, X } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound, Ellipsis, Headphones, CalendarDays, CloudDownload, FileUp, PenLine, X } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { version } from "@/package.json";
 import { catalogWords } from "@/lib/study-catalog";
@@ -30,6 +30,10 @@ const tools = [
 ];
 
 const toolHints: Record<string, string> = {
+  "/wordbooks": "选择词书，或在导入前对照已有同形词",
+  "/wordbooks/import": "导入前对照已有同形词",
+  "/mistakes": "按词书和熟悉程度筛选错题",
+  "/stats": "在复习日历查看本轮与后续到期词",
   "/collection": "按词书和熟悉程度筛选后练习",
   "/reports": "对照两周练过的词条",
   "/wordbooks#offline": "检查设备和待同步明细",
@@ -106,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sidebar-label">学习空间</div>
         <nav className="side-nav" aria-label="主导航">
           {navItems.map(({ href, label, icon: Icon }) => {
-            const active = current?.href === href;
+            const active = current?.href === href && pathname !== "/wordbooks/import";
             return (
               <Link className={active ? "nav-link active" : "nav-link"} href={href} key={href} title={toolHints[href]} aria-current={active ? "page" : undefined}>
                 <Icon size={18} strokeWidth={active ? 2.25 : 1.8} />
@@ -116,6 +120,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          <Link href="/wordbooks/import" prefetch={false} title={toolHints["/wordbooks/import"]}
+            className={pathname === "/wordbooks/import" ? "nav-link active" : "nav-link"}
+            aria-current={pathname === "/wordbooks/import" ? "page" : undefined}>
+            <FileUp size={18} /><span>导入预览</span>
+          </Link>
           <Link className="nav-link" href="/stats#spelling"><PenLine size={18} /><span>拼写重练</span></Link>
           <Link className="nav-link" href="/wordbooks#offline" title={toolHints["/wordbooks#offline"]}><CloudDownload size={18} /><span>离线准备</span></Link>
         </nav>
