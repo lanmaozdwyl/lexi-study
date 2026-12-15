@@ -36,3 +36,9 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 ## 原浏览器回归 · WIP
 
 从 5e99724 的本树构建 umu-Ktvhs6GTl7dQ39rOW 开始，ui-original 中 study-framework、word-collection、collection-filter、focus-practice、integration-v013 串行首轮均通过。四项外壳逐套前后对照基线 40/40，脚本共输出 45 张图。直接子进程 51944 已核对工作目录和监听并由原句柄停止。未动旧服务。最新本地估计 22。下一步新增专项，逐段验证，不覆盖本轮证据。
+
+## 专项第一阶段 · 筛选与只读
+
+新增 tests/mistake-filter-browser.mjs。28 个错词含同形不同 ID、跨书共用词、已清空和未自评，首次错词页下载前后用账号页实下载并与完整服务端进度比对，只剔除每次不同的 exportedAt。脚本在只读区间观察网络、控制台、两类浏览器存储和页面历史。probe1 的方向键与 probe2 的空格加方向键未能在本机无头 Chrome 选中原生菜单项。改用 selectOption 改值，实发 Tab、Enter 和触摸检验焦点、清除、分批。probe3 误选中侧栏和正文两个生词本链接，定位到正文后 probe4 通过。已看三宽度图，320px 长书名在选择框内截断，来源行保留原名。当前只读区间零请求、零控制台事件、零存储写入，12→24→28，两个新增批次首行获焦。刷新和站内返回均复位。probe1 至 probe4 每套外壳前后校验一致，服务已停。
+
+最近本地估计 28。整体 WIP。下一步补双账号、跨标签变化、全量入口、弱网和正式答题。
