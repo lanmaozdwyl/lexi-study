@@ -1,39 +1,64 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Volume2, Archive, ArchiveRestore, ArrowLeft, ArrowRight, BookOpen, Check, Download, Pencil, Search } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Volume2, Archive, ArchiveRestore, ArrowLeft, ArrowRight, BookOpen, Check, Download, Pencil, RotateCcw, Search } from "lucide-react";
 import { catalogBooks, catalogBookWords } from "@/lib/study-catalog";
 import { setActiveWordbook, updateWordbook, useStudyTime, useStoredProgress } from "@/lib/study-progress";
 import { useAccountSync } from "@/lib/account-sync";
 import { getBookStats } from "@/lib/study-engine";
 import styles from "./word-audio/word-detail.module.css";
 import { exportWordbookCsv } from "@/lib/book-management";
+import { bookTopics, filterBookWords, wordStates, type BookFilters } from "@/lib/book-topics";
+import { usePracticeOwner } from "./focus-practice/session";
+import filters from "./book-topics/filters.module.css";
 
-const wordFilters = ["全部", "未学", "已学", "待巩固", "到期复习"];
+const batch = 20;
+const initial: BookFilters & { limit: number } = { query: "", state: "全部", topic: null, limit: batch };
 
 export function WordbookDetail({ bookId }: { bookId: string }) {
-  const progress = useStoredProgress();
   const sync = useAccountSync();
+  const owner = usePracticeOwner();
+  if (sync.phase === "loading") return <div className="empty-state" role="status">正在读取词书…</div>;
+  if (sync.phase === "expired" || owner !== (sync.account?.id ?? "guest")) {
+    return <section className="empty-state">
+      <h1>请重新登录</h1>
+      <p>登录原账号后可继续查看词书。</p>
+      <Link href="/account" prefetch={false} className="button button-primary">前往账号与同步</Link>
+    </section>;
+  }
+  return <Book key={owner + ":" + bookId} bookId={bookId} />;
+}
+
+function Book({ bookId }: { bookId: string }) {
+  const progress = useStoredProgress();
   const now = useStudyTime();
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("全部");
-  const [limit, setLimit] = useState(20);
+  const [selection, setSelection] = useState(initial);
+  const { query, state, topic, limit } = selection;
+  const search = useRef<HTMLInputElement>(null);
+  const filtered = !!query || state !== "全部" || topic !== null;
+  function change(update: Partial<BookFilters>) {
+    setSelection(current => ({ ...current, ...update, limit: batch }));
+  }
+  useLayoutEffect(() => {
+    // Hidden pages can remain mounted during client navigation and back/forward.
+    const clear = () => setSelection(initial);
+    window.addEventListener("pagehide", clear);
+    return () => {
+      window.removeEventListener("pagehide", clear);
+      clear();
+    };
+  }, []);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const book = catalogBooks(progress, true).find((book) => book.id === bookId);
   const custom = progress.customBooks?.find((book) => book.id === bookId);
   const archived = progress.bookMetadata?.[bookId]?.archived === true;
-  if (sync.phase === "loading") return <div className="empty-state" role="status">正在读取词书…</div>;
   if (!book) return <section className="empty-state"><BookOpen size={24} /><h2>暂时找不到这本词书</h2><p>请确认已登录保存这本词书的账号，或回到词书列表继续浏览。</p><Link href="/wordbooks" className="button button-primary">查看我的词书</Link></section>;
   const stats = getBookStats(progress, bookId);
   const words = catalogBookWords(bookId, progress, true);
-  const visible = words.filter((word) => {
-    const record = progress.words[word.id];
-    const matchesQuery = `${word.word} ${word.meaning} ${word.unit}`.toLowerCase().includes(query.trim().toLowerCase());
-    const matchesFilter = filter === "全部" || (filter === "未学" && !record) || (filter === "已学" && !!record) || (filter === "待巩固" && record?.mistaken) || (filter === "到期复习" && record && Date.parse(record.dueAt) <= now);
-    return matchesQuery && matchesFilter;
-  });
+  const topics = bookTopics(words);
+  const visible = filterBookWords(words, progress.words, now, selection);
   function edit(update: { name?: string; archived?: boolean }) {
     setError(""); setNotice("");
     try {
@@ -62,13 +87,52 @@ export function WordbookDetail({ bookId }: { bookId: string }) {
     {custom && <section className="detail-management"><div className="detail-source"><span>内容来源</span><p>{custom.source}</p></div><div className="detail-tools"><Link href={`/wordbooks/${bookId}/edit`} className="button button-quiet"><Pencil size={15} />编辑题目与新版本</Link><details className="rename-book"><summary><Pencil size={14} />修改名称</summary><form onSubmit={(event) => { event.preventDefault(); const form = event.currentTarget; const name = String(new FormData(form).get("name")); edit({ name }); form.closest("details")?.removeAttribute("open"); }}><label>词书名称<input key={book.name} name="name" defaultValue={book.name} maxLength={40} required /></label><button className="button button-primary" type="submit">保存名称</button></form></details><button type="button" className="button button-quiet" onClick={() => edit({ archived: !archived })}>{archived ? <><ArchiveRestore size={15} />恢复词书</> : <><Archive size={15} />归档词书</>}</button></div></section>}
     {notice && <p className="auth-notice" role="status">{notice}</p>}{error && <p className="auth-error" role="alert">{error}</p>}
     {archived && <div className="archived-notice"><Archive size={18} /><p>这本词书已从学习安排、搜索和错题复习中移出。历史记录仍保留；恢复后可接着学习。归档内容仍占用词书容量。</p></div>}
-    <section className="panel detail-vocabulary"><div className="panel-heading"><div><span className="section-kicker">从认识到记住</span><h2>词条与例句</h2></div><span className="soft-chip">{visible.length} 个匹配</span></div><div className="detail-toolbar"><label className="library-search"><Search size={16} /><input aria-label="搜索本书词条" placeholder="搜索单词、释义或主题" value={query} onChange={(event) => { setQuery(event.target.value); setLimit(20); }} /></label><div className="filter-tabs" role="group" aria-label="按学习状态筛选">{wordFilters.map((value) => <button key={value} type="button" className={filter === value ? "filter-tab selected" : "filter-tab"} aria-pressed={filter === value} onClick={() => { setFilter(value); setLimit(20); }}>{value}</button>)}</div></div>
+    <section className="panel detail-vocabulary" aria-label="词条与例句">
+      <div className={`panel-heading ${filters.heading}`}>
+        <div><span className="section-kicker">从认识到记住</span><h2>词条与例句</h2></div>
+        <span role="status" className="soft-chip">匹配 {visible.length} / 全书 {words.length} 词</span>
+      </div>
+      <div className={filters.toolbar}>
+        <div className={filters.fields}>
+          <label className={`library-search ${filters.search}`}>
+            <Search size={16} aria-hidden />
+            <input ref={search} aria-label="搜索本书词条" placeholder="搜索单词、释义或主题"
+              value={query} onChange={event => change({ query: event.target.value })} />
+          </label>
+          <label className={filters.topic}>
+            <span>主题</span>
+            <select aria-label="按主题筛选" value={topic === null ? "" : "u:" + topic}
+              onChange={({ target }) => change({ topic: target.value ? target.value.slice(2) : null })}>
+              <option value="">全部主题</option>
+              {Array.from(topics, ([unit, count]) =>
+                <option key={unit} value={"u:" + unit}>{unit || "（未填写主题）"} · {count} 词</option>
+              )}
+            </select>
+          </label>
+        </div>
+        <div className={filters.row}>
+          <div className={`filter-tabs ${filters.states}`} role="group" aria-label="按学习状态筛选">
+            {wordStates.map(value =>
+              <button key={value} type="button" className={state === value ? "filter-tab selected" : "filter-tab"}
+                aria-pressed={state === value} onClick={() => change({ state: value })}>{value}</button>
+            )}
+          </div>
+          {filtered && <button type="button" className={filters.reset}
+            onClick={() => { setSelection(initial); search.current?.focus(); }}>
+            <RotateCcw size={14} aria-hidden />清除筛选
+          </button>}
+        </div>
+        <p className={filters.note}>
+          {topic !== null && <strong>当前主题为{topic || "（未填写主题）"}。 </strong>}
+          筛选只影响下方列表。{custom ? "导出词表仍包含全书词条。" : "学习和专项练习仍按原范围出题。"}
+        </p>
+      </div>
       <div className="detail-word-list">{visible.slice(0, limit).map((word) => {
         const record = progress.words[word.id];
-        return <article className="detail-word" key={word.id}><div className="detail-word-top"><div><h3>{word.word}</h3><span>{[word.phonetic, word.partOfSpeech, word.unit].filter(Boolean).join(" · ")}</span></div><span className={`word-state ${record?.mistaken ? "needs-review" : record ? "seen" : ""}`}>{record?.mistaken ? "待巩固" : record ? "已学" : "未学"}</span></div><strong className="detail-meaning">{word.meaning}</strong><p className="detail-context">{word.context}</p><details className="word-explanation"><summary>查看解析和选项</summary><p>{word.explanation}</p><div className="detail-options">{word.choices.map((choice, index) => <span key={choice} className={index === word.answerIndex ? "correct" : ""}>{String.fromCharCode(65 + index)} · {choice}{index === word.answerIndex && <Check size={13} />}</span>)}</div></details><div className="detail-word-footer"><span>{record ? `练习 ${record.attempts} 次 · 答对 ${record.correct} 次` : "还没有练习记录"}</span>{!archived && <Link className={styles.entryLink} href={`/words/${word.id}?from=${book.id}`} prefetch={false}><Volume2 size={15} aria-hidden />单词详情</Link>}{!archived && <Link href={`/study/${word.id}`} className="text-link">{record?.mistaken ? "巩固这个词" : "单词练习"}<ArrowRight size={13} /></Link>}</div></article>;
+        return <article className="detail-word" key={word.id}><div className="detail-word-top"><div><h3>{word.word}</h3><span>{[word.phonetic, word.partOfSpeech, word.unit].filter(Boolean).join(" · ")}</span></div><span className={`word-state ${record?.mistaken ? "needs-review" : record ? "seen" : ""}`}>{record?.mistaken ? "待巩固" : record ? "已学" : "未学"}</span></div><strong className="detail-meaning">{word.meaning}</strong><p className="detail-context">{word.context}</p><details className="word-explanation"><summary>查看解析和选项</summary><p>{word.explanation}</p><div className="detail-options">{word.choices.map((choice, index) => <span key={choice} className={index === word.answerIndex ? "correct" : ""}>{String.fromCharCode(65 + index)} · {choice}{index === word.answerIndex && <Check size={13} />}</span>)}</div></details><div className="detail-word-footer"><span>{record ? `练习 ${record.attempts} 次 · 答对 ${record.correct} 次` : "还没有练习记录"}</span>{!archived && <Link className={styles.entryLink} href={`/words/${word.id}?from=${book.id}`} prefetch={false}><Volume2 size={15} aria-hidden />单词详情</Link>}{!archived && <Link href={`/study/${word.id}`} prefetch={false} className="text-link">{record?.mistaken ? "巩固这个词" : "单词练习"}<ArrowRight size={13} /></Link>}</div></article>;
       })}</div>
-      {!visible.length && <div className="empty-search"><Search size={20} /><strong>没有找到匹配词条</strong><span>换个关键词，或切换学习状态。</span></div>}
-      {visible.length > limit && <button type="button" className="button button-soft preview-expand" onClick={() => setLimit(limit + 20)}>再显示 20 个词</button>}
+      {!visible.length && <div className="empty-search"><Search size={20} /><strong>没有找到匹配词条</strong><span>请调整关键词、主题或学习状态，也可以清除筛选。</span></div>}
+      {visible.length > limit && <button type="button" className="button button-soft preview-expand" onClick={() => setSelection({ ...selection, limit: limit + batch })}>再显示 20 个词</button>}
     </section>
   </div>;
 }

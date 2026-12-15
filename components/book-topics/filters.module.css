@@ -1,0 +1,63 @@
+.toolbar {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  min-width: 0;
+}
+.fields, .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.fields .search, .topic {
+  flex: 1 1 210px;
+  min-width: 0;
+  max-width: none;
+  height: 44px;
+}
+.topic {
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 14px;
+  border: 1px solid #e0e8dd;
+  border-radius: 10px;
+  color: #607359;
+  background: white;
+  gap: 12px;
+  font-size: 12px;
+}
+.topic span { flex-shrink: 0; }
+.topic select {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background-color: transparent;
+  color: #314f35;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.topic:focus-within, .search:focus-within {
+  outline: 2px solid #709766;
+  outline-offset: 2px;
+}
+.row .states { flex-wrap: wrap; }
+.row .states button { min-height: 34px; }
+.reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  font-size: 12px;
+  color: #446639;
+}
+.note { margin: 0; color: #627257; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.heading { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 620px) {
+  .row .states { width: 100%; gap: 3px; }
+  .row .states button { flex: auto; padding-inline: 6px; min-height: 40px; }
+  .row .reset { margin-left: auto; }
+  .fields .search input, .topic select { font-size: 16px; }
+}
