@@ -62,3 +62,35 @@ f8bcf18 后精简作用范围提示。620px 及以下隐藏重复计数框，保
 ## 独立复验 · 通用检查
 
 功能与测试 `ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10`，临时根 final/source 已固定。git archive 导出到 final/site，独立离线安装。构建 ID `4_1dw-bVIsarja1tmus_B`。final/results.log 对应 final/logs 下的逐项日志。npm test 245/245 无跳过，另跑错题筛选 5/5，npm run lint、npm run build 52/52、node node_modules/typescript/bin/tsc --noEmit、npm run test:api、test:wordbooks、test:content、test:quality、test:ai 均通过。API 原脚本自行分配临时回环端口 61072 和临时库并回收，模拟 AI 无真实调用。未操作正式数据。最近本地估计 54。整体 WIP，尚待从该归档串行复验六套 Chrome。
+
+<a id="mistake-filter-final"></a>
+
+## 窗口 A 已通过本机验收，停止开发写入 · 2026-12-14
+
+交付分支 `codex/mistake-filter`，功能与测试 `ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10`。ddc441f 及本次收尾只写交接。最终交付提交用 `git rev-parse codex/mistake-filter` 查询。代码与基线相比只涉及 components/mistake-book.tsx、components/mistake-filter/list.module.css、lib/mistake-filter.ts、tests/mistake-filter.test.ts、tests/mistake-filter-browser.mjs，另有本报告和 HANDOFF.md。独立归档和本树五个功能与测试文件逐字节相同。本树忽略的 node_modules、.next、next-env.d.ts 和 tsconfig.tsbuildinfo 不提交。
+
+### 使用与结果
+
+打开 /mistakes，选择在用词书和未标记、认识、模糊或不认识。两项条件同时生效，清除后重置到前 12 条。卡片列出当前自评与所属词书，原收藏可直接操作，自评在生词本更改。共用词条在总数中只算一次，同形词分别按 ID 保留。按“再练一次”练对应词条。正式巩固 /study?mode=mistakes 与错词专项 /practice?scope=mistaken 都从全量待巩固词出发，专项沿用原可练性判断和题量。没有新增 URL 参数、持久化筛选、请求、日志或写操作。
+
+- 通用结果见上节。独立归档 final/site 在 127.0.0.1:42101 按顺序复跑 study-framework、word-collection、collection-filter、focus-practice、integration-v013、mistake-filter，六套均通过。浏览器为 Chrome 159.0.8154.59。final/browser/results.log、各套同名日志和 server.log 已保留。final/browser/hashes.log 逐套前后核对 public 下 sw.js、offline.html、offline-store.js、offline-study.js，48/48 与固定基线一致。本轮含早期排错共核对 192 项。
+- 已核对 59 张 PNG 文件，筛选专项 14 张在 final/browser/shots-mistake-filter。包括 overview-1280、filtered-320、filtered-results-390、empty-results-320、offline-results-320、archived-results-390 和 second-390。实测 Tab、Enter、触控、分批首行及焦点所在结果消失。使用原生选择框与 Playwright selectOption，见上方方向键限制。触摸为 Chrome 模拟，手机实机、Safari 与系统下拉菜单方向键切换未验。
+- 28 条列表变为 1 条，原正式练习仍显示 1 / 28，专项仍选中待巩固 28。筛选前后及补传后均从原账号页实下载 JSON，另与服务端进度逐字段核对。联机、断网带队列两次只读区间观察到零请求、零控制台事件、零存储写入。修订、目标、排期、作答历史、收藏、自评和队列不受筛选影响。显式操作另验 34→39→40。同步期间跨标签仍可能短暂看到前一个快照，选书始终按原 ID 限制，未改共享同步逻辑。弱网覆盖已载入页面断网和延时上传，未扩展离线导航。
+
+### 复验和移交
+
+在无人使用的独立归档中按 final/results.log 执行。使用临时根下原 database 仅复核本任务，协调另建自己的隔离环境。以下是本窗口实际浏览器环境，确保端口空闲后才启动。逐套使用单独截图目录并在每套前后比对四项外壳与固定基线。回归按表述顺序逐套执行，不能和其他脚本共用浏览器上下文。
+
+```sh
+cd /tmp/lexi-mistake-filter.qAkdsJ/final/site
+export LEXI_DATA_DIR=/tmp/lexi-mistake-filter.qAkdsJ/database
+export LEXI_APP_ORIGIN=http://127.0.0.1:42101 LEXI_PWA_ORIGIN=http://127.0.0.1:42101 LEXI_ISOLATED_PREVIEW=1
+export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright
+export LEXI_PWA_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+export LEXI_V4_PUBLIC=/tmp/lexi-mistake-filter.qAkdsJ/v4/public
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 42101
+```
+
+测试端按相同环境在相同目录设置 LEXI_PWA_SHOTS、LEXI_INTEGRATION_SHOTS 为新的独立目录。专项命令 `node --experimental-default-type=module --experimental-strip-types tests/mistake-filter-browser.mjs`。浏览器证据与临时数据库仅保留在本机临时根，不随提交保存。
+
+已核对直接子进程 61717 的监听和实际工作目录，用原进程句柄停止。42101 和 API 临时端口已释放，无本窗口常驻服务。主仓库三项原文件哈希与开工一致，3000、41961、42035 仍在，其他窗口与所有原服务保持原样。无正式库、主站、main 合并、推送、发布、真实 AI 或远程备份操作。最新轮数本地估计 61。停止开发写入，等待总协调在四窗口均收尾后固定交付 HEAD，审差异并独立复验。HANDOFF.md 仅末尾追加，合入时保留其他记录。

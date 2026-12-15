@@ -635,3 +635,4 @@ npm run dev
 - 306ee2e 后补齐正式答对、离线上传、过期及双账号切换。probe10、11 修正拦截释放和游客判定，probe12 专项全程通过。断网消错 28→27，延迟补传仅增一次修订 39→40。已停服务。WIP，待优化窄屏并独立全验。
 - f8bcf18 后收紧手机首屏，保留命中、总数与 44px 触控区域。probe13 完整通过，新增结果区截图，42101 已停。WIP，待固定提交独立复验。
 - 功能与测试 ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10 已独立归档至临时根 final/site。通用九项、单测 245/245、专项 5/5、构建 52/52 均通过，仅模拟 AI。WIP，待同一构建六套串行 Chrome 复验。
+- **窗口 A 已通过本机验收，停止开发写入，等待总协调审阅。** 功能和测试 ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10，后续仅文档，最终提交用 git rev-parse codex/mistake-filter 核对。独立归档通用九项、245/245 单测、专项 5/5、构建 52/52、六套串行 Chrome、外壳 48/48 和 59 张截图文件均已核验。正式离线答对立即消错，专项不消错。原生下拉方向键、实机和 Safari 未验。42101 已停，无遗留服务，主树三项哈希未变。详见[最终记录与复验边界](docs/parallel/mistake-filter.md#mistake-filter-final)，临时根 /tmp/lexi-mistake-filter.qAkdsJ。
