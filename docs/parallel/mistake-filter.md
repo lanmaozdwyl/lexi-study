@@ -18,3 +18,11 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 下一步离线安装，核读 Next 指南、原逻辑和测试，分阶段实现和提交。待验收通用九项、专项单测、六套串行 Chrome 及每套前后四项外壳核验。仅在本任务代码范围和这两份交接文档写入，不动发布版本、共享入口、原脚本和正式数据。
 
 接手先确认原窗口已停止写入，核对附件、git worktree list --porcelain、git log -5、git status -sb -uall、两侧 diff、临时根日志和现场监听。复用本树和临时根，保留暂存和未提交文件。不要重建正在使用的构建或按历史 PID 停服务。
+
+## 筛选逻辑与原规则 · WIP
+
+开工记录 784ae88。独立 npm ci --offline --no-audit --no-fund 成功，357 个包。原 ESLint 10 与三个插件 peer 范围的警告见 logs/ci.log，未调整依赖。已归档 e51d8eb583ccb77ba6390f00889b4b0f1a35e996 的 public 至临时根 v4/public。按安装版 Next 的 use-client、Server and Client Components、CSS Modules、Link 预取、Activity 状态保留指南核读，确认本项目开启 cacheComponents。
+
+检查了原错题本、词书目录、收藏、学习统计、练习、排期和相关测试。新增 lib/mistake-filter.ts 和 tests/mistake-filter.test.ts。先从在用目录按 ID 取待巩固词，再按词书 ID 和当前自评求交集，保留目录顺序。缺失的词书只返回空集，恢复后按原 ID 重现。分批只影响后续显示。
+
+专项 5 项，与 study-engine、study-insights、book-management、word-collection、collection-filter、focus-practice 合跑 51/51，见 logs/logic.log。两文件 ESLint、next typegen 后 tsc --noEmit 通过。最近轮数本地估计 9。尚未启服务，下一步做界面、焦点与账号清理。

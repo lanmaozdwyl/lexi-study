@@ -627,3 +627,4 @@ npm run dev
 ## 0.14.0 · 窗口 A · mistake-filter · 2026-12-14
 
 - 开工 WIP。从 9ebcbd5 新建并挂接 /Users/lanmao/.codex/worktrees/mistake-filter/lexi-study，分支 codex/mistake-filter。临时根 /tmp/lexi-mistake-filter.qAkdsJ，独立 database，127.0.0.1:42101 空闲，未启动。下一步离线安装、核读原实现，分阶段交付错题本筛选。主目录三项哈希与恢复方法见[窗口 A 报告](docs/parallel/mistake-filter.md)。
+- 784ae88 后已独立安装并核读 Next 指南。按 ID 取在用错词与当前自评交集，含未标记与归档后空集。专项 5/5，相关七组 51/51、定向 lint、tsc 通过。WIP，未启服务，待接入界面和实测。
