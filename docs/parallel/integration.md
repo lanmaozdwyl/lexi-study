@@ -1028,3 +1028,7 @@ WIP，未审阅或合并。下一步分别复核基线、差异和断言，重�
 |D · import-overlap|reviewD / 42114|QqxXs3wQvfzeW4W2rTfqU|245 / 5|study-framework content-expansion collection-filter integration-v013 import-overlap|40|
 
 C 的四个工具均另建专用新根并通过隔离扫描，见 reviewC/toolpaths。已在本轮 PDF 上复算审校清单 18 页和第二例句五种范围 108 页的题号、语境、页边距和记录栏，见 reviewC/print.log。四项均可纳入。下一步从当前 HEAD 逐项合并，未通过暂存树复测不得提交合并。
+
+### 合并 C · example-review
+
+第一亲本 3cff685dc7d912e69c0f471e9c1a989ad3c2342d，第二亲本 b4b7f692cd49214fa99d93345734878a61469ab5。自动合并，未冲突。逐项比对暂存文件与交付，复验树 603135fc85fa8541f8b04b8554be37b17e3d7036，mergeC/site，端口 42123，构建 WKtvJ7srzvri5vYCypyel。通用九项通过，单测 249/249，专项和 content-quality content-trial trial-summary review-packet example-review 通过。主目录哈希一致。首次在临时根运行协调脚本时，报告使用相对路径，复验通过后写文档前停止，见 merges.log。已从原树核对原暂存树、MERGE_HEAD 和双方交接，在正确目录续写与提交，未重复合并。
