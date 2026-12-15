@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.15.0 · 已制定并行计划，未验收 · 2026-12-15
+
+基于 ef184a1，任务 A 错题专项、B 周报词书、C 选择题审校、D 词书主题。[计划](PLAN.md)与[进度](docs/parallel/integration.md#v015-start)。各自提交，全部停写后独立复验。0.14 预览和主目录保留。
+
 ## 0.14.0 · 本机验收通过 · 2026-12-14
 
 [完整报告](docs/parallel/integration.md#v014-final) · [最终升级与恢复](docs/parallel/integration.md#v014-accepted)。功能 1fbd4312c4338c09e10281cbe76e3322daa84dc0。树 /Users/lanmao/.codex/worktrees/integration-v0.14/lexi-study，分支 codex/integration-v0.14。修正 PWA 更新前的导入草稿检查后，全新独立归档通过 265/265、52/52、33 套串行 Chrome、原版 WKWebView 有限检查、四工具、126 页打印样张、两轮合成恢复及六段升级。0.10 → 0.11 首次网络补传先于初始快照，原脚本换新库重试通过。[本机预览](http://127.0.0.1:42105/app) PID 84780，目录 /tmp/lexi-integration-v0.14.7UuWfB/accepted/show/site，临时数据库 /tmp/lexi-integration-v0.14.7UuWfB/database。下一步仅准备 0.15.0 任务与接手提示词。以下为历史阶段。

@@ -1191,3 +1191,11 @@ LEXI_LEGACY_BUILD="$ACCEPTED_ROOT/history13/site" node --experimental-default-ty
 独立 git archive 1fbd4312c4338c09e10281cbe76e3322daa84dc0，离线安装并生产构建 QMCYYfKogUHQ6CEiNXSga。保留 /tmp/lexi-integration-v0.14.7UuWfB/accepted/show/site 的 Next 展示 PID 84780，仅 127.0.0.1:42105，双 origin 相同，LEXI_ISOLATED_PREVIEW=1，已核验实际数据库 /tmp/lexi-integration-v0.14.7UuWfB/database/lexi.sqlite。展示在独立浏览器重跑联合测试成功，外壳八次一致。accepted/show/http.log 核对 /、/app、/wordbooks、/wordbooks/import、/mistakes、/stats、/reports、/account/check-export、/sw.js 和 /manifest.webmanifest 均 200。入口为[学习首页](http://127.0.0.1:42105/app)、[导入词书](http://127.0.0.1:42105/wordbooks/import)、[错题本](http://127.0.0.1:42105/mistakes)和[复习日历](http://127.0.0.1:42105/stats#review)。只在本机试用。测试截图在本树 data/preview-0140，原图在 accepted/show/shots-integration-v014。逐一查看 8 张 PNG，含 1280px 首页、320px 及 390px 导入、390px 错题、到期明细、断网作答后、两周对照及换号。首页侧栏账号卡完整显示。截图使用临时账号，首次访问的学习进度可能不同。展示、数据库、截图和其他临时文件未进 Git，系统可能清理临时根。使用前请再次确认监听、进程目录和 HTTP。
 
 当前仅限 Chrome 桌面与模拟窄屏、原生 WKWebView 有限检查、合成账号与临时库。未验实际手机、Safari、系统安装、真人审校、实体打印、真实 AI、正式数据库恢复、异地备份、HTTPS 或公网。未操作正式库、切站、合 main、推送、发布或删除工作树。后续优先真机连续学习及人工审校，下一轮只写提示词。
+
+<a id="v015-start"></a>
+
+## 0.15.0 开工 · 2026-12-15
+
+当前协调任务 integration-v0.15，聊天 01a27850-e9fe-7652-9708-c4948cd849b7。目录 /Users/lanmao/.codex/worktrees/integration-v0.15/lexi-study，分支 codex/integration-v0.15，基线 ef184a180ec9339e1d7cc4a8fedac6f072e17b3a。临时根 /tmp/lexi-integration-v0.15.WXvx1s，展示库在该根 database，预留 127.0.0.1:42115，尚未启动。主库工作区原三文件哈希记录于临时根 main.sha。未改主目录，保留 3000、41961、42035、42105。
+
+[任务和接手](v0.15-prompts.md)来自上一轮文档，用户已要求制定并自动并行。A、B、C 分别独立执行，D 由协调者在 book-topics 树独立完成。四任务均从同一提交开始。先完成各任务并停写，再核验 C、A、B、D 精确提交，独立复验和逐项合入，最后执行联合、升级、全量回归和独立展示。此时尚无代码验收。测试只用临时数据。
