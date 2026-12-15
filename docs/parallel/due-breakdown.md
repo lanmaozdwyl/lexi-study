@@ -1,0 +1,20 @@
+# 0.14.0 · 窗口 B · due-breakdown
+
+## 任务与恢复
+
+- 2026-12-14 洛杉矶，聊天 `01a27805-a360-7e61-9cc0-8f78f1a7d673`，本窗口独立执行。工作树 `/Users/lanmao/.codex/worktrees/due-breakdown/lexi-study`，分支 `codex/due-breakdown`，固定基线 `9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4`。完整任务见 `/Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study/docs/parallel/v0.14-prompts.md` 窗口 B。
+- 独立临时根 `/tmp/lexi-due-breakdown.ljEZZH`，LEXI_DATA_DIR 为根下 database。LEXI_APP_ORIGIN 和 LEXI_PWA_ORIGIN 均为 http://127.0.0.1:42102，LEXI_ISOLATED_PREVIEW=1。仅回环、合成账号、独立上下文。日志在 logs，截图在 shots。依赖、构建和临时库不入 Git，不操作正式库。
+- 接手前确认此聊天已停写，再查附件、git worktree list --porcelain、git status -sb -uall、git diff 及 --cached、git log、进程目录与临时根。保留未提交项和原树。提交号用 git log 查询。运行中的构建不可覆盖，端口归属先复核。
+- 范围限统计日历、专属组件、分组逻辑、专项测试与本树报告和交接。只展示已有计划，防止到期边界过时、跨号残留和链接预取。保留原复习入口及七天日历。验收含单测、lint、生产构建、类型、API、词库、内容、质量、模拟 AI 和五套串行浏览器测试，逐套核对四项外壳。
+
+## 开工 · WIP
+
+已读入口、历史交接与核准提示。当前任务无旧树、分支、报告、临时根或其他同任务聊天，附件从空到已挂接。新树 HEAD 和基线一致，暂存、未暂存、未跟踪及合并均为空。主目录 main 4695265，参考目录 135365b。开工查见 3000、41961、42035 监听，全部原服务保留。42102 空闲，未启动。轮数开工本地估计 1。下一步独立离线安装、核读 Next 指南和已有排期，再开发、测试，当前未验收。
+
+主目录原文件只读 SHA-256
+
+```text
+86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6  public/wordbooks/daily-life-50.csv
+a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordbooks/study-campus-50.csv
+4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200  tests/integration-browser.mjs
+```
