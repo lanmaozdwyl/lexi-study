@@ -734,3 +734,7 @@ npm run dev
 - **D · 固定功能提交的独立通用验收通过**。从 e48d9ef 独立归档重建，通过 245/245、专项 5/5、52 页与全部通用检查。下一步在 final/site 执行五套串行 Chrome。
 
 - **D · 本机终验通过，停止开发写入，待协调审阅**。功能与测试 e48d9efa53cf0e1635c4ee5a7b35ccc0164ab32a，最终提交用 git rev-parse codex/import-overlap 查询。[终验与恢复](docs/parallel/import-overlap.md)已保存。独立通用九项、245/245、专项 5/5、52 页、五套串行 Chrome 和 40 项外壳哈希核对通过，26 张截图可复查。导入重传只增加一次修订，原进度未变。临时根 /tmp/lexi-import-overlap.dMWxNi，42104 已停止，真机与 Safari 未测。下一步由协调窗口独立审阅。
+
+## 0.15.0 · 窗口 B 周报按词书回看
+
+2026-12-15 已从 ef184a1 建独立工作树 codex/weekly-books。[任务报告](docs/parallel/weekly-books.md)。已核对目录与保护文件，尚未改产品，下一步按周报日期及在用词书汇总，并检查只读边界。
