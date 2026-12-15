@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.15.0 · 次轮终验与 v0.10 快捷卡片定位修正
+
+accepted-final（8cbdfe9）跑通 37/38 Chrome、278 页 PDF、两轮恢复与 7 段升级；integration-v010 在第 113 行因 0.15 首页 /reports 卡片文案变更超时，webkit 因系统锁屏超时。已修正第 113 行为 href 定位并定向跑通 v010，下一步独立重跑 accepted-v2 全量回归并启用 42115 预览。
+
 ## 0.15.0 · 首轮终验与 v0.10 定位修正
 
 6bd6735 在 final 跑通 289/289、WKWebView、278 页 PDF、两轮恢复、7 段升级与 37/38 Chrome，仅 integration-v010 第 108 行因 Activity 保留隐藏 `<select>` 触发 strict mode。已收窄该行定位为 `select:visible` 并保留首轮证据，下一步从本次修正提交独立重验 accepted-final。

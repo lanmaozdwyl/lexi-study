@@ -110,7 +110,7 @@ try {
   await main.getByText("请重新选择在用词书。", { exact: false }).waitFor();
   assert.ok(await button("开始练习").isDisabled());
   await page.goto("/app");
-  await main.getByRole("link", { name: "每日回顾与周报" }).tap();
+  await main.locator(".study-shortcuts a[href='/reports']").tap();
   await page.getByRole("heading", { name: "学习报告" }).waitFor();
   await page.setViewportSize({ width: 1280, height: 880 });
   assert.equal(await page.locator(".breadcrumb strong").innerText(), "学习报告");
