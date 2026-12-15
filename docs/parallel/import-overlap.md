@@ -42,3 +42,30 @@
 - npm test 245/245，失败、跳过、取消均为零。另跑 node --experimental-default-type=module --experimental-strip-types --test tests/import-overlap.test.ts 5/5，已含在 245 中。npm run lint、npm run build（52/52，构建 ID 0R6ZXInMN2WhGdavuLtvZ）、node node_modules/typescript/bin/tsc --noEmit 通过。
 - npm run test:api（127.0.0.1:60440，临时根 final/tmp 下独立库，脚本自行结束和清理）、test:wordbooks、test:content、test:quality、test:ai 均通过。三册 150 词、300 个语境及 11 份候选，AI 仅本机模拟响应。三项主目录原文件哈希再次一致。轮数本地记录估计 50。
 - 当前无本任务服务。终验仍待从 final/site 启动 42104，顺序跑五套 Chrome，逐套核验外壳与截图。
+
+## 本机终验通过，停止开发写入，待协调审阅
+
+2026-12-14 洛杉矶。基线 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4，功能与测试 e48d9efa53cf0e1635c4ee5a7b35ccc0164ab32a。通用记录 172a52f。验收后仅追加本报告与 HANDOFF.md，最终文档提交以 git rev-parse codex/import-overlap 为准。原窗口完成本地提交即停写，未合入任何其他分支。
+
+### 入口与边界
+
+在 /wordbooks/import 选择通过原校验的 CSV 或 TSV，点击“查看已有同形词”。可用 Enter 或空格展开，用 Tab 进入可滚动列表。按导入行和已有词条 ID 分别计数，保留行号、两边的原始拼写与中文释义、所有在用来源书名。对照不判定义项相同，不删词、不写入、不合并成绩。相同整书沿用既有内容 ID。仍须用户确认并主动生成，原文件 200000 字节、生成词书 180000 字节、单书 100 词、10 本与 500 词总量上限不变。
+
+### 串行 Chrome 终验
+
+临时根 /tmp/lexi-import-overlap.dMWxNi。final/site 使用上述功能提交，运行 node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 42104。应用、PWA、临时数据与隔离设置同开工段。LEXI_V4_PUBLIC=/tmp/lexi-import-overlap.dMWxNi/v4/public，LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright，LEXI_PWA_CHROME=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome。每套使用 node --experimental-default-type=module --experimental-strip-types tests/名称-browser.mjs。LEXI_PWA_SHOTS、LEXI_INTEGRATION_SHOTS 和 LEXI_IMPORT_SHOTS 指向各套独立的 shots 目录。
+
+|顺序|用例|结果|截图数|
+|---|---|---|---|
+|1|study-framework|学习、编辑新版本、同步与跨书练习通过|脚本仅保留日志|
+|2|content-expansion|原 50 题、200 选项、三种宽度通过|脚本仅保留日志|
+|3|collection-filter|筛选、账号切换、导出与重试通过|13|
+|4|integration-v013|报告、两标签离线与补传、两次下载通过|7|
+|5|import-overlap|同形异义、取消迟到、双账号、同步中重开与重传通过|6|
+
+- final/browser-results、final/各名称/run.log、before.sha、after.sha 和 shots 留在临时根。五套均与基线四个外壳文件逐项核对，前后共 40/40 相符。仅在独立归档副本复验。final/screenshots.sha 的 26 张 PNG 校验通过。
+- 终验专项实测 320、390、1280px 键盘及模拟触控，无横向溢出。对照开关未发请求，文件标记未出现在 URL 或控制台。有效 CSV 的 2 行对应 3 个词条，含共用 ID、重命名和中文异义。空文件、重复、超限、错误类型和非 UTF-8 未产生候选。合法 100 行 TSV 全题预览通过。手动取消、文件选择器取消事件、换文件、离页中迟到、过期、退出和换号均未复现旧数据。
+- 双标签挂起归档期间重新展开仍排除归档项，非空队列及服务端进度未受比对影响。账号导出实际下载 3 次，剔除导出时间后与服务器一致。主动导入 3 词 1 本，仅新增词书并切换当前书。回执丢失后以相同操作再发，修订 11 → 12，待传 1 → 0，原作答、复习、收藏和拼写进度均未变。另一个账号未受影响。
+- 测试用例仅使用临时账号。触控与屏宽用桌面 Chrome 159.0.8154.59 模拟，文件选取通过浏览器输入控件，取消事件与 pagehide 包含脚本触发，未测手机原生文件选择器、实机、Safari 或系统级页面缓存。完全断网时仅依据现有本机访问状态，服务器会话过期须等现有同步确认。比对仅识别拼写，不推断语义。
+- 终验服务实际打开本任务 database/lexi.sqlite。PID 60556 仅作历史记录，已核实归属后从原终端停止，42104 无监听，无本任务长操作。保留全部工作树、临时库及其 WAL、构建与证据，临时根可能由系统清理。主目录 main 三项原文件与 main.sha 相符，索引未动，原监听 3000、41961、42035 仍在。未改公共入口、版本、依赖、原测试、外壳或协议，未操作正式库、切换主站、推送或发布。
+- 收尾前轮数本地记录估计 56，未触发 80 预警。下一步待协调窗口固定本分支最终 HEAD、独立复验并决定纳入。交接末尾可能与其他窗口追加记录冲突，应保留各方内容。
