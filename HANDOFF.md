@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 交接完成 · 0.14.0 尚未启动
+
+固定验收提交 d3fc49ef9f81ae272b03d3ef33424b04c94e8403，功能 46f37cc59f579b9d324879fe61b0b10f2304d241。工作树 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study，codex/integration-v0.13。见[完整报告及 WKWebView 限制](docs/parallel/integration.md#v013-final)和[下一轮的六段提示词](docs/parallel/v0.14-prompts.md)。已复核 5 份任务与 5 份接手文本。保留本机 42035 展示 PID 35842，独立临时根 /tmp/lexi-integration-v0.13.4ad741。原版原生检查待桌面解锁时补验，无后台监控。协调停止开发写入，用户自行决定何时开窗。
+
 ## 0.13.0 · 本机集成验收记录 · 2026-12-14
 
 功能提交 46f37cc59f579b9d324879fe61b0b10f2304d241。[本机验收报告](docs/parallel/integration.md#v013-final)和[独立预览](http://127.0.0.1:42035/app)。四项均纳入，240/240、52 页、28 套 Chrome、五段升级、两轮合成恢复通过。原版 Swift 初跑时锁屏超时，保持锁屏期间已用临时可见窗口完成同一原生引擎的有限复验。未取得解锁桌面原脚本通过结果，后续可在桌面可见时原样补验。 本机临时根 /tmp/lexi-integration-v0.13.4ad741。下一步仅准备 0.14.0 提示词，不替用户开窗。以下各阶段为历史快照。

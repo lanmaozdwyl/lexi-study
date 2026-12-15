@@ -4,6 +4,8 @@
 
 总体方向、参考网站和阶段验收见 [总体计划书](PLAN.md)；接手开发前先读 [项目交接](HANDOFF.md)，再核对代码和运行状态。
 
+[本机验收证据](docs/parallel/integration.md#v013-final) · [下一轮 0.14.0 提示词](docs/parallel/v0.14-prompts.md)
+
 ## 与 Codex 配合
 
 在这个项目中使用以下方式即可，无需手动操作 Git 或数据库：
