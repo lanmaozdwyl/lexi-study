@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { demoWords } from "../lib/study-data.ts";
+import { applyPending } from "../lib/sync-engine.ts";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
 
 const origin = new URL(process.env.LEXI_APP_ORIGIN);
@@ -151,8 +152,10 @@ async function readOnly(page, label, run) {
   const before = await local();
   await page.evaluate(() => {
     window.mutations = 0;
+    window.originals = {};
     for (const key of ["setItem", "removeItem", "clear"]) {
       const original = Storage.prototype[key];
+      window.originals[key] = original;
       Storage.prototype[key] = function (...args) {
         window.mutations++;
         return original.apply(this, args);
@@ -166,7 +169,11 @@ async function readOnly(page, label, run) {
   page.off("request", request);
   page.off("console", log);
   assert.deepEqual(events, [], label);
-  assert.equal(await page.evaluate(() => window.mutations), 0);
+  assert.equal(await page.evaluate(() => {
+    Object.assign(Storage.prototype, window.originals);
+    delete window.originals;
+    return window.mutations;
+  }), 0);
   same(await local(), before, label + " storage, pending queue and history");
   console.log("PASS", label, "zero requests, console events and storage writes");
 }
@@ -239,13 +246,123 @@ async function browse(page) {
   return before;
 }
 
+async function changed(page, before, fields) {
+  await page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith("lexi-pending-v1:")));
+  await synced(page);
+  const after = await snapshot(page);
+  const operations = [...new Map(writes.splice(0).map(op => [op.id, op])).values()];
+  assert.equal(operations.length, 1);
+  const [op] = operations;
+  for (const key of Object.keys(fields)) same(op[key], fields[key], "explicit operation " + key);
+  same(after, { ...before, progress: applyPending(before.progress, [op]), revision: before.revision + 1 },
+    "only the explicit operation may affect progress and export");
+  return after;
+}
+
+async function selectOther(page, value = "known") {
+  await book(page).selectOption(custom.id);
+  await rating(page).selectOption(value);
+  await count(page, 1);
+  assert.equal(await link(cards(page), "再练一次").getAttribute("href"), "/study/" + other);
+}
+
+async function linked(page, peer, before) {
+  await selectOther(page);
+  await button(page, "收藏 allocate").tap();
+  await button(page, "取消收藏 allocate").waitFor();
+  const favorite = { type: "word-collection", wordId: other, field: "favorite", value: true };
+  const saved = await changed(page, before, favorite);
+  await peer.goto("/collection");
+  await synced(peer);
+  const entry = cards(peer).filter({ hasText: "划拨经费" });
+  await button(entry, "取消收藏 allocate").waitFor();
+  await link(cards(page), "再练一次").focus();
+  await button(entry, "模糊").tap();
+  const marked = await changed(peer, saved, mark(other, "unsure"));
+  await count(page, 0);
+  assert.ok(await panel(page).getByRole("status").evaluate(el => el === document.activeElement), "removed row focus");
+  await selectOther(page, "unsure");
+  await button(page, "取消收藏 allocate").tap();
+  await button(page, "收藏 allocate").waitFor();
+  const removed = await changed(page, marked, { ...favorite, value: false });
+  assert.equal(removed.progress.wordCollection[other].familiarity.value, "unsure");
+  same(removed.progress.words, before.progress.words, "ratings and favorites preserve schedule");
+  await peer.goto("/wordbooks/" + custom.id);
+  await synced(peer);
+  await page.context().setOffline(true);
+  await button(peer, "归档词书").tap();
+  await button(peer, "恢复词书").waitFor();
+  await count(page, 0, 3);
+  assert.equal(await book(page).inputValue(), custom.id);
+  assert.ok(await book(page).evaluate(select => select.selectedOptions[0].disabled));
+  assert.equal((await pending(peer)).length, 1);
+  await page.context().setOffline(false);
+  const archive = { type: "wordbook-update", bookId: custom.id, archived: true };
+  const hidden = await changed(peer, removed, archive);
+  await count(page, 0, 3);
+  assert.equal(await book(page).inputValue(), custom.id);
+  assert.ok(await book(page).evaluate(select => select.selectedOptions[0].disabled));
+  assert.ok(!(await page.getByRole("main").innerText()).includes(custom.name));
+  assert.ok(!(await panel(page).textContent()).includes(custom.name));
+  await page.getByRole("heading", { name: "所选词书已不可用" }).waitFor();
+  await fit(page, "archived", 390);
+  await rating(page).selectOption("");
+  await count(page, 0, 3);
+  await rating(page).selectOption("unsure");
+  await button(peer, "恢复词书").tap();
+  await button(peer, "归档词书").waitFor();
+  const restored = await changed(peer, hidden, { ...archive, archived: false });
+  await count(page, 1);
+  assert.equal(await book(page).inputValue(), custom.id);
+  assert.equal(await rating(page).inputValue(), "unsure");
+  assert.equal(await link(cards(page), "再练一次").getAttribute("href"), "/study/" + other);
+  same(restored.progress.words, before.progress.words, "archive and restore preserve mistakes");
+  console.log("PASS separate favorite, rating, unfavorite, archive, restore and focused row removal", restored.revision);
+  return restored;
+}
+
+async function scopes(page, before) {
+  await page.getByText(/两种练习都从全部 28 个/).waitFor();
+  await link(page, "巩固全部错题").tap();
+  await page.waitForURL(origin.origin + "/study?mode=mistakes");
+  await page.locator(".study-progress-row:visible").filter({ hasText: "1 / 28" }).waitFor();
+  await page.goBack();
+  await page.waitForURL("**/mistakes");
+  await defaults(page);
+  await selectOther(page, "unsure");
+  await link(page, "错词专项 · 不计分").tap();
+  await page.waitForURL(origin.origin + "/practice?scope=mistaken");
+  const scope = page.getByRole("button", { name: /^待巩固\s*28$/ });
+  assert.equal(await scope.getAttribute("aria-pressed"), "true");
+  await button(page, "看中文选英文").tap();
+  await page.getByRole("spinbutton", { name: "自定义" }).fill("1");
+  await button(page, "开始练习").tap();
+  const meaning = await page.getByRole("region", { name: "练习题" }).locator("p").first().innerText();
+  const answer = words.find(word => word.meaning === meaning);
+  assert.ok(answer);
+  const choices = page.getByRole("group", { name: "答案选项" });
+  await choices.getByText(answer.word, { exact: true }).tap();
+  await page.getByRole("heading", { name: "答对了" }).waitFor();
+  await button(page, "查看结果").tap();
+  await button(page, "答对 1").waitFor();
+  await page.goBack();
+  await page.waitForURL("**/mistakes");
+  await defaults(page);
+  same(await snapshot(page), before, "correct special answer keeps the same 28 mistakes");
+  assert.equal(writes.length, 0);
+  console.log("PASS both all-book URLs ignore filters, correct special answer leaves export unchanged");
+}
+
 const browser = await chromium.launch({ executablePath: process.env.LEXI_PWA_CHROME, headless: true });
 try {
   console.log("Chrome", browser.version());
   const primary = credentials();
   const page = await profile(browser, primary, seed);
   await open(page);
-  await browse(page);
+  const before = await browse(page);
+  const peer = await page.context().newPage();
+  const restored = await linked(page, peer, before);
+  await scopes(page, restored);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
