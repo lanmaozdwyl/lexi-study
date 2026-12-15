@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Bookmark, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
-import { usePracticeOwner } from "./focus-practice/session";
+import { readableOwner, usePracticeOwner, usePracticeSession } from "./focus-practice/session";
+import { Training } from "./focus-practice/training";
 import { FavoriteButton, ratings } from "./word-collection/controls";
-import { useAccountSync } from "@/lib/account-sync";
+import { currentAccount, useAccountSync } from "@/lib/account-sync";
+import { MAX_ROUND_SIZE, type PracticeMode } from "@/lib/focus-practice";
 import { filterMistakes, type MistakeFilters } from "@/lib/mistake-filter";
-import { useStoredProgress } from "@/lib/study-progress";
+import { previewMistakes, startMistakeRound } from "@/lib/mistake-practice";
+import { readProgress, useStoredProgress } from "@/lib/study-progress";
 import { familiarityLabels } from "@/lib/word-collection";
 import styles from "./mistake-filter/list.module.css";
 
@@ -39,6 +42,10 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
   const shown = matches.slice(0, limit);
   const remaining = matches.length - shown.length;
   const filtered = !!(bookId || rating);
+  const [mode, setMode] = useState<PracticeMode>("text");
+  const [notice, setNotice] = useState("");
+  const session = usePracticeSession(books.map(book => book.id));
+  const returning = useRef(false);
 
   const bookSelect = useRef<HTMLSelectElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -51,6 +58,9 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
     const clear = () => {
       firstNew.current = null;
       focused.current = null;
+      returning.current = false;
+      setMode("text");
+      setNotice("");
       setFilters(initial);
     };
     window.addEventListener("pagehide", clear);
@@ -61,7 +71,10 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (firstNew.current !== null) {
+    if (returning.current && !session.initial) {
+      returning.current = false;
+      summary.current?.focus();
+    } else if (firstNew.current !== null) {
       const next = list.current?.querySelectorAll("article")[firstNew.current];
       firstNew.current = null;
       (next ?? summary.current)?.focus();
@@ -73,7 +86,33 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
   });
 
   function change(next: MistakeFilters) {
+    setNotice("");
     setFilters({ ...next, limit: batch });
+  }
+
+  // The deal stays fixed across ratings and favorites. Discard it before paint
+  // when formal study clears a target or any book supplying options disappears.
+  if (session.invalidated || session.initial?.questions.some(q => !progress.words[q.word.id]?.mistaken)) {
+    session.end();
+    setNotice(session.invalidated ? "词书已归档或移除，本轮已结束。" : "本轮有词条已移出错题本，请重新选词。");
+    return null;
+  }
+  if (session.initial) return <Training initial={session.initial} ownerId={ownerId}
+    progress={progress} bookId={bookId} onExit={session.end} />;
+
+  const { available, count } = previewMistakes(progress, matches);
+  const skipped = matches.length - available;
+
+  function begin() {
+    if (!count || readableOwner() !== (ownerId ?? "guest") || (currentAccount()?.id ?? null) !== ownerId) return;
+    const round = startMistakeRound(readProgress(), filters, matches, mode);
+    if (!round || round.questions.length !== count) {
+      setNotice("筛选结果已变化，请确认可练词条后再试。");
+      return;
+    }
+    setNotice("");
+    returning.current = true;
+    session.start(round);
   }
 
   return (
@@ -118,13 +157,35 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
           </select>
         </label>
         <button type="button" className="button button-quiet" disabled={!filtered}
-          onClick={() => { setFilters(initial); bookSelect.current?.focus(); }}>
+          onClick={() => { change(initial); bookSelect.current?.focus(); }}>
           <RotateCcw size={14} aria-hidden />清除筛选
         </button>
         <p className={styles.summary} role="status" aria-atomic="true" tabIndex={-1} ref={summary}>
           <strong>命中 {matches.length} 个</strong> / 共 {total} 个待巩固
           {remaining > 0 && <span>已显示 {shown.length} 个</span>}
+          {notice && <span className={styles.notice}>{notice}</span>}
         </p>
+        {(total > 0 || missingBook) && (
+          <section className={styles.round} aria-label="筛选错题专项">
+            <div aria-live="polite">
+              <strong>可练 {available} 个 · 本轮 {count} 题</strong>
+              {available > MAX_ROUND_SIZE && <p>从全部可练词条中随机抽取，每轮最多 {MAX_ROUND_SIZE} 题。</p>}
+              {skipped > 0 && <p>跳过 {skipped} 个缺少中文提示或合适选项的词。可调整筛选或补充在用词书。</p>}
+              {count > 0 && <p>专项不计分，答对仍保留错题。收藏与自评单独保存。</p>}
+            </div>
+            <div className={styles.launch}>
+              <select aria-label="练习题型" value={mode} autoComplete="off" disabled={!count}
+                onChange={event => setMode(event.target.value as PracticeMode)}>
+                <option value="text">看中文选英文</option>
+                <option value="listen">听发音选释义</option>
+                <option value="mixed">混合练习</option>
+              </select>
+              <button type="button" className="button button-primary" disabled={!count} onClick={begin}>
+                练习筛选结果<ArrowRight size={15} aria-hidden />
+              </button>
+            </div>
+          </section>
+        )}
       </section>
       {shown.length ? (
         <div className="mistake-list" ref={list}

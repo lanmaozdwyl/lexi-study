@@ -1243,3 +1243,7 @@ reviewC 的五项离线工具均生成到新建目录（/tmp/lexi-content-trial.
 ### 合并 C · choice-review
 
 第一亲本 3ea0076989e4dfd421bc22a2390a34c6953c1242，第二亲本 049db88a973da39bd21cf90d5c447be539a2a18b。自动合并，未冲突。逐项比对暂存文件与交付，复验树 d41d11d9a7a41870de936f5bcae7b4b9bd8de4d2，mergeC/site，端口 42123，构建 vvjw0s6GmlwCB4XPHczsF。通用九项通过，单测 272/272，专项和 content-quality content-trial trial-summary review-packet example-review choice-review 通过。主目录哈希一致。
+
+### 合并 A · mistake-practice
+
+第一亲本 3dede929bd30a46917f03b8dbbc9063504c4760d，第二亲本 1c898ec0173a8e3807e4e9bf378daed2768e013b。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 dc31a474620feae8b1ab8dba6f0c974cb36e9e34，mergeA/site，端口 42121，构建 6KZC6US8_eTvYZh5Vp80t。通用九项通过，单测 277/277，专项和 mistake-filter collection-filter focus-practice practice-recap integration-v014 mistake-practice 通过。主目录哈希一致。

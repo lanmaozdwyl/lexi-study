@@ -110,3 +110,28 @@
   .practice p { flex-basis: 100%; }
   .page :global(.mistake-practice-all) { margin-bottom: 8px; }
 }
+
+.summary .notice { flex-basis: 100%; color: #79430e; font-weight: 600; }
+.round, .launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.round {
+  flex-basis: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 14px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.round > div:first-child { flex: 1 1 16rem; }
+.round p { margin: 2px 0 0; color: #43594a; font-size: 12px; }
+.launch { flex: 0 1 19rem; }
+.launch select { flex: 1 1 9rem; padding-inline: 6px; }
+.launch button { flex: 1 1 auto; padding-inline: 10px; }
+.launch button:disabled { background: #d7e2db; color: #4d6255; box-shadow: none; }
+.launch button:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 3px; }
