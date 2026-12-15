@@ -1217,3 +1217,25 @@ LEXI_LEGACY_BUILD="$ACCEPTED_ROOT/history13/site" node --experimental-default-ty
 - 0.13 归档 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4，构建 3fhhrq0LwYK-n4VotNwSW。
 
 - 0.14 归档 ef184a180ec9339e1d7cc4a8fedac6f072e17b3a，构建 2PfEDiM1Ne_lXz-Hq2UEB。
+
+<a id="v015-review"></a>
+
+### 逐项代码审阅与独立复验
+
+完成 C（choice-review）文档收尾提交 049db88 后，四个锁定头共同基线均为 ef184a180ec9339e1d7cc4a8fedac6f072e17b3a，主仓库三份受保护文件 SHA-256 一致。所有补丁（choice-review.diff、mistake-practice.diff、weekly-books.diff、book-topics.diff）均通过 git diff --check 且无越界改动，HANDOFF 均为基线尾部纯追加，原有测试、依赖、公共入口、排期、接口、账号协议、题库与外壳均无变更。
+
+- C 从 f9f13d5 至 049db88 共 5 个提交，11 个文件。固定三册 CSV 哈希，按 D/S/W 行号与 choiceOrder(word.id) 实际作答顺序生成离线单 HTML，题面与答案核对页分别挂载并校验打印分页、手写栏与 A4 边距，排除 11 份改稿与站点产物标记。
+- A 从 9368fff 至 1c898ec 共 4 个提交，7 个文件。从全部筛选命中可练在用错题开练内存不计分专项，在用全目录供干扰项、仅目标限筛选；跨标签消错或归档失效立即中止，主动收藏与自评独立保存，返回保留原筛选和批次。
+- B 从 c2144e2 至 0c82455 共 4 个提交，10 个文件。沿用 reportHistory 真实日历日期按词条 ID、当前书名和在用目录分组展开每周练习，全周总计只计一次，归档及未知历史只列合计不泄露内容，共用列表保持只读且零额外请求。
+- D 从 1127c5a 至 eb7fe32 共 4 个提交，7 个文件。按原有 unit 与搜索、状态筛选取交集并保留原书顺序，改条件重置分批上限，换页/换号/过期清空，保持整书导出与原有学习范围不变。
+
+四个锁定提交分别 git archive 到 reviewC、reviewA、reviewB、reviewD，离线安装并执行 npm test、专项单测、lint、52/52 生产构建、tsc、五项 test:*（模拟 AI）及串行 Chrome 159（每套前后核对外壳 4 文件 SHA-256）。
+
+|任务|精确 HEAD|目录及端口|构建 ID|总单测 / 本项|串行 Chrome|哈希数|
+|---|---|---|---|---|---|---|
+|C · choice-review|049db88a973da39bd21cf90d5c447be539a2a18b|reviewC / 42113|NqhI9mXCZXB_WZH5HQEgr|272 / 7|content-quality content-trial trial-summary review-packet example-review choice-review|48|
+|A · mistake-practice|1c898ec0173a8e3807e4e9bf378daed2768e013b|reviewA / 42111|0Ps9AMz2VaNAmBwtTwAhW|270 / 5|mistake-filter collection-filter focus-practice practice-recap integration-v014 mistake-practice|48|
+|B · weekly-books|0c8245565a77c5e5a8742ba7b70c9b8bf8b60c30|reviewB / 42112|d96T81MD1-hkk2tYzzQdE|270 / 5|study-reports report-overlap study-planner due-breakdown integration-v014 weekly-books|48|
+|D · book-topics|eb7fe32702400d00777cfec42e3ecd9338153c8d|reviewD / 42114|FYoh8RmjprnhVNnVZrqGG|272 / 7|study-framework content-expansion content-quality word-audio import-overlap integration-v014 book-topics|56|
+
+reviewC 的五项离线工具均生成到新建目录（/tmp/lexi-content-trial.qgfCKw、/tmp/lexi-trial-summary.srY5ST、/tmp/lexi-review-packet.cmyOwS、/tmp/lexi-example-review.qlyFmh、/tmp/lexi-choice-review.UYPHcC）并通过隔离扫描与 278 页（18 + 108 + 152）A4 PDF 核验（最小边距 13.90 mm）。四项均可纳入，下一步按 C、A、B、D 逐项合并与暂存树复测。
