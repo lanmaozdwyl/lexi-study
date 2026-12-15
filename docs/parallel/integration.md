@@ -1094,3 +1094,7 @@ final/site 唯一测试服务 42106，启动 PID 78759，独立 final/database�
 ~~~
 
 独立展示另行从同一功能提交导出 show/site，构建 Rq5dEBI_7Ytgk61UUPjYs，待启用。WIP，当前浏览器和后续阶段查看 regression.log、final/results、final/verified 与进程归属。不能重复执行历史现场脚本。
+
+### 使用说明与计划
+
+更新 README 的本机使用流程、同形词比较规则、错题筛选与全量按钮范围、到期批次口径、工作表文档入口和验收方法。PLAN 按已纳入范围更新，保留真机、审校和恢复边界。独立展示端口预留 42105，服务实际情况以后续记录为准。
