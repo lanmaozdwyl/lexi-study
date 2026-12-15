@@ -1036,3 +1036,7 @@ C 的四个工具均另建专用新根并通过隔离扫描，见 reviewC/toolpa
 ### 合并 A · mistake-filter
 
 第一亲本 eddc3d2cc0cb08349e2276f5fe2dcbac19e230e3，第二亲本 44f57bae7edc1559925819f43b57b46f1dc44bfe。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 ea7cc87462f293711a339aa9f1db7d58d0db4d3b，mergeA/site，端口 42121，构建 ecq5WK2_zUzFebjtbrg0E。通用九项通过，单测 254/254，专项和 study-framework word-collection collection-filter focus-practice integration-v013 mistake-filter 通过。主目录哈希一致。
+
+### 合并 B · due-breakdown
+
+第一亲本 a86e42f8ac0b74375b96deabce71a3af82fb6247，第二亲本 b94adf6aaca017aa709bd721e680e012bc841435。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 99ab9716342a362bd67d44f080f1c55a79eb03a3，mergeB/site，端口 42122，构建 to9gspVZkMWwEZFmdH7Vs。通用九项通过，单测 260/260，专项和 study-planner study-reports report-overlap integration-v013 due-breakdown study-framework spelling-review 通过。主目录哈希一致。

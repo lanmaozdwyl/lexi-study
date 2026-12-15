@@ -1,50 +1,80 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarClock, ChartNoAxesColumn, ChevronRight, RotateCcw } from "lucide-react";
+import { useEffect, useReducer, useState } from "react";
+import { ArrowRight, ArrowUpRight, CalendarClock, ChartNoAxesColumn, ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
+import { dueBreakdown, nextReviewChange } from "@/lib/due-breakdown";
 import { catalogBooks, catalogWords } from "@/lib/study-catalog";
-import { getBookStats, getProgressStats, type StudyProgress } from "@/lib/study-engine";
+import { dateKey, getBookStats, getProgressStats, type StudyProgress } from "@/lib/study-engine";
 import { reviewPlan, studyAction, studyHistory } from "@/lib/study-insights";
 import { useStoredProgress } from "@/lib/study-progress";
+import { DueGroup } from "./due-breakdown/due-group";
+import { usePracticeOwner } from "./focus-practice/session";
 import { SpellingRecords } from "./spelling-records";
 import styles from "./study-stats.module.css";
 
 export function StudyStats() {
   const sync = useAccountSync();
+  const owner = usePracticeOwner();
   const progress = useStoredProgress();
   if (sync.phase === "loading") return <div className="empty-state" role="status">正在读取学习记录…</div>;
-  return <Report key={sync.account?.id ?? "guest"} progress={progress} />;
+  if (sync.phase === "expired" || owner !== (sync.account?.id ?? "guest")) return <>
+    <section className="empty-state" role="status">
+      <h1>学习空间已变化</h1>
+      <p>请重新登录后查看学习统计和复习日历。</p>
+      <Link href="/account" prefetch={false} className="button button-primary">前往账号与同步</Link>
+    </section>
+    <SpellingRecords progress={progress} />
+  </>;
+  return <Report key={owner} progress={progress} />;
 }
 
 function Report({ progress }: { progress: StudyProgress }) {
   const [range, setRange] = useState<7 | 30>(7);
   const [selected, setSelected] = useState("");
   const [reviewDay, setReviewDay] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const [, refresh] = useReducer(count => count + 1, 0);
   const now = new Date();
   const stats = getProgressStats(progress, now);
   const history = studyHistory(progress, range, now);
   const plan = reviewPlan(progress, now);
+  const { current, later } = dueBreakdown(plan);
+  const changeAt = nextReviewChange(now, plan.next);
+
+  // The shared 30-second clock can miss a due instant or a short focus change.
+  useEffect(() => {
+    const timer = window.setTimeout(refresh, Math.max(0, changeAt - Date.now()));
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  });
+
   const action = studyAction(progress, now);
   const currentDay = history.series.find(day => day.key === selected) ?? history.series[range - 1];
   const scheduled = plan.days.find(day => day.key === reviewDay) ?? plan.days.find(day => day.ids.length) ?? plan.days[0];
   const max = Math.max(1, ...history.series.map(day => day.ids.length));
-  const visible = new Set(catalogWords(progress, false).map(word => word.id));
-  const words = new Map(catalogWords(progress).map(word => [word.id, word]));
-  const due = new Set(plan.due.map(word => word.id));
+  const words = new Map(catalogWords(progress, false).map(word => [word.id, word]));
+  const known = new Set(catalogWords(progress).map(word => word.id));
+  const due = new Set([...current, ...later]);
   const books = catalogBooks(progress).sort((a, b) => Number(b.id === progress.activeWordbook) - Number(a.id === progress.activeWordbook));
   const nextTime = plan.next && new Intl.DateTimeFormat("zh-CN", {
     month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
   }).format(new Date(plan.next));
 
   function wordLinks(ids: string[]) {
-    return <div className={styles.words}>{ids.map(id => {
+    return <div className={styles.words}>{ids.map((id, index) => {
       const word = words.get(id);
-      if (!word) return null;
-      return visible.has(id)
+      return word
         ? <Link key={id} href={"/words/" + id} prefetch={false}>{word.word}<ArrowUpRight size={12} /></Link>
-        : <span key={id}>{word.word} · 已归档</span>;
+        : <span key={id}>历史词条 {index + 1} · {known.has(id) ? "已归档" : "暂不可用"}</span>;
     })}</div>;
   }
 
@@ -58,7 +88,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           <nav className="stats-links" aria-label="学习记录快捷入口">
             <a href="#spelling">拼写记录与分组重练 ↓</a>
             <Link href="/reports">学习报告 · 每日回顾与两周对照 <ArrowUpRight size={14} /></Link>
-            <Link href="/collection">查看已收藏的 {Array.from(visible).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词，筛选后练习 <ArrowUpRight size={14} /></Link>
+            <Link href="/collection">查看已收藏的 {Array.from(words.keys()).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词，筛选后练习 <ArrowUpRight size={14} /></Link>
           </nav>
         </div>
         <Link className="button button-primary" href={action.href}>{action.label}<ArrowRight size={16} /></Link>
@@ -102,14 +132,32 @@ function Report({ progress }: { progress: StudyProgress }) {
 
         <section className={"panel " + styles.section} aria-labelledby="plan-heading">
           <h2 id="plan-heading"><CalendarClock size={19} />复习日历</h2>
-          <div className={styles.review}>
-            <span>现在可复习</span>
-            <strong>{plan.due.length} <small>词</small></strong>
-            <p>{nextTime ? "下一批将于 " + nextTime + " 到期" : plan.due.length ? "所有已排期的词都已到期" : "学过的词会按答题情况安排复习"}</p>
-            {plan.batch.length < plan.due.length && <p>本轮复习 {plan.batch.length} 词，剩下 {plan.due.length - plan.batch.length} 词可继续分轮复习。</p>}
-            <Link className="button button-light" href={plan.due.length ? "/study?mode=review-all" : "/mistakes"}>
-              <RotateCcw size={15} />{plan.due.length ? "跨词书复习" : "查看错题本"}
-            </Link>
+          <div className={styles.reviewCard}>
+            <div className={styles.review}>
+              <span>现在可复习</span>
+              <strong>{due.size} <small>词</small></strong>
+              <p>{nextTime ? "下次新增到期词 · " + nextTime : due.size ? "所有已排期的词都已到期" : "学过的词会按答题情况安排复习"}</p>
+              <Link className="button button-light" href={due.size ? "/study?mode=review-all" : "/mistakes"}>
+                <RotateCcw size={15} />{due.size ? "跨词书复习" : "查看错题本"}
+              </Link>
+            </div>
+            <button type="button" className={styles.dueToggle} aria-expanded={expanded} aria-controls="due-details"
+              onClick={() => setExpanded(!expanded)}>
+              <span>{expanded ? "收起" : "查看"}到期明细</span>
+              <span>本轮 {current.length} · 后续 {later.length}</span>
+              <ChevronDown size={16} />
+            </button>
+            <div id="due-details" hidden={!expanded} className={styles.details}>
+              {expanded && <>
+                <p>统计截至本机 <time dateTime={now.toISOString()}>{dateKey(now)} {now.toTimeString().slice(0, 8)}</time></p>
+                <p>{progress.studyPlan?.strategy === "priority" ? "重点优先" : "按到期时间排序"} · {progress.studyPlan?.reviewLimit
+                  ? "每轮最多 " + progress.studyPlan.reviewLimit + " 词" : "每轮不限词数"}</p>
+                <DueGroup title="本轮优先" ids={current} words={words} />
+                <DueGroup title="后续批次" ids={later} words={words} />
+                <p>{later.length ? "后续词也已到期，完成本轮后可继续复习。"
+                  : current.length ? "本轮已包含全部到期词。" : "暂无到期词。可在下方查看未来 7 天的安排。"}</p>
+              </>}
+            </div>
           </div>
           <h3>接下来 7 天</h3>
           <div className={styles.calendar} role="group" aria-label="未来到期日期">

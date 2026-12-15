@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.14.0 · 已纳入 B · due-breakdown
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeB 复验通过，单测 260/260。见[集成记录](docs/parallel/integration.md#v014-review)。下一步为 D。
+
 ## 0.14.0 · 已纳入 A · mistake-filter
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeA 复验通过，单测 254/254。见[集成记录](docs/parallel/integration.md#v014-review)。下一步为 B。
@@ -665,3 +669,12 @@ npm run dev
 - f8bcf18 后收紧手机首屏，保留命中、总数与 44px 触控区域。probe13 完整通过，新增结果区截图，42101 已停。WIP，待固定提交独立复验。
 - 功能与测试 ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10 已独立归档至临时根 final/site。通用九项、单测 245/245、专项 5/5、构建 52/52 均通过，仅模拟 AI。WIP，待同一构建六套串行 Chrome 复验。
 - **窗口 A 已通过本机验收，停止开发写入，等待总协调审阅。** 功能和测试 ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10，后续仅文档，最终提交用 git rev-parse codex/mistake-filter 核对。独立归档通用九项、245/245 单测、专项 5/5、构建 52/52、六套串行 Chrome、外壳 48/48 和 59 张截图文件均已核验。正式离线答对立即消错，专项不消错。原生下拉方向键、实机和 Safari 未验。42101 已停，无遗留服务，主树三项哈希未变。详见[最终记录与复验边界](docs/parallel/mistake-filter.md#mistake-filter-final)，临时根 /tmp/lexi-mistake-filter.qAkdsJ。
+
+## 0.14.0 · 窗口 B · due-breakdown
+
+- 2026-12-14 洛杉矶，已从 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4 新建并挂接 /Users/lanmao/.codex/worktrees/due-breakdown/lexi-study，分支 codex/due-breakdown。独立根 /tmp/lexi-due-breakdown.ljEZZH，临时库 database，127.0.0.1:42102 空闲，未启动。见[复习日历任务报告](docs/parallel/due-breakdown.md)。WIP，下一步独立离线安装、核读现有计划和日历，开发到期明细。尚未运行测试。
+- 初始化 e979ae6 后分组和刷新时点专项三个时区各 6/6，原学习引擎、日历、计划合跑 31/31，定向 lint、类型通过。已独立离线安装。WIP，下一步接入统计界面，核验账号可见性与浏览器行为。
+- 分组提交 605291b。日历明细、到期刷新和账号访问检查已接入，详情无预取。定向 lint、tsc、构建 52/52 和三宽度 Chrome 游客触控与键盘初验通过，已停 42102。WIP，继续双账号、断网、只读对照和整体验收。
+- 页面 09e7442 后浏览器专项通过。首次过早冻结时钟导致等待超时，改为页面就绪后再暂停并两次通过。8 段零请求零写入，双标签双账号、复习 6 题和离线补传 1 题、完整进度与下载均核实。42102 已停。WIP，下一步独立归档全验。
+- 代码和专项固定为 354b5aad07f0491a91f8d4aa28bef5818f006163。独立归档 final/site 的 246/246、专项 6/6、相关 39/39、lint、构建 52/52、类型、API、词库、内容、质量、本地模拟 AI 通过。见临时根 logs/final/results。WIP，下一步同一独立归档串行浏览器复验。
+- **窗口 B 已完成本机验收，停止开发写入，交协调窗口独立审阅。** 最终代码与测试 354b5aad07f0491a91f8d4aa28bef5818f006163，后续仅报告和交接。用 git rev-parse codex/due-breakdown 核准交接提交。[最终报告](docs/parallel/due-breakdown.md#due-final)记录 /stats 到期明细、分组和完整证据。七套 Chrome 串行通过，外壳哈希 56/56，52 张截图。额外 508 词同刻到期、同页时区跨年通过。日志和截图在 /tmp/lexi-due-breakdown.ljEZZH 的 logs 与 shots。42102 已释放，无本窗口常驻服务。主树三项哈希一致。真机及 Safari 未验，未动正式库、合 main、推送或发布。
