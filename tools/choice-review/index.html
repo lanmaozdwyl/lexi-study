@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>词舟 · 选择题审校工作表</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header class="brand screen">
+    <svg aria-hidden="true" width="33" height="33" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="#15544c"/>
+      <path fill="#fffdf4" d="M19 6 7 23h12zm3 6v11h10zM6 26h28l-6 6H12z"/>
+      <path stroke="#ffbb76" stroke-width="2.5" d="M22 6v4"/>
+    </svg>
+    <strong>词舟</strong><span>内容审校</span>
+    <span class="offline">本机离线</span>
+  </header>
+  <main>
+    <div class="intro screen">
+      <div>
+        <h1>选择题审校工作表</h1>
+        <p>先打印题面，圈出可能成立的选项，在纸上记录难度与修改意见。切换到答案核对页，按相同题号复核。</p>
+      </div>
+      <svg class="sketch" aria-hidden="true" viewBox="0 0 232 116" fill="none" stroke="#205f56" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="103" cy="57" r="53" fill="#f4dfa6" stroke="none"/>
+        <path d="M16 102h186" opacity=".35"/>
+        <g transform="rotate(-7 108 55)">
+          <rect x="50" y="16" width="106" height="83" rx="6" fill="#83c7b4"/>
+          <rect x="45" y="10" width="106" height="83" rx="6" fill="#fffef9"/>
+          <path d="M59 26h72M59 35h54" stroke-width="3"/>
+          <g fill="#e3f4eb">
+            <circle cx="65" cy="51" r="5"/><circle cx="65" cy="72" r="5"/>
+            <circle cx="110" cy="51" r="5"/><circle cx="110" cy="72" r="5"/>
+          </g>
+          <path d="M76 51h16M76 72h16M121 51h16M121 72h16"/>
+        </g>
+        <path d="M141 84l6-19 43-48q7-5 15 9l-44 49z" fill="#ee9859"/>
+        <path d="M147 65l14 10m22-50 14 10m-53 41 5 4"/>
+      </svg>
+    </div>
+    <section class="controls screen" aria-label="筛选与打印">
+      <div class="filters">
+        <label>词书<select id="book" autocomplete="off"><option value="">全部词书</option></select></label>
+        <label>主题<select id="topic" autocomplete="off"><option value="">全部主题</option></select></label>
+        <label>题号<input id="code" type="search" autocomplete="off" spellcheck="false" placeholder="如 D05 或 05"></label>
+        <button id="clear" type="button">清空筛选</button>
+      </div>
+      <div class="selection">
+        <div class="modes" role="group" aria-label="选择打印内容">
+          <button type="button" id="questions" aria-pressed="true">题面</button>
+          <button type="button" id="answers" aria-pressed="false">答案核对页</button>
+        </div>
+        <div role="status" aria-atomic="true">
+          <strong>打印范围</strong><b id="count"></b>
+          <span id="range"></span>
+        </div>
+        <button id="print" type="button">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/>
+          </svg>
+          <span id="action">打印题面</span>
+        </button>
+      </div>
+    </section>
+    <noscript>请在允许 JavaScript 的本机浏览器中打开此文件。</noscript>
+    <p class="empty" hidden>没有符合条件的题目。请核对题号与词书、主题，或清空筛选。</p>
+    <div id="results" aria-label="审校题目"></div>
+    <button class="screen" type="button" id="back" hidden>↑ 回到筛选</button>
+  </main>
+  <template id="entry">
+    <article>
+      <div class="source"><b class="number"></b><span class="origin"></span><span class="line"></span></div>
+      <h2 lang="en"></h2>
+      <p class="context" lang="en"></p>
+      <p class="prompt"></p>
+      <ol class="choices" aria-label="练习选项"></ol>
+      <div class="notes" aria-label="纸面手写栏">
+        <div>多解与依据</div><div>难度</div><div>修改意见</div>
+      </div>
+    </article>
+  </template>
+  <template id="key">
+    <article class="key">
+      <div class="source"><b class="number"></b><span class="origin"></span><span class="line"></span></div>
+      <h2><span lang="en"></span><strong class="answer"></strong></h2>
+      <p class="others"></p>
+      <p class="explanation"></p>
+    </article>
+  </template>
+  <script type="module">__SCRIPT__</script>
+</body>
+</html>

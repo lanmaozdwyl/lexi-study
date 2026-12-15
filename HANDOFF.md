@@ -740,3 +740,5 @@ npm run dev
 [任务报告](docs/parallel/choice-review.md)。在 /Users/lanmao/.codex/worktrees/choice-review/lexi-study 从 ef184a1 新建独立分支 codex/choice-review，预留 42113。只新增离线选择题工具、脚本、测试和文档。下一步对齐原题与选项顺序，尚未验收。
 
 0.15.0 C 已通过 150 题、600 个选项的行号与作答顺序核对。下一步生成独立工作表并验证打印与浏览器。
+
+0.15.0 C 单文件初版已生成，专项 7/7。先生成 Next 类型后通过 tsc，详见任务报告。离线及生产回归进行中。
