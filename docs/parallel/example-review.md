@@ -39,3 +39,49 @@
 生成器提交 889624e。新增 tests/example-review-browser.mjs、docs/example-review.md。用下节共同环境在本树执行 `node --experimental-default-type=module --experimental-strip-types tests/example-review-browser.mjs --root "$ROOT"`，Chrome 159.0.8154.59 断网。logs/preview-1.log 与 .before/.after，四文件前后 8/8 一致。证据 browser-ZtGqil，18 张截图及 5 份 PDF。三种宽度实际逐题对照两句、词义、题号与出处、标记和四栏，遍历 15 主题与三册，检查重置、冲突、刷新、触控与键盘、D01、W50、S06 撇号、W34 长句。无溢出或意外请求，Cookie、本地及会话存储、IndexedDB、Cache Storage 均为空。按钮以拦截 window.print 计数，另用 Chrome page.pdf 实际打印，未打开系统打印对话框。
 
 pdfinfo 与 pdftoppm 核对 A4，首张、长句等肉眼复核。首次 pdf-check.py 文本比对遇到 PDF 字体映射的“⻚”与“页”不同，pdfminer 另有 FontBBox 警告。保留原脚本和 logs/preview-pdf.log。对四个部首形式做等价转换后，pdf-verify.py 逐页按坐标比对页码、范围、实际题号、CSV 行号、词义、原句、补句、四栏文字及横线，108 页全过，最小实测距离约 13.9 mm。见 logs/preview-pdf-2.log。只调整本机校验程序，没有替换 PDF 或放宽内容检查。轮数本地估计 30。待从本阶段提交独立归档，复测通用项、四种工具扫描与五套串行 Chrome。
+
+## 四 · 独立生产构建、通用检查与隔离
+
+功能与测试固定为 `e175507b1fb90709e231caf0d4a8e21a8af2a41e`。从此提交导出到本轮全新 site。两套 node_modules 互相独立。生产构建 ID Lxa6m6Dl52omqbcmK0Z4U，52/52。npm test 249/249，失败、跳过均 0。本任务 9/9，五专项 41/41，均包含在总数内。lint、tsc --noEmit、API（脚本自选回环 57117，合成库及临时备份）、词书、内容、质量与仅注入本地响应的 AI 测试全过。旧 test:content 只含前两册 100 条补句，test:quality 才覆盖 150 词 300 句。扫描顺序为原盲测 1026，汇总、清单、工作表各 1035 个文件，均未匹配隔离标记。日志在根目录 logs/status、各检查同名 .log、scan-*.log。未在已有服务目录构建。
+
+### 参数与复验
+
+下列为实际参数，按依赖顺序整理。重跑需换新根与空闲端口，不覆盖保留的证据。先在任务树执行。首次 --out 与外壳基准在第二阶段完成，预验直接使用本树，生产复测切到 site。旧工具实际另开三个全新根，生成与通用检查互不依赖。
+
+```sh
+set -e
+export ROOT=/tmp/lexi-example-review.bCWSY5 LEXI_ISOLATED_PREVIEW=1 NEXT_TELEMETRY_DISABLED=1
+export LEXI_DATA_DIR="$ROOT/database" LEXI_APP_ORIGIN=http://127.0.0.1:42103 LEXI_PWA_ORIGIN=http://127.0.0.1:42103
+export LEXI_PWA_PLAYWRIGHT=/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright LEXI_PWA_CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' LEXI_V4_PUBLIC="$ROOT/history9/public"
+node --experimental-default-type=module --experimental-strip-types scripts/build-example-review.mts --out "$ROOT"
+mkdir "$ROOT/history9" "$ROOT/database" "$ROOT/logs"
+git archive e51d8eb583ccb77ba6390f00889b4b0f1a35e996 public | tar -x -C "$ROOT/history9"
+shasum -a 256 public/sw.js public/offline.html public/offline-store.js public/offline-study.js > "$ROOT/logs/shell.reference"
+mkdir "$ROOT/site"
+git archive e175507b1fb90709e231caf0d4a8e21a8af2a41e | tar -xf - -C "$ROOT/site"
+unset LEXI_AI_API_KEY LEXI_AI_MODEL LEXI_AI_BASE_URL LEXI_QUALITY_LEGACY
+export LEXI_QUALITY_SHOTS="$ROOT/quality-shots"
+cd "$ROOT/site"
+npm ci --offline --no-audit --no-fund
+export TRIAL=/tmp/lexi-content-trial.m28Uvq SUMMARY=/tmp/lexi-trial-summary.xxe9jE PACKET=/tmp/lexi-review-packet.cD8fBX
+node --experimental-default-type=module --experimental-strip-types scripts/build-content-trial.mts --out "$TRIAL"
+node --experimental-default-type=module --experimental-strip-types scripts/build-trial-summary.mts --out "$SUMMARY"
+node --experimental-default-type=module --experimental-strip-types scripts/build-review-packet.mts --out "$PACKET"
+npm test
+node --experimental-default-type=module --experimental-strip-types --test tests/example-review.test.ts
+node --experimental-default-type=module --experimental-strip-types --test tests/content-quality.test.ts tests/content-trial.test.ts tests/trial-summary.test.ts tests/review-packet.test.ts tests/example-review.test.ts
+npm run lint
+npm run build
+node node_modules/typescript/bin/tsc --noEmit
+npm run test:api
+npm run test:wordbooks
+npm run test:content
+npm run test:quality
+npm run test:ai
+node --experimental-default-type=module --experimental-strip-types scripts/verify-content-trial-build.mts
+node --experimental-default-type=module --experimental-strip-types scripts/build-trial-summary.mts --check-build
+node --experimental-default-type=module --experimental-strip-types scripts/build-review-packet.mts --check-build
+node --experimental-default-type=module --experimental-strip-types scripts/build-example-review.mts --check-build
+```
+
+临时根选择命令为 `mktemp -d /tmp/lexi-代号.XXXXXX`，代号依次为 example-review、content-trial、trial-summary、review-packet。轮数本地估计 35。尚无本任务常驻进程。下一步仅为原质量浏览器短时起回环服务，接着按序复验四个独立工具，检查截图、外壳和 PDF。
