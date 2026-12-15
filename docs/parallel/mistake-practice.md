@@ -7,3 +7,7 @@
 临时根 /tmp/lexi-mistake-practice.Ql2lic，库在其 database 目录，env 保存了本机验证的路径和变量。仅 TASK 测试使用 127.0.0.1:42111，开工时未监听。主树原有修改只查哈希，见 main.sha，原外壳哈希见 shell.sha。旧版 public 来自 e51d8eb。旧展示与正式数据均保留。开发中断须核对停写后复用本目录和分支。
 
 目标是从全部筛选命中错题开始本页内存专项，保持原练习和同步不变。重点检查跨标签消错和归档导致题目或选项失效，保留条件与列表批次，练习答对不改进度，用户主动收藏或自评独立保存。下一步读共享专项与错题模块，开发单测、页面与浏览器回归。尚未验收。
+
+## 范围与题量
+
+已读 Next.js 的 use-client 和 CSS Modules 指南。npm ci --offline --no-audit --no-fund 完成，现有 ESLint 同级依赖告警见 ci.log。沿用 filterMistakes、prepareCards、roundSize 和 startRound。对同数量但不同词条的跨标签替换拒绝直接开练。选项来自全部在用词书，目标只从筛选命中中抽取。单测 5/5 通过，含 101 个词随机抽 100、共享词、同形异义、归档、不可练、跨标签变更和重练无写入。见 unit.log。下一步接入本页交互。
