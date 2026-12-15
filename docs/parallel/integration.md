@@ -950,18 +950,28 @@ regression.py 已完成 28 套后，额外系统状态查询把字典当数组�
 
 ## 0.13.0 本机验收与交付 · 2026-12-14
 
-四项均纳入，无暂缓。协调在 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study 的 codex/integration-v0.13 从 fc1a4f97e0a3a66d369a71d769f63f03d7c88787 开始。功能与测试提交 46f37cc59f579b9d324879fe61b0b10f2304d241。本节所在提交为本轮本机验收保存点，准确 SHA 可用 git log --first-parent --grep="close 0.13 local acceptance" -1 --format=%H 查询。所有后续提示词仅写文档。
+四项均纳入，无暂缓。协调在 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study 的 codex/integration-v0.13 从 fc1a4f97e0a3a66d369a71d769f63f03d7c88787 开始。功能与测试提交 46f37cc59f579b9d324879fe61b0b10f2304d241。首份验收记录保留锁屏限制。解锁后复验通过，最终基线用 git log --first-parent --grep="confirm unlocked 0.13 acceptance" -1 --format=%H 查询。所有后续提示词仅写文档。
 
 [四个停写聊天、任务根和主目录哈希](#v013-start) · [逐项复验](#v013-review) · [功能与初验](#v013-feature) · [五段升级、通用和双恢复](#v013-regression) · [合并双亲、完整浏览器与展示服务](#v013-browser)。仅协调树有合并提交。四次合并态单测分别为 223、228、233、240；A、B、D 只有 HANDOFF 追加冲突，双方原文均已核对保留。
 
-最终构建 240/240、52/52、28 套串行 Chrome、224 项 Chrome 外壳哈希、三工具生成与隔离、五段实升、两次合成恢复均通过。原版 Swift 初跑时锁屏超时，保持锁屏期间已用临时可见窗口完成同一原生引擎的有限复验。未取得解锁桌面原脚本通过结果，后续可在桌面可见时原样补验。 无手机实机、Safari、真人内容审校、实体打印、真实 AI、正式恢复、异地备份或线上验证结论。保持代码、临时库、验收证据与主目录三项原文件分开。复验 PID 见各临时子目录 *.pid，均已结束，仅保留 show/server.pid 35842（42035）。旧 3000 和 41961 保持原样。未操作正式库、切站、合 main、推送、发布或移除工作树。
+最终构建 240/240、52/52、28 套串行 Chrome、224 项 Chrome 外壳哈希、三工具生成与隔离、五段实升、两次合成恢复均通过。原版 Swift 初跑时锁屏超时，保持锁屏期间已用临时可见窗口完成同一原生引擎的有限复验。解锁后原版复测通过，见[解锁复验](#v013-unlocked)。无手机实机、Safari、真人内容审校、实体打印、真实 AI、正式恢复、异地备份或线上验证结论。保持代码、临时库、验收证据与主目录三项原文件分开。复验 PID 见各临时子目录 *.pid，均已结束，仅保留 show/server.pid 35842（42035）。旧 3000 和 41961 保持原样。未操作正式库、切站、合 main、推送、发布或移除工作树。
 
 当前 [首页](http://127.0.0.1:42035/app) · [生词本](http://127.0.0.1:42035/collection) · [周报](http://127.0.0.1:42035/reports) · [离线准备](http://127.0.0.1:42035/wordbooks#offline)。本地展示库只用合成账号。真实浏览器截图在本树 data/preview-0130，原图保留在 /tmp/lexi-integration-v0.13.4ad741/show/shots-integration-v013。独立清单从[文档](../review-packet.md)进入，离线文件不进入站点。下一步先做真人盲测和手机连续学习验证，另备下一轮可复制提示词。
 
-### 交接与下一轮
+### 首次交接记录（原生解锁复验前）
 
-本机验收固定提交 d3fc49ef9f81ae272b03d3ef33424b04c94e8403。仅文档后续，下一轮[提示词](v0.14-prompts.md)位于 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study/docs/parallel/v0.14-prompts.md。用户自行开窗，四项为 mistake-filter、due-breakdown、example-review、import-overlap。总协调 integration-v0.14 只在四份明确停写后审阅。中断复用原工作树。没有启动任何下一轮任务。
+本机验收初始记录 d3fc49ef9f81ae272b03d3ef33424b04c94e8403。仅文档后续，下一轮[提示词](v0.14-prompts.md)位于 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study/docs/parallel/v0.14-prompts.md。用户自行开窗，四项为 mistake-filter、due-breakdown、example-review、import-overlap。总协调 integration-v0.14 只在四份明确停写后审阅。中断复用原工作树。没有启动任何下一轮任务。
 
 Chrome 断网验证本树 data/parallel-014/index.html，在 320、390、1280 宽度无横向溢出。模拟剪贴板五项任务和五个代号接替文本逐一匹配六段原文与十份 txt，拒绝权限时自动展开选中全文。看 copy-test.log。该复制页、预览截图与构建都是本地生成物，不随 Git 归档，完整文字在仓库 Markdown。收尾核对主目录三项原 SHA-256、四个开发头与验收祖先，展示实际目录和回环监听。原生检查两轮等候桌面仍锁屏，未保留等待进程。原版解锁后可从 46f37cc 归档再跑 tests/mobile-offline-webkit.swift，仍须独立端口和库。
 
 协调停止开发写入。保留 42035 预览及所有已有工作树、分支、失败日志和临时数据。
+
+<a id="v013-unlocked"></a>
+
+### 解锁后完整验收 · 2026-12-14
+
+收尾复查发现桌面已解锁。复用 final/site 原生产构建 c060xxWHmllinKscZYs5Q 与原版 tests/mobile-offline-webkit.swift 编译得到的 final/wk，端口 42036。确认 Swift 源文件与 0.12 基线及最终归档逐字节相同。没有临时窗口改动、动画帧替代或测试断言变更。重试前、运行时和退出后都为控制台会话且未锁屏。首轮锁屏失败仍保留，最终原版复测退出 0。
+
+证据为 native-unlocked.log、final/webkit-1797304901.log、final/results 与 final/verified。原生游客词书、长词和长句、320/390/844/1280、24px 字号、键盘 1、焦点、待传与刷新续答全部通过。原脚本仅对本地合成练习模拟断网，不包含 Safari、手机系统安装或 WebKit 的真实断网服务工作线程验证。测试服务随脚本结束，42035 展示保留。
+
+本提交为最终完整验收基线，替代解锁前 d3fc49e 的临时交接基线。此前提示词材料在下一文档提交统一切换，未启动下一轮任务。

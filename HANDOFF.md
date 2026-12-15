@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 桌面解锁后原生复验通过，完整验收已完成
+
+[最终验收](docs/parallel/integration.md#v013-unlocked) 已在原构建、原 Swift 脚本补验通过。保留先前锁屏失败记录与独立预览 42035。下方“待解锁”仅为历史状态。下一步用本次提交刷新 0.14.0 的六段提示词。
+
 ## 0.13.0 · 交接完成 · 0.14.0 尚未启动
 
 固定验收提交 d3fc49ef9f81ae272b03d3ef33424b04c94e8403，功能 46f37cc59f579b9d324879fe61b0b10f2304d241。工作树 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study，codex/integration-v0.13。见[完整报告及 WKWebView 限制](docs/parallel/integration.md#v013-final)和[下一轮的六段提示词](docs/parallel/v0.14-prompts.md)。已复核 5 份任务与 5 份接手文本。保留本机 42035 展示 PID 35842，独立临时根 /tmp/lexi-integration-v0.13.4ad741。原版原生检查待桌面解锁时补验，无后台监控。协调停止开发写入，用户自行决定何时开窗。

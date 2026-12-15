@@ -238,7 +238,7 @@ node --experimental-default-type=module --experimental-strip-types --test tests/
 
 [复验明细与准确历史提交](docs/parallel/integration.md#v013-regression)及[浏览器和原生限制](docs/parallel/integration.md#v013-browser)。从功能提交 46f37cc 单独导出，240 项单测、52 页、lint、类型、API、内容、模拟 AI、两次合成库恢复和 0.8 到 0.13 的五段实升均通过。使用原始目标版本脚本分别显式设置 LEXI_LEGACY_BUILD，0.13 的新用例为 [upgrade-v013](tests/upgrade-v013.mjs)。
 
-在无人使用的生产归档中串行运行原 23 套 Chrome，再依次运行 collection-filter、report-overlap、review-packet、queue-observer、[integration-v013](tests/integration-v013-browser.mjs)。28 套通过，外壳核对 224 次。独立工具生成和测试参数见[审校清单](docs/review-packet.md)。原生 WKWebView 原脚本遇锁屏，临时窗口报告可见时原断言通过。详细边界见[最终记录](docs/parallel/integration.md#v013-final)。
+在无人使用的生产归档中串行运行原 23 套 Chrome，再依次运行 collection-filter、report-overlap、review-packet、queue-observer、[integration-v013](tests/integration-v013-browser.mjs)。28 套通过，外壳核对 224 次。独立工具生成和测试参数见[审校清单](docs/review-packet.md)。原生 WKWebView 首次遇锁屏超时，桌面解锁后用原始脚本在最终构建复跑通过。详细边界见[最终记录](docs/parallel/integration.md#v013-final)。
 
 ## v0.12.0 本机验证
 
