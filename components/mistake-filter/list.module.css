@@ -104,5 +104,9 @@
   .practice a, .filters button { flex: 1 1 auto; }
   .filters { gap: 10px; padding: 12px; }
   .filters label:first-child { flex-basis: 100%; }
-  .summary span { margin-left: 0; flex-basis: 100%; }
+  .filters label { flex-basis: 8rem; }
+  .page :global(.mistake-count) { display: none; }
+  .page :global(.page-lede) { color: #536459; font-size: 12px; }
+  .practice p { flex-basis: 100%; }
+  .page :global(.mistake-practice-all) { margin-bottom: 8px; }
 }

@@ -118,7 +118,13 @@ async function fit(page, name, width) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " overflow");
   assert.ok(await page.locator(".mistake-page :is(select, button, a):visible").evaluateAll(items =>
     items.length > 0 && items.every(el => el.offsetHeight >= 44 && el.offsetWidth >= 44)), name + " target size");
-  if (shots) await page.screenshot({ path: join(shots, name + "-" + width + ".png"), animations: "disabled" });
+  if (shots) {
+    await page.screenshot({ path: join(shots, name + "-" + width + ".png"), animations: "disabled" });
+    if (width < 620) {
+      await panel(page).evaluate(el => el.scrollIntoView({ block: "start" }));
+      await page.screenshot({ path: join(shots, name + "-results-" + width + ".png"), animations: "disabled" });
+    }
+  }
 }
 
 async function open(page) {
@@ -405,7 +411,8 @@ async function correctWithSlowSync(page, peer, before) {
   } finally {
     gate.resolve();
   }
-  assert.equal((await (await started).response()).status(), 200);
+  const upload = await started;
+  assert.equal((await upload.response()).status(), 200);
   const result = await changed(peer, before, queued[0]);
   await synced(page);
   await count(page, 24, 27);

@@ -95,7 +95,7 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
             巩固全部错题<ArrowRight size={15} />
           </Link>
           <Link href="/practice?scope=mistaken" prefetch={false} className="button button-soft">错词专项 · 不计分</Link>
-          <p>两种练习都从全部 {total} 个待巩固词中出题，列表筛选只影响下方显示。</p>
+          <p>两种练习都从全部 {total} 个待巩固词中出题，不受筛选影响。</p>
         </div>
       )}
       <div className="mistake-tabs">
