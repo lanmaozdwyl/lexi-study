@@ -33,9 +33,28 @@
 .words a, .words span { max-width: 100%; gap: 4px; border-radius: 6px; background: var(--green-soft); font-size: 13px; color: var(--green); padding: 6px 9px; overflow-wrap: anywhere; }
 .words span { color: #667169; background: #f5f6f4; }
 .words a:hover { text-decoration: underline; }
-.review { padding: 20px; margin: 20px 0; background: radial-gradient(circle at 107% -15%, #3d694f 0 23%, #315841 23% 36%, transparent 36%), var(--green-dark); border-radius: 13px; color: #f0f9ee; font-size: 12px; }
+.reviewCard { margin: 20px 0; border-radius: 13px; box-shadow: inset 0 0 0 1px #dce8dd; }
+.review { padding: 20px; background: radial-gradient(circle at 107% -15%, #3d694f 0 23%, #315841 23% 36%, transparent 36%), var(--green-dark); border-radius: 13px 13px 0 0; color: #f0f9ee; font-size: 12px; }
 .review strong { color: #fff; font-size: 32px; }
 .review p { margin: 6px 0 14px; color: #d5e6db; }
+.dueToggle { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; width: 100%; padding: 13px 14px; min-height: 48px; color: var(--green); font-size: 13px; font-weight: 650; border-radius: 0 0 13px 13px; }
+.dueToggle span:nth-child(2) { margin-left: auto; color: #506658; font-size: 12px; font-weight: 500; }
+.dueToggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.dueToggle:hover, .dueGroup a:hover, .more:hover { background: #f2f7f1; }
+.details { margin: 0 14px; padding: 12px 0 16px; border-top: 1px solid var(--line); }
+.details p { color: #506658; font-size: 12px; line-height: 1.75; margin: 0; }
+.details time { white-space: nowrap; }
+.details p:last-child { margin-top: 12px; }
+.dueGroup h3 { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 4px; }
+.dueGroup h3 span { font-size: 12px; color: var(--green); background: var(--green-soft); padding: 3px 8px; border-radius: 6px; }
+.dueGroup ol { list-style: none; padding: 0; margin: 0; }
+.dueGroup li { border-bottom: 1px solid var(--line); font-size: 12px; color: #52685e; }
+.dueGroup a { display: grid; grid-template-columns: 3ch minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 9px 2px; min-height: 44px; overflow-wrap: anywhere; }
+.dueGroup a b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+.dueGroup svg { color: var(--green); }
+.more { width: 100%; padding: 8px 4px; margin-top: 8px; border-radius: 8px; min-height: 44px; font-size: 12px; font-weight: 600; background: var(--green-soft); color: var(--green); }
+.reviewCard :is(a, button):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.review :is(a, button):focus-visible { outline-color: white; }
 .calendar { display: grid; gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 12px; }
 .calendar button { padding: 9px 0; border-radius: 8px; background: #f6f8f5; font-size: 11px; color: #516359; white-space: nowrap; }
 .calendar button[aria-pressed=true] { color: var(--green); background: #e3f1e5; box-shadow: inset 0 0 0 1px #abc9ad; }
