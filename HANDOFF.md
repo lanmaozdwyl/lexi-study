@@ -13,7 +13,7 @@
 
 ## 最新工作与下一步
 
-- 2026-12-14 · 第二台 RMX5062（Android 16，Chrome 138）用同一 0.13.0 原版能加载学习首页、首题、账号与词书。锁屏前未确认判分和换题。[第二台验收记录](/Users/lanmao/.codex/worktrees/android-acceptance/lexi-study/docs/parallel/android-acceptance.md) 末尾有接手步骤，保留独立 42588/42589 现场待续。
+- 2026-12-14 · 第二台 RMX5062（Android 16，Chrome 138）在同一 0.13.0 原版完成访客快测。实际答对 allocate、切换到 resilient，重载首页显示 1/6。原创词书判题、换题和登录表单切换通过。未提交登录，未验跨设备同步、离线或安装。安装提示占首屏较多，可考虑收窄。未改产品或正式库，临时记录、服务与转发已清理。[第二台验收记录](/Users/lanmao/.codex/worktrees/android-acceptance/lexi-study/docs/parallel/android-acceptance.md) 见末尾，分支 codex/android-acceptance，提交 `b85f71b`。第一台的百度旧内核问题仍待处理。
 
 - 2026-12-14 · **百度真机验收未通过**。本次测试的是独立集成版 0.13.0（基线 `9ebcbd5`），没有将集成代码合入当前 0.6.0 主目录。使用用户指定的百度 12.3.0.11 内置浏览器，ZTE 8012N、Android 10，报告 Chromium 76。介绍和词书可读，键盘和文件选择器可打开。原版直接打开学习页约 36 秒仍不出题，账号页不出表单，词书试学不能判题或换题。定位到脚本语法错误及请求所需浏览器能力缺失。临时兼容对照部分能操作，重练跳转仍报错。未改正式库、未发布，已清理测试访客作答和对应离线缓存，撤销测试服务与 USB 转发。3000 和 42035 原服务保留，旧 3404 预览当前未监听。
 - [完整复现、截图与下一步](/Users/lanmao/.codex/worktrees/android-acceptance/lexi-study/docs/parallel/android-acceptance.md) 保存在分支 `codex/android-acceptance`，本地提交 `b3b0897`。先处理兼容提示与旧内核支持范围，再在原手机从首页复测出题、错题重练、统计和账号。登录同步、完整导入、离线重开与安装尚未完成原版实机验收。下文为主目录的历史记录。
