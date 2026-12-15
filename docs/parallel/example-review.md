@@ -17,3 +17,11 @@
 本次只写报告与本树 HANDOFF。下一步离线安装，核对正式内容和编号，再分阶段实现、测试生成、过滤、打印分页、隔离扫描，跑通用检查及五套串行浏览器。风险包括错配、混入候选、覆盖已有文件、筛选和纸面不符。尚无功能验收。开工轮数本地记录估计 1，预警 80，非后台压缩。
 
 中断时确认本窗口已停写，再查聊天附件、git worktree list --porcelain、git status -sb -uall、git diff、git diff --cached、git log -5 --oneline、报告、临时目录和进程归属。保留原树、暂存和证据。临时文件可能被系统清理，未随 Git 保存。
+
+## 一 · 正式材料和题号 · 已验数据层
+
+开工提交 bd8b23b。Node 22.24.0，npm 10.9.9。独立 npm ci --offline --no-audit --no-fund 装入 357 包，已有 ESLint 同伴版本警告，未改依赖。安装后第一次用旧目录名查指南失败，按实际目录读 Next app/getting-started/project-structure、api-reference/file-conventions/public-folder、guides/testing/playwright，工具在 app 与 public 外。
+
+核对内容审查、原质量脚本、三册 CSV、两份补句和原清单文档，逐行另对照审校表中的 150 个编号及拼写。新增 tools/example-review/data.mts 和 tests/example-review.test.ts。固定五文件字节，按文件绑定前缀，以现有导入器算书号，按词条编号和拼写找第二句，保留实际 CSV 行号。生成输入无候选。三册各五主题，每主题十题。
+
+`node --experimental-default-type=module --experimental-strip-types --test tests/example-review.test.ts` 4/4，含原质量验证、运行时逐条对照、11 道候选排除、调序及异常夹具。文件级 ESLint、next typegen 和 tsc --noEmit 通过。轮数本地估计 10。尚未生成 HTML 或启动预览，下一步实现筛选、打印、受限生成器与构建扫描。

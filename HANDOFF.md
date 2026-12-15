@@ -627,3 +627,4 @@ npm run dev
 ## 0.14.0 窗口 C · example-review · 2026-12-14
 
 - 初始化 WIP。基线 `9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4`，已建并挂接 `codex/example-review`，根 `/tmp/lexi-example-review.bCWSY5`，42103 空闲，未起服务。见[独立工作表报告](docs/parallel/example-review.md)。待核对三册 150 条正式关联、实现离线工作表和各项验收，保持原题及公共入口不变。
+- 正式材料关联完成。逐题核对 150 题、300 句与站内匹配，拒绝重号错配，排除 11 份候选。专项 4/4、文件 lint、类型通过。待生成 HTML 与浏览器验收。
