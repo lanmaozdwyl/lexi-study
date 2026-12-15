@@ -1272,3 +1272,11 @@ reviewC 的五项离线工具均生成到新建目录（/tmp/lexi-content-trial.
 |D|5ecdf7d7a65c50c58ef5bb3a4b47b903c0f1a0c3|a267b3052fcbe72b799ecdb98310db1a8ea937f7|eb7fe32702400d00777cfec42e3ecd9338153c8d|
 
 从暂存树 fa69215a0e1d08e9f155434000e840eb0d433bc8 独立归档 smoke1/site，端口 42118，构建 c6eh7DhPsm_vIQCBIjkc2。全量单测 289/289、四项专项、lint、build（52/52）、tsc、五项 test:*（模拟 AI）、integration-v015、integration-v014 与 0.14→0.15 升级（/tmp/lexi-upgrade-015.TUq4QF，端口 55511，离线暂存 2 条在停服期保持 9，重连补传至 11）全部通过。逐张查验 smoke1/shots-integration-v015 下 8 张 PNG，1280px 侧栏账号卡、320/390px 布局与焦点环完整可见，无截断或溢出。下一步从本次功能提交重新独立导出执行全量回归与预览。
+
+<a id="v015-regression"></a>
+
+### 首轮独立归档终验与测试定位修正
+
+首次功能提交 6bd67350b58f929cc8ebc60ee7526f28c5b5e628 从独立归档导出至 final/site（端口 42116，构建 DbWxurwOtuCTuC6SyjMih）。289/289 全量单测、10 套专项单测、lint、52/52 生产构建、tsc、五项 test:*（模拟 AI）、五项离线工具（/tmp/lexi-content-trial.fKYuGS、/tmp/lexi-trial-summary.y2cqQk、/tmp/lexi-review-packet.3ih8My、/tmp/lexi-example-review.fLk1gQ、/tmp/lexi-choice-review.psbNgo）隔离扫描、原版 WKWebView（未锁屏、无补充补丁）、278 页 A4 打印核验、两轮恢复演练（/tmp/lexi-restore-drill.1NJeSU 与 /tmp/lexi-restore-drill.I0Oi3i，41984）及 7 段真实升级（0.8→0.9 至 0.14→0.15，含首次通过的 0.10→0.11）均通过。
+
+38 套串行 Chrome 中 37 套通过，仅 tests/integration-v010-browser.mjs 第 108 行失败（final outstanding ['integration-v010']）：因任务 D 在词书详情页新增主题筛选 `<select aria-label="按主题筛选">`，Next.js 16 `<Activity mode="hidden">` 在从 `/wordbooks/<id>` 客户端跳转 `/practice` 后保留了旧路由隐藏 `<select>` 在 `<main>` 中，导致旧脚本 `main.locator("select")` 触发 Playwright strict mode 冲突。产品页面与可见元素行为正常，本次将 tests/integration-v010-browser.mjs 第 108 行定位收窄为 `main.locator("select:visible")` 作为新的候选功能提交；首轮 final 全部目录与失败日志完整保留。下一步从新功能提交导出至 accepted-final 重新运行全量终验，再单独导出 show/site 启用 42115 预览。

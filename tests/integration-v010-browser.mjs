@@ -105,7 +105,7 @@ try {
   await page.goto("/wordbooks/" + book.id);
   await main.getByRole("link", { name: "本书专项练习" }).tap();
   await scope("全部词条").waitFor();
-  assert.equal(await main.locator("select").inputValue(), book.id);
+  assert.equal(await main.locator("select:visible").inputValue(), book.id);
   await page.goto("/practice?scope=all&book=missing");
   await main.getByText("请重新选择在用词书。", { exact: false }).waitFor();
   assert.ok(await button("开始练习").isDisabled());
