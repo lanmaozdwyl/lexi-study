@@ -1,6 +1,6 @@
 # 词舟集成记录
 
-当前进度见 [0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
+当前见 [0.13.0 协调](#v013-start)。历史进度见 [0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -817,3 +817,28 @@ C 自动合并。A、B、D 仅交接末尾冲突，双方记录均保留。审�
 - 保存仅在本机，临时根可能被回收。后续先用[真机清单](../device-readiness.md)与独立人工审校验证。没有组织真人审阅、替换题目、真实 AI、正式库恢复或异地备份。下一步基于验收提交准备并行建议，用户自行开窗。本地估计 72 次，8 个已确认压缩标记，网关计数未知。
 
 首次写入交接时脚本文本编码失败，已重新写入并检查 UTF-8。
+
+<a id="v013-start"></a>
+
+## 0.13.0 · 2026-12-14 · integration-v0.13 开工
+
+聊天 01a27478-4392-7f32-a888-baf50bccdd0e，已新建并挂接 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study，分支 codex/integration-v0.13，从 fc1a4f97e0a3a66d369a71d769f63f03d7c88787 开始。参考树 d30f61c 的[六段原任务](v0.13-prompts.md)及并行说明已带入。独立根 /tmp/lexi-integration-v0.13.4ad741，展示库 database，双 origin 设 http://127.0.0.1:42035，LEXI_ISOLATED_PREVIEW=1。开工未启服务。Node 22.24.0，npm 10.9.9。只用隔离库及模拟 AI。
+
+四个最终答复均明确停写，D 原聊天 01a27541-8231-7f53-a0d4-3b8e2c15fbbd 中断，取接替窗口结论。核对任务报告、HANDOFF、各自 /Users/lanmao/.codex/worktrees/代号/lexi-study 和 codex/代号，分支提交与聊天一致，共同基线已查，无未提交、未跟踪或未完合并，临时 database 下 SQLite 与 WAL 均保留。42031–42035 空闲，保留开工时看到的 3000、41961 和其余现场。
+
+|窗口与报告|交付 HEAD|停写聊天|开发临时根|
+|---|---|---|---|
+|A [collection-filter](collection-filter.md)|997dec4c7fbff5c9ca2a19f33f446f4e62aa128b|01a27541-2876-76c0-8d88-efc2ebaec7ca|/tmp/lexi-collection-filter.gR1uUG|
+|B [report-overlap](report-overlap.md)|2910a000ebdebc76b3396b16ebfdbc0662500ea0|01a27541-439f-7f23-bb2b-33afc9d52e1f|/tmp/lexi-report-overlap.xHI0Pn|
+|C [review-packet](review-packet.md)|ee89c574a1b78bec97831f3f403c269077d5867d|01a27541-60ce-7f70-975a-56d68374eb32|/tmp/lexi-review-packet.hzwwNg|
+|D [queue-observer](queue-observer.md)|4d034b291e53fc18fa4956b12723089a0ce104ac|01a2755f-39e8-7d31-8bae-ff229feb2dcf|/tmp/lexi-queue-observer.dDnMpu|
+
+主目录 main 4695265 只读，原有两项修改、一项未跟踪，索引为空。核验清单 main.sha 如下。
+
+```text
+86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6  public/wordbooks/daily-life-50.csv
+a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordbooks/study-campus-50.csv
+4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200  tests/integration-browser.mjs
+```
+
+先审四个准确提交并独立复验，再按 C、A、B、D 逐项核对合并态。重点查只读、换号、离线回执、跨周、打印和升级时序。未验阶段均为 WIP。中断先核对状态、索引、MERGE_HEAD、日志和子进程，保留所有现场。

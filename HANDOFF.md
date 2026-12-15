@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 四窗口已停写，独立审阅中
+
+协调树 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study，本地 codex/integration-v0.13，临时根 /tmp/lexi-integration-v0.13.4ad741。[固定交付与现场](docs/parallel/integration.md#v013-start)。尚未纳入任何任务。独立复验通过后按 C、A、B、D 处理。
+
 ## 0.12.0 本机集成已收尾 · 2026-12-14
 
 [学习首页](http://127.0.0.1:41995/app) 已实际验证，PID 77164，临时根 /tmp/lexi-integration-v0.12.nSG5p2，展示副本 show/site，独立库 database。工作树 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study，codex/integration-v0.12。功能 3f1bc338c0d55898929ca4e039539cea3b6ce1d6。C、A、B、D 均纳入，仅有三次 HANDOFF 冲突。详见[最终记录](docs/parallel/integration.md#v012-final)和[完整回归](docs/parallel/integration.md#v012-regression)。

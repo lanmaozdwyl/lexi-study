@@ -4,7 +4,7 @@
 
 多项独立任务默认并行。各开发窗口自行建立专属分支、worktree、报告、构建、临时库、端口和浏览器上下文。当前聊天保留为协调窗口，统一处理共享入口和集成。用户开窗前先提供可复制的开发、协调和接手提示词。
 
-下一轮见 [0.12.0 完整提示词](parallel/v0.12-prompts.md)。在 `/Users/lanmao/.codex/worktrees/integration-v0.11/lexi-study/docs/parallel/v0.12-prompts.md` 读取最新文本，从本机 0.11.0 验收提交 `f858dcf5ae3f665b6edb8875230f775bf84041fb` 建树。A 至 D 和协调分别使用 41991–41995。本轮已进入协调审查，详见[工作记录](parallel/integration.md#v012-start)。
+本轮已进入[独立复验](parallel/integration.md#v013-start)，任务见[0.13.0 提示词](parallel/v0.13-prompts.md)。使用 /Users/lanmao/.codex/worktrees/integration-v0.12/lexi-study/docs/parallel/v0.13-prompts.md 的六段全文，基线 fc1a4f97e0a3a66d369a71d769f63f03d7c88787。开发与协调首选 42031–42035，用户自行开窗。上轮 [0.12.0 任务](parallel/v0.12-prompts.md)已完成[本机集成](parallel/integration.md#v012-final)，最终 WKWebView 锁屏限制见报告。
 
 全部明确收尾并停写后，固定准确提交，分别审查完整 diff、独立安装、构建与复验，通过后逐项纳入。中断复用原现场。历史任务可查 [0.11.0 提示词](parallel/v0.11-prompts.md)、[0.10.0 提示词](parallel/v0.10-prompts.md) 与 [0.11.0 验收](parallel/integration.md#v011-final)。
 
