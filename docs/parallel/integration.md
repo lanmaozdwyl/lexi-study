@@ -1,6 +1,6 @@
 # 词舟集成记录
 
-当前见 [0.13.0 验收与限制](#v013-final)。历史进度见 [0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
+当前见 [0.14.0 本机验收与预览](#v014-final)、[浏览器与打印](#v014-browser)和[升级与恢复](#v014-accepted)。历史进度见 [0.13.0 验收与限制](#v013-final)、[0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -1108,3 +1108,86 @@ final/site 唯一测试服务 42106，启动 PID 78759，独立 final/database�
 首轮完整归档保留于 final，首轮失败结果为 FAIL pwa 1。专项修订归档 fix/site，暂存树 b38531c37b62159d6ca858d0271f6208f5737d03，端口 42148，构建 -eXoeUfs-283NiWxHG2w6。lint、类型、生产构建、原 PWA、integration-v014 和 import-overlap 均复跑通过，24 次哈希核对一致。未更改原 PWA 脚本或 public 文件。旧 show 仅构建未启动。
 
 本次修正提交取代 6b72923 作为实际功能提交。终验从头独立导出至 /tmp/lexi-integration-v0.14.7UuWfB/accepted，复用父目录的保护清单，所有代码、历史构建、数据库及输出均新建。双 origin 预览仍为 127.0.0.1:42105，展示数据仍只在 /tmp/lexi-integration-v0.14.7UuWfB/database。
+
+<a id="v014-browser"></a>
+
+### 原版与新增串行回归
+
+在修正提交的 accepted/final/site 临时归档使用隔离环境，LEXI_APP_ORIGIN 与 LEXI_PWA_ORIGIN 为 http://127.0.0.1:42106，LEXI_DATA_DIR 为 /tmp/lexi-integration-v0.14.7UuWfB/accepted/final/database，LEXI_ISOLATED_PREVIEW=1。LEXI_PWA_PLAYWRIGHT 为 /Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright，LEXI_PWA_CHROME 为 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome。LEXI_V4_PUBLIC 为 /tmp/lexi-integration-v0.14.7UuWfB/accepted/history9/site/public。命令为 node --experimental-default-type=module --experimental-strip-types tests/名称-browser.mjs。每套单独上下文，日志按同名查找。截图按脚本分别保存在 accepted/final/shots-*、归档内 data 或独立工具的 browser-* 目录。先按文件名运行基线 28 套，再串行执行新增的 5 套。
+
+1. collection-filter、content-expansion、content-quality、content-trial、device-readiness、export-check、export-compare。
+2. focus-practice、integration-v010、integration-v011、integration-v012、integration-v013、integration-v09、mobile-offline。
+3. offline-export、offline-study、practice-recap、pwa、queue-observer、report-overlap、review-packet。
+4. spelling-review、study-framework、study-planner、study-reports、trial-summary、word-audio、word-collection。
+5. mistake-filter、due-breakdown、example-review、import-overlap、integration-v014。
+
+Chrome 159 共 33/33 通过。逐套核对 public 下 sw.js、offline.html、offline-store.js 和 offline-study.js 共 264 次，均与功能提交相符。外壳写入只在无人使用的归档。内容工具依次提供 --shots 新目录、--root 汇总根 --trial 盲测根、--root 清单根 --trial 盲测根 --summary 汇总根，以及 --root 第二例句工作表根。演示答卷、匿名汇总、打印及空数据和异常路径见对应日志。三份清单 18 页，工作表 75、25、5、1、2 页共 108 页。逐页 PDF 文本与几何核验检查题号、空白栏和页边距，工作表另查原句、第二句原文和标题，见 accepted/final/print.log。没有实体打印或真人教学审校。
+
+xcrun swiftc tests/mobile-offline-webkit.swift 编译原文件。测试前后均在控制台、未锁屏。原版 WKWebView 通过游客、长词和语境、320/390/844/1280、24px、键盘、焦点、本地暂存和刷新续答，外壳另核 8 次。未注入窗口可见性或调度补丁，原版未在成功时输出 document.visibilityState。没有补充脚本替代原版。该用例只模拟本机离线练习，不含 Safari、实机、系统安装或 WebKit 的真实 SW 断网。详见 accepted/regression.log、accepted/final/webkit.log 和 accepted/final/verified。
+
+<a id="v014-accepted"></a>
+
+### 修正提交的独立完整终验
+
+本节替代之前的首轮候选结果。最终功能与测试提交 **1fbd4312c4338c09e10281cbe76e3322daa84dc0**，终验目录 /tmp/lexi-integration-v0.14.7UuWfB/accepted。首轮 6b72923 的问题与日志完整保留，第一轮 32 套 Chrome 通过，仅 pwa 失败。该轮原生、PDF、恢复和六段升级均通过，见临时根 final/results。修正后重跑的原版 PWA 覆盖更新提示、导入文件、草稿和换号。第二轮全部从准确 Git 对象重新归档后离线安装和生产构建，沿用上文通用命令。每个版本独立依赖与 .next。历史构建表以此为准。
+
+|版本|accepted 子目录|提交|实际 BUILD_ID|
+|---|---|---|---|
+|0.8|history8/site|eb807bfc03f4e55b628eebdfedbae180add282a8|dVGtnqMn2Ocm9VWuf3OCH|
+|0.9|history9/site|e51d8eb583ccb77ba6390f00889b4b0f1a35e996|Zpc0Fhm0R0S9giWo4PpDk|
+|0.10|history10/site|85511c9620d9dae5a38ae8c0109ec16538c33c7f|xKcZmeNI1aP7Z60_uXM_Z|
+|0.11|history11/site|f858dcf5ae3f665b6edb8875230f775bf84041fb|12zp5rtKuhSUpWfx2i1kk|
+|0.12|history12/site|fc1a4f97e0a3a66d369a71d769f63f03d7c88787|dvGK2VzFzGlJxfQFH_-1i|
+|0.13|history13/site|9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4|cyLg_y1vKUcYFQCl0eseX|
+|0.14|final/site|1fbd4312c4338c09e10281cbe76e3322daa84dc0|cFSjn3xCsiiA5jPZy8CE7|
+
+终验服务 127.0.0.1:42106，PID 83247，已结束。临时 API 端口 63324。265/265 项单测，0 失败、0 跳过，另按四项任务及五个原专项分别复跑。lint、52/52 页、tsc、API、wordbooks、content、quality、纯本地模拟 AI 通过。包版本与锁文件内外均为 0.14.0。三册 150 词及 300 条语境，11 份改稿仍为候选。四工具生成、隔离扫描 1028、1037、1037、1037 项通过。四个工具的新根如下，按盲测、汇总、清单、第二例句顺序列出。
+
+~~~text
+/tmp/lexi-content-trial.lKs0J7
+/tmp/lexi-trial-summary.E3AVMg
+/tmp/lexi-review-packet.Wpltaz
+/tmp/lexi-example-review.11qTpd
+~~~
+
+最终联合测试使用独立上下文、两账号和两个标签。先查 5 条历史操作，导入预览及取消零写入，显式导入至 6，答错新词至 7，保留同拼写的旧词记录。按词书和自评筛选、复习日历、跨词书正式答对与收藏，断网保持 2 条，联网至 9，重放修订不变。两周三组按词条 ID 核验，前后实下载和换号隔离通过。见 accepted/final/integration-v014.log。原版 PWA 核对 v4 到 v5 更新、延后启用、已准备副本和待传、草稿、取消与确认刷新、缓存范围。见 accepted/final/pwa.log。
+
+### 六段实升与隔离恢复
+
+每段在目标版本的 site 目录执行对应升级脚本，用 ACCEPTED_ROOT 表示独立验收根的绝对路径，显式指定上一版的生产目录。以下为 0.13 → 0.14 的复验方式。只在新归档和独立测试环境内使用，不复用展示目录或已有数据库。
+
+~~~bash
+LEXI_LEGACY_BUILD="$ACCEPTED_ROOT/history13/site" node --experimental-default-type=module --experimental-strip-types tests/upgrade-v014.mjs
+~~~
+
+各段分别使用全新临时库，先停旧服，再用原库和同一回环端口启动新版。五份旧脚本与目标提交、0.13 基线逐字节比对一致。每段前后对两个版本分别按各自提交核对外壳，六段成功记录共 96 次，另核对首次失败段 16 次，总计 112 次。见 accepted/regression.log、各归档 upgrade-sha 和 accepted/final/upgrade9.log 至 upgrade14.log。五段首跑通过，下表列出六段成功运行的临时根。
+
+0.10 → 0.11 首次在 /tmp/lexi-upgrade-011.8wHjlv、端口 65076 失败。原 upgrade-v011.mjs 第 134 行先恢复网络，第 135 行取初始导出。第 137 行比较旧进度时，实际快照已多出 allocate 作答与收藏。补传和取快照有先后竞速。该轮总进程返回 1，保留 final outstanding [11]、FAIL upgrade11 1、原库和 accepted/final/upgrade11.log。使用相同 0.10、0.11 构建和原断言，另开全新库及端口独立重试，修订从 9 到 11，两条操作各入账一次。见 accepted/retry.log、accepted/final/upgrade11-retry1.log 和 accepted/final/results 末行。历史脚本的竞速仍可能重现。
+
+|版本|临时根|回环端口|结果|
+|---|---|---|---|
+|0.8 → 0.9|/tmp/lexi-upgrade-09.TiLfDC|64995|原答题与排期保留，补传一条并去重|
+|0.9 → 0.10|/tmp/lexi-upgrade-010.VQLGgF|65025|7→9，切换职场第二句|
+|0.10 → 0.11|/tmp/lexi-upgrade-011.yYTuik|65296|原样重试通过，9→11，实下载、归档与双语境|
+|0.11 → 0.12|/tmp/lexi-upgrade-012.mNbXmy|65110|9→11，导出对照和设备检查|
+|0.12 → 0.13|/tmp/lexi-upgrade-013.xuXi3N|65152|9→11，停服前后查账及重放|
+|0.13 → 0.14|/tmp/lexi-upgrade-014.hesQaq|65204|9→11，旧账号、真实下载、备好的词书、导入对照与新筛选，断网快照和逐 ID 查账|
+
+最后一段在离线状态下停服查到修订 9、两 ID 均为 0，核对新版初始导出与旧实下载，再恢复网络。答案与收藏分别入账，重放后仍为 11。终止测试子进程后再只读查账，两 ID 各一条，完整进度与 API 一致。只验证合成账号及本机版本升级。
+
+分别用 NODE_ENV=production 的独立子进程运行 node --experimental-default-type=module --experimental-strip-types scripts/verify-restore-drill.mts，两次均使用新建私有目录，先备份再从新目录恢复。两合成账号验证登录、导出、归档、排期、拼写、自评、拒绝损坏、去重与再次备份。见 accepted/final/restorepaths、restore1.log 和 restore2.log。
+
+1. /tmp/lexi-restore-drill.X6ZWUE/database，端口 41984，全程 1223 ms。
+2. /tmp/lexi-restore-drill.vLEHAf/database，端口 41984，全程 1124 ms。
+
+<a id="v014-final"></a>
+
+## 0.14.0 四任务本机验收完成 · 2026-12-14
+
+在 /Users/lanmao/.codex/worktrees/integration-v0.14/lexi-study 的 codex/integration-v0.14 从 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4 开始。四项均已纳入，无暂缓，双亲与变更见[协调接入](#v014-feature)。最终功能提交 1fbd4312c4338c09e10281cbe76e3322daa84dc0。本次完整验收提交按 git log --first-parent --grep="accept 0.14 after draft fix" -1 --format=%H 查询。后续仅交接提示词及文档。首轮 PWA 失败、修正前后日志、旧版工具与工作树全部保留。三次 HANDOFF 末尾追加冲突均核对三方后保留双方。
+
+[停写与现场](#v014-start) · [独立复验和合并](#v014-review) · [首轮与修复](#v014-regression) · [最终浏览器、打印与原生](#v014-browser) · [最终归档、升级与恢复](#v014-accepted)。实际终验结果与构建编号以 accepted 为准。
+
+独立 git archive 1fbd4312c4338c09e10281cbe76e3322daa84dc0，离线安装并生产构建 QMCYYfKogUHQ6CEiNXSga。保留 /tmp/lexi-integration-v0.14.7UuWfB/accepted/show/site 的 Next 展示 PID 84780，仅 127.0.0.1:42105，双 origin 相同，LEXI_ISOLATED_PREVIEW=1，已核验实际数据库 /tmp/lexi-integration-v0.14.7UuWfB/database/lexi.sqlite。展示在独立浏览器重跑联合测试成功，外壳八次一致。accepted/show/http.log 核对 /、/app、/wordbooks、/wordbooks/import、/mistakes、/stats、/reports、/account/check-export、/sw.js 和 /manifest.webmanifest 均 200。入口为[学习首页](http://127.0.0.1:42105/app)、[导入词书](http://127.0.0.1:42105/wordbooks/import)、[错题本](http://127.0.0.1:42105/mistakes)和[复习日历](http://127.0.0.1:42105/stats#review)。只在本机试用。测试截图在本树 data/preview-0140，原图在 accepted/show/shots-integration-v014。逐一查看 8 张 PNG，含 1280px 首页、320px 及 390px 导入、390px 错题、到期明细、断网作答后、两周对照及换号。首页侧栏账号卡完整显示。截图使用临时账号，首次访问的学习进度可能不同。展示、数据库、截图和其他临时文件未进 Git，系统可能清理临时根。使用前请再次确认监听、进程目录和 HTTP。
+
+当前仅限 Chrome 桌面与模拟窄屏、原生 WKWebView 有限检查、合成账号与临时库。未验实际手机、Safari、系统安装、真人审校、实体打印、真实 AI、正式数据库恢复、异地备份、HTTPS 或公网。未操作正式库、切站、合 main、推送、发布或删除工作树。后续优先真机连续学习及人工审校，下一轮只写提示词。

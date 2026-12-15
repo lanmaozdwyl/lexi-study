@@ -1,6 +1,6 @@
 # 词舟总体计划书
 
-最后更新于 2026-12-14（America/Los_Angeles）。0.14.0 四项已纳入，独立终验进行中。根据原始产品讨论、当前代码和本次验证整理；后续阶段为规划，不代表已实现或已授权立即开发。
+最后更新于 2026-12-14（America/Los_Angeles）。0.14.0 四项已纳入，独立验收已通过。根据原始产品讨论、当前代码和本次验证整理；后续阶段为规划，不代表已实现或已授权立即开发。
 
 ## 产品方向与参考
 
@@ -87,7 +87,7 @@ AI 翻译点评以独立入口运行，等待真实模型配置与质量验收�
 
 ### 0.14.0 集成范围
 
-[四个交付和工作边界](docs/parallel/v0.14-prompts.md) · [独立审阅与合并](docs/parallel/integration.md#v014-review) · [最终归档记录](docs/parallel/integration.md#v014-regression)
+[四个交付和工作边界](docs/parallel/v0.14-prompts.md) · [独立审阅与合并](docs/parallel/integration.md#v014-review) · [最终归档记录](docs/parallel/integration.md#v014-accepted)
 
 |窗口|交付|实际边界|
 |---|---|---|

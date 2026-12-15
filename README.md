@@ -1,10 +1,10 @@
 # 词舟（暂定名）
 
-面向桌面和手机浏览器的英语词汇学习网站。当前集成版本 **0.14.0** 已包含本地学习、账号注册/登录、服务端持久化、跨设备同步、自定义词书编辑与版本保存、三册在线试学、单词详情与本机朗读、听写、生词本、中译英和听音专项、学习计划、统计、周报与复习日历、填空自测与可选拼写记录、AI 翻译试用入口、已准备词书的离线练习、账号学习数据导出、导出文件本机检查与双文件对照、拼写分组重练、专项自选重练、生词本筛选练习、两周词条对照、设备检查、待同步明细、错题筛选、到期明细和导入同形词对照。内容盲测、匿名汇总、审校清单、第二例句审校工作表与 SQLite 恢复演练作为独立文档工具提供，不接入正式站点。适合在 Mac mini 上进行小范围内测。
+面向桌面和手机浏览器的英语词汇学习网站。本机验收版本 **0.14.0** 已包含本地学习、账号注册/登录、服务端持久化、跨设备同步、自定义词书编辑与版本保存、三册在线试学、单词详情与本机朗读、听写、生词本、中译英和听音专项、学习计划、统计、周报与复习日历、填空自测与可选拼写记录、AI 翻译试用入口、已准备词书的离线练习、账号学习数据导出、导出文件本机检查与双文件对照、拼写分组重练、专项自选重练、生词本筛选练习、两周词条对照、设备检查、待同步明细、错题筛选、到期明细和导入同形词对照。内容盲测、匿名汇总、审校清单、第二例句审校工作表与 SQLite 恢复演练作为独立文档工具提供，不接入正式站点。适合在 Mac mini 上进行小范围内测。
 
 总体方向、参考网站和阶段验收见 [总体计划书](PLAN.md)；接手开发前先读 [项目交接](HANDOFF.md)，再核对代码和运行状态。
 
-[本轮进度与证据](docs/parallel/integration.md#v014-regression) · [本轮 0.14.0 任务书](docs/parallel/v0.14-prompts.md)
+[本轮验收与证据](docs/parallel/integration.md#v014-final) · [本轮 0.14.0 任务书](docs/parallel/v0.14-prompts.md)
 
 ## 与 Codex 配合
 
@@ -21,7 +21,7 @@
 
 ## 本地运行
 
-以下是自行启动开发副本时的示例。当前 3000 主站仍保留原版本，体验本轮功能请直接使用下方的 42035 预览。
+以下是自行启动开发副本时的示例。当前 3000 主站仍保留原版本，体验本轮功能请直接使用下方的 42105 预览。
 
 需要 Node.js **22.6 或更新版本**。
 
@@ -238,13 +238,15 @@ node --experimental-default-type=module --experimental-strip-types --test tests/
 
 账号导出测试会核对未登录和退出后的拒绝响应、账号隔离、下载格式及完整进度。`npm test` 还会[模拟补传入库后丢失响应](tests/offline-export.test.ts)，确认重试不会重复计数。`test:ai` 仅使用本地模拟模型。
 
-生产构建的浏览器回归按顺序运行 [学习与词书](tests/study-framework-browser.mjs)、[PWA 更新](tests/pwa-browser.mjs)、[离线练习](tests/offline-study-browser.mjs) 和 [补传与 JSON 下载](tests/offline-export-browser.mjs)。请按[本轮复验方法](docs/parallel/integration.md#v014-regression)准备独立目录、临时数据库、端口与浏览器上下文。PWA 更新测试会暂时替换并恢复 `public/sw.js` 和部分公开外壳文件，请勿在现有预览或正式服务目录运行。
+生产构建的浏览器回归按顺序运行 [学习与词书](tests/study-framework-browser.mjs)、[PWA 更新](tests/pwa-browser.mjs)、[离线练习](tests/offline-study-browser.mjs) 和 [补传与 JSON 下载](tests/offline-export-browser.mjs)。请按[本轮复验方法](docs/parallel/integration.md#v014-browser)准备独立目录、临时数据库、端口与浏览器上下文。PWA 更新测试会暂时替换并恢复 `public/sw.js` 和部分公开外壳文件，请勿在现有预览或正式服务目录运行。
 
 `test:wordbooks` 保留 0.8 两册断言。`test:content` 检查三册、第二例句、内容编号与回导。另在同一临时副本串行执行 `node tests/<名称>-browser.mjs`，名称为 `content-expansion`、`word-audio`、`word-collection`、`study-planner`、`integration-v09`。`test:quality` 检查全部 300 句及 11 份候选，补跑 `content-quality`、`focus-practice`、`study-reports`、`mobile-offline` 和 `integration-v010`。以上 14 套再加 `content-trial`、`export-check`、`spelling-review`、`integration-v011` 共 18 套。独立副本中的运行参数、三段真实版本升级与外壳哈希核验见 [0.11 集成报告](docs/parallel/integration.md#v011-regression)。
 
-## v0.14.0 验证方法
+## v0.14.0 本机验收与复验方法
 
-使用隔离归档。通用命令后按[集成记录](docs/parallel/integration.md#v014-regression)准备四工具和 0.9 外壳目录。串行执行 0.13 的 28 套，再执行 mistake-filter、due-breakdown、example-review、import-overlap 和 [integration-v014](tests/integration-v014-browser.mjs)。每套前后检查四个外壳文件。升级验证需要分别构建历史版本，每段从目标版本原目录运行，并显式指定上一版生产目录为 LEXI_LEGACY_BUILD。[0.13 到 0.14](tests/upgrade-v014.mjs)使用全新临时账号和数据库，两版同源、先后运行。
+[修正后终验](docs/parallel/integration.md#v014-accepted)基于 1fbd431 的全新归档。265 项单测、52 页、33 套串行 Chrome、原生 WKWebView 有限检查、四项离线工具与样张、六段升级、两次合成恢复通过。0.10 → 0.11 首次在联网后读取快照时遇到补传竞速，原脚本使用新库重试通过。更新前可识别尚在内存中的导入草稿。真实手机和 Safari 尚待验证。
+
+使用隔离归档。通用命令后按[集成记录](docs/parallel/integration.md#v014-browser)准备四工具和 0.9 外壳目录。串行执行 0.13 的 28 套，再执行 mistake-filter、due-breakdown、example-review、import-overlap 和 [integration-v014](tests/integration-v014-browser.mjs)。每套前后检查四个外壳文件。升级验证需要分别构建历史版本，每段从目标版本原目录运行，并显式指定上一版生产目录为 LEXI_LEGACY_BUILD。[0.13 到 0.14](tests/upgrade-v014.mjs)使用全新临时账号和数据库，两版同源、先后运行。
 
 ## v0.13.0 本机验证
 
