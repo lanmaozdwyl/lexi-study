@@ -1255,3 +1255,20 @@ reviewC 的五项离线工具均生成到新建目录（/tmp/lexi-content-trial.
 ### 合并 D · book-topics
 
 第一亲本 a267b3052fcbe72b799ecdb98310db1a8ea937f7，第二亲本 eb7fe32702400d00777cfec42e3ecd9338153c8d。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 e7ef9a1b89cc379f5e7d057ee089cc53fd306f1e，mergeD/site，端口 42124，构建 WKNbBHrlQLUpZQPvxRY_0。通用九项通过，单测 289/289，专项和 study-framework content-expansion content-quality word-audio import-overlap integration-v014 book-topics 通过。主目录哈希一致。
+
+
+
+<a id="v015-feature"></a>
+
+### 0.15.0 协调接入与初测
+
+公共介绍页、首页、桌面侧栏、手机更多菜单和原词书、错题与学习报告提示已接入，包文件与锁文件顶层及内部根均为 0.15.0，依赖未变动。新增联合流程 tests/integration-v015-browser.mjs 与升级脚本 tests/upgrade-v015.mjs；原 tests/integration-v014-browser.mjs 仅将页脚版本改为读取同目录 package.json 版本并全字匹配。
+
+|窗口|合并提交|第一亲本|第二亲本|
+|---|---|---|---|
+|C|3dede929bd30a46917f03b8dbbc9063504c4760d|3ea0076989e4dfd421bc22a2390a34c6953c1242|049db88a973da39bd21cf90d5c447be539a2a18b|
+|A|78b63481df18551ecbe0ff8db2e5c593c39537c9|3dede929bd30a46917f03b8dbbc9063504c4760d|1c898ec0173a8e3807e4e9bf378daed2768e013b|
+|B|a267b3052fcbe72b799ecdb98310db1a8ea937f7|78b63481df18551ecbe0ff8db2e5c593c39537c9|0c8245565a77c5e5a8742ba7b70c9b8bf8b60c30|
+|D|5ecdf7d7a65c50c58ef5bb3a4b47b903c0f1a0c3|a267b3052fcbe72b799ecdb98310db1a8ea937f7|eb7fe32702400d00777cfec42e3ecd9338153c8d|
+
+从暂存树 fa69215a0e1d08e9f155434000e840eb0d433bc8 独立归档 smoke1/site，端口 42118，构建 c6eh7DhPsm_vIQCBIjkc2。全量单测 289/289、四项专项、lint、build（52/52）、tsc、五项 test:*（模拟 AI）、integration-v015、integration-v014 与 0.14→0.15 升级（/tmp/lexi-upgrade-015.TUq4QF，端口 55511，离线暂存 2 条在停服期保持 9，重连补传至 11）全部通过。逐张查验 smoke1/shots-integration-v015 下 8 张 PNG，1280px 侧栏账号卡、320/390px 布局与焦点环完整可见，无截断或溢出。下一步从本次功能提交重新独立导出执行全量回归与预览。

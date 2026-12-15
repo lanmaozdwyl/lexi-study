@@ -42,7 +42,7 @@ export function LandingPage() {
           <div className="method-grid">
             <article className="method-card"><span className="method-number">01</span><div className="method-icon method-icon-green"><Sparkles size={19} /></div><h3>先读语境</h3><p>把目标词放进自然句子里，先用上下文建立含义，而不是先背一行翻译。</p></article>
             <article className="method-card"><span className="method-number">02</span><div className="method-icon method-icon-blue"><ArrowRight size={19} /></div><h3>主动回忆</h3><p>用语境选择练习，把词从记忆里提取出来；每题都有解释，帮你找到句子中的线索。</p></article>
-            <article className="method-card"><span className="method-number">03</span><div className="method-icon method-icon-orange"><RotateCcw size={19} /></div><h3>针对错题复习</h3><p>按词书和熟悉程度筛选错题。打开复习日历，看看本轮先练哪些词，还有哪些已经到期。</p></article>
+            <article className="method-card"><span className="method-number">03</span><div className="method-icon method-icon-orange"><RotateCcw size={19} /></div><h3>针对错题复习</h3><p>按词书和熟悉程度筛选错题，先做不计分练习。正式巩固答对后，单词就会移出错题本。</p></article>
           </div>
           <nav className="landing-steps" aria-label="选词与复习">
             <Link href="/wordbooks/import" prefetch={false}>导入前对照同形词 <ArrowUpRight size={16} /></Link>

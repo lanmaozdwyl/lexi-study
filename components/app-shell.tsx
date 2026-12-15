@@ -30,12 +30,12 @@ const tools = [
 ];
 
 const toolHints: Record<string, string> = {
-  "/wordbooks": "选择词书，或在导入前对照已有同形词",
+  "/wordbooks": "选择词书，在详情中按主题查词",
   "/wordbooks/import": "导入前对照已有同形词",
-  "/mistakes": "按词书和熟悉程度筛选错题",
+  "/mistakes": "筛选错题，选择正式巩固或不计分练习",
   "/stats": "在复习日历查看本轮与后续到期词",
   "/collection": "按词书和熟悉程度筛选后练习",
-  "/reports": "对照两周练过的词条",
+  "/reports": "按词书回看本周练习，对照两周词条",
   "/wordbooks#offline": "检查设备和待同步明细",
 };
 

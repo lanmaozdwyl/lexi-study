@@ -1,5 +1,24 @@
 # 词舟项目交接
 
+## 0.15.0 · 公共入口和 0.15.0 候选功能
+
+四项均纳入，公共入口与 0.15.0 版本接入完成。smoke1 全量前置、联测与 0.14→0.15 升级通过，8 张截图已逐张核查。下一步从本次功能提交独立导出全量终验。
+
+## 0.15.0 · 公共入口与初测通过
+
+### 0.15.0 协调接入与初测
+
+公共介绍页、首页、桌面侧栏、手机更多菜单和原词书、错题与学习报告提示已接入，包文件与锁文件顶层及内部根均为 0.15.0，依赖未变动。新增联合流程 tests/integration-v015-browser.mjs 与升级脚本 tests/upgrade-v015.mjs；原 tests/integration-v014-browser.mjs 仅将页脚版本改为读取同目录 package.json 版本并全字匹配。
+
+|窗口|合并提交|第一亲本|第二亲本|
+|---|---|---|---|
+|C|3dede929bd30a46917f03b8dbbc9063504c4760d|3ea0076989e4dfd421bc22a2390a34c6953c1242|049db88a973da39bd21cf90d5c447be539a2a18b|
+|A|78b63481df18551ecbe0ff8db2e5c593c39537c9|3dede929bd30a46917f03b8dbbc9063504c4760d|1c898ec0173a8e3807e4e9bf378daed2768e013b|
+|B|a267b3052fcbe72b799ecdb98310db1a8ea937f7|78b63481df18551ecbe0ff8db2e5c593c39537c9|0c8245565a77c5e5a8742ba7b70c9b8bf8b60c30|
+|D|5ecdf7d7a65c50c58ef5bb3a4b47b903c0f1a0c3|a267b3052fcbe72b799ecdb98310db1a8ea937f7|eb7fe32702400d00777cfec42e3ecd9338153c8d|
+
+从暂存树 fa69215a0e1d08e9f155434000e840eb0d433bc8 独立归档 smoke1/site，端口 42118，构建 c6eh7DhPsm_vIQCBIjkc2。全量单测、四项专项、lint、build、tsc、五项 test:*（模拟 AI）、integration-v015、integration-v014 与 0.14→0.15 升级（/tmp/lexi-upgrade-015.TUq4QF，端口 55511，离线暂存 2 条在停服期保持 9，重连补传至 11）全部通过。逐张查验 smoke1/shots-integration-v015 下 8 张 PNG，1280px 侧栏账号卡、320/390px 布局与焦点环完整可见，无截断或溢出。下一步从本次功能提交重新独立导出执行全量回归与预览。
+
 ## 0.15.0 · 已纳入 D · book-topics
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeD 复验通过，单测 289/289。见[集成记录](docs/parallel/integration.md#v015-review)。下一步为 公共入口与联合测试。

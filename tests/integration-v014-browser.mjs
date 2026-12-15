@@ -159,7 +159,7 @@ try {
   await peer.locator("#due-details time").waitFor();
   await peer.goto("/app");
   await synced(peer);
-  await peer.locator(".app-footer").getByText("体验版 0.14.0", { exact: true }).waitFor();
+  await peer.locator(".app-footer").getByText("体验版 " + createRequire(import.meta.url)("../package.json").version, { exact: true }).waitFor();
   await fit(peer, "home1280");
   assert.ok(await peer.locator(".profile-card").evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
   await peer.locator(".study-shortcuts a[href='/stats#review']").press("Enter");
