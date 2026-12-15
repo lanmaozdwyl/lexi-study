@@ -1065,3 +1065,32 @@ C 的四个工具均另建专用新根并通过隔离扫描，见 reviewC/toolpa
 |A|a86e42f8ac0b74375b96deabce71a3af82fb6247|eddc3d2cc0cb08349e2276f5fe2dcbac19e230e3|44f57bae7edc1559925819f43b57b46f1dc44bfe|
 |B|73b71c280408a3ef06b0717a51ef0e57e008ca3d|a86e42f8ac0b74375b96deabce71a3af82fb6247|b94adf6aaca017aa709bd721e680e012bc841435|
 |D|0fe785603b6e109ff102080c950df1c21b7e3e3d|73b71c280408a3ef06b0717a51ef0e57e008ca3d|e6007604e84d33622995f87f7766e9558edc8ddd|
+
+<a id="v014-regression"></a>
+
+### 从功能提交独立归档的终验
+
+功能与测试 6b7292308a33ba1b59484dc5558d8b49575a9430。每版按下表准确提交 git archive，独立 npm ci --offline --no-audit --no-fund 和 npm run build。历史安装、生产构建及原升级脚本哈希见 histories.log。旧端口只用于各归档的隔离环境，真正升级另分配回环端口。总临时根 /tmp/lexi-integration-v0.14.7UuWfB。
+
+|版本|归档|准确提交|构建 ID|
+|---|---|---|---|
+|0.8|history8/site|eb807bfc03f4e55b628eebdfedbae180add282a8|vagyzX2UDAaTiMDSXsxfU|
+|0.9|history9/site|e51d8eb583ccb77ba6390f00889b4b0f1a35e996|8QfuyajlIdMcxXl51PqWy|
+|0.10|history10/site|85511c9620d9dae5a38ae8c0109ec16538c33c7f|-iz83RpuKH2usfknDysZe|
+|0.11|history11/site|f858dcf5ae3f665b6edb8875230f775bf84041fb|vpk3_wn2uxsXL08pcuIj-|
+|0.12|history12/site|fc1a4f97e0a3a66d369a71d769f63f03d7c88787|eizmFs277DvGxdMfUwpkU|
+|0.13|history13/site|9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4|oTH9I0cAgETHSF18g9PV_|
+|0.14|final/site|6b7292308a33ba1b59484dc5558d8b49575a9430|k506NzYcIVAYeA-Quq0q6|
+
+final/site 唯一测试服务 42106，启动 PID 78759，独立 final/database。npm test 265/265，失败、取消和跳过均为零。单独复跑四项新测试、content-quality、content-trial、trial-summary、review-packet 与 restore-drill。npm run lint、npm run build 52/52、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（临时 60028）、test:wordbooks、test:content、test:quality 和纯模拟 test:ai 均通过。依据 final/results、finalbuild.log 及各项原始日志。
+
+四工具分别执行 node --experimental-default-type=module --experimental-strip-types scripts/build-工具名.mts --out 新根。盲测执行 scripts/verify-content-trial-build.mts，另三项生成器加 --check-build。扫描 1028、1037、1037、1037 项通过，见 final/isolation*.log。150 词、300 句及 11 份候选不变。按 content-trial、trial-summary、review-packet、example-review 顺序，以下为本轮生成的工作目录。
+
+~~~text
+/tmp/lexi-content-trial.FkXDUx
+/tmp/lexi-trial-summary.wurH2d
+/tmp/lexi-review-packet.NI3HDG
+/tmp/lexi-example-review.1eDA8X
+~~~
+
+独立展示另行从同一功能提交导出 show/site，构建 Rq5dEBI_7Ytgk61UUPjYs，待启用。WIP，当前浏览器和后续阶段查看 regression.log、final/results、final/verified 与进程归属。不能重复执行历史现场脚本。
