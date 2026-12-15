@@ -1015,3 +1015,16 @@ WIP，未审阅或合并。下一步分别复核基线、差异和断言，重�
 - D 从 442097e 至 e600760 共 7 个提交，8 个文件。沿用原文件解析与导入调用，只在有效预览主动展开时读取在用词书元数据及内容。原行号、大小写空白归一、来源名称和 ID 去重单独处理。换文件或换号失效版本号，拒绝迟到读取。测试覆盖异常编码、重复与超量、双账号、归档、只读与重复提交回执。确认之前无上传，保留同形异义。
 
 四个锁定头分别从 Git 对象导出到 reviewC、reviewA、reviewB、reviewD，各自新建 site、database、依赖、临时账号与浏览器上下文。v4/public 只取 e51d8eb583ccb77ba6390f00889b4b0f1a35e996。脚本 check.py 每套前后核对四个文件，失败保留日志。WIP，待全部通过后再合并。
+
+### 分支交付逐项独立复验
+
+按锁定提交逐文件比对归档与实际参与复验的修改项。每份均执行 npm ci --offline --no-audit --no-fund、npm test、单独专项、npm run lint、npm run build、node node_modules/typescript/bin/tsc --noEmit、npm run test:api、test:wordbooks、test:content、test:quality、test:ai，仅本机模拟。四份均生产构建 52/52，无跳过。证据在各子目录 results、verified、构建 id、各同名日志和 shots-*。各套均使用独立浏览器上下文。四个 SHA-256 每套执行前后均与未改动的外壳比对。
+
+|任务|目录及回环端口|构建 ID|总单测 / 本项|串行 Chrome|哈希数|
+|---|---|---|---|---|---|
+|C · example-review|reviewC / 42113|lE_SBJP7WxLsP5foh5CEq|249 / 9|content-quality content-trial trial-summary review-packet example-review|40|
+|A · mistake-filter|reviewA / 42111|rWClxYWsF0WKFfEDNlUOh|245 / 5|study-framework word-collection collection-filter focus-practice integration-v013 mistake-filter|48|
+|B · due-breakdown|reviewB / 42112|ypc1xuaxUG3RwyWqvfhCH|246 / 6|study-planner study-reports report-overlap integration-v013 due-breakdown study-framework spelling-review|56|
+|D · import-overlap|reviewD / 42114|QqxXs3wQvfzeW4W2rTfqU|245 / 5|study-framework content-expansion collection-filter integration-v013 import-overlap|40|
+
+C 的四个工具均另建专用新根并通过隔离扫描，见 reviewC/toolpaths。已在本轮 PDF 上复算审校清单 18 页和第二例句五种范围 108 页的题号、语境、页边距和记录栏，见 reviewC/print.log。四项均可纳入。下一步从当前 HEAD 逐项合并，未通过暂存树复测不得提交合并。
