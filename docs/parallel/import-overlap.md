@@ -35,3 +35,10 @@
 - 浏览器专项初稿 10f77a1。缩短计数文案，提示同形仍可导入，已确认过期时明确提示重新登录。测试补充站内离页后旧读取成功、实际计数文案、另一标签发出归档而未获回执时的在用词条变化与重新展开。
 - 初验停止后本树重建 5Ak19fSw0gSMVM5_Oiuuv，52/52，ESLint 专项与类型通过。check5/import-overlap 全部通过，含挂起归档时的非空队列及服务器进度对照、触控和键盘。外壳四项一致，6 张截图保留。已核实并从原终端停止本次子进程，未留测试服务。
 - 下一步从此提交用 git archive 独立解出临时根 final/site，重新离线安装与通用验收，再按既定顺序复跑五套 Chrome，通用结论仍为 WIP。
+
+## 固定功能提交的独立通用验收通过
+
+- 以 e48d9efa53cf0e1635c4ee5a7b35ccc0164ab32a 为功能和测试提交，git archive 单独解出 /tmp/lexi-import-overlap.dMWxNi/final/site，复核六份开发与测试文件及原四套浏览器脚本、依赖清单和锁文件逐字节一致。独立 npm ci --offline --no-audit --no-fund。命令及日志见临时根 final/commands.log、final/results 和 final/*.log。
+- npm test 245/245，失败、跳过、取消均为零。另跑 node --experimental-default-type=module --experimental-strip-types --test tests/import-overlap.test.ts 5/5，已含在 245 中。npm run lint、npm run build（52/52，构建 ID 0R6ZXInMN2WhGdavuLtvZ）、node node_modules/typescript/bin/tsc --noEmit 通过。
+- npm run test:api（127.0.0.1:60440，临时根 final/tmp 下独立库，脚本自行结束和清理）、test:wordbooks、test:content、test:quality、test:ai 均通过。三册 150 词、300 个语境及 11 份候选，AI 仅本机模拟响应。三项主目录原文件哈希再次一致。轮数本地记录估计 50。
+- 当前无本任务服务。终验仍待从 final/site 启动 42104，顺序跑五套 Chrome，逐套核验外壳与截图。
