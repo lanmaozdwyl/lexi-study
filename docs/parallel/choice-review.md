@@ -15,3 +15,7 @@
 ## 首版单文件生成
 
 数据核对提交 e06ecbe。现有工具保持不动，沿用第二例句工具的临时根限制和已知构建标记检查。工作表 HTML 只把当前所选题面或答案核对页加入页面，单击切换保留范围。三栏用于纸面书写。7/7 专项通过，ESLint 定向通过。首次未生成 Next 类型直接执行 tsc 时原页面的 PageProps、LayoutProps 未定义，见 types1.log。执行 node node_modules/next/dist/bin/next typegen 后 tsc --noEmit 通过，见 typegen.log、types2.log，未改站点或类型。首个输出 /tmp/lexi-choice-review.C1f1Iy/choice-review.html，SHA-256 1a329fe4dcab4b1a7c948d45ee6ddf952a63277549225d3ccc479acb7df136bb。下一步实测离线切换、PDF 及生产回归。
+
+## 离线浏览与打印核验
+
+生成器首版 2a3b60f。新增独立浏览器脚本及 tools/choice-review/check-print.py。首轮 Chrome 断网操作、PDF 页数和外壳通过，见 try1.log，浏览器截图在 /tmp/lexi-choice-review.C1f1Iy/browser-jNL9eQ。查看渲染页后增大答案字号和字距，另建输出 /tmp/lexi-choice-review.Fwlbq8。第二轮浏览器日志 try2.log，截图和 10 份 PDF 位于该输出的 browser-19FoIY。首轮几何检查在 D36 发现 Chrome 的文字层用部首「⻢」表示「马」。用 pdftoppm 实际渲染核对字形后，在比较脚本增加该映射。未变更题库、PDF 或可见文字。见 print2.log、print3.log。两版页面、两份答案及 320/1280 界面样张均已查看。第二轮 152 页题目、选项、答案、解释、页码、手写空间与边距通过，最小边距 13.90 mm。尚需生产构建、全量测试和原工具回归。

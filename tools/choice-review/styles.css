@@ -117,9 +117,9 @@ mark { background: #ffebbc; color: inherit; font-weight: bold; border-radius: 2p
   .notes { margin-top: 2mm; display: block }
   .notes div { padding: 2mm 0 0; height: 14mm; font-size: 10pt; border-color: #888 }
   .notes div:last-child { height: 21mm }
-  .key { padding: 3mm 5mm }
+  .key { padding: 4mm 5mm; font-size: 11pt }
   .key + .key { margin-top: 3.5mm }
-  .key h2 { font-size: 14pt; margin: 1mm 0; gap: 6mm }
-  .answer { padding: 0; background: none; font-size: 11pt }
-  .explanation { margin-top: 1mm }
+  .key h2 { font-size: 15pt; margin: 1.6mm 0; gap: 6mm }
+  .answer { padding: 0; background: none; font-size: 12pt }
+  .explanation { margin-top: 1.5mm }
 }
