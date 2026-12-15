@@ -36,3 +36,7 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 页面提交 09e7442。新增 tests/due-breakdown-browser.mjs，定向 lint 通过。首次 logs/try1 在页面加载前冻结浏览器时钟，等待明细按钮超时。改为页面就绪后暂停，精确推进到到期前 1 毫秒、到期、闰日午夜，再验证焦点和可见性恢复。logs/try2 已通过，补强午夜附近日期选择、长词布局、正式判分及两组截图后 logs/try3 再次通过，shots/try3/due-breakdown 下 9 张截图。三次直接子进程均已停止，含失败轮的四项外壳前后一致。
 
 合成账号 23 个到期词按重点优先分为 6+17，原当前书复习仅 1 词。三宽、归档、恢复、正式复习后、离线、第二账号共 8 段操作均无请求和 Storage 写入。逐段比对完整进度、账号、导出内容（单独校验生成时间）、修订号、全部本地存储和待传操作。实际下载前后一致。双标签归档与恢复修订 27→28→29，按展示顺序完成正式 6 题后 35。断网答题 1 条，重连 36，投影、服务端及下载完全一致。撤销访问、重登、退出、换号均未残留旧词。WIP，待固定代码提交后从独立归档复跑通用和浏览器回归。
+
+## 独立通用复验 · 通过
+
+代码与专项固定为 354b5aad07f0491a91f8d4aa28bef5818f006163。git archive 此提交至临时根 final/site，独立执行 npm ci --offline --no-audit --no-fund。日志 logs/final/results 和各命令同名日志。npm test 246/246，失败与跳过均为 0。另跑 due-breakdown 6/6，原 study-engine、study-insights、study-planner、study-reports、report-overlap 39/39，均已包含在总数内。npm run lint、npm run build 52/52（构建 ID 0lN9h7XBHUTgd5FcsiupP）、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（独立临时端口 57045）、test:wordbooks、test:content、test:quality 及 test:ai 均通过。AI 仅本地注入，真实调用 0。WIP，下一步在该归档中串行浏览器回归，另查原学习与拼写流程。
