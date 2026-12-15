@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 已纳入 A · collection-filter
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeA 复验通过，单测 228/228。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 B。
+
 ## 0.13.0 · 已纳入 C · review-packet
 
 自动合并，未冲突。mergeC 复验通过，单测 223/223。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 A。
@@ -551,3 +555,14 @@ npm run dev
 - 阶段二完成单文件页面、打印样式、生成器和扫描。专项 8/8、文件级 lint、tsc 与原汇总浏览器初测通过。初始窄屏截图重复像素待复查，待新脚本全链路及生产验收。
 - 阶段三用原页面实导演示与三种汇总，校验 11 对、拒绝 12 类输入、清空、离页及迟到读取，320/390/1280px 键盘及触控通过，重拍正常。三种打印各 6 页。补强跨轮缺口检查，专项 9/9，四类共 32/32。见[使用说明](docs/review-packet.md)。待独立归档通用、浏览器及隔离复验。
 - **本机验收通过，停止开发写入，等待总协调审阅。** 功能与测试 `c6932ac26939c1ff3ae08030db8623dfed8f76aa`，其后仅交接。独立归档复跑 223/223（清单 9/9，四专项 32/32）、lint、构建 52/52、tsc、API、词书、内容、质量、模拟 AI、三类扫描和四套 Chrome 均通过，外壳 32 项一致。三份 A4 样张共 18 页，题号和空栏同页。仅演示和合成夹具，未做真人审校、真机、Safari 或实体打印。42033 与 58674 均已停，三份保护文件哈希不变。见[成品](/tmp/lexi-review-packet.hzwwNg/review-packet.html)、[验收、证据及完整命令](docs/parallel/review-packet.md)。保留现场，等待总协调固定本分支最终 HEAD 后独立复验。
+
+## 0.13.0 窗口 A · collection-filter · 2026-12-14
+
+- 开工 WIP。基线 fc1a4f9，分支 codex/collection-filter，独立树 /Users/lanmao/.codex/worktrees/collection-filter/lexi-study 已挂接。临时根 /tmp/lexi-collection-filter.gR1uUG，预留回环 42031，未启动服务。主目录三项原文件已核对哈希。见[任务报告](docs/parallel/collection-filter.md)。
+- 下一步离线安装，实施生词本筛选直练，保留原专项与数据边界，逐阶段测试和提交。本窗口不改版本与共享入口。
+- 完整筛选与出题逻辑已过 5/5 专项单测和两文件 ESLint，含超页、100 题上限、同形、跨标签命中变化及不可用选项。下一步接入生词本与原答题界面，整体 WIP。
+- 当前页直练、三题型、计数与清理已接入。复用原 Training，重新选词保留条件和加载量。组件 ESLint 与五组 25/25 单测通过，首次 tsc 缺生成类型，Next typegen 后复查通过。仍待生产构建与浏览器及通用验收。
+- 界面提交 213edc2 已通过通用九项、219/219、专项 5/5 和四份原 Chrome 脚本，逐套外壳哈希一致。first 与 baseline-ui 保存结果。42031 已停。新增浏览器专项与最终复验仍 WIP。
+- 新增直练 Chrome 专项已通过，filter-1 详情返回超时后加等实际路由，filter-2 通过并保留 13 张截图。进度、三次下载和队列核对通过。WIP 补测开练后新词书参与重练又被归档的情形，随后最终复验。
+- 跨标签晚加入的词书在自选重练供选项后被归档，filter-3 复现旧题未清。现补跟踪新增和恢复的在用词书。filter-4 验证 2→3→2 个选项及本轮清理，ESLint、tsc、重建通过。42031 已停，待独立导出最终复验。
+- **窗口 A 本机验收完成，停止开发写入，等待总协调窗口审阅。** 功能及测试 `c925116ba148e8527d99d7f04bec14b9772f5936`。最终收尾提交用 `git rev-parse codex/collection-filter` 核实。独立归档 final/site 通过 219/219、专项 5/5、lint、52/52 页、tsc、临时 API、词库、内容、质量、模拟 AI 和原四套加新增共五套 Chrome。外壳哈希 40/40，截图 53 张。两账号进度、导出和待传队列已核对。42031 已停。无真机或 Safari 验收。临时根、失败与修正、限制及审阅步骤见[最终报告](docs/parallel/collection-filter.md#collection-filter-final)。

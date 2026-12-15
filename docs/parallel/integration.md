@@ -866,3 +866,7 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 ### 合并 C · review-packet
 
 第一亲本 d47e3e7e2086f4e7519382c0db0a319461006152，第二亲本 ee89c574a1b78bec97831f3f403c269077d5867d。自动合并，未冲突。逐项比对暂存文件与交付，复验树 5e950595aa68b31ba8163370055938caa4cbec05，mergeC/site，端口 42073，构建 94WhYkyOrfnCmFCE87OQe。通用九项通过，单测 223/223，专项和 content-quality content-trial trial-summary review-packet 通过。主目录哈希一致。
+
+### 合并 A · collection-filter
+
+第一亲本 2ba38c34d4aaa22632ae907b92774a137e9dc9ac，第二亲本 997dec4c7fbff5c9ca2a19f33f446f4e62aa128b。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 0fbe14a8aa929430b26f9a11c08b838663b87a47，mergeA/site，端口 42071，构建 DgZ0PNRiYrDPhqhoAkPv6。通用九项通过，单测 228/228，专项和 word-collection focus-practice practice-recap integration-v012 collection-filter 通过。主目录哈希一致。

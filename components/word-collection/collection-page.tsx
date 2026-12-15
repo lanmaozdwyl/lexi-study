@@ -1,27 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bookmark, BookOpen, RotateCcw, Search, Undo2 } from "lucide-react";
-import { useAccountSync } from "@/lib/account-sync";
-import { useStoredProgress } from "@/lib/study-progress";
-import { catalogBooks, catalogWords } from "@/lib/study-catalog";
+import { currentAccount, useAccountSync } from "@/lib/account-sync";
+import { readProgress, useStoredProgress } from "@/lib/study-progress";
+import { filterCollection, previewCollection, startCollectionRound } from "@/lib/collection-filter";
+import { MAX_ROUND_SIZE, type PracticeMode } from "@/lib/focus-practice";
 import { familiarityLabels } from "@/lib/word-collection";
 import { updateCollection } from "@/lib/word-collection-client";
+import { readableOwner, usePracticeOwner, usePracticeSession } from "../focus-practice/session";
+import { Training } from "../focus-practice/training";
 import { FamiliarityPicker, FavoriteButton, ratings } from "./controls";
 import styles from "./collection.module.css";
 
 export function CollectionPage() {
   const sync = useAccountSync();
+  const owner = usePracticeOwner();
+  const ownerId = sync.account?.id ?? null;
   if (sync.phase === "loading") return <p role="status">正在打开生词本…</p>;
-  if (sync.phase === "expired") return (
+  if (sync.phase === "expired" || owner !== (ownerId ?? "guest")) return (
     <section className="empty-state">
       <h1>请重新登录</h1>
       <p>登录原账号后可继续管理生词本，并补传本机暂存的记录。</p>
       <Link href="/account" className="button button-primary">前往账号与同步</Link>
     </section>
   );
-  const ownerId = sync.account?.id ?? null;
   return <Collection key={ownerId ?? "guest"} ownerId={ownerId} />;
 }
 
@@ -34,25 +38,57 @@ function Collection({ ownerId }: { ownerId: string | null }) {
   const [removedId, setRemovedId] = useState("");
   const [limit, setLimit] = useState(24);
 
-  const entries = progress.wordCollection ?? {};
-  const books = catalogBooks(progress);
+  const [mode, setMode] = useState<PracticeMode>("text");
+  const [notice, setNotice] = useState("");
+  const filterPanel = useRef<HTMLElement>(null);
+  const returning = useRef(false);
+
+  const filters = { favoritesOnly, query, bookId, rating };
+  const collection = filterCollection(progress, filters);
+  const { books, visible: words, savedCount, matches } = collection;
   const currentBook = books.find(book => book.id === bookId);
-  const words = catalogWords(progress, false);
-  const saved = words.filter(word => entries[word.id]?.favorite?.value);
-  const keyword = query.trim().toLowerCase();
-  const matches = (favoritesOnly ? saved : words).filter(word =>
-    (!currentBook || currentBook.wordIds.includes(word.id)) &&
-    (!rating || (entries[word.id]?.familiarity?.value ?? "unmarked") === rating) &&
-    (!keyword || [word.word, word.meaning, word.context].some(text => text.toLowerCase().includes(keyword)))
-  );
-  if (favoritesOnly) {
-    matches.sort((a, b) => entries[b.id].favorite!.at.localeCompare(entries[a.id].favorite!.at));
+  const missingBook = !!bookId && !currentBook;
+  const session = usePracticeSession(books.map(book => book.id));
+
+  useLayoutEffect(() => {
+    if (!session.initial && returning.current) {
+      returning.current = false;
+      filterPanel.current?.focus();
+    }
+  }, [session.initial]);
+
+  // Do not let an archived book supply a question, a distractor or a result.
+  if (session.invalidated) {
+    session.end();
+    setNotice(missingBook ? "本轮已结束。" : "词书已归档或移除，本轮已结束。请确认筛选结果后重新练习。");
+    return null;
   }
+  if (session.initial) return <Training initial={session.initial} bookId={bookId} progress={progress}
+    ownerId={ownerId} onExit={() => {
+      returning.current = true;
+      session.end();
+    }} />;
+
+  const entries = progress.wordCollection ?? {};
+  const { available, count } = previewCollection(collection);
+  const skipped = matches.length - available;
   const removed = words.find(word => word.id === removedId && !entries[word.id]?.favorite?.value);
-  const empty = favoritesOnly && !saved.length;
-  const filtered = !!(query || currentBook || rating);
+  const empty = !missingBook && favoritesOnly && !savedCount;
+  const filtered = !!(query || bookId || rating);
+
+  function begin() {
+    if (!count || readableOwner() !== (ownerId ?? "guest") || (currentAccount()?.id ?? null) !== ownerId) return;
+    const initial = startCollectionRound(readProgress(), filters, collection, mode);
+    if (!initial || initial.questions.length !== count) {
+      setNotice("筛选结果已变化，请确认可练词条后再试。");
+      return;
+    }
+    setNotice("");
+    session.start(initial);
+  }
 
   function clearFilters() {
+    setNotice("");
     setQuery("");
     setRating("");
     setBookId("");
@@ -72,24 +108,25 @@ function Collection({ ownerId }: { ownerId: string | null }) {
           <Link className="button button-quiet button-large" href="/wordbooks"><BookOpen size={16} />我的词书</Link>
         </div>
       </section>
-      <section aria-label="生词本筛选">
+      <section ref={filterPanel} tabIndex={-1} aria-label="生词本筛选" onChange={() => setNotice("")}>
         <div className={styles.tabs} role="group" aria-label="浏览范围">
-          <button type="button" aria-pressed={favoritesOnly} onClick={() => { setFavoritesOnly(true); setLimit(24); }}>
-            <Bookmark size={16} aria-hidden />我的收藏<span>{saved.length}</span>
+          <button type="button" aria-pressed={favoritesOnly} onClick={() => { setNotice(""); setFavoritesOnly(true); setLimit(24); }}>
+            <Bookmark size={16} aria-hidden />我的收藏<span>{savedCount}</span>
           </button>
-          <button type="button" aria-pressed={!favoritesOnly} onClick={() => { setFavoritesOnly(false); setLimit(24); }}>
+          <button type="button" aria-pressed={!favoritesOnly} onClick={() => { setNotice(""); setFavoritesOnly(false); setLimit(24); }}>
             全部词条<span>{words.length}</span>
           </button>
         </div>
         <div className={styles.filters}>
           <label className={styles.search}>
             <Search size={17} aria-hidden />
-            <input type="search" placeholder="搜索单词、释义或例句" aria-label="搜索生词本" value={query}
+            <input type="search" autoComplete="off" placeholder="搜索单词、释义或例句" aria-label="搜索生词本" value={query}
               onChange={event => { setQuery(event.target.value); setLimit(24); }} />
           </label>
-          <select aria-label="按词书筛选" value={currentBook?.id ?? ""}
+          <select aria-label="按词书筛选" value={bookId}
             onChange={event => { setBookId(event.target.value); setLimit(24); }}>
             <option value="">全部词书</option>
+            {missingBook && <option disabled value={bookId}>所选词书已不可用</option>}
             {books.map(book => <option value={book.id} key={book.id}>{book.name}</option>)}
           </select>
           <select aria-label="按熟悉程度筛选" value={rating}
@@ -107,9 +144,30 @@ function Collection({ ownerId }: { ownerId: string | null }) {
         }}><Undo2 size={15} />撤销</button>
       </div>}
       <div className={styles.summary}>
-        <span role="status">{matches.length} 个词条{favoritesOnly && matches.length > 1 ? " · 最近收藏在前" : ""}</span>
+        <span role="status">命中 {matches.length} 个词条{favoritesOnly && matches.length > 1 ? " · 最近收藏在前" : ""}</span>
         {filtered && <button type="button" onClick={clearFilters}><RotateCcw size={13} />清除筛选</button>}
       </div>
+      <section className={styles.round} aria-label="筛选结果练习">
+        <div className={styles.forecast} role="status">
+          <p>可练 <strong>{available}</strong> 个词条 · 本轮 <strong>{count}</strong> 题</p>
+          {available > MAX_ROUND_SIZE && <p>每轮上限 {MAX_ROUND_SIZE} 题，从所有可练词条中随机抽取。可缩小筛选范围。</p>}
+          {skipped > 0 && <p>有 {skipped} 个词条缺少合适的中文提示或干扰项，已跳过。可调整筛选或补充在用词书。</p>}
+          {count > 0 && <p>成绩仅本轮可见，不影响学习进度。</p>}
+          {missingBook && <p><span className={styles.notice}>{notice}</span>所选词书已归档或移除，请更换词书或到<Link href="/wordbooks">我的词书</Link>恢复。</p>}
+          {!matches.length && !missingBook && <p>{empty ? "先收藏想练的词，或切换到全部词条。" : "请更换关键词或清除筛选。"}</p>}
+          {!missingBook && notice && <p className={styles.notice}>{notice}</p>}
+        </div>
+        <div className={styles.launch}>
+          <select aria-label="练习题型" value={mode} onChange={event => setMode(event.target.value as PracticeMode)}>
+            <option value="text">看中文选英文</option>
+            <option value="listen">听发音选释义</option>
+            <option value="mixed">混合练习</option>
+          </select>
+          <button type="button" className="button button-primary" onClick={begin} disabled={!count}>
+            练习筛选结果<ArrowRight size={16} aria-hidden />
+          </button>
+        </div>
+      </section>
       {matches.length ? (
         <div className={styles.grid}>
           {matches.slice(0, limit).map(word => {
@@ -145,7 +203,8 @@ function Collection({ ownerId }: { ownerId: string | null }) {
         <section className={styles.empty}>
           <div className={styles.icon}>{empty ? <Bookmark size={25} /> : <Search size={25} />}</div>
           <h2>{empty ? "还没有收藏的词" : "没有符合条件的词"}</h2>
-          <p>{empty ? "从全部词条里挑一个想记住的词，点一下「收藏」。" : "试试其他关键词，或清除筛选条件。"}</p>
+          <p>{missingBook ? "清除筛选后可查看其他在用词书。" : empty
+            ? "从全部词条里挑一个想记住的词，点一下「收藏」。" : "试试其他关键词，或清除筛选条件。"}</p>
           <button type="button" className="button button-primary" onClick={() => {
             clearFilters();
             if (empty) setFavoritesOnly(false);
