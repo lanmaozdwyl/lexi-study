@@ -58,3 +58,7 @@ probe10 释放网络拦截的时机引发 Route is already handled，改为只�
 ## 窄屏复查 · WIP
 
 f8bcf18 后精简作用范围提示。620px 及以下隐藏重复计数框，保留标签和摘要，缩小熟悉程度选择框占用，让清除按钮同行。320px 首屏可见首个词，长书名会省略，卡片来源行保留全称。专项补拍结果区。定向 ESLint、tsc、构建 52/52 与 probe13 专项全程通过，14 张图，控件至少 44×44，无横向溢出，外壳 8/8 一致。直接进程 59996 已停。下一步从本次提交 git archive 到临时根 final/site，独立离线安装、通用九项和六套串行 Chrome。
+
+## 独立复验 · 通用检查
+
+功能与测试 `ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10`，临时根 final/source 已固定。git archive 导出到 final/site，独立离线安装。构建 ID `4_1dw-bVIsarja1tmus_B`。final/results.log 对应 final/logs 下的逐项日志。npm test 245/245 无跳过，另跑错题筛选 5/5，npm run lint、npm run build 52/52、node node_modules/typescript/bin/tsc --noEmit、npm run test:api、test:wordbooks、test:content、test:quality、test:ai 均通过。API 原脚本自行分配临时回环端口 61072 和临时库并回收，模拟 AI 无真实调用。未操作正式数据。最近本地估计 54。整体 WIP，尚待从该归档串行复验六套 Chrome。
