@@ -1,0 +1,20 @@
+# 词舟 0.14.0 窗口 A · mistake-filter
+
+## 2026-12-14 洛杉矶 · 开工 WIP
+
+本窗口在错题本增加词书与当前自评筛选。按词条 ID 取在用的待巩固词，分批显示并保留原收藏、单词重练、全量正式巩固及专项。重点核查同形、多书、已选书失效、账号变更、失焦与弱网。筛选应只在当前页内存，不能写入进度、队列、服务或日志。
+
+- 当前聊天 `01a27804-ea33-7730-ae96-77b84bf3f63f`。开工轮数本地估计 2。无旧同任务聊天、附件、报告、分支、树或临时根。已在主仓库按指定命令新建并挂接，初始索引与工作区干净，无未完合并。
+- 基线 `9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4`，分支 `codex/mistake-filter`，独立树 `/Users/lanmao/.codex/worktrees/mistake-filter/lexi-study`。参考树 `/Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study` 的 135365b 只比基线多文档。依据该树 docs/parallel/v0.14-prompts.md 窗口 A。
+- 临时根 `/tmp/lexi-mistake-filter.qAkdsJ`，LEXI_DATA_DIR 为 `/tmp/lexi-mistake-filter.qAkdsJ/database`。两个 origin 均为 http://127.0.0.1:42101，LEXI_ISOLATED_PREVIEW=1。开工时该端口空闲，未启本任务服务。保留所有旧服务，包括 3000、41961、42035。只用独立构建、合成账号与模拟 AI。
+- 主仓库 main 4695265 无暂存。以下三项仅只读比对 SHA-256，保留原状态。
+
+```text
+86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6  public/wordbooks/daily-life-50.csv
+a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordbooks/study-campus-50.csv
+4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200  tests/integration-browser.mjs
+```
+
+下一步离线安装，核读 Next 指南、原逻辑和测试，分阶段实现和提交。待验收通用九项、专项单测、六套串行 Chrome 及每套前后四项外壳核验。仅在本任务代码范围和这两份交接文档写入，不动发布版本、共享入口、原脚本和正式数据。
+
+接手先确认原窗口已停止写入，核对附件、git worktree list --porcelain、git log -5、git status -sb -uall、两侧 diff、临时根日志和现场监听。复用本树和临时根，保留暂存和未提交文件。不要重建正在使用的构建或按历史 PID 停服务。
