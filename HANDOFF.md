@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 通用检查、五段升级和两次恢复通过
+
+从 46f37cc 新归档复测，240/240、52/52、三类工具隔离、五段实升和恢复均通过。[准确构建与各段临时根](docs/parallel/integration.md#v013-regression)。浏览器仍在串行复验，查 regression.log。show 独立构建不与回归共用。
+
 ## 0.13.0 · 入口与联合测试通过初验，等待完整回归
 
 四项已逐个合并。新入口、版本、联合与升级脚本见[功能记录](docs/parallel/integration.md#v013-feature)。临时根 /tmp/lexi-integration-v0.13.4ad741，下一步从功能提交重新归档全量验收，另建展示副本。

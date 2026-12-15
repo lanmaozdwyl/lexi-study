@@ -888,3 +888,30 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 初验使用 smokesite/site（暂存应用树 e4fdab2fc801cb2ea98dfb032a7e2b3501c27bce，42076），把新脚本单独放入此临时副本。integration-v013-browser 实测两端、两标签、两账号，筛选返回、三组词条、断网两类操作、补传与重放、两份实下载对照修订 6→8、换号拒绝均首跑成功。320/390/1280、键盘触控与 7 张截图见 smokesite/joint-1。
 
 upgrade-v013 从固定 0.12 构建 IbRAOCmdkyAOP1_ZuHV9E 的旧账号生成词书、归档、计划、拼写、收藏与实下载，再准备离线书、断网答题和收藏。两服务关闭时只读核对本脚本新建的 SQLite 快照，联网前再核对服务端。新版本补传、重放、对照下载与停服后逐 ID 查账均通过，9→11，/tmp/lexi-upgrade-013.R2WCGR，63573。初验结论不代替从本提交重新导出的整套验收。
+
+<a id="v013-regression"></a>
+
+### 从功能提交重新导出的完整验收
+
+功能与测试 46f37cc59f579b9d324879fe61b0b10f2304d241。临时根 /tmp/lexi-integration-v0.13.4ad741 的 check.py、finalbuild.py、regression.py 和日志为实际现场。勿在原地重复构建。按下表逐个 git archive，独立 npm ci --offline --no-audit --no-fund 和生产构建。final/site 端口 42036，final/database。npm test 240/240，跳过与失败 0，单独运行 A/B/C/D 及 content-quality、content-trial、trial-summary、restore-drill（均包含在 240 中）。npm run lint、npm run build 52/52、node node_modules/typescript/bin/tsc --noEmit、test:api 49603、test:wordbooks、test:content、test:quality 和仅本地注入的 test:ai 均通过。三册 150 词、300 条语境，11 对待审材料未替换。临时工具目录见 final/toolpaths，三种构建隔离扫描 1026、1035、1035 项通过。
+
+|版本与归档|提交|构建 ID|
+|---|---|---|
+|0.8 history8|eb807bfc03f4e55b628eebdfedbae180add282a8|pwQjITSZ-Rn04-JSlPzi8|
+|0.9 history9|e51d8eb583ccb77ba6390f00889b4b0f1a35e996|QY8R7HC10klS1zNxHMvi7|
+|0.10 history10|85511c9620d9dae5a38ae8c0109ec16538c33c7f|hRWpE91Mff4LWeqKY0NVz|
+|0.11 history11|f858dcf5ae3f665b6edb8875230f775bf84041fb|xgzAgQEOv9ygJkP4ptGAa|
+|0.12 history12|fc1a4f97e0a3a66d369a71d769f63f03d7c88787|C7ebCXsn9WLFpIWcsehJ8|
+|0.13 final|46f37cc59f579b9d324879fe61b0b10f2304d241|c060xxWHmllinKscZYs5Q|
+
+每段单独子进程从目标归档运行 tests/upgrade-v0版本.mjs，显式 LEXI_LEGACY_BUILD 为上一行归档的 site 绝对路径。逐一与最终归档比对脚本字节，旧断言原样保留。五段均首跑通过，本轮未触发历史回执竞速。日志 final/upgrade9.log 至 upgrade13.log。
+
+|真实版本升级|本段隔离数据库根|回环端口|实测|
+|---|---|---|---|
+|0.8 → 0.9|/tmp/lexi-upgrade-09.1K7YvK|49990|保留已答题与排期，补传一项并去重|
+|0.9 → 0.10|/tmp/lexi-upgrade-010.Cxph24|50039|7→9，实测新增语境|
+|0.10 → 0.11|/tmp/lexi-upgrade-011.ftzouM|50082|9→11，实下载、双语境|
+|0.11 → 0.12|/tmp/lexi-upgrade-012.hTE7pw|50136|9→11，同账号两文件与设备|
+|0.12 → 0.13|/tmp/lexi-upgrade-013.F5MBPE|50187|9→11，断网初始快照、两类操作重放、停服查账|
+
+恢复脚本 scripts/verify-restore-drill.mts 独立 production 子进程两次均使用 41984，根分别 /tmp/lexi-restore-drill.gL9FVR 与 /tmp/lexi-restore-drill.0ZPMJy 下的 database。两次合成账号、在线备份、独立恢复、登录、导出、排期、归档、去重、拒绝损坏、再备份通过，整轮 1213、1202 ms。未操作正式数据库，无实际用户数据恢复或异地备份结论。
