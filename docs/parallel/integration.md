@@ -975,3 +975,24 @@ Chrome 断网验证本树 data/parallel-014/index.html，在 320、390、1280 �
 证据为 native-unlocked.log、final/webkit-1797304901.log、final/results 与 final/verified。原生游客词书、长词和长句、320/390/844/1280、24px 字号、键盘 1、焦点、待传与刷新续答全部通过。原脚本仅对本地合成练习模拟断网，不包含 Safari、手机系统安装或 WebKit 的真实断网服务工作线程验证。测试服务随脚本结束，42035 展示保留。
 
 本提交为最终完整验收基线，替代解锁前 d3fc49e 的临时交接基线。此前提示词材料在下一文档提交统一切换，未启动下一轮任务。
+
+<a id="v014-start"></a>
+
+## 0.14.0 · integration-v0.14 · 2026-12-14 洛杉矶
+
+协调聊天 01a27478-4392-7f32-a888-baf50bccdd0e。全新工作树 /Users/lanmao/.codex/worktrees/integration-v0.14/lexi-study 已挂接，codex/integration-v0.14，固定验收基线 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4，初始无任何修改或未完合并。参考树 135365be0d547dbe39737bbf1f0817a16e162799 的[六段提示词](v0.14-prompts.md)及[并行入口](../PARALLEL.md)已带入，修正基线后文档指向。开工轮数本地记录估计 2，复查 8。唯一协调窗口，无委派。
+
+临时根 /tmp/lexi-integration-v0.14.7UuWfB，展示库在 database。双 origin 均为 http://127.0.0.1:42105，LEXI_ISOLATED_PREVIEW=1。启动时 42101–42105 无监听。原 3000、41961、42035 的监听 PID 分别为 44272、78645、35842，已核对目录，全部保留。主目录 /Users/lanmao/Documents/Codex/xingchi/lexi-study，main 4695265 无暂存。只读散列记录在 main.sha。
+
+
+
+核对最近聊天、附件、worktree、报告、交接、实际数据库文件及进程。四条聊天均 idle，最终回复 completed 且明确停写，未见接替。各树路径为 /Users/lanmao/.codex/worktrees/任务代号/lexi-study，分支 codex/任务代号，均无暂存、未暂存和未跟踪项。原临时库各自存在于下列根的 database，未读账号内容。
+
+|窗口和代号|聊天|锁定的提交|原临时根|
+|---|---|---|---|
+|C example-review|01a27805-d117-7811-bfef-56646fb1dcd0|b4b7f692cd49214fa99d93345734878a61469ab5|/tmp/lexi-example-review.bCWSY5|
+|A mistake-filter|01a27804-ea33-7730-ae96-77b84bf3f63f|44f57bae7edc1559925819f43b57b46f1dc44bfe|/tmp/lexi-mistake-filter.qAkdsJ|
+|B due-breakdown|01a27805-a360-7e61-9cc0-8f78f1a7d673|b94adf6aaca017aa709bd721e680e012bc841435|/tmp/lexi-due-breakdown.ljEZZH|
+|D import-overlap|01a27805-fe96-7f52-a042-bec688126fa2|e6007604e84d33622995f87f7766e9558edc8ddd|/tmp/lexi-import-overlap.dMWxNi|
+
+WIP，未审阅或合并。下一步分别复核基线、差异和断言，重新归档复跑通用及专项，再依表逐个合并与验证，接入公共入口和 0.14.0 联合及升级测试，独立终验和展示。重点检查账号切换、只读边界、离线补传、打印隔离与旧版断言。中断后先确认本聊天停写，查 git status -sb -uall、git log -5 --first-parent、MERGE_HEAD、暂存、进程及日志，复用本树和临时根。禁止丢弃现场、操作正式库、切站、合 main、推送或发布。

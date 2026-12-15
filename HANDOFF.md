@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.14.0 · integration-v0.14 · 2026-12-14
+
+四个开发聊天均已明确停写。已从 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4 新建并挂接 /Users/lanmao/.codex/worktrees/integration-v0.14/lexi-study，分支 codex/integration-v0.14，临时根 /tmp/lexi-integration-v0.14.7UuWfB，预留 127.0.0.1:42105，未启动。WIP，下一步离线安装、逐项独立审阅与复验。见[协调报告](docs/parallel/integration.md#v014-start)和[任务书](docs/parallel/v0.14-prompts.md)。下方均为较早记录。
+
 ## 0.13.0 · 桌面解锁后原生复验通过，完整验收已完成
 
 [最终验收](docs/parallel/integration.md#v013-unlocked) 已在原构建、原 Swift 脚本补验通过。保留先前锁屏失败记录与独立预览 42035。下方“待解锁”仅为历史状态。下一步用本次提交刷新 0.14.0 的六段提示词。
