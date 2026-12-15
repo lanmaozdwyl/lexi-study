@@ -26,3 +26,9 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 检查了原错题本、词书目录、收藏、学习统计、练习、排期和相关测试。新增 lib/mistake-filter.ts 和 tests/mistake-filter.test.ts。先从在用目录按 ID 取待巩固词，再按词书 ID 和当前自评求交集，保留目录顺序。缺失的词书只返回空集，恢复后按原 ID 重现。分批只影响后续显示。
 
 专项 5 项，与 study-engine、study-insights、book-management、word-collection、collection-filter、focus-practice 合跑 51/51，见 logs/logic.log。两文件 ESLint、next typegen 后 tsc --noEmit 通过。最近轮数本地估计 9。尚未启服务，下一步做界面、焦点与账号清理。
+
+## 列表界面 · WIP
+
+逻辑 b66977c 后改 components/mistake-book.tsx 并新增局部样式 components/mistake-filter/list.module.css。复用原账号和离线可读身份，账号切换按 ID 重新挂载，过期或身份不一致不展示旧记录。pagehide 和 React Activity 隐藏时清空选择与加载量，保留同账号正常同步和断网时的页内筛选。每次显示 12 个，新批首行可获焦。选中书失效时保留禁用占位与空结果，不展示已归档书名。显示每条当前自评和所有在用来源，继续在生词本修改自评。沿用原按钮、链接及题型，关闭本页链接预取。
+
+本树定向 ESLint、tsc --noEmit、生产构建 52/52 通过，结果见 logs/ui-*。本地轮数估计 17。未启动服务。下一步在独立构建验证截图、焦点、账号与只读边界，补专项并进行完整复验。
