@@ -185,3 +185,23 @@
   .ranges { font-size: 12px; }
   .ranges div { column-gap: 5px; }
 }
+
+.overlap + .overlap { border: 0; padding-top: 0; margin-top: 8px; }
+.book { margin-top: 8px; border-bottom: 1px solid var(--line); }
+.book h4 button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  width: 100%;
+  padding: 8px 6px;
+  text-align: left;
+  font-weight: 650;
+  border-radius: 8px;
+}
+.book h4 button:hover { background: #f6f8f5; }
+.book h4 strong { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--green); }
+.book h4 svg { color: var(--green); }
+.book button[aria-expanded=true] svg { transform: rotate(180deg); }
+.book > div { padding-bottom: 14px; }
+.book .words { margin-top: 4px; }

@@ -7,6 +7,7 @@ import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import type { StudyProgress } from "@/lib/study-engine";
 import { useStoredProgress } from "@/lib/study-progress";
 import { currentStudyReport, reportHistory } from "@/lib/study-reports";
+import { WeeklyBooks } from "./weekly-books";
 import { WeekOverlap } from "./week-overlap";
 import { ReviewAdvice } from "./review-advice";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
@@ -158,6 +159,8 @@ function Week({ history, select, progress }: Selection & { progress: StudyProgre
       {history.latest && <button type="button" onClick={() => select(history.latest)}>看最近一次练习</button>}
     </p>}
     <WeekOverlap key={key + ":" + history.today} history={history} progress={progress} />
+    <WeeklyBooks key={week.start + ":" + history.today + ":" + Intl.DateTimeFormat().resolvedOptions().timeZone}
+      history={history} progress={progress} />
   </section>;
 }
 
