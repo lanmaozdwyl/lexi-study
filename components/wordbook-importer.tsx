@@ -43,7 +43,7 @@ export function WordbookImporter() {
     return <div className="import-page">
       <ImportIntro success={false} />
       {sync.phase === "loading" ? <p role="status">正在确认学习空间…</p> :
-        <p role="alert">无法确认当前学习空间。请<Link href="/account" prefetch={false}>重新登录</Link>后再选择文件。</p>}
+        <p role="alert">{sync.phase === "expired" ? "登录已过期。" : "无法确认当前学习空间。"}请<Link href="/account" prefetch={false}>重新登录</Link>后再选择文件。</p>}
     </div>;
   }
   return <ImportSession key={owner} owner={owner} />;
@@ -127,8 +127,9 @@ function ImportSession({ owner }: { owner: string }) {
       setName((current) => current || file.name.replace(/\.(csv|tsv)$/i, "").slice(0, 40));
     } catch {
       if (version === readVersion.current && stillCurrent()) setError("无法读取词表，请重新选择文件。");
+    } finally {
+      if (version === readVersion.current) setBusy(false);
     }
-    finally { if (version === readVersion.current) setBusy(false); }
   }
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

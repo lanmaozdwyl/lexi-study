@@ -37,7 +37,7 @@ const csv = header + "\n" + [
   line("Allocate", "划拨款项", "We allocate funds for repairs."),
   line("meadowlark", "草地鹨"),
 ].join("\n");
-const filename = "preview-" + randomUUID();
+const filename = "语境练习-" + randomUUID().slice(0, 8);
 const book = (title, ...rows) => makeImportedBook(title, "自编", previewWordbook(header + rows.join("\n")).words, new Date().toISOString());
 const active = book("旧标题", line("bank", "银行"), line("allocate", "拨给"));
 const archive = book("归档用书", line("Bank", "储存"));
@@ -219,6 +219,12 @@ async function guestCases(page) {
   await page.waitForURL("**/wordbooks");
   await page.goBack();
   await cleared(page);
+  await holdRead(page);
+  await page.getByRole("link", { name: "返回我的词书" }).click();
+  await page.waitForURL("**/wordbooks");
+  await releaseRead(page);
+  await page.goBack();
+  await cleared(page);
   same(await storage(page), start, "guest preview changed browser storage");
   assert.equal(mutations, initial);
   console.log("PASS guest, invalid files, 100 TSV, late reads, cancel, pagehide, navigation, storage and requests");
@@ -233,6 +239,7 @@ async function readOnly(page, expected) {
   const before = requests;
   await compare(page).press("Space");
   await list(page).waitFor();
+  await page.getByText("文件 2 行 · 已有 3 个同形词条", { exact: true }).waitFor();
   const entries = await list(page).innerText();
   assert.ok(["文件第 3 行", "文件第 4 行", "银行", "河岸", "日常核心 · 大学英语四级 · 考研核心", "拨给", "金融术语"]
     .every(text => entries.includes(text)));
@@ -270,7 +277,7 @@ async function identityChanges(page, peer, primary, secondary, before, independe
   const revoked = await page.request.delete("/api/account", { headers, data: {} });
   assert.equal(revoked.status(), 200);
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await page.getByText(/无法确认当前学习空间/).waitFor();
+  await page.locator(".import-page").getByText(/登录已过期/).waitFor();
   assert.equal(await list(page).count(), 0);
   assert.equal(await picker(page).count(), 0);
   assert.equal((await page.request.get("/api/account/export")).status(), 401);
@@ -313,8 +320,30 @@ async function liveCatalog(page, peer, before) {
   await list(page).getByText("金融术语", { exact: true }).first().waitFor();
   await peer.goto("/wordbooks/" + active.id);
   await synced(peer);
-  await button(peer, "归档词书").click();
-  await button(peer, "恢复词书").waitFor();
+  // The second tab's pending change must be respected before the server responds.
+  const release = Promise.withResolvers();
+  const endpoint = "**/api/progress";
+  await page.context().route(endpoint, async route => {
+    if (route.request().method() === "POST") await release.promise;
+    await route.continue();
+  });
+  const sending = page.context().waitForEvent("request", request =>
+    request.url().endsWith("/api/progress") && request.method() === "POST");
+  try {
+    await button(peer, "归档词书").click();
+    await sending;
+    await button(peer, "恢复词书").waitFor();
+    await list(page).getByText("金融术语", { exact: true }).first().waitFor({ state: "detached" });
+    const pending = await queue(page);
+    assert.equal(pending.length, 1);
+    assert.equal(pending[0].type, "wordbook-update");
+    assert.ok(pending[0].archived);
+    await button(page, "收起同形词对照").tap();
+    await compare(page).tap();
+    await page.getByText("文件 1 行 · 已有 1 个同形词条", { exact: true }).waitFor();
+    same(await queue(page), pending, "comparison changed pending operations");
+    same(await snapshot(page), before, "preview or held archive changed server data");
+  } finally { release.resolve(); }
   await synced(peer);
   await list(page).getByText("金融术语", { exact: true }).first().waitFor({ state: "detached" });
   assert.equal(await list(page).getByText("已有", { exact: true }).count(), 1);
@@ -323,12 +352,13 @@ async function liveCatalog(page, peer, before) {
   await synced(peer);
   await list(page).getByText("金融术语", { exact: true }).first().waitFor();
   assert.equal(await list(page).getByText("已有", { exact: true }).count(), 3);
+  await page.context().unroute(endpoint);
   await peer.close();
   const after = await snapshot(page);
   assert.equal(after.revision, before.revision + 2);
   same(after.progress.words, before.progress.words, "archive changed answers");
   same(await queue(page), [], "archive operations still pending");
-  console.log("PASS peer archive and restore refresh open results");
+  console.log("PASS held archive, read-only comparison with pending queue, restore refreshes open results");
 }
 
 async function importWithRetry(page) {
