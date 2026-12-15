@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.15.0 · 已纳入 C · choice-review
+
+自动合并，未冲突。mergeC 复验通过，单测 272/272。见[集成记录](docs/parallel/integration.md#v015-review)。下一步为 A。
+
 ## 0.15.0 · 四份独立归档复验完成
 
 基于 ef184a180ec9339e1d7cc4a8fedac6f072e17b3a 完成四项代码审阅与独立归档复验。独立复跑四份通用、五项离线工具、25 套串行 Chrome（含 200 次外壳 SHA-256 核对）和 278 页样张核验通过。临时服务均已结束。[审阅与证据](docs/parallel/integration.md#v015-review)。下一步依次纳入 C、A、B、D。
@@ -746,3 +750,15 @@ npm run dev
 - **D · 固定功能提交的独立通用验收通过**。从 e48d9ef 独立归档重建，通过 245/245、专项 5/5、52 页与全部通用检查。下一步在 final/site 执行五套串行 Chrome。
 
 - **D · 本机终验通过，停止开发写入，待协调审阅**。功能与测试 e48d9efa53cf0e1635c4ee5a7b35ccc0164ab32a，最终提交用 git rev-parse codex/import-overlap 查询。[终验与恢复](docs/parallel/import-overlap.md)已保存。独立通用九项、245/245、专项 5/5、52 页、五套串行 Chrome 和 40 项外壳哈希核对通过，26 张截图可复查。导入重传只增加一次修订，原进度未变。临时根 /tmp/lexi-import-overlap.dMWxNi，42104 已停止，真机与 Safari 未测。下一步由协调窗口独立审阅。
+
+## 0.15.0 C · choice-review 开工
+
+[任务报告](docs/parallel/choice-review.md)。在 /Users/lanmao/.codex/worktrees/choice-review/lexi-study 从 ef184a1 新建独立分支 codex/choice-review，预留 42113。只新增离线选择题工具、脚本、测试和文档。下一步对齐原题与选项顺序，尚未验收。
+
+0.15.0 C 已通过 150 题、600 个选项的行号与作答顺序核对。下一步生成独立工作表并验证打印与浏览器。
+
+0.15.0 C 单文件初版已生成，专项 7/7。先生成 Next 类型后通过 tsc，详见任务报告。离线及生产回归进行中。
+
+0.15.0 C 题面与答案分开打印，离线 Chrome 三档宽度和五种范围的 152 页打印样张核对通过。进入生产与原工具回归，未完成最终验收。
+
+0.15.0 C 已完成全量检查（272/272、专项 48/48、52/52 构建 M3rcM2rve_6TpTOoL6n9h、五项工具构建与隔离扫描、6 套串行 Chrome 159 与 48 次外壳校验、18+108+152 页 A4 PDF 核验），并已补齐 [选择题审校工作表说明](docs/choice-review.md)。42113 临时服务（PID 6745）已释放，未做真人审校、实体打印、实机或 Safari。主仓库三文件 SHA-256 一致。C 已停止开发写入，等待协调独立导出复验与合并。

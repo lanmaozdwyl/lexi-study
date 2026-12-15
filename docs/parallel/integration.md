@@ -1239,3 +1239,7 @@ LEXI_LEGACY_BUILD="$ACCEPTED_ROOT/history13/site" node --experimental-default-ty
 |D · book-topics|eb7fe32702400d00777cfec42e3ecd9338153c8d|reviewD / 42114|FYoh8RmjprnhVNnVZrqGG|272 / 7|study-framework content-expansion content-quality word-audio import-overlap integration-v014 book-topics|56|
 
 reviewC 的五项离线工具均生成到新建目录（/tmp/lexi-content-trial.qgfCKw、/tmp/lexi-trial-summary.srY5ST、/tmp/lexi-review-packet.cmyOwS、/tmp/lexi-example-review.qlyFmh、/tmp/lexi-choice-review.UYPHcC）并通过隔离扫描与 278 页（18 + 108 + 152）A4 PDF 核验（最小边距 13.90 mm）。四项均可纳入，下一步按 C、A、B、D 逐项合并与暂存树复测。
+
+### 合并 C · choice-review
+
+第一亲本 3ea0076989e4dfd421bc22a2390a34c6953c1242，第二亲本 049db88a973da39bd21cf90d5c447be539a2a18b。自动合并，未冲突。逐项比对暂存文件与交付，复验树 d41d11d9a7a41870de936f5bcae7b4b9bd8de4d2，mergeC/site，端口 42123，构建 vvjw0s6GmlwCB4XPHczsF。通用九项通过，单测 272/272，专项和 content-quality content-trial trial-summary review-packet example-review choice-review 通过。主目录哈希一致。
