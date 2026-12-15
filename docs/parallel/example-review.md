@@ -25,3 +25,11 @@
 核对内容审查、原质量脚本、三册 CSV、两份补句和原清单文档，逐行另对照审校表中的 150 个编号及拼写。新增 tools/example-review/data.mts 和 tests/example-review.test.ts。固定五文件字节，按文件绑定前缀，以现有导入器算书号，按词条编号和拼写找第二句，保留实际 CSV 行号。生成输入无候选。三册各五主题，每主题十题。
 
 `node --experimental-default-type=module --experimental-strip-types --test tests/example-review.test.ts` 4/4，含原质量验证、运行时逐条对照、11 道候选排除、调序及异常夹具。文件级 ESLint、next typegen 和 tsc --noEmit 通过。轮数本地估计 10。尚未生成 HTML 或启动预览，下一步实现筛选、打印、受限生成器与构建扫描。
+
+## 二 · 单文件与打印布局 · 已验生成器，浏览器及生产扫描待验
+
+数据提交 a41fde7。新增 scripts/build-example-review.mts 与 tools/example-review 下的 index.html、styles.css、app.js，扩展专项。哈希约束的内联脚本与样式，正文用文本节点，按同一批已选条目每两题排一张，显示实际连续或离散题号。题号空白显示全部，05 跨册，D05 单题。筛选在本页内存，四栏仅供纸笔。
+
+`node --experimental-default-type=module --experimental-strip-types scripts/build-example-review.mts --out "/tmp/lexi-example-review.bCWSY5"` 首次生成 example-review.html，权限 0600，SHA-256 dbbbc136db359f5a32b28d456777d6d6cb218a0817f326203fd84cbd0b80d906。随后创建 database、logs、history9，git archive e51d8eb583ccb77ba6390f00889b4b0f1a35e996 public 至 history9。外壳基准 logs/shell.reference。未起服务。
+
+专项 9/9，见 logs/data-html.log。覆盖模板转义、无存储和网络接口、生成一致性、非空/非专用目录、并发独占写、四处扫描正反夹具。首次 lint 提示入口未使用，改为内联模块导出后文件级 ESLint 与 tsc --noEmit 通过。轮数本地估计 19。待真实断网交互、PDF、原工具及通用生产回归。
