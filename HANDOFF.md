@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 28 套浏览器与独立预览通过，记录原生检查限制
+
+[学习首页](http://127.0.0.1:42035/app) 已核实，展示 PID 35842。[完整回归和预览证据](docs/parallel/integration.md#v013-browser)。仓库原版原生脚本锁屏超时，临时测试窗口可见下两份构建有限检查通过，解锁重试见 /tmp/lexi-integration-v0.13.4ad741/native-recheck.log。截图保留在 data/preview-0130。
+
 ## 0.13.0 · 通用检查、五段升级和两次恢复通过
 
 从 46f37cc 新归档复测，240/240、52/52、三类工具隔离、五段实升和恢复均通过。[准确构建与各段临时根](docs/parallel/integration.md#v013-regression)。浏览器仍在串行复验，查 regression.log。show 独立构建不与回归共用。

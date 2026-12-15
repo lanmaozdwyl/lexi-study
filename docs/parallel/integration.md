@@ -915,3 +915,33 @@ upgrade-v013 从固定 0.12 构建 IbRAOCmdkyAOP1_ZuHV9E 的旧账号生成词�
 |0.12 → 0.13|/tmp/lexi-upgrade-013.F5MBPE|50187|9→11，断网初始快照、两类操作重放、停服查账|
 
 恢复脚本 scripts/verify-restore-drill.mts 独立 production 子进程两次均使用 41984，根分别 /tmp/lexi-restore-drill.gL9FVR 与 /tmp/lexi-restore-drill.0ZPMJy 下的 database。两次合成账号、在线备份、独立恢复、登录、导出、排期、归档、去重、拒绝损坏、再备份通过，整轮 1213、1202 ms。未操作正式数据库，无实际用户数据恢复或异地备份结论。
+
+<a id="v013-browser"></a>
+
+### 合并双亲及完整浏览器验收
+
+|顺序|合并|第一亲本|经复验的第二亲本|
+|---|---|---|---|
+|C|2ba38c34d4aaa22632ae907b92774a137e9dc9ac|d47e3e7e2086f4e7519382c0db0a319461006152|ee89c574a1b78bec97831f3f403c269077d5867d|
+|A|c501a9f5c935c8446cc07a8997846f27d7965212|2ba38c34d4aaa22632ae907b92774a137e9dc9ac|997dec4c7fbff5c9ca2a19f33f446f4e62aa128b|
+|B|42a0c4c1521e7d71f915efb24a53ff1008422e7e|c501a9f5c935c8446cc07a8997846f27d7965212|2910a000ebdebc76b3396b16ebfdbc0662500ea0|
+|D|25e5e43b464df534524e43c9cf18ad00c116f7a5|42a0c4c1521e7d71f915efb24a53ff1008422e7e|4d034b291e53fc18fa4956b12723089a0ce104ac|
+
+四次合并脚本 merge.py，证据 merges.log。review 与 merge 目录分别为各任务复验与每次暂存树复验，所有结果均已保留。最终归档逐文件比对基线 tests/ 通过。以下按执行顺序列出 28 套 Chrome 159.0.8154.59，各自独立上下文，全部首跑退出 0。旧 23 套在先，新增 5 套在后。final/results 与各同名 .log、截图目录为证。
+
+1. content-expansion、content-quality、content-trial、device-readiness、export-check、export-compare、focus-practice、integration-v010。
+2. integration-v011、integration-v012、integration-v09、mobile-offline、offline-export、offline-study、practice-recap、pwa。
+3. spelling-review、study-framework、study-planner、study-reports、trial-summary、word-audio、word-collection。
+4. collection-filter、report-overlap、review-packet、queue-observer、integration-v013。
+
+final/verified 前 224 行逐套按顺序重算四文件 SHA-256，全部一致，之后为原生复验独立记录。LEXI_V4_PUBLIC 为 history9/site/public，PWA 真实旧壳升级、保留副本与待传、延后更新、原位置续练和缓存边界通过。D 的 20 个操作区间无额外副作用，联合测试保留三组词条、断网两类补传、去重及跨账号拒绝。三个工具在 /tmp/lexi-content-trial.ZX6UUI、/tmp/lexi-trial-summary.XzMSaj、/tmp/lexi-review-packet.8qUasb。离线演示导出与合成审阅、三类扫描、A4 三份共 18 页和页边距、题号与人工判断同页检查通过，见 final/review-packet.log、print.log。未做真人盲测或实体打印。
+
+### WKWebView 检查边界
+
+regression.py 已完成 28 套后，额外系统状态查询把字典当数组读取导致 KeyError。随后 native.py 单独读取正确字段并编译仓库原版 Swift，42036 初跑时系统在控制台且锁屏，WebKit 报 hidden、complete、无页面 JS 错误，游客页停在打开学习空间并超时。native.log、final/webkit.log 与失败行保留。重新归档的 draw（42037）仅触发原生绘制也未使页面可见。
+
+在临时 draw/fixture.swift 中仅让测试窗口向 WebKit 报告可见并记录 visibility，所有原断言保留，未改变系统锁屏、应用、仓库原脚本、JS 帧调度或进度。原生引擎在 draw 构建和 final 原构建独立回环 42038 各自通过，见 offscreen.log、limited.log 和 final/webkit-surface.log。覆盖游客、长词和语境、320/390/844/1280、24px、键盘、焦点、暂存与刷新续答。此为强制测试窗口可见下的有限检查，原样脚本解锁复验结果另记。不能据此推断 Safari、真实手机或 WebKit Service Worker 已验收。
+
+### 独立 0.13 展示
+
+单独 git archive 46f37cc 至 show/site，离线安装，构建 zFPOx4NM76g-Mva0AeqsN。仅 127.0.0.1:42035，PID 35842，双 origin 同址，LEXI_ISOLATED_PREVIEW=1，实际库 /tmp/lexi-integration-v0.13.4ad741/database。show/http.log 的 /、/app、/reports、/collection、/wordbooks、/account/check-export 均 200。原样再跑 integration-v013-browser 通过，生成 7 张演示数据截图。展示期间不重建，不在此服务运行修改外壳的测试。临时根可能被系统清理。
