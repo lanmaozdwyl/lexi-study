@@ -1,0 +1,9 @@
+# 0.15.0 A · 筛选错题专项
+
+2026-12-15。任务 mistake-practice，子聊天 01a27931-ec3e-7b83-a292-44c6f9c2d32c，协调聊天 01a27850-e9fe-7652-9708-c4948cd849b7。工作树 /Users/lanmao/.codex/worktrees/mistake-practice/lexi-study，分支 codex/mistake-practice，从 ef184a180ec9339e1d7cc4a8fedac6f072e17b3a 新建。任务说明见 /Users/lanmao/.codex/worktrees/integration-v0.15/lexi-study/docs/parallel/v0.15-prompts.md 的 A 段。
+
+## 开工
+
+临时根 /tmp/lexi-mistake-practice.Ql2lic，库在其 database 目录，env 保存了本机验证的路径和变量。仅 TASK 测试使用 127.0.0.1:42111，开工时未监听。主树原有修改只查哈希，见 main.sha，原外壳哈希见 shell.sha。旧版 public 来自 e51d8eb。旧展示与正式数据均保留。开发中断须核对停写后复用本目录和分支。
+
+目标是从全部筛选命中错题开始本页内存专项，保持原练习和同步不变。重点检查跨标签消错和归档导致题目或选项失效，保留条件与列表批次，练习答对不改进度，用户主动收藏或自评独立保存。下一步读共享专项与错题模块，开发单测、页面与浏览器回归。尚未验收。
