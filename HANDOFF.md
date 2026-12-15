@@ -627,3 +627,5 @@ npm run dev
 ## 0.14.0 · D · import-overlap · 2026-12-14
 
 从 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4 在 codex/import-overlap 独立开工。见[任务报告](docs/parallel/import-overlap.md)。临时根 /tmp/lexi-import-overlap.dMWxNi，预留回环 42104。WIP，下一步安装独立依赖并核对解析、词库和导入流程。
+
+- **D · 比对逻辑通过，页面 WIP**。开工 e14b21f 后完成纯内存对照与专项 5/5，相关合跑 30/30。裸类型检查初缺路由声明，生成后通过。下一步接页面，详见任务报告。

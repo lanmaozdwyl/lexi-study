@@ -8,3 +8,10 @@
 - 只改导入组件，新增专用组件、逻辑与两份测试，另维护本报告和本树交接。先独立离线安装，读 Next 指南、现有解析、目录与测试。再依次验证去重和边界、页面生命周期、同步隔离与实际导入。风险包括共享词条误计、旧文件迟到、账号变化和重试重复提交。保留原校验、容量、成绩和协议。
 - 尚未验收。计划跑通用九项、专项及五套串行 Chrome，保留截图、日志与每套前后四项外壳哈希。只用临时合成数据和模拟 AI，未动正式库、主站或执行正式备份。
 - 中断先确认原窗口停写，再核对附件、git worktree list --porcelain、git log -5 --oneline、git status -sb -uall、暂存与未暂存、未完合并、临时根、服务归属与日志。沿用本树与现场，不覆盖在用构建。后续记录按时间追加。
+
+## 比对逻辑通过，页面 WIP
+
+- 初始化 e14b21f。Node 22.24.0，npm ci --offline --no-audit --no-fund 在本树安装 357 包，已有 ESLint 同伴依赖警告，未改依赖。已读 Next 16.5.1 的 use-client、组件边界、preserving-ui-state 和 CSS Modules 指南。历史 e51d8eb583ccb77ba6390f00889b4b0f1a35e996 的 public 已单独解至临时根 v4/public。
+- lib/import-overlap.ts 复用原预览，仅有效文件再用原分隔解析器取真实起始行号。忽略大小写、首尾空白，连续空白按一个空格比，保留连字符及不同撇号。按拼写组列原行及独立 ID，多个词书共用时保留所有书名。只取 catalogBooks 和 catalogWords 的在用数据，不读作答明细，不改词条。
+- tests/import-overlap.test.ts 5/5，合跑原 wordbook-import、wordbook-editor、collection-filter、report-overlap 共 30/30，含 100 行对 500 词、重复导入与原记录。日志 special.log、logic.log。首次裸 tsc 缺 Next 生成的 PageProps 和 LayoutProps，见 logic-types.log，运行本树 next typegen 后 tsc --noEmit 与两文件 ESLint 通过。
+- 尚无测试服务。下一步接入导入页，验证重选、取消、离页、跨标签、同步重试和窄屏。
