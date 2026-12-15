@@ -1286,3 +1286,30 @@ reviewC 的五项离线工具均生成到新建目录（/tmp/lexi-content-trial.
 8cbdfe9206e254f2beb4b9f69cc38ab97416b721 从独立归档导出至 accepted-final/site（端口 42116，构建 2XxvvbNcsRH2IyZFdSKcW）。289/289 单测、10 专项、lint、52/52、tsc、五项 test:*、五项离线工具（/tmp/lexi-content-trial.ATAVvQ、/tmp/lexi-trial-summary.vEOWVb、/tmp/lexi-review-packet.9YN2CE、/tmp/lexi-example-review.rifvQQ、/tmp/lexi-choice-review.N2AuIK）隔离扫描、37/38 套 Chrome、278 页 A4 打印、两轮恢复（/tmp/lexi-restore-drill.DbSiTz、/tmp/lexi-restore-drill.K4xM3e）及全部 7 段升级（含首次通过的 0.10→0.11）均通过。
 
 integration-v010 越过第 108 行后在第 113 行超时：首页 `/reports` 快捷卡片文案在 0.15 已更新为“周报 · 按词书回看与两周对照”，不再包含旧定位字串“每日回顾与周报”。另原版 WKWebView 因当前 Mac 控制台锁屏（CGSSessionScreenIsLocked: True、document.visibilityState === "hidden"）超时（FAIL webkit 1）。保留 final 与 accepted-final 全部现场与失败日志。已将 tests/integration-v010-browser.mjs 第 113 行改为 `.study-shortcuts a[href='/reports']` 并在 accepted-final/site（临时回环 42119，库 /tmp/lexi-v010-check.*，已停止释放）定向跑通完整 v0.10 脚本，提交为新的候选功能基线。下一步从新提交独立导出到 accepted-v2 执行全量回归，并单独构建 show/site 启用 42115 预览。
+
+<a id="v015-browser"></a>
+
+### 38 套串行 Chrome 与打印核验（accepted-v2）
+
+从最终候选功能提交 **13342a2b1495de631166eb75366c2641b36e9abf** 独立导出至 `/tmp/lexi-integration-v0.15.WXvx1s/accepted-v2/site`，端口 `127.0.0.1:42116`，生产构建 `Z5blSSt1AG3c1y7_6CMoI`。`npm test` 289/289（0 失败、0 跳过）、10 套专项、`npm run lint`、52/52 页面构建、`tsc --noEmit`、`test:api`（临时端口 60422）、`test:wordbooks`、`test:content`、`test:quality` 与模拟 `test:ai` 通过；`package.json` 及 `package-lock.json` 顶层与内部根均为 `0.15.0`。
+
+五项离线工具均输出至全新目录并通过构建隔离扫描（`1026` / `1035` / `1035` / `1035` / `1035` 项）：
+
+~~~text
+/tmp/lexi-content-trial.6LAjAc
+/tmp/lexi-trial-summary.inMHjO
+/tmp/lexi-review-packet.t0vUvk
+/tmp/lexi-example-review.bJFNNL
+/tmp/lexi-choice-review.02NhkS
+~~~
+
+Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线 + `mistake-practice`、`weekly-books`、`choice-review`、`book-topics`、`integration-v015`），每套执行前后核对 `public/{sw.js,offline.html,offline-store.js,offline-study.js}` 共 304 次一致，加上失败的 `webkit` 前后共 312 行记录于 `accepted-v2/verified`。32 份基线浏览器测试与 `history14` 逐字节一致，仅 `integration-v014-browser.mjs` 读取包版本、`integration-v010-browser.mjs` 收窄第 108 行 `select:visible` 及第 113 行 `.study-shortcuts a[href='/reports']`。`pdf.sh` 核验盲测清单 18 页、第二例句 108 页与选择题题面及答案 152 页（合计 278 页，最小边距 13.90 mm）全部通过。
+
+<a id="v015-accepted"></a>
+
+### 恢复演练、七段升级、42115 预览与锁屏 WKWebView 待补测
+
+- **两轮恢复演练**：均使用 `NODE_ENV=production` 在 `41984` 端口通过，见 `accepted-v2/restorepaths`：`/tmp/lexi-restore-drill.zFd8mP/database`（1198 ms）与 `/tmp/lexi-restore-drill.zRCtvz/database`（1090 ms）。
+- **七段真实升级**：各历史版本分别来自固定提交（0.8–0.14 构建 `hhf-RxKwapEX4j-wCia4v`、`owCilh9ujjt_iYmowp1if`、`u4jianrKc8gMyFjo3MuqA`、`R8I-9Q5Sw6t5uDil2hy0h`、`_4Ma8ipUx7zxK11gHV2ZT`、`3fhhrq0LwYK-n4VotNwSW`、`2PfEDiM1Ne_lXz-Hq2UEB`）。`0.8→0.9`（62276，`/tmp/lexi-upgrade-09.XUwnqa`）、`0.9→0.10`（62308，`/tmp/lexi-upgrade-010.l9jcgm`）、`0.10→0.11`（62358，`/tmp/lexi-upgrade-011.BGQf7w`）、`0.12→0.13`（62443，`/tmp/lexi-upgrade-013.0Bv0Sa`）、`0.13→0.14`（62496，`/tmp/lexi-upgrade-014.mhy8ZI`）均首跑通过。`0.11→0.12` 首跑 `/tmp/lexi-upgrade-012.nQIMj5`（62402）与 `0.14→0.15` 首跑 `/tmp/lexi-upgrade-015.An9UIv`（62564）因离线开关与即刻同步时序竞态失败（保留原日志与原库）；使用同一组构建与原样脚本在全新临时库重试 `upgrade12-recheck`（62677，`/tmp/lexi-upgrade-012.RZnVhl`）与 `upgrade15-recheck`（62723，`/tmp/lexi-upgrade-015.YNG5Gd`）均通过，停服查账及重放去重 9→11。
+- **原版 WKWebView 暂未通过（系统锁屏）**：`xcrun swiftc` 编译 `tests/mobile-offline-webkit.swift` 通过，但测试前后控制台均处于锁屏状态（`CGSSessionScreenIsLocked: True`），WebKit 报告 `document.visibilityState === "hidden"` 导致 `/wordbooks` 水合超时（`accepted-v2/webkit.log`）。未篡改原脚本或跳过检查；待桌面解锁后在 `accepted-v2/site` 原样补跑并完成最终验收提交与 `v0.16-prompts.md`。
+- **0.15.0 本机预览已启用**：从 `13342a2b1495de631166eb75366c2641b36e9abf` 另行导出至 `/tmp/lexi-integration-v0.15.WXvx1s/show/site`，生产构建 `6Kp8-Olbf9IowNMcDzyTj`。进程 PID `40005`（`LEXI_ISOLATED_PREVIEW=1`，双 origin `http://127.0.0.1:42115`，打开 `/private/tmp/lexi-integration-v0.15.WXvx1s/database/lexi.sqlite`）。`/`、`/app`、`/wordbooks`、`/wordbooks/import`、`/mistakes`、`/stats`、`/reports`、`/account`、`/account/check-export`、`/sw.js`、`/manifest.webmanifest` 均返回 HTTP 200（`show/http.log`），在 `42115` 复跑 `integration-v015-browser.mjs` 通过，前后 8 次外壳 SHA-256 一致；8 张截图保存在 `data/preview-0150/` 并逐张复核无误。

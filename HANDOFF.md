@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.15.0 · 38 套浏览器、42115 预览通过，原版 WKWebView 待解锁复验
+
+WIP（待解锁桌面复测原版 WKWebView）：功能提交 13342a2（accepted-v2 构建 Z5blSSt1AG3c1y7_6CMoI）已通过 289/289、52/52、38/38 串行 Chrome、5 离线工具隔离与 278 页 PDF、两轮恢复及 7 段升级（12/15 段首跑遇断网同步竞态保留日志，原样重试通过）；[42115 预览](http://127.0.0.1:42115/app)（PID 40005）已上线并过联合复测与 8 张截图复核。当前因 Mac 控制台锁屏（CGSSessionScreenIsLocked: True）导致 WKWebView 处于 hidden 超时，暂不签发最终验收或 v0.16 提示词，待解锁后于 accepted-v2/site 补跑原版 webkit。
+
 ## 0.15.0 · 次轮终验与 v0.10 快捷卡片定位修正
 
 accepted-final（8cbdfe9）跑通 37/38 Chrome、278 页 PDF、两轮恢复与 7 段升级；integration-v010 在第 113 行因 0.15 首页 /reports 卡片文案变更超时，webkit 因系统锁屏超时。已修正第 113 行为 href 定位并定向跑通 v010，下一步独立重跑 accepted-v2 全量回归并启用 42115 预览。
