@@ -1247,3 +1247,7 @@ reviewC 的五项离线工具均生成到新建目录（/tmp/lexi-content-trial.
 ### 合并 A · mistake-practice
 
 第一亲本 3dede929bd30a46917f03b8dbbc9063504c4760d，第二亲本 1c898ec0173a8e3807e4e9bf378daed2768e013b。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 dc31a474620feae8b1ab8dba6f0c974cb36e9e34，mergeA/site，端口 42121，构建 6KZC6US8_eTvYZh5Vp80t。通用九项通过，单测 277/277，专项和 mistake-filter collection-filter focus-practice practice-recap integration-v014 mistake-practice 通过。主目录哈希一致。
+
+### 合并 B · weekly-books
+
+第一亲本 78b63481df18551ecbe0ff8db2e5c593c39537c9，第二亲本 0c8245565a77c5e5a8742ba7b70c9b8bf8b60c30。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 eeab357610e59c7d1c346f64283ca0fba77e653c，mergeB/site，端口 42122，构建 aaBH9t8Xi4K988vPjVzpC。通用九项通过，单测 282/282，专项和 study-reports report-overlap study-planner due-breakdown integration-v014 weekly-books 通过。主目录哈希一致。
