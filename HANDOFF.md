@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 已纳入 C · review-packet
+
+自动合并，未冲突。mergeC 复验通过，单测 223/223。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 A。
+
 ## 0.13.0 · 独立复验全部通过
 
 四个交付 HEAD 已独立归档，通用九项与 21 套分支浏览器流程通过。[审阅结论](docs/parallel/integration.md#v013-review)。下一步按 C、A、B、D 纳入，每次核对三方交接、暂存树、双亲与主目录。
@@ -539,3 +543,11 @@ npm run dev
 - 功能与测试 de223a38e0e8f8a3022007bf4fbb0311c3c01942 已在 accept 完成独立验收。195/195、专项 6/6、lint、52 页构建、tsc、API、两册与三册内容、质量和模拟 AI 通过。Chrome 六套、外壳 48/48 和原 WKWebView 有限检查通过。41994 已停，下一步补测 WKWebView 新面板和真机清单。
 - 2fe250c 后 WKWebView 新面板游客展开、重查和收起补测通过。probe7 发现同文档静默移走临时副本时可显示过时数字，已增加当前账号键名一致性核对与回归断言。WIP，前轮结果保留，待从修正版全量复验。
 - **D 已完成本机验收并停止开发写入，待协调独立审查。** 最终功能及测试 d87f5018005c8e5342ca59053ce66bda37fb2a45，文档提交用 git rev-parse codex/device-readiness 核对。新归档 final 独立复跑 195/195、专项 6/6、lint、构建 52/52、tsc、临时 API、wordbooks、content、quality、模拟 AI、六套 Chrome 与两次有限 WKWebView 检查均通过。13 个检查区间无副作用，含静默缺键回归。Chrome 外壳 48/48，截图 40 项已核对。41994 已停，主树原三项哈希不变。见[最终证据](docs/parallel/device-readiness.md#device-final)及[设备复验清单](docs/device-readiness.md)。真机、系统安装和 Safari 尚待实际验证。
+
+## 0.13.0 窗口 C · review-packet · 2026-12-14
+
+- 初始化 WIP。从 `fc1a4f97e0a3a66d369a71d769f63f03d7c88787` 新建并挂接 `codex/review-packet`，独立树 `/Users/lanmao/.codex/worktrees/review-packet/lexi-study`，临时根 `/tmp/lexi-review-packet.hzwwNg`，预留 127.0.0.1:42033，未启服务。详见[窗口 C 报告](docs/parallel/review-packet.md)。下一步离线安装并核对原盲测汇总协议，开发只读可打印的 11 对审校清单，验证各项隔离。正式题库和站点保持原状。
+- 阶段一完成汇总校验。原工具已分别生成，原专项 23/23，新专项 6/6，专项 lint 与补齐路由类型、修正索引后的 tsc 通过。待生成离线页面、验证竞态、打印和站点隔离。
+- 阶段二完成单文件页面、打印样式、生成器和扫描。专项 8/8、文件级 lint、tsc 与原汇总浏览器初测通过。初始窄屏截图重复像素待复查，待新脚本全链路及生产验收。
+- 阶段三用原页面实导演示与三种汇总，校验 11 对、拒绝 12 类输入、清空、离页及迟到读取，320/390/1280px 键盘及触控通过，重拍正常。三种打印各 6 页。补强跨轮缺口检查，专项 9/9，四类共 32/32。见[使用说明](docs/review-packet.md)。待独立归档通用、浏览器及隔离复验。
+- **本机验收通过，停止开发写入，等待总协调审阅。** 功能与测试 `c6932ac26939c1ff3ae08030db8623dfed8f76aa`，其后仅交接。独立归档复跑 223/223（清单 9/9，四专项 32/32）、lint、构建 52/52、tsc、API、词书、内容、质量、模拟 AI、三类扫描和四套 Chrome 均通过，外壳 32 项一致。三份 A4 样张共 18 页，题号和空栏同页。仅演示和合成夹具，未做真人审校、真机、Safari 或实体打印。42033 与 58674 均已停，三份保护文件哈希不变。见[成品](/tmp/lexi-review-packet.hzwwNg/review-packet.html)、[验收、证据及完整命令](docs/parallel/review-packet.md)。保留现场，等待总协调固定本分支最终 HEAD 后独立复验。

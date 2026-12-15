@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>词舟 · 语境盲测审校清单</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header class="row">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#125948"/>
+      <path fill="#fff9ea" d="M19 6 7 23h12zm3 6v11h10zM6 26h28l-6 6H12z"/>
+      <path stroke="#ffa760" stroke-width="2.5" d="M22 6v4"/>
+    </svg>
+    <strong>词舟</strong><span class="series">语境盲测</span>
+    <span class="local row">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/>
+      </svg>本机离线
+    </span>
+  </header>
+
+  <main>
+    <section class="cover">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">人工复核　/　11 对语境</p>
+          <h1>盲测审校清单</h1>
+          <p class="lead">按题号对照原题和修订稿的两轮记录。打印后，在纸上写下你的判断和依据。</p>
+        </div>
+        <svg class="scene" aria-hidden="true" viewBox="0 0 340 202">
+          <circle cx="85" cy="78" r="52" fill="#ffd493"/>
+          <path d="M5 138Q54 84 105 115T198 124T331 112L331 161H5" fill="#9acdb9"/>
+          <path d="M5 145Q74 128 116 146T202 143T331 132V162H5" fill="#58a38c"/>
+          <g stroke="#164f42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M52 139V80l-14 6 14 4M22 141h67l-9 10H31z" fill="#165847"/>
+            <path d="M47 101v34H19zM58 94v41h26z" fill="#fff9e8"/>
+            <path d="M19 56q8-5 14 5 4-10 13-7M68 33q6-4 11 4 3-8 10-6" fill="none"/>
+            <g transform="rotate(9 204 100)">
+              <rect x="123" y="17" width="144" height="167" rx="13" fill="#24765f"/>
+              <rect x="133" y="27" width="124" height="146" rx="6" fill="#fffcf2"/>
+              <path d="M172 32V20a5 5 0 0 1 5-5h7a11 11 0 0 1 22 0h7a5 5 0 0 1 5 5v12z" fill="#f4a551"/>
+              <path d="M152 57h86M152 132h73M152 150h49" stroke="#82afa0"/>
+              <path d="M152 73h15v15h-15zM152 101h15v15h-15z" fill="none"/>
+              <path d="M155 78l6 6 12-15M181 80h51M181 108h38" fill="none" stroke="#27826c"/>
+            </g>
+            <g transform="rotate(38 275 107)">
+              <path d="M266 40v113l9 23 9-23V40z" fill="#ffc563"/>
+              <path d="M266 49V39a9 9 0 0 1 18 0v10z" fill="#ed835e"/>
+              <path d="M266 153h18l-9 23z" fill="#fff3d6"/>
+              <path d="M275 61v83M273 169h4"/>
+            </g>
+          </g>
+          <path d="M15 163h75m-52 10h65m176-10h45m-61 10h33" fill="none" stroke="#23705f" stroke-linecap="round" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="controls">
+        <input id="file" type="file" accept=".json,application/json" autocomplete="off" hidden>
+        <div class="row actions">
+          <button id="choose" class="primary" aria-describedby="limits">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19V5h7l3 3h8v3M3 19l3-8h16l-3 8z"/>
+            </svg>选择汇总文件
+          </button>
+          <button id="print" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11h2"/>
+            </svg>打印清单
+          </button>
+          <button id="clear" hidden>一键清空</button>
+        </div>
+        <p id="limits">每次选择一份匿名汇总 JSON，最大 128&nbsp;KiB。重新选择会替换本页内容。</p>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="guide">
+      <h2>准备审校材料</h2>
+      <ol>
+        <li><strong>先生成匿名汇总</strong>在「盲测结果汇总」中下载汇总 JSON。原始答卷和账号导出无法在这里打开。</li>
+        <li><strong>按题号查阅</strong>对照手边的语境复核表，检查句中线索和其他选项是否也合理。清单只列匿名计数。</li>
+        <li><strong>留下纸面意见</strong>只有自选审阅组计入清单。演示组单独列出份数。请独立判断，工具不会改动题库。</li>
+      </ol>
+    </section>
+
+    <section id="results" aria-label="自选审阅清单" hidden>
+      <div class="overview">
+        <h2 id="sample"></h2>
+        <p id="demo"></p>
+        <p id="empty" hidden>没有自选审阅记录，11 对均缺样本。可使用空表，或在汇总工具中纳入自选审阅记录后重新下载。</p>
+        <p>按文件计数，无法核实人数或审阅资质。部分记录含跳过或未作答。演示、重复和拒绝的文件均已排除。</p>
+        <div class="guide-text">
+          <p><b>先看首轮。</b>复见可能受记忆和练习效应影响。轮次按计划划分，无法确认实际看过哪些题。</p>
+          <p><b>读分母。</b>已选为单选加双选。双选和未命中均除以已选题次，二者可能重叠。单选命中和双选含目标各除以该类选择数。无法判断、跳过、未作答各除以计划题次。</p>
+          <p><b>缺样本</b>表示该格计划为零。分母为零用「—」。未命中表示所选项均不含目标义。双选含目标仍需复核另一项是否合理。</p>
+        </div>
+        <nav id="jump" aria-label="按题号定位"></nav>
+      </div>
+      <div id="pairs"></div>
+    </section>
+    <noscript>请在允许 JavaScript 的本机浏览器中打开。</noscript>
+  </main>
+  <footer>文件只在本页内存中处理。清空、刷新或离页后，本机文件仍保留。打印时建议关闭页眉和页脚。</footer>
+  <script type="module">__SCRIPT__</script>
+</body>
+</html>
