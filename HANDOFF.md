@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.14.0 · 已纳入 A · mistake-filter
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeA 复验通过，单测 254/254。见[集成记录](docs/parallel/integration.md#v014-review)。下一步为 B。
+
 ## 0.14.0 · 已纳入 C · example-review
 
 自动合并，未冲突。mergeC 复验通过，单测 249/249。见[集成记录](docs/parallel/integration.md#v014-review)。下一步为 A。
@@ -648,3 +652,16 @@ npm run dev
 - 浏览器和 PDF 初验完成。三种宽度逐条对照和筛选通过，修正 PDF 提取的部首差异后，五种范围共 108 页均核对同页和页边距。见[使用说明](docs/example-review.md)。待独立归档生产与原工具复验。
 - 独立生产归档 `e175507` 通用九项全部通过，249/249、五专项 41/41、构建 52/52、四项隔离扫描通过。仅模拟 AI，三个旧工具已各自独立生成。待按序复验五套 Chrome。
 - **本机验收完成，窗口 C 停止开发写入。** 功能和测试 `e175507b1fb90709e231caf0d4a8e21a8af2a41e`，后续仅交接。独立归档五套 Chrome 串行通过，40/40 外壳哈希一致，83 张截图可解码，工作表五份 PDF 共 108 页核对通过。42103 已停，主目录三项哈希未变。[工作表](/tmp/lexi-example-review.bCWSY5/example-review.html) · [最终验收及边界](docs/parallel/example-review.md#example-review-final)。未做真人审校、真机或实体打印。待协调固定本分支 HEAD 后审阅复验。
+
+## 0.14.0 · 窗口 A · mistake-filter · 2026-12-14
+
+- 开工 WIP。从 9ebcbd5 新建并挂接 /Users/lanmao/.codex/worktrees/mistake-filter/lexi-study，分支 codex/mistake-filter。临时根 /tmp/lexi-mistake-filter.qAkdsJ，独立 database，127.0.0.1:42101 空闲，未启动。下一步离线安装、核读原实现，分阶段交付错题本筛选。主目录三项哈希与恢复方法见[窗口 A 报告](docs/parallel/mistake-filter.md)。
+- 784ae88 后已独立安装并核读 Next 指南。按 ID 取在用错词与当前自评交集，含未标记与归档后空集。专项 5/5，相关七组 51/51、定向 lint、tsc 通过。WIP，未启服务，待接入界面和实测。
+- b66977c 后已接入筛选、空结果、12 词分批、作用范围提示和账号及离页清理。定向 ESLint、tsc、52/52 页构建通过。WIP，待 Chrome 实测与通用回归。
+- 界面提交 5e99724 的原五套 Chrome 均通过，ui-original 外壳 40/40、45 张图。已停本窗口 51944，专项浏览器及最终全验仍 WIP。
+- d1baacf 后新增专项，probe1–3 遇无头原生菜单和重复链接定位问题，修正后 probe4 筛选、两次下载、分批焦点、三宽度及刷新返回通过。未留服务，双账号、弱网及正式与专项对照仍 WIP。
+- 29adbbc 后 probe5–7 遇跨标签同步中间状态。probe8、9 分别验回执后及离线归档，均通过。五项操作逐次核对，修订 34→39。原正式与专项都取全量，专项答对不消错。已停服务。WIP，待弱网、正式答对和切号。
+- 306ee2e 后补齐正式答对、离线上传、过期及双账号切换。probe10、11 修正拦截释放和游客判定，probe12 专项全程通过。断网消错 28→27，延迟补传仅增一次修订 39→40。已停服务。WIP，待优化窄屏并独立全验。
+- f8bcf18 后收紧手机首屏，保留命中、总数与 44px 触控区域。probe13 完整通过，新增结果区截图，42101 已停。WIP，待固定提交独立复验。
+- 功能与测试 ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10 已独立归档至临时根 final/site。通用九项、单测 245/245、专项 5/5、构建 52/52 均通过，仅模拟 AI。WIP，待同一构建六套串行 Chrome 复验。
+- **窗口 A 已通过本机验收，停止开发写入，等待总协调审阅。** 功能和测试 ea615c7fc2857cc9bc2a44fcd5a5062a79c5bb10，后续仅文档，最终提交用 git rev-parse codex/mistake-filter 核对。独立归档通用九项、245/245 单测、专项 5/5、构建 52/52、六套串行 Chrome、外壳 48/48 和 59 张截图文件均已核验。正式离线答对立即消错，专项不消错。原生下拉方向键、实机和 Safari 未验。42101 已停，无遗留服务，主树三项哈希未变。详见[最终记录与复验边界](docs/parallel/mistake-filter.md#mistake-filter-final)，临时根 /tmp/lexi-mistake-filter.qAkdsJ。

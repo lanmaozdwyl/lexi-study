@@ -1032,3 +1032,7 @@ C 的四个工具均另建专用新根并通过隔离扫描，见 reviewC/toolpa
 ### 合并 C · example-review
 
 第一亲本 3cff685dc7d912e69c0f471e9c1a989ad3c2342d，第二亲本 b4b7f692cd49214fa99d93345734878a61469ab5。自动合并，未冲突。逐项比对暂存文件与交付，复验树 603135fc85fa8541f8b04b8554be37b17e3d7036，mergeC/site，端口 42123，构建 WKtvJ7srzvri5vYCypyel。通用九项通过，单测 249/249，专项和 content-quality content-trial trial-summary review-packet example-review 通过。主目录哈希一致。首次在临时根运行协调脚本时，报告使用相对路径，复验通过后写文档前停止，见 merges.log。已从原树核对原暂存树、MERGE_HEAD 和双方交接，在正确目录续写与提交，未重复合并。
+
+### 合并 A · mistake-filter
+
+第一亲本 eddc3d2cc0cb08349e2276f5fe2dcbac19e230e3，第二亲本 44f57bae7edc1559925819f43b57b46f1dc44bfe。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 ea7cc87462f293711a339aa9f1db7d58d0db4d3b，mergeA/site，端口 42121，构建 ecq5WK2_zUzFebjtbrg0E。通用九项通过，单测 254/254，专项和 study-framework word-collection collection-filter focus-practice integration-v013 mistake-filter 通过。主目录哈希一致。
