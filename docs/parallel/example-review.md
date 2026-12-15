@@ -85,3 +85,41 @@ node --experimental-default-type=module --experimental-strip-types scripts/build
 ```
 
 临时根选择命令为 `mktemp -d /tmp/lexi-代号.XXXXXX`，代号依次为 example-review、content-trial、trial-summary、review-packet。轮数本地估计 35。尚无本任务常驻进程。下一步仅为原质量浏览器短时起回环服务，接着按序复验四个独立工具，检查截图、外壳和 PDF。
+
+<a id="example-review-final"></a>
+
+## 五 · 本机验收完成，窗口 C 停止开发写入 · 2026-12-14
+
+**待协调审阅。** 基线 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4，功能与测试 e175507b1fb90709e231caf0d4a8e21a8af2a41e。之后只追加报告和本树 HANDOFF。最终提交用 `git rev-parse codex/example-review` 固定。开发窗口仅当前聊天，无另开或委派。
+
+### 串行回归与证据
+
+在上节 site 和环境下运行。原质量脚本使用 127.0.0.1:42103，其余四套直接打开离线文件。下列启动行由本机 run-quality.py 直接创建子进程，等 /app 返回 200 后运行第一套，检查完外壳即停服，随后继续其余脚本。原质量脚本的可选旧版升级参数未启用，本任务不含跨版升级。每套独立上下文，日志名为 logs/final-代号.log。每次前后均重新计算四文件的 SHA-256，对比基准和前后结果，明细保留在同名 .before 和 .after，40/40 一致。初验另 8/8。五套的实际命令和校验在根下 browser-1.zsh 至 browser-5.zsh。
+
+```sh
+unset OPENAI_API_KEY
+mkdir "$LEXI_QUALITY_SHOTS"
+NODE_ENV=production node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 42103
+# 仅第一套需要上述进程
+node --experimental-default-type=module --experimental-strip-types tests/content-quality-browser.mjs
+node --experimental-default-type=module --experimental-strip-types tests/content-trial-browser.mjs --shots "$ROOT/content-trial-shots"
+node --experimental-default-type=module --experimental-strip-types tests/trial-summary-browser.mjs --root "$SUMMARY" --trial "$TRIAL"
+node --experimental-default-type=module --experimental-strip-types tests/review-packet-browser.mjs --root "$PACKET" --trial "$TRIAL" --summary "$SUMMARY"
+node --experimental-default-type=module --experimental-strip-types tests/example-review-browser.mjs --root "$ROOT"
+```
+
+|按实际运行顺序|结果与证据位置|
+|---|---|
+|content-quality|通过。三种宽度、双句切换、50 条职场详情、四次本机朗读事件、回导与编辑。quality-shots 共 12 张。|
+|content-trial|通过。22 题次、键盘触控、3 次下载，content-trial-shots 共 15 张。原脚本额外自行创建 /var/folders/cp/szmpplnn4h5fmv702rpywpm40000gn/T/lexi-content-trial.YvqGdH。|
+|trial-summary|通过。实际演示导出和合成审阅，11 对及 8 类拒绝，/tmp/lexi-trial-summary.xxe9jE/browser-gvz8L4 共 18 张。|
+|review-packet|通过。11 对 × 4 格 × 9 行、12 类拒绝和迟到读取，/tmp/lexi-review-packet.cD8fBX/browser-qebYkl 共 20 张。另核三份 6 页 PDF 逐页题号与人工判断、纸面备注数量。|
+|example-review|通过。browser-lOjvhJ 共 18 张。用归档代码重算后确认 HTML 字节一致，三种宽度 150 条与 15 主题逐项检查通过。|
+
+83 张截图均可解码，见 logs/screens.log。工作表 [HTML](/tmp/lexi-example-review.bCWSY5/example-review.html) 与 [样张目录](/tmp/lexi-example-review.bCWSY5/browser-lOjvhJ) 保留在临时根。all、campus、topic、last、fifth 依次为全册 75 页、学习与校园 25 页、W31–W40 主题 5 页、W50 单页、三册 05 共两页。执行 `/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 "$ROOT/pdf-verify.py" "$ROOT/browser-lOjvhJ"`，实际 108 页全部通过，最小实测边距约 13.9 mm，所有题号与双句、四个记录栏同页。见 logs/pdf-verified.log、logs/print.sha、样张目录 samples.json 和渲染的第 1、28、67、75 页与三册 05 末页。未进行实体打印、手机真机、Safari、真人盲测或教学质量审定。只验本机 Chrome 和离线文件，扫描限已知标记。工作表不会替换正式内容。
+
+### 停写与恢复
+
+- 42103 预览直接子进程当时为 57389，已核实父进程、工作目录和回环监听，测试后再次核对并主动 SIGTERM，退出 143。见 logs/child.log、logs/next.log。复核 42103 和 57117 均无监听，无本任务遗留运行进程。旧 3000、41961、42035 及其他服务未操作。保留本轮临时库、历史外壳归档、生产归档与各测试证据。
+- 主目录保护文件三项 SHA-256 对照开工完全一致，见 logs/main-final.log。相对基线只改本树 HANDOFF 并添加本任务 9 个文件。无其他暂存、未提交或未跟踪项，忽略项为本树 node_modules、.next、next-env.d.ts、tsconfig.tsbuildinfo。无正式库访问、数据迁移、版本变更、合 main、推送或发布。轮数收尾前本地记录估计 43，未达预警。
+- 下一步由总协调在四窗口均明确停写后固定各分支精确 HEAD，审查 diff，用新目录独立复验再决定纳入。可在集成文档的独立工具区链接 [操作说明](../example-review.md)。当前分支和临时根保留，停止开发写入。

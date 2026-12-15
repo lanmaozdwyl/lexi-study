@@ -631,3 +631,4 @@ npm run dev
 - 工作表和生成器已保存，专项 9/9，文件 lint 与类型通过。[本机 HTML](/tmp/lexi-example-review.bCWSY5/example-review.html) 已生成，下一步逐条浏览器对照、纸面检查和生产回归。
 - 浏览器和 PDF 初验完成。三种宽度逐条对照和筛选通过，修正 PDF 提取的部首差异后，五种范围共 108 页均核对同页和页边距。见[使用说明](docs/example-review.md)。待独立归档生产与原工具复验。
 - 独立生产归档 `e175507` 通用九项全部通过，249/249、五专项 41/41、构建 52/52、四项隔离扫描通过。仅模拟 AI，三个旧工具已各自独立生成。待按序复验五套 Chrome。
+- **本机验收完成，窗口 C 停止开发写入。** 功能和测试 `e175507b1fb90709e231caf0d4a8e21a8af2a41e`，后续仅交接。独立归档五套 Chrome 串行通过，40/40 外壳哈希一致，83 张截图可解码，工作表五份 PDF 共 108 页核对通过。42103 已停，主目录三项哈希未变。[工作表](/tmp/lexi-example-review.bCWSY5/example-review.html) · [最终验收及边界](docs/parallel/example-review.md#example-review-final)。未做真人审校、真机或实体打印。待协调固定本分支 HEAD 后审阅复验。
