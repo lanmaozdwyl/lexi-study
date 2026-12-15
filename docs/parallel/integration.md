@@ -874,3 +874,7 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 ### 合并 B · report-overlap
 
 第一亲本 c501a9f5c935c8446cc07a8997846f27d7965212，第二亲本 2910a000ebdebc76b3396b16ebfdbc0662500ea0。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 d7e32a390cfda004c41c800855dc14ecf089e91e，mergeB/site，端口 42072，构建 5PIHYxTHE5WnxUybHZgYe。通用九项通过，单测 233/233，专项和 study-reports study-planner integration-v010 integration-v012 report-overlap 通过。主目录哈希一致。
+
+### 合并 D · queue-observer
+
+第一亲本 42a0c4c1521e7d71f915efb24a53ff1008422e7e，第二亲本 4d034b291e53fc18fa4956b12723089a0ce104ac。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 b421d1c8dacec8e57aeceab70c92fd327d269886，mergeD/site，端口 42074，构建 9EQGUMdwTPJm6Zg1SZXnt。通用九项通过，单测 240/240，专项和 device-readiness mobile-offline offline-study offline-export integration-v012 pwa queue-observer 通过。主目录哈希一致。

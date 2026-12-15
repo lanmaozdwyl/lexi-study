@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 已纳入 D · queue-observer
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeD 复验通过，单测 240/240。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 公共入口与联合测试。
+
 ## 0.13.0 · 已纳入 B · report-overlap
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeB 复验通过，单测 233/233。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 D。
@@ -580,3 +584,18 @@ npm run dev
 - 浏览器测试 5456b8d 后补查发现键盘加载最后一批会跳过新词。已修复并验证中间批、末批及归档行焦点，定向 lint、tsc、生产构建与 Chrome 专项通过。本树 97077、99733 均已从直接句柄停止。WIP，待固定提交独立全验。
 - 最终功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c 在临时根 final 独立离线安装、219/219、专项 5/5、原统计周报与计划 41/41、lint、构建 52/52、类型、API、词库、内容、质量、模拟 AI 全通过。主树三项哈希一致。42032 空闲，待五套 Chrome 最终复验。
 - **窗口 B 已通过本机验收，停止开发写入，等待总协调窗口审阅。** 功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c，之后仅交接，最终提交用 git rev-parse codex/report-overlap 获取。final 的 study-reports、study-planner、integration-v010、integration-v012、report-overlap 五套 Chrome 全通过，外壳 40/40、截图 39 张、六段只读检查和同页跨时区及 508 词满容量复验均过。证据见[窗口报告](docs/parallel/report-overlap.md)、/tmp/lexi-report-overlap.xHI0Pn/logs/final 和 shots/final。已停 1323，42032 已释放，无本窗口常驻服务。原服务和主树三项均保留。触控限 Chrome 模拟，真机与 Safari 未验。
+
+## 0.13.0 · 窗口 D · queue-observer
+
+- 2026-12-14 洛杉矶，WIP。当前账号只读待同步分类，独立树 /Users/lanmao/.codex/worktrees/queue-observer/lexi-study，分支 codex/queue-observer，基线 fc1a4f97e0a3a66d369a71d769f63f03d7c88787。临时根 /tmp/lexi-queue-observer.dDnMpu，独立 database，回环端口 42034 未启动。[任务报告与接手](docs/parallel/queue-observer.md) 已建立。主树三项已核对，下一步离线安装、原协议核读与分阶段实现验收。
+- 5ec8bf1 后离线安装与 Next 指南核读完成。8 类计数与未知分支专项 7/7、文件 lint、类型检查通过。WIP，尚未启动服务，下一步接入原摘要并验收账号隔离、回执与零副作用。
+- a9a7fc1 后接入“待同步明细”。首次类型检查发现可空布尔，修正后 tsc、文件 lint、生产构建 52/52 通过。WIP，未启服务。下一步在独占归档核验断网、账号变更、迟到回执与只读区间。
+- 2026-12-14 原 D 上游中断，已核实停写并复用原树、临时根与 95a26a9。未跟踪浏览器辅助函数先按 WIP 保存，语法通过，尚无测试流程。42034 空闲。下一步补全并实测，再独立归档全量验收。见[接手记录](docs/parallel/queue-observer.md)。
+- 6b0f9a5 后 probe/probe1 通过 6 个只读区间与首批尺寸，实际断网一题及合成 8 条，显示 9 条 8 类。原位置保留，42034 已停。WIP，余下回执、异常与跨账号场景后再完整验收。
+- 210c0e0 后 probe/probe2 双标签与暂扣回执通过，明细未知后归零。重复联网与主动重放同批记录，修订仍为 9，断网重开仍在第二题。42034 已停。WIP，接续异常场景和独立复验。
+- 62a2668 后 probe/probe3 拒读、损坏、同数量静默换键与计数冲突均显示未知，15 个区间通过。WIP，下一步跨标签锁定与双账号验证。
+- d2e5a69 后 probe/probe5 新专项 20 个区间通过，补齐真实断网切书及答题、跨标签锁定、过期、换号后回执与其他账号坏键隔离。42034 已停。WIP，下一步单独归档复验并写说明。
+- 独立归档 ef63ae2 至 accept/site，通用 9 项及专项通过。单测 221/221、专项 7/7、构建 52/52、类型检查、lint、临时 API、内容与模拟 AI 均通过。WIP，待七套浏览器回归。
+- ef63ae2 的 accept/browser 7/7 通过，新专项 20 个检查区间，外壳 112/112，42034 已停。截图复核发现“队列为空”在非空时可能引起误读，接下来明确条件语气并重新复验。
+- da40225 后明确空队列提示，统一待回执时的概览与明细，大字下数量与标签并排。文件 lint 与 tsc 通过。WIP，待 final/site 重新独立验收。
+- **窗口 D 本机验收完成，已停止开发写入，待协调审阅。** 功能及测试 `d740a699fd16a7a246ebf8f8dc1167c99b9c36ea`，最终文档提交用 `git rev-parse codex/queue-observer` 核对。[最终报告与证据](docs/parallel/queue-observer.md#queue-final)和[明细说明](docs/queue-observer.md)已保存。临时根下 final/site 从功能提交重新独立归档，通用九项、221/221、专项 7/7、构建 52/52、七套 Chrome、20 个只读区间、外壳 112/112 与 55 张截图校验通过。跨账号迟到回执与重复补传未污染进度。42034 已停，无正式数据变化，主树三项哈希保持一致。真机和 Safari 未测。下一步由协调窗口独立复验后决定合入。

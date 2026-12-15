@@ -94,3 +94,9 @@
 @media (max-width: 540px) {
   .next button { width: 100%; }
 }
+.check [role="status"] > strong { display: block; margin: 2px 0 8px; }
+.check [role="status"] .signals > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.check [role="status"] dd { font-variant-numeric: tabular-nums; }
