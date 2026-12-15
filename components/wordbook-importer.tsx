@@ -147,7 +147,8 @@ function ImportSession({ owner }: { owner: string }) {
   return <div className="import-page">
     <ImportIntro success={success} />
     {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {preview?.words.length} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : <div className="import-grid">
-      <form className="panel import-main" onSubmit={submit}>
+      <form className="panel import-main" onSubmit={submit}
+        data-unsaved-draft={fileName || preview || busy || name || source || agreed ? "true" : undefined}>
         <div className="import-step"><span>01</span><div><h2>选择词表文件</h2><p>CSV / TSV · UTF-8 · 每本 1–100 个词</p></div></div>
         <label className="file-drop">
           <Upload size={25} /><strong>{fileName || "选择你的词表"}</strong>

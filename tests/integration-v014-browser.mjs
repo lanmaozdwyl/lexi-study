@@ -135,6 +135,7 @@ async function upload() {
     ].join("\n")),
   });
   await button("查看已有同形词").tap();
+  assert.equal(await main.locator("form.import-main").getAttribute("data-unsaved-draft"), "true");
   await list.getByText(/日常核心/).waitFor();
   assert.equal(await list.locator("article").count(), 1);
   assert.match(await list.innerText(), /划拨资金/);
@@ -178,7 +179,17 @@ try {
   assert.equal(start.revision, 5);
   await mobile.getByText("首页", { exact: true }).tap();
   await page.locator(".study-shortcuts a[href='/wordbooks/import']").tap();
+  const draft = main.locator("form.import-main");
+  await draft.waitFor();
+  assert.equal(await draft.getAttribute("data-unsaved-draft"), null);
+  await main.getByLabel("词书名称").fill("手写草稿");
+  assert.equal(await draft.getAttribute("data-unsaved-draft"), "true");
+  await main.getByLabel("词书名称").fill("");
+  assert.equal(await draft.getAttribute("data-unsaved-draft"), null);
   const mark = writes;
+  await upload();
+  await button("取消选择").tap();
+  assert.equal(await draft.getAttribute("data-unsaved-draft"), null);
   await upload();
   await list.scrollIntoViewIfNeeded();
   await fit(page, "import320");
@@ -193,6 +204,7 @@ try {
   await main.locator(".import-submit").tap();
   await main.getByText("已加入我的词书", { exact: true }).waitFor();
   await synced();
+  assert.equal(await draft.count(), 0);
   const imported = await saved();
   assert.equal(imported.revision, 6);
   assert.deepEqual(imported.progress.words, initial.progress.words);

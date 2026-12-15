@@ -139,7 +139,9 @@ export function PwaRegister() {
     const draft = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       'textarea, form input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="submit"]), input[type="file"]',
     )).some((field) => field.value !== field.defaultValue);
-    if (draft) {
+    // Controlled fields can equal defaultValue, and the importer resets its
+    // file input so a user can pick the same file again. Ask the form as well.
+    if (draft || document.querySelector('form[data-unsaved-draft="true"]')) {
       setMessage("本页还有已填写的内容。请先保存或清空草稿，再刷新。");
       return false;
     }
