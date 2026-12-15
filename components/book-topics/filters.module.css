@@ -39,6 +39,7 @@
   font-weight: 600;
   text-overflow: ellipsis;
 }
+.topic select:focus-visible, .search input:focus-visible { outline: none; }
 .topic:focus-within, .search:focus-within {
   outline: 2px solid #709766;
   outline-offset: 2px;
@@ -57,7 +58,7 @@
 .heading { flex-wrap: wrap; gap: 8px; }
 @media (max-width: 620px) {
   .row .states { width: 100%; gap: 3px; }
-  .row .states button { flex: auto; padding-inline: 6px; min-height: 40px; }
+  .row .states button { flex: auto; padding-inline: 6px; min-height: 40px; font-size: 12px; }
   .row .reset { margin-left: auto; }
   .fields .search input, .topic select { font-size: 16px; }
 }
