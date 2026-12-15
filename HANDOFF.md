@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 已纳入 B · report-overlap
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeB 复验通过，单测 233/233。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 D。
+
 ## 0.13.0 · 已纳入 A · collection-filter
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeA 复验通过，单测 228/228。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 B。
@@ -566,3 +570,13 @@ npm run dev
 - 新增直练 Chrome 专项已通过，filter-1 详情返回超时后加等实际路由，filter-2 通过并保留 13 张截图。进度、三次下载和队列核对通过。WIP 补测开练后新词书参与重练又被归档的情形，随后最终复验。
 - 跨标签晚加入的词书在自选重练供选项后被归档，filter-3 复现旧题未清。现补跟踪新增和恢复的在用词书。filter-4 验证 2→3→2 个选项及本轮清理，ESLint、tsc、重建通过。42031 已停，待独立导出最终复验。
 - **窗口 A 本机验收完成，停止开发写入，等待总协调窗口审阅。** 功能及测试 `c925116ba148e8527d99d7f04bec14b9772f5936`。最终收尾提交用 `git rev-parse codex/collection-filter` 核实。独立归档 final/site 通过 219/219、专项 5/5、lint、52/52 页、tsc、临时 API、词库、内容、质量、模拟 AI 和原四套加新增共五套 Chrome。外壳哈希 40/40，截图 53 张。两账号进度、导出和待传队列已核对。42031 已停。无真机或 Safari 验收。临时根、失败与修正、限制及审阅步骤见[最终报告](docs/parallel/collection-filter.md#collection-filter-final)。
+
+## 0.13.0 · 窗口 B · report-overlap
+
+- 2026-12-14 洛杉矶，已从 fc1a4f97e0a3a66d369a71d769f63f03d7c88787 新建并挂接 /Users/lanmao/.codex/worktrees/report-overlap/lexi-study 的 codex/report-overlap。初始干净，主树三项只读校验完成。临时根 /tmp/lexi-report-overlap.xHI0Pn，独立 database，仅预留 127.0.0.1:42032，未启动。WIP，下一步离线安装并核读原周报，实现分组、只读详情和隔离回归。见[两周词条对照报告](docs/parallel/report-overlap.md)。
+- 初始化 0d91bbb 后独立离线安装成功。新增两周 ID 分组与专项，原统计和周报 27/27，合跑 32/32，定向 ESLint、tsc 通过。按周报截止日查日历，归档和未知只返状态。WIP，待接入界面并实测只读、换号与完整回归。
+- 逻辑提交 1e58441 后接入周报，独立三组按 4+8 分批，日期、当日及账号切换后折叠重建，详情关闭预取。组件 lint、tsc、构建 52/52 和三宽度游客 Chrome 初验通过。本树 127.0.0.1:42032 PID 97077 暂供测试。WIP，下一步补账号、导出、队列和隔离回归。
+- 功能 0f54d43。浏览器初测 320px 换日遇原链接预取，收起对照区也可复现。调整测试预加载视口后六个零请求零写入区间、三宽度、换号、离线 1 条待传和完整导出对照通过。见 logs/try1.log、mobile-control.log、try2.log 与 shots/try2。WIP，待补查键盘焦点和独立全验。
+- 浏览器测试 5456b8d 后补查发现键盘加载最后一批会跳过新词。已修复并验证中间批、末批及归档行焦点，定向 lint、tsc、生产构建与 Chrome 专项通过。本树 97077、99733 均已从直接句柄停止。WIP，待固定提交独立全验。
+- 最终功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c 在临时根 final 独立离线安装、219/219、专项 5/5、原统计周报与计划 41/41、lint、构建 52/52、类型、API、词库、内容、质量、模拟 AI 全通过。主树三项哈希一致。42032 空闲，待五套 Chrome 最终复验。
+- **窗口 B 已通过本机验收，停止开发写入，等待总协调窗口审阅。** 功能与测试 53cb51b0fa01bb018bb9cbd3f4bc172f5247564c，之后仅交接，最终提交用 git rev-parse codex/report-overlap 获取。final 的 study-reports、study-planner、integration-v010、integration-v012、report-overlap 五套 Chrome 全通过，外壳 40/40、截图 39 张、六段只读检查和同页跨时区及 508 词满容量复验均过。证据见[窗口报告](docs/parallel/report-overlap.md)、/tmp/lexi-report-overlap.xHI0Pn/logs/final 和 shots/final。已停 1323，42032 已释放，无本窗口常驻服务。原服务和主树三项均保留。触控限 Chrome 模拟，真机与 Safari 未验。

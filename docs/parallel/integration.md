@@ -870,3 +870,7 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 ### 合并 A · collection-filter
 
 第一亲本 2ba38c34d4aaa22632ae907b92774a137e9dc9ac，第二亲本 997dec4c7fbff5c9ca2a19f33f446f4e62aa128b。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 0fbe14a8aa929430b26f9a11c08b838663b87a47，mergeA/site，端口 42071，构建 DgZ0PNRiYrDPhqhoAkPv6。通用九项通过，单测 228/228，专项和 word-collection focus-practice practice-recap integration-v012 collection-filter 通过。主目录哈希一致。
+
+### 合并 B · report-overlap
+
+第一亲本 c501a9f5c935c8446cc07a8997846f27d7965212，第二亲本 2910a000ebdebc76b3396b16ebfdbc0662500ea0。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 d7e32a390cfda004c41c800855dc14ecf089e91e，mergeB/site，端口 42072，构建 5PIHYxTHE5WnxUybHZgYe。通用九项通过，单测 233/233，专项和 study-reports study-planner integration-v010 integration-v012 report-overlap 通过。主目录哈希一致。
