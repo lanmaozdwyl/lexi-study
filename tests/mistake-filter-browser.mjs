@@ -353,6 +353,121 @@ async function scopes(page, before) {
   console.log("PASS both all-book URLs ignore filters, correct special answer leaves export unchanged");
 }
 
+async function correctWithSlowSync(page, peer, before) {
+  await open(peer);
+  await selectOther(peer, "unsure");
+  await selectOther(page, "unsure");
+  await link(cards(peer), "再练一次").tap();
+  await peer.waitForURL(origin.origin + "/study/" + other);
+  const word = custom.words[0];
+  const answer = peer.locator(".answer-option:visible").filter({ hasText: word.choices[word.answerIndex] });
+  await answer.waitFor();
+  await page.context().setOffline(true);
+  await answer.tap();
+  await peer.getByText("本题已记录").waitFor();
+  await count(page, 0, 27);
+  const queued = await pending(page);
+  assert.equal(queued.length, 1);
+  assert.equal(queued[0].type, "answer");
+  assert.equal(queued[0].wordId, other);
+  await readOnly(page, "offline with a real answer in queue", async () => {
+    await book(page).selectOption("graduate");
+    await count(page, 1, 27);
+    assert.equal(await link(cards(page), "再练一次").getAttribute("href"), "/study/allocate");
+    await book(page).selectOption(custom.id);
+    await count(page, 0, 27);
+    await fit(page, "offline", 320);
+  });
+  same(await pending(peer), queued, "original queue across both tabs");
+
+  // Pause the upload to separate the local answer from the server acknowledgment.
+  const gate = Promise.withResolvers();
+  const context = page.context();
+  await context.route("**/api/progress", async route => {
+    await gate.promise;
+    await route.continue();
+  }, { times: 1 });
+  const started = context.waitForEvent("request", { predicate: request =>
+    request.method() === "POST" && new URL(request.url()).pathname === "/api/progress" });
+  try {
+    await context.setOffline(false);
+    await started;
+    await count(page, 0, 27);
+    assert.equal(await book(page).inputValue(), custom.id);
+    await rating(page).selectOption("unmarked");
+    await count(page, 24, 27);
+    same(await pending(page), queued, "filter while upload is delayed");
+    const saved = await page.request.get("/api/account/export");
+    assert.equal(saved.status(), 200);
+    const { exportedAt, ...rest } = await saved.json();
+    assert.ok(Number.isFinite(Date.parse(exportedAt)));
+    same(rest, { ...before, schemaVersion: 1 }, "answer not yet uploaded");
+  } finally {
+    gate.resolve();
+  }
+  assert.equal((await (await started).response()).status(), 200);
+  const result = await changed(peer, before, queued[0]);
+  await synced(page);
+  await count(page, 24, 27);
+  assert.equal(result.progress.words[other].mistaken, false);
+  assert.equal(result.progress.words.allocate.mistaken, true);
+  assert.equal(result.progress.words[other].stage, 1);
+  assert.equal(result.progress.dailyGoal, 7);
+  same(await snapshot(page, true), result, "after reconnection");
+  console.log("PASS single word URL, immediate offline removal, delayed upload, single revision", result.revision);
+  return result;
+}
+
+async function login(page, user) {
+  await page.goto("/account");
+  await button(page, "已有账号").click();
+  await page.getByLabel("用户名", { exact: true }).fill(user.username);
+  await page.getByLabel("密码", { exact: true }).fill(user.password);
+  await button(page, "登录并同步").click();
+  await button(page, "退出登录").waitFor();
+  await synced(page);
+}
+
+async function accounts(page, peer, primary, current) {
+  const secondary = credentials();
+  const second = await profile(browser, secondary, [wrong("assess")]);
+  await open(second);
+  await defaults(second, 1);
+  const independent = await snapshot(second);
+  await count(page, 24, 27);
+  await button(page, "再显示 12 个").tap();
+  await count(page, 24, 27, 24);
+  const revoke = await page.request.delete("/api/account", { headers, data: {} });
+  assert.equal(revoke.status(), 200);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.getByRole("heading", { name: "请重新登录" }).waitFor();
+  assert.equal(await panel(page).count(), 0);
+  assert.equal(await cards(page).count(), 0);
+  assert.equal((await page.request.get("/api/account/export")).status(), 401);
+  await login(peer, primary);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await synced(page);
+  await defaults(page, 27);
+  same(await snapshot(page), current, "same user after expiration");
+  await book(page).selectOption(custom.id);
+  await rating(page).selectOption("unmarked");
+  await count(page, 24, 27);
+  await button(peer, "退出登录").tap();
+  await page.waitForFunction(() => localStorage.getItem("lexi-active-account-v1") === null);
+  await defaults(page, 0);
+  await page.getByRole("heading", { name: "这里暂时很清爽" }).waitFor();
+  await login(peer, secondary);
+  await synced(page);
+  await defaults(page, 1);
+  await cards(page).getByRole("heading", { name: "assess" }).waitFor();
+  assert.ok(!(await page.getByRole("main").innerText()).includes(custom.name));
+  assert.ok(!(await panel(page).textContent()).includes(custom.name));
+  await fit(page, "second", 390);
+  for (const tab of [page, peer, second]) same(await snapshot(tab), independent, "second account remains isolated");
+  assert.equal(writes.length, 0);
+  console.log("PASS expiration, login, guest, second account, independent profile, reset filters and batches");
+}
+
 const browser = await chromium.launch({ executablePath: process.env.LEXI_PWA_CHROME, headless: true });
 try {
   console.log("Chrome", browser.version());
@@ -363,6 +478,8 @@ try {
   const peer = await page.context().newPage();
   const restored = await linked(page, peer, before);
   await scopes(page, restored);
+  const corrected = await correctWithSlowSync(page, peer, restored);
+  await accounts(page, peer, primary, corrected);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
