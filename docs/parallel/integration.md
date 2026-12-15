@@ -1,6 +1,6 @@
 # 词舟集成记录
 
-当前见 [0.13.0 协调](#v013-start)。历史进度见 [0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
+当前见 [0.13.0 验收与限制](#v013-final)。历史进度见 [0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -945,3 +945,15 @@ regression.py 已完成 28 套后，额外系统状态查询把字典当数组�
 ### 独立 0.13 展示
 
 单独 git archive 46f37cc 至 show/site，离线安装，构建 zFPOx4NM76g-Mva0AeqsN。仅 127.0.0.1:42035，PID 35842，双 origin 同址，LEXI_ISOLATED_PREVIEW=1，实际库 /tmp/lexi-integration-v0.13.4ad741/database。show/http.log 的 /、/app、/reports、/collection、/wordbooks、/account/check-export 均 200。原样再跑 integration-v013-browser 通过，生成 7 张演示数据截图。展示期间不重建，不在此服务运行修改外壳的测试。临时根可能被系统清理。
+
+<a id="v013-final"></a>
+
+## 0.13.0 本机验收与交付 · 2026-12-14
+
+四项均纳入，无暂缓。协调在 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study 的 codex/integration-v0.13 从 fc1a4f97e0a3a66d369a71d769f63f03d7c88787 开始。功能与测试提交 46f37cc59f579b9d324879fe61b0b10f2304d241。本节所在提交为本轮本机验收保存点，准确 SHA 可用 git log --first-parent --grep="close 0.13 local acceptance" -1 --format=%H 查询。所有后续提示词仅写文档。
+
+[四个停写聊天、任务根和主目录哈希](#v013-start) · [逐项复验](#v013-review) · [功能与初验](#v013-feature) · [五段升级、通用和双恢复](#v013-regression) · [合并双亲、完整浏览器与展示服务](#v013-browser)。仅协调树有合并提交。四次合并态单测分别为 223、228、233、240；A、B、D 只有 HANDOFF 追加冲突，双方原文均已核对保留。
+
+最终构建 240/240、52/52、28 套串行 Chrome、224 项 Chrome 外壳哈希、三工具生成与隔离、五段实升、两次合成恢复均通过。原版 Swift 初跑时锁屏超时，保持锁屏期间已用临时可见窗口完成同一原生引擎的有限复验。未取得解锁桌面原脚本通过结果，后续可在桌面可见时原样补验。 无手机实机、Safari、真人内容审校、实体打印、真实 AI、正式恢复、异地备份或线上验证结论。保持代码、临时库、验收证据与主目录三项原文件分开。复验 PID 见各临时子目录 *.pid，均已结束，仅保留 show/server.pid 35842（42035）。旧 3000 和 41961 保持原样。未操作正式库、切站、合 main、推送、发布或移除工作树。
+
+当前 [首页](http://127.0.0.1:42035/app) · [生词本](http://127.0.0.1:42035/collection) · [周报](http://127.0.0.1:42035/reports) · [离线准备](http://127.0.0.1:42035/wordbooks#offline)。本地展示库只用合成账号。真实浏览器截图在本树 data/preview-0130，原图保留在 /tmp/lexi-integration-v0.13.4ad741/show/shots-integration-v013。独立清单从[文档](../review-packet.md)进入，离线文件不进入站点。下一步先做真人盲测和手机连续学习验证，另备下一轮可复制提示词。
