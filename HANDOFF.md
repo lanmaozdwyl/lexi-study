@@ -627,3 +627,4 @@ npm run dev
 ## 0.14.0 · 窗口 B · due-breakdown
 
 - 2026-12-14 洛杉矶，已从 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4 新建并挂接 /Users/lanmao/.codex/worktrees/due-breakdown/lexi-study，分支 codex/due-breakdown。独立根 /tmp/lexi-due-breakdown.ljEZZH，临时库 database，127.0.0.1:42102 空闲，未启动。见[复习日历任务报告](docs/parallel/due-breakdown.md)。WIP，下一步独立离线安装、核读现有计划和日历，开发到期明细。尚未运行测试。
+- 初始化 e979ae6 后分组和刷新时点专项三个时区各 6/6，原学习引擎、日历、计划合跑 31/31，定向 lint、类型通过。已独立离线安装。WIP，下一步接入统计界面，核验账号可见性与浏览器行为。

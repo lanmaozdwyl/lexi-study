@@ -18,3 +18,9 @@
 a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordbooks/study-campus-50.csv
 4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200  tests/integration-browser.mjs
 ```
+
+## 分组与日历边界 · 专项通过
+
+初始化 e979ae6。离线 npm ci 安装 357 包，既有 ESLint peer 警告，未改依赖。已核读安装版 Next 的 use client、Link、预取和 CSS Modules 指南，以及统计、计划、学习引擎、账号和原测试。e51d8eb583ccb77ba6390f00889b4b0f1a35e996 的 public 单独导出至临时根 v4/public。
+
+分组只取 reviewPlan 已到期词条 ID，按 batch 和剩余 due 的原顺序展示。刷新边界取下次到期和本地午夜中较早者。测试用同形异 ID 的导入词复核跨书结果。专项在洛杉矶、上海、UTC 各 6/6，含回拨的两个 01:30、23/25 小时日、闰日、跨年与同刻。与 study-engine、study-insights、study-planner 合跑 31/31，定向 ESLint、Next typegen、tsc 通过，见 logs/logic*。WIP，下一步接入统计和账号可见性检查。尚未启动服务。
