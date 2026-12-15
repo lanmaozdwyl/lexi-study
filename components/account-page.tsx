@@ -100,6 +100,7 @@ export function AccountPage() {
               <button type="button" className="button button-soft" disabled={busy || sync.phase !== "ready"} onClick={exportLearningData}>
                 <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
               </button>
+              <Link className="button button-quiet" href="/wordbooks#offline" prefetch={false}>查看待同步明细<ArrowRight size={15} /></Link>
               <Link className="button button-quiet" href="/account/check-export" prefetch={false}>检查本地导出文件<ArrowRight size={15} /></Link>
             </div>
           </section>

@@ -45,7 +45,7 @@ export function ReviewAdvice({ report, signedIn }: { report: Report; signedIn: b
     </section>
     <section className={"panel " + styles.panel} aria-labelledby="practice-title">
       <h2 id="practice-title">专项练习</h2>
-      <p className={styles.caption}>按当前状态选词。练习结果仅本轮可见，不改变周报和复习排期。</p>
+      <p className={styles.caption}>在生词本里可以按词书和熟悉程度筛选后练习。练习结果仅本轮可见，不改变周报和复习排期。</p>
       <div className={styles.links}>
         {practice.map(([scope, label, count]) => count > 0 &&
           <Link key={scope} href={"/practice?scope=" + scope}>{label}专项<strong>{count} 词</strong><ArrowUpRight size={15} /></Link>)}

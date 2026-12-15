@@ -878,3 +878,13 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 ### 合并 D · queue-observer
 
 第一亲本 42a0c4c1521e7d71f915efb24a53ff1008422e7e，第二亲本 4d034b291e53fc18fa4956b12723089a0ce104ac。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 b421d1c8dacec8e57aeceab70c92fd327d269886，mergeD/site，端口 42074，构建 9EQGUMdwTPJm6Zg1SZXnt。通用九项通过，单测 240/240，专项和 device-readiness mobile-offline offline-study offline-export integration-v012 pwa queue-observer 通过。主目录哈希一致。
+
+<a id="v013-feature"></a>
+
+### 公共入口、版本和跨模块初验
+
+核对四次合并的两个亲本及开发分支，未改原测试。阅读 Next 随包导航与 CSS 指南。落地页增加三个学习入口，学习首页、桌面提示与移动端更多菜单沿用原链接，增加用途说明。统计、结课、报告建议及账号导出区可返回对应流程。C 继续独立。应用包、锁文件顶层和 packages[""] 同为 0.13.0，未替换依赖中的引擎范围。
+
+初验使用 smokesite/site（暂存应用树 e4fdab2fc801cb2ea98dfb032a7e2b3501c27bce，42076），把新脚本单独放入此临时副本。integration-v013-browser 实测两端、两标签、两账号，筛选返回、三组词条、断网两类操作、补传与重放、两份实下载对照修订 6→8、换号拒绝均首跑成功。320/390/1280、键盘触控与 7 张截图见 smokesite/joint-1。
+
+upgrade-v013 从固定 0.12 构建 IbRAOCmdkyAOP1_ZuHV9E 的旧账号生成词书、归档、计划、拼写、收藏与实下载，再准备离线书、断网答题和收藏。两服务关闭时只读核对本脚本新建的 SQLite 快照，联网前再核对服务端。新版本补传、重放、对照下载与停服后逐 ID 查账均通过，9→11，/tmp/lexi-upgrade-013.R2WCGR，63573。初验结论不代替从本提交重新导出的整套验收。

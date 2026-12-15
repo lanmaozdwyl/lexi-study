@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 入口与联合测试通过初验，等待完整回归
+
+四项已逐个合并。新入口、版本、联合与升级脚本见[功能记录](docs/parallel/integration.md#v013-feature)。临时根 /tmp/lexi-integration-v0.13.4ad741，下一步从功能提交重新归档全量验收，另建展示副本。
+
 ## 0.13.0 · 已纳入 D · queue-observer
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeD 复验通过，单测 240/240。见[集成记录](docs/parallel/integration.md#v013-review)。下一步为 公共入口与联合测试。

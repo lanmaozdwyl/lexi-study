@@ -57,8 +57,8 @@ function Report({ progress }: { progress: StudyProgress }) {
           <p className="page-lede">今天已练 {stats.dailyDone} / {progress.dailyGoal} 词，连续学习 {stats.streak} 天。</p>
           <nav className="stats-links" aria-label="学习记录快捷入口">
             <a href="#spelling">拼写记录与分组重练 ↓</a>
-            <Link href="/reports">学习报告 · 每日回顾与周报 <ArrowUpRight size={14} /></Link>
-            <Link href="/collection">查看已收藏的 {Array.from(visible).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词 <ArrowUpRight size={14} /></Link>
+            <Link href="/reports">学习报告 · 每日回顾与两周对照 <ArrowUpRight size={14} /></Link>
+            <Link href="/collection">查看已收藏的 {Array.from(visible).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词，筛选后练习 <ArrowUpRight size={14} /></Link>
           </nav>
         </div>
         <Link className="button button-primary" href={action.href}>{action.label}<ArrowRight size={16} /></Link>

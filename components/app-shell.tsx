@@ -29,6 +29,12 @@ const tools = [
   { href: "/wordbooks#offline", label: "离线准备", icon: CloudDownload },
 ];
 
+const toolHints: Record<string, string> = {
+  "/collection": "按词书和熟悉程度筛选后练习",
+  "/reports": "对照两周练过的词条",
+  "/wordbooks#offline": "检查设备和待同步明细",
+};
+
 function subscribeNetwork(update: () => void) {
   window.addEventListener("online", update);
   window.addEventListener("offline", update);
@@ -59,7 +65,8 @@ function MoreTools({ current }: { current?: string }) {
       {tools.map(({ href, label, icon: Icon }) =>
         <Link href={href} key={href} aria-current={current === href ? "page" : undefined}
           onClick={() => menu.current?.close()}>
-          <Icon size={18} />{label}<ArrowUpRight size={16} />
+          <Icon size={18} /><span>{label}{toolHints[href] && <small aria-hidden>{toolHints[href]}</small>}</span>
+          <ArrowUpRight size={16} />
         </Link>)}
     </dialog>
   </>;
@@ -101,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {navItems.map(({ href, label, icon: Icon }) => {
             const active = current?.href === href;
             return (
-              <Link className={active ? "nav-link active" : "nav-link"} href={href} key={href} aria-current={active ? "page" : undefined}>
+              <Link className={active ? "nav-link active" : "nav-link"} href={href} key={href} title={toolHints[href]} aria-current={active ? "page" : undefined}>
                 <Icon size={18} strokeWidth={active ? 2.25 : 1.8} />
                 <span>{label}</span>
                 {href === "/collection" && savedCount > 0 && <span className="nav-count">{savedCount}</span>}
@@ -110,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
           <Link className="nav-link" href="/stats#spelling"><PenLine size={18} /><span>拼写重练</span></Link>
-          <Link className="nav-link" href="/wordbooks#offline"><CloudDownload size={18} /><span>离线准备</span></Link>
+          <Link className="nav-link" href="/wordbooks#offline" title={toolHints["/wordbooks#offline"]}><CloudDownload size={18} /><span>离线准备</span></Link>
         </nav>
 
         <div className="sidebar-spacer" />
@@ -146,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {essentials.map(({ href, shortLabel, icon: Icon }) => {
           const active = current?.href === href;
           return (
-            <Link className={active ? "mobile-nav-link active" : "mobile-nav-link"} href={href} key={href} aria-current={active ? "page" : undefined}>
+            <Link className={active ? "mobile-nav-link active" : "mobile-nav-link"} href={href} key={href} title={toolHints[href]} aria-current={active ? "page" : undefined}>
               <Icon size={19} />
               <span>{shortLabel}</span>
             </Link>
