@@ -33,3 +33,9 @@
 `node --experimental-default-type=module --experimental-strip-types scripts/build-example-review.mts --out "/tmp/lexi-example-review.bCWSY5"` 首次生成 example-review.html，权限 0600，SHA-256 dbbbc136db359f5a32b28d456777d6d6cb218a0817f326203fd84cbd0b80d906。随后创建 database、logs、history9，git archive e51d8eb583ccb77ba6390f00889b4b0f1a35e996 public 至 history9。外壳基准 logs/shell.reference。未起服务。
 
 专项 9/9，见 logs/data-html.log。覆盖模板转义、无存储和网络接口、生成一致性、非空/非专用目录、并发独占写、四处扫描正反夹具。首次 lint 提示入口未使用，改为内联模块导出后文件级 ESLint 与 tsc --noEmit 通过。轮数本地估计 19。待真实断网交互、PDF、原工具及通用生产回归。
+
+## 三 · 浏览器与 PDF 初验
+
+生成器提交 889624e。新增 tests/example-review-browser.mjs、docs/example-review.md。用下节共同环境在本树执行 `node --experimental-default-type=module --experimental-strip-types tests/example-review-browser.mjs --root "$ROOT"`，Chrome 159.0.8154.59 断网。logs/preview-1.log 与 .before/.after，四文件前后 8/8 一致。证据 browser-ZtGqil，18 张截图及 5 份 PDF。三种宽度实际逐题对照两句、词义、题号与出处、标记和四栏，遍历 15 主题与三册，检查重置、冲突、刷新、触控与键盘、D01、W50、S06 撇号、W34 长句。无溢出或意外请求，Cookie、本地及会话存储、IndexedDB、Cache Storage 均为空。按钮以拦截 window.print 计数，另用 Chrome page.pdf 实际打印，未打开系统打印对话框。
+
+pdfinfo 与 pdftoppm 核对 A4，首张、长句等肉眼复核。首次 pdf-check.py 文本比对遇到 PDF 字体映射的“⻚”与“页”不同，pdfminer 另有 FontBBox 警告。保留原脚本和 logs/preview-pdf.log。对四个部首形式做等价转换后，pdf-verify.py 逐页按坐标比对页码、范围、实际题号、CSV 行号、词义、原句、补句、四栏文字及横线，108 页全过，最小实测距离约 13.9 mm。见 logs/preview-pdf-2.log。只调整本机校验程序，没有替换 PDF 或放宽内容检查。轮数本地估计 30。待从本阶段提交独立归档，复测通用项、四种工具扫描与五套串行 Chrome。
