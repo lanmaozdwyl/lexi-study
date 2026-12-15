@@ -1,5 +1,7 @@
 # 0.14.0 · 窗口 B · due-breakdown
 
+**本机验收通过，窗口 B 已停止开发写入。** 代码与测试 `354b5aad07f0491a91f8d4aa28bef5818f006163`，此后仅本树报告和交接。最终交接提交见 `git rev-parse codex/due-breakdown`。下方 WIP 均为阶段记录。[最终验收与复跑](#due-final)
+
 ## 任务与恢复
 
 - 2026-12-14 洛杉矶，聊天 `01a27805-a360-7e61-9cc0-8f78f1a7d673`，本窗口独立执行。工作树 `/Users/lanmao/.codex/worktrees/due-breakdown/lexi-study`，分支 `codex/due-breakdown`，固定基线 `9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4`。完整任务见 `/Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study/docs/parallel/v0.14-prompts.md` 窗口 B。
@@ -40,3 +42,28 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 ## 独立通用复验 · 通过
 
 代码与专项固定为 354b5aad07f0491a91f8d4aa28bef5818f006163。git archive 此提交至临时根 final/site，独立执行 npm ci --offline --no-audit --no-fund。日志 logs/final/results 和各命令同名日志。npm test 246/246，失败与跳过均为 0。另跑 due-breakdown 6/6，原 study-engine、study-insights、study-planner、study-reports、report-overlap 39/39，均已包含在总数内。npm run lint、npm run build 52/52（构建 ID 0lN9h7XBHUTgd5FcsiupP）、node node_modules/typescript/bin/tsc --noEmit、npm run test:api（独立临时端口 57045）、test:wordbooks、test:content、test:quality 及 test:ai 均通过。AI 仅本地注入，真实调用 0。WIP，下一步在该归档中串行浏览器回归，另查原学习与拼写流程。
+
+<a id="due-final"></a>
+
+## 最终验收与复跑 · 2026-12-14 洛杉矶
+
+入口为 /stats → 复习日历 → 查看到期明细。本轮和后续均已到期，“接下来 7 天”仍只含尚未到期的词。每次显示的是统计时点的计划，下一次实际开练仍以开练时的正式队列为准。收起后重开从每组前 4 词开始。无学习时长或遗忘率推算，无新增存储和请求接口。公共版本、依赖、入口、原测试、同步协议和 Service Worker 均未更改。
+
+通用复验记录 3c56726。最终归档 final/site 与 354b5aa 的六个实现及测试文件逐字节一致。独立生产服务只监听 127.0.0.1:42102。谷歌 Chrome 159.0.8154.59 串行运行以下原脚本与专项，每套独立上下文，退出码全为 0。日志、前后哈希和运行目录在临时根 logs/regression，截图在 shots/regression。52 张 PNG 已核对，专项抽查三宽，长词换行正常。
+
+|顺序|tests/ 下浏览器脚本|截图数|
+|---|---|---|
+|1|study-planner-browser.mjs|12|
+|2|study-reports-browser.mjs|7|
+|3|report-overlap-browser.mjs|7|
+|4|integration-v013-browser.mjs|7|
+|5|due-breakdown-browser.mjs|9|
+|6|study-framework-browser.mjs|0|
+|7|spelling-review-browser.mjs|10|
+
+- 七套前后共 56 项 SHA-256 全部与基线一致。连同初验、调试和容量检查，12 次运行包括首轮超时，共 96 项哈希均一致。检查对象为 public/sw.js、offline.html、offline-store.js、offline-study.js。未运行改写外壳的升级脚本。
+- 额外 Chrome 检查见 logs/capacity/smoke.log 与 shots/capacity/smoke/last-320.png。合成 5 本各 100 词加 8 个体验词，同时到期，本轮 100 与后续 408 全部按 ID 逐个核对，320px 无整页横向溢出，最后一批键盘焦点及本地快照一致。固定 2026-12-31T16:30:00Z 同页从洛杉矶切换上海，触发 pageshow 后从 12 月 31 日更新到 1 月 1 日。
+- 协调复验使用独立代码归档、端口、临时库和浏览器上下文。LEXI_PWA_PLAYWRIGHT 为 `/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright`，LEXI_PWA_CHROME 为 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。LEXI_V4_PUBLIC 指向 e51d8eb583ccb77ba6390f00889b4b0f1a35e996 单独导出的 public，此次为 `/tmp/lexi-due-breakdown.ljEZZH/v4/public`，已逐文件核对。设置两项同源和隔离标记。专项用 `LEXI_DUE_SHOTS=<独立截图目录> node tests/due-breakdown-browser.mjs`。仅在确认闲置的构建上操作。
+- 真机、Safari、移动系统安装未验。浏览器时钟、时区、触控及断网由 Playwright/Chrome 模拟。断网时无法感知尚未传到本机的过期或设备改动。只读统计不影响原同步轮询和主动点开链接的正常导航。Node 提示导入 TS 时按模块重解析，已有 ESLint peer 警告未改配置。
+- 本窗口直接管理的 Next 子进程均已结束，包括最终回归 57009 和容量检查 57848。42102 已释放。开工与收尾均见 3000、41961、42035，其他服务未操作。主目录三项原文件 SHA-256 和状态一致，参考目录无修改。临时库、归档、截图与日志保留本机。正式库未接触，无正式备份、合 main、推送、切站或发布。
+- 已完成本窗口验收并停写。下一步由协调窗口独立审阅、复验再决定合入，保留本树 HANDOFF 追加记录。
