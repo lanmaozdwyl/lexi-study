@@ -842,3 +842,23 @@ a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordboo
 ```
 
 先审四个准确提交并独立复验，再按 C、A、B、D 逐项核对合并态。重点查只读、换号、离线回执、跨周、打印和升级时序。未验阶段均为 WIP。中断先核对状态、索引、MERGE_HEAD、日志和子进程，保留所有现场。
+
+<a id="v013-review"></a>
+
+### 独立审阅与复验
+
+完整 diff 保存在临时根 A.diff 至 D.diff。无越界文件、原测试改动、额外依赖、数据库协议或外壳变更。四个任务各自从上表精确 HEAD 归档到 review字母/site，独立 database、账号、端口、浏览器与截图。开工本树离线安装成功，四份归档也均离线安装，沿用原 ESLint peer 提示。各自 npm test 零失败零跳过、专项单测、lint、生产构建 52/52、tsc --noEmit、API、词书、内容、质量和本地模拟 AI 全部通过。review.log、各目录 results、verified 和逐项 .log 为本轮新证据。独立阶段 LEXI_V4_PUBLIC 来自 old9/site/public（e51d8eb583ccb77ba6390f00889b4b0f1a35e996），四份外壳每套前后对照基线。
+
+|任务|独立端口及构建|单测（含专项）|实际串行 Chrome 顺序|外壳核对|
+|---|---|---|---|---|
+|C|42063 utik3fl3TCCSBY3f_3_Hs|223（9）|content-quality、content-trial、trial-summary、review-packet|32|
+|A|42061 nrF_B35T9trbYTGVCmWiG|219（5）|word-collection、focus-practice、practice-recap、integration-v012、collection-filter|40|
+|B|42062 qumIMIVMJlxpUcSAwUZWp|219（5）|study-reports、study-planner、integration-v010、integration-v012、report-overlap|40|
+|D|42064 CVIt59kXu0pJz_HoLQk3Y|221（7）|device-readiness、mobile-offline、offline-study、offline-export、integration-v012、pwa、queue-observer|56|
+
+- C 校验 128 KiB、UTF-8、摘要与封闭字段、两组各 11 对两轮的计数守恒、交叉分配和重复键。展示端只保留审阅计数，换文件或离页取消异步读取。独立工具根见 reviewC/toolpaths。实走演示导出、汇总和合成审阅，异常文件、清空、隐私及构建隔离均通过。额外逐页核对三份各 6 页 A4 的边距、题号及人工判断/备注同页，见 print.log。仅文档入口，无真实审校结论。
+- A 同一筛选集合先按 ID 验证再抽题，分页不截断，失效词书不扩大范围。复用专项会话，换号、离页及新增干扰词书后归档会清理。本机实测同形、100 题上限、无语音、弱网及双标签。回合不写进度，显式收藏和自评正常保存。保守清理会在无关在用词书减少时结束本轮。
+- B 依周报日期上限用本地日历枚举，按 ID 取三组，详情关闭预取。跨年、闰日、时区、缺失日期、归档、键盘展开焦点、无新增请求及换号均验证。断网的一条记录只补传一次，无法推断历史正确率。
+- D 用准备区现有快照验键与元数据，展开时复核归属与键集，数量冲突或回执未确认时明示未知。操作正文只查必要字段是否存在，明细不查词书内容。实测双账号双标签、迟到回执、拒读、坏键、重复上线、过期、布局、展开前后存储和服务端不变。离线时异端变化要等本机感知。
+
+通过后决定四项均进入集成，无暂缓。以下合并只在协调分支进行，每步从暂存树独立导出，复验通用和该项全部专项后才提交。

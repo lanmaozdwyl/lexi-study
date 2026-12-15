@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.13.0 · 独立复验全部通过
+
+四个交付 HEAD 已独立归档，通用九项与 21 套分支浏览器流程通过。[审阅结论](docs/parallel/integration.md#v013-review)。下一步按 C、A、B、D 纳入，每次核对三方交接、暂存树、双亲与主目录。
+
 ## 0.13.0 · 四窗口已停写，独立审阅中
 
 协调树 /Users/lanmao/.codex/worktrees/integration-v0.13/lexi-study，本地 codex/integration-v0.13，临时根 /tmp/lexi-integration-v0.13.4ad741。[固定交付与现场](docs/parallel/integration.md#v013-start)。尚未纳入任何任务。独立复验通过后按 C、A、B、D 处理。
