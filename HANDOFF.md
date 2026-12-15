@@ -623,3 +623,7 @@ npm run dev
 - ef63ae2 的 accept/browser 7/7 通过，新专项 20 个检查区间，外壳 112/112，42034 已停。截图复核发现“队列为空”在非空时可能引起误读，接下来明确条件语气并重新复验。
 - da40225 后明确空队列提示，统一待回执时的概览与明细，大字下数量与标签并排。文件 lint 与 tsc 通过。WIP，待 final/site 重新独立验收。
 - **窗口 D 本机验收完成，已停止开发写入，待协调审阅。** 功能及测试 `d740a699fd16a7a246ebf8f8dc1167c99b9c36ea`，最终文档提交用 `git rev-parse codex/queue-observer` 核对。[最终报告与证据](docs/parallel/queue-observer.md#queue-final)和[明细说明](docs/queue-observer.md)已保存。临时根下 final/site 从功能提交重新独立归档，通用九项、221/221、专项 7/7、构建 52/52、七套 Chrome、20 个只读区间、外壳 112/112 与 55 张截图校验通过。跨账号迟到回执与重复补传未污染进度。42034 已停，无正式数据变化，主树三项哈希保持一致。真机和 Safari 未测。下一步由协调窗口独立复验后决定合入。
+
+## 0.14.0 窗口 C · example-review · 2026-12-14
+
+- 初始化 WIP。基线 `9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4`，已建并挂接 `codex/example-review`，根 `/tmp/lexi-example-review.bCWSY5`，42103 空闲，未起服务。见[独立工作表报告](docs/parallel/example-review.md)。待核对三册 150 条正式关联、实现离线工作表和各项验收，保持原题及公共入口不变。
