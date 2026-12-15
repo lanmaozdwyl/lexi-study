@@ -984,7 +984,11 @@ Chrome 断网验证本树 data/parallel-014/index.html，在 320、390、1280 �
 
 临时根 /tmp/lexi-integration-v0.14.7UuWfB，展示库在 database。双 origin 均为 http://127.0.0.1:42105，LEXI_ISOLATED_PREVIEW=1。启动时 42101–42105 无监听。原 3000、41961、42035 的监听 PID 分别为 44272、78645、35842，已核对目录，全部保留。主目录 /Users/lanmao/Documents/Codex/xingchi/lexi-study，main 4695265 无暂存。只读散列记录在 main.sha。
 
-
+~~~text
+86f5b3625e396e8a3f1c81dae4e4d56a2e614d9d0fd33674adddd8dc811f10c6  public/wordbooks/daily-life-50.csv
+a55a70d950783c6c18fe10b3659394969bbeda3ab1435113d2562efc05156f8d  public/wordbooks/study-campus-50.csv
+4aa4ed005d7f67bae4ae546fe1fded605df19a66f424f179e5d3cdfc71546200  tests/integration-browser.mjs
+~~~
 
 核对最近聊天、附件、worktree、报告、交接、实际数据库文件及进程。四条聊天均 idle，最终回复 completed 且明确停写，未见接替。各树路径为 /Users/lanmao/.codex/worktrees/任务代号/lexi-study，分支 codex/任务代号，均无暂存、未暂存和未跟踪项。原临时库各自存在于下列根的 database，未读账号内容。
 
@@ -996,3 +1000,18 @@ Chrome 断网验证本树 data/parallel-014/index.html，在 320、390、1280 �
 |D import-overlap|01a27805-fe96-7f52-a042-bec688126fa2|e6007604e84d33622995f87f7766e9558edc8ddd|/tmp/lexi-import-overlap.dMWxNi|
 
 WIP，未审阅或合并。下一步分别复核基线、差异和断言，重新归档复跑通用及专项，再依表逐个合并与验证，接入公共入口和 0.14.0 联合及升级测试，独立终验和展示。重点检查账号切换、只读边界、离线补传、打印隔离与旧版断言。中断后先确认本聊天停写，查 git status -sb -uall、git log -5 --first-parent、MERGE_HEAD、暂存、进程及日志，复用本树和临时根。禁止丢弃现场、操作正式库、切站、合 main、推送或发布。
+
+<a id="v014-review"></a>
+
+### 逐项代码审阅
+
+已离线安装协调依赖 357 项，沿用现有 ESLint peer 提示，未改依赖。读 Next 16.5.1 的布局、Link、导航与预取、客户端边界与 CSS 指南。首次查状态误用 zsh 的 path 变量，已在新 shell 复查。首份报告写入的 Markdown 围栏被 shell 解析，现从 main.sha 补回原哈希。临时复验脚本首次防误用检查匹配到旧表格，限定 v014-start 后四个锁定项后才执行。没有误测旧任务。
+
+共同祖先均为 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4。所有 HEAD 比共同祖先的完整补丁和逐文件 SHA-256 在临时根的任务名.diff 及任务名.sha。均通过 git diff --check，原有测试、依赖、公共入口、排期、接口、账号协议、题库和外壳均无改动。HANDOFF 均为基线尾部纯追加。
+
+- C 从 bd8b23b 至 b4b7f69 共 6 个提交，10 个文件。固定 CSV 与补句源哈希，以书 ID、词 ID、拼写、行号和唯一语境交叉核验。重号、缺行、并发覆盖、非空目录在生成前或独占写入时拒绝。只读模板、脚本、打印样式及工具说明独立。测试逐字对照 150 题并排除 11 份改稿，另验字符处理、页面网络记录和构建标记。正式题库变化后需要重新复核哈希。
+- A 从 784ae88 至 44f57ba 共 10 个提交，7 个文件。在用目录按 ID 取交集，失效选择维持空集。12 条分批和焦点回退，离页、过期、换号清除。两条原练习链接始终使用全部待巩固词。检查联动、跨书同形、正式消错、专项不消错、延迟回执和完整下载等断言。原生下拉值由 selectOption 选定，另验 Tab、Enter 和触摸。
+- B 从 e979ae6 至 b94adf6 共 6 个提交，8 个文件。只从 reviewPlan 的 due 取有序集合，再扣除 batch。按未来到期点与本机零点较早者刷新，焦点和可见性回归时重算。归档历史隐藏词面，原拼写组件仍有账号守卫。检查闰日、跨年、夏令时、同刻、批量边界、正式作答、跨标签和进度快照。
+- D 从 442097e 至 e600760 共 7 个提交，8 个文件。沿用原文件解析与导入调用，只在有效预览主动展开时读取在用词书元数据及内容。原行号、大小写空白归一、来源名称和 ID 去重单独处理。换文件或换号失效版本号，拒绝迟到读取。测试覆盖异常编码、重复与超量、双账号、归档、只读与重复提交回执。确认之前无上传，保留同形异义。
+
+四个锁定头分别从 Git 对象导出到 reviewC、reviewA、reviewB、reviewD，各自新建 site、database、依赖、临时账号与浏览器上下文。v4/public 只取 e51d8eb583ccb77ba6390f00889b4b0f1a35e996。脚本 check.py 每套前后核对四个文件，失败保留日志。WIP，待全部通过后再合并。
