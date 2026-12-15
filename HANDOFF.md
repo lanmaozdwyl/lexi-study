@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.14.0 · 已纳入 D · import-overlap
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeD 复验通过，单测 265/265。见[集成记录](docs/parallel/integration.md#v014-review)。下一步为 公共入口与联合测试。
+
 ## 0.14.0 · 已纳入 B · due-breakdown
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeB 复验通过，单测 260/260。见[集成记录](docs/parallel/integration.md#v014-review)。下一步为 D。
@@ -678,3 +682,19 @@ npm run dev
 - 页面 09e7442 后浏览器专项通过。首次过早冻结时钟导致等待超时，改为页面就绪后再暂停并两次通过。8 段零请求零写入，双标签双账号、复习 6 题和离线补传 1 题、完整进度与下载均核实。42102 已停。WIP，下一步独立归档全验。
 - 代码和专项固定为 354b5aad07f0491a91f8d4aa28bef5818f006163。独立归档 final/site 的 246/246、专项 6/6、相关 39/39、lint、构建 52/52、类型、API、词库、内容、质量、本地模拟 AI 通过。见临时根 logs/final/results。WIP，下一步同一独立归档串行浏览器复验。
 - **窗口 B 已完成本机验收，停止开发写入，交协调窗口独立审阅。** 最终代码与测试 354b5aad07f0491a91f8d4aa28bef5818f006163，后续仅报告和交接。用 git rev-parse codex/due-breakdown 核准交接提交。[最终报告](docs/parallel/due-breakdown.md#due-final)记录 /stats 到期明细、分组和完整证据。七套 Chrome 串行通过，外壳哈希 56/56，52 张截图。额外 508 词同刻到期、同页时区跨年通过。日志和截图在 /tmp/lexi-due-breakdown.ljEZZH 的 logs 与 shots。42102 已释放，无本窗口常驻服务。主树三项哈希一致。真机及 Safari 未验，未动正式库、合 main、推送或发布。
+
+## 0.14.0 · D · import-overlap · 2026-12-14
+
+从 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4 在 codex/import-overlap 独立开工。见[任务报告](docs/parallel/import-overlap.md)。临时根 /tmp/lexi-import-overlap.dMWxNi，预留回环 42104。WIP，下一步安装独立依赖并核对解析、词库和导入流程。
+
+- **D · 比对逻辑通过，页面 WIP**。开工 e14b21f 后完成纯内存对照与专项 5/5，相关合跑 30/30。裸类型检查初缺路由声明，生成后通过。下一步接页面，详见任务报告。
+
+- **D · 导入页接入，联测 WIP**。逻辑 442097e 后已接入按需展开与清除，52 页构建和 Chrome 内容回归、键盘、触控初验通过。42104 初验在本树运行，下一步双账号与队列联测，再做完整复验。
+
+- **D · Chrome 专项通过，通用复验 WIP**。导入页 458c3df 后专测已覆盖双账号双标签、取消迟到、归档、3 次导出及丢回执重试，修订仅增加一次。测试夹具与等待纠正详见报告，初验服务已停止。下一步窄屏摘要与完整验收。
+
+- **D · 窄屏和在途操作复验通过**。初稿 10f77a1 后缩短计数文案，明确过期提示。补测离页迟到与挂起归档时重开对照，check5 通过。当前无任务服务，待独立归档全量复验。
+
+- **D · 固定功能提交的独立通用验收通过**。从 e48d9ef 独立归档重建，通过 245/245、专项 5/5、52 页与全部通用检查。下一步在 final/site 执行五套串行 Chrome。
+
+- **D · 本机终验通过，停止开发写入，待协调审阅**。功能与测试 e48d9efa53cf0e1635c4ee5a7b35ccc0164ab32a，最终提交用 git rev-parse codex/import-overlap 查询。[终验与恢复](docs/parallel/import-overlap.md)已保存。独立通用九项、245/245、专项 5/5、52 页、五套串行 Chrome 和 40 项外壳哈希核对通过，26 张截图可复查。导入重传只增加一次修订，原进度未变。临时根 /tmp/lexi-import-overlap.dMWxNi，42104 已停止，真机与 Safari 未测。下一步由协调窗口独立审阅。

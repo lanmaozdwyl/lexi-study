@@ -1040,3 +1040,7 @@ C 的四个工具均另建专用新根并通过隔离扫描，见 reviewC/toolpa
 ### 合并 B · due-breakdown
 
 第一亲本 a86e42f8ac0b74375b96deabce71a3af82fb6247，第二亲本 b94adf6aaca017aa709bd721e680e012bc841435。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 99ab9716342a362bd67d44f080f1c55a79eb03a3，mergeB/site，端口 42122，构建 to9gspVZkMWwEZFmdH7Vs。通用九项通过，单测 260/260，专项和 study-planner study-reports report-overlap integration-v013 due-breakdown study-framework spelling-review 通过。主目录哈希一致。
+
+### 合并 D · import-overlap
+
+第一亲本 73b71c280408a3ef06b0717a51ef0e57e008ca3d，第二亲本 e6007604e84d33622995f87f7766e9558edc8ddd。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 e83bd2e16b294a94cad5a717a811a73c7b407282，mergeD/site，端口 42124，构建 rHbsTvbHqiLY6tri3b9Vs。通用九项通过，单测 265/265，专项和 study-framework content-expansion collection-filter integration-v013 import-overlap 通过。主目录哈希一致。

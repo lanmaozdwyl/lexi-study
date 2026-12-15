@@ -1,62 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Download, FileText, Upload, X } from "lucide-react";
-import { useAccountSync } from "@/lib/account-sync";
+import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { importWordbook, useStoredProgress } from "@/lib/study-progress";
 import { starterWordbooks } from "@/lib/starter-wordbooks";
-import { makeImportedBook, previewWordbook, type ImportPreview } from "@/lib/wordbook-import";
+import { makeImportedBook } from "@/lib/wordbook-import";
+import { previewImport, type FilePreview } from "@/lib/import-overlap";
+import { ACCESS_KEY, ACTIVE_KEY } from "@/public/offline-store.js";
+import { readableOwner, usePracticeOwner } from "./focus-practice/session";
+import { ImportComparison } from "./import-overlap/comparison";
+import styles from "./import-overlap/comparison.module.css";
 
-export function WordbookImporter() {
-  const router = useRouter();
-  const sync = useAccountSync();
-  const progress = useStoredProgress();
-  const [name, setName] = useState("");
-  const [source, setSource] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [preview, setPreview] = useState<ImportPreview | null>(null);
-  const [error, setError] = useState("");
-  const [agreed, setAgreed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [showAll, setShowAll] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const readVersion = useRef(0);
-  const submitted = useRef(false);
-
-  async function loadFile(file?: File) {
-    const version = ++readVersion.current;
-    setShowAll(false); setBusy(false); setError(""); setPreview(null); setSuccess(false); setFileName(file?.name ?? "");
-    if (!file) { setBusy(false); return; }
-    if (!/\.(csv|tsv)$/i.test(file.name)) { setError("请选择 CSV 或 TSV 文件。Excel 中可另存为 CSV UTF-8。"); return; }
-    if (file.size > 200_000) { setError("文件超过 200 KB，请拆分为每本最多 100 个词。"); return; }
-    setBusy(true);
-    try {
-      const bytes = await file.arrayBuffer();
-      let text;
-      try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-      catch { throw new Error("文件编码不是 UTF-8，请在 Excel 中另存为 CSV UTF-8 后再上传。"); }
-      const result = previewWordbook(text, /\.tsv$/i.test(file.name) ? "tsv" : "csv");
-      if (version !== readVersion.current) return;
-      setPreview(result);
-      setName((current) => current || file.name.replace(/\.(csv|tsv)$/i, "").slice(0, 40));
-    } catch (error) { if (version === readVersion.current) setError((error as Error).message); }
-    finally { if (version === readVersion.current) setBusy(false); }
-  }
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submitted.current || !preview?.words.length || preview.issues.length || !agreed) return;
-    setError("");
-    try {
-      const book = makeImportedBook(name, source, preview.words, new Date().toISOString());
-      importWordbook(book);
-      submitted.current = true;
-      setSuccess(true);
-    } catch (error) { setError((error as Error).message); }
-  }
-  return <div className="import-page">
+function ImportIntro({ success }: { success: boolean }) {
+  return <>
     <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回我的词书</Link>
     <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入词书</h1><p className="page-lede">上传词表，检查语境和选项，再开始一轮属于自己的练习。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
     {!success && <section id="starter-wordbooks" className="starter-downloads" aria-labelledby="starter-title">
@@ -74,12 +33,144 @@ export function WordbookImporter() {
         ))}
       </div>
     </section>}
+  </>;
+}
+
+export function WordbookImporter() {
+  const sync = useAccountSync();
+  const owner = usePracticeOwner();
+  if (sync.phase === "loading" || sync.phase === "expired" || owner !== (sync.account?.id ?? "guest")) {
+    return <div className="import-page">
+      <ImportIntro success={false} />
+      {sync.phase === "loading" ? <p role="status">正在确认学习空间…</p> :
+        <p role="alert">{sync.phase === "expired" ? "登录已过期。" : "无法确认当前学习空间。"}请<Link href="/account" prefetch={false}>重新登录</Link>后再选择文件。</p>}
+    </div>;
+  }
+  return <ImportSession key={owner} owner={owner} />;
+}
+
+function ImportSession({ owner }: { owner: string }) {
+  const router = useRouter();
+  const sync = useAccountSync();
+  const progress = useStoredProgress();
+  const [name, setName] = useState("");
+  const [source, setSource] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [preview, setPreview] = useState<(FilePreview & { version: number }) | null>(null);
+  const [error, setError] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const readVersion = useRef(0);
+  const submitted = useRef(false);
+
+  const clear = useCallback(() => {
+    readVersion.current++;
+    submitted.current = false;
+    setName("");
+    setSource("");
+    setFileName("");
+    setAgreed(false);
+    setBusy(false);
+    setPreview(null);
+    setError("");
+    setSuccess(false);
+    setShowAll(false);
+  }, []);
+
+  // Activity can retain the form on navigation. Invalidate in-flight reads
+  // both when React hides it and when the document enters the browser cache.
+  useLayoutEffect(() => {
+    const input = fileInput.current;
+    function identityChanged(event: StorageEvent) {
+      if (!event.key || event.key === ACTIVE_KEY || event.key === ACCESS_KEY) clear();
+    }
+    input?.addEventListener("cancel", clear);
+    window.addEventListener("pagehide", clear);
+    window.addEventListener("storage", identityChanged);
+    return () => {
+      input?.removeEventListener("cancel", clear);
+      window.removeEventListener("pagehide", clear);
+      window.removeEventListener("storage", identityChanged);
+      clear();
+    };
+  }, [clear]);
+
+  function stillCurrent() {
+    if (readableOwner() === owner) return true;
+    clear();
+    return false;
+  }
+
+  async function loadFile(file?: File) {
+    if (fileName || !file) clear();
+    if (!file || !stillCurrent()) return;
+    const version = ++readVersion.current;
+    setFileName(file.name);
+    setAgreed(false);
+    if (!/\.(csv|tsv)$/i.test(file.name)) { setError("请选择 CSV 或 TSV 文件。Excel 中可另存为 CSV UTF-8。"); return; }
+    if (file.size > 200_000) { setError("文件超过 200 KB，请拆分为每本最多 100 个词。"); return; }
+    setBusy(true);
+    try {
+      const bytes = await file.arrayBuffer();
+      if (version !== readVersion.current || !stillCurrent()) return;
+      let text;
+      try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch {
+        setError("文件编码不是 UTF-8，请在 Excel 中另存为 CSV UTF-8 后再上传。");
+        return;
+      }
+      const result = previewImport(text, /\.tsv$/i.test(file.name) ? "tsv" : "csv");
+      setPreview({ ...result, version });
+      setName((current) => current || file.name.replace(/\.(csv|tsv)$/i, "").slice(0, 40));
+    } catch {
+      if (version === readVersion.current && stillCurrent()) setError("无法读取词表，请重新选择文件。");
+    } finally {
+      if (version === readVersion.current) setBusy(false);
+    }
+  }
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitted.current || busy || !preview?.words.length || preview.issues.length || !agreed) return;
+    if (preview.version !== readVersion.current || !stillCurrent()) return;
+    if ((currentAccount()?.id ?? "guest") !== owner) return clear();
+    setError("");
+    try {
+      const book = makeImportedBook(name, source, preview.words, new Date().toISOString());
+      importWordbook(book);
+      submitted.current = true;
+      setSuccess(true);
+    } catch (error) { setError((error as Error).message); }
+  }
+  return <div className="import-page">
+    <ImportIntro success={success} />
     {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {preview?.words.length} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : <div className="import-grid">
       <form className="panel import-main" onSubmit={submit}>
         <div className="import-step"><span>01</span><div><h2>选择词表文件</h2><p>CSV / TSV · UTF-8 · 每本 1–100 个词</p></div></div>
-        <label className="file-drop"><Upload size={25} /><strong>{fileName || "选择你的词表"}</strong><span>{busy ? "正在读取与校验…" : "也可将文件拖到这里"}</span><input ref={fileInput} type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" aria-label="选择 CSV 或 TSV 词表" onChange={(event) => { void loadFile(event.target.files?.[0]); }} onDrop={(event) => { event.preventDefault(); void loadFile(event.dataTransfer.files[0]); }} /></label>
+        <label className="file-drop">
+          <Upload size={25} /><strong>{fileName || "选择你的词表"}</strong>
+          <span>{busy ? "正在读取与校验…" : "也可将文件拖到这里"}</span>
+          <input ref={fileInput} type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"
+            aria-label="选择 CSV 或 TSV 词表"
+            onClick={() => { if (fileName) clear(); }}
+            onChange={event => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              void loadFile(file);
+            }}
+            onDrop={event => { event.preventDefault(); void loadFile(event.dataTransfer.files[0]); }} />
+        </label>
+        {fileName && <button type="button" className={styles.cancel}
+          onClick={() => { clear(); fileInput.current?.focus(); }}>
+          <X size={15} aria-hidden="true" />取消选择
+        </button>}
         {error && <p className="auth-error" role="alert">{error}</p>}
         {preview && <div className="import-validation" role="status">{preview.issues.length ? <><span className="validation-heading"><X size={17} />发现 {preview.issues.length} 处需要修改的内容</span><ul>{preview.issues.slice(0, 15).map((issue, index) => <li key={index}>{issue.row ? `第 ${issue.row} 行：` : ""}{issue.message}</li>)}</ul>{preview.issues.length > 15 && <p>其余问题请修正后重新上传检查。</p>}</> : <span className="validation-heading valid"><Check size={17} />{preview.words.length} 个词全部通过格式校验</span>}</div>}
+        {preview && !preview.issues.length && preview.words.length > 0 &&
+          <ImportComparison key={preview.version} preview={preview} onCheckOwner={stillCurrent}
+            catalog={{ customBooks: progress.customBooks, bookMetadata: progress.bookMetadata }} />}
         <div className="import-step"><span>02</span><div><h2>给词书起个名字</h2><p>自定义词书 {progress.customBooks?.length ?? 0} / 10 本</p></div></div>
         <div className="auth-form"><label>词书名称<input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="例如：阅读里遇到的新词" required /></label><label>内容来源<input value={source} onChange={(event) => setSource(event.target.value)} maxLength={200} placeholder="例如：个人整理，例句自行编写" required /></label><label className="auth-checkbox"><input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required /><span>我确认有权使用这些词条、释义和例句。</span></label></div>
         <button className="button button-primary import-submit" disabled={busy || !preview?.words.length || !!preview.issues.length || !agreed || sync.phase === "loading"} type="submit">生成词书并设为当前<ArrowRight size={16} /></button>
