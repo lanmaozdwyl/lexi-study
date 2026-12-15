@@ -15,3 +15,10 @@
 - lib/import-overlap.ts 复用原预览，仅有效文件再用原分隔解析器取真实起始行号。忽略大小写、首尾空白，连续空白按一个空格比，保留连字符及不同撇号。按拼写组列原行及独立 ID，多个词书共用时保留所有书名。只取 catalogBooks 和 catalogWords 的在用数据，不读作答明细，不改词条。
 - tests/import-overlap.test.ts 5/5，合跑原 wordbook-import、wordbook-editor、collection-filter、report-overlap 共 30/30，含 100 行对 500 词、重复导入与原记录。日志 special.log、logic.log。首次裸 tsc 缺 Next 生成的 PageProps 和 LayoutProps，见 logic-types.log，运行本树 next typegen 后 tsc --noEmit 与两文件 ESLint 通过。
 - 尚无测试服务。下一步接入导入页，验证重选、取消、离页、跨标签、同步重试和窄屏。
+
+## 导入页接入，联测 WIP
+
+- 比对逻辑提交 442097e。components/wordbook-importer.tsx、新增 components/import-overlap/comparison.tsx 和 comparison.module.css。有效文件才提供明确的展开按钮，收起即移除候选。只向比对组件传自定义词书和元数据，沿用现有学习空间订阅与本机访问标记。无新增请求、存储、URL 参数或日志。原确认、整书校验、主动提交与排队函数不变。
+- 清除选择会重置文件名、书名、来源、确认、错误与展开状态。每次读文件使用独立序号，读完和提交前复核空间。换号重新挂载，过期隐藏表单，处理跨标签撤权、浏览器 pagehide 和 Next Activity 隐藏。保留公开模板与三册下载入口。
+- 本树 ESLint 专项、类型、生产构建 Bcg0TRqxqzdZ0LHwLizLa 52/52、构建后类型均通过。仅本窗口启动并核实 127.0.0.1:42104，初验 PID 52448，目录为本树，实际打开临时根 database/lexi.sqlite。勿覆盖此构建。
+- initial/content-expansion 50 题与 200 个选项通过。初验内联脚本第一次 shell 重定向位置有误，未执行，修正后 initial/smoke 键盘展开、两个同形词、触控取消及 320/390/1280 无横向溢出，两套前后四项外壳均一致。已看初图，桌面截图滚动未稳定，后续专项等待画面稳定再截图。下一步补全浏览器专项并跑通用及串行复验。
