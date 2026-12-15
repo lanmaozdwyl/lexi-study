@@ -1199,3 +1199,21 @@ LEXI_LEGACY_BUILD="$ACCEPTED_ROOT/history13/site" node --experimental-default-ty
 当前协调任务 integration-v0.15，聊天 01a27850-e9fe-7652-9708-c4948cd849b7。目录 /Users/lanmao/.codex/worktrees/integration-v0.15/lexi-study，分支 codex/integration-v0.15，基线 ef184a180ec9339e1d7cc4a8fedac6f072e17b3a。临时根 /tmp/lexi-integration-v0.15.WXvx1s，展示库在该根 database，预留 127.0.0.1:42115，尚未启动。主库工作区原三文件哈希记录于临时根 main.sha。未改主目录，保留 3000、41961、42035、42105。
 
 [任务和接手](v0.15-prompts.md)来自上一轮文档，用户已要求制定并自动并行。A、B、C 分别独立执行，D 由协调者在 book-topics 树独立完成。四任务均从同一提交开始。先完成各任务并停写，再核验 C、A、B、D 精确提交，独立复验和逐项合入，最后执行联合、升级、全量回归和独立展示。此时尚无代码验收。测试只用临时数据。
+
+### 历史基线已就绪
+
+协调根 histories.log 和 history8–history14 分别从下列提交 git archive，独立离线安装和生产构建。使用各自临时数据。原 0.14 浏览器脚本原样在 42144 通过，含草稿标记、正式作答、离线补传与换号。保留全部旧服务。A、B、D 已明确停写，尚未审差异、测试交付或纳入。0.14 目录后续 2040069 仅文档，沿用原验收点 ef184a1。下一步四任务均停写后查验并复跑。
+
+- 0.8 归档 eb807bfc03f4e55b628eebdfedbae180add282a8，构建 hhf-RxKwapEX4j-wCia4v。
+
+- 0.9 归档 e51d8eb583ccb77ba6390f00889b4b0f1a35e996，构建 owCilh9ujjt_iYmowp1if。
+
+- 0.10 归档 85511c9620d9dae5a38ae8c0109ec16538c33c7f，构建 u4jianrKc8gMyFjo3MuqA。
+
+- 0.11 归档 f858dcf5ae3f665b6edb8875230f775bf84041fb，构建 R8I-9Q5Sw6t5uDil2hy0h。
+
+- 0.12 归档 fc1a4f97e0a3a66d369a71d769f63f03d7c88787，构建 _4Ma8ipUx7zxK11gHV2ZT。
+
+- 0.13 归档 9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4，构建 3fhhrq0LwYK-n4VotNwSW。
+
+- 0.14 归档 ef184a180ec9339e1d7cc4a8fedac6f072e17b3a，构建 2PfEDiM1Ne_lXz-Hq2UEB。
