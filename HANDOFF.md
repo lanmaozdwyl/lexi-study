@@ -4,6 +4,10 @@
 
 第一亲本 `66613d0a02cd4836857f2f46bd94db4b1c9dae4f`，第二亲本 `7852eb31208cb5e3bd297debbf3190eae6edbab2`。暂存树归档 `mergeC/site`（构建 `i4dRf3feczaHJCJB4SuXB`）复验通过：`npm test` 314/314、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过。下一步为 A。
 
+## 0.17.0 · 已纳入 A · public-auth-ops
+
+第一亲本 `4846c58a7db20476511a659c9c0da0db34853c3d`，第二亲本 `9b4c3b3c93f731a2414be41758a9ddb6d7768e18`。暂存树归档 `mergeA/site`（构建 `DO9M6AR_gWJcjIJ_K6CR-`）复验通过：`npm test` 318/318、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过。下一步为 B。
+
 ## 0.17.0 · 公网发布准备 M1 四分支独立归档复验完成 · 2026-12-16
 
 协调工作树 `/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`，分支 `codex/integration-v0.17`，固定基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`，协调临时根 `/tmp/lexi-integration-v0.17.PBSsKs`，预留预览端口 `127.0.0.1:42185`（未启动）。已补交窗口 B 文档收尾（`5c6b36e82892a23534e5d9597ef938843e23cacd`），完成 `history16`（`1NU0g6AwJS4LdGIbVU2_g`，`42187` 已释放）及 `reviewC`（`314/314`）、`reviewA`（`315/315`）、`reviewB`（`317/317`）、`reviewD`（`318/318` + `verify-restore-drill.mts` `1109 ms`）独立归档全量复验，各复验端口（`42187–42190`、`41984`）均已释放。[审阅与证据](docs/parallel/integration.md#v017-review)。保留 `3000`、`41961`、`42035`、`42105`、`42115`、`42155`（PID `18327`）与主仓库 `main.sha`（`3/3 OK`）。下一步按 `C → A → B → D` 顺序逐项执行暂存树复验与双亲合并。
@@ -930,3 +934,9 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 - 改动与新增：修改 `lib/ai/feedback.ts`、`lib/server/ai-config.ts`、`app/api/ai/feedback/route.ts`、`components/ai-practice.tsx`；新增 `app/privacy/page.tsx`、`app/privacy/privacy.module.css`、`tests/public-launch-pages.test.ts`、`tests/public-launch-pages-browser.mjs`、`docs/parallel/public-launch-pages.md`。未触碰 `components/app-shell.tsx`、`components/landing-page.tsx`、`components/account-page.tsx`、`public/sw.js`、`package.json`、`package-lock.json`、`README.md`、`PLAN.md` 或主仓库。
 - 实测通过：工作树（构建 `6V1MoSjmElZ3cBHma-XDH`，53/53 页含纯静态 `○ /privacy`）通过 `npm run lint`、`npm run build`、`tsc --noEmit`、`npm test` **314/314**（含 `public-launch-pages.test.ts` 3/3）、`test:api`（端口 `63623`）、`test:wordbooks`、`test:content`、`test:quality`、`test:ai`（本地模拟），以及 `127.0.0.1:42183` 上 Chrome `159.0.8154.60` `tests/public-launch-pages-browser.mjs`（覆盖 `/privacy` 匿名 200/零 `/api/*`/320-390-1280 零溢出/`>=44px`/Tab 焦点环与返回跳转，以及 `coming-soon` / `hidden` 状态卡片、无报错表单与 `POST 503 AI_COMING_SOON` / `AI_DISABLED` 且 `0` 次模型调用）。
 - 临时根 `/tmp/lexi-public-launch-pages.RmyEDz`（日志 `logs/`、截图 `shots/`、临时库 `database/`），`42183` 已停止并确认无监听。局限：`LEXI_SUPPORT_CONTACT` 在纯静态 `/privacy` 构建期求值；未接入公共导航/页脚、未测真实外部模型与真机/Safari。
+
+## 0.17.0 · A · public-auth-ops · 本机验收通过并停写 · 2026-12-16
+
+- 在 `/Users/lanmao/.codex/worktrees/public-auth-ops/lexi-study`（分支 `codex/public-auth-ops`，基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`）完成公网发布准备 M1（`public-auth-ops`），提交号见 `git rev-parse codex/public-auth-ops`，任务报告见 [docs/parallel/public-auth-ops.md](docs/parallel/public-auth-ops.md)。
+- 已交付：登录后在线修改密码（`POST /api/account` `action: "change-password"`、`pw:` 15 分钟限流、单事务更新密码并吊销全部既有会话后重签当前会话、`changePassword` 客户端封装及 `/account` 已登录“修改密码”面板）、可选邀请码开关（`lib/server/public-auth.ts` 解析 `LEXI_INVITE_CODES` 并常量时间 SHA-256 比对、`GET /api/account` 附带可选 `publicConfig: { inviteRequired }`、仅启用时显示注册邀请码框）、`DELETE /api/account` HTTPS `secure` Cookie 清理一致性，以及服务端管理员重置密码 CLI（`scripts/reset-password.mts` + `lib/server/public-auth.ts`，支持 `--generate`/`--password-stdin`、禁止明文 `--password`、`{ fileMustExist: true }`、单事务改密清会话与限流并保留 `progress`/`operations`）。
+- 实跑全量验证通过：`npm run build`（52/52）、`tsc --noEmit`、`npm run lint`、`tests/public-auth-ops.test.ts`（4/4）、`npm test`（315/315）、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、`test:ai`（模拟），以及 `127.0.0.1:42181`（临时根 `/tmp/lexi-public-auth-ops.vIaStI`）串行 Chrome 159.0.8154.60：`tests/public-auth-ops-browser.mjs`、`tests/offline-export-browser.mjs`、`tests/export-check-browser.mjs`、`tests/integration-v016-browser.mjs` 全部通过；另有隔离副本通过 `tests/pwa-browser.mjs`（`LEXI_V4_PUBLIC` 来自 `e51d8eb583ccb77ba6390f00889b4b0f1a35e996` 并已清理），四外壳文件 SHA-256 未变。`42181` 已释放，已停止本工作树一切写入。

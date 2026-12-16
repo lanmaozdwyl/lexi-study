@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, Cloud, Download, LogOut, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
-import { authenticate, queueLocalImport, refreshAndSync, requestAccountExport, signOut, useAccountSync } from "@/lib/account-sync";
+import { authenticate, changePassword, queueLocalImport, refreshAndSync, requestAccountExport, signOut, useAccountSync } from "@/lib/account-sync";
 import { readLocalProgress, useStoredProgress } from "@/lib/study-progress";
 import styles from "./account-export.module.css";
+import passwordStyles from "./account-password.module.css";
 
 export function AccountPage() {
   const sync = useAccountSync();
@@ -13,9 +14,12 @@ export function AccountPage() {
   const [action, setAction] = useState<"signup" | "login">("signup");
   const [working, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const busy = working || exporting;
+  const [changingPassword, setChangingPassword] = useState(false);
+  const busy = working || exporting || changingPassword;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordNotice, setPasswordNotice] = useState("");
   const [imported, setImported] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -23,11 +27,12 @@ export function AccountPage() {
     if (busy) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setError(""); setNotice(""); setPasswordError(""); setPasswordNotice("");
     try {
       await authenticate(action, {
         username: String(fields.get("username")), password: String(fields.get("password")),
         displayName: action === "signup" ? String(fields.get("displayName")) : undefined,
+        inviteCode: action === "signup" && sync.inviteRequired ? String(fields.get("inviteCode") ?? "") : undefined,
         progress: action === "signup" && fields.get("import") ? readLocalProgress() : undefined,
       });
       form.reset();
@@ -37,10 +42,47 @@ export function AccountPage() {
   }
 
   async function logout() {
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setError(""); setNotice(""); setPasswordError(""); setPasswordNotice("");
     try { await signOut(); setNotice("已退出账号，当前回到独立的本地体验空间。"); }
     catch (error) { setError((error as Error).message); }
     finally { setBusy(false); }
+  }
+
+  async function submitPasswordChange(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || !sync.account || sync.phase === "expired") return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const currentPassword = String(fields.get("currentPassword") ?? "");
+    const newPassword = String(fields.get("newPassword") ?? "");
+    const confirmPassword = String(fields.get("confirmPassword") ?? "");
+    setError(""); setNotice(""); setPasswordError(""); setPasswordNotice("");
+    if (!currentPassword) {
+      setPasswordError("请输入当前密码。");
+      return;
+    }
+    if (newPassword.length < 10 || newPassword.length > 128) {
+      setPasswordError("新密码长度需为 10–128 位。");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("两次输入的新密码不一致。");
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPasswordError("新密码不能与当前密码相同。");
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await changePassword(currentPassword, newPassword);
+      form.reset();
+      setPasswordNotice("密码已更新，当前设备保持登录，其他设备需使用新密码重新登录。");
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : "密码修改未完成，请重试。");
+    } finally {
+      setChangingPassword(false);
+    }
   }
 
   async function exportLearningData() {
@@ -104,6 +146,70 @@ export function AccountPage() {
               <Link className="button button-quiet" href="/account/check-export" prefetch={false}>检查本地导出文件<ArrowRight size={15} /></Link>
             </div>
           </section>
+          <section className={passwordStyles.section} aria-labelledby="password-title">
+            <h3 id="password-title" className={passwordStyles.title}>修改密码</h3>
+            <p className={passwordStyles.description}>
+              修改密码后其他设备需重新登录；当前暂不提供自助找回密码，如忘记密码请联系管理员通过服务端工具重置。
+            </p>
+            {sync.phase === "expired" && (
+              <p className={passwordStyles.status} role="status">
+                登录已过期，请先重新登录后再修改密码。
+              </p>
+            )}
+            <form className={passwordStyles.form} onSubmit={submitPasswordChange}>
+              <label className={passwordStyles.field}>
+                当前密码
+                <input
+                  className={passwordStyles.input}
+                  name="currentPassword"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="输入当前正在使用的密码"
+                  required
+                  disabled={busy || sync.phase === "expired"}
+                />
+              </label>
+              <label className={passwordStyles.field}>
+                新密码
+                <input
+                  className={passwordStyles.input}
+                  name="newPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="至少 10 位，且不能与当前密码相同"
+                  minLength={10}
+                  maxLength={128}
+                  required
+                  disabled={busy || sync.phase === "expired"}
+                />
+              </label>
+              <label className={passwordStyles.field}>
+                确认新密码
+                <input
+                  className={passwordStyles.input}
+                  name="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="再次输入新密码"
+                  minLength={10}
+                  maxLength={128}
+                  required
+                  disabled={busy || sync.phase === "expired"}
+                />
+              </label>
+              <div className={passwordStyles.actions}>
+                <button
+                  type="submit"
+                  className={`button button-soft ${passwordStyles.submit}`}
+                  disabled={busy || sync.phase === "expired"}
+                >
+                  {changingPassword ? "正在保存新密码…" : "保存新密码"}
+                </button>
+              </div>
+            </form>
+            {passwordError && <p className="auth-error" role="alert">{passwordError}</p>}
+            {passwordNotice && <p className="auth-notice" role="status">{passwordNotice}</p>}
+          </section>
           <div className="account-import"><h3>带入本地体验记录</h3><p>带入本机的学习记录，不重复累计次数。收藏和自评分开合并，各自以最近一次操作为准，包括取消收藏和清空自评。账号已有计划和拼写开关保留。拼写次数按词取较大值。本机记录会保留。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
             if (queueLocalImport(readLocalProgress())) { setImported(true); setNotice("本地记录已加入同步队列。"); }
           }}>{imported ? <><Check size={15} />已加入同步</> : "合并本地记录"}</button></div>
@@ -114,6 +220,7 @@ export function AccountPage() {
             {action === "signup" && <label>学习昵称<input name="displayName" autoComplete="nickname" placeholder="你希望怎样称呼自己" maxLength={24} required disabled={busy} /></label>}
             <label>用户名<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="3–24 位字母、数字或下划线" pattern="[A-Za-z0-9_]{3,24}" minLength={3} maxLength={24} required disabled={busy} /></label>
             <label>密码<input name="password" type="password" autoComplete={action === "signup" ? "new-password" : "current-password"} placeholder="至少 10 位，请使用独立密码" minLength={10} maxLength={128} required disabled={busy} /></label>
+            {action === "signup" && sync.inviteRequired === true && <label>邀请码<input name="inviteCode" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="请输入邀请码" required disabled={busy} /></label>}
             {action === "signup" && <label className="auth-checkbox"><input name="import" type="checkbox" defaultChecked disabled={busy} /><span>一并保存本机学习记录、计划、生词本和拼写记录</span></label>}
             <button className="button button-primary" type="submit" disabled={busy}>{busy ? "正在处理…" : action === "signup" ? "创建账号并开始同步" : "登录并同步"}<ArrowRight size={15} /></button>
           </form>
