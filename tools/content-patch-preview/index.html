@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'; base-uri 'none'; form-action 'none'">
+  <title>词舟 · 内容修订补丁预览与草案工具</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header class="brand screen">
+    <svg aria-hidden="true" width="34" height="34" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="#15544c"/>
+      <path fill="#fffdf4" d="M19 6 7 23h12zm3 6v11h10zM6 26h28l-6 6H12z"/>
+      <path stroke="#ffbb76" stroke-width="2.5" d="M22 6v4"/>
+    </svg>
+    <strong>词舟</strong><span>三册 150 词修订补丁预览与草案台</span>
+    <span class="offline">本机离线</span>
+  </header>
+
+  <main>
+    <div class="intro screen">
+      <div>
+        <h1>内容修订补丁预览与草案工具</h1>
+        <p>对照三册 150 词原内容（原句、第二例句、释义、实际作答顺序四选项与解析）及 11 对待审候选建议，在内存中载入人工审校汇总与可选盲测参考，并录入待定修订草案。本页完全离线运行，不写浏览器存储，严禁捏造共识，严禁自动修改正式 CSV 或词库文件。</p>
+      </div>
+      <svg class="sketch" aria-hidden="true" viewBox="0 0 232 118" fill="none" stroke="#205f56" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="174" cy="54" r="43" fill="#f7dfa8" stroke="none"/>
+        <path d="M16 102h196" opacity=".35"/>
+        <rect x="20" y="16" width="92" height="72" rx="6" fill="#fffef8"/>
+        <path d="M34 33h60M34 46h44M34 59h52M34 72h38"/>
+        <rect x="116" y="28" width="96" height="72" rx="6" fill="#eef8f2"/>
+        <path d="M130 45h66M130 58h48" stroke="#15594e"/>
+        <path d="M130 76h18l10-10 8 8 14-14" stroke="#a74a12"/>
+      </svg>
+    </div>
+
+    <section class="panel screen" aria-label="载入审校汇总与盲测参考">
+      <div class="panel-head">
+        <h2>1. 载入人工审校汇总与盲测参考</h2>
+        <span class="small">仅在当前页内存读取与校验，不展示或导出本地文件名</span>
+      </div>
+      <input id="ledger-summary-file" type="file" accept=".json,application/json" autocomplete="off" hidden>
+      <input id="trial-summary-file" type="file" accept=".json,application/json" autocomplete="off" hidden>
+      <div class="toolbar-actions">
+        <button id="import-ledger-summary" type="button" class="primary">导入审校汇总 JSON</button>
+        <button id="clear-ledger-summary" type="button" hidden>清空审校汇总</button>
+        <button id="import-trial-summary" type="button">导入盲测汇总参考（可选）</button>
+        <button id="clear-trial-summary" type="button" hidden>清空盲测参考</button>
+      </div>
+      <p id="ledger-summary-status" class="status" role="status" aria-live="polite"></p>
+      <p id="trial-summary-status" class="status" role="status" aria-live="polite"></p>
+      <div id="ledger-feedback" hidden>
+        <dl id="ledger-counts" class="counts-grid"></dl>
+        <p id="ledger-tags" class="small"></p>
+      </div>
+    </section>
+
+    <section class="panel screen" aria-label="补丁草案管理与导出">
+      <div class="panel-head">
+        <h2>2. 补丁草案编辑、回导与导出</h2>
+        <span id="hash-info" class="small"></span>
+      </div>
+      <input id="patch-draft-file" type="file" accept=".json,application/json" autocomplete="off" hidden>
+      <div class="toolbar-actions">
+        <button id="import-patch-draft" type="button">载入草案 JSON 继续编辑</button>
+        <button id="export-patch-json" type="button" class="primary">导出补丁草案 JSON</button>
+        <button id="export-patch-csv" type="button">导出补丁草案 CSV</button>
+        <button id="reset-patch-draft" type="button">清空全部草案</button>
+      </div>
+      <p class="small">导出 JSON（<code>lexi-content-patch-draft</code> v1）与 UTF-8 CSV 仅作人工审校传阅；CSV 自动采用 RFC 4180 引号转义并对公式前缀字符（<code>= + - @ \t \r</code>）前置单引号保护。</p>
+      <p id="draft-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel screen" aria-label="三册补丁与草案统计总览">
+      <div class="overview-head">
+        <h2>3. 补丁与审校进度总览</h2>
+        <span id="overview-note" class="small">三册共 150 词（含 11 对候选待审）；待人工定稿 = 含候选或汇总问题且尚未录草案</span>
+      </div>
+      <div class="table-wrap">
+        <table id="overview-table">
+          <caption>按词书统计</caption>
+          <thead>
+            <tr>
+              <th scope="col">范围</th>
+              <th scope="col">题数</th>
+              <th scope="col">11 候选</th>
+              <th scope="col">需修订</th>
+              <th scope="col">分歧</th>
+              <th scope="col">待定稿</th>
+              <th scope="col">已录草案</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="controls screen" aria-label="筛选与 A4 打印">
+      <div class="filters">
+        <label>词书
+          <select id="filter-book" autocomplete="off">
+            <option value="">全部词书</option>
+          </select>
+        </label>
+        <label>状态筛选
+          <select id="filter-status" autocomplete="off">
+            <option value="">全部状态</option>
+            <option value="revise">需修订</option>
+            <option value="conflict">存在分歧</option>
+            <option value="candidate">有 11 候选</option>
+            <option value="needs-final">待人工定稿</option>
+            <option value="drafted">已录草案</option>
+          </select>
+        </label>
+        <label>题号 / 关键词检索
+          <input id="filter-query" type="search" autocomplete="off" spellcheck="false" placeholder="如 D05 / 05 / blanket / 流动">
+        </label>
+        <button id="clear-filters" type="button">清空筛选</button>
+      </div>
+      <div class="selection">
+        <div role="status" aria-atomic="true">
+          <strong>当前筛选</strong><b id="count"></b>
+          <span id="range"></span>
+        </div>
+        <button id="print" type="button" class="primary">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/>
+          </svg>
+          <span>打印 A4 补丁清单</span>
+        </button>
+      </div>
+    </section>
+
+    <noscript>请在允许 JavaScript 的本机浏览器中打开此文件。</noscript>
+    <p id="empty-state" class="empty screen" hidden></p>
+    <div id="results" class="screen" aria-label="补丁预览条目列表"></div>
+    <button class="screen" type="button" id="back" hidden>↑ 回到筛选</button>
+
+    <div id="print-sheets" class="print-only" aria-hidden="true"></div>
+  </main>
+
+  <script type="module">__SCRIPT__</script>
+</body>
+</html>
