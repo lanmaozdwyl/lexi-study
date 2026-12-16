@@ -72,8 +72,9 @@ kbd { padding: 3px 5px; white-space: nowrap; border: 1px solid #e8ece7; border-r
 .demo-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 999px; color: #7c6a48; background: #f7f0e3; font-size: 9px; font-weight: 700; }
 .demo-badge span, .eyebrow-dot, .status-dot, .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: #d8a755; }
 .page-content { max-width: 1430px; margin: 0 auto; padding: 35px 42px 20px; }
-.app-footer { display: flex; justify-content: space-between; padding: 12px 42px 20px; color: #a2aaa3; font-size: 9px; }
-.app-footer span { color: #b6bdb7; }
+.app-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 12px 42px 20px; color: #a2aaa3; font-size: 9px; }
+.app-footer span:last-child { color: #b6bdb7; }
+.app-footer a, .landing-footer a:not(.brand), .account-note a { color: #4c735c; text-decoration: underline; text-underline-offset: 2px; }
 .mobile-brand, .mobile-nav { display: none; }
 
 .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 26px; }

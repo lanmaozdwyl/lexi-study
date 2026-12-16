@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.17.0 · 公共入口和 0.17.0 候选功能
+
+四项均已按 **C → A → B → D** 纳入，`0.17.0` 版本号、跨模块 IP+账号限流、密码重置清限流、`aiHidden` 导航隐藏、`/privacy` 公共入口与 `docs/DEPLOY.md` 对齐已完成；`smoke1`（`42191`，构建 `lqJzRUtHzC6OHPpEzex98`，`334/334`、通用检查及 5 套 Chrome 联测，8 张截图已逐张核查）与补充断网等待断言后的 `smoke2`（`42191`，构建 `sTEYSunYIFj2AgnHu89bs`，`334/334`、`0.16 → 0.17` 升级及 `integration-v017`）全部通过。下一步从本次候选功能提交独立归档执行 `accepted-final` 全量 47 套回归与 `42185` 独立预览。
+
 ## 0.17.0 · 已纳入 C · public-launch-pages
 
 第一亲本 `66613d0a02cd4836857f2f46bd94db4b1c9dae4f`，第二亲本 `7852eb31208cb5e3bd297debbf3190eae6edbab2`。暂存树归档 `mergeC/site`（构建 `i4dRf3feczaHJCJB4SuXB`）复验通过：`npm test` 314/314、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过。下一步为 A。

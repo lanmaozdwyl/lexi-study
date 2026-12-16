@@ -118,7 +118,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/app");
   await synced();
-  await page.locator(".app-footer").getByText("体验版 0.16.0", { exact: true }).waitFor();
+  await page.locator(".app-footer").getByText("体验版 " + createRequire(import.meta.url)("../package.json").version, { exact: true }).waitFor();
   await assertModernCompatEmpty(page, "modern /app");
 
   await dispatchInstallPrompt(page);

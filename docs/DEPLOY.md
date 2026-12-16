@@ -81,8 +81,9 @@ chmod 600 /path/to/lexi-prod-app/.env.production
 | `LEXI_APP_ORIGIN` | `https://lexi.example.com` | 公网 HTTPS 完整来源，用于同源校验与 `Secure` Cookie |
 | `LEXI_TRUST_PROXY` | `cloudflare` | 经由 Cloudflare Tunnel 转发时配置；按集成版代理规则解析真实客户端标识 |
 | `LEXI_INVITE_CODES` | `EXAMPLE-CODE-01,EXAMPLE-CODE-02` | 可选首发邀请码（逗号分隔），用于小范围受控开放注册 |
-| `LEXI_AI_PUBLIC_MODE` | `coming-soon` | 公网 AI 点评尚未正式开放时保持 `coming-soon` |
-| `LEXI_SUPPORT_CONTACT` | `ops-placeholder@lexi.example.com` | 面向内测用户的支持联系信息占位（按实际值替换） |
+| `LEXI_AI_PUBLIC_MODE` | `coming-soon` | 公网 AI 点评尚未开放时保持 `coming-soon`；设为 `hidden` 时桌面侧栏与移动端“更多”菜单隐藏 AI 入口，且接口返回 `503 AI_DISABLED` |
+| `LEXI_SUPPORT_CONTACT` | `ops-placeholder@lexi.example.com` | 公开页 `/privacy` 展示的运维联系占位（静态页在 `next build` 构建期读取，变更后需重新构建） |
+| `LEXI_RATE_LIMIT_*_MAX` | 默认 `120`/`20`/`40`/`20` | 可选限流阈值覆盖：`LEXI_RATE_LIMIT_PROGRESS_MAX`（每分钟）、`LEXI_RATE_LIMIT_SIGNUP_MAX`、`LEXI_RATE_LIMIT_LOGIN_MAX`、`LEXI_RATE_LIMIT_PASSWORD_MAX`（每 15 分钟） |
 | `LEXI_BACKUP_CHECKSUM` | `1` | 生产每日备份生成 `.sha256` 校验文件 |
 | `LEXI_BACKUP_KEEP` | `14` | 仅保留最近 14 份时间戳备份及同名旁文件 |
 | `LEXI_OFFSITE_BACKUP_DIR` | `/path/to/offsite-backups/lexi-study` | 可选外接磁盘、NAS 或云盘本地同步目录 |
@@ -132,7 +133,7 @@ curl -fsS http://127.0.0.1:3100/api/health
 curl -fsS https://lexi.example.com/api/health
 ```
 
-> 说明：`/api/health`（随 0.17.0 生产边缘加固一并集成提供）用于只读检查应用与 SQLite 连通性且不返回任何密钥或用户数据；在纯基础模板单独验证时若尚未合入该路由，可先以 `curl -fsS http://127.0.0.1:3100/api/account` 返回 `{"account":null}` 校验监听就绪。
+> 说明：`/api/health` 已随 `0.17.0` 集成提供，用于只读检查应用与 SQLite 连通性（返回 `200`/`503` 且带 `Cache-Control: no-store`，不暴露路径、版本或用户数据）。同时请访问 `/privacy` 确认隐私与数据说明页正常呈现。
 
 同时用浏览器无痕窗口完成开服冒烟：
 1. 访问 `https://lexi.example.com`，确认 HTTPS 证书正常、控制台无报错；
@@ -184,7 +185,21 @@ node --experimental-default-type=module --experimental-strip-types \
 
 ### 4.3 管理员重置用户口令（`scripts/reset-password.mts`）
 
-当内测用户忘记密码时，管理员在宿主机本地使用运维脚本重置（随 0.17.0 运维认证工具一并集成提供，实际参数名称与选项以集成后 `node --experimental-strip-types scripts/reset-password.mts --help` 输出为准）。执行原则：
+当内测用户忘记密码时，管理员在宿主机本地使用运维脚本重置（随 `0.17.0` 集成提供；禁止明文 `--password` 参数）。常用命令：
+
+```bash
+# 生成 >=16 位随机口令（仅 stdout 打印一次）
+LEXI_DATA_DIR=/path/to/lexi-prod-data \
+  node --experimental-default-type=module --experimental-strip-types \
+  scripts/reset-password.mts --username <用户名> --generate
+
+# 或从 stdin 传入（例如私有文件或交互管道，不留在命令历史中）
+LEXI_DATA_DIR=/path/to/lexi-prod-data \
+  node --experimental-default-type=module --experimental-strip-types \
+  scripts/reset-password.mts --username <用户名> --password-stdin < /path/to/temp-password.txt
+```
+
+该脚本会在单事务内更新加盐密码哈希、吊销目标账号全部 `sessions` 并清理对应 `auth_attempts` 与 `rate_limits` 限流记录，同时完整保留学习进度与操作历史。执行原则：
 
 1. **先备份再变更**：执行口令重置前，务必先针对目标 `LEXI_DATA_DIR` 执行一次 `backup.mts --checksum`；
 2. **核对目标库路径**：显式传入 `LEXI_DATA_DIR=/path/to/lexi-prod-data`，确认不会误写开发库；

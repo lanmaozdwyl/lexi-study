@@ -119,6 +119,7 @@ export function replacePasswordAndRevokeSessions(
   userId: string,
   passwordHash: string,
   attemptKeys: string[],
+  rateLimitKeys: string[] = [],
 ) {
   return db.transaction(() => {
     const updated = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, userId);
@@ -127,6 +128,13 @@ export function replacePasswordAndRevokeSessions(
     let clearedAttempts = 0;
     const clearAttempt = db.prepare("DELETE FROM auth_attempts WHERE key = ?");
     for (const key of attemptKeys) clearedAttempts += clearAttempt.run(key).changes;
+    if (rateLimitKeys.length > 0) {
+      const hasRateLimits = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rate_limits'").get();
+      if (hasRateLimits) {
+        const clearRateLimit = db.prepare("DELETE FROM rate_limits WHERE key = ?");
+        for (const key of rateLimitKeys) clearRateLimit.run(key);
+      }
+    }
     return { revokedSessions, clearedAttempts };
   })();
 }
@@ -139,7 +147,7 @@ export function changePasswordAndRotateSession(
   now = Date.now(),
 ) {
   return db.transaction(() => {
-    const result = replacePasswordAndRevokeSessions(db, userId, passwordHash, ["pw:" + username]);
+    const result = replacePasswordAndRevokeSessions(db, userId, passwordHash, ["pw:" + username], ["acct:" + userId]);
     if (!result) throw new Error("Account not found");
     const token = issueSession(db, userId, now);
     return { ...result, token };

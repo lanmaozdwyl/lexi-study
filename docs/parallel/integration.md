@@ -1488,3 +1488,26 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 |D · public-ops-kit|`190af77b1c27911374b22b7c4eca05691cdab41b`|`reviewD` / `41984`|`3dnKC7xh2IjeOX2yXcV8D`|318 / 7|`lint`、`52/52`、`tsc`、`test:api`（`51724`）、`wordbooks/content/quality/ai`、`deploy/.env.production.example` 存在且零真实密钥/域名、`bash -n`、`plutil -lint`、`restore-drill.test.ts`（7/7）、`verify-restore-drill.mts`（`/tmp/lexi-restore-drill.M6vAQ3/database`、`aadaaaba`、`1109 ms`）|未变更|
 
 四项复验全部一次性通过且临时端口（`42187–42190`、`41984`）均已释放。下一步按 **C → A → B → D** 顺序逐项 `git merge --no-ff --no-commit` 并导出暂存树独立复验后提交，再在协调接入阶段补齐 `app/api/account/route.ts` 限流、`aiHidden` 运行时导航隐藏与页脚/账号说明 `/privacy` 入口。
+
+<a id="v017-feature"></a>
+
+### 0.17.0 协调接入与初测
+
+已按 **C → A → B → D** 完成四项双亲合并（每次均先导出暂存树执行离线安装、`npm test`、`lint`、`build`、`tsc --noEmit` 复验；`mergeD` 另含 `test:api` 与 `tests/backup-ops.test.ts`），无任何代码冲突（仅 A/B/D 在 `HANDOFF.md` 末尾追加位置保留双方原文）：
+
+|窗口|合并提交|第一亲本|第二亲本|暂存树构建 ID|单测|
+|---|---|---|---|---|---|
+|C|4846c58a7db20476511a659c9c0da0db34853c3d|66613d0a02cd4836857f2f46bd94db4b1c9dae4f|7852eb31208cb5e3bd297debbf3190eae6edbab2|i4dRf3feczaHJCJB4SuXB|314/314|
+|A|b196ade80f54095f413a5fe8bc9d387307743f0b|4846c58a7db20476511a659c9c0da0db34853c3d|9b4c3b3c93f731a2414be41758a9ddb6d7768e18|DO9M6AR_gWJcjIJ_K6CR-|318/318|
+|B|d62c5b8a83b81269ab3fc1050d0736caa57f9a33|b196ade80f54095f413a5fe8bc9d387307743f0b|5c6b36e82892a23534e5d9597ef938843e23cacd|mG6pndK8cYe8syXdPHTNT|324/324|
+|D|5b590207d7d172713efe1427fabbd0f169f9b27a|d62c5b8a83b81269ab3fc1050d0736caa57f9a33|190af77b1c27911374b22b7c4eca05691cdab41b|LF-T-UcVBhAc9ToiessBs|331/331|
+
+协调接入改动范围：
+
+- 统一 `package.json` 与 `package-lock.json` 顶层及内部根为 `0.17.0`（依赖零增减）；
+- 在 `app/api/account/route.ts` 注册（`account-signup`）、登录（`account-login`）与改密（`account-password`）入口接入 `enforceRateLimit`（IP + 账号双层限流，超限返回 `429` + `Retry-After`），在 `lib/server/database.ts`（`replacePasswordAndRevokeSessions`）与 `lib/server/public-auth.ts`（`resetUserPassword`）同步清理对应 `acct:*` 限流计数（保持 `clearedAttempts` 仅统计 `auth_attempts`、表不存在时安全跳过且不改变 `user_version=1`）；
+- 在 `GET /api/account` 仅当 `readAiPublicMode() === "hidden"` 时返回 `publicConfig.aiHidden = true`，经 `lib/sync-types.ts`、`lib/account-sync.ts` 与 `components/app-shell.tsx` 动态隐藏桌面侧栏与移动端“更多”菜单中的 `/ai-practice` 入口；
+- 在 `components/app-shell.tsx` 页脚（保留独立 `<span>体验版 0.17.0</span>` 元素）、`components/landing-page.tsx` 页脚、`components/account-page.tsx` 右侧说明卡接入 `/privacy` 公开链接并补充 `app/globals.css` 换行与链接样式，同步更新 `docs/DEPLOY.md` 与 `0.17.0` 实装边界对齐；
+- 仅修改 `tests/integration-v016-browser.mjs` 第 121 行动态读取 `package.json` 版本号（其余 42 份基线浏览器脚本及所有旧升级脚本保持字节一致），新增 `tests/public-integration.test.ts`（3 项单测）、联合浏览器脚本 `tests/integration-v017-browser.mjs` 与实升脚本 `tests/upgrade-v017.mjs`。
+
+首轮初验归档 `smoke1/site`（暂存树 `tree.sha`，端口 `42191`，构建 `lqJzRUtHzC6OHPpEzex98`）通过 `npm test` **334/334**、`public-integration.test.ts` **3/3**、`lint`、`54/54` 构建、`tsc --noEmit`、五项 `test:*`（模拟 AI）及 `integration-v017`、`integration-v016`、`public-auth-ops`、`public-security-edge`、`public-launch-pages` 5 套 Chrome，并已逐张核查 `smoke1/shots-integration-v017/` 下 8 张 PNG；`upgrade-v017.mjs` 首跑在 `snapshot(0)` 遇 `setOffline(true)` 后浏览器异步补传竞态失败（`1 !== 0`，保留日志）。在 `tests/upgrade-v017.mjs` 断网后补充等待页面进入离线状态与网络探测断言后，于 `smoke2/site`（暂存树 `a191b0871ed0afd565738ec0c90a18e8123bc7e1`，端口 `42191`，构建 `sTEYSunYIFj2AgnHu89bs`）复验通过 `npm test` **334/334**、`lint`、`54/54` 构建、`tsc`、`0.16 → 0.17` 升级（`/tmp/lexi-upgrade-017.nAYIZ7`，`revision 9 → 11`）及 `integration-v017`（四外壳 SHA-256 全部 `OK`）。下一步从本次候选功能提交独立归档执行 `accepted-final` 47 套全量终验与 `42185` 独立展示。

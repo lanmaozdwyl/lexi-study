@@ -149,15 +149,16 @@ export function refreshAccount(): Promise<void> {
       const inviteRequired = typeof data.publicConfig?.inviteRequired === "boolean"
         ? data.publicConfig.inviteRequired
         : status.inviteRequired;
+      const aiHidden = data.publicConfig !== undefined ? Boolean(data.publicConfig.aiHidden) : status.aiHidden;
       if (!data.account) {
         setItem(ACCESS_KEY, null);
         const cached = currentAccount();
-        setStatus({ phase: cached ? "expired" : "guest", account: cached, pending: cached ? operationsFor(cached.id).length : 0, message: cached ? "登录已过期，请重新登录后继续同步。" : "", inviteRequired });
+        setStatus({ phase: cached ? "expired" : "guest", account: cached, pending: cached ? operationsFor(cached.id).length : 0, message: cached ? "登录已过期，请重新登录后继续同步。" : "", inviteRequired, aiHidden });
         return;
       }
       const cache = storeCache(data as ServerProgress);
       activate(cache.account);
-      setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "", inviteRequired });
+      setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "", inviteRequired, aiHidden });
     } catch (error) {
       if (epoch === generation) onSyncError(error, currentAccount());
     }

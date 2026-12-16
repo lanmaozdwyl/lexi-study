@@ -1,9 +1,11 @@
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
+import { readAiPublicMode } from "@/lib/server/ai-config";
 import { changePasswordAndRotateSession, consumeAuthAttempt, createAccount, findSession, getDatabase, hashToken, issueSession, readServerProgress } from "@/lib/server/database";
 import { hashPassword, verifyPassword } from "@/lib/server/password";
 import { ApiError, attachSession, failure, json, requestBody, requireAccount, SESSION_COOKIE } from "@/lib/server/http";
 import { getPublicAuthConfig, verifyInviteCode } from "@/lib/server/public-auth";
+import { enforceRateLimit, rateLimitRules } from "@/lib/server/rate-limit";
 import { normalizeProgress } from "@/lib/study-engine";
 import { validateImportedCollection } from "@/lib/server/validation";
 
@@ -11,7 +13,8 @@ export async function GET() {
   try {
     const db = getDatabase();
     const account = findSession(db, (await cookies()).get(SESSION_COOKIE)?.value);
-    const publicConfig = getPublicAuthConfig();
+    const publicAuth = getPublicAuthConfig();
+    const publicConfig = readAiPublicMode() === "hidden" ? { ...publicAuth, aiHidden: true } : publicAuth;
     return json(account ? { ...readServerProgress(db, account), publicConfig } : { account: null, publicConfig });
   } catch (error) { return failure(error); }
 }
@@ -24,7 +27,8 @@ async function handleChangePassword(request: Request, body: Record<string, unkno
   if (newPassword.length < 10 || newPassword.length > 128) throw new ApiError(400, "新密码长度需为 10–128 位。");
   if (newPassword === currentPassword) throw new ApiError(400, "新密码不能与当前密码相同。");
   const db = getDatabase();
-  if (!consumeAuthAttempt(db, "pw:" + account.username)) throw new ApiError(429, "尝试次数较多，请 15 分钟后再试。");
+  enforceRateLimit(db, request, "account-password", { ...rateLimitRules().password, accountKey: account.id });
+  if (!consumeAuthAttempt(db, "pw:" + account.username)) throw new ApiError(429, "尝试次数较多，请 15 分钟后再试。", 900);
   const row = db.prepare("SELECT password_hash AS passwordHash FROM users WHERE id = ?").get(account.id) as { passwordHash: string } | undefined;
   if (!row || !await verifyPassword(currentPassword, row.passwordHash)) throw new ApiError(401, "当前密码不正确。");
   const passwordHash = await hashPassword(newPassword);
@@ -42,7 +46,12 @@ export async function POST(request: Request) {
     if (!/^[a-z0-9_]{3,24}$/.test(username)) throw new ApiError(400, "用户名需为 3–24 位字母、数字或下划线。");
     if (password.length < 10 || password.length > 128) throw new ApiError(400, "密码长度需为 10–128 位。");
     const db = getDatabase();
-    if (!consumeAuthAttempt(db, username)) throw new ApiError(429, "尝试次数较多，请 15 分钟后再试。");
+    if (body.action === "signup") {
+      enforceRateLimit(db, request, "account-signup", { ...rateLimitRules().signup, accountKey: username });
+    } else {
+      enforceRateLimit(db, request, "account-login", { ...rateLimitRules().login, accountKey: username });
+    }
+    if (!consumeAuthAttempt(db, username)) throw new ApiError(429, "尝试次数较多，请 15 分钟后再试。", 900);
     let account;
     if (body.action === "signup") {
       if (!verifyInviteCode(body.inviteCode)) throw new ApiError(403, "需要有效的邀请码才能注册。");

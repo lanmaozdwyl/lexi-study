@@ -48,7 +48,7 @@ function subscribeNetwork(update: () => void) {
   };
 }
 
-function MoreTools({ current }: { current?: string }) {
+function MoreTools({ current, items }: { current?: string; items: typeof tools }) {
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const desktop = matchMedia("(min-width: 821px)");
@@ -66,7 +66,7 @@ function MoreTools({ current }: { current?: string }) {
       <header><h2 id="tools-title">更多学习工具</h2>
         <button type="button" aria-label="关闭工具" onClick={() => menu.current?.close()}><X size={20} /></button>
       </header>
-      {tools.map(({ href, label, icon: Icon }) =>
+      {items.map(({ href, label, icon: Icon }) =>
         <Link href={href} key={href} aria-current={current === href ? "page" : undefined}
           onClick={() => menu.current?.close()}>
           <Icon size={18} /><span>{label}{toolHints[href] && <small aria-hidden>{toolHints[href]}</small>}</span>
@@ -85,6 +85,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const title = pathname.startsWith("/words/listen/") ? "听音默写" : inWord ? "单词详情" : pathname === "/account/check-export" ? "检查导出文件" : pathname === "/wordbooks/import" ? "导入词书" : pathname.endsWith("/edit") ? "编辑词书" :
     pathname.startsWith("/wordbooks/starter/") ? "原创词书试读" : pathname.startsWith("/wordbooks/") ? "词书管理" : pathname.startsWith("/study/") ? "单词练习" :
     current?.label ?? "账号与同步";
+  const visibleNavItems = sync.aiHidden ? navItems.filter((item) => item.href !== "/ai-practice") : navItems;
+  const visibleTools = sync.aiHidden ? tools.filter((item) => item.href !== "/ai-practice") : tools;
   const progress = useStoredProgress();
   const words = catalogWords(progress, false);
   const mistakes = words.filter((word) => progress.words[word.id]?.mistaken).length;
@@ -109,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="sidebar-label">学习空间</div>
         <nav className="side-nav" aria-label="主导航">
-          {navItems.map(({ href, label, icon: Icon }) => {
+          {visibleNavItems.map(({ href, label, icon: Icon }) => {
             const active = current?.href === href && pathname !== "/wordbooks/import";
             return (
               <Link className={active ? "nav-link active" : "nav-link"} href={href} key={href} title={toolHints[href]} aria-current={active ? "page" : undefined}>
@@ -155,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="page-content">{sync.message && <div className="storage-warning" role="status">{sync.message}<button type="button" onClick={() => { void refreshAndSync(); }}>重新连接</button></div>}{warning && <div className="storage-warning" role="alert">{warning}</div>}{children}</main>
-        <footer className="app-footer">词舟 · 让每一次回忆都更有把握 <span>{`体验版 ${version}`}</span></footer>
+        <footer className="app-footer"><span>词舟 · 让每一次回忆都更有把握 · <Link href="/privacy" prefetch={false}>隐私与数据说明</Link></span><span>{`体验版 ${version}`}</span></footer>
       </div>
 
       <nav className="mobile-nav" aria-label="移动端导航">
@@ -168,7 +170,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
-        <MoreTools key={pathname} current={current?.href} />
+        <MoreTools key={pathname} current={current?.href} items={visibleTools} />
       </nav>
     </div>
   );

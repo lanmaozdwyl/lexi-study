@@ -189,7 +189,13 @@ export async function resetUserPassword(options: {
         .prepare("SELECT id, username, display_name AS displayName FROM users WHERE username = ?")
         .get(username) as { id: string; username: string; displayName: string } | undefined;
       if (!user) throw new Error(`未找到用户：${username}`);
-      const updated = replacePasswordAndRevokeSessions(db, user.id, passwordHash, [user.username, "pw:" + user.username]);
+      const updated = replacePasswordAndRevokeSessions(
+        db,
+        user.id,
+        passwordHash,
+        [user.username, "pw:" + user.username],
+        ["acct:" + user.id, "acct:" + user.username],
+      );
       if (!updated) throw new Error(`未找到用户：${username}`);
       return {
         dbPath,
