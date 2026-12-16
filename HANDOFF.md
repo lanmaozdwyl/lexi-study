@@ -12,6 +12,10 @@
 
 第一亲本 `b196ade80f54095f413a5fe8bc9d387307743f0b`，第二亲本 `5c6b36e82892a23534e5d9597ef938843e23cacd`。暂存树归档 `mergeB/site`（构建 `mG6pndK8cYe8syXdPHTNT`）复验通过：`npm test` 324/324、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过。下一步为 D。
 
+## 0.17.0 · 已纳入 D · public-ops-kit
+
+第一亲本 `d62c5b8a83b81269ab3fc1050d0736caa57f9a33`，第二亲本 `190af77b1c27911374b22b7c4eca05691cdab41b`。暂存树归档 `mergeD/site`（构建 `LF-T-UcVBhAc9ToiessBs`）复验通过：`npm test` 331/331、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过。下一步为 0.17.0 公共接入、跨模块限流、联测与升级回归。
+
 ## 0.17.0 · 公网发布准备 M1 四分支独立归档复验完成 · 2026-12-16
 
 协调工作树 `/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`，分支 `codex/integration-v0.17`，固定基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`，协调临时根 `/tmp/lexi-integration-v0.17.PBSsKs`，预留预览端口 `127.0.0.1:42185`（未启动）。已补交窗口 B 文档收尾（`5c6b36e82892a23534e5d9597ef938843e23cacd`），完成 `history16`（`1NU0g6AwJS4LdGIbVU2_g`，`42187` 已释放）及 `reviewC`（`314/314`）、`reviewA`（`315/315`）、`reviewB`（`317/317`）、`reviewD`（`318/318` + `verify-restore-drill.mts` `1109 ms`）独立归档全量复验，各复验端口（`42187–42190`、`41984`）均已释放。[审阅与证据](docs/parallel/integration.md#v017-review)。保留 `3000`、`41961`、`42035`、`42105`、`42115`、`42155`（PID `18327`）与主仓库 `main.sha`（`3/3 OK`）。下一步按 `C → A → B → D` 顺序逐项执行暂存树复验与双亲合并。
@@ -950,3 +954,9 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 - 在 `/Users/lanmao/.codex/worktrees/public-security-edge/lexi-study`（分支 `codex/public-security-edge`，基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`）完成公网发布准备 M1 窗口 B，功能交付提交 `1775a7b1e72db576423709f71f0f188c36b81ed4`（最终文档提交见 `git rev-parse codex/public-security-edge`），任务报告见 [docs/parallel/public-security-edge.md](docs/parallel/public-security-edge.md)。
 - 已交付：`lib/server/rate-limit.ts`（仅在显式 `LEXI_TRUST_PROXY=cloudflare|1|true` 时提取代理 IP，否则固定 `"local"`；按 `ip:` + `acct:` 双层 SQLite 固定窗口限流，支持环境变量阈值覆盖与 `LEXI_RATE_LIMIT_DISABLED=1`）、`lib/server/http.ts`（`ApiError.retryAfter`、自动写入 `Retry-After`、默认 `no-store` 与 `nosniff`）、`app/api/progress/route.ts` `POST` 限流接入、`app/api/health/route.ts`（`await connection()` + 只读 `SELECT 1`，200/503 无内部泄漏）及 `next.config.ts`（全站安全响应头与 HTTPS 条件 HSTS）。
 - 实测通过（证据见 `/tmp/lexi-public-security-edge.wzfvxe/logs/`）：`tests/public-security-edge.test.ts`（6/6）、`npm test`（317/317）、`npm run lint`、`npm run build`（53/53，构建 `1mZ84FXVDjGJuHkW3nTQF`）、`tsc --noEmit`、`test:api`（端口 `64148`）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`，以及 `127.0.0.1:42182` 下 Chrome 159.0.8154.60 五套串行脚本（`public-security-edge`、`pwa`、`offline-study`、`browser-compat`、`integration-v016`，20 份外壳 SHA-256 日志全 `OK`）。`42182` 与临时端口 `42192` 已停止，待协调窗口合并后将注册/登录/改密限流统一接入 `app/api/account/route.ts`。**已停止本工作树写入**。
+
+## 0.17.0 M1 · D · public-ops-kit · 2026-12-16
+
+- 在 `/Users/lanmao/.codex/worktrees/public-ops-kit/lexi-study`（分支 `codex/public-ops-kit`，基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`）完成公网运维套件与备份校验安全轮转开发及验收，任务报告见 [docs/parallel/public-ops-kit.md](docs/parallel/public-ops-kit.md)。
+- **已完成交付**：新增 `lib/server/backup-ops.ts`（严格正则 `^lexi-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z\.sqlite$`、`.sha256` 读写校验、只读多维核验 `verifyBackupFile`、安全轮转 `pruneOldBackups`）、增强 `scripts/backup.mts`（保持默认调用零 sidecar 100% 兼容 `verify-restore-drill.mts`，显式 `--checksum` / `LEXI_BACKUP_CHECKSUM=1` 与 `--keep` / `LEXI_BACKUP_KEEP` 按需启用）、新增 `scripts/verify-backup.mts`、Mac mini + Cloudflare Tunnel 部署模板（`deploy/.env.production.example`、`deploy/macos/*` 含可执行 `backup-and-sync.sh`）、Linux VPS 备用模板（`deploy/linux/*`）、中文运维手册 `docs/DEPLOY.md` 与专项测试 `tests/backup-ops.test.ts`。
+- **实际验证**：`npm test`（318/318）、`tests/backup-ops.test.ts`（7/7）、`tests/restore-drill.test.ts`（7/7）、`bash -n deploy/macos/backup-and-sync.sh`、`plutil -lint`（2 份 plist）、`npm run lint`、`npm run build`（52/52 页面）、`tsc --noEmit`、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`，以及隔离恢复演练 `scripts/verify-restore-drill.mts`（`127.0.0.1:41984`，`DRILL_ROOT=/tmp/lexi-restore-drill.UKu8hT`）全部通过。临时根 `/tmp/lexi-public-ops-kit.zHEqD0`、`41984`/`42184` 端口无残留监听，`git log -2 --oneline` 可查本树最新提交。真实 Cloudflare Tunnel、`/api/health`、`scripts/reset-password.mts` 联合验证待 M1 集成后执行。**已停止本工作树一切写入**。

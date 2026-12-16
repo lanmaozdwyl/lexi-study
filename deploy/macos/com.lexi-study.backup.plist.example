@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  词舟（Lexi Study）macOS launchd 每日定时备份与异地同步模板
+  说明：
+  1. 每日凌晨 03:15 执行一次：在线备份 + SHA-256 校验文件 + 旧备份轮转 + 只读核验 + 可选异地同步。
+  2. 复制并替换所有 /path/to/... 占位路径，确保日志目录存在且权限为 0700。
+  3. 严禁将 LEXI_DATA_DIR 指向开发源码目录或临时演练目录。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.lexi-study.backup</string>
+
+  <key>WorkingDirectory</key>
+  <string>/path/to/lexi-prod-app</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/path/to/lexi-prod-app/deploy/macos/backup-and-sync.sh</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>LEXI_APP_DIR</key>
+    <string>/path/to/lexi-prod-app</string>
+    <key>LEXI_DATA_DIR</key>
+    <string>/path/to/lexi-prod-data</string>
+    <key>LEXI_BACKUP_KEEP</key>
+    <string>14</string>
+    <key>LEXI_OFFSITE_BACKUP_DIR</key>
+    <string>/path/to/offsite-backups/lexi-study</string>
+  </dict>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>15</integer>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StandardOutPath</key>
+  <string>/path/to/lexi-prod-logs/backup.stdout.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/path/to/lexi-prod-logs/backup.stderr.log</string>
+</dict>
+</plist>

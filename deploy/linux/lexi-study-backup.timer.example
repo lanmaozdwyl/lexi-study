@@ -1,0 +1,16 @@
+# ==============================================================================
+# 词舟（Lexi Study）Linux systemd 每日备份定时器模板
+# 复制为 /etc/systemd/system/lexi-study-backup.timer 后执行：
+#   sudo systemctl daemon-reload && sudo systemctl enable --now lexi-study-backup.timer
+# ==============================================================================
+
+[Unit]
+Description=Run Lexi Study daily SQLite backup and verification
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

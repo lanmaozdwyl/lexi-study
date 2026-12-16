@@ -1,0 +1,31 @@
+# ==============================================================================
+# 词舟（Lexi Study）Linux systemd 应用服务模板（备用迁移方案）
+# 复制为 /etc/systemd/system/lexi-study.service 后执行：
+#   sudo systemctl daemon-reload && sudo systemctl enable --now lexi-study
+# ==============================================================================
+
+[Unit]
+Description=Lexi Study Production Web Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lexi
+Group=lexi
+WorkingDirectory=/opt/lexi-study/current
+EnvironmentFile=/etc/lexi-study/env.production
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+# 最小权限加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lexi-study
+
+[Install]
+WantedBy=multi-user.target
