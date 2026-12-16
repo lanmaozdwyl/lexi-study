@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.16.0 · 已纳入 D · browser-compat
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeD 复验通过，单测 311/311。见[集成记录](docs/parallel/integration.md#v016-review)。下一步为 公共入口与联合测试。
+
 ## 0.16.0 · 已纳入 B · book-mastery
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeB 复验通过，单测 303/303。见[集成记录](docs/parallel/integration.md#v016-review)。下一步为 D。
@@ -889,3 +893,12 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 窗口 B 已完成 `lib/book-mastery.ts`、`components/book-mastery/`、接入 `components/study-stats.{tsx,module.css}` 及单测/浏览器脚本初版；工作树内通用检查全通过（`npm test` 293/293、专项 `book-mastery.test.ts` 4/4、`lint`、`build` 52/52、`tsc`、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`）。下一步提交当前功能代码后导出至 `/tmp/lexi-book-mastery.IBEq7i/site` 并在 `127.0.0.1:42152` 执行 7 套串行 Chrome 159 验收。
 
 窗口 B（`book-mastery`）已完成本机验收并**已停止开发写入**。功能提交 `cd33509ed07cbdf431c34cc121788d80910f0843`，最终文档提交见 `git rev-parse codex/book-mastery`。独立归档 `/tmp/lexi-book-mastery.IBEq7i/site`（构建 `z4HMlRB062ZkKG8mwSTpQ`）通过 293/293 单测（含 `tests/book-mastery.test.ts` 4/4）、`lint`、52/52 构建、`tsc`、临时 API（52909）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`，以及 `127.0.0.1:42152` 下 7 套串行 Chrome 159（`study-framework`、`study-planner`、`due-breakdown`、`spelling-review`、`weekly-books`、`integration-v015`、`book-mastery`，56 次四外壳 SHA-256 核对一致，9 张 320/390/1280px 截图核对无溢出）。`42152` 服务已释放，主仓库 `main.sha` 3/3 OK，工作树干净。真实手机与 Safari 仍待后续实测。
+
+## 0.16.0 · D · browser-compat · 2026-12-15
+
+- 在 `/Users/lanmao/.codex/worktrees/browser-compat/lexi-study` 从固定基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 初始化分支 `codex/browser-compat`，任务代号 `browser-compat`。[任务报告](docs/parallel/browser-compat.md)。
+- 临时根 `/tmp/lexi-browser-compat.JqfdVi`（`LEXI_DATA_DIR=/tmp/lexi-browser-compat.JqfdVi/database`），预留独占回环端口 `127.0.0.1:42154`（尚未启动），主仓库三份受保护文件 SHA-256 核对 3/3 OK。
+- WIP，下一步提交初始化记录后执行 `npm ci --offline --no-audit --no-fund`，阅读 `node_modules/next/dist/docs/app/`、`app/layout.tsx`、`app/globals.css`、`public/offline-store.js` 后实现纯 ES5 前置检测脚本与最小挂载。
+- **0.16.0 · D · browser-compat 本机验收通过，已停止开发写入，等待集成协调审阅**。功能与测试固定提交 `6c27d17c7e4f0939904b324cec1975f7c7c2ca83`（最终文档提交用 `git rev-parse codex/browser-compat` 查询）。已完成纯 ES5 前置探针（`lib/browser-compat.ts`）、服务端最小组件（`components/browser-compat/`）及 `app/layout.tsx` 挂载（仅在 `{children}` 前插入 `<BrowserCompatNotice />`，未动 `metadata`、`viewport`、`PwaRegister`、`globals.css`、`public/sw.js` 或原有测试）。
+- 独立归档 `/tmp/lexi-browser-compat.JqfdVi/site`（构建 `dyr47AqLEm8OFiyeVfo7V`）与工作树均通过：`browser-compat.test.ts` 8/8、`npm test` 297/297、`npm run lint`、`npm run build` 52/52、`tsc --noEmit`、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`；在 `127.0.0.1:42154` 串行通过 `study-framework`、`pwa`、`mobile-offline`、`device-readiness`、`integration-v015`、`browser-compat` 6 套 Chrome 159（外壳 SHA-256 前后全一致），且在未锁屏桌面（`IOConsoleLocked: false`）下未改动原脚本通过 `tests/mobile-offline-webkit.swift`。
+- `42154` 临时服务已停止释放，主仓库三份受保护文件 SHA-256 校验 3/3 OK。真实边界：未在实体旧手机（如 ZTE 8012N）与真实百度内置浏览器复测，亦未测试真实 Safari 与真实 AI 模型。[完整任务报告](docs/parallel/browser-compat.md)。

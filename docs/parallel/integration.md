@@ -1391,3 +1391,7 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 ### 合并 B · book-mastery
 
 第一亲本 07e92239ab04beb7896ebfe56f3712f5d7d2008a，第二亲本 b25ecb18cf3c454c0b07cbb7d79267738c6f67f2。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 439d99ac3a089b2e39276776f99580c1a534fc12，mergeB/site，端口 42162，构建 3Nk5sp2IC_fVaNIU0GNP0。通用九项通过，单测 303/303，专项和 study-framework study-planner due-breakdown spelling-review weekly-books integration-v015 book-mastery 通过。主目录哈希一致。
+
+### 合并 D · browser-compat
+
+第一亲本 ccad4ddd92c3c4e58bc8d119edd1972b376cefc1，第二亲本 536ee054b85877012ccb58e8b8653d19888c71c5。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 3b677463e8a6ae0dcde8f21f06e1b5524dffb5f3，mergeD/site，端口 42164，构建 x8x5hbGHsCLepmWOEeqYT。通用九项通过，单测 311/311，专项和 study-framework pwa mobile-offline device-readiness integration-v015 browser-compat 通过。主目录哈希一致。
