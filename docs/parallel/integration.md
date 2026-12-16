@@ -1344,3 +1344,38 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 当前协调任务 `integration-v0.16`，目录 `/Users/lanmao/.codex/worktrees/integration-v0.16/lexi-study`，分支 `codex/integration-v0.16`，固定基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`。协调临时根 `/tmp/lexi-integration-v0.16.TmMfY9`，展示库在该根 `database`，预留 `127.0.0.1:42155`，尚未启动。主仓库受保护三文件哈希记录于 `/tmp/lexi-integration-v0.16.TmMfY9/main.sha`（3/3 OK），未改主目录，完整保留 `3000`、`41961`、`42035`、`42105` 与 `42115`（当前运行 PID `67115`）。
 
 根据用户确认“路线 1”启动 0.16.0 四任务并行开发（任务说明见 [0.16.0 提示词](v0.16-prompts.md)）：`install-banner`（42151）、`book-mastery`（42152）、`review-ledger`（42153）、`browser-compat`（42154）。四项独立工作树均已从 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 挂接；待四项均明确收尾并停写后，按 C、A、B、D 顺序独立归档复验并合并。此时尚无 0.16.0 代码验收。
+
+### 历史基线已就绪
+
+协调根 `histories.log` 与 `history8–history15` 已分别从固定提交 `git archive`，独立离线安装与生产构建；各历史升级脚本（`tests/upgrade-v09.mjs` 至 `tests/upgrade-v015.mjs`）均与目标基线逐字节一致。原 `tests/integration-v015-browser.mjs` 已在 `history15/site` 原样通过，前后 8 次外壳 SHA-256 一致。
+
+- 0.8 归档 `eb807bfc03f4e55b628eebdfedbae180add282a8`，构建 `lGdNYkeCYGLReiArqlkB6`。
+- 0.9 归档 `e51d8eb583ccb77ba6390f00889b4b0f1a35e996`，构建 `LERHaWLhnU9KtL7YRs0bE`。
+- 0.10 归档 `85511c9620d9dae5a38ae8c0109ec16538c33c7f`，构建 `jpKvoqbNiOtjmtfI-_mw-`。
+- 0.11 归档 `f858dcf5ae3f665b6edb8875230f775bf84041fb`，构建 `UVTXoihN9llt3AEExDJqL`。
+- 0.12 归档 `fc1a4f97e0a3a66d369a71d769f63f03d7c88787`，构建 `gskEH-HiZ1lOBpn-CVej4`。
+- 0.13 归档 `9ebcbd54aa0a9914c3161dc95b2610c7d99da1b4`，构建 `BYaC2dZ9vCH7LydV4HQjE`。
+- 0.14 归档 `ef184a180ec9339e1d7cc4a8fedac6f072e17b3a`，构建 `53WFEGlhnTnn8-HiydhtA`。
+- 0.15 归档 `851b5aed6ff184561f7f253d6b2956f8304b1f48`，构建 `pTwG-yWfJDT7-bZoQEzpF`。
+
+<a id="v016-review"></a>
+
+### 逐项代码审阅与独立复验
+
+四个锁定头共同基线均为 `851b5aed6ff184561f7f253d6b2956f8304b1f48`，主仓库三份受保护文件 SHA-256 核对 3/3 OK。四份差异（`install-banner.diff`、`book-mastery.diff`、`review-ledger.diff`、`browser-compat.diff`）均通过 `git diff --check`，均在各自授权范围且 `HANDOFF.md` 均为基线尾部纯追加，未改动依赖、题库、排期、同步协议或外壳。
+
+- **C (`review-ledger`, `97cf393d32629475b384aa0e3ba775b361c6da23`)**：新增 `tools/review-ledger/`、`scripts/build-review-ledger.mts`、`docs/review-ledger.md`、`tests/review-ledger.test.ts` 与 `tests/review-ledger-browser.mjs`（及报告/HANDOFF）；校验三册正式 CSV 与两份第二例句 JSON 共 5 项 SHA-256，生成严格 CSP（`default-src 'none'`、`connect-src 'none'`）单文件离线 HTML，支持匿名单份导出/导入与多份汇总及显式分歧标记、零持久化零改写正式词库。
+- **A (`install-banner`, `6f9aea96da8cab2fd141c041efa80156a08b5087`)**：仅修改 `components/pwa-register.{tsx,module.css}` 并新增 `lib/install-banner.ts` 与测试；窄屏下隐藏冗余副标题保持单行紧凑且保留 `>= 44px` 安全触控目标与 `sessionStorage` 会话关闭，不改动离线、更新或 `canRefresh()` 草稿保护规则。
+- **B (`book-mastery`, `b25ecb18cf3c454c0b07cbb7d79267738c6f67f2`)**：仅修改 `components/study-stats.{tsx,module.css}` 并新增 `lib/book-mastery.ts`、`components/book-mastery/` 与测试；按真实 `word.id` 汇总各在用词书已学/未学/待巩固/到期/收藏与熟悉度分布，支持分批展开与键盘焦点保持，严格隔离已归档词书且查看零写入。
+- **D (`browser-compat`, `536ee054b85877012ccb58e8b8653d19888c71c5`)**：仅在 `app/layout.tsx` 最小挂载 `<BrowserCompatNotice />`，新增纯 ES5 语法前置探针 `lib/browser-compat.ts` 与测试；现代浏览器零 DOM 零 CLS 零请求，不将 CSP `EvalError` 误判为旧语法，缺失接口或不支持 `?.`/`??` 时即时呈现中文升级提示并支持安全关闭。
+
+四个锁定提交分别 `git archive` 至 `reviewC`、`reviewA`、`reviewB`、`reviewD` 独立离线安装、构建并通过通用检查、专项单测与对应串行 Chrome 159（每套前后核对四外壳 SHA-256）：
+
+|任务|精确 HEAD|目录及端口|构建 ID|总单测 / 本项|串行 Chrome|哈希数|
+|---|---|---|---|---|---|---|
+|C · review-ledger|97cf393d32629475b384aa0e3ba775b361c6da23|reviewC / 42153|J-wCYhkpo4TvOgx0j1KCh|296 / 7|content-quality content-trial trial-summary review-packet example-review choice-review review-ledger|56|
+|A · install-banner|6f9aea96da8cab2fd141c041efa80156a08b5087|reviewA / 42151|cr-tBYrfZGFsO60T1DGaq|292 / 3|pwa offline-study offline-export mobile-offline integration-v015 install-banner|48|
+|B · book-mastery|b25ecb18cf3c454c0b07cbb7d79267738c6f67f2|reviewB / 42152|wicug_cIOlzF9TBhBV9cB|293 / 4|study-framework study-planner due-breakdown spelling-review weekly-books integration-v015 book-mastery|56|
+|D · browser-compat|536ee054b85877012ccb58e8b8653d19888c71c5|reviewD / 42154|nYvKQ8qF4X8dIqEX1NYBo|297 / 8|study-framework pwa mobile-offline device-readiness integration-v015 browser-compat|48|
+
+`reviewC` 全部六项离线工具均生成到各自新建目录（`/tmp/lexi-content-trial.nTclOY`、`/tmp/lexi-trial-summary.KyPMMj`、`/tmp/lexi-review-packet.47ZOEz`、`/tmp/lexi-example-review.UM4ys6`、`/tmp/lexi-choice-review.lFZzEG`、`/tmp/lexi-review-ledger.iSuoZv`）并通过隔离扫描与全部四套 A4 PDF 打印核验（盲测清单 18 页、第二例句 108 页、选择题 152 页、审校记录汇总 79 页；见 `reviewC/print.log`）。四项均无未解决项（`pending []`），临时服务均已释放，下一步按 C、A、B、D 顺序逐项合并与暂存树复验。

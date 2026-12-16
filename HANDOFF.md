@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.16.0 · 四份独立归档复验完成
+
+基于 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 完成 0.8–0.15 八版历史构建、四项代码审阅及独立归档全量复验：`reviewC`（296/296、6 离线工具扫描与 4 套 PDF 打印、7 Chrome）、`reviewA`（292/292、6 Chrome）、`reviewB`（293/293、7 Chrome）、`reviewD`（297/297、6 Chrome）均无失败（`pending []`），共核对 208 次外壳 SHA-256，临时服务均已释放。详见[审阅与证据](docs/parallel/integration.md#v016-review)。下一步依次纳入 C、A、B、D。
+
 ## 0.16.0 · 开工并行，等待四项收尾 · 2026-12-15
 
 协调工作树 `/Users/lanmao/.codex/worktrees/integration-v0.16/lexi-study`，分支 `codex/integration-v0.16`，固定基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`，协调临时根 `/tmp/lexi-integration-v0.16.TmMfY9`，预留预览端口 `127.0.0.1:42155`（未启动）。按用户确认路线 1，已从固定基线串行挂接 A `install-banner`（42151）、B `book-mastery`（42152）、C `review-ledger`（42153）、D `browser-compat`（42154）四棵独立开发树并启动并行实现与验收。[协调进度](docs/parallel/integration.md#v016-start) · [任务书](docs/parallel/v0.16-prompts.md)。保留 `3000`、`41961`、`42035`、`42105`、`42115`（PID `67115`）与主仓库三份受保护文件。下一步等待四项收尾停写后进入独立审查、归档复验与逐项合并。
