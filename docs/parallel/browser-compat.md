@@ -1,0 +1,25 @@
+# 0.16.0 D · browser-compat · 不兼容旧浏览器前置降级提示
+
+- 任务代号/目标及已授权范围：`browser-compat`（词舟 0.16.0 窗口 D），交付不兼容旧浏览器前置降级提示。仅修改 `app/layout.tsx`（最小组件挂载，不动 `metadata`、`viewport`、`PwaRegister`、`globals.css`、`public/sw.js` 或原有测试），新增 `components/browser-compat/`、`lib/browser-compat.ts`、`tests/browser-compat.test.ts`、`tests/browser-compat-browser.mjs` 与本报告 `docs/parallel/browser-compat.md`，并在 `HANDOFF.md` 末尾追加记录。
+- 状态：进行中（初始化记录）
+- 更新时间（America/Los_Angeles）：2026-12-15 19:21 PST
+- 当前会话 ID：e080f3ee-9354-4ad0-af74-205cae2362aa
+- worktree 绝对路径：`/Users/lanmao/.codex/worktrees/browser-compat/lexi-study`
+- 分支 / 基线提交：`codex/browser-compat` / `851b5aed6ff184561f7f253d6b2956f8304b1f48`
+- 临时根与端口：`/tmp/lexi-browser-compat.JqfdVi`（`LEXI_DATA_DIR=/tmp/lexi-browser-compat.JqfdVi/database`），独占回环端口 `127.0.0.1:42154`（尚未启动）
+- 当前阶段和关键决定：
+  - 已核对工作树干净、HEAD 为 `851b5aed6ff184561f7f253d6b2956f8304b1f48`、分支 `codex/browser-compat`，主仓库三份受保护文件 `/tmp/lexi-integration-v0.16.TmMfY9/main.sha` 校验 3/3 OK。
+  - 已阅读主仓库 `AGENTS.md`、参考目录 `README.md`、`PLAN.md`、`docs/PARALLEL.md`、`docs/RECOVERY.md`、`docs/parallel/integration.md`（`#v015-final`、`#v015-accepted`、`#v015-browser`、`#v015-unlocked`）、`docs/parallel/v0.16-prompts.md` 窗口 D 段，以及 `android-acceptance.md` 中 ZTE 8012N / 百度 App Chromium 76 故障定位记录。
+- 已完成、尚未完成、阻塞：
+  - 已完成：任务目录与临时根核对、基线文档阅读、初始化任务报告与交接。
+  - 尚未完成：离线安装依赖（`npm ci --offline --no-audit --no-fund`）、阅读 `node_modules/next/dist/docs/app/`、`lib/browser-compat.ts` 与 `components/browser-compat/` 实现、单测与浏览器测试、独立 `git archive HEAD` 归档构建及 6 套串行 Chrome + 原版 WKWebView 验收。
+  - 阻塞：无。
+- 文件变更与新增文件清单：
+  - 新增：`docs/parallel/browser-compat.md`
+  - 追加：`HANDOFF.md`
+- 实际执行的检查、结果、未执行的检查：
+  - 已执行：工作树 git 状态核对、`shasum -a 256 -c /tmp/lexi-integration-v0.16.TmMfY9/main.sha`（主仓库 3/3 OK）。
+  - 未执行：所有单测、构建、静态检查、API/内容检查、串行 Chrome 与 WKWebView 检查。
+- 最近提交的查询方法：`git log -3 --oneline`
+- 开发服务/测试进程、端口、测试数据目录：无运行中服务；独占端口 `127.0.0.1:42154` 未使用；临时根 `/tmp/lexi-browser-compat.JqfdVi`。
+- 下一步具体操作和验收条件：提交初始化记录后执行 `npm ci --offline --no-audit --no-fund`，阅读 `node_modules/next/dist/docs/app/`、`app/layout.tsx`、`app/globals.css`、`public/offline-store.js` 再开始实现与验证。

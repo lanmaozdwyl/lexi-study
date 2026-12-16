@@ -841,3 +841,9 @@ D 主题与状态交集、原序和账号边界已实现，专项 7/7，待生�
 D 首轮通用与七套串行浏览器通过，已修窄屏焦点框和文字大小，待从此版复验。
 
 D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏览器通过。42114 已释放。见[报告](docs/parallel/book-topics.md)。
+
+## 0.16.0 · D · browser-compat · 2026-12-15
+
+- 在 `/Users/lanmao/.codex/worktrees/browser-compat/lexi-study` 从固定基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 初始化分支 `codex/browser-compat`，任务代号 `browser-compat`。[任务报告](docs/parallel/browser-compat.md)。
+- 临时根 `/tmp/lexi-browser-compat.JqfdVi`（`LEXI_DATA_DIR=/tmp/lexi-browser-compat.JqfdVi/database`），预留独占回环端口 `127.0.0.1:42154`（尚未启动），主仓库三份受保护文件 SHA-256 核对 3/3 OK。
+- WIP，下一步提交初始化记录后执行 `npm ci --offline --no-audit --no-fund`，阅读 `node_modules/next/dist/docs/app/`、`app/layout.tsx`、`app/globals.css`、`public/offline-store.js` 后实现纯 ES5 前置检测脚本与最小挂载。
