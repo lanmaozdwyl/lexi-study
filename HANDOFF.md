@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.16.0 · 开工并行，等待四项收尾 · 2026-12-15
+
+协调工作树 `/Users/lanmao/.codex/worktrees/integration-v0.16/lexi-study`，分支 `codex/integration-v0.16`，固定基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`，协调临时根 `/tmp/lexi-integration-v0.16.TmMfY9`，预留预览端口 `127.0.0.1:42155`（未启动）。按用户确认路线 1，已从固定基线串行挂接 A `install-banner`（42151）、B `book-mastery`（42152）、C `review-ledger`（42153）、D `browser-compat`（42154）四棵独立开发树并启动并行实现与验收。[协调进度](docs/parallel/integration.md#v016-start) · [任务书](docs/parallel/v0.16-prompts.md)。保留 `3000`、`41961`、`42035`、`42105`、`42115`（PID `67115`）与主仓库三份受保护文件。下一步等待四项收尾停写后进入独立审查、归档复验与逐项合并。
+
 ## 0.15.0 · 本机验收通过 · 2026-12-15
 
 [完整报告](docs/parallel/integration.md#v015-final) · [解锁后原生复验](docs/parallel/integration.md#v015-unlocked) · [浏览器、打印与升级证据](docs/parallel/integration.md#v015-accepted)。功能提交 `13342a2b1495de631166eb75366c2641b36e9abf`，目录 `/Users/lanmao/.codex/worktrees/integration-v0.15/lexi-study`，分支 `codex/integration-v0.15`。C、A、B、D 四项已全部纳入并经 `accepted-v2`（构建 `Z5blSSt1AG3c1y7_6CMoI`）独立复验：289/289 单测、10 套专项、52/52 页面构建、`38/38` 串行 Chrome（含 304 次外壳 SHA-256 核对）、5 项离线工具与隔离扫描、278 页 A4 打印核验、两轮合成恢复、0.8→0.15 七段升级（`upgrade12`/`upgrade15` 首跑遇同步竞态保留日志，同批构建新库原脚本重试通过），以及桌面解锁后原版 `tests/mobile-offline-webkit.swift` 有限检查全部通过。[本机预览](http://127.0.0.1:42115/app) 现由同一不变 `show/site`（`6Kp8-Olbf9IowNMcDzyTj`）重启运行（PID `61140`，临时数据库 `/tmp/lexi-integration-v0.15.WXvx1s/database`，8 张截图保存在 `data/preview-0150/`）。保留 3000、41961、42035、42105 及主仓库三份受保护文件哈希。真实手机、Safari、真人审校、真实 AI 与正式恢复仍待后续安排。下一步仅准备 `docs/parallel/v0.16-prompts.md` 提示词，不代开窗口。以下为历史阶段。
