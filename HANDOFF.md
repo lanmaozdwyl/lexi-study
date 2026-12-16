@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.17.0 · 已纳入 C · public-launch-pages
+
+第一亲本 `66613d0a02cd4836857f2f46bd94db4b1c9dae4f`，第二亲本 `7852eb31208cb5e3bd297debbf3190eae6edbab2`。暂存树归档 `mergeC/site`（构建 `i4dRf3feczaHJCJB4SuXB`）复验通过：`npm test` 314/314、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过。下一步为 A。
+
 ## 0.17.0 · 公网发布准备 M1 四分支独立归档复验完成 · 2026-12-16
 
 协调工作树 `/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`，分支 `codex/integration-v0.17`，固定基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`，协调临时根 `/tmp/lexi-integration-v0.17.PBSsKs`，预留预览端口 `127.0.0.1:42185`（未启动）。已补交窗口 B 文档收尾（`5c6b36e82892a23534e5d9597ef938843e23cacd`），完成 `history16`（`1NU0g6AwJS4LdGIbVU2_g`，`42187` 已释放）及 `reviewC`（`314/314`）、`reviewA`（`315/315`）、`reviewB`（`317/317`）、`reviewD`（`318/318` + `verify-restore-drill.mts` `1109 ms`）独立归档全量复验，各复验端口（`42187–42190`、`41984`）均已释放。[审阅与证据](docs/parallel/integration.md#v017-review)。保留 `3000`、`41961`、`42035`、`42105`、`42115`、`42155`（PID `18327`）与主仓库 `main.sha`（`3/3 OK`）。下一步按 `C → A → B → D` 顺序逐项执行暂存树复验与双亲合并。
@@ -918,3 +922,11 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 - **0.16.0 · D · browser-compat 本机验收通过，已停止开发写入，等待集成协调审阅**。功能与测试固定提交 `6c27d17c7e4f0939904b324cec1975f7c7c2ca83`（最终文档提交用 `git rev-parse codex/browser-compat` 查询）。已完成纯 ES5 前置探针（`lib/browser-compat.ts`）、服务端最小组件（`components/browser-compat/`）及 `app/layout.tsx` 挂载（仅在 `{children}` 前插入 `<BrowserCompatNotice />`，未动 `metadata`、`viewport`、`PwaRegister`、`globals.css`、`public/sw.js` 或原有测试）。
 - 独立归档 `/tmp/lexi-browser-compat.JqfdVi/site`（构建 `dyr47AqLEm8OFiyeVfo7V`）与工作树均通过：`browser-compat.test.ts` 8/8、`npm test` 297/297、`npm run lint`、`npm run build` 52/52、`tsc --noEmit`、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`；在 `127.0.0.1:42154` 串行通过 `study-framework`、`pwa`、`mobile-offline`、`device-readiness`、`integration-v015`、`browser-compat` 6 套 Chrome 159（外壳 SHA-256 前后全一致），且在未锁屏桌面（`IOConsoleLocked: false`）下未改动原脚本通过 `tests/mobile-offline-webkit.swift`。
 - `42154` 临时服务已停止释放，主仓库三份受保护文件 SHA-256 校验 3/3 OK。真实边界：未在实体旧手机（如 ZTE 8012N）与真实百度内置浏览器复测，亦未测试真实 Safari 与真实 AI 模型。[完整任务报告](docs/parallel/browser-compat.md)。
+
+
+## 0.17.0（公网发布准备 M1）窗口 C · public-launch-pages
+
+- 2026-12-16 在 `/Users/lanmao/.codex/worktrees/public-launch-pages/lexi-study`（分支 `codex/public-launch-pages`，固定基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`）完成公开隐私页与 AI 公开状态开关交付并**已停止开发写入**，详见 [任务报告](docs/parallel/public-launch-pages.md)。
+- 改动与新增：修改 `lib/ai/feedback.ts`、`lib/server/ai-config.ts`、`app/api/ai/feedback/route.ts`、`components/ai-practice.tsx`；新增 `app/privacy/page.tsx`、`app/privacy/privacy.module.css`、`tests/public-launch-pages.test.ts`、`tests/public-launch-pages-browser.mjs`、`docs/parallel/public-launch-pages.md`。未触碰 `components/app-shell.tsx`、`components/landing-page.tsx`、`components/account-page.tsx`、`public/sw.js`、`package.json`、`package-lock.json`、`README.md`、`PLAN.md` 或主仓库。
+- 实测通过：工作树（构建 `6V1MoSjmElZ3cBHma-XDH`，53/53 页含纯静态 `○ /privacy`）通过 `npm run lint`、`npm run build`、`tsc --noEmit`、`npm test` **314/314**（含 `public-launch-pages.test.ts` 3/3）、`test:api`（端口 `63623`）、`test:wordbooks`、`test:content`、`test:quality`、`test:ai`（本地模拟），以及 `127.0.0.1:42183` 上 Chrome `159.0.8154.60` `tests/public-launch-pages-browser.mjs`（覆盖 `/privacy` 匿名 200/零 `/api/*`/320-390-1280 零溢出/`>=44px`/Tab 焦点环与返回跳转，以及 `coming-soon` / `hidden` 状态卡片、无报错表单与 `POST 503 AI_COMING_SOON` / `AI_DISABLED` 且 `0` 次模型调用）。
+- 临时根 `/tmp/lexi-public-launch-pages.RmyEDz`（日志 `logs/`、截图 `shots/`、临时库 `database/`），`42183` 已停止并确认无监听。局限：`LEXI_SUPPORT_CONTACT` 在纯静态 `/privacy` 构建期求值；未接入公共导航/页脚、未测真实外部模型与真机/Safari。
