@@ -1,7 +1,7 @@
 # 词舟 0.16.0 · 窗口 C · review-ledger
 
 - 任务代号：`review-ledger`（三册 150 词离线人工审校记录汇总工具）
-- 状态：进行中（WIP）
+- 状态：本机验收完成，已停止开发写入（最终功能修复 `c29cbab`）
 - 更新时间（America/Los_Angeles）：2026-12-15
 - 聊天会话：`286418b5-daeb-4aa8-a70e-fd1b482da2ca`
 - worktree 绝对路径：`/Users/lanmao/.codex/worktrees/review-ledger/lexi-study`
@@ -31,3 +31,12 @@
 ## 阶段记录
 
 - **开工初始化**：已建立本报告与 `HANDOFF.md` 开工记录，下一步先做初始化本地提交，再执行 `npm ci --offline --no-audit --no-fund` 并阅读 `node_modules/next/dist/docs/app/`。
+- **实现与多轮修复**：
+  - 功能提交 `c1116c3` 完成三册 150 词离线人工审校记录汇总工具：`tools/review-ledger/{data.mts,core.js,index.html,styles.css,app.js,check-print.py}`、`scripts/build-review-ledger.mts`、`docs/review-ledger.md`、`tests/review-ledger.test.ts` 与 `tests/review-ledger-browser.mjs`。
+  - 修复 `d9bf2cd`：在 `680px` 以下窄屏汇总表禁止数字列中途折行并平衡列宽。通过 `site` 归档（`BUILD_ID`: `Es6PNHSwH1uw8oUeF9RqS`、`127.0.0.1:42153`）完成 `npm test` 296/296、专项 7/7、`lint`、生产构建、`tsc --noEmit`、`test:{api,wordbooks,content,quality}`、本地模拟 `test:ai`、6 项离线工具生成与 `--check-build` 扫描，以及 Chrome 159 `content-quality`、`content-trial`、`trial-summary`、`review-packet`、`example-review`、`choice-review` 6 套串行回归（四外壳 SHA-256 全部 OK）。
+  - 在复测第 7 套 `review-ledger-browser.mjs` 时发现 `320px` 下长页面底部 `.status-btn` 在 Chromium Blink `LayoutUnit` 亚像素舍入下出现 `43.984375px < 44px` 断言失败；提交修复 `c29cbab` 将 `.modes button`、`.topics-box summary`、`.status-btn`、`.chip-btn`、`.custom-tag-row input/button`、`.tag-remove` 的 `min-height`（及 `.tag-remove` 的 `min-width`）统一提高至 `46px`。
+- **修复提交 `c29cbab` 后最终验证与收尾**：
+  - 工作树与独立 `git archive HEAD`（`/tmp/lexi-review-ledger-work.0Wb0ry/site-v3`，构建 `DE5nsFrTtWkZJpQx-Jjfx`）通过 `npm test` **296/296**（0 失败、0 跳过）、`tests/review-ledger.test.ts` **7/7**、`npm run lint`、`npm run build`、`tsc --noEmit` 与 `--check-build`（扫描 920 项通过）。
+  - 生成全新独立工具输出 `/tmp/lexi-review-ledger.emKksA/review-ledger.html` 并离线通过 Chrome 159.0.8154.60 `tests/review-ledger-browser.mjs`（`320`、`390`、`1280px`、触摸/键盘、导入导出、分歧识别、限额、迟读撤销与零存储/零请求），执行前后四外壳 SHA-256 核对 OK；已查看 `320-editor-start.png`、`1280-summary-loaded.png` 与 `1280-summary-conflict.png` 无截断或溢出。
+  - A4 打印几何核验全部通过：`review-packet` 18 页、`example-review` 108 页（最小边距 13.90 mm）、`choice-review` 152 页（最小边距 13.90 mm）、`review-ledger` **79 页**（`18+2+2+51+5+1` 页，最小边距 `13.83 mm`）。
+  - 独立回环 `42153` 已释放（`lsof` 无监听），主仓库 `main.sha` 3/3 OK。仅覆盖桌面 Chrome 159 离线与合成 JSON 夹具，无真人审校结论、实体打印、Safari 或真机测试。**C 已停止开发写入。**

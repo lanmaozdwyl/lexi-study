@@ -846,3 +846,7 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 ## 0.16.0 C · review-ledger 开工 · 2026-12-15
 
 从基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 在 `/Users/lanmao/.codex/worktrees/review-ledger/lexi-study`（分支 `codex/review-ledger`）独立开工，交付三册 150 词离线人工审校记录汇总工具。任务临时根 `/tmp/lexi-review-ledger-work.0Wb0ry`，预留独占回环端口 `127.0.0.1:42153`（空闲未启动）。已核对主仓库 `main.sha` 3/3 OK 与参考文档，见[任务报告](docs/parallel/review-ledger.md)。下一步提交开工记录、离线安装依赖并阅读 `node_modules/next/dist/docs/app/`。
+
+## 0.16.0 C · review-ledger 本机验收通过并停写
+
+功能与修复提交 `c1116c3`、`d9bf2cd`、`c29cbab`；[任务报告](docs/parallel/review-ledger.md)。已完成三册 150 词离线人工审校记录汇总工具，`c29cbab` 后工作树与 `site-v3`（`DE5nsFrTtWkZJpQx-Jjfx`）通过 296/296 单测、专项 7/7、lint、build、tsc 与隔离扫描（920 文件），离线 Chrome 159 `review-ledger-browser.mjs` 及 79 页 A4 打印（最小边距 13.83 mm）与其余三项工具打印核验通过。前 6 套浏览器及 `api`/`wordbooks`/`content`/`quality`/`ai` 已在 `d9bf2cd` `site` 通过，`c29cbab` 仅调整工具自身 CSS 尺寸。`42153` 已释放，**已停止开发写入**，交由协调按准确 `HEAD` 独立复验与合并。
