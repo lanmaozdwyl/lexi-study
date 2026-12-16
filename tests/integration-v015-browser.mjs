@@ -63,7 +63,7 @@ try {
   }] });
   await page.goto("/app");
   await synced();
-  await page.locator(".app-footer").getByText("体验版 0.15.0", { exact: true }).waitFor();
+  await page.locator(".app-footer").getByText("体验版 " + createRequire(import.meta.url)("../package.json").version, { exact: true }).waitFor();
   await page.locator(".study-shortcuts a[href='/wordbooks/import']").tap();
   await main.getByLabel("选择 CSV 或 TSV 词表").setInputFiles({
     name: "harbor.csv", mimeType: "text/csv", buffer: Buffer.from([

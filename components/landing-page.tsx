@@ -47,7 +47,7 @@ export function LandingPage() {
           <nav className="landing-steps" aria-label="选词与复习">
             <Link href="/wordbooks/import" prefetch={false}>导入前对照同形词 <ArrowUpRight size={16} /></Link>
             <Link href="/mistakes" prefetch={false}>筛选错题 <ArrowUpRight size={16} /></Link>
-            <Link href="/stats#review" prefetch={false}>查看到期明细 <ArrowUpRight size={16} /></Link>
+            <Link href="/stats#review" prefetch={false}>查看掌握度与到期明细 <ArrowUpRight size={16} /></Link>
           </nav>
           <nav className="landing-tools" aria-label="更多练习与记录">
             <Link href="/collection">筛选生词练习 <ArrowUpRight size={15} /></Link>

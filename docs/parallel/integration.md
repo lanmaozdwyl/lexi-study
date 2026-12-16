@@ -1395,3 +1395,18 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 ### 合并 D · browser-compat
 
 第一亲本 ccad4ddd92c3c4e58bc8d119edd1972b376cefc1，第二亲本 536ee054b85877012ccb58e8b8653d19888c71c5。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 3b677463e8a6ae0dcde8f21f06e1b5524dffb5f3，mergeD/site，端口 42164，构建 x8x5hbGHsCLepmWOEeqYT。通用九项通过，单测 311/311，专项和 study-framework pwa mobile-offline device-readiness integration-v015 browser-compat 通过。主目录哈希一致。
+
+<a id="v016-feature"></a>
+
+### 0.16.0 协调接入与初测
+
+已接入 `package.json` 与 `package-lock.json` 顶层及内部根 `0.16.0` 版本（依赖未变），调整 `components/app-shell.tsx`（`/stats` 与 `/wordbooks#offline` 提示）与 `components/landing-page.tsx` 对应链接文案；新增联合浏览器脚本 `tests/integration-v016-browser.mjs` 与升级脚本 `tests/upgrade-v016.mjs`；原 `tests/integration-v015-browser.mjs` 仅第 66 行改为动态读取同目录 `package.json` 版本号并全字匹配，其余 37 份基线浏览器脚本及全部旧升级脚本保持字节一致。
+
+|窗口|合并提交|第一亲本|第二亲本|
+|---|---|---|---|
+|C|714c98667e27698c98506b90ab536a38a9b3ae70|1fd86915c8e964fdb451196842bbaaff035004fe|97cf393d32629475b384aa0e3ba775b361c6da23|
+|A|07e92239ab04beb7896ebfe56f3712f5d7d2008a|714c98667e27698c98506b90ab536a38a9b3ae70|6f9aea96da8cab2fd141c041efa80156a08b5087|
+|B|ccad4ddd92c3c4e58bc8d119edd1972b376cefc1|07e92239ab04beb7896ebfe56f3712f5d7d2008a|b25ecb18cf3c454c0b07cbb7d79267738c6f67f2|
+|D|b2b9443ef145ae19759b5298f7697c4d253a4562|ccad4ddd92c3c4e58bc8d119edd1972b376cefc1|536ee054b85877012ccb58e8b8653d19888c71c5|
+
+首轮初验归档 `smoke1/site`（暂存树 `ed0a1e5b46586c690cfd33fe5fed8203d55a10c2`，42158，构建 `D8qw_dHpy2vp2dV5QvXmL`）通过 `npm test` 311/311、4 项专项单测、`lint`、`build`、`tsc`、五项 `test:*`（模拟 AI）及 `integration-v016`、`integration-v015`、`install-banner`、`book-mastery`、`browser-compat` 5 套 Chrome，并已逐张核查 `smoke1/shots-integration-v016/` 下 8 张 PNG；该轮 `upgrade-v016.mjs` 因使用精确名称 `"职场沟通"` 未匹配到 `"职场沟通 50 词（原创测试）"` 而超时（保留日志）。修正 `tests/upgrade-v016.mjs` 匹配正则后于 `smoke2/site`（暂存树 `b882ab6851fbfd84a8d3249c93fae4def9251a14`，42159，构建 `qSnwCoP8S1AqBlH6qAZOi`）复验通过 `0.15 → 0.16`（`/tmp/lexi-upgrade-016.6iZzQy`，64942，离线账本 9，补传去重后 11）与 `integration-v016`。下一步从本次候选功能提交独立归档执行 `accepted-final` 43 套全量终验与独立展示。
