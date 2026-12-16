@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { createProgress, normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
-import type { Account, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
+import type { Account, PublicAuthConfig, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
 import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, offlineOwner, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
 
 const EVENT = "lexi-progress-change";
@@ -144,17 +144,20 @@ export function refreshAccount(): Promise<void> {
   const previous = activeId();
   refreshPromise = (async () => {
     try {
-      const data: ServerProgress | { account: null } = await api("/api/account");
+      const data = await api("/api/account") as (ServerProgress | { account: null }) & { publicConfig?: PublicAuthConfig };
       if (epoch !== generation || activeId() !== previous) return;
+      const inviteRequired = typeof data.publicConfig?.inviteRequired === "boolean"
+        ? data.publicConfig.inviteRequired
+        : status.inviteRequired;
       if (!data.account) {
         setItem(ACCESS_KEY, null);
         const cached = currentAccount();
-        setStatus({ phase: cached ? "expired" : "guest", account: cached, pending: cached ? operationsFor(cached.id).length : 0, message: cached ? "登录已过期，请重新登录后继续同步。" : "" });
+        setStatus({ phase: cached ? "expired" : "guest", account: cached, pending: cached ? operationsFor(cached.id).length : 0, message: cached ? "登录已过期，请重新登录后继续同步。" : "", inviteRequired });
         return;
       }
       const cache = storeCache(data as ServerProgress);
       activate(cache.account);
-      setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
+      setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "", inviteRequired });
     } catch (error) {
       if (epoch === generation) onSyncError(error, currentAccount());
     }
@@ -271,12 +274,20 @@ export function startAccountSync() {
     window.clearInterval(timer);
   };
 }
-export async function authenticate(action: "signup" | "login", credentials: { username: string; password: string; displayName?: string; progress?: StudyProgress }) {
+export async function authenticate(action: "signup" | "login", credentials: { username: string; password: string; displayName?: string; inviteCode?: string; progress?: StudyProgress }) {
   const active = currentAccount();
   if (active && credentials.username.trim().toLowerCase() !== active.username && operationsFor(active.id).length) throw new Error("当前账号还有待同步记录，请先恢复连接完成同步，再切换账号。");
   const { progress: localProgress, ...fields } = credentials;
   const deferred = localProgress && (localProgress.customBooks?.length || new TextEncoder().encode(JSON.stringify(localProgress)).length > 208_000);
-  const data = await api("/api/account", "POST", { action, ...fields, progress: deferred ? undefined : localProgress }) as ServerProgress;
+  let data: ServerProgress;
+  try {
+    data = await api("/api/account", "POST", { action, ...fields, progress: deferred ? undefined : localProgress }) as ServerProgress;
+  } catch (error) {
+    if (typeof window !== "undefined" && (error as { status?: number }).status === 403 && !status.inviteRequired) {
+      void refreshAccount();
+    }
+    throw error;
+  }
   generation++;
   const cache = storeCache(data);
   activate(cache.account);
@@ -285,6 +296,23 @@ export async function authenticate(action: "signup" | "login", credentials: { us
   await flushSync();
   if (status.phase === "ready" && operationsFor(cache.account.id).length) await flushSync();
   return data.account;
+}
+export async function changePassword(currentPassword: string, newPassword: string) {
+  try {
+    const data = await api("/api/account", "POST", { action: "change-password", currentPassword, newPassword }) as ServerProgress;
+    if (activeId() !== data.account.id) generation++;
+    const cache = storeCache(data);
+    activate(cache.account);
+    const pending = operationsFor(cache.account.id).length;
+    if (status.phase !== "syncing") {
+      setStatus({ phase: "ready", account: cache.account, pending, message: "" });
+    }
+    if (pending) void Promise.resolve(flushPromise).then(() => flushSync());
+    return data.account;
+  } catch (error) {
+    if ((error as { status?: number }).status === 401) await refreshAccount();
+    throw error;
+  }
 }
 export function queueLocalImport(progress: StudyProgress) {
   let projected = normalizeProgress(JSON.parse(accountProgressSnapshot() ?? "{}"));

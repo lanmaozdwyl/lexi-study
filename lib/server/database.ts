@@ -113,3 +113,35 @@ export function createAccount(db: Database.Database, account: Account, passwordH
     db.prepare("INSERT INTO progress(user_id, data) VALUES (?, ?)").run(account.id, JSON.stringify(normalizeProgress(seed, new Date())));
   })();
 }
+
+export function replacePasswordAndRevokeSessions(
+  db: Database.Database,
+  userId: string,
+  passwordHash: string,
+  attemptKeys: string[],
+) {
+  return db.transaction(() => {
+    const updated = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, userId);
+    if (!updated.changes) return null;
+    const revokedSessions = db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId).changes;
+    let clearedAttempts = 0;
+    const clearAttempt = db.prepare("DELETE FROM auth_attempts WHERE key = ?");
+    for (const key of attemptKeys) clearedAttempts += clearAttempt.run(key).changes;
+    return { revokedSessions, clearedAttempts };
+  })();
+}
+
+export function changePasswordAndRotateSession(
+  db: Database.Database,
+  userId: string,
+  username: string,
+  passwordHash: string,
+  now = Date.now(),
+) {
+  return db.transaction(() => {
+    const result = replacePasswordAndRevokeSessions(db, userId, passwordHash, ["pw:" + username]);
+    if (!result) throw new Error("Account not found");
+    const token = issueSession(db, userId, now);
+    return { ...result, token };
+  })();
+}

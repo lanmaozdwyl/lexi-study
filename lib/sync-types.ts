@@ -16,5 +16,6 @@ export type SyncOperation = { id: string; at: string; timezone: string } & (
   | { type: "wordbook-import"; book: ImportedBook }
   | { type: "import"; progress: StudyProgress }
 );
+export type PublicAuthConfig = { inviteRequired: boolean };
 export type ServerProgress = { account: Account; progress: StudyProgress; revision: number };
-export type SyncStatus = { phase: "loading" | "guest" | "ready" | "syncing" | "offline" | "expired"; account: Account | null; pending: number; message: string };
+export type SyncStatus = { phase: "loading" | "guest" | "ready" | "syncing" | "offline" | "expired"; account: Account | null; pending: number; message: string; inviteRequired?: boolean };
