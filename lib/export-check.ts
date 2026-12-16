@@ -1,5 +1,8 @@
-import { isOutcome, outcomes } from "./spelling-progress.ts";
-import { isFamiliarity } from "./word-collection.ts";
+import { isOutcome, outcomes, type SpellingProgress } from "./spelling-progress.ts";
+import { isFamiliarity, type WordCollection } from "./word-collection.ts";
+import type { BookMetadata } from "./book-management.ts";
+import type { StudyPlan } from "./study-planner.ts";
+import type { ImportedBook } from "./wordbook-import.ts";
 import type { Account } from "./sync-types.ts";
 import type { WordProgress } from "./study-engine.ts";
 
@@ -22,12 +25,34 @@ export type ExportSummary = {
   warnings: string[];
 };
 
+export type ExportedStudyPlan = Omit<StudyPlan, "strategy"> & {
+  readonly strategy?: StudyPlan["strategy"];
+};
+
+export type ExportedProgress = {
+  readonly version: 2;
+  readonly dailyGoal: number;
+  readonly activeWordbook: string;
+  readonly words: Readonly<Record<string, Readonly<WordProgress>>>;
+  readonly activity: Readonly<Record<string, readonly string[]>>;
+  readonly customBooks?: readonly ImportedBook[];
+  readonly bookMetadata?: Readonly<Record<string, Readonly<BookMetadata>>>;
+  readonly studyPlan?: Readonly<ExportedStudyPlan>;
+  readonly spelling?: Readonly<SpellingProgress>;
+  readonly wordCollection?: Readonly<WordCollection>;
+};
+
 export type ExportInspection =
   | { kind: "match"; summary: ExportSummary }
   | { kind: "account-mismatch" }
   | { kind: "invalid"; message: string };
 
-type Owner = Pick<Account, "id" | "username">;
+export type ExportProgressInspection =
+  | { kind: "match"; summary: ExportSummary; progress: ExportedProgress }
+  | { kind: "account-mismatch" }
+  | { kind: "invalid"; message: string };
+
+export type Owner = Pick<Account, "id" | "username">;
 type Fields = Record<string, unknown>;
 
 function isRecord(value: unknown): value is Fields {
@@ -128,7 +153,7 @@ function checkBooks(progress: Fields, warnings: Set<string>) {
   return { bookCount: bookIds.size, archivedBookCount };
 }
 
-function invalid(message: string): ExportInspection {
+function invalid(message: string): { kind: "invalid"; message: string } {
   return { kind: "invalid", message };
 }
 
@@ -138,20 +163,30 @@ export function checkFileSize(size: number) {
 }
 
 // Do not propagate decoder or JSON parser errors. They can quote the file.
-export function inspectExportBytes(bytes: ArrayBuffer, owner: Owner): ExportInspection {
+function parseExportBytes(bytes: ArrayBuffer): { ok: true; data: unknown } | { ok: false; error: { kind: "invalid"; message: string } } {
   const sizeError = checkFileSize(bytes.byteLength);
-  if (sizeError) return sizeError;
+  if (sizeError) return { ok: false, error: sizeError };
   let text: string;
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-  catch { return invalid("文件不是有效的 UTF-8 文本。"); }
+  catch { return { ok: false, error: invalid("文件不是有效的 UTF-8 文本。") }; }
   let data: unknown;
   try { data = JSON.parse(text); }
-  catch { return invalid("文件不是有效的 JSON，或内容已损坏。"); }
-  return inspectExportData(data, owner);
+  catch { return { ok: false, error: invalid("文件不是有效的 JSON，或内容已损坏。") }; }
+  return { ok: true, data };
+}
+
+export function inspectExportBytes(bytes: ArrayBuffer, owner: Owner): ExportInspection {
+  const parsed = parseExportBytes(bytes);
+  return parsed.ok ? inspectExportData(parsed.data, owner) : parsed.error;
+}
+
+export function inspectExportWithProgress(bytes: ArrayBuffer, owner: Owner): ExportProgressInspection {
+  const parsed = parseExportBytes(bytes);
+  return parsed.ok ? inspectExportDataWithProgress(parsed.data, owner) : parsed.error;
 }
 
 // Work only on raw values. The normal study loader repairs or discards malformed fields.
-export function inspectExportData(data: unknown, owner: Owner): ExportInspection {
+export function inspectExportDataWithProgress(data: unknown, owner: Owner): ExportProgressInspection {
   if (!isRecord(data) || !isRecord(data.account) || !nonempty(data.account.id)) {
     return invalid("文件缺少可识别的账号信息。");
   }
@@ -205,5 +240,11 @@ export function inspectExportData(data: unknown, owner: Owner): ExportInspection
       historyWordCount, recordedDayCount, pendingConsolidationCount, dueReviewCount,
       hasStudyPlan, hasSpelling, warnings: [...warnings],
     },
+    progress: progress as ExportedProgress,
   };
+}
+
+export function inspectExportData(data: unknown, owner: Owner): ExportInspection {
+  const result = inspectExportDataWithProgress(data, owner);
+  return result.kind === "match" ? { kind: "match", summary: result.summary } : result;
 }

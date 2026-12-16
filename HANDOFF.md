@@ -4,6 +4,10 @@
 
 第一亲本 `899e98f0c61b6fc369deb3d47ce9e04c54ae5191`，第二亲本 `658b4a845fcac60098ed328e0cf24e0c3be6f5a4`，暂存树 `080c048442d8a4919ae57da0f94b8af4d0c61379`。归档 `mergeC/site`（构建 `qzBChIcYh1vkhjLSA4zN9`）复验通过：`npm test` 343/343、专项单测、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过（`main.sha` 3/3 OK）。下一步为 A。
 
+## 0.18.0 · 已纳入 A · export-restore-preview
+
+第一亲本 `b51eb7492e2eeb5f047a73107a0022021623ed91`，第二亲本 `5dd0822eab8ff9ebdf5d28b8c89e8505db01da81`，暂存树 `fb521f84a5481cc195dd76ea47930058fefb75d9`。归档 `mergeA/site`（构建 `sk9nF4F8GgXbCCkfgsQNi`）复验通过：`npm test` 347/347、专项单测、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过（`main.sha` 3/3 OK）。下一步为 B。
+
 ## 0.18.0 · 完成四分支独立复验（reviewC / A / B / D） · 2026-12-16
 
 已完成 `history17`（`b636391`，`aqTGS-UvrQPmTpqyRZK-z`）与四项独立归档复验（`/tmp/lexi-integration-v0.18.A8d39j/review{C,A,B,D}`）：
@@ -1002,3 +1006,9 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 - 功能与测试提交 `b3728c53afedb09b33ab6af1e99fe29277c99f78`（最终文档提交见 `git rev-parse codex/content-patch-preview`），任务报告见 [docs/parallel/content-patch-preview.md](docs/parallel/content-patch-preview.md)，使用说明见 [docs/content-patch-preview.md](docs/content-patch-preview.md)。
 - **已交付**：6 源文件校验与双 SHA-256 锚定（`ledgerMaterialsSha256` = `d115920a4e649cb9a11e40978c652ebeca9cc077cf4912fd1270fa36f9c8dc6b`，`candidateSourceSha256` = `8366c174ed9ccdf86e971fafd70c1ceeb1d18bea24d1a09c44086eed519d8d1e`，6 源总摘要 `materialsSha256` = `d1185c156049bea63ef180f706387fa69290132afb9833409303e4b485abddff`）、严格 CSP 离线单文件工具 `tools/content-patch-preview/*` 与生成器 `scripts/build-content-patch-preview.mts`（支持严格校验导入 `lexi-review-ledger-summary` v1 与可选 `lexi-trial-summary` v1、11 候选差异与 `reason` 展示、筛选检索、内存草案编辑及 `lexi-content-patch-draft` v1 JSON 导出回导与防公式注入 RFC 4180 CSV 导出、A4 纵向分页打印）。
 - **完整验证**：`npm test` **343/343**（含 `tests/content-patch-preview.test.ts` **9/9**）、`npm run lint`、`npm run build`（54/54，`BUILD_ID` = `rhraGHygi8BF4q3fc972X`）、`tsc --noEmit`、`test:wordbooks`、`test:content`、`test:quality`、`test:api`、模拟 `test:ai` 全通过；7 项离线工具均在独立 `mktemp -d` 临时根生成并通过 `--check-build` 隔离扫描（1129/1138 项）；Chrome `159.0.8154.60` 离线串行通过全部 7 套浏览器脚本，其中 `content-patch-preview-browser.mjs`（证据 `/private/tmp/lexi-content-patch-preview.KT4LuA/browser-7hDY9f`）通过 320/390/1280px 布局/键盘/触控/汇总导入拒绝/筛选/JSON 与 CSV 公式转义及 A4 PDF 几何核验（76 + 7 + 2 页，最小边距 `[14.02, 14.04, 13.83, 138]` mm）。4 外壳文件 SHA-256 前后一致，工作树仅含授权文件。**已停止开发写入。**
+
+## 0.18.0 · 窗口 A · export-restore-preview · 本机验收通过并停写
+
+- 工作树 `/Users/lanmao/.codex/worktrees/export-restore-preview/lexi-study`，分支 `codex/export-restore-preview`，基线 `b636391d406d3fb5dba91eb5be01177a6de7570f`（最终提交见 `git rev-parse codex/export-restore-preview`）。[任务报告](docs/parallel/export-restore-preview.md)。
+- **已交付**：在 `/account/check-export` 新增只读“恢复预检”模式与纯函数对比引擎，保持 `inspectExportBytes` / `inspectExportData` 与既有“检查单份”/“对照两份文件”100% 向后兼容；新增 `inspectExportWithProgress` / `inspectExportDataWithProgress`（`lib/export-check.ts`）、`buildExportRestorePreview` 等纯函数（`lib/export-restore-preview.ts`）、`RestorePreviewPanel`（`components/export-check/restore-preview.tsx`）、扩展 `ExportChecker` 与响应式样式（`export-checker.tsx`、`export-check.module.css`），覆盖仅文件/双方逐字段差异/仅当前 3 类明细、同形词按 ID 区分、已归档词书、缺失可选字段安全兼容、待同步与参考声明风险提示、分类筛选及长明细折叠/展开，并保证跨账号拦截、离开/换号/退出/过期/`pagehide`/`storage` 即清与零写操作。
+- **全量验证通过**：`tests/export-restore-preview.test.ts` **4/4**、`npm test` **338/338**、`npm run lint`、`npm run build`（54/54 路由，`BUILD_ID=2hOZHiWNCt6FtFU4HJeKq`）、`tsc --noEmit`、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、`test:ai`（本地模拟），以及 `127.0.0.1:42201`（临时根 `/tmp/lexi-export-restore-preview.5UoU71`）串行 Chrome `159.0.8154.60` 6 套浏览器测试（`export-restore-preview` 4/4、`export-check` 6/6、`export-compare` 5/5、`offline-export` 5/5、`queue-observer` 22/22、`integration-v017` 3/3），7 张验收截图位于 `/tmp/lexi-export-restore-preview.5UoU71/shots/`。四外壳文件 SHA-256 4/4 一致，端口 `42201` 已停止并确认释放。**已停止开发写入**。

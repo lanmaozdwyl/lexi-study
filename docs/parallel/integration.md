@@ -1562,3 +1562,5 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 四项全部符合准入条件，现按 **C → A → B → D** 顺序执行暂存树复验与双亲合并。
 
 - **已纳入 C · `content-patch-preview`**：第一亲本 `899e98f0c61b6fc369deb3d47ce9e04c54ae5191`，第二亲本 `658b4a845fcac60098ed328e0cf24e0c3be6f5a4`，暂存树 `080c048442d8a4919ae57da0f94b8af4d0c61379`；归档 `mergeC/site`（构建 `qzBChIcYh1vkhjLSA4zN9`）通过 `npm test` **343/343**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步为 A。
+
+- **已纳入 A · `export-restore-preview`**：第一亲本 `b51eb7492e2eeb5f047a73107a0022021623ed91`，第二亲本 `5dd0822eab8ff9ebdf5d28b8c89e8505db01da81`，暂存树 `fb521f84a5481cc195dd76ea47930058fefb75d9`；归档 `mergeA/site`（构建 `sk9nF4F8GgXbCCkfgsQNi`）通过 `npm test` **347/347**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步为 B。
