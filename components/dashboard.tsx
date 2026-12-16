@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
 import { StarterShelf } from "./starter-shelf";
+import styles from "./study-shortcuts-mobile.module.css";
+import { STUDY_SHORTCUTS, getShortcutsToggleState, toggleShortcutsCollapsed } from "@/lib/study-shortcuts-mobile";
 import { formatCount } from "@/lib/study-data";
 import { catalogBooks, catalogWords, catalogBookWords } from "@/lib/study-catalog";
 import { useAccountSync } from "@/lib/account-sync";
@@ -37,11 +39,13 @@ function DashboardContent() {
   const bookStats = getBookStats(progress, activeBook.id);
   const newToday = action.queue.filter((word) => !progress.words[word.id]).length;
   const focusWord = catalogWords(progress, false).find((word) => word.id === stats.mistakeIds[0]) ?? catalogBookWords(activeBook.id, progress)[0] ?? catalogWords(progress)[0];
+  const [shortcutsCollapsed, setShortcutsCollapsed] = useState(false);
+  const shortcutsToggle = getShortcutsToggleState(shortcutsCollapsed);
   const hour = new Date().getHours();
   const greeting = hour < 6 ? "夜深了" : hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
   const weekday = new Intl.DateTimeFormat("zh-CN", { weekday: "long" }).format(new Date());
   return (
-    <div className="dashboard-page">
+    <div className={`dashboard-page ${styles.dashboardMobile}`}>
       <section className="welcome-row">
         <div>
           <div className="eyebrow"><span className="eyebrow-dot" />{weekday} · 继续你的学习节奏</div>
@@ -103,18 +107,41 @@ function DashboardContent() {
             </div>
           </article>
 
-          <div className="study-shortcuts">
-            <Link href="/mistakes" prefetch={false}>筛选错题与专项练习 <ArrowUpRight size={15} /></Link>
-            <Link href="/stats#review" prefetch={false}>本轮与后续到期词 <ArrowUpRight size={15} /></Link>
-            <Link href="/collection">生词本筛选练习 <ArrowUpRight size={15} /></Link>
-            <Link href="/practice?scope=all">专项练习 <ArrowUpRight size={15} /></Link>
-            <Link href="/reports">周报 · 按词书回看与两周对照 <ArrowUpRight size={15} /></Link>
-            <Link href="/stats#spelling">拼写记录与重练 <ArrowUpRight size={15} /></Link>
-            <Link href="/wordbooks#offline">离线准备与待同步明细 <ArrowUpRight size={15} /></Link>
-            <Link href="/account/check-export" prefetch={false}>检查与对照导出 <ArrowUpRight size={15} /></Link>
-            <Link className="import-shortcut" href="/wordbooks/import" prefetch={false}>
-              导入词书 · 先对照已有同形词 <ArrowUpRight size={15} />
-            </Link>
+          <div className={styles.shortcutsWrap}>
+            <div
+              id="study-shortcuts-grid"
+              className={`study-shortcuts ${styles.shortcutsGrid}`}
+              data-collapsed={shortcutsCollapsed ? "true" : "false"}
+            >
+              {STUDY_SHORTCUTS.map((item) => {
+                const linkClass = [
+                  item.fullWidth ? "import-shortcut" : "",
+                  item.tier === "secondary" ? styles.secondaryShortcut : "",
+                ].filter(Boolean).join(" ") || undefined;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={item.prefetch}
+                    className={linkClass}
+                  >
+                    {item.label} <ArrowUpRight size={15} />
+                  </Link>
+                );
+              })}
+            </div>
+            <div className={styles.shortcutsToggleRow}>
+              <button
+                type="button"
+                className={styles.shortcutsToggle}
+                aria-expanded={shortcutsToggle.expanded}
+                aria-controls="study-shortcuts-grid"
+                onClick={() => setShortcutsCollapsed(toggleShortcutsCollapsed)}
+              >
+                {shortcutsToggle.label}
+                {shortcutsCollapsed ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronUp size={15} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
           {!progress.customBooks?.length && <StarterShelf compact />}
 

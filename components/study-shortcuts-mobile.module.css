@@ -1,0 +1,405 @@
+/* Narrow-viewport enhancements for AppShell, Dashboard welcome row, and study shortcuts.
+ * Desktop (> 820px, including 1280px) keeps original globals.css layout untouched. */
+
+.mobileShell {
+  min-width: 0;
+}
+
+.mobileTools {
+  box-sizing: border-box;
+}
+
+.dashboardMobile {
+  min-width: 0;
+}
+
+.shortcutsWrap {
+  display: contents;
+}
+
+.shortcutsGrid {
+  min-width: 0;
+}
+
+.secondaryShortcut {
+  min-width: 0;
+}
+
+.shortcutsToggleRow {
+  display: none;
+}
+
+.shortcutsToggle {
+  font: inherit;
+}
+
+@media (max-width: 820px) {
+  .mobileShell :global(.topbar) {
+    height: auto;
+    min-height: 60px;
+    padding: 6px 16px;
+    gap: 10px;
+  }
+
+  .mobileShell :global(.mobile-brand) {
+    min-height: 46px;
+    min-width: 46px;
+    flex-shrink: 0;
+    padding: 0 2px;
+    border-radius: 10px;
+  }
+
+  .mobileShell :global(.topbar-actions) {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .mobileShell :global(.search-wrap) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .mobileShell :global(.search-box) {
+    height: auto;
+    min-height: 46px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .mobileShell :global(.topbar) :global(.sync-badge) {
+    min-height: 46px;
+    min-width: 46px;
+    max-width: 100%;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: clamp(11px, 0.72rem, 13px);
+    line-height: 1.2;
+  }
+
+  .mobileShell :global(.topbar) :focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .mobileShell :global(.page-content) {
+    padding: 20px 16px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .mobileShell :global(.app-footer) {
+    padding: 10px 16px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .mobileShell :global(.app-footer) a:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .mobileShell :global(.mobile-nav) {
+    padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .mobileShell :global(.mobile-nav) :global(.mobile-nav-link) {
+    min-height: 46px;
+    min-width: 46px;
+    padding: 4px 2px;
+    border-radius: 10px;
+    font-size: clamp(11px, 0.72rem, 13px);
+    line-height: 1.2;
+  }
+
+  .mobileShell :global(.mobile-nav) :global(.mobile-nav-link):focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 1px;
+  }
+
+  .mobileTools:global(.study-tools) {
+    box-sizing: border-box;
+    width: min(92vw, 390px);
+    max-width: calc(100vw - 24px);
+    max-height: 85dvh;
+    padding: 0 16px 18px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .mobileTools:global(.study-tools) header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding: 14px 0 10px;
+  }
+
+  .mobileTools:global(.study-tools) header h2 {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: clamp(16px, 1.05rem, 20px);
+    line-height: 1.3;
+  }
+
+  .mobileTools:global(.study-tools) header button {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f8faf7;
+    color: var(--green-dark);
+    cursor: pointer;
+  }
+
+  .mobileTools:global(.study-tools) a {
+    min-height: 52px;
+    padding: 10px 4px;
+    gap: 12px;
+    font-size: clamp(14px, 0.94rem, 18px);
+    overflow-wrap: anywhere;
+  }
+
+  .mobileTools:global(.study-tools) a > span {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .mobileTools:global(.study-tools) a small {
+    font-size: clamp(12px, 0.78rem, 15px);
+    overflow-wrap: anywhere;
+  }
+
+  .mobileTools:global(.study-tools) a svg {
+    flex-shrink: 0;
+  }
+
+  .mobileTools:global(.study-tools) :focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+
+  .dashboardMobile > * {
+    min-width: 0;
+  }
+
+  .dashboardMobile :global(.welcome-row) :global(.button),
+  .dashboardMobile :global(.welcome-actions) :global(a.button-primary) {
+    min-height: 46px;
+    min-width: 46px;
+    max-width: 100%;
+    padding: 8px 14px;
+    font-size: clamp(12px, 0.82rem, 15px);
+    line-height: 1.3;
+  }
+
+  .dashboardMobile :global(.goal-control) > :global(summary) {
+    min-height: 46px;
+    min-width: 46px;
+    max-width: 100%;
+    padding: 8px 12px;
+    font-size: clamp(12px, 0.8rem, 15px);
+    line-height: 1.3;
+  }
+
+  .dashboardMobile :global(.welcome-actions) :focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .dashboardMobile .shortcutsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboardMobile .shortcutsGrid a {
+    min-height: 46px;
+    min-width: 0;
+    padding: 8px 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboardMobile .shortcutsGrid a:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mobileShell :global(.topbar) {
+    padding: 6px 14px;
+  }
+
+  .mobileShell :global(.page-content) {
+    padding: 16px 14px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .mobileShell :global(.app-footer) {
+    padding: 10px 14px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .dashboardMobile :global(.welcome-row) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .dashboardMobile :global(.welcome-row) > div:first-child {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dashboardMobile :global(.eyebrow) {
+    margin-bottom: 6px;
+    font-size: clamp(11px, 0.72rem, 13px);
+    flex-wrap: wrap;
+  }
+
+  .dashboardMobile :global(.welcome-row) h1 {
+    font-size: clamp(24px, 6.8vw, 27px);
+    line-height: 1.22;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboardMobile :global(.page-lede) {
+    margin-top: 6px;
+    font-size: clamp(11px, 0.78rem, 14px);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboardMobile :global(.welcome-actions) {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .dashboardMobile :global(.goal-control) {
+    max-width: 100%;
+  }
+
+  .dashboardMobile :global(.goal-control) form {
+    right: auto;
+    left: 0;
+    max-width: calc(100vw - 28px);
+  }
+
+  .dashboardMobile :global(.main-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboardMobile :global(.left-stack),
+  .dashboardMobile :global(.right-stack) {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobileShell :global(.topbar) {
+    padding: 6px 12px;
+    gap: 8px;
+  }
+
+  .mobileShell :global(.topbar-actions) {
+    gap: 6px;
+  }
+
+  .mobileShell :global(.search-box) {
+    padding: 0 8px;
+  }
+
+  .mobileShell :global(.topbar) :global(.sync-badge) {
+    padding: 8px 10px;
+  }
+
+  .mobileShell :global(.page-content) {
+    padding: 14px 12px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .mobileShell :global(.app-footer) {
+    padding: 10px 12px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .dashboardMobile .shortcutsWrap {
+    display: grid;
+    gap: 8px;
+  }
+
+  .dashboardMobile .shortcutsGrid {
+    gap: 8px;
+  }
+
+  .dashboardMobile .shortcutsGrid a {
+    min-height: 46px;
+    min-width: 0;
+    padding: 9px 10px;
+    font-size: clamp(12px, 0.78rem, 15px);
+    line-height: 1.38;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboardMobile .shortcutsGrid :global(.import-shortcut) {
+    grid-column: 1 / -1;
+  }
+
+  .dashboardMobile .shortcutsGrid[data-collapsed="true"] .secondaryShortcut {
+    display: none;
+  }
+
+  .dashboardMobile .shortcutsToggleRow {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .dashboardMobile .shortcutsToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    min-width: 46px;
+    max-width: 100%;
+    padding: 8px 14px;
+    border: 1px solid #d5e2d3;
+    border-radius: 10px;
+    background: #f3f7f1;
+    color: var(--green-dark);
+    font-size: clamp(12px, 0.78rem, 15px);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .dashboardMobile .shortcutsToggle:hover {
+    border-color: var(--green);
+    background: #eaf3e8;
+  }
+
+  .dashboardMobile .shortcutsToggle:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .dashboardMobile :global(.local-note) {
+    flex-wrap: wrap;
+  }
+
+  .dashboardMobile :global(.local-note) > span {
+    min-width: 0;
+    flex: 1 1 160px;
+    overflow-wrap: anywhere;
+  }
+}
