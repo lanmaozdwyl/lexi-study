@@ -43,10 +43,11 @@
   .actions .picker, .actions button { padding-inline: 10px; }
 }
 
-.modes, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
-.modes { padding: 4px; gap: 4px; border-radius: 12px; background: #f0f4ef; }
+.modes, .pair { display: grid; gap: 8px; margin-top: 18px; }
+.modes { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; gap: 4px; border-radius: 12px; background: #f0f4ef; }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .modes button, .tools { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.modes button { min-height: 44px; border-radius: 9px; color: #526158; cursor: pointer; font-weight: 600; }
+.modes button { min-height: 44px; padding-inline: 8px; border-radius: 9px; color: #526158; cursor: pointer; font-weight: 600; }
 .modes button[aria-pressed="true"] { color: var(--green-dark); background: var(--paper); box-shadow: 0 1px 4px #173a2426; }
 .pair .picker { display: flex; padding-inline: 6px; }
 .pair p { margin: 6px 0 0; text-align: center; font-size: 12px; color: #52655a; }
@@ -62,11 +63,52 @@
 .comparison th:first-child { width: 32%; text-align: left; padding-left: 10px; }
 .comparison thead { background: #f4f7f3; color: #52655a; font-size: 12px; }
 .comparison td:last-child { color: var(--green-dark); font-weight: 700; }
+.readonlyBanner { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: #eef6ef; color: var(--green-dark); font-weight: 650; }
+.riskHigh, .riskWarning, .riskInfo { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0 0; padding: 11px 14px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.riskHigh svg, .riskWarning svg, .riskInfo svg { flex: none; margin-top: 2px; }
+.riskHigh { color: #8c261f; background: #fdecea; border: 1px solid #f5c6c2; font-weight: 600; }
+.riskWarning { color: #815225; background: #fff6e6; border: 1px solid #f2ddb4; }
+.riskInfo { color: #3d5647; background: #f4f7f3; border: 1px solid #dde6db; }
+.result .diffBreakdown { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.diffBreakdown div { min-width: 0; padding: 9px 10px; background: #f8faf7; border: 1px solid var(--line); border-radius: 9px; }
+.diffBreakdown dd { margin-top: 2px; font-size: 16px; font-weight: 650; color: var(--green-dark); }
+.filterBar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 18px; padding: 4px; border-radius: 12px; background: #f0f4ef; }
+.filterBar button { min-height: 44px; padding-inline: 8px; border-radius: 9px; color: #526158; cursor: pointer; font-weight: 600; }
+.filterBar button[aria-pressed="true"] { color: var(--green-dark); background: var(--paper); box-shadow: 0 1px 4px #173a2426; }
+.previewSection { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.sectionHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.sectionHeader h3 { margin: 0; font-size: 15px; color: var(--green-dark); }
+.subBlock { margin-top: 14px; }
+.subBlock h4 { margin: 0 0 8px; font-size: 13px; color: #3d5647; }
+.diffList { display: grid; gap: 10px; }
+.diffCard { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfa; overflow-wrap: anywhere; }
+.diffCardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.diffCardHead > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.sourceBadge, .archiveBadge, .activeBadge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.sourceBadge, .activeBadge { color: #365943; background: #e9f3eb; }
+.archiveBadge { color: #7c5828; background: #f8eed8; }
+.wordId { font-size: 11px; color: #586b60; background: #eff3ee; padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.wordMeta { font-size: 12px; font-weight: 600; color: var(--green-dark); }
+.wordDetailLine { margin: 6px 0 0; font-size: 12px; color: #475a4f; line-height: 1.6; overflow-wrap: anywhere; }
+.diffFieldRow { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.diffFieldLabel { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 650; color: #3d5647; }
+.diffPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.diffPair > div { min-width: 0; padding: 8px 10px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); }
+.diffPair span { display: block; font-size: 11px; color: #586b60; }
+.diffPair p { margin: 3px 0 0; font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.5; overflow-wrap: anywhere; }
+.pagination { margin-top: 12px; display: flex; justify-content: flex-start; }
 @media (max-width: 550px) {
   .modes button, .pair .picker { gap: 5px; }
-  .modes button { font-size: 12px; }
+  .modes button, .filterBar button { font-size: 12px; }
   .tools :global(.button) { padding-inline: 10px; gap: 5px; }
   .result .times { padding: 10px; font-size: 12px; }
   .comparison th, .comparison td { padding-inline: 2px; font-size: 12px; }
   .comparison th:first-child { padding-left: 5px; }
+  .result .diffBreakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diffPair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .modes { display: flex; flex-wrap: wrap; }
+  .modes button { flex: 1 1 auto; padding-inline: 10px; }
+  .filterBar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

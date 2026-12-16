@@ -2,17 +2,28 @@
 
 import Link from "next/link";
 import { useCallback, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
-import { ArrowLeft, ArrowLeftRight, CheckCircle2, Columns2, FileJson, FolderOpen, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, CheckCircle2, Columns2, FileJson, FolderOpen, GitCompareArrows, ShieldCheck, Trash2 } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
-import type { Account } from "@/lib/sync-types";
-import { checkFileSize, exportSizeLabel, inspectExportBytes, type ExportSummary } from "@/lib/export-check";
+import type { Account, SyncStatus } from "@/lib/sync-types";
+import {
+  checkFileSize,
+  exportSizeLabel,
+  inspectExportBytes,
+  inspectExportWithProgress,
+  type ExportProgressInspection,
+  type ExportSummary,
+} from "@/lib/export-check";
 import { comparableSummary, compareExports, type FileView } from "@/lib/export-compare";
 import { Comparison } from "./comparison";
+import { RestorePreviewPanel } from "./restore-preview";
 import { ACCESS_KEY, ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import styles from "./export-check.module.css";
 
-type Slot = "single" | "left" | "right";
-const emptyViews: Record<Slot, FileView> = { single: null, left: null, right: null };
+type Mode = "single" | "compare" | "restore";
+type ViewSlot = "single" | "left" | "right";
+type Slot = ViewSlot | "restore";
+type RestoreView = ExportProgressInspection | { kind: "reading" } | null;
+const emptyViews: Record<ViewSlot, FileView> = { single: null, left: null, right: null };
 
 // Another tab can revoke local access before the next account refresh.
 function readOwner() {
@@ -27,7 +38,7 @@ function subscribe(refresh: () => void) {
 }
 
 export function ExportChecker() {
-  const { account, phase } = useAccountSync();
+  const { account, phase, pending } = useAccountSync();
   const owner = useSyncExternalStore(subscribe, readOwner, () => null);
   const allowed = account && account.id === owner && phase !== "expired" && phase !== "loading" && phase !== "guest";
   return <div className={styles.page}>
@@ -35,7 +46,7 @@ export function ExportChecker() {
       <div>
         <span className="section-kicker">账号与同步</span>
         <h1>检查导出文件</h1>
-        <p className="page-lede">检查单份副本，或对照同一账号的两次导出。文件只在本机读取。</p>
+        <p className="page-lede">检查单份副本、对照同一账号的两次导出，或做只读恢复预检。文件只在本机读取。</p>
       </div>
       <Link className="button button-quiet" href="/account" prefetch={false}><ArrowLeft size={16} />返回账号页</Link>
     </div>
@@ -47,7 +58,7 @@ export function ExportChecker() {
             <p>支持词舟导出的 UTF-8 JSON，最大 {exportSizeLabel}。</p>
           </div>
         </div>
-        {allowed ? <CheckerSession key={JSON.stringify([account.id, account.username])} account={account} /> :
+        {allowed ? <CheckerSession key={JSON.stringify([account.id, account.username])} account={account} syncPhase={phase} syncPending={pending} /> :
           phase === "loading" ? <p role="status">正在确认当前账号…</p> :
           <p className={styles.notice} role="alert">
             {phase === "expired" ? "登录已过期。请重新登录后再选择文件。" :
@@ -66,20 +77,31 @@ export function ExportChecker() {
   </div>;
 }
 
-function CheckerSession({ account }: { account: Account }) {
-  const [comparing, setComparing] = useState(false);
+function CheckerSession({
+  account,
+  syncPhase,
+  syncPending,
+}: {
+  account: Account;
+  syncPhase: SyncStatus["phase"];
+  syncPending: number;
+}) {
+  const [mode, setMode] = useState<Mode>("single");
   const [views, setViews] = useState(emptyViews);
-  const generation = useRef({ single: 0, left: 0, right: 0 });
+  const [restoreView, setRestoreView] = useState<RestoreView>(null);
+  const generation = useRef({ single: 0, left: 0, right: 0, restore: 0 });
   const groupId = useId();
   const clear = useCallback(() => {
     generation.current.single++;
     generation.current.left++;
     generation.current.right++;
+    generation.current.restore++;
     setViews(emptyViews);
+    setRestoreView(null);
   }, []);
   const endSession = useCallback(() => {
     clear();
-    setComparing(false);
+    setMode("single");
   }, [clear]);
 
   // Next.js Activity hides cached pages without unmounting them. Clear on hide,
@@ -100,7 +122,11 @@ function CheckerSession({ account }: { account: Account }) {
   // Invalidate only the slot being reselected, even if the chooser is cancelled.
   function resetSlot(slot: Slot) {
     generation.current[slot]++;
-    setViews(current => ({ ...current, [slot]: null }));
+    if (slot === "restore") {
+      setRestoreView(null);
+    } else {
+      setViews(current => ({ ...current, [slot]: null }));
+    }
   }
 
   async function selectFile(slot: Slot, event: ChangeEvent<HTMLInputElement>) {
@@ -110,10 +136,11 @@ function CheckerSession({ account }: { account: Account }) {
     if (readOwner() !== account.id) return endSession();
     if (!file) return;
     const request = generation.current[slot];
-    function show(result: FileView) {
+    function show(result: FileView | RestoreView) {
       if (request !== generation.current[slot]) return;
       if (readOwner() !== account.id) return endSession();
-      setViews(current => ({ ...current, [slot]: result }));
+      if (slot === "restore") setRestoreView(result as RestoreView);
+      else setViews(current => ({ ...current, [slot]: result as FileView }));
     }
     const sizeError = checkFileSize(file.size);
     if (sizeError) return show(sizeError);
@@ -122,30 +149,33 @@ function CheckerSession({ account }: { account: Account }) {
       const bytes = await file.arrayBuffer();
       if (request !== generation.current[slot]) return;
       if (readOwner() !== account.id) return endSession();
-      show(inspectExportBytes(bytes, account));
+      show(slot === "restore" ? inspectExportWithProgress(bytes, account) : inspectExportBytes(bytes, account));
     } catch {
       show({ kind: "invalid", message: "无法在本机读取此文件，请重新选择后重试。" });
     }
   }
 
-  function switchMode(next: boolean) {
-    if (next === comparing) return;
+  function switchMode(next: Mode) {
+    if (next === mode) return;
     clear();
-    setComparing(next);
+    setMode(next);
   }
 
   const view = views.single;
   const result = compareExports(views.left, views.right);
   return <>
     <div className={styles.modes} role="group" aria-label="检查方式">
-      <button type="button" aria-pressed={!comparing} onClick={() => switchMode(false)}>
+      <button type="button" aria-pressed={mode === "single"} onClick={() => switchMode("single")}>
         <FileJson size={16} aria-hidden />检查单份
       </button>
-      <button type="button" aria-pressed={comparing} onClick={() => switchMode(true)}>
+      <button type="button" aria-pressed={mode === "compare"} onClick={() => switchMode("compare")}>
         <Columns2 size={16} aria-hidden />对照两份文件
       </button>
+      <button type="button" aria-pressed={mode === "restore"} onClick={() => switchMode("restore")}>
+        <GitCompareArrows size={16} aria-hidden />恢复预检
+      </button>
     </div>
-    {comparing ? <>
+    {mode === "compare" ? <>
       <p className={styles.hint}>分别选择当前账号的两份文件。两份都通过检查后显示差异，按右减左计算。</p>
       <div className={styles.pair}>
         {(["left", "right"] as const).map(slot => {
@@ -176,6 +206,32 @@ function CheckerSession({ account }: { account: Account }) {
         </button>
       </div>}
       {result && <Comparison result={result} />}
+    </> : mode === "restore" ? <>
+      <p className={styles.hint}>仅本机只读预检，当前不执行导入或覆盖。选择导出 JSON，对照当前账号在本机的在用进度、已归档词书与待同步记录。</p>
+      <div className={styles.actions}>
+        <label className={styles.picker}>
+          <FolderOpen size={17} aria-hidden />选择备份 JSON 文件
+          <input type="file" aria-label="选择待预检备份 JSON 文件" accept=".json,application/json"
+            onClick={() => resetSlot("restore")} onChange={event => selectFile("restore", event)} />
+        </label>
+        {restoreView && <button type="button" className="button button-quiet" onClick={clear}>
+          <Trash2 size={15} aria-hidden />清除预检结果
+        </button>}
+      </div>
+      {restoreView?.kind === "reading" && <p role="status">正在本机读取并生成只读预检…</p>}
+      {restoreView?.kind === "invalid" && <p className={styles.notice} role="alert">{restoreView.message}</p>}
+      {restoreView?.kind === "account-mismatch" && <p className={styles.notice} role="alert">
+        此文件不属于当前登录账号，已隐藏所有摘要与差异。请登录导出时使用的账号，或选择其他文件。
+      </p>}
+      {restoreView?.kind === "match" && (
+        <RestorePreviewPanel
+          accountId={account.id}
+          summary={restoreView.summary}
+          exportedProgress={restoreView.progress}
+          syncPhase={syncPhase}
+          syncPending={syncPending}
+        />
+      )}
     </> : <>
       <div className={styles.actions}>
         <label className={styles.picker}>
