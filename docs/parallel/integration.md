@@ -1379,3 +1379,7 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 |D · browser-compat|536ee054b85877012ccb58e8b8653d19888c71c5|reviewD / 42154|nYvKQ8qF4X8dIqEX1NYBo|297 / 8|study-framework pwa mobile-offline device-readiness integration-v015 browser-compat|48|
 
 `reviewC` 全部六项离线工具均生成到各自新建目录（`/tmp/lexi-content-trial.nTclOY`、`/tmp/lexi-trial-summary.KyPMMj`、`/tmp/lexi-review-packet.47ZOEz`、`/tmp/lexi-example-review.UM4ys6`、`/tmp/lexi-choice-review.lFZzEG`、`/tmp/lexi-review-ledger.iSuoZv`）并通过隔离扫描与全部四套 A4 PDF 打印核验（盲测清单 18 页、第二例句 108 页、选择题 152 页、审校记录汇总 79 页；见 `reviewC/print.log`）。四项均无未解决项（`pending []`），临时服务均已释放，下一步按 C、A、B、D 顺序逐项合并与暂存树复验。
+
+### 合并 C · review-ledger
+
+第一亲本 1fd86915c8e964fdb451196842bbaaff035004fe，第二亲本 97cf393d32629475b384aa0e3ba775b361c6da23。自动合并，未冲突。逐项比对暂存文件与交付，复验树 0ce901f5195518605de08ef28fdbe2bb514684ff，mergeC/site，端口 42163，构建 pKElBlOJ0fbqZ5A2jnbvc。通用检查通过，单测 296/296，6 项离线工具扫描与全部 4 套 PDF 打印核验通过，专项和 content-quality content-trial trial-summary review-packet example-review choice-review review-ledger 通过（首次因 `note.py` 相对路径报错暂停于提交前，已在原暂存树与 `MERGE_HEAD` 核对后直接补写提交，未重复合并）。主目录哈希一致。

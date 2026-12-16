@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.16.0 · 已纳入 C · review-ledger
+
+自动合并，未冲突。mergeC 复验通过，单测 296/296。见[集成记录](docs/parallel/integration.md#v016-review)。下一步为 A。
+
 ## 0.16.0 · 四份独立归档复验完成
 
 基于 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 完成 0.8–0.15 八版历史构建、四项代码审阅及独立归档全量复验：`reviewC`（296/296、6 离线工具扫描与 4 套 PDF 打印、7 Chrome）、`reviewA`（292/292、6 Chrome）、`reviewB`（293/293、7 Chrome）、`reviewD`（297/297、6 Chrome）均无失败（`pending []`），共核对 208 次外壳 SHA-256，临时服务均已释放。详见[审阅与证据](docs/parallel/integration.md#v016-review)。下一步依次纳入 C、A、B、D。
@@ -849,3 +853,12 @@ D 主题与状态交集、原序和账号边界已实现，专项 7/7，待生�
 D 首轮通用与七套串行浏览器通过，已修窄屏焦点框和文字大小，待从此版复验。
 
 D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏览器通过。42114 已释放。见[报告](docs/parallel/book-topics.md)。
+
+
+## 0.16.0 C · review-ledger 开工 · 2026-12-15
+
+从基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 在 `/Users/lanmao/.codex/worktrees/review-ledger/lexi-study`（分支 `codex/review-ledger`）独立开工，交付三册 150 词离线人工审校记录汇总工具。任务临时根 `/tmp/lexi-review-ledger-work.0Wb0ry`，预留独占回环端口 `127.0.0.1:42153`（空闲未启动）。已核对主仓库 `main.sha` 3/3 OK 与参考文档，见[任务报告](docs/parallel/review-ledger.md)。下一步提交开工记录、离线安装依赖并阅读 `node_modules/next/dist/docs/app/`。
+
+## 0.16.0 C · review-ledger 本机验收通过并停写
+
+功能与修复提交 `c1116c3`、`d9bf2cd`、`c29cbab`；[任务报告](docs/parallel/review-ledger.md)。已完成三册 150 词离线人工审校记录汇总工具，`c29cbab` 后工作树与 `site-v3`（`DE5nsFrTtWkZJpQx-Jjfx`）通过 296/296 单测、专项 7/7、lint、build、tsc 与隔离扫描（920 文件），离线 Chrome 159 `review-ledger-browser.mjs` 及 79 页 A4 打印（最小边距 13.83 mm）与其余三项工具打印核验通过。前 6 套浏览器及 `api`/`wordbooks`/`content`/`quality`/`ai` 已在 `d9bf2cd` `site` 通过，`c29cbab` 仅调整工具自身 CSS 尺寸。`42153` 已释放，**已停止开发写入**，交由协调按准确 `HEAD` 独立复验与合并。
