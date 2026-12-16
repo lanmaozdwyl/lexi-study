@@ -841,3 +841,8 @@ D 主题与状态交集、原序和账号边界已实现，专项 7/7，待生�
 D 首轮通用与七套串行浏览器通过，已修窄屏焦点框和文字大小，待从此版复验。
 
 D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏览器通过。42114 已释放。见[报告](docs/parallel/book-topics.md)。
+
+
+## 0.16.0 C · review-ledger 开工 · 2026-12-15
+
+从基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 在 `/Users/lanmao/.codex/worktrees/review-ledger/lexi-study`（分支 `codex/review-ledger`）独立开工，交付三册 150 词离线人工审校记录汇总工具。任务临时根 `/tmp/lexi-review-ledger-work.0Wb0ry`，预留独占回环端口 `127.0.0.1:42153`（空闲未启动）。已核对主仓库 `main.sha` 3/3 OK 与参考文档，见[任务报告](docs/parallel/review-ledger.md)。下一步提交开工记录、离线安装依赖并阅读 `node_modules/next/dist/docs/app/`。
