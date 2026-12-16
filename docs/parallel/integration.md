@@ -1458,3 +1458,18 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 - **核心指标**：`accepted-final/site`（`1b5ff59`，`_W3Cbboi1Cs1jOHLcrWM5`）完成 311/311 单测、14 套专项单测、`lint`、52/52 页面构建、`tsc --noEmit`、`test:api`（65189）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`、6 项离线工具及隔离扫描（`1093`/`1102`×5）、**43/43** 套串行 Chrome 159、解锁状态下的原版 `tests/mobile-offline-webkit.swift`（共 352 行外壳校验一致）、**357** 页 A4 PDF 核验（18 + 108 + 152 + 79 页，最小边距 `13.83 mm`）、2 轮合成 SQLite 恢复演练（`41984`），以及 0.8 → 0.16 全部 8 段升级首次运行通过；并在 `history15/site` 原样通过未经修改的 `tests/integration-v015-browser.mjs`。
 - **本机预览与现场保护**：[0.16.0 学习首页](http://127.0.0.1:42155/app) 现由脱离宿主进程 `PID 18327`（`PPID=1`，`STAT=Ss`）持续提供；完整保留 `3000`、`41961`、`42035`、`42105`、`42115` 既有服务与 `/Users/lanmao/Documents/Codex/xingchi/lexi-study` 主仓库（`main.sha` 3/3 OK），未推送或合并 `main`。
 - **当前实际边界**：本机仅验证桌面 Chrome 159（含模拟窄屏/触控与模拟旧浏览器缺失接口）、macOS 解锁 WKWebView 有限离线外壳、合成账号与临时库。尚未在真实安卓/iOS 设备（如 ZTE 8012N / 百度 Chromium 76、RMX5062 Chrome 138、iOS Safari）重新实测，也未完成 PWA 系统安装、专业真人内容审校、实体打印、真实 AI 模型调用、正式数据库恢复、自动异地备份、HTTPS 或公网部署。[下一轮 0.17.0 分工与接手](v0.17-prompts.md)已基于本次验收提交 `46d3795d906b7dd9eb1d630f2ba20fdf03c45dac` 编写就绪，**尚未创建 0.17.0 工作树、分支或窗口**。
+
+<a id="v017-start"></a>
+
+## 0.17.0（公网发布准备 M1）开工 · 2026-12-16
+
+当前协调任务 `integration-v0.17`，目录 `/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`，分支 `codex/integration-v0.17`，固定基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`（在 `0.16.0` 验收提交 `46d3795d906b7dd9eb1d630f2ba20fdf03c45dac` 基础上仅追加 `docs/parallel/v0.17-prompts.md` 与文档索引，运行代码完全等价）。协调临时根 `/tmp/lexi-integration-v0.17.PBSsKs`，展示库在该根 `database`，预留预览端口 `127.0.0.1:42185`，尚未启动。主仓库受保护三文件哈希记录于 `/tmp/lexi-integration-v0.17.PBSsKs/main.sha`（3/3 OK），未改主目录，完整保留 `3000`、`41961`、`42035`、`42105`、`42115` 与 `42155`（PID `18327`）。
+
+按用户最新确认，优先推进“公网发布准备 M1”（并优先面向 **Mac mini + Cloudflare Tunnel** 部署方式；此前 [v0.17-prompts.md](v0.17-prompts.md) 中的功能体验草案仅保留作后续阶段参考，不再为该四项建树）。已从固定基线串行挂接四棵独立开发树并启动并行实现与验收：
+
+- A `public-auth-ops`（端口 `42181`，目录 `/Users/lanmao/.codex/worktrees/public-auth-ops/lexi-study`，分支 `codex/public-auth-ops`）：在线改密、可选邀请码注册与服务端 CLI 管理员重置口令；
+- B `public-security-edge`（端口 `42182`，目录 `/Users/lanmao/.codex/worktrees/public-security-edge/lexi-study`，分支 `codex/public-security-edge`）：IP + 账号双层限流、生产安全响应头与 `/api/health` 探针；
+- C `public-launch-pages`（端口 `42183`，目录 `/Users/lanmao/.codex/worktrees/public-launch-pages/lexi-study`，分支 `codex/public-launch-pages`）：AI 公开状态开关（`auto` / `coming-soon` / `hidden` / `enabled`）与公开 `/privacy` 隐私数据说明页；
+- D `public-ops-kit`（端口 `42184`，目录 `/Users/lanmao/.codex/worktrees/public-ops-kit/lexi-study`，分支 `codex/public-ops-kit`）：生产备份校验/轮转脚本与 Mac mini Cloudflare Tunnel + Linux 迁移通用部署模板与手册（`docs/DEPLOY.md`）。
+
+待四项均明确收尾并停写后，按 `C → A → B → D` 顺序独立归档复验并合并。此时尚无 `0.17.0` 代码验收。
