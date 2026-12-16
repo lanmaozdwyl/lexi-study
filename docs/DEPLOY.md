@@ -166,6 +166,25 @@ curl -fsS https://lexi.example.com/api/health
 3. 核对响应 `Set-Cookie` 包含 `HttpOnly`、`SameSite=Lax` 与 `Secure`；
 4. 完成 1 题作答并刷新页面确认进度持久化；随后如有必要清理临时测试账号数据。
 
+### 3.3 邀请制试用的公网检查与中国大陆手机验收
+
+已获准使用测试域名时，把下方示例替换成该站的 HTTPS 根地址。在站点之外的网络也跑一次。同一台 Mac 的解析、代理和出口可能与用户手机不同。
+
+```bash
+npm run check:public -- https://lexi.example.com
+# 新域名等待解析期间可选，每轮失败后间隔 15 秒，最多约 8 分钟
+npm run check:public -- https://lexi.example.com --wait
+```
+
+[检查脚本](../scripts/verify-public-access.mts) 只发送匿名 GET，保留证书校验，不跟随重定向。依次检查健康与 SQLite、HSTS、接口禁缓存、匿名账号和邀请码策略、词舟学习页及其引用的一份本站 JS。每次请求限时 15 秒，打印各项耗时，失败时退出码为 1。它不创建隧道、不注册账号，也不执行页面脚本。开放注册的站点会因邀请策略不匹配而失败。
+
+1. 临时测试使用独立空库、邀请码和 AI 筹备模式。只将临时入口指向隔离测试端口，保持主站和正式转发配置不变。先让入口仅返回随机校验值，确认手机和电脑读到同一值后再接测试站。核对 `LEXI_APP_ORIGIN`、构建时的 HTTPS 配置与运行时域名一致。免费网址可能更换，旧地址失效时先查隧道日志，停止向旧地址提交表单。
+2. 隧道客户端显示已连接后，检查域名能否解析。如果返回 NXDOMAIN，保留同一个连接，稍后复查域名、解析和证书。接口异常时核对源站日志，避免将提供商的错误页算作成功。不要用忽略证书、修改 hosts 或 USB 反向代理的结果代替公网测试。
+3. 用移动数据打开 `/study`，记录从打开到可以选答案的时间，答一道题，进入 `/account` 确认邀请码框，返回学习核对进度。记录地区、运营商、网络类型、浏览器和异常，避免记录凭据或个人信息。固定域名试用前，应覆盖不同地区的移动、联通、电信和家庭宽带，在不同时段分别检查首次打开与再次打开。账号同步、安装与离线恢复单独验收。
+4. 测完停掉临时入口、转发和测试站，检查临时端口、进程、手机映射与测试库，清除临时配置。保留脱敏结果，不在交接中写入临时地址、邀请码或隧道密钥。
+
+[Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 无在线率保证，[localhost.run 免费地址](https://localhost.run/docs/faq/) 会轮换。两者仅用于短时测试。面向中国大陆长期提供服务，优先评估固定域名和大陆云主机，提前与服务商确认[备案要求](https://help.aliyun.com/zh/icp-filing/basic-icp-service/support/for-the-record-process-faq)。如计划使用 [Cloudflare 中国网络](https://developers.cloudflare.com/china-network/get-started/)，需单独核对企业订阅和接入条件。
+
 ---
 
 ## 4. 每日自动备份、只读核验与异地同步
