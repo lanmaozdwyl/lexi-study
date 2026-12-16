@@ -58,7 +58,7 @@ export const BROWSER_COMPAT_SCRIPT = [
   '  title.appendChild(document.createTextNode("当前浏览器内核较旧，可能导致页面持续加载或无法正常学习"));',
   '  var advice = document.createElement("p");',
   '  advice.setAttribute("style", "box-sizing:border-box;margin:0 0 4px 0;font-size:13px;line-height:1.55;color:#4a3419;word-wrap:break-word;overflow-wrap:break-word;");',
-  '  advice.appendChild(document.createTextNode("建议升级当前应用，或复制网址改用系统自带浏览器、新版 Chrome、Edge、Safari 打开。"));',
+  '  advice.appendChild(document.createTextNode("请升级当前应用，或复制网址到新版 Chrome、Edge 或 Safari 打开。系统自带浏览器也可能过旧。如有待同步记录，请保留原浏览器数据。"));',
   '  var detail = document.createElement("p");',
   '  detail.setAttribute("style", "box-sizing:border-box;margin:0;font-size:12px;line-height:1.5;color:#6b4c24;word-wrap:break-word;overflow-wrap:break-word;");',
   '  detail.appendChild(document.createTextNode("缺失能力：" + missing.join("、")));',

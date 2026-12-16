@@ -227,7 +227,25 @@ export function AccountPage() {
         </div>}
         {error && <p className="auth-error" role="alert">{error}</p>}{notice && <p className="auth-notice" role="status">{notice}</p>}
       </section>
-      <aside className="account-aside"><article className="panel"><Cloud size={23} /><h2>换个设备，继续积累。</h2><p>用手机打开这台 Mac mini 的网站地址，登录同一个账号，即可读取单词进度、错题和复习计划。</p><div className="account-steps"><span><i>1</i>电脑与手机连接同一 Wi-Fi</span><span><i>2</i>手机打开服务器的局域网地址</span><span><i>3</i>登录同一账号，继续学习</span></div></article><article className="account-note"><ShieldCheck size={18} /><div><strong>记录保存在你的网站服务器</strong><p>密码经过加盐哈希处理，不会保存明文。断网时答题先暂存在当前浏览器，恢复连接后自动补传。已登录可在账号页在线修改密码；暂不提供自助找回密码，如需重置请联系管理员通过服务端工具处理。详见 <Link href="/privacy" prefetch={false}>隐私与数据说明</Link>。</p></div></article></aside>
+      <aside className="account-aside">
+        <article className="panel">
+          <Cloud size={23} />
+          <h2>换个设备，继续积累。</h2>
+          <p>登录后，已同步的学习进度、错题和复习计划可以在其他设备上继续使用。离线词书需要在新设备上重新准备。</p>
+          <div className="account-steps">
+            <span><i>1</i>原设备联网，确认显示“已同步”</span>
+            <span><i>2</i>在新设备打开同一个词舟站点</span>
+            <span><i>3</i>选择“已有账号”，登录同一账号</span>
+          </div>
+        </article>
+        <article className="account-note">
+          <ShieldCheck size={18} />
+          <div>
+            <strong>记录保存在词舟服务器上</strong>
+            <p>密码经过加盐哈希处理，不会保存明文。断网时答题先暂存在当前浏览器，恢复连接后自动补传。已登录可在账号页在线修改密码；暂不提供自助找回密码，如需重置请联系管理员通过服务端工具处理。详见 <Link href="/privacy" prefetch={false}>隐私与数据说明</Link>。</p>
+          </div>
+        </article>
+      </aside>
     </div>
   </div>;
 }

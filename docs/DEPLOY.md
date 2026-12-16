@@ -49,26 +49,18 @@
    mkdir -p -m 755 /path/to/lexi-prod-app
    mkdir -p -m 700 /path/to/lexi-prod-data
    mkdir -p -m 700 /path/to/lexi-prod-logs
-   mkdir -p -m 700 /path/to/offsite-backups/lexi-study
    ```
 
 ### 2.3 构建独立生产发布包与配置环境变量
 
-从已验收的发版提交导出独立源码到 `/path/to/lexi-prod-app`（例如使用 `git archive` 解压到干净目录），安装依赖并执行生产构建：
+从已验收的提交导出独立源码到空的 `/path/to/lexi-prod-app`。**先配置，再构建。** 词舟在构建时决定是否生成 HSTS 响应头，并将公开联系方式写入静态隐私页。仅在启动时修改环境变量可能导致页面仍显示旧信息。检查没有其他 `.env*` 文件或上级进程中的同名变量覆盖本次配置。
 
 ```bash
 cd /path/to/lexi-prod-app
 npm ci --no-audit --no-fund
-npm run build
-```
-
-> 说明：生产构建阶段需要 TypeScript 与 Tailwind 等构建工具，请在独立发布目录执行完整 `npm ci --no-audit --no-fund && npm run build`。
-
-复制环境变量模板并填写实际配置（权限必须设为 `0600`）：
-
-```bash
-cp deploy/.env.production.example /path/to/lexi-prod-app/.env.production
-chmod 600 /path/to/lexi-prod-app/.env.production
+# 首次发布才复制模板。升级时沿用审核后的私有配置。
+test -e .env.production || install -m 600 deploy/.env.production.example .env.production
+node -p "process.execPath"
 ```
 
 重点配置项说明（完整列表见 [deploy/.env.production.example](../deploy/.env.production.example)）：
@@ -80,7 +72,7 @@ chmod 600 /path/to/lexi-prod-app/.env.production
 | `LEXI_DATA_DIR` | `/path/to/lexi-prod-data` | 独立数据目录绝对路径 |
 | `LEXI_APP_ORIGIN` | `https://lexi.example.com` | 公网 HTTPS 完整来源，用于同源校验与 `Secure` Cookie |
 | `LEXI_TRUST_PROXY` | `cloudflare` | 经由 Cloudflare Tunnel 转发时配置；按集成版代理规则解析真实客户端标识 |
-| `LEXI_INVITE_CODES` | `EXAMPLE-CODE-01,EXAMPLE-CODE-02` | 可选首发邀请码（逗号分隔），用于小范围受控开放注册 |
+| `LEXI_INVITE_CODES` | 仅保存在本机的随机邀请码 | 首次试用替换全部示例码，多个码用英文逗号分隔。留空、仅有分隔符或未配置会开放注册 |
 | `LEXI_AI_PUBLIC_MODE` | `coming-soon` | 公网 AI 点评尚未开放时保持 `coming-soon`；设为 `hidden` 时桌面侧栏与移动端“更多”菜单隐藏 AI 入口，且接口返回 `503 AI_DISABLED` |
 | `LEXI_SUPPORT_CONTACT` | `ops-placeholder@lexi.example.com` | 公开页 `/privacy` 展示的运维联系占位（静态页在 `next build` 构建期读取，变更后需重新构建） |
 | `LEXI_RATE_LIMIT_*_MAX` | 默认 `120`/`20`/`40`/`20` | 可选限流阈值覆盖：`LEXI_RATE_LIMIT_PROGRESS_MAX`（每分钟）、`LEXI_RATE_LIMIT_SIGNUP_MAX`、`LEXI_RATE_LIMIT_LOGIN_MAX`、`LEXI_RATE_LIMIT_PASSWORD_MAX`（每 15 分钟） |
@@ -88,10 +80,18 @@ chmod 600 /path/to/lexi-prod-app/.env.production
 | `LEXI_BACKUP_KEEP` | `14` | 仅保留最近 14 份时间戳备份及同名旁文件 |
 | `LEXI_OFFSITE_BACKUP_DIR` | `/path/to/offsite-backups/lexi-study` | 可选外接磁盘、NAS 或云盘本地同步目录 |
 
+填完实际值后确认权限，并在发布目录构建。访问源只填协议、域名及必要的端口，不带路径、尾斜杠或查询参数。测试和正式部署分开构建，不能直接复用 HTTP 预览的 `.next`。配置使用明确的字面值，更换访问源或公开联系方式后需重新构建。
+
+```bash
+chmod 600 .env.production
+npm run build
+```
+
 ### 2.4 配置 `launchd` 应用服务与 Cloudflare Tunnel
 
 1. **配置应用守护进程**：
-   复制 [deploy/macos/com.lexi-study.app.plist.example](../deploy/macos/com.lexi-study.app.plist.example) 至 `~/Library/LaunchAgents/com.lexi-study.app.plist`（如需开机未登录即启动可放 `/Library/LaunchDaemons/` 并指定独立运行账户），替换所有 `/path/to/...` 与 `lexi.example.com` 占位符，保持权限 `0600`：
+   复制 [应用模板](../deploy/macos/com.lexi-study.app.plist.example) 至 `~/Library/LaunchAgents/com.lexi-study.app.plist`。替换工作目录和日志路径，把首个启动参数改成前面查到的 Node 绝对路径。该模板在用户登录后运行，使用同一份 `.env.production`。从旧模板升级时移除重复的 `LEXI_*` 项，特别是域名和数据路径。保持文件权限 `0600`。
+
    ```bash
    chmod 600 ~/Library/LaunchAgents/com.lexi-study.app.plist
    launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.lexi-study.app.plist
@@ -100,6 +100,8 @@ chmod 600 /path/to/lexi-prod-app/.env.production
    ```bash
    lsof -nP -iTCP:3100 -sTCP:LISTEN
    ```
+
+   **先完成第 3 节的本机检查，再启动隧道。** 若隐私页显示旧联系方式、未启用邀请码或缺失 HSTS，先纠正配置并重新构建。
 
 2. **配置 Cloudflare Tunnel**：
    登录并创建隧道（仅一次性初始化）：
@@ -121,13 +123,36 @@ chmod 600 /path/to/lexi-prod-app/.env.production
 
 ## 3. 开服前后验证与日常检查
 
-### 3.1 `/api/health` 健康探针验证
+### 3.1 在隔离副本演练 HTTPS 注册、离线补传与换设备
+
+在本地仓库根目录运行。需要 Node 22.6+、OpenSSL、Chrome 及 Playwright，离线安装需先备好 npm 缓存。将下面的路径换成本机对应位置。只测试导出的提交，未保存改动不会进入归档。
+
+```bash
+set -e
+root="$(mktemp -d /tmp/lexi-https-XXXXXX)"
+mkdir "$root/site"
+git archive HEAD | tar -xf - -C "$root/site"
+(
+  cd "$root/site"
+  npm ci --offline --no-audit --no-fund
+  export LEXI_PWA_PLAYWRIGHT=/path/to/node_modules/playwright
+  export LEXI_PWA_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  node tests/https-launch-browser.mjs
+)
+```
+
+[验收脚本](../tests/https-launch-browser.mjs) 要求全新临时目录，按模板生成测试配置、独立 SQLite 和一次性证书。在独立 Chrome 进程中把 `lexi.test` 映射到回环地址，只信任本次证书的公钥例外，不修改系统信任设置。两份浏览器会话分别负责触屏答题和核对服务端记录。验证 HSTS、联系方式、无邀请码拒绝、有邀请码注册、Cookie、AI 关闭、断网重开与续答、补传一次、导出一致、改密撤销其他会话和退出。结束时关闭测试进程，移除临时配置、证书和库，保留构建副本。仍需在真实域名和手机上验证证书、可达性、安装及断网重开。
+
+### 3.2 `/api/health` 健康探针验证
 
 在服务启动后（以及 Cloudflare DNS 生效后），分别在**本机回环**和**公网 HTTPS 入口**执行探针检查：
 
 ```bash
-# 1. 本机回环探针（不经过公网代理）
+# 1. 本机检查。健康探针须返回两个 ok，内测账号配置须有 inviteRequired=true。
 curl -fsS http://127.0.0.1:3100/api/health
+curl -fsS http://127.0.0.1:3100/api/account
+curl -fsS -D - -o /dev/null http://127.0.0.1:3100/privacy | grep -i '^strict-transport-security:'
+# 另打开 http://127.0.0.1:3100/privacy 核对管理员联系方式
 
 # 2. 公网 HTTPS 探针（经过 Cloudflare Tunnel）
 curl -fsS https://lexi.example.com/api/health
@@ -174,7 +199,7 @@ node --experimental-default-type=module --experimental-strip-types \
 3. 若设置了 `LEXI_OFFSITE_BACKUP_DIR`（如外接移动硬盘挂载路径、NAS 路径或网盘本地同步目录），使用 `rsync --ignore-existing`（或 `cp -np`）将最新 `.sqlite` 与 `.sha256` **不覆盖**同步到异地目录，并对异地副本再次执行 `verify-backup.mts --require-checksum`；任一步骤失败均返回非零退出码。
 
 部署定时任务：
-1. 复制 [deploy/macos/com.lexi-study.backup.plist.example](../deploy/macos/com.lexi-study.backup.plist.example) 至 `~/Library/LaunchAgents/com.lexi-study.backup.plist`，替换全部路径；
+1. 复制 [备份模板](../deploy/macos/com.lexi-study.backup.plist.example) 至 `~/Library/LaunchAgents/com.lexi-study.backup.plist`。备份任务独立执行，不会读取 Next 的环境文件。将 `NODE_BIN` 设为应用使用的 Node 绝对路径，核对 `LEXI_APP_DIR`、`LEXI_DATA_DIR` 与服务一致，并确认保留份数。默认只做本机备份，确认外部目标后再启用模板中注释的 `LEXI_OFFSITE_BACKUP_DIR`。
 2. 载入并手动试跑一次验证日志正常：
    ```bash
    chmod 600 ~/Library/LaunchAgents/com.lexi-study.backup.plist
@@ -301,8 +326,9 @@ curl -fsS https://lexi.example.com/api/health
      sudo chown -R lexi:lexi /var/lib/lexi-study
      ```
 2. **在 VPS 部署应用与生产配置**：
-   - 将发布版源码部署到 `/opt/lexi-study/current`，安装依赖并执行 `npm run build`。
+   - 将发布版源码部署到 `/opt/lexi-study/current`，安装依赖。
    - 复制 `deploy/.env.production.example` 为 `/etc/lexi-study/env.production`（属主 `root:lexi`，权限 `0640`），设 `LEXI_DATA_DIR=/var/lib/lexi-study`、`LEXI_APP_ORIGIN=https://lexi.example.com`；若撤掉 Cloudflare 直连 Caddy/Nginx，相应调整或移除 `LEXI_TRUST_PROXY=cloudflare`。
+   - 确认生产配置后，在发布目录以同一份配置构建，例如 `node --env-file=/etc/lexi-study/env.production node_modules/next/dist/bin/next build`。
 3. **停服 Mac mini 并迁移单文件快照**：
    - 在 Mac mini 按第 5 节“步骤 1–2”停服并生成最终 `.sqlite` 与 `.sha256`；
    - 将最终备份文件与 `.sha256` 通过 `scp`/`rsync` 传到 VPS 临时目录，用 `verify-backup.mts --require-checksum` 核验无误后复制到 `/var/lib/lexi-study/lexi.sqlite`（属主 `lexi:lexi`，权限 `0600`）。

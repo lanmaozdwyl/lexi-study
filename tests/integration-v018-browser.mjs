@@ -187,7 +187,7 @@ try {
         Storage.prototype.setItem = orig;
         delete window.__restoreSetItem;
       };
-      Storage.prototype.setItem = function (key, value) {
+      Storage.prototype.setItem = function (key) {
         if (String(key).startsWith("lexi-offline-book-v1:")) {
           throw new DOMException("Simulated quota full", "QuotaExceededError");
         }

@@ -216,7 +216,8 @@ test("missing AbortSignal.timeout or structuredClone renders accessible notice a
   const text = aside.textContent;
   assert.match(text, /当前浏览器内核较旧/);
   assert.match(text, /升级当前应用/);
-  assert.match(text, /系统自带浏览器/);
+  assert.match(text, /系统自带浏览器也可能过旧/);
+  assert.match(text, /保留原浏览器数据/);
   assert.match(text, /Chrome.*Edge.*Safari/);
   assert.match(text, /AbortSignal\.timeout/);
   assert.match(text, /structuredClone/);

@@ -4,7 +4,7 @@
   词舟（Lexi Study）macOS launchd 每日定时备份与异地同步模板
   说明：
   1. 每日凌晨 03:15 执行一次：在线备份 + SHA-256 校验文件 + 旧备份轮转 + 只读核验 + 可选异地同步。
-  2. 复制并替换所有 /path/to/... 占位路径，确保日志目录存在且权限为 0700。
+  2. 替换所有占位路径和 NODE_BIN，确保日志目录存在且权限为 0700。
   3. 严禁将 LEXI_DATA_DIR 指向开发源码目录或临时演练目录。
 -->
 <plist version="1.0">
@@ -25,14 +25,18 @@
   <dict>
     <key>PATH</key>
     <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>NODE_BIN</key>
+    <string>/opt/homebrew/bin/node</string>
     <key>LEXI_APP_DIR</key>
     <string>/path/to/lexi-prod-app</string>
     <key>LEXI_DATA_DIR</key>
     <string>/path/to/lexi-prod-data</string>
     <key>LEXI_BACKUP_KEEP</key>
     <string>14</string>
+    <!-- 有已挂载且已授权的异地目标时才启用。
     <key>LEXI_OFFSITE_BACKUP_DIR</key>
     <string>/path/to/offsite-backups/lexi-study</string>
+    -->
   </dict>
 
   <key>StartCalendarInterval</key>
