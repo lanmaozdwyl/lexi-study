@@ -841,3 +841,7 @@ D 主题与状态交集、原序和账号边界已实现，专项 7/7，待生�
 D 首轮通用与七套串行浏览器通过，已修窄屏焦点框和文字大小，待从此版复验。
 
 D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏览器通过。42114 已释放。见[报告](docs/parallel/book-topics.md)。
+
+## 0.16.0 B · book-mastery 开工
+
+2026-12-15 在 `/Users/lanmao/.codex/worktrees/book-mastery/lexi-study`（分支 `codex/book-mastery`，基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`）开工，临时根 `/tmp/lexi-book-mastery.IBEq7i`，预留 `127.0.0.1:42152`。任务记录位于 [docs/parallel/book-mastery.md](docs/parallel/book-mastery.md)。已核对工作树干净及主仓库三项只读文件 SHA-256 一致，尚未安装依赖或改动代码。下一步提交初始化记录后离线安装并阅读相关指南与现有统计模块。
