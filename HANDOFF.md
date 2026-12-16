@@ -845,3 +845,5 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 ## 0.16.0 B · book-mastery 开工
 
 2026-12-15 在 `/Users/lanmao/.codex/worktrees/book-mastery/lexi-study`（分支 `codex/book-mastery`，基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`）开工，临时根 `/tmp/lexi-book-mastery.IBEq7i`，预留 `127.0.0.1:42152`。任务记录位于 [docs/parallel/book-mastery.md](docs/parallel/book-mastery.md)。已核对工作树干净及主仓库三项只读文件 SHA-256 一致，尚未安装依赖或改动代码。下一步提交初始化记录后离线安装并阅读相关指南与现有统计模块。
+
+窗口 B 已完成 `lib/book-mastery.ts`、`components/book-mastery/`、接入 `components/study-stats.{tsx,module.css}` 及单测/浏览器脚本初版；工作树内通用检查全通过（`npm test` 293/293、专项 `book-mastery.test.ts` 4/4、`lint`、`build` 52/52、`tsc`、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`）。下一步提交当前功能代码后导出至 `/tmp/lexi-book-mastery.IBEq7i/site` 并在 `127.0.0.1:42152` 执行 7 套串行 Chrome 159 验收。

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useReducer, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarClock, ChartNoAxesColumn, ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarClock, ChartNoAxesColumn, ChevronDown, RotateCcw } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
+import { bookMastery } from "@/lib/book-mastery";
 import { dueBreakdown, nextReviewChange } from "@/lib/due-breakdown";
-import { catalogBooks, catalogWords } from "@/lib/study-catalog";
-import { dateKey, getBookStats, getProgressStats, type StudyProgress } from "@/lib/study-engine";
+import { catalogWords } from "@/lib/study-catalog";
+import { dateKey, getProgressStats, type StudyProgress } from "@/lib/study-engine";
 import { reviewPlan, studyAction, studyHistory } from "@/lib/study-insights";
 import { useStoredProgress } from "@/lib/study-progress";
+import { BookMasteryList } from "./book-mastery/book-mastery-list";
 import { DueGroup } from "./due-breakdown/due-group";
 import { usePracticeOwner } from "./focus-practice/session";
 import { SpellingRecords } from "./spelling-records";
@@ -69,7 +71,7 @@ function Report({ progress }: { progress: StudyProgress }) {
   const words = new Map(catalogWords(progress, false).map(word => [word.id, word]));
   const known = new Set(catalogWords(progress).map(word => word.id));
   const due = new Set([...current, ...later]);
-  const books = catalogBooks(progress).sort((a, b) => Number(b.id === progress.activeWordbook) - Number(a.id === progress.activeWordbook));
+  const mastery = bookMastery(progress, now);
   const nextTime = plan.next && new Intl.DateTimeFormat("zh-CN", {
     month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
   }).format(new Date(plan.next));
@@ -188,16 +190,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           <Link href="/wordbooks" className="text-link">管理词书<ArrowRight size={14} /></Link>
         </div>
         <p className={styles.hint}>下方只列在用词书。多本体验词书共用的词条，在跨词书复习中只出现一次。</p>
-        {books.map(book => {
-          const { learned, wordCount, percent } = getBookStats(progress, book.id);
-          return <Link className={styles.book} key={book.id} href={"/wordbooks/" + book.id}>
-            <strong>{book.name}{book.id === progress.activeWordbook && <small>当前</small>}</strong>
-            <span>已学 {learned} / {wordCount}</span>
-            <div className="progress-track"><span style={{ width: percent + "%" }} /></div>
-            <span>到期 {book.wordIds.filter(id => due.has(id)).length} 词</span>
-            <ChevronRight size={15} />
-          </Link>;
-        })}
+        <BookMasteryList key={dateKey(now)} books={mastery} words={words} />
       </section>
     </div>
   );
