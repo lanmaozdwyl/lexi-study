@@ -4,7 +4,7 @@
 
 ## 0.16.0 已完成集成与本机验收 · 2026-12-16
 
-[分工、集成与中断接手](docs/parallel/v0.16-prompts.md) · [集成进度](docs/parallel/integration.md#v016-start) · [最终验收](docs/parallel/integration.md#v016-final)
+[分工、集成与中断接手](docs/parallel/v0.16-prompts.md) · [集成进度](docs/parallel/integration.md#v016-start) · [最终验收](docs/parallel/integration.md#v016-final) · [下一轮 0.17.0 提示词](docs/parallel/v0.17-prompts.md)
 
 本轮结合安卓真机验收反馈与持续审校需求，重点优化旧浏览器降级说明、移动端首屏空间、学习统计掌握度明细与三册 150 词人工审校记录汇总。四项均已纳入，沿用当前进度数据，保留原有学习、复习与同步协议，仅限本机验收；真机兼容复测与人工审校仍单独跟进。
 

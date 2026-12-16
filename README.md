@@ -4,7 +4,7 @@
 
 总体方向、参考网站和阶段验收见 [总体计划书](PLAN.md)；接手开发前先读 [项目交接](HANDOFF.md)，再核对代码和运行状态。
 
-[本轮验收与证据](docs/parallel/integration.md#v016-final) · [本轮 0.16.0 任务书](docs/parallel/v0.16-prompts.md)
+[本轮验收与证据](docs/parallel/integration.md#v016-final) · [本轮 0.16.0 任务书](docs/parallel/v0.16-prompts.md) · [0.17.0 分工提示词（未建树）](docs/parallel/v0.17-prompts.md)
 
 ## 与 Codex 配合
 
