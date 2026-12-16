@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
-import { findSession, getDatabase } from "./database";
+import { cookies } from "next/headers.js";
+import { NextResponse } from "next/server.js";
+import { findSession, getDatabase } from "./database.ts";
 
 // Ports on the same loopback host share cookies. Only isolated local previews
 // opt in. The default name must keep existing installations signed in.
@@ -10,13 +10,24 @@ const previewPort = process.env.LEXI_ISOLATED_PREVIEW === "1"
 export const SESSION_COOKIE = previewPort ? "lexi_preview_" + previewPort : "lexi_session";
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
+  retryAfter?: number;
+  constructor(status: number, message: string, retryAfter?: number) {
+    super(message);
+    this.status = status;
+    this.retryAfter = retryAfter;
+  }
 }
 export function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 export function failure(error: unknown) {
-  if (error instanceof ApiError) return json({ error: error.message }, error.status);
+  if (error instanceof ApiError) {
+    const response = json({ error: error.message }, error.status);
+    if (error.retryAfter !== undefined && Number.isFinite(error.retryAfter)) {
+      response.headers.set("Retry-After", String(error.retryAfter));
+    }
+    return response;
+  }
   console.error("Account API failed:", error instanceof Error ? error.message : "Unknown error");
   return json({ error: "服务暂时不可用，请稍后再试。" }, 503);
 }
