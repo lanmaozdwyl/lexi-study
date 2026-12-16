@@ -1547,3 +1547,16 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
   - 窗口 C `content-patch-preview`（端口 `42203`，`/Users/lanmao/.codex/worktrees/content-patch-preview/lexi-study`）：三册 150 词与 11 候选审校修订对照离线单 HTML 预览包与补丁草案工具（6 源文件 + 5 源文件双锚定 SHA-256，严禁自动改写正式库）。
   - 窗口 D `offline-quota-guard`（端口 `42204`，`/Users/lanmao/.codex/worktrees/offline-quota-guard/lexi-study`）：`/wordbooks#offline` 本机存储占用估算、高占比/受限安全引导与待同步队列保护。
   - 协调窗口 `integration-v0.18`（预览端口 `42205`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`）：四项独立归档复验、按 `C → A → B → D` 暂存复验合并、`0.18.0` 公共集成、52 套 Chrome 159、7 项离线工具、WKWebView、恢复演练与 10 段升级回归。
+
+<a id="v018-review"></a>
+### 2026-12-16 · 四分支停写审阅与独立归档复验（`history17` 与 `reviewC/A/B/D`）
+
+确认 A、B、C、D 全部停写、无未提交改动、共同基线均为 `b636391d406d3fb5dba91eb5be01177a6de7570f`、无越界改动且四外壳 SHA-256 与基线完全一致后，在 `/tmp/lexi-integration-v0.18.A8d39j` 完成独立归档复验（端口 `42207–42211` 测后均已释放）：
+
+- **`history17`（`b636391d406d3fb5dba91eb5be01177a6de7570f`，构建 `aqTGS-UvrQPmTpqyRZK-z`，端口 `42207`）**：原版 `tests/integration-v017-browser.mjs` 一次通过。
+- **C `content-patch-preview`（`658b4a845fcac60098ed328e0cf24e0c3be6f5a4`，`reviewC`，构建 `cRHB7g8wGLlsGH3pyQ5k3`）**：`npm test` **343/343**、`content-patch-preview.test.ts` **9/9**、`lint`、`54/54` 构建、`tsc`、五项 `test:*`（模拟 AI）全通过；全部 **7 项**离线工具（含新增 `content-patch-preview` 产出 `/tmp/lexi-content-patch-preview.xKKNJf/content-patch-preview.html`）独立生成、7 轮 `--check-build` 隔离扫描（`1138` 项）与 7 套离线浏览器脚本（含 `content-patch-preview-browser.mjs` A4 PDF `76/7/2` 页、最小边距 `[14.02, 14.04, 13.83, 138]` mm）全通过，外壳 `4/4` 一致。
+- **A `export-restore-preview`（`5dd0822eab8ff9ebdf5d28b8c89e8505db01da81`，`reviewA`，构建 `5rrTc43iuwpKPd3dtx3PP`，端口 `42209`）**：`npm test` **338/338**、`export-restore-preview.test.ts` **4/4**、通用检查全通过；串行 Chrome 159 通过 6 套脚本（`export-restore-preview`、`export-check`、`export-compare`、`offline-export`、`queue-observer`、`integration-v017`），`24/24` 行外壳 SHA-256 一致。
+- **B `study-shortcuts-mobile`（`e9fc3613a0cc52e69bd086c9464ff3a308d146ab`，`reviewB`，构建 `zY_bWvB3dpC2jwFItHUZg`，端口 `42210`）**：`npm test` **338/338**、`study-shortcuts-mobile.test.ts` **4/4**、通用检查全通过；串行 Chrome 159 通过 11 套脚本（`study-shortcuts-mobile`、`study-framework`、`study-reports`、`mobile-offline`、`install-banner`、`integration-v010`/`v012`/`v014`/`v015`/`v016`/`v017`），`44/44` 行外壳 SHA-256 一致。
+- **D `offline-quota-guard`（`55bd605a72da37ee68323eb1d0f0423c986909e5`，`reviewD`，构建 `CCr0lwW-pEQ3VnI2tUUES`，端口 `42211`）**：`npm test` **340/340**、`offline-quota-guard.test.ts` **6/6**、通用检查全通过；串行 Chrome 159 通过 7 套脚本（`offline-quota-guard`、`offline-study`、`offline-export`、`mobile-offline`、`device-readiness`、`queue-observer`、`integration-v017`）及独立副本 `reviewD-pwa` 中的 `pwa-browser.mjs`（`LEXI_V4_PUBLIC=/tmp/lexi-integration-v0.18.A8d39j/v4pub/public`），`28 + 4` 行外壳 SHA-256 一致。
+
+四项全部符合准入条件，现按 **C → A → B → D** 顺序执行暂存树复验与双亲合并。

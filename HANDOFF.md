@@ -1,5 +1,15 @@
 # 词舟项目交接
 
+## 0.18.0 · 完成四分支独立复验（reviewC / A / B / D） · 2026-12-16
+
+已完成 `history17`（`b636391`，`aqTGS-UvrQPmTpqyRZK-z`）与四项独立归档复验（`/tmp/lexi-integration-v0.18.A8d39j/review{C,A,B,D}`）：
+- **C `content-patch-preview`（`658b4a8`）**：`cRHB7g8wGLlsGH3pyQ5k3`，`343/343` + `9/9`，7 项离线工具与隔离扫描及 7 套浏览器/PDF 核验全通过；
+- **A `export-restore-preview`（`5dd0822`）**：`5rrTc43iuwpKPd3dtx3PP`，`338/338` + `4/4`，6 套 Chrome 159 全通过；
+- **B `study-shortcuts-mobile`（`e9fc361`）**：`zY_bWvB3dpC2jwFItHUZg`，`338/338` + `4/4`，11 套 Chrome 159 全通过；
+- **D `offline-quota-guard`（`55bd605`）**：`CCr0lwW-pEQ3VnI2tUUES`，`340/340` + `6/6`，7 套 Chrome + 独立副本 `pwa-browser` 全通过。
+
+主仓库 `main.sha` `3/3 OK`，全部临时端口 `42201–42211` 已释放，现按 **C → A → B → D** 顺序进入暂存树复验与双亲合并。
+
 ## 0.18.0 · 并行开窗准备就绪（体验与数据安全完善） · 2026-12-16
 
 - **集成分支与工作树**：`codex/integration-v0.18`（`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`），基线提交 `b636391d406d3fb5dba91eb5be01177a6de7570f`；临时根 `/tmp/lexi-integration-v0.18.A8d39j`。
