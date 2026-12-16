@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.16.0 · 已纳入 B · book-mastery
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeB 复验通过，单测 303/303。见[集成记录](docs/parallel/integration.md#v016-review)。下一步为 D。
+
 ## 0.16.0 · 已纳入 A · install-banner
 
 仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeA 复验通过，单测 299/299。见[集成记录](docs/parallel/integration.md#v016-review)。下一步为 B。
@@ -877,3 +881,11 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 - 通用验收通过：`npm test` 292/292、`tests/install-banner.test.ts` 3/3、`npm run lint`、`npm run build` 52/52、`tsc --noEmit`、`test:api`（端口 49943）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`。
 - 独立归档 `/tmp/lexi-install-banner.bbwU8j/site`（`BUILD_ID` `j9RZvgxYJk24ZDaUomzYn`）在 `127.0.0.1:42151` 串行通过 `pwa`、`offline-study`、`offline-export`、`mobile-offline`、`integration-v015`、`install-banner` 6 套 Chrome 159.0.8154.60（48/48 外壳 SHA-256 核对通过，关键截图已查看）。320/390px 安装条高度均收窄为 61px（`<= 76px`），按钮 `75×44px`，零横向溢出，`/study@390` 首屏底栏上方可见 3 个选项；触控及键盘 Tab+Enter/Space 关闭后同会话跳转/刷新保持隐藏、新上下文恢复显示；离线/联网/等待更新抑制叠加。
 - `42151` 服务已停止释放（`lsof` 无监听），`main.sha` 3/3 OK，**已停止开发写入**，待协调窗口独立审阅与集成。真实手机实机、Safari 与原生系统安装弹窗仍待实机验收。
+
+## 0.16.0 B · book-mastery 开工
+
+2026-12-15 在 `/Users/lanmao/.codex/worktrees/book-mastery/lexi-study`（分支 `codex/book-mastery`，基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`）开工，临时根 `/tmp/lexi-book-mastery.IBEq7i`，预留 `127.0.0.1:42152`。任务记录位于 [docs/parallel/book-mastery.md](docs/parallel/book-mastery.md)。已核对工作树干净及主仓库三项只读文件 SHA-256 一致，尚未安装依赖或改动代码。下一步提交初始化记录后离线安装并阅读相关指南与现有统计模块。
+
+窗口 B 已完成 `lib/book-mastery.ts`、`components/book-mastery/`、接入 `components/study-stats.{tsx,module.css}` 及单测/浏览器脚本初版；工作树内通用检查全通过（`npm test` 293/293、专项 `book-mastery.test.ts` 4/4、`lint`、`build` 52/52、`tsc`、`test:api`、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`）。下一步提交当前功能代码后导出至 `/tmp/lexi-book-mastery.IBEq7i/site` 并在 `127.0.0.1:42152` 执行 7 套串行 Chrome 159 验收。
+
+窗口 B（`book-mastery`）已完成本机验收并**已停止开发写入**。功能提交 `cd33509ed07cbdf431c34cc121788d80910f0843`，最终文档提交见 `git rev-parse codex/book-mastery`。独立归档 `/tmp/lexi-book-mastery.IBEq7i/site`（构建 `z4HMlRB062ZkKG8mwSTpQ`）通过 293/293 单测（含 `tests/book-mastery.test.ts` 4/4）、`lint`、52/52 构建、`tsc`、临时 API（52909）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`，以及 `127.0.0.1:42152` 下 7 套串行 Chrome 159（`study-framework`、`study-planner`、`due-breakdown`、`spelling-review`、`weekly-books`、`integration-v015`、`book-mastery`，56 次四外壳 SHA-256 核对一致，9 张 320/390/1280px 截图核对无溢出）。`42152` 服务已释放，主仓库 `main.sha` 3/3 OK，工作树干净。真实手机与 Safari 仍待后续实测。

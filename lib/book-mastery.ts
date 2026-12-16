@@ -1,0 +1,91 @@
+import { catalogBooks, catalogWords } from "./study-catalog.ts";
+import type { StudyProgress } from "./study-engine.ts";
+import { isFamiliarity, type Familiarity } from "./word-collection.ts";
+
+export type FamiliarityCounts = Record<Familiarity, number>;
+
+export type BookMasteryEntry = {
+  id: string;
+  name: string;
+  subtitle: string;
+  category: string;
+  active: boolean;
+  total: number;
+  percent: number;
+  learnedIds: string[];
+  unseenIds: string[];
+  mistakenIds: string[];
+  dueIds: string[];
+  favoriteIds: string[];
+  familiarity: FamiliarityCounts;
+  sharedCount: number;
+  sharedIds: string[];
+};
+
+/**
+ * Compute per-book mastery and review breakdowns for active (non-archived) books.
+ * Every metric is keyed strictly by real `word.id` so homographs stay independent
+ * while shared IDs across active books are counted in each book that includes them.
+ */
+export function bookMastery(progress: StudyProgress, now = new Date()): BookMasteryEntry[] {
+  const visibleIds = new Set(catalogWords(progress, false).map((word) => word.id));
+  const books = catalogBooks(progress, false).sort(
+    (a, b) => Number(b.id === progress.activeWordbook) - Number(a.id === progress.activeWordbook),
+  );
+  const membershipCount = new Map<string, number>();
+  const uniqueBookWords = books.map((book) => {
+    const ids = Array.from(new Set(book.wordIds)).filter((id) => visibleIds.has(id));
+    for (const id of ids) {
+      membershipCount.set(id, (membershipCount.get(id) ?? 0) + 1);
+    }
+    return { book, ids };
+  });
+
+  const dueCutoff = now.getTime();
+  return uniqueBookWords.map(({ book, ids }) => {
+    const learnedIds: string[] = [];
+    const unseenIds: string[] = [];
+    const mistakenIds: string[] = [];
+    const dueIds: string[] = [];
+    const favoriteIds: string[] = [];
+    const sharedIds: string[] = [];
+    const familiarity: FamiliarityCounts = { known: 0, unsure: 0, unknown: 0, unmarked: 0 };
+
+    for (const id of ids) {
+      const record = progress.words[id];
+      if (record) {
+        learnedIds.push(id);
+        if (record.mistaken) mistakenIds.push(id);
+        if (Date.parse(record.dueAt) <= dueCutoff) dueIds.push(id);
+      } else {
+        unseenIds.push(id);
+      }
+
+      const collection = progress.wordCollection?.[id];
+      if (collection?.favorite?.value) favoriteIds.push(id);
+      const rating = collection?.familiarity?.value;
+      familiarity[isFamiliarity(rating) ? rating : "unmarked"]++;
+
+      if ((membershipCount.get(id) ?? 0) > 1) sharedIds.push(id);
+    }
+
+    const total = ids.length;
+    return {
+      id: book.id,
+      name: book.name,
+      subtitle: book.subtitle,
+      category: book.category,
+      active: book.id === progress.activeWordbook,
+      total,
+      percent: total ? Math.round((learnedIds.length / total) * 100) : 0,
+      learnedIds,
+      unseenIds,
+      mistakenIds,
+      dueIds,
+      favoriteIds,
+      familiarity,
+      sharedCount: sharedIds.length,
+      sharedIds,
+    };
+  });
+}
