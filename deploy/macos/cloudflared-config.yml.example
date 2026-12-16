@@ -1,0 +1,26 @@
+# ==============================================================================
+# Cloudflare Tunnel (cloudflared) 配置模板（Mac mini 公网接入）
+# 用途：将公网 HTTPS 域名安全转发到本机回环 http://127.0.0.1:3100，路由器无需映射任何端口。
+# 使用前请复制为 ~/.cloudflared/config.yml（权限 0600）并替换以下全部占位符。
+# ==============================================================================
+
+# 通过 `cloudflared tunnel create lexi-study` 生成的隧道 UUID（占位符，勿提交真实 UUID）
+tunnel: 00000000-0000-0000-0000-000000000000
+
+# 隧道凭据 JSON 路径（创建隧道时自动生成；必须妥善保存，严禁提交到 Git）
+credentials-file: /path/to/home/.cloudflared/00000000-0000-0000-0000-000000000000.json
+
+# 可选：建议显式关闭不必要协议冲突或保留默认自动协商
+# protocol: quic
+
+ingress:
+  # 仅将正式公网域名转发至独立生产端口 127.0.0.1:3100（严禁指向开发目录或 3000 端口）
+  - hostname: lexi.example.com
+    service: http://127.0.0.1:3100
+    originRequest:
+      connectTimeout: 10s
+      noHappyEyeballs: true
+      noTLSVerify: false
+
+  # 兜底规则（Cloudflare 要求必须存在）：其余未匹配 Host 一律返回 404
+  - service: http_status:404
