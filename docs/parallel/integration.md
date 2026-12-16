@@ -1,6 +1,6 @@
 # 词舟集成记录
 
-当前见 [0.17.0 本机验收与预览](#v017-final)、[浏览器与打印](#v017-browser)、[升级与恢复](#v017-accepted)。历史进度见 [0.16.0 验收](#v016-final)、[0.15.0 验收](#v015-final)、[0.14.0 验收](#v014-final)、[0.13.0 验收与限制](#v013-final)、[0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
+当前见 [0.18.0 本机验收与预览](#v018-final)、[浏览器与打印](#v018-browser)、[升级与恢复](#v018-accepted)。历史进度见 [0.17.0 验收](#v017-final)、[0.16.0 验收](#v016-final)、[0.15.0 验收](#v015-final)、[0.14.0 验收](#v014-final)、[0.13.0 验收与限制](#v013-final)、[0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -1575,3 +1575,27 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 完成 `package.json` 与 `package-lock.json`（顶层与 `packages[""]`）升级至 `0.18.0`，将 `tests/integration-v017-browser.mjs` 第 205 行调整为动态读取 `package.json` 版本号（保留其余 46 套基线脚本与 `history17` 逐字节一致），并新增 `tests/integration-v018-browser.mjs` 与 `tests/upgrade-v018.mjs`。
 
 `smoke1` 归档（`f4aa8aa2ccd788ed003acfa03fa2fcc3bbdc2ce0`，构建 `rW3t3XFofy1oti5-kSneu`，端口 `42212`）通过 `npm test` **357/357**、`lint`、`54/54` 构建、`tsc`、五项 `test:*`（模拟 AI）、`content-patch-preview` 离线生成（`/tmp/lexi-content-patch-preview.bLybCg/content-patch-preview.html`）与隔离扫描（`1138` 项）+ 浏览器/PDF 核验、`export-restore-preview-browser`、`study-shortcuts-mobile-browser`、`offline-quota-guard-browser` 与 `integration-v017-browser`；仅新写 `tests/integration-v018-browser.mjs` 出现两次脚本时序定位问题（`smoke1` 第 153 行错等 `**/stats` 与 `smoke2` 第 162 行在 `useAccountSync` 完成前读取 `<select>`）。修正异步等待、折叠态 Tab 校验与 `/words/resilient` 差值后，于 `smoke2/site`（暂存树 `d15cdf7039a511cef2b0c34339483fa2ff0fcf6b`，端口 `42212`，构建 `F6nhyoCIv2W_WfV7Bz9ic`）复验全部通过：`npm test` **357/357**、`lint`、`54/54` 构建、`tsc`、五项 `test:*`、`integration-v018-browser`（四外壳 SHA-256 全部 `OK`，8 张 `v018-*.png` 截图已逐张核查）、`integration-v017-browser` 与 `upgrade-v018`（`0.17 → 0.18`，`/tmp/lexi-upgrade-018.y6zwtt`，`revision 9 → 11`），`42212` 已释放。下一步从本次候选功能提交独立归档执行 `accepted-final` 52 套全量终验与 `42205` 常驻预览。
+
+<a id="v018-browser"></a>
+### 2026-12-16 · 0.18.0 最终全量回归与浏览器/打印核验（`accepted-final`）
+
+从候选功能提交 `bfa43fe22a19f950afd6d6babdd41079978e8e96` 独立归档至 `/tmp/lexi-integration-v0.18.A8d39j/accepted-final/site`（生产构建 `2KFU2nIX9rUTSjeZizc3P`，`54/54` 静态/动态页面，临时端口 `127.0.0.1:42206` 测后已释放，`results` 共 `118` 行：其中 `116 PASS`，另 `2` 行为 `0.11→0.12` 与 `0.12→0.13` 历史未改脚本首跑偶发 `setOffline(true)` 异步补传竞态，紧随其后的原脚本 `recheck` 均一次通过）：
+
+- **自动化单测、专项与检查**：`npm test` **357/357**（`0` 失败、`0` 跳过）；**23 套**专项单测全通过（在 `0.17` 19 套基础上新增 `export-restore-preview` 4、`study-shortcuts-mobile` 4、`content-patch-preview` 9、`offline-quota-guard` 6，全部 `fail 0, skipped 0`）；`npm run lint`、`npm run build`（`54/54`）、`npx tsc --noEmit`、`test:api`（临时端口 `53563`）、`test:wordbooks`、`test:content`、`test:quality` 与本地模拟 `test:ai` 全通过。
+- **7 项离线文档与审校工具**：独立生成至 `/tmp/lexi-content-trial.9ojbXT`、`/tmp/lexi-trial-summary.UyZLJk`、`/tmp/lexi-review-packet.kM6FQU`、`/tmp/lexi-example-review.VFJDbe`、`/tmp/lexi-choice-review.239VEb`、`/tmp/lexi-review-ledger.uaO2tp`、`/tmp/lexi-content-patch-preview.cCCpQX`，7 轮隔离扫描全部通过（`isolation.log` 覆盖 server `1055` + public `13`，其余 6 项均扫描 `1138` 项）；A4 PDF 几何核验合计 **442 页**（`review-packet` `18` + `example-review` `108` + `choice-review` `152` + `review-ledger` `79` + `content-patch-preview` `85` [76+7+2]，最小边距 `13.83 mm`）。
+- **52/52 串行 Chrome 与解锁 WKWebView**：Chrome `159.0.8154.60` 串行全通过 **52 套**浏览器测试——`history17` 46 套原版逐字节一致基线脚本、`integration-v017`（仅第 205 行改为动态读取 `package.json` 版本号）、`export-restore-preview`、`study-shortcuts-mobile`、`content-patch-preview`、`offline-quota-guard` 与 `integration-v018`（`public-launch-pages` 使用独立新鲜库 `/tmp/lexi-launch-pages.XXXXXX/database`；`42206` 共享进程按测试环境配置 `LEXI_RATE_LIMIT_SIGNUP_MAX=500` / `LOGIN=500` / `PASSWORD=500` / `PROGRESS=1000`）；桌面解锁状态下（测前/测后 `Console, lock flag [(True, False)]`）原样通过 `tests/mobile-offline-webkit.swift`（`PASS WebKit offline shell, local fixture, 1 key, focus, storage and reload. No SW, Safari or device claim.`）；`accepted-final/verified` 共 `424` 行（`52 × 8 + 8`）全数匹配仓库四外壳 SHA-256。
+
+<a id="v018-accepted"></a>
+### 2026-12-16 · 0.18.0 运维模板校验、SQLite 恢复演练与 10 段升级
+
+- **部署模板与脚本校验**：`bash -n deploy/macos/backup-and-sync.sh` 与两份 macOS LaunchAgent `.plist` `plutil -lint` 全通过。
+- **两轮正式风格恢复演练**：`NODE_ENV=production` 于独立端口 `41984` 连跑 2 轮 `npx tsx scripts/verify-restore-drill.mts` 全通过（`/tmp/lexi-restore-drill.lt9ENd` 标签 `abafaaac` 耗时 `1189 ms`；`/tmp/lexi-restore-drill.k0HhLY` 标签 `aacaaaad` 耗时 `1088 ms`，`41984` 测后释放）。
+- **0.8 → 0.18 全部 10 段真实升级**：依次在历史独立构建上实升，`upgrade9`（`0.8→0.9`）、`upgrade10`（`0.9→0.10`）、`upgrade11`（`0.10→0.11`）、`upgrade12-recheck`（`0.11→0.12`）、`upgrade13-recheck`（`0.12→0.13`）、`upgrade14`（`0.13→0.14`）、`upgrade15`（`0.14→0.15`）、`upgrade16`（`0.15→0.16`）、`upgrade17`（`0.16→0.17`，`/tmp/lexi-upgrade-017.0RrDlQ`，`revision 9 → 11`）与 `upgrade18`（`0.17→0.18` 首次即过，临时库 `/tmp/lexi-upgrade-018.JVL7QC`，`revision 9 → 11`）全部通过，`upgrade-sha` `192` 行基线完全一致。
+
+<a id="v018-final"></a>
+### 2026-12-16 · 0.18.0 独立预览上线与核图验收
+
+- **独立展示进程**：从候选提交 `bfa43fe22a19f950afd6d6babdd41079978e8e96` 归档至 `/tmp/lexi-integration-v0.18.A8d39j/show/site`（构建 `RZNoNJyXMdspPtRxPIb1c`），由脱离会话的独立守护进程 **`PID 17967`**（`PPID=1`、`STAT=S`、`next-server v16.5.1`，`show/server-live.pid` = `17967`）监听 **`http://127.0.0.1:42205`**，启用 `LEXI_ISOLATED_PREVIEW=1`、`LEXI_DATA_DIR=/tmp/lexi-integration-v0.18.A8d39j/database`、`LEXI_AI_PUBLIC_MODE=coming-soon`。
+- **路由与现网复测**：`/`, `/privacy`, `/app`, `/wordbooks`, `/wordbooks/import`, `/mistakes`, `/stats`, `/reports`, `/account`, `/account/check-export`, `/sw.js`, `/manifest.webmanifest`, `/api/account`, `/api/health` 共 **14 路全部 HTTP `200`**（`show/http.log`）；对 `42205` 实跑 `tests/integration-v018-browser.mjs` 通过，四外壳 SHA-256 `4/4 OK`。
+- **验收截图（8 张已逐张核查）**：保存在 `data/preview-0180/`（`v018-app-390.png`、`v018-app-390-collapsed.png`、`v018-app-320-24px.png`、`v018-app-1280.png`、`v018-quota-390.png`、`v018-quota-1280.png`、`v018-restore-390.png`、`v018-restore-1280.png`），均清晰完整、无错位与横向溢出。
+- **未宣称与待办边界**：主仓库 `main`（`721b798`）及已有预览 `3000`/`41961`/`42035`/`42105`/`42115`/`42155`/`42185` 均未改动；尚未合入 `main`，尚未完成真实 Mac mini + Cloudflare Tunnel 域名实切、Android/iOS HTTPS 真机闭环测试（M2）、真人词书审校与真实 AI 模型接入（M3）。

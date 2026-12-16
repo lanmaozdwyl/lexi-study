@@ -1,5 +1,13 @@
 # 词舟项目交接
 
+## 0.18.0 · 本机验收通过（体验与数据安全完善） · 2026-12-16
+
+- **集成分支与工作树**：`codex/integration-v0.18`（`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`），基线为 `0.17.0`（`b636391d406d3fb5dba91eb5be01177a6de7570f`）；主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main` `721b798`，`main.sha` `3/3 OK`）与已有预览 `3000`/`41961`/`42035`/`42105`/`42115`/`42155`/`42185` 全程未改动。
+- **候选功能提交**：`bfa43fe22a19f950afd6d6babdd41079978e8e96`（按 `C content-patch-preview → A export-restore-preview → B study-shortcuts-mobile → D offline-quota-guard` 逐项双亲合并：`b51eb74`、`ba8bd7d`、`d36c785`、`433f733`，接入 `0.18.0`、动态 `integration-v017`、联合 `integration-v018` 与 `upgrade-v018`）。
+- **独立全量终验（`accepted-final`）**：`/tmp/lexi-integration-v0.18.A8d39j/accepted-final/site`（构建 `2KFU2nIX9rUTSjeZizc3P`，临时端口 `42206` 与 `41984` 已释放）全部通过：`npm test` **357/357**、**23 套**专项单测均 `0` 失败、`lint`、`54/54` 构建、`tsc`、五项 `test:*`（本地模拟 AI）、**7 项**离线工具独立生成与隔离扫描（1138 文件）、**442 页** A4 PDF 几何核验（18+108+152+79+85 页，最小边距 `13.83 mm`）、**52/52** 串行 Chrome 159、桌面解锁态 WKWebView（`424` 行壳校验一致）、`bash -n` 与 2 份 `.plist` `plutil -lint`、2 轮 `41984` 恢复演练（`1189 ms` / `1088 ms`）及 **`0.8 → 0.18` 全部 10 段真实升级**（其中 `0.11→0.12` 与 `0.12→0.13` 历史脚本首跑遇 `setOffline` 异步补传竞态后原脚本 `recheck` 通过；`0.17→0.18` 首跑即过）。
+- **本机 `0.18.0` 独立常驻预览**：[http://127.0.0.1:42205/app](http://127.0.0.1:42205/app)（守护进程 `PID 17967`、`PPID=1`、`STAT=S`，目录 `/tmp/lexi-integration-v0.18.A8d39j/show/site`，构建 `RZNoNJyXMdspPtRxPIb1c`，独立库 `/tmp/lexi-integration-v0.18.A8d39j/database`，`LEXI_AI_PUBLIC_MODE=coming-soon`）；14 路核心路由全部 HTTP `200`，对 `42205` 实跑 `tests/integration-v018-browser.mjs` 通过，8 张验收截图位于 `data/preview-0180/`。临时端口 `42201–42204`、`42206–42212`、`41984` 均已释放。
+- **未完成与下一步（M2 / M3）**：尚未合入 `main`，尚未完成真实 Mac mini + Cloudflare Tunnel 域名实切（参考 [docs/DEPLOY.md](docs/DEPLOY.md)）、Android/iOS HTTPS 真机闭环测试、真人词书审校与真实 AI 模型接入。
+
 ## 0.18.0 · 公共入口和 0.18.0 候选功能
 
 四项已按 **C → A → B → D** 纳入，`0.18.0` 版本号、`integration-v017` 动态版本读取、联合回归 `tests/integration-v018-browser.mjs` 与 `0.17 → 0.18` 升级测试 `tests/upgrade-v018.mjs` 已完成；`smoke1` 通用检查/4 项专项/C 离线工具全通过、`integration-v018` 经两处脚本时机修正后于 `smoke2`（`42212`，构建 `F6nhyoCIv2W_WfV7Bz9ic`，暂存树 `d15cdf7039a511cef2b0c34339483fa2ff0fcf6b`）一次性通过 `357/357` 单测、五项 `test:*`、`integration-v018`、`integration-v017` 与 `0.17 → 0.18` 升级（`revision 9 → 11`），8 张 `v018-*.png` 截图已逐张核查。下一步从本次候选功能提交独立归档执行 `accepted-final` 52 套全量回归与 `42205` 常驻预览。

@@ -1,6 +1,21 @@
 # 词舟总体计划书
 
-最后更新于 2026-12-16（America/Los_Angeles）。0.17.0（公网发布准备 M1）四项已纳入，独立验收已通过。根据原始产品讨论、当前代码和本次验证整理；后续阶段为规划，不代表已实现。
+最后更新于 2026-12-16（America/Los_Angeles）。0.18.0 四项（导出恢复预检、移动端快捷入口、修订补丁预览、离线存储保护）已纳入，独立验收已通过。根据原始产品讨论、当前代码和本次验证整理；后续阶段为规划，不代表已实现。
+
+## 0.18.0 已完成集成与本机验收 · 2026-12-16
+
+[集成进度与逐项审阅](docs/parallel/integration.md#v018-review) · [最终验收](docs/parallel/integration.md#v018-final) · [运维与升级验证](docs/parallel/integration.md#v018-accepted) · [补丁预览与草案工具说明](docs/content-patch-preview.md)
+
+本轮聚焦“体验与数据安全完善”，完成四项并行模块并全量验收：
+
+|独立任务|可验收结果|
+|---|---|
+|A 导出恢复预检（`export-restore-preview`）|`/account/check-export` 新增只读“恢复预检”模式，按词书/wordId 拆分仅文件、双方逐字段差异与仅当前三类清单并提示待同步队列风险，零写入且切号离页清空|
+|B 移动端快捷入口（`study-shortcuts-mobile`）|`components/study-shortcuts-mobile.module.css` 仅于窄屏覆盖样式，首屏主按钮与导航 `>= 46px`、保留 9 项默认可见并提供 `<= 480px` 折收开关、24px 放大字号与 `#study-tools` 零溢出|
+|C 修订补丁预览工具（`content-patch-preview`）|离线单 HTML 严格 CSP 工具（双 SHA-256 锚定 5+6 源文件，支持导入 `review-ledger` 汇总 JSON、筛选录入补丁草案并安全导出 CSV/JSON，严禁改写正式 CSV）与 `--check-build` 隔离扫描|
+|D 本机存储预警清理（`offline-quota-guard`）|在 `/wordbooks#offline` `<DeviceCheck />` 之后只读展示本源存储占用估算、`QuotaExceededError` 受限分步引导与逐本安全移除副本，严格保留 `lexi-pending-v1:*` 且零他号内容读取|
+
+四项按 C、A、B、D 审阅与合并，已完成 **357/357** 单测、**23 套**专项单测、**52/52** 套串行 Chrome 159、解锁态 WKWebView（`424` 行壳核对）、**7 项**离线工具隔离扫描与 **442 页** A4 PDF 核验、2 轮恢复演练（`41984`）以及 **0.8→0.18 全部 10 段真实升级**（`0.11→0.12` 与 `0.12→0.13` 历史脚本首跑竞态后原脚本 `recheck` 通过，`0.17→0.18` 首跑即过）。仅在隔离环境 `127.0.0.1:42205` 预览；下一步仍为 **M2（真实 HTTPS 手机闭环 + 首批内容真人审校）** 与 **M3（授权后合入 `main`、Mac mini Cloudflare Tunnel 落地并先开邀请码试跑）**。
 
 ## 0.17.0（公网发布准备 M1）已完成集成与本机验收 · 2026-12-16
 
