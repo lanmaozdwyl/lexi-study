@@ -1473,3 +1473,18 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 - D `public-ops-kit`（端口 `42184`，目录 `/Users/lanmao/.codex/worktrees/public-ops-kit/lexi-study`，分支 `codex/public-ops-kit`）：生产备份校验/轮转脚本与 Mac mini Cloudflare Tunnel + Linux 迁移通用部署模板与手册（`docs/DEPLOY.md`）。
 
 待四项均明确收尾并停写后，按 `C → A → B → D` 顺序独立归档复验并合并。此时尚无 `0.17.0` 代码验收。
+
+<a id="v017-review"></a>
+
+### 0.17.0 基线复核与四分支独立归档复验
+
+四个分支均已明确停写并提交收尾（共同基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`，`git diff --check` 全部 0 异常），主仓库三份受保护文件 SHA-256 核对 `3/3 OK`；`public-security-edge` 文档与交接已补齐并提交为 `5c6b36e82892a23534e5d9597ef938843e23cacd`。另有 `0.16.0` 基线 `history16/site`（构建 `1NU0g6AwJS4LdGIbVU2_g`）在 `127.0.0.1:42187` 原样通过 `tests/integration-v016-browser.mjs`，端口已释放。
+
+|任务|精确 HEAD|归档目录 / 端口|构建 ID|总单测 / 专项|独立核验项|外壳 SHA-256|
+|---|---|---|---|---|---|---|
+|C · public-launch-pages|`7852eb31208cb5e3bd297debbf3190eae6edbab2`|`reviewC` / `42188`|`KYPVqP269hP0HBciaWSOj`|314 / 3|`lint`、`53/53`、`tsc`、`test:api`（`61216`）、`wordbooks/content/quality/ai`、`public-launch-pages-browser`、`integration-v016-browser`|8/8 OK|
+|A · public-auth-ops|`9b4c3b3c93f731a2414be41758a9ddb6d7768e18`|`reviewA` / `42189`|`m6_9Mx4qSOHFF4H1hRS-b`|315 / 4|`lint`、`52/52`、`tsc`、`test:api`（`49161`）、`wordbooks/content/quality/ai`、`public-auth-ops-browser`、`offline-export-browser`、`export-check-browser`、`integration-v016-browser`|16/16 OK|
+|B · public-security-edge|`5c6b36e82892a23534e5d9597ef938843e23cacd`|`reviewB` / `42190`|`eYZbJuuzm1N4pVYG3zbQU`|317 / 6|`lint`、`53/53`、`tsc`、`test:api`（`51446`）、`wordbooks/content/quality/ai`、`public-security-edge-browser`、`pwa-browser`（`LEXI_V4_PUBLIC`）、`offline-study-browser`、`browser-compat-browser`|16/16 OK|
+|D · public-ops-kit|`190af77b1c27911374b22b7c4eca05691cdab41b`|`reviewD` / `41984`|`3dnKC7xh2IjeOX2yXcV8D`|318 / 7|`lint`、`52/52`、`tsc`、`test:api`（`51724`）、`wordbooks/content/quality/ai`、`deploy/.env.production.example` 存在且零真实密钥/域名、`bash -n`、`plutil -lint`、`restore-drill.test.ts`（7/7）、`verify-restore-drill.mts`（`/tmp/lexi-restore-drill.M6vAQ3/database`、`aadaaaba`、`1109 ms`）|未变更|
+
+四项复验全部一次性通过且临时端口（`42187–42190`、`41984`）均已释放。下一步按 **C → A → B → D** 顺序逐项 `git merge --no-ff --no-commit` 并导出暂存树独立复验后提交，再在协调接入阶段补齐 `app/api/account/route.ts` 限流、`aiHidden` 运行时导航隐藏与页脚/账号说明 `/privacy` 入口。

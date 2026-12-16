@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.17.0 · 公网发布准备 M1 四分支独立归档复验完成 · 2026-12-16
+
+协调工作树 `/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`，分支 `codex/integration-v0.17`，固定基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`，协调临时根 `/tmp/lexi-integration-v0.17.PBSsKs`，预留预览端口 `127.0.0.1:42185`（未启动）。已补交窗口 B 文档收尾（`5c6b36e82892a23534e5d9597ef938843e23cacd`），完成 `history16`（`1NU0g6AwJS4LdGIbVU2_g`，`42187` 已释放）及 `reviewC`（`314/314`）、`reviewA`（`315/315`）、`reviewB`（`317/317`）、`reviewD`（`318/318` + `verify-restore-drill.mts` `1109 ms`）独立归档全量复验，各复验端口（`42187–42190`、`41984`）均已释放。[审阅与证据](docs/parallel/integration.md#v017-review)。保留 `3000`、`41961`、`42035`、`42105`、`42115`、`42155`（PID `18327`）与主仓库 `main.sha`（`3/3 OK`）。下一步按 `C → A → B → D` 顺序逐项执行暂存树复验与双亲合并。
+
 ## 0.17.0 · 公网发布准备 M1 并行开发中 · 2026-12-16
 
 协调工作树 `/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`，分支 `codex/integration-v0.17`，固定基线 `90caa8033f560ad8c6d46162a70c94728f4ea1e2`（运行代码等价于 `0.16.0` 验收 `46d3795d906b7dd9eb1d630f2ba20fdf03c45dac`），协调临时根 `/tmp/lexi-integration-v0.17.PBSsKs`，预留预览端口 `127.0.0.1:42185`（未启动）。按用户确认的公网发布准备路线（优先 Mac mini + Cloudflare Tunnel），已挂接 A `public-auth-ops`（42181）、B `public-security-edge`（42182）、C `public-launch-pages`（42183）、D `public-ops-kit`（42184）四棵独立开发树并行推进。[协调进度](docs/parallel/integration.md#v017-start)。保留 `3000`、`41961`、`42035`、`42105`、`42115`、`42155`（PID `18327`）与主仓库三份受保护文件。下一步等待四项收尾停写后进入独立审查、归档复验与逐项合并。
