@@ -9,6 +9,7 @@ import { version } from "@/package.json";
 import { catalogWords } from "@/lib/study-catalog";
 import { startAccountSync, useAccountSync, refreshAndSync } from "@/lib/account-sync";
 import { useStorageWarning, useStoredProgress } from "@/lib/study-progress";
+import styles from "./study-shortcuts-mobile.module.css";
 
 const navItems = [
   { href: "/app", label: "学习首页", shortLabel: "首页", icon: House },
@@ -61,7 +62,7 @@ function MoreTools({ current, items }: { current?: string; items: typeof tools }
       aria-haspopup="dialog" aria-controls="study-tools" onClick={() => menu.current?.showModal()}>
       <Ellipsis size={19} /><span>更多</span>
     </button>
-    <dialog id="study-tools" ref={menu} aria-labelledby="tools-title" className="study-tools" role="dialog"
+    <dialog id="study-tools" ref={menu} aria-labelledby="tools-title" className={`study-tools ${styles.mobileTools}`} role="dialog"
       onKeyDown={event => event.stopPropagation()}>
       <header><h2 id="tools-title">更多学习工具</h2>
         <button type="button" aria-label="关闭工具" onClick={() => menu.current?.close()}><X size={20} /></button>
@@ -99,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     : sync.phase === "ready" ? "已同步" : "查看同步";
 
   return (
-    <div className="app-frame">
+    <div className={`app-frame ${styles.mobileShell}`}>
       <aside className="sidebar">
         <Link className="brand" href="/">
           <span className="brand-mark"><Sparkles size={19} strokeWidth={2.4} /></span>
