@@ -845,3 +845,10 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 ## 0.16.0 · A · install-banner · 开工
 
 - 2026-12-15 19:20:49 PST，任务 `install-banner`（分支 `codex/install-banner`，基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`，worktree `/Users/lanmao/.codex/worktrees/install-banner/lexi-study`）。[任务报告](docs/parallel/install-banner.md)。临时根 `/tmp/lexi-install-banner.bbwU8j`，预留端口 `127.0.0.1:42151`（空闲），已核对 `main.sha` 3/3 OK。WIP，下一步提交初始记录、离线安装依赖并阅读 Next.js 指南与现有 PWA 组件/测试。
+
+## 0.16.0 · A · install-banner · 本机验收通过并停写
+
+- 2026-12-15 19:28:17 PST，功能与测试提交 `0e2a8f6c2ddb0da341fac8a1eef962fb37ad84ae`（最终文档提交通过 `git rev-parse codex/install-banner` 查询）。[任务报告](docs/parallel/install-banner.md)。
+- 通用验收通过：`npm test` 292/292、`tests/install-banner.test.ts` 3/3、`npm run lint`、`npm run build` 52/52、`tsc --noEmit`、`test:api`（端口 49943）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`。
+- 独立归档 `/tmp/lexi-install-banner.bbwU8j/site`（`BUILD_ID` `j9RZvgxYJk24ZDaUomzYn`）在 `127.0.0.1:42151` 串行通过 `pwa`、`offline-study`、`offline-export`、`mobile-offline`、`integration-v015`、`install-banner` 6 套 Chrome 159.0.8154.60（48/48 外壳 SHA-256 核对通过，关键截图已查看）。320/390px 安装条高度均收窄为 61px（`<= 76px`），按钮 `75×44px`，零横向溢出，`/study@390` 首屏底栏上方可见 3 个选项；触控及键盘 Tab+Enter/Space 关闭后同会话跳转/刷新保持隐藏、新上下文恢复显示；离线/联网/等待更新抑制叠加。
+- `42151` 服务已停止释放（`lsof` 无监听），`main.sha` 3/3 OK，**已停止开发写入**，待协调窗口独立审阅与集成。真实手机实机、Safari 与原生系统安装弹窗仍待实机验收。
