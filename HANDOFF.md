@@ -841,3 +841,7 @@ D 主题与状态交集、原序和账号边界已实现，专项 7/7，待生�
 D 首轮通用与七套串行浏览器通过，已修窄屏焦点框和文字大小，待从此版复验。
 
 D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏览器通过。42114 已释放。见[报告](docs/parallel/book-topics.md)。
+
+## 0.16.0 · A · install-banner · 开工
+
+- 2026-12-15 19:20:49 PST，任务 `install-banner`（分支 `codex/install-banner`，基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`，worktree `/Users/lanmao/.codex/worktrees/install-banner/lexi-study`）。[任务报告](docs/parallel/install-banner.md)。临时根 `/tmp/lexi-install-banner.bbwU8j`，预留端口 `127.0.0.1:42151`（空闲），已核对 `main.sha` 3/3 OK。WIP，下一步提交初始记录、离线安装依赖并阅读 Next.js 指南与现有 PWA 组件/测试。
