@@ -100,3 +100,157 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .check [role="status"] dd { font-variant-numeric: tabular-nums; }
+
+.signals dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.quotaToggleAlert {
+  color: #7c2618;
+}
+
+.quotaBody {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+  min-width: 0;
+}
+
+.quotaBanner {
+  background: #ffffff;
+  border: 1px solid #d9e6da;
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+.quotaBanner[data-level="elevated"] {
+  background: #fff9eb;
+  border-color: #dec07c;
+}
+
+.quotaBanner[data-level="high"],
+.quotaBanner[data-level="restricted"] {
+  background: #fff4f1;
+  border-color: #d99184;
+  color: #7c2618;
+}
+
+.quotaBannerHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quotaBannerHead strong {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quotaLevelTag {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 650;
+}
+
+.quotaBanner[data-level="high"] .quotaLevelTag,
+.quotaBanner[data-level="restricted"] .quotaLevelTag {
+  color: #7c2618;
+}
+
+.quotaSteps {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quotaStep {
+  background: #ffffff;
+  border: 1px solid #d9e6da;
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+.quotaStep[data-highlight="true"] {
+  background: #fff9eb;
+  border-color: #d8a648;
+}
+
+.quotaStep strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.quotaStep p {
+  margin-top: 4px;
+}
+
+.quotaStep[data-highlight="true"] strong,
+.quotaStep[data-highlight="true"] p {
+  color: #5b3700;
+}
+
+.quotaFeedback {
+  background: #ffffff;
+  border: 1px solid #bacfc0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.quotaBookList {
+  background: #ffffff;
+  border: 1px solid #d9e6da;
+  border-radius: 12px;
+  padding: 0 14px;
+  min-width: 0;
+}
+
+.quotaBookItem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0;
+  min-width: 0;
+}
+
+.quotaBookItem + .quotaBookItem {
+  border-top: 1px solid #e1e9e0;
+}
+
+.quotaBookInfo {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quotaBookInfo strong {
+  display: block;
+}
+
+.quotaBookInfo span {
+  display: block;
+  margin-top: 2px;
+}
+
+.quotaRemoveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.quotaDisclaimer {
+  margin-top: 2px;
+}
+
+@media (max-width: 540px) {
+  .quotaRemoveButton {
+    width: 100%;
+  }
+}
