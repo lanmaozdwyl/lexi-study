@@ -60,7 +60,8 @@ async function fitAndMeasure(tab, name, width) {
     for (const node of [el, ...el.querySelectorAll("section, li, a, button, dl, dd, dt, p, strong")]) {
       if (node.scrollWidth > node.clientWidth + 1) issues.push("overflow:" + node.tagName);
     }
-    for (const control of el.querySelectorAll('section[aria-label] a:visible, section[aria-label] button:visible')) {
+    for (const control of el.querySelectorAll('section[aria-label] a, section[aria-label] button')) {
+      if (control.closest("[hidden]")) continue;
       const rect = control.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0 && rect.height < 44) {
         issues.push("target<44:" + control.textContent?.trim() + ":" + rect.height);
@@ -194,7 +195,7 @@ async function guestZeroRecords() {
     assert.match(await metrics.innerText(), /已到期\s*0/);
     assert.match(await metrics.innerText(), /已收藏\s*0/);
     assert.match(await daily.innerText(), /认识\s*0.*模糊\s*0.*不认识\s*0.*未标记\s*8/s);
-    assert.match(await daily.innerText(), /跨书共用说明：本书有 8 个词条与其他在用词书共用/);
+    assert.match(await daily.innerText(), /跨书共用说明：本书有 8 个词条与当前其他在用词书共用/);
 
     assert.equal(await tabFor(tab, "日常核心", "未学").getAttribute("aria-selected"), "true");
     const wordLinks = daily.locator('a[href^="/words/"]');
@@ -363,6 +364,20 @@ async function fullAccountFlow() {
   for (const width of [320, 390, 1280]) {
     await fitAndMeasure(tab, "signedin", width);
   }
+  await tab.setViewportSize({ width: 320, height: 900 });
+  await bookRegion(tab, "港口同形测试").locator(".progress-track").evaluate(async el => {
+    window.scrollBy({ top: el.getBoundingClientRect().top - 72, behavior: "instant" });
+    await document.fonts.ready;
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  await fitAndMeasure(tab, "longword", 320);
+  if (shots) {
+    await bookRegion(tab, "港口同形测试").locator('a[href^="/words/"]').first().evaluate(async el => {
+      window.scrollBy({ top: el.getBoundingClientRect().top - 120, behavior: "instant" });
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
+    await tab.screenshot({ path: join(shots, "longword-list-320.png"), animations: "disabled" });
+  }
   assert.deepEqual(await downloadFile(), initialExport);
 
   // Archive custom book and verify zero leakage.
@@ -375,7 +390,7 @@ async function fullAccountFlow() {
   }
   await audit(tab, "Archived isolation", async () => {
     await tabFor(tab, "日常核心", "待巩固").tap();
-    assert.match(await bookRegion(tab, "日常核心").innerText(), /本书有 8 个词条与其他在用词书共用/);
+    assert.match(await bookRegion(tab, "日常核心").innerText(), /本书有 8 个词条与当前其他在用词书共用/);
   });
   await fitAndMeasure(tab, "archived", 390);
 
