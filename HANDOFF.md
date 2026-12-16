@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.15.0 · 本机验收通过 · 2026-12-15
+
+[完整报告](docs/parallel/integration.md#v015-final) · [解锁后原生复验](docs/parallel/integration.md#v015-unlocked) · [浏览器、打印与升级证据](docs/parallel/integration.md#v015-accepted)。功能提交 `13342a2b1495de631166eb75366c2641b36e9abf`，目录 `/Users/lanmao/.codex/worktrees/integration-v0.15/lexi-study`，分支 `codex/integration-v0.15`。C、A、B、D 四项已全部纳入并经 `accepted-v2`（构建 `Z5blSSt1AG3c1y7_6CMoI`）独立复验：289/289 单测、10 套专项、52/52 页面构建、`38/38` 串行 Chrome（含 304 次外壳 SHA-256 核对）、5 项离线工具与隔离扫描、278 页 A4 打印核验、两轮合成恢复、0.8→0.15 七段升级（`upgrade12`/`upgrade15` 首跑遇同步竞态保留日志，同批构建新库原脚本重试通过），以及桌面解锁后原版 `tests/mobile-offline-webkit.swift` 有限检查全部通过。[本机预览](http://127.0.0.1:42115/app) 现由同一不变 `show/site`（`6Kp8-Olbf9IowNMcDzyTj`）重启运行（PID `61140`，临时数据库 `/tmp/lexi-integration-v0.15.WXvx1s/database`，8 张截图保存在 `data/preview-0150/`）。保留 3000、41961、42035、42105 及主仓库三份受保护文件哈希。真实手机、Safari、真人审校、真实 AI 与正式恢复仍待后续安排。下一步仅准备 `docs/parallel/v0.16-prompts.md` 提示词，不代开窗口。以下为历史阶段。
+
 ## 0.15.0 · 38 套浏览器、42115 预览通过，原版 WKWebView 待解锁复验
 
 WIP（待解锁桌面复测原版 WKWebView）：功能提交 13342a2（accepted-v2 构建 Z5blSSt1AG3c1y7_6CMoI）已通过 289/289、52/52、38/38 串行 Chrome、5 离线工具隔离与 278 页 PDF、两轮恢复及 7 段升级（12/15 段首跑遇断网同步竞态保留日志，原样重试通过）；[42115 预览](http://127.0.0.1:42115/app)（PID 40005）已上线并过联合复测与 8 张截图复核。当前因 Mac 控制台锁屏（CGSSessionScreenIsLocked: True）导致 WKWebView 处于 hidden 超时，暂不签发最终验收或 v0.16 提示词，待解锁后于 accepted-v2/site 补跑原版 webkit。

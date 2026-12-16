@@ -4,7 +4,7 @@
 
 多项独立任务默认并行。各开发窗口自行建立专属分支、worktree、报告、构建、临时库、端口和浏览器上下文。当前聊天保留为协调窗口，统一处理共享入口和集成。用户开窗前先提供可复制的开发、协调和接手提示词。
 
-[0.14.0 已通过本机验收](parallel/integration.md#v014-final)。[0.15.0 分工与接手](parallel/v0.15-prompts.md)从 ef184a1 并行推进，实际进度查[集成记录](parallel/integration.md#v015-start)。
+[0.14.0 已通过本机验收](parallel/integration.md#v014-final)。[0.15.0 已通过本机验收](parallel/integration.md#v015-final)。[0.15.0 分工与接手](parallel/v0.15-prompts.md)四项已全部纳入，详细证据见[集成记录](parallel/integration.md#v015-accepted)。
 
 全部明确收尾并停写后，固定准确提交，分别审查完整 diff、独立安装、构建与复验，通过后逐项纳入。中断复用原现场。历史任务可查 [0.11.0 提示词](parallel/v0.11-prompts.md)、[0.10.0 提示词](parallel/v0.10-prompts.md) 与 [0.11.0 验收](parallel/integration.md#v011-final)。
 

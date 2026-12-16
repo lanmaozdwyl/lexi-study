@@ -1,6 +1,6 @@
 # 词舟集成记录
 
-当前见 [0.14.0 本机验收与预览](#v014-final)、[浏览器与打印](#v014-browser)和[升级与恢复](#v014-accepted)。历史进度见 [0.13.0 验收与限制](#v013-final)、[0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
+当前见 [0.15.0 本机验收与预览](#v015-final)、[浏览器与打印](#v015-browser)、[升级与恢复](#v015-accepted)和[解锁后原生复验](#v015-unlocked)。历史进度见 [0.14.0 验收](#v014-final)、[0.13.0 验收与限制](#v013-final)、[0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -1312,4 +1312,27 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 - **两轮恢复演练**：均使用 `NODE_ENV=production` 在 `41984` 端口通过，见 `accepted-v2/restorepaths`：`/tmp/lexi-restore-drill.zFd8mP/database`（1198 ms）与 `/tmp/lexi-restore-drill.zRCtvz/database`（1090 ms）。
 - **七段真实升级**：各历史版本分别来自固定提交（0.8–0.14 构建 `hhf-RxKwapEX4j-wCia4v`、`owCilh9ujjt_iYmowp1if`、`u4jianrKc8gMyFjo3MuqA`、`R8I-9Q5Sw6t5uDil2hy0h`、`_4Ma8ipUx7zxK11gHV2ZT`、`3fhhrq0LwYK-n4VotNwSW`、`2PfEDiM1Ne_lXz-Hq2UEB`）。`0.8→0.9`（62276，`/tmp/lexi-upgrade-09.XUwnqa`）、`0.9→0.10`（62308，`/tmp/lexi-upgrade-010.l9jcgm`）、`0.10→0.11`（62358，`/tmp/lexi-upgrade-011.BGQf7w`）、`0.12→0.13`（62443，`/tmp/lexi-upgrade-013.0Bv0Sa`）、`0.13→0.14`（62496，`/tmp/lexi-upgrade-014.mhy8ZI`）均首跑通过。`0.11→0.12` 首跑 `/tmp/lexi-upgrade-012.nQIMj5`（62402）与 `0.14→0.15` 首跑 `/tmp/lexi-upgrade-015.An9UIv`（62564）因离线开关与即刻同步时序竞态失败（保留原日志与原库）；使用同一组构建与原样脚本在全新临时库重试 `upgrade12-recheck`（62677，`/tmp/lexi-upgrade-012.RZnVhl`）与 `upgrade15-recheck`（62723，`/tmp/lexi-upgrade-015.YNG5Gd`）均通过，停服查账及重放去重 9→11。
 - **原版 WKWebView 暂未通过（系统锁屏）**：`xcrun swiftc` 编译 `tests/mobile-offline-webkit.swift` 通过，但测试前后控制台均处于锁屏状态（`CGSSessionScreenIsLocked: True`），WebKit 报告 `document.visibilityState === "hidden"` 导致 `/wordbooks` 水合超时（`accepted-v2/webkit.log`）。未篡改原脚本或跳过检查；待桌面解锁后在 `accepted-v2/site` 原样补跑并完成最终验收提交与 `v0.16-prompts.md`。
-- **0.15.0 本机预览已启用**：从 `13342a2b1495de631166eb75366c2641b36e9abf` 另行导出至 `/tmp/lexi-integration-v0.15.WXvx1s/show/site`，生产构建 `6Kp8-Olbf9IowNMcDzyTj`。进程 PID `40005`（`LEXI_ISOLATED_PREVIEW=1`，双 origin `http://127.0.0.1:42115`，打开 `/private/tmp/lexi-integration-v0.15.WXvx1s/database/lexi.sqlite`）。`/`、`/app`、`/wordbooks`、`/wordbooks/import`、`/mistakes`、`/stats`、`/reports`、`/account`、`/account/check-export`、`/sw.js`、`/manifest.webmanifest` 均返回 HTTP 200（`show/http.log`），在 `42115` 复跑 `integration-v015-browser.mjs` 通过，前后 8 次外壳 SHA-256 一致；8 张截图保存在 `data/preview-0150/` 并逐张复核无误。
+- **0.15.0 本机预览已启用**：从 `13342a2b1495de631166eb75366c2641b36e9abf` 另行导出至 `/tmp/lexi-integration-v0.15.WXvx1s/show/site`，生产构建 `6Kp8-Olbf9IowNMcDzyTj`。首次启动 PID `40005`（`LEXI_ISOLATED_PREVIEW=1`，双 origin `http://127.0.0.1:42115`，打开 `/private/tmp/lexi-integration-v0.15.WXvx1s/database/lexi.sqlite`），11 路静态/页面路由 HTTP 200（`show/http.log`），在 `42115` 复跑 `integration-v015-browser.mjs` 通过，前后 8 次外壳 SHA-256 一致；8 张截图保存在 `data/preview-0150/` 并逐张复核无误。
+
+<a id="v015-unlocked"></a>
+
+### 桌面解锁后原版 WKWebView 复验通过
+
+桌面控制台解锁后，未改动代码或脚本，直接在 `/tmp/lexi-integration-v0.15.WXvx1s/accepted-v2/site`（精确构建 `Z5blSSt1AG3c1y7_6CMoI`、端口 `127.0.0.1:42116`、`LEXI_DATA_DIR=/tmp/lexi-integration-v0.15.WXvx1s/accepted-v2/database`）补充执行原版 `tests/mobile-offline-webkit.swift`：
+
+- 复验前后均核实 `ioreg` 控制台未锁屏：`Console, lock flag [(True, False)]`。
+- 保留原锁屏失败日志 `accepted-v2/webkit.log`（`FAIL webkit 1`）不覆盖；新编译输出 `accepted-v2/wk-unlocked` 与日志 `accepted-v2/webkit-unlocked.log`、`accepted-v2/results` 记录 `PASS swift-unlocked 0` 与 `PASS webkit-unlocked 0`。
+- 原版脚本通过 WebKit offline shell（320/390/844/1280 视口、根字号 16/24px、访客长词、键盘 1 键作答、焦点、本地暂存与刷新续答），输出 `PASS WebKit offline shell, local fixture, 1 key, focus, storage and reload. No SW, Safari or device claim.`；执行前后 4 项外壳 SHA-256 另核 8 次（`accepted-v2/verified` 合计 320 行）。复验结束后 `42116` 已停止释放，主仓库三份受保护文件 `main.sha` 校验通过。
+- 边界说明：本检查仅代表 macOS 本机 WKWebView 有限离线外壳检查，不能代替真实 iOS/Android 手机、Safari、PWA 系统安装或真实 Service Worker 断网场景。
+
+<a id="v015-final"></a>
+
+## 0.15.0 四任务本机验收完成 · 2026-12-15
+
+在 `/Users/lanmao/.codex/worktrees/integration-v0.15/lexi-study` 的 `codex/integration-v0.15` 从固定基线 `ef184a180ec9339e1d7cc4a8fedac6f072e17b3a` 开始。C（`choice-review`）、A（`mistake-practice`）、B（`weekly-books`）、D（`book-topics`）四项已全部纳入，无暂缓，合并提交与双亲关系见[协调接入](#v015-feature)，三次 `HANDOFF.md` 末尾追加冲突均核对三方后保留双方原文。
+
+最终功能与测试提交为 **`13342a2b1495de631166eb75366c2641b36e9abf`**；本次完整验收提交可通过 `git log --first-parent --grep="accept 0.15.0 after unlocked webkit" -1 --format=%H` 查询。各阶段首轮与次轮证据（`smoke1`、`final`、`accepted-final`、锁屏 `accepted-v2/webkit.log`、`upgrade12`/`upgrade15` 首跑失败日志及 `history8–history14` 独立构建）均完整保留在 `/tmp/lexi-integration-v0.15.WXvx1s`。
+
+- `accepted-v2/site`（`13342a2`，`BUILD_ID` `Z5blSSt1AG3c1y7_6CMoI`）：289/289 单测、10 套专项单测、`lint`、52/52 生产构建、`tsc --noEmit`、`test:api`（端口 60422）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`、5 项离线工具及隔离扫描（`1026`/`1035`×4）、**38/38** 串行 Chrome（含 304 次外壳 SHA-256 核对，另加 `webkit` 前后各 8 次共 320 行记录于 `accepted-v2/verified`）、278 页 A4 打印核验（18 + 108 + 152 页，最小边距 13.90 mm）、两轮合成 SQLite 恢复演练（41984）、0.8 → 0.15 全部七段升级（`upgrade12`/`upgrade15` 初次竞态失败，同批构建全新库原脚本重试通过），以及解锁后的原版 WKWebView 有限复验全部通过。另在 `history14/site` 原样通过 `tests/integration-v014-browser.mjs`。
+- **0.15.0 本机独立预览**：`show/site`（同一 `13342a2` 独立导出，构建 `6Kp8-Olbf9IowNMcDzyTj`）原守护进程 PID `40005` 因宿主会话重启退出后，已从同一不变的 `show/site` 目录按 `LEXI_ISOLATED_PREVIEW=1`、双 origin `http://127.0.0.1:42115`、`LEXI_DATA_DIR=/tmp/lexi-integration-v0.15.WXvx1s/database` 重新拉起，现由 PID **`61140`** 监听 `127.0.0.1:42115`。已核验 `lsof` 工作目录为 `/private/tmp/lexi-integration-v0.15.WXvx1s/show/site`、打开 `/private/tmp/lexi-integration-v0.15.WXvx1s/database/lexi.sqlite`，且 `/`、`/app`、`/wordbooks`、`/wordbooks/import`、`/mistakes`、`/stats`、`/reports`、`/account`、`/account/check-export`、`/sw.js`、`/manifest.webmanifest`、`/api/account` 共 12 路路由全部返回 HTTP 200（`show/http-recheck.log`）。主要试用入口：[学习首页](http://127.0.0.1:42115/app)、[错题筛选专项](http://127.0.0.1:42115/mistakes)、[学习报告](http://127.0.0.1:42115/reports)、[我的词书](http://127.0.0.1:42115/wordbooks) 与 [账号与同步](http://127.0.0.1:42115/account)。8 张独立截图保存于本树 `data/preview-0150/`。
+- **当前实际边界**：本机仅验证桌面 Chrome 159（含模拟窄屏/触控）、macOS WKWebView 有限离线外壳、合成账号与临时库。尚未完成真实 iOS/Android 手机全流程、Safari 浏览器、PWA 系统安装、专业真人内容审校、实体打印、真实 AI 模型调用、正式数据库恢复、自动异地备份、HTTPS 或公网部署；未修改 `/Users/lanmao/Documents/Codex/xingchi/lexi-study` 主目录、正式库、主站 3000 及历史预览服务，也未推送或合并 `main`。下一步仅按本次验收提交编写 0.16.0 提示词，不代开窗口。
