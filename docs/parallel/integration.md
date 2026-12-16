@@ -1560,3 +1560,5 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 - **D `offline-quota-guard`（`55bd605a72da37ee68323eb1d0f0423c986909e5`，`reviewD`，构建 `CCr0lwW-pEQ3VnI2tUUES`，端口 `42211`）**：`npm test` **340/340**、`offline-quota-guard.test.ts` **6/6**、通用检查全通过；串行 Chrome 159 通过 7 套脚本（`offline-quota-guard`、`offline-study`、`offline-export`、`mobile-offline`、`device-readiness`、`queue-observer`、`integration-v017`）及独立副本 `reviewD-pwa` 中的 `pwa-browser.mjs`（`LEXI_V4_PUBLIC=/tmp/lexi-integration-v0.18.A8d39j/v4pub/public`），`28 + 4` 行外壳 SHA-256 一致。
 
 四项全部符合准入条件，现按 **C → A → B → D** 顺序执行暂存树复验与双亲合并。
+
+- **已纳入 C · `content-patch-preview`**：第一亲本 `899e98f0c61b6fc369deb3d47ce9e04c54ae5191`，第二亲本 `658b4a845fcac60098ed328e0cf24e0c3be6f5a4`，暂存树 `080c048442d8a4919ae57da0f94b8af4d0c61379`；归档 `mergeC/site`（构建 `qzBChIcYh1vkhjLSA4zN9`）通过 `npm test` **343/343**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步为 A。
