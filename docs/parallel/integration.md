@@ -1,6 +1,6 @@
 # 词舟集成记录
 
-当前见 [0.15.0 本机验收与预览](#v015-final)、[浏览器与打印](#v015-browser)、[升级与恢复](#v015-accepted)和[解锁后原生复验](#v015-unlocked)。历史进度见 [0.14.0 验收](#v014-final)、[0.13.0 验收与限制](#v013-final)、[0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
+当前见 [0.16.0 本机验收与预览](#v016-final)、[浏览器与打印](#v016-browser)、[升级与恢复](#v016-accepted)。历史进度见 [0.15.0 验收](#v015-final)、[0.14.0 验收](#v014-final)、[0.13.0 验收与限制](#v013-final)、[0.11.0 验收与预览](#v011-final)及[完整回归](#v011-regression)。前期 WIP、试合并及旧版本记录仅用于追溯。
 
 ## v0.7.0 正式集成结果
 
@@ -1410,3 +1410,51 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 |D|b2b9443ef145ae19759b5298f7697c4d253a4562|ccad4ddd92c3c4e58bc8d119edd1972b376cefc1|536ee054b85877012ccb58e8b8653d19888c71c5|
 
 首轮初验归档 `smoke1/site`（暂存树 `ed0a1e5b46586c690cfd33fe5fed8203d55a10c2`，42158，构建 `D8qw_dHpy2vp2dV5QvXmL`）通过 `npm test` 311/311、4 项专项单测、`lint`、`build`、`tsc`、五项 `test:*`（模拟 AI）及 `integration-v016`、`integration-v015`、`install-banner`、`book-mastery`、`browser-compat` 5 套 Chrome，并已逐张核查 `smoke1/shots-integration-v016/` 下 8 张 PNG；该轮 `upgrade-v016.mjs` 因使用精确名称 `"职场沟通"` 未匹配到 `"职场沟通 50 词（原创测试）"` 而超时（保留日志）。修正 `tests/upgrade-v016.mjs` 匹配正则后于 `smoke2/site`（暂存树 `b882ab6851fbfd84a8d3249c93fae4def9251a14`，42159，构建 `qSnwCoP8S1AqBlH6qAZOi`）复验通过 `0.15 → 0.16`（`/tmp/lexi-upgrade-016.6iZzQy`，64942，离线账本 9，补传去重后 11）与 `integration-v016`。下一步从本次候选功能提交独立归档执行 `accepted-final` 43 套全量终验与独立展示。
+
+<a id="v016-browser"></a>
+
+### 43 套串行 Chrome、解锁 WKWebView 与打印核验（accepted-final）
+
+从最终候选功能提交 **`1b5ff59887e22e5a46bde1d24a02a20026a704d1`** 独立导出至 `/tmp/lexi-integration-v0.16.TmMfY9/accepted-final/site`，端口 `127.0.0.1:42156`（测试后已释放），生产构建 `_W3Cbboi1Cs1jOHLcrWM5`。`npm test` **311/311**（`0` 失败、`0` 跳过），14 套专项单测日志全数通过且均 `fail 0`（`install-banner` 3、`book-mastery` 4、`review-ledger` 7、`browser-compat` 8、`mistake-practice` 5、`weekly-books` 5、`choice-review` 7、`book-topics` 7、`content-quality` 8、`content-trial` 7、`trial-summary` 8、`review-packet` 9、`example-review` 9、`restore-drill` 7），`npm run lint`、52/52 页面构建、`tsc --noEmit`、`test:api`（临时端口 `65189`）、`test:wordbooks`、`test:content`、`test:quality` 与本地模拟 `test:ai` 通过；`package.json` 及 `package-lock.json` 顶层与内部根均为 `0.16.0`。
+
+六项离线工具均输出至各自新建私有目录并通过构建隔离扫描（`content-trial` 及 `isolation` 为 `1093` 项，其余五项及联合扫描为 `1102` 项）：
+
+~~~text
+/tmp/lexi-content-trial.w19OEO
+/tmp/lexi-trial-summary.aOlMsM
+/tmp/lexi-review-packet.MBDm3B
+/tmp/lexi-example-review.9rmQ25
+/tmp/lexi-choice-review.VkR09o
+/tmp/lexi-review-ledger.3gsA5m
+~~~
+
+- **43/43 串行 Chrome 与解锁 WKWebView**：Chrome `159.0.8154.60` 串行通过全部 **43/43** 套浏览器脚本（38 基线 + `install-banner`、`book-mastery`、`review-ledger`、`browser-compat`、`integration-v016`）；37 份基线浏览器脚本与 `history15` 逐字节一致，仅 `tests/integration-v015-browser.mjs` 第 66 行改为动态读取同目录 `package.json` 版本号并全字匹配。另在桌面解锁状态下（测试前后 `ioreg` 均核实 `Console, lock flag [(True, False)]`）原样通过 `tests/mobile-offline-webkit.swift` 有限检查，输出 `PASS WebKit offline shell, local fixture, 1 key, focus, storage and reload. No SW, Safari or device claim.`；Chrome 与 WKWebView 前后核对 `public/{sw.js,offline.html,offline-store.js,offline-study.js}` SHA-256 共 **352** 行记录于 `accepted-final/verified`（`344 + 8`），`accepted-final/results` 共 **92** 行全部为 `PASS`。
+- **357 页 A4 打印核验**：`accepted-final/print.log` 核验盲测清单 18 页（`all 1..18`）、第二例句工作表 108 页（`all 75` + `campus 25` + `topic 5` + `last 1` + `fifth 2`）、选择题工作表 152 页（题面 `75+25+5+1+2` + 答案 `30+10+2+1+1`）与审校记录汇总工具 79 页（`draft-single` 18 + `summary-conflict` 2 + `summary-revise-conflict` 2 + `summary-all` 51 + `summary-topic` 5 + `summary-empty` 1）全部通过，合计 **357** 页，最小边距 `13.83 mm`。
+
+<a id="v016-accepted"></a>
+
+### 恢复演练、八段升级与 42155 本机预览
+
+- **两轮恢复演练**：均使用 `NODE_ENV=production` 在 `41984` 端口通过，见 `accepted-final/restorepaths`：`/tmp/lexi-restore-drill.8BGUX5`（`aaafaaca`，全流程 `1245 ms`）与 `/tmp/lexi-restore-drill.toMi0t`（`daaaaaaa`，全流程 `1118 ms`）。
+- **八段真实升级全部首跑通过（零重试）**：各历史版本来自固定提交归档 `history8–history15`（构建 `lGdNYkeCYGLReiArqlkB6`、`LERHaWLhnU9KtL7YRs0bE`、`jpKvoqbNiOtjmtfI-_mw-`、`UVTXoihN9llt3AEExDJqL`、`gskEH-HiZ1lOBpn-CVej4`、`BYaC2dZ9vCH7LydV4HQjE`、`53WFEGlhnTnn8-HiydhtA`、`pTwG-yWfJDT7-bZoQEzpF`），全部一次性通过（`upgrade-sha` 前后 8 行一致，`final outstanding []`）：
+  - `0.8→0.9`：`/tmp/lexi-upgrade-09.J7dWCx`，端口 `51444`。
+  - `0.9→0.10`：`/tmp/lexi-upgrade-010.phWf0x`，端口 `51477`，revision `7 → 9`。
+  - `0.10→0.11`：`/tmp/lexi-upgrade-011.1FDdod`，端口 `51508`，revision `9 → 11`。
+  - `0.11→0.12`：`/tmp/lexi-upgrade-012.zfKdiM`，端口 `51533`，revision `9 → 11`。
+  - `0.12→0.13`：`/tmp/lexi-upgrade-013.sqhL0c`，端口 `51559`，revision `9 → 11`。
+  - `0.13→0.14`：`/tmp/lexi-upgrade-014.oiVt24`，端口 `51593`，revision `9 → 11`。
+  - `0.14→0.15`：`/tmp/lexi-upgrade-015.6oOVh6`，端口 `51641`，revision `9 → 11`。
+  - `0.15→0.16`：`/tmp/lexi-upgrade-016.YHyt2B`，端口 `51693`，revision `9 → 11`。
+- **0.16.0 本机独立预览已启用**：从 `1b5ff59887e22e5a46bde1d24a02a20026a704d1` 另行独立导出至 `/tmp/lexi-integration-v0.16.TmMfY9/show/site`，生产构建 `pKHgzRxJ1PFJ3RvejnqUo`。以脱离宿主会话的独立子进程启动 `127.0.0.1:42155`（`PID 18327`、`PPID=1`、`STAT=Ss`，记录于 `show/server-live.pid`；`LEXI_ISOLATED_PREVIEW=1`、双 origin `http://127.0.0.1:42155`、`LEXI_DATA_DIR=/tmp/lexi-integration-v0.16.TmMfY9/database`），已核验 `lsof` 工作目录 `/private/tmp/lexi-integration-v0.16.TmMfY9/show/site` 与打开 `/private/tmp/lexi-integration-v0.16.TmMfY9/database/lexi.sqlite`。12 路路由（`/`、`/app`、`/wordbooks`、`/wordbooks/import`、`/mistakes`、`/stats`、`/reports`、`/account`、`/account/check-export`、`/sw.js`、`/manifest.webmanifest`、`/api/account`）全部返回 HTTP 200（`show/http.log`），在 `42155` 实跑 `tests/integration-v016-browser.mjs` 通过，四项外壳哈希 `show/shell.sha` 一致；8 张截图保存在本树 `data/preview-0160/`（`v016-home1280.png`、`v016-mastery1280.png`、`v016-install-app390.png`、`v016-install-study390.png`、`v016-stats-mastery320.png`、`v016-offline390.png`、`v016-compat-legacy320.png`、`v016-compat-legacy1280.png`）并已逐张核查无误。
+
+<a id="v016-final"></a>
+
+## 0.16.0 四任务本机验收完成 · 2026-12-16
+
+在 `/Users/lanmao/.codex/worktrees/integration-v0.16/lexi-study` 的 `codex/integration-v0.16` 从固定基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48` 开始。C（`review-ledger`）、A（`install-banner`）、B（`book-mastery`）、D（`browser-compat`）四项已全部纳入，无暂缓，合并提交与双亲关系见[协调接入](#v016-feature)，三次 `HANDOFF.md` 末尾追加冲突均核对三方后保留双方原文。
+
+最终功能与测试提交为 **`1b5ff59887e22e5a46bde1d24a02a20026a704d1`**；本次完整验收提交可通过 `git log --first-parent --grep="accept 0.16.0" -1 --format=%H` 查询。各阶段证据（`history8–history15`、`reviewC/A/B/D`、`mergeC/A/B/D`、`smoke1`、`smoke2` 与 `accepted-final`）均完整保留在 `/tmp/lexi-integration-v0.16.TmMfY9`。
+
+- **核心指标**：`accepted-final/site`（`1b5ff59`，`_W3Cbboi1Cs1jOHLcrWM5`）完成 311/311 单测、14 套专项单测、`lint`、52/52 页面构建、`tsc --noEmit`、`test:api`（65189）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`、6 项离线工具及隔离扫描（`1093`/`1102`×5）、**43/43** 套串行 Chrome 159、解锁状态下的原版 `tests/mobile-offline-webkit.swift`（共 352 行外壳校验一致）、**357** 页 A4 PDF 核验（18 + 108 + 152 + 79 页，最小边距 `13.83 mm`）、2 轮合成 SQLite 恢复演练（`41984`），以及 0.8 → 0.16 全部 8 段升级首次运行通过；并在 `history15/site` 原样通过未经修改的 `tests/integration-v015-browser.mjs`。
+- **本机预览与现场保护**：[0.16.0 学习首页](http://127.0.0.1:42155/app) 现由脱离宿主进程 `PID 18327`（`PPID=1`，`STAT=Ss`）持续提供；完整保留 `3000`、`41961`、`42035`、`42105`、`42115` 既有服务与 `/Users/lanmao/Documents/Codex/xingchi/lexi-study` 主仓库（`main.sha` 3/3 OK），未推送或合并 `main`。
+- **当前实际边界**：本机仅验证桌面 Chrome 159（含模拟窄屏/触控与模拟旧浏览器缺失接口）、macOS 解锁 WKWebView 有限离线外壳、合成账号与临时库。尚未在真实安卓/iOS 设备（如 ZTE 8012N / 百度 Chromium 76、RMX5062 Chrome 138、iOS Safari）重新实测，也未完成 PWA 系统安装、专业真人内容审校、实体打印、真实 AI 模型调用、正式数据库恢复、自动异地备份、HTTPS 或公网部署。下一步按本次验收提交准备 `docs/parallel/v0.17-prompts.md` 提示词，不代开 `0.17` 窗口或工作树。
