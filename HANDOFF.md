@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## 0.18.0 · 并行开窗准备就绪（体验与数据安全完善） · 2026-12-16
+
+- **集成分支与工作树**：`codex/integration-v0.18`（`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`），基线提交 `b636391d406d3fb5dba91eb5be01177a6de7570f`；临时根 `/tmp/lexi-integration-v0.18.A8d39j`。
+- **并行开发窗口**：A `export-restore-preview`（42201）、B `study-shortcuts-mobile`（42202）、C `content-patch-preview`（42203）、D `offline-quota-guard`（42204）；协调预览预留 `42205`。
+- **现场保护**：主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main` `721b798`，`main.sha` `3/3 OK`）与所有已有预览 `3000`、`41961`、`42035`、`42105`、`42115`、`42155`、`42185` 均保持不动。
+
 ## 0.17.0 · 本机验收通过（公网发布准备 M1） · 2026-12-16
 
 - **集成分支与工作树**：`codex/integration-v0.17`（`/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`），基线为 `0.16.0`（`90caa8033f560ad8c6d46162a70c94728f4ea1e2`）；主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main` `721b798`，`3/3` SHA-256 一致）与在用预览 `3000` / `41961` / `42035` / `42105` / `42115` / `42155` 全程未改动。

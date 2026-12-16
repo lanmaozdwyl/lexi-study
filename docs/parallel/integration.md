@@ -1535,3 +1535,15 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 - **路由与现网复测**：`/`, `/privacy`, `/app`, `/wordbooks`, `/wordbooks/import`, `/mistakes`, `/stats`, `/reports`, `/account`, `/account/check-export`, `/sw.js`, `/manifest.webmanifest`, `/api/account`, `/api/health` 共 **14 路全部 HTTP `200`**（`show/http.log`）；对 `42185` 实跑 `tests/integration-v017-browser.mjs` 通过，四外壳 SHA-256 `4/4 OK`。
 - **验收截图（8 张已逐张核查）**：保存在 `data/preview-0170/`（`v017-landing-390.png`、`v017-privacy-320.png`、`v017-privacy-1280.png`、`v017-account-password-390.png`、`v017-account-password-1280.png`、`v017-ai-coming-soon-390.png`、`v017-ai-hidden-nav-1280.png`、`v017-home-1280.png`），均清晰完整、无错位与横向溢出。
 - **未宣称与待办边界**：主仓库 `main`（`721b798`）及已有预览 `3000`/`41961`/`42035`/`42105`/`42115`/`42155` 均未改动；尚未合入 `main`，尚未在真实 Mac mini + Cloudflare Tunnel 域名、真实 Android/iOS HTTPS 浏览器完成实机闭环测试，亦未完成真人词书内容审校与真实 AI 模型联调。
+
+<a id="v018-start"></a>
+## 2026-12-16 · 0.18.0 体验与数据安全完善并行开窗
+
+- **共同基线**：`b636391d406d3fb5dba91eb5be01177a6de7570f`（`0.17.0` 验收提交）。
+- **协调临时根**：`/tmp/lexi-integration-v0.18.A8d39j`（主仓库受保护文件 `main.sha` `3/3 OK`；保留 `3000`、`41961`、`42035`、`42105`、`42115`、`42155`、`42185`）。
+- **四项并行分工**：
+  - 窗口 A `export-restore-preview`（端口 `42201`，`/Users/lanmao/.codex/worktrees/export-restore-preview/lexi-study`）：`/account/check-export` 导出 JSON 只读恢复预检与冲突预览（零写入）。
+  - 窗口 B `study-shortcuts-mobile`（端口 `42202`，`/Users/lanmao/.codex/worktrees/study-shortcuts-mobile/lexi-study`）：`/app` 移动端首屏快捷入口密度、46px 安全触控与底栏/更多交互优化。
+  - 窗口 C `content-patch-preview`（端口 `42203`，`/Users/lanmao/.codex/worktrees/content-patch-preview/lexi-study`）：三册 150 词与 11 候选审校修订对照离线单 HTML 预览包与补丁草案工具（6 源文件 + 5 源文件双锚定 SHA-256，严禁自动改写正式库）。
+  - 窗口 D `offline-quota-guard`（端口 `42204`，`/Users/lanmao/.codex/worktrees/offline-quota-guard/lexi-study`）：`/wordbooks#offline` 本机存储占用估算、高占比/受限安全引导与待同步队列保护。
+  - 协调窗口 `integration-v0.18`（预览端口 `42205`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`）：四项独立归档复验、按 `C → A → B → D` 暂存复验合并、`0.18.0` 公共集成、52 套 Chrome 159、7 项离线工具、WKWebView、恢复演练与 10 段升级回归。
