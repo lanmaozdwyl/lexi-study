@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -162,7 +162,7 @@ try {
   assert.match(swRes.headers.get("cache-control") ?? "", /max-age=0/);
   assertSecurityHeaders(swRes.headers, "GET /sw.js");
   const swText = await swRes.text();
-  assert.match(swText, /lexi-pwa-public-v5/);
+  assert.equal(swText, await readFile(join(siteDir, "public/sw.js"), "utf8"));
 
   const context = await browser.newContext({
     baseURL: origin.origin,
