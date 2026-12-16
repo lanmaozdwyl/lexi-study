@@ -1,5 +1,13 @@
 # 词舟项目交接
 
+## 0.17.0 · 本机验收通过（公网发布准备 M1） · 2026-12-16
+
+- **集成分支与工作树**：`codex/integration-v0.17`（`/Users/lanmao/.codex/worktrees/integration-v0.17/lexi-study`），基线为 `0.16.0`（`90caa8033f560ad8c6d46162a70c94728f4ea1e2`）；主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main` `721b798`，`3/3` SHA-256 一致）与在用预览 `3000` / `41961` / `42035` / `42105` / `42115` / `42155` 全程未改动。
+- **候选功能提交**：`ee102eb848c8f7e3636c71e74c4585d57dcdb8a3`（按 `C public-launch-pages → A public-auth-ops → B public-security-edge → D public-ops-kit` 逐项双亲合并：`4846c58`、`b196ade`、`d62c5b8`、`5b59020`，并接入公共导航、跨模块限流、`aiHidden` 与 `/privacy` 页脚入口）。
+- **独立全量终验（`accepted-final`）**：`/tmp/lexi-integration-v0.17.PBSsKs/accepted-final/site`（构建 `mB_dCC7nb_NGOenfFJFfv`，临时端口 `42186` 已释放）一次满足交付标准：`npm test` **334/334**、**19 套**专项单测均 `0` 失败、`lint`、`54/54` 构建、`tsc`、五项 `test:*`（本地模拟 AI）、6 项离线工具生成与扫描（357 页 A4 PDF，`13.83 mm` 最小边距）、**47/47** 串行 Chrome 159、桌面解锁态 WKWebView（`384` 行壳校验一致）、`bash -n` 与 2 份 `.plist` `plutil -lint`、2 轮 `41984` SQLite 恢复演练（`1235 ms` / `1105 ms`）及 **`0.8 → 0.17` 全部 9 段真实升级**（其中 `0.10→0.11` 与 `0.11→0.12` 历史脚本首跑遇 `setOffline` 异步补传竞态后 `recheck` 均通过；`0.16→0.17` 首跑即过）。
+- **本机 `0.17.0` 独立预览**：[http://127.0.0.1:42185/app](http://127.0.0.1:42185/app)（守护进程 `PID 84261`、`PPID=1`、`STAT=Ss`，目录 `/tmp/lexi-integration-v0.17.PBSsKs/show/site`，构建 `8YsMSJ46D2xGaMog-8_Yp`，独立库 `/tmp/lexi-integration-v0.17.PBSsKs/database`，`LEXI_AI_PUBLIC_MODE=coming-soon`）；14 路核心路由全部 HTTP `200`，对 `42185` 实跑 `tests/integration-v017-browser.mjs` 通过，8 张验收截图位于 `data/preview-0170/`。端口 `42181–42184`、`42186–42191`、`41984` 均已释放。
+- **未完成与下一步（M2 / M3）**：尚未合入 `main`，尚未完成真实 Mac mini + Cloudflare Tunnel 域名切换（参考 [docs/DEPLOY.md](docs/DEPLOY.md)）、Android/iOS HTTPS 真机闭环测试、真人词书审校与真实 AI 模型接入。
+
 ## 0.17.0 · 公共入口和 0.17.0 候选功能
 
 四项均已按 **C → A → B → D** 纳入，`0.17.0` 版本号、跨模块 IP+账号限流、密码重置清限流、`aiHidden` 导航隐藏、`/privacy` 公共入口与 `docs/DEPLOY.md` 对齐已完成；`smoke1`（`42191`，构建 `lqJzRUtHzC6OHPpEzex98`，`334/334`、通用检查及 5 套 Chrome 联测，8 张截图已逐张核查）与补充断网等待断言后的 `smoke2`（`42191`，构建 `sTEYSunYIFj2AgnHu89bs`，`334/334`、`0.16 → 0.17` 升级及 `integration-v017`）全部通过。下一步从本次候选功能提交独立归档执行 `accepted-final` 全量 47 套回归与 `42185` 独立预览。

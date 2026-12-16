@@ -4,7 +4,7 @@
 
 多项独立任务默认并行。各开发窗口自行建立专属分支、worktree、报告、构建、临时库、端口和浏览器上下文。当前聊天保留为协调窗口，统一处理共享入口和集成。用户开窗前先提供可复制的开发、协调和接手提示词。
 
-[0.14.0 已通过本机验收](parallel/integration.md#v014-final)。[0.15.0 已通过本机验收](parallel/integration.md#v015-final)。[0.16.0 已通过本机验收](parallel/integration.md#v016-final)。[0.16.0 分工与接手](parallel/v0.16-prompts.md)四项已全部纳入，详细证据见[集成记录](parallel/integration.md#v016-accepted)。[0.17.0 分工与接手](parallel/v0.17-prompts.md)已按验收提交 `46d3795d906b7dd9eb1d630f2ba20fdf03c45dac` 准备好可复制提示词，尚未创建 0.17.0 工作树或分支。
+[0.14.0 已通过本机验收](parallel/integration.md#v014-final)。[0.15.0 已通过本机验收](parallel/integration.md#v015-final)。[0.16.0 已通过本机验收](parallel/integration.md#v016-final)。**[0.17.0（公网发布准备 M1）已通过本机验收](parallel/integration.md#v017-final)**：四项（`public-launch-pages`、`public-auth-ops`、`public-security-edge`、`public-ops-kit`）已按 **C → A → B → D** 独立复验并合并至 `codex/integration-v0.17`，详细终验与 9 段升级记录见[集成记录](parallel/integration.md#v017-accepted)，部署与运维见[生产部署与运维手册](DEPLOY.md)。原体验优化备选[0.17 分工草案](parallel/v0.17-prompts.md)继续保留在仓库中供后续轮次参考，尚未按该草案另建分支。
 
 全部明确收尾并停写后，固定准确提交，分别审查完整 diff、独立安装、构建与复验，通过后逐项纳入。中断复用原现场。历史任务可查 [0.11.0 提示词](parallel/v0.11-prompts.md)、[0.10.0 提示词](parallel/v0.10-prompts.md) 与 [0.11.0 验收](parallel/integration.md#v011-final)。
 

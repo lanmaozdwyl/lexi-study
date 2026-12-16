@@ -1,6 +1,21 @@
 # 词舟总体计划书
 
-最后更新于 2026-12-16（America/Los_Angeles）。0.16.0 四项已纳入，独立验收已通过。根据原始产品讨论、当前代码和本次验证整理；后续阶段为规划，不代表已实现。
+最后更新于 2026-12-16（America/Los_Angeles）。0.17.0（公网发布准备 M1）四项已纳入，独立验收已通过。根据原始产品讨论、当前代码和本次验证整理；后续阶段为规划，不代表已实现。
+
+## 0.17.0（公网发布准备 M1）已完成集成与本机验收 · 2026-12-16
+
+[集成进度与逐项审阅](docs/parallel/integration.md#v017-review) · [最终验收](docs/parallel/integration.md#v017-final) · [运维与升级验证](docs/parallel/integration.md#v017-accepted) · [生产部署与运维手册](docs/DEPLOY.md)
+
+本轮聚焦“先补齐公网发布条件（优先 Mac mini + Cloudflare Tunnel，同时提供 Linux 迁移模板）”，完成四项工程模块并全量验收：
+
+|独立任务|可验收结果|
+|---|---|
+|A 账号运维（`public-auth-ops`）|登录后在线修改密码（校验旧密码 + 新密码 10–128 位并吊销全会话）、`LEXI_INVITE_CODES` 可选邀请码注册、服务端 CLI 重置脚本 `scripts/reset-password.mts`、修复 `DELETE /api/account` Cookie `secure` 标志|
+|B 安全边缘（`public-security-edge`）|`LEXI_TRUST_PROXY=1` 严格控代理头的 IP + 账号双层限流（含注册/登录/改密/同步）、全站安全响应头与 HTTPS `HSTS`、只读无泄露探针 `GET /api/health`|
+|C 公开上线页（`public-launch-pages`）|`LEXI_AI_PUBLIC_MODE`（`coming-soon` / `hidden` / `enabled`）公开状态控制、匿名可访问的公开隐私与数据说明页 `/privacy` 及全站导航/页脚接入|
+|D 备份与部署包（`public-ops-kit`）|`scripts/backup.mts` 增加 `.sha256` 校验与 `LEXI_BACKUP_KEEP` 安全轮转，交付 `deploy/`（Mac mini LaunchAgent + Cloudflare Tunnel、`Caddyfile`、`nginx`、`systemd`、占位 `.env.production.example`）与 `docs/DEPLOY.md`|
+
+四项按 C、A、B、D 审阅与合并，已完成 **334/334** 单测、**19 套**专项单测、**47/47** 套串行 Chrome 159、解锁态 WKWebView（`384` 行壳核对）、6 项离线工具隔离扫描与 **357 页** A4 PDF 核验、2 轮恢复演练（`41984`）以及 **0.8→0.17 全部 9 段真实升级**（`0.10→0.11` 与 `0.11→0.12` 历史脚本首跑竞态后 `recheck` 通过，`0.16→0.17` 首跑即过）。仅在隔离环境 `127.0.0.1:42185` 预览；下一步为 **M2（真实 HTTPS 手机闭环 + 首批内容真人审校）** 与 **M3（授权后合入 `main`、域名隧道落地并先开邀请码试跑）**。
 
 ## 0.16.0 已完成集成与本机验收 · 2026-12-16
 
@@ -38,7 +53,7 @@
 - 参考产品：**ClingWord**。最初提供的链接为 `https://clingword.com/home`；2026-12-13 已重新查看[官网](https://www.clingword.com/)和[学习首页](https://next.clingword.com/home)。参考内容限可见页面与产品介绍，未对对方的算法效果、完整课程或后台进行独立验证。
 - 参考重点：学习仪表盘、词书选择、语境练习、错题复习、学习统计和 AI 翻译点评试用。使用自己的品牌与内容，按实际需求实现功能。
 - 平台路线：先完成电脑与手机浏览器可用的网站/PWA，再评估 Android 客户端；各端复用账号、词库和学习 API。
-- 运行路线：Mac mini 用于开发和小范围内测；公网部署方式在上线阶段确认，原先建议正式服务采用云服务器。
+- 运行路线：Mac mini 用于开发与小范围内测；当前公网发布优先按 Mac mini + Cloudflare Tunnel 路线准备，同时保留 Linux 云服务器平替/迁移运维模板（见 [docs/DEPLOY.md](docs/DEPLOY.md)），M1 工程底座已完成本机验收，待 M2 真机 HTTPS 闭环后由人工确认正式上线。
 
 ## 核心验收流程
 
