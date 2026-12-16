@@ -1568,3 +1568,10 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 - **已纳入 B · `study-shortcuts-mobile`**：第一亲本 `ba8bd7d76709fef00df6993d094200725727dac1`，第二亲本 `e9fc3613a0cc52e69bd086c9464ff3a308d146ab`，暂存树 `eedabc598b1cb9fbb1c562cd93dcec86c7de4387`；归档 `mergeB/site`（构建 `tTjhGZtRfGlP-FSN43b9H`）通过 `npm test` **351/351**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步为 D。
 
 - **已纳入 D · `offline-quota-guard`**：第一亲本 `d36c785b708c6fe503ff394f630b8a79aa614ad1`，第二亲本 `55bd605a72da37ee68323eb1d0f0423c986909e5`，暂存树 `97593e7e48da131e6923ec304cfa113e43abd046`；归档 `mergeD/site`（构建 `_JtDKczk_wLOs22IxLRq-`）通过 `npm test` **357/357**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步接入 0.18.0 公共入口、联合与升级测试。
+
+<a id="v018-feature"></a>
+### 2026-12-16 · 0.18.0 公共入口、联测、升级测试与候选功能基线
+
+完成 `package.json` 与 `package-lock.json`（顶层与 `packages[""]`）升级至 `0.18.0`，将 `tests/integration-v017-browser.mjs` 第 205 行调整为动态读取 `package.json` 版本号（保留其余 46 套基线脚本与 `history17` 逐字节一致），并新增 `tests/integration-v018-browser.mjs` 与 `tests/upgrade-v018.mjs`。
+
+`smoke1` 归档（`f4aa8aa2ccd788ed003acfa03fa2fcc3bbdc2ce0`，构建 `rW3t3XFofy1oti5-kSneu`，端口 `42212`）通过 `npm test` **357/357**、`lint`、`54/54` 构建、`tsc`、五项 `test:*`（模拟 AI）、`content-patch-preview` 离线生成（`/tmp/lexi-content-patch-preview.bLybCg/content-patch-preview.html`）与隔离扫描（`1138` 项）+ 浏览器/PDF 核验、`export-restore-preview-browser`、`study-shortcuts-mobile-browser`、`offline-quota-guard-browser` 与 `integration-v017-browser`；仅新写 `tests/integration-v018-browser.mjs` 出现两次脚本时序定位问题（`smoke1` 第 153 行错等 `**/stats` 与 `smoke2` 第 162 行在 `useAccountSync` 完成前读取 `<select>`）。修正异步等待、折叠态 Tab 校验与 `/words/resilient` 差值后，于 `smoke2/site`（暂存树 `d15cdf7039a511cef2b0c34339483fa2ff0fcf6b`，端口 `42212`，构建 `F6nhyoCIv2W_WfV7Bz9ic`）复验全部通过：`npm test` **357/357**、`lint`、`54/54` 构建、`tsc`、五项 `test:*`、`integration-v018-browser`（四外壳 SHA-256 全部 `OK`，8 张 `v018-*.png` 截图已逐张核查）、`integration-v017-browser` 与 `upgrade-v018`（`0.17 → 0.18`，`/tmp/lexi-upgrade-018.y6zwtt`，`revision 9 → 11`），`42212` 已释放。下一步从本次候选功能提交独立归档执行 `accepted-final` 52 套全量终验与 `42205` 常驻预览。

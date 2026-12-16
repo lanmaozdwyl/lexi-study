@@ -202,7 +202,7 @@ try {
     await settleAndCheckOverflow(page, "/privacy", 1280, 900, "v017-privacy-1280.png");
 
     await page.goto("/app");
-    await page.locator(".app-footer").getByText("体验版 0.17.0", { exact: true }).waitFor();
+    await page.locator(".app-footer").getByText("体验版 " + createRequire(import.meta.url)("../package.json").version, { exact: true }).waitFor();
     const compatEmpty = await page.evaluate(() => {
       const host = document.querySelector("#lexi-browser-compat-host");
       return Boolean(host) && host.children.length === 0;

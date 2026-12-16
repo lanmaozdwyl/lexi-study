@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.18.0 · 公共入口和 0.18.0 候选功能
+
+四项已按 **C → A → B → D** 纳入，`0.18.0` 版本号、`integration-v017` 动态版本读取、联合回归 `tests/integration-v018-browser.mjs` 与 `0.17 → 0.18` 升级测试 `tests/upgrade-v018.mjs` 已完成；`smoke1` 通用检查/4 项专项/C 离线工具全通过、`integration-v018` 经两处脚本时机修正后于 `smoke2`（`42212`，构建 `F6nhyoCIv2W_WfV7Bz9ic`，暂存树 `d15cdf7039a511cef2b0c34339483fa2ff0fcf6b`）一次性通过 `357/357` 单测、五项 `test:*`、`integration-v018`、`integration-v017` 与 `0.17 → 0.18` 升级（`revision 9 → 11`），8 张 `v018-*.png` 截图已逐张核查。下一步从本次候选功能提交独立归档执行 `accepted-final` 52 套全量回归与 `42205` 常驻预览。
+
 ## 0.18.0 · 已纳入 C · content-patch-preview
 
 第一亲本 `899e98f0c61b6fc369deb3d47ce9e04c54ae5191`，第二亲本 `658b4a845fcac60098ed328e0cf24e0c3be6f5a4`，暂存树 `080c048442d8a4919ae57da0f94b8af4d0c61379`。归档 `mergeC/site`（构建 `qzBChIcYh1vkhjLSA4zN9`）复验通过：`npm test` 343/343、专项单测、`npm run lint`、`npm run build`、`tsc --noEmit` 全部通过（`main.sha` 3/3 OK）。下一步为 A。
