@@ -1383,3 +1383,7 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 ### 合并 C · review-ledger
 
 第一亲本 1fd86915c8e964fdb451196842bbaaff035004fe，第二亲本 97cf393d32629475b384aa0e3ba775b361c6da23。自动合并，未冲突。逐项比对暂存文件与交付，复验树 0ce901f5195518605de08ef28fdbe2bb514684ff，mergeC/site，端口 42163，构建 pKElBlOJ0fbqZ5A2jnbvc。通用检查通过，单测 296/296，6 项离线工具扫描与全部 4 套 PDF 打印核验通过，专项和 content-quality content-trial trial-summary review-packet example-review choice-review review-ledger 通过（首次因 `note.py` 相对路径报错暂停于提交前，已在原暂存树与 `MERGE_HEAD` 核对后直接补写提交，未重复合并）。主目录哈希一致。
+
+### 合并 A · install-banner
+
+第一亲本 714c98667e27698c98506b90ab536a38a9b3ae70，第二亲本 6f9aea96da8cab2fd141c041efa80156a08b5087。仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。逐项比对暂存文件与交付，复验树 359ced322f58a1cd0353c4fb994c99d5906712fb，mergeA/site，端口 42161，构建 ydPzzU5wLmnqlT8_h7j2-。通用九项通过，单测 299/299，专项和 pwa offline-study offline-export mobile-offline integration-v015 install-banner 通过。主目录哈希一致。

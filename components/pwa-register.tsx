@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAccountSync } from "@/lib/account-sync";
+import { dismissInstallBanner, isInstallDismissed, shouldShowInstallBanner } from "@/lib/install-banner";
 import { useStorageWarning } from "@/lib/study-progress";
 import styles from "./pwa-register.module.css";
 
@@ -12,6 +13,7 @@ export function PwaRegister() {
   const sync = useAccountSync();
   const storageWarning = useStorageWarning();
   const registration = useRef<ServiceWorkerRegistration | null>(null);
+  const prompting = useRef(false);
   // Keep notices in document flow, ahead of the app, without obscuring controls
   // in short landscape viewports or moving focus away from an active form.
   const [host] = useState(() => typeof document === "undefined" ? null : document.createElement("div"));
@@ -21,6 +23,7 @@ export function PwaRegister() {
   const [activated, setActivated] = useState(false);
   const [activating, setActivating] = useState(false);
   const [deferred, setDeferred] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [message, setMessage] = useState("");
 
@@ -72,7 +75,9 @@ export function PwaRegister() {
     };
     const beforeInstall = (event: Event) => {
       if (window.matchMedia("(display-mode: standalone)").matches) return;
-      event.preventDefault(); setInstall(event as InstallEvent);
+      event.preventDefault();
+      if (isInstallDismissed()) setDismissed(true);
+      setInstall(event as InstallEvent);
     };
     const installed = () => setInstall(null);
     const checkUpdate = () => { if (navigator.onLine) void registration.current?.update().catch(() => {}); };
@@ -154,9 +159,35 @@ export function PwaRegister() {
     }
   }
 
+  async function handleInstall() {
+    if (!install || prompting.current) return;
+    prompting.current = true;
+    try {
+      await install.prompt();
+      await install.userChoice;
+    } catch {
+      /* The browser may withdraw an install prompt. */
+    } finally {
+      prompting.current = false;
+      setInstall(null);
+    }
+  }
+
+  function handleDismissInstall() {
+    dismissInstallBanner();
+    setDismissed(true);
+  }
+
   const update = waiting || activated;
-  if (!host || (!offline && !reconnected && !update && !install)) return null;
-  return createPortal(<aside className={styles.panel} aria-label="安装、网络与版本提示">
+  const showInstall = shouldShowInstallBanner({
+    hasPrompt: Boolean(install),
+    dismissed,
+    update,
+    offline,
+    reconnected,
+  });
+  if (!host || (!offline && !reconnected && !update && !showInstall)) return null;
+  return createPortal(<aside className={showInstall ? `${styles.panel} ${styles.installPanel}` : styles.panel} aria-label="安装、网络与版本提示">
     {offline ? <section>
       <div role="status">
         <strong>当前处于离线状态</strong>
@@ -186,11 +217,14 @@ export function PwaRegister() {
       </div>
       {message && <small role="status">{message}</small>}
     </section>)}
-    {install && !update && !offline && !reconnected && <section>
-      <div><strong>将词舟添加到设备</strong><p>从桌面打开词舟。登录后可在“我的词书”准备离线练习。</p></div>
+    {showInstall && <section className={styles.install}>
+      <div className={styles.installText}>
+        <strong>将词舟添加到设备</strong>
+        <p className={styles.installDesc}>从桌面打开词舟。登录后可在“我的词书”准备离线练习。</p>
+      </div>
       <div className={styles.actions}>
-        <button type="button" onClick={async () => { try { await install.prompt(); await install.userChoice; } catch { /* The browser may withdraw an install prompt. */ } finally { setInstall(null); } }}>安装词舟</button>
-        <button type="button" onClick={() => setInstall(null)}>暂不安装</button>
+        <button type="button" className={styles.primary} onClick={handleInstall}>安装词舟</button>
+        <button type="button" onClick={handleDismissInstall}>暂不安装</button>
       </div>
     </section>}
   </aside>, host);

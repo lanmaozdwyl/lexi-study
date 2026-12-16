@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.16.0 · 已纳入 A · install-banner
+
+仅 HANDOFF.md 末尾追加冲突，核对三方后保留双方全部原文。mergeA 复验通过，单测 299/299。见[集成记录](docs/parallel/integration.md#v016-review)。下一步为 B。
+
 ## 0.16.0 · 已纳入 C · review-ledger
 
 自动合并，未冲突。mergeC 复验通过，单测 296/296。见[集成记录](docs/parallel/integration.md#v016-review)。下一步为 A。
@@ -862,3 +866,14 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 ## 0.16.0 C · review-ledger 本机验收通过并停写
 
 功能与修复提交 `c1116c3`、`d9bf2cd`、`c29cbab`；[任务报告](docs/parallel/review-ledger.md)。已完成三册 150 词离线人工审校记录汇总工具，`c29cbab` 后工作树与 `site-v3`（`DE5nsFrTtWkZJpQx-Jjfx`）通过 296/296 单测、专项 7/7、lint、build、tsc 与隔离扫描（920 文件），离线 Chrome 159 `review-ledger-browser.mjs` 及 79 页 A4 打印（最小边距 13.83 mm）与其余三项工具打印核验通过。前 6 套浏览器及 `api`/`wordbooks`/`content`/`quality`/`ai` 已在 `d9bf2cd` `site` 通过，`c29cbab` 仅调整工具自身 CSS 尺寸。`42153` 已释放，**已停止开发写入**，交由协调按准确 `HEAD` 独立复验与合并。
+
+## 0.16.0 · A · install-banner · 开工
+
+- 2026-12-15 19:20:49 PST，任务 `install-banner`（分支 `codex/install-banner`，基线 `851b5aed6ff184561f7f253d6b2956f8304b1f48`，worktree `/Users/lanmao/.codex/worktrees/install-banner/lexi-study`）。[任务报告](docs/parallel/install-banner.md)。临时根 `/tmp/lexi-install-banner.bbwU8j`，预留端口 `127.0.0.1:42151`（空闲），已核对 `main.sha` 3/3 OK。WIP，下一步提交初始记录、离线安装依赖并阅读 Next.js 指南与现有 PWA 组件/测试。
+
+## 0.16.0 · A · install-banner · 本机验收通过并停写
+
+- 2026-12-15 19:28:17 PST，功能与测试提交 `0e2a8f6c2ddb0da341fac8a1eef962fb37ad84ae`（最终文档提交通过 `git rev-parse codex/install-banner` 查询）。[任务报告](docs/parallel/install-banner.md)。
+- 通用验收通过：`npm test` 292/292、`tests/install-banner.test.ts` 3/3、`npm run lint`、`npm run build` 52/52、`tsc --noEmit`、`test:api`（端口 49943）、`test:wordbooks`、`test:content`、`test:quality`、本地模拟 `test:ai`。
+- 独立归档 `/tmp/lexi-install-banner.bbwU8j/site`（`BUILD_ID` `j9RZvgxYJk24ZDaUomzYn`）在 `127.0.0.1:42151` 串行通过 `pwa`、`offline-study`、`offline-export`、`mobile-offline`、`integration-v015`、`install-banner` 6 套 Chrome 159.0.8154.60（48/48 外壳 SHA-256 核对通过，关键截图已查看）。320/390px 安装条高度均收窄为 61px（`<= 76px`），按钮 `75×44px`，零横向溢出，`/study@390` 首屏底栏上方可见 3 个选项；触控及键盘 Tab+Enter/Space 关闭后同会话跳转/刷新保持隐藏、新上下文恢复显示；离线/联网/等待更新抑制叠加。
+- `42151` 服务已停止释放（`lsof` 无监听），`main.sha` 3/3 OK，**已停止开发写入**，待协调窗口独立审阅与集成。真实手机实机、Safari 与原生系统安装弹窗仍待实机验收。
