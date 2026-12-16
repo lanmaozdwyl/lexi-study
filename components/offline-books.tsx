@@ -11,8 +11,14 @@ import {
 } from "@/public/offline-store.js";
 import { checkOfflinePage, connectionHint, type OfflinePage } from "@/lib/device-readiness";
 import { canShowQueue, countOperations, queueRows, type QueueCounts } from "@/lib/queue-observer";
+import {
+  estimateUtf16Bytes,
+  isOtherAccountStorageKey,
+  type QuotaStorageSummary,
+} from "@/lib/offline-quota-guard";
 import { QueueDetails } from "./queue-observer/queue-details";
 import { DeviceCheck } from "./device-readiness/device-check";
+import { OfflineQuotaGuard } from "./offline-quota-guard";
 import styles from "./offline-books.module.css";
 
 function subscribe(update: () => void) {
@@ -21,41 +27,61 @@ function subscribe(update: () => void) {
   return () => events.forEach((event) => window.removeEventListener(event, update));
 }
 
-type Copy = { id: string; name: string; unavailable?: string; count: number; done: number };
+type Copy = { id: string; name: string; unavailable?: string; count: number; done: number; bytes: number };
 type Summary = {
   list: Copy[];
   total: number;
   pending: number;
   keys: string[];
   counts: QueueCounts;
+  storage: QuotaStorageSummary;
 };
 
 function snapshot(id: string) {
   try {
     if (offlineOwner() !== id) return "";
     const words = new Set<string>();
-    const list: Copy[] = offlineBooks(id).map(({ id, name, unavailable, words: items }) => {
+    const list: Copy[] = offlineBooks(id).map(({ id: bookId, name, unavailable, words: items }) => {
       let done = 0;
       for (const item of items ?? []) {
         words.add(item.id);
         if (item.pick !== null) done++;
       }
-      return { id, name, unavailable, count: items?.length ?? 0, done };
+      if (offlineOwner() !== id) throw new Error("owner changed");
+      const raw = localStorage.getItem(BOOK_PREFIX + id + ":" + bookId);
+      if (raw === null) throw new Error("missing book copy");
+      return { id: bookId, name, unavailable, count: items?.length ?? 0, done, bytes: estimateUtf16Bytes(raw) };
     });
+    const cacheRaw = localStorage.getItem(CACHE_PREFIX + id);
+    if (cacheRaw === null || offlineOwner() !== id) return "";
+    const cacheBytes = estimateUtf16Bytes(cacheRaw);
     // A plan change or a bookmark is a pending operation too, but not an answer.
     const prefix = operationPrefix(id);
     const keys: string[] = [];
+    let otherAccountKeyCount = 0;
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key === null) return "";
       if (key.startsWith(prefix)) keys.push(key);
+      else if (isOtherAccountStorageKey(key, id)) otherAccountKeyCount++;
     }
+    let pendingBytes = 0;
     const counts = countOperations(prefix, keys, key => {
       if (offlineOwner() !== id) return null;
-      return JSON.parse(localStorage.getItem(key)!);
+      const raw = localStorage.getItem(key);
+      if (raw === null) return null;
+      pendingBytes += estimateUtf16Bytes(raw);
+      return JSON.parse(raw);
     });
     if (!counts || offlineOwner() !== id) return "";
-    return JSON.stringify({ list, total: words.size, pending: keys.length, keys, counts });
+    const storage: QuotaStorageSummary = {
+      books: list.map(({ id: bookId, name, bytes, unavailable }) => ({ id: bookId, name, bytes, unavailable })),
+      pendingCount: keys.length,
+      pendingBytes,
+      cacheBytes,
+      otherAccountKeyCount,
+    };
+    return JSON.stringify({ list, total: words.size, pending: keys.length, keys, counts, storage });
   } catch { return ""; }
 }
 
@@ -111,7 +137,26 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
   // rendering AccountBooks again or starting a worker/device check.
   const [expanded, setExpanded] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [quotaExpanded, setQuotaExpanded] = useState(false);
+  const [quotaAutoOpened, setQuotaAutoOpened] = useState(false);
+  const [storageError, setStorageError] = useState("");
   const request = useRef<Promise<OfflinePage> | null>(null);
+
+  function handleStorageFailure(errorName: string) {
+    setStorageError(errorName);
+    if (!quotaExpanded) {
+      setQuotaExpanded(true);
+      setQuotaAutoOpened(true);
+    }
+  }
+
+  function handlePrepareSuccess() {
+    setStorageError("");
+    if (quotaAutoOpened) {
+      setQuotaExpanded(false);
+      setQuotaAutoOpened(false);
+    }
+  }
 
   const check = useCallback(async () => {
     const ticket = checkOfflinePage();
@@ -155,7 +200,7 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
     <h2><CloudDownload aria-hidden size={20} />离线学习</h2>
     {!sync.account ? <p>游客可以在已打开的页面练习，记录只保留在本机。<Link href="/account">登录</Link>后可准备词书，断网也能重新打开。</p>
       : sync.phase === "expired" ? <p>登录已过期，离线副本已锁定。请<Link href="/account">重新登录原账号</Link>后继续。</p>
-      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} showPending={consistent && !waiting} />
+      : allowed ? <Preparation id={id} summary={summary} books={books} active={current} online={online} ready={page === "ready"} verify={check} showPending={consistent && !waiting} onStorageFailure={handleStorageFailure} onPrepareSuccess={handlePrepareSuccess} />
       : <p role="alert">无法确认本机副本和待同步数量。请保留本页，检查登录、空间与存储权限，切勿清除站点数据。
         <button type="button" onClick={() => void refreshAndSync()}>重新确认并同步</button></p>}
     {id && page !== "ready" && allowed && <p>{page === "checking" ? "正在检查离线页面…" :
@@ -167,6 +212,22 @@ function OfflinePanel({ id, summary, books = [], current }: PanelProps) {
       unavailable={confirmed ? summary.list.filter(item => item.unavailable).length : 0}
       pending={consistent ? summary.pending : null}
       recheck={() => { setChecking(true); void check(); }} />
+    <OfflineQuotaGuard
+      accountId={confirmed ? id : undefined}
+      confirmed={Boolean(confirmed)}
+      consistent={consistent}
+      inMemoryPending={sync.pending}
+      storage={confirmed ? summary.storage : null}
+      storageWarning={warning}
+      storageError={storageError}
+      syncMessage={sync.message}
+      expanded={quotaExpanded}
+      toggle={() => {
+        setQuotaExpanded(!quotaExpanded);
+        setQuotaAutoOpened(false);
+      }}
+      onStorageFailure={handleStorageFailure}
+    />
   </section>;
 }
 
@@ -179,9 +240,11 @@ type PreparationProps = {
   ready: boolean;
   showPending: boolean;
   verify: () => Promise<OfflinePage>;
+  onStorageFailure: (errorName: string) => void;
+  onPrepareSuccess: () => void;
 };
 
-function Preparation({ id, summary, books, active, online, ready, verify, showPending }: PreparationProps) {
+function Preparation({ id, summary, books, active, online, ready, verify, showPending, onStorageFailure, onPrepareSuccess }: PreparationProps) {
   const sync = useAccountSync();
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState("");
@@ -226,10 +289,14 @@ function Preparation({ id, summary, books, active, online, ready, verify, showPe
           prepareBook(id, book, catalogBookWords(book.id, data.progress));
           setMessage("已保存到此浏览器。可从下方打开练习。");
         }
+        onPrepareSuccess();
       }
       window.dispatchEvent(new Event("lexi-offline-change"));
     } catch (error) {
-      setMessage(error instanceof DOMException && ["QuotaExceededError", "SecurityError"].includes(error.name)
+      const storageFailure = error instanceof DOMException && ["QuotaExceededError", "SecurityError"].includes(error.name)
+        ? error.name : "";
+      if (storageFailure) onStorageFailure(storageFailure);
+      setMessage(storageFailure
         ? "存储失败，请检查浏览器空间和权限后重试。请勿清除待同步记录。"
         : "操作未完成，请检查网络、登录和浏览器存储后重试。");
     } finally { setBusy(false); }

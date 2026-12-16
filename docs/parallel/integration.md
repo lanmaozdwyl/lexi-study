@@ -1566,3 +1566,5 @@ Chrome 159.0.8154.59 串行通过全部 **38/38** 套浏览器脚本（33 基线
 - **已纳入 A · `export-restore-preview`**：第一亲本 `b51eb7492e2eeb5f047a73107a0022021623ed91`，第二亲本 `5dd0822eab8ff9ebdf5d28b8c89e8505db01da81`，暂存树 `fb521f84a5481cc195dd76ea47930058fefb75d9`；归档 `mergeA/site`（构建 `sk9nF4F8GgXbCCkfgsQNi`）通过 `npm test` **347/347**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步为 B。
 
 - **已纳入 B · `study-shortcuts-mobile`**：第一亲本 `ba8bd7d76709fef00df6993d094200725727dac1`，第二亲本 `e9fc3613a0cc52e69bd086c9464ff3a308d146ab`，暂存树 `eedabc598b1cb9fbb1c562cd93dcec86c7de4387`；归档 `mergeB/site`（构建 `tTjhGZtRfGlP-FSN43b9H`）通过 `npm test` **351/351**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步为 D。
+
+- **已纳入 D · `offline-quota-guard`**：第一亲本 `d36c785b708c6fe503ff394f630b8a79aa614ad1`，第二亲本 `55bd605a72da37ee68323eb1d0f0423c986909e5`，暂存树 `97593e7e48da131e6923ec304cfa113e43abd046`；归档 `mergeD/site`（构建 `_JtDKczk_wLOs22IxLRq-`）通过 `npm test` **357/357**、专项单测、`lint`、`54/54` 构建与 `tsc --noEmit`（`main.sha` `3/3 OK`）。下一步接入 0.18.0 公共入口、联合与升级测试。
