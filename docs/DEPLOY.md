@@ -333,6 +333,34 @@ curl -fsS https://lexi.example.com/api/health
 
 ## 6. 迁移到 Linux VPS（Caddy / Nginx + systemd）切换步骤
 
+### 6.1 在本机准备服务器源码包
+
+在已核对版本的仓库根目录运行。只打包已提交文件。离线审校生成器依赖 `tools/`，不要单独把整个 `scripts/` 加入服务器包，否则 Next.js 构建时会因缺少审校模块而失败。
+
+```bash
+(
+  set -eu
+  umask 077
+  rev=$(git rev-parse --verify HEAD)
+  out=$(mktemp -d)
+  file="lexi-study-$rev-server-source.tar.gz"
+  git archive --format=tar.gz --prefix=lexi-study/ -o "$out/$file" "$rev" -- \
+    app components content lib public scripts/backup.mts scripts/reset-password.mts \
+    'scripts/verify-*.mts' ':(exclude)scripts/verify-content-trial-build.mts' \
+    deploy/linux deploy/macos/backup-and-sync.sh deploy/.env.production.example \
+    next.config.ts tsconfig.json package.json package-lock.json
+  cd "$out"
+  tar -tzf "$file" > manifest.txt
+  shasum -a 256 "$file" > SHA256SUMS
+  shasum -a 256 -c SHA256SUMS
+  printf '%s\n' "$out"
+)
+```
+
+检查清单，确认没有真实环境变量、凭据、用户数据或本机原生模块。用空目录解包，并在目标 Linux 上执行 `npm ci --include=dev` 和生产构建，验证依赖和类型检查。摘要只验证包的字节内容。保留空库试用时跳过下节的数据库迁移，勿停止 Mac 上的其他站点。启动试用前核对第 3 节的邀请制、健康检查与 HTTPS。
+
+### 6.2 配置与切换
+
 当用户量增长或需要独立公网机房节点时，可按以下步骤从 Mac mini 零丢失迁移到 Linux VPS（`deploy/linux/` 已提供完整模板）：
 
 1. **准备 Linux 主机与系统用户**：
@@ -341,7 +369,8 @@ curl -fsS https://lexi.example.com/api/health
      ```bash
      sudo useradd --system --create-home --shell /usr/sbin/nologin lexi
      sudo mkdir -p -m 755 /opt/lexi-study/current
-     sudo mkdir -p -m 700 /var/lib/lexi-study /etc/lexi-study
+     sudo mkdir -p -m 700 /var/lib/lexi-study
+     sudo install -d -o root -g lexi -m 0750 /etc/lexi-study
      sudo chown -R lexi:lexi /var/lib/lexi-study
      ```
 2. **在 VPS 部署应用与生产配置**：
