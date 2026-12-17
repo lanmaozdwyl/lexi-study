@@ -14,32 +14,55 @@ type Props = { word: WordItem; progress: StudyProgress };
 
 export function WordMarks({ word, progress }: Props) {
   const sync = useAccountSync();
-  const props = { word, entry: progress.wordCollection?.[word.id], ownerId: sync.account?.id ?? null,
-    disabled: sync.phase === "loading" || sync.phase === "expired" };
-  return <div className={styles.marks} data-word-tools="">
-    <FavoriteButton {...props} />
-    <FamiliarityPicker {...props} />
-  </div>;
+  const props = {
+    word,
+    entry: progress.wordCollection?.[word.id],
+    ownerId: sync.account?.id ?? null,
+    disabled: sync.phase === "loading" || sync.phase === "expired",
+  };
+  return (
+    <div className={styles.marks} data-word-tools="">
+      <FavoriteButton {...props} />
+      <FamiliarityPicker {...props} />
+    </div>
+  );
 }
 
-export function StudyWordTools({ word, book, progress, resolved }: Props & { book: Wordbook; resolved: boolean }) {
+export function StudyWordTools({
+  word,
+  book,
+  progress,
+  resolved,
+}: Props & { book?: Wordbook | null; resolved: boolean }) {
   const [open, setOpen] = useState(false);
   const settings = useVoiceSettings();
-  const item = book.wordIds.indexOf(word.id) + 1;
-  return <div className={styles.tools} data-word-tools="">
-    <div className={styles.row}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Volume2 size={16} aria-hidden />{open ? "收起朗读" : "听发音"}
-      </button>
-      {resolved && <>
-        <Link href={"/words/" + word.id + "?from=" + book.id}>单词详情<ArrowUpRight size={14} /></Link>
-        <Link href={`/words/listen/${book.id}?item=${item}&accent=${settings.accent}&rate=${settings.rate}`}>
-          <Headphones size={15} />听音默写
-        </Link>
-      </>}
+  const item = book ? book.wordIds.indexOf(word.id) + 1 : 0;
+  return (
+    <div className={styles.tools} data-word-tools="">
+      <div className={styles.row}>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Volume2 size={16} aria-hidden />
+          {open ? "收起朗读设置" : "朗读设置与例句发音"}
+        </button>
+        {resolved && (
+          <>
+            <Link href={book ? "/words/" + word.id + "?from=" + book.id : "/words/" + word.id}>
+              单词详情<ArrowUpRight size={14} />
+            </Link>
+            {book && item > 0 && (
+              <Link href={`/words/listen/${book.id}?item=${item}&accent=${settings.accent}&rate=${settings.rate}`}>
+                <Headphones size={15} />听音默写
+              </Link>
+            )}
+          </>
+        )}
+      </div>
+      {open && (
+        <div className={styles.panel}>
+          <PronunciationControls key={word.id} word={word.word} sentence={word.context} settings={settings} />
+        </div>
+      )}
+      {resolved && <WordMarks word={word} progress={progress} />}
     </div>
-    {open && <div className={styles.panel}><PronunciationControls key={word.id}
-      word={word.word} sentence={word.context} settings={settings} /></div>}
-    {resolved && <WordMarks word={word} progress={progress} />}
-  </div>;
+  );
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_OFFICIAL_BOOK } from "./official-catalog.ts";
 import { catalogBooks, catalogWords } from "./study-catalog.ts";
 import type { StudyProgress } from "./study-engine.ts";
 import { isFamiliarity, type Familiarity } from "./word-collection.ts";
@@ -29,8 +30,12 @@ export type BookMasteryEntry = {
  */
 export function bookMastery(progress: StudyProgress, now = new Date()): BookMasteryEntry[] {
   const visibleIds = new Set(catalogWords(progress, false).map((word) => word.id));
-  const books = catalogBooks(progress, false).sort(
-    (a, b) => Number(b.id === progress.activeWordbook) - Number(a.id === progress.activeWordbook),
+  const rawBooks = catalogBooks(progress, false);
+  const activeId = rawBooks.some((b) => b.id === progress.activeWordbook)
+    ? progress.activeWordbook
+    : (rawBooks.find((b) => b.id === DEFAULT_OFFICIAL_BOOK)?.id ?? rawBooks[0]?.id ?? "");
+  const books = [...rawBooks].sort(
+    (a, b) => Number(b.id === activeId) - Number(a.id === activeId),
   );
   const membershipCount = new Map<string, number>();
   const uniqueBookWords = books.map((book) => {
@@ -75,7 +80,7 @@ export function bookMastery(progress: StudyProgress, now = new Date()): BookMast
       name: book.name,
       subtitle: book.subtitle,
       category: book.category,
-      active: book.id === progress.activeWordbook,
+      active: book.id === activeId,
       total,
       percent: total ? Math.round((learnedIds.length / total) * 100) : 0,
       learnedIds,

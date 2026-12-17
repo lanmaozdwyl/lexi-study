@@ -17,6 +17,7 @@ import {
 import { hashPassword, verifyPassword } from "../lib/server/password.ts";
 import { resetUserPassword } from "../lib/server/public-auth.ts";
 import { consumeRateLimit } from "../lib/server/rate-limit.ts";
+import { officialAnswerIndex } from "../lib/official-catalog.ts";
 import type { Account, SyncOperation } from "../lib/sync-types.ts";
 
 test("replacePasswordAndRevokeSessions clears targeted rate_limits without changing clearedAttempts or user_version", async (t) => {
@@ -84,8 +85,8 @@ test("resetUserPassword clears sessions, auth_attempts, and acct rate_limits whi
     at: "2026-12-16T08:00:00Z",
     timezone: "Asia/Shanghai",
     type: "answer",
-    wordId: "allocate",
-    choiceIndex: 1,
+    wordId: "dict-allocate",
+    choiceIndex: officialAnswerIndex("dict-allocate"),
   };
 
   let sessionToken = "";
@@ -131,7 +132,7 @@ test("resetUserPassword clears sessions, auth_attempts, and acct rate_limits whi
     );
     const progress = readServerProgress(verifyDb, user);
     assert.equal(progress.revision, 1);
-    assert.equal(progress.progress.words.allocate.correct, 1);
+    assert.equal(progress.progress.words["dict-allocate"].correct, 1);
   } finally {
     verifyDb.close();
   }

@@ -5,6 +5,7 @@ import test, { type TestContext } from "node:test";
 import { accountProgressSnapshot, flushSync, queueLocalImport, refreshAndSync, requestAccountExport } from "../lib/account-sync.ts";
 import { applyOperations, createAccount, openDatabase, readServerProgress } from "../lib/server/database.ts";
 import { validateOperations } from "../lib/server/validation.ts";
+import { officialAnswerIndex } from "../lib/official-catalog.ts";
 import { applySpelling, spellingTotals } from "../lib/spelling-progress.ts";
 import { createProgress, normalizeProgress } from "../lib/study-engine.ts";
 import { defaultPlan } from "../lib/study-planner.ts";
@@ -20,7 +21,7 @@ const base = (second: number) => ({ id: randomUUID(), timezone: "UTC", at: new D
 const plan = { ...defaultPlan, order: "new-first" as const, strategy: "priority" as const, newLimit: 2, reviewLimit: 1 };
 const settings = () => ({ ...base(1), type: "study-plan", plan, dailyGoal: 4 });
 const enable = () => ({ ...base(2), type: "spelling-attempt", enabled: true });
-const attempt = (outcome = "correct") => ({ ...base(3), type: "spelling-attempt", wordId: "allocate", outcome, retry: false });
+const attempt = (outcome = "correct") => ({ ...base(3), type: "spelling-attempt", wordId: "dict-allocate", outcome, retry: false });
 
 function setup() {
   const db = openDatabase(":memory:");
@@ -32,18 +33,18 @@ function setup() {
 test("late plan, old preferences and two devices keep goal, plan, book and spelling independent", t => {
   const db = setup();
   t.after(() => db.close());
-  const seed = [{ ...base(0), type: "answer", wordId: "retain", choiceIndex: 0 }, settings(), enable(), attempt("wrong")];
+  const seed = [{ ...base(0), type: "answer", wordId: "dict-retain", choiceIndex: (officialAnswerIndex("dict-retain") + 1) % 4 }, settings(), enable(), attempt("wrong")];
   const initial = validateOperations(seed);
   const first = applyOperations(db, user, initial);
   assert.deepEqual(first.progress, applyPending(createProgress(), initial));
   const correction = { ...attempt("corrected"), ...base(4) };
   const recent = { ...settings(), ...base(6), plan: defaultPlan, dailyGoal: 6 };
-  const second = validateOperations([recent, correction, { ...base(8), type: "preferences", activeWordbook: "cet6", dailyGoal: 12 }]);
+  const second = validateOperations([recent, correction, { ...base(8), type: "preferences", activeWordbook: "official-cet6", dailyGoal: 12 }]);
   applyOperations(db, user, second);
   const old = { ...settings(), ...base(5) };
   const latest = applyOperations(db, user, validateOperations([old, correction, ...seed, attempt()]));
   assert.equal(latest.progress.dailyGoal, 12);
-  assert.equal(latest.progress.activeWordbook, "cet6");
+  assert.equal(latest.progress.activeWordbook, "official-cet6");
   assert.deepEqual(latest.progress.studyPlan, { ...defaultPlan, updatedAt: recent.at });
   assert.equal(latest.revision, 9);
   const totals = spellingTotals(latest.progress.spelling);
@@ -70,7 +71,7 @@ test("validate settings, word access and outcome whitelist, with no raw spelling
   const result = applyOperations(db, user, validateOperations(injected));
   const payloads = db.prepare("SELECT payload FROM operations").all();
   assert.doesNotMatch(JSON.stringify([result, payloads]), /rawInput|private-example/);
-  assert.equal(result.progress.spelling?.words.allocate.first.correct, 1);
+  assert.equal(result.progress.spelling?.words["dict-allocate"].first.correct, 1);
   assert.deepEqual(result.progress.words, {});
 });
 
@@ -146,20 +147,20 @@ test("offline client, lost commit response, retry, owner check and JSON export s
   assert.equal(recordSpelling({ enabled: true }, other.id), false);
   saveStudyPlan(plan, 10, user.id);
   recordSpelling({ enabled: true }, user.id);
-  recordSpelling({ wordId: "allocate", retry: false, outcome: "wrong" }, user.id);
+  recordSpelling({ wordId: "dict-allocate", retry: false, outcome: "wrong" }, user.id);
   await flushSync();
   assert.equal([...entries.keys()].filter(k => k.startsWith(operationPrefix(user.id))).length, 3);
-  assert.equal(updateCollection(other.id, { wordId: "allocate", field: "favorite", value: true }), false);
-  assert.equal(updateCollection(user.id, { wordId: "allocate", field: "favorite", value: true }), true);
+  assert.equal(updateCollection(other.id, { wordId: "dict-allocate", field: "favorite", value: true }), false);
+  assert.equal(updateCollection(user.id, { wordId: "dict-allocate", field: "favorite", value: true }), true);
   storage.denied = true;
-  assert.equal(updateCollection(user.id, { wordId: "allocate", field: "familiarity", value: "unknown" }), true);
-  recordSpelling({ wordId: "allocate", retry: false, outcome: "corrected" }, user.id);
+  assert.equal(updateCollection(user.id, { wordId: "dict-allocate", field: "familiarity", value: "unknown" }), true);
+  recordSpelling({ wordId: "dict-allocate", retry: false, outcome: "corrected" }, user.id);
   await flushSync();
   storage.denied = false;
   const offline = JSON.parse(accountProgressSnapshot()!);
-  assert.equal(offline.spelling.words.allocate.first.corrected, 1);
-  assert.equal(offline.wordCollection.allocate.favorite.value, true);
-  assert.equal(offline.wordCollection.allocate.familiarity.value, "unknown");
+  assert.equal(offline.spelling.words["dict-allocate"].first.corrected, 1);
+  assert.equal(offline.wordCollection["dict-allocate"].favorite.value, true);
+  assert.equal(offline.wordCollection["dict-allocate"].familiarity.value, "unknown");
   assert.equal(offline.studyPlan.reviewLimit, 1);
   assert.equal(saved().revision, 0);
   await assert.rejects(requestAccountExport(user.id), /离线/);
@@ -243,8 +244,8 @@ test("0.8 activity, independent 0.9 operations, replay and opt-out survive a sta
   t.after(() => db.close());
   const submit = (raw: unknown[]) => applyOperations(db, user,
     validateOperations(raw, Date.now(), readServerProgress(db, user).progress));
-  const legacy = submit([{ ...base(0), type: "answer", wordId: "allocate", choiceIndex: 0 }]).progress;
-  const favorite = { ...base(1), type: "word-collection", wordId: "allocate", field: "favorite", value: true };
+  const legacy = submit([{ ...base(0), type: "answer", wordId: "dict-allocate", choiceIndex: (officialAnswerIndex("dict-allocate") + 1) % 4 }]).progress;
+  const favorite = { ...base(1), type: "word-collection", wordId: "dict-allocate", field: "favorite", value: true };
   const rating = { ...favorite, ...base(2), field: "familiarity", value: "unsure" };
   const marked = submit([favorite, rating]).progress;
   const planned = submit([settings(), enable(), attempt("wrong")]).progress;
@@ -265,10 +266,10 @@ test("0.8 activity, independent 0.9 operations, replay and opt-out survive a sta
   assert.deepEqual(first.progress, applyPending(removed, validateOperations(mix)));
   assert.deepEqual(first.progress.words, legacy.words);
   assert.deepEqual(first.progress.activity, legacy.activity);
-  assert.equal(first.progress.wordCollection?.allocate.favorite?.value, false);
-  assert.equal(first.progress.wordCollection?.allocate.familiarity?.value, "unsure");
+  assert.equal(first.progress.wordCollection?.["dict-allocate"].favorite?.value, false);
+  assert.equal(first.progress.wordCollection?.["dict-allocate"].familiarity?.value, "unsure");
   assert.equal(first.progress.spelling?.enabled, false);
-  assert.equal(first.progress.spelling?.words.allocate.first.wrong, 1);
+  assert.equal(first.progress.spelling?.words["dict-allocate"].first.wrong, 1);
   assert.deepEqual(first.progress.studyPlan, planned.studyPlan);
   assert.equal(first.progress.dailyGoal, 11);
   assert.deepEqual(readServerProgress(db, other).progress, createProgress());

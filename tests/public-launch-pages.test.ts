@@ -4,7 +4,13 @@ import { validateFeedback } from "../lib/ai/feedback.ts";
 import { AiError, aiConfigurationStatus, assertAiPubliclyEnabled, readAiConfig, readAiPublicMode } from "../lib/server/ai-config.ts";
 import { AiRequestLimiter } from "../lib/server/ai-limits.ts";
 import { submitTranslation } from "../lib/server/ai-service.ts";
+import { readFileSync } from "node:fs";
 import { createProgress } from "../lib/study-engine.ts";
+import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
+
+const sampleBook = makeImportedBook("测试词书", "模板", previewWordbook(readFileSync(new URL("../public/templates/wordbook-template.csv", import.meta.url), "utf8")).words, "2026-12-01T00:00:00.000Z");
+const sampleProgress = { ...createProgress(), customBooks: [sampleBook] };
+const sampleWordId = sampleBook.wordIds[0];
 
 const account = { id: "public-launch-test", username: "public_test", displayName: "公测验证" };
 const configuredEnv = {
@@ -107,8 +113,8 @@ test("coming-soon and hidden modes reject before model invocation even when keys
       await assert.rejects(
         submitTranslation(
           account,
-          createProgress(),
-          { accountId: account.id, wordId: "allocate", translation: "委员会拨付更多资金。" },
+          sampleProgress,
+          { accountId: account.id, wordId: sampleWordId, translation: "我们适应变化。" },
           {
             readConfig: () => readAiConfig(env),
             limiter,
@@ -126,8 +132,8 @@ test("coming-soon and hidden modes reject before model invocation even when keys
     // Turning the mode back to auto with valid config confirms limiter budget was untouched.
     const feedback = await submitTranslation(
       account,
-      createProgress(),
-      { accountId: account.id, wordId: "allocate", translation: "委员会拨付更多资金。" },
+      sampleProgress,
+      { accountId: account.id, wordId: sampleWordId, translation: "我们适应变化。" },
       {
         readConfig: () => readAiConfig({ ...configuredEnv, LEXI_AI_PUBLIC_MODE: "auto" }),
         limiter,

@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, Headphones, Languages, Shuffle } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
+import { isOfficialBookId } from "@/lib/official-catalog";
+import { useOfficialBook } from "@/lib/official-books-client";
 import { useStoredProgress } from "@/lib/study-progress";
 import {
   MAX_ROUND_SIZE, practiceCatalog, prepareCards, roundSize, scopeLabels, startRound,
@@ -45,6 +47,7 @@ function Practice({ ownerId, initialScope, initialBook }: {
 }) {
   const progress = useStoredProgress();
   const [bookId, setBookId] = useState(initialBook);
+  const officialBookState = useOfficialBook(isOfficialBookId(bookId) ? bookId : undefined);
   const [scope, setScope] = useState<PracticeScope>(initialScope);
   const [mode, setMode] = useState<PracticeMode>("text");
   const [count, setCount] = useState("10");
@@ -52,6 +55,10 @@ function Practice({ ownerId, initialScope, initialBook }: {
   const catalog = practiceCatalog(progress, bookId);
   const bookIds = catalog.books.map(book => book.id);
   const session = usePracticeSession(bookIds);
+
+  if (officialBookState.loading && !catalog.scopes[scope].length) {
+    return <p role="status">正在加载词书词汇…</p>;
+  }
 
   // Reset during render so neither options nor revealed results can flash
   // after an archive. Changing a favorite or rating does not change the round.

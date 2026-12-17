@@ -17,7 +17,13 @@ const at = (...parts) => join(stage, ...parts);
 const put = (path, value) => writeFileSync(at(path), value);
 const workspace = "app/(workspace)";
 try {
-  const omit = new Set(["app/api", workspace + "/wordbooks/[bookId]/edit", workspace + "/words/listen"]);
+  const omit = new Set([
+    "app/api",
+    workspace + "/wordbooks/[bookId]/edit",
+    workspace + "/words/listen",
+    workspace + "/words/[wordId]",
+    workspace + "/study/[wordId]",
+  ]);
   for (const name of ["app", "components", "lib", "content", "public", "tsconfig.json", "package.json"]) {
     cpSync(join(root, name), at(name), { recursive: true, filter: p => !omit.has(p.slice(root.length)) });
   }
@@ -38,7 +44,7 @@ try {
   });
   if (result.status !== 0) throw result.error ?? Error("静态构建失败。");
   const out = at("out");
-  for (const file of ["index.html", "study.html", "app.html", "account.html", "cloud-item.html", "sw.js", "manifest.webmanifest", "privacy.html"]) {
+  for (const file of ["index.html", "study.html", "app.html", "account.html", "vocab-test.html", "cloud-item.html", "sw.js", "manifest.webmanifest", "privacy.html"]) {
     if (!existsSync(join(out, file))) throw Error("缺失静态文件 " + file);
   }
   if (existsSync(join(out, "api"))) throw Error("静态输出中不应包含 API。");
@@ -55,6 +61,10 @@ try {
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /_next/static/chunks/*
   Cache-Control: public, max-age=31536000, immutable
+/dict/*
+  Cache-Control: public, max-age=3600
+/catalog/*
+  Cache-Control: public, max-age=3600
 /sw.js
   Cache-Control: no-cache
 `);

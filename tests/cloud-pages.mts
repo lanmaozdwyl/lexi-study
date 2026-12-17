@@ -7,7 +7,16 @@ import type { Secrets } from "../cloud/api.ts";
 import { shellAsset } from "../cloud/routes.mjs";
 
 const id = "custom-" + "d".repeat(64);
-for (const path of ["/words/" + id + "-w1", "/wordbooks/" + id, "/wordbooks/" + id + "/edit", "/study/" + id + "-w2", "/words/listen/" + id]) {
+for (const path of [
+  "/words/" + id + "-w1",
+  "/wordbooks/" + id,
+  "/wordbooks/" + id + "/edit",
+  "/study/" + id + "-w2",
+  "/words/listen/" + id,
+  "/words/dict-allocate",
+  "/study/dict-allocate",
+  "/wordbooks/official-cet4",
+]) {
   for (const suffix of ["", ".txt", "/__next._tree.txt", "/__next.!KHdvcmtzcGFjZSk.cloud-item.__PAGE__.txt"]) {
     assert.equal(shellAsset(path + suffix), "/cloud-item" + suffix);
   }

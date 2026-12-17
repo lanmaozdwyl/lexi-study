@@ -1,7 +1,21 @@
-export const routes = { version: 1, include: ["/api/*", "/words/custom-*", "/study/custom-*", "/wordbooks/custom-*", "/words/listen/*", "/offline.html"], exclude: [] };
+export const routes = {
+  version: 1,
+  include: [
+    "/api/*",
+    "/words/custom-*",
+    "/study/custom-*",
+    "/wordbooks/custom-*",
+    "/words/dict-*",
+    "/study/dict-*",
+    "/wordbooks/official-*",
+    "/words/listen/*",
+    "/offline.html",
+  ],
+  exclude: [],
+};
 
 export function localItem(path) {
-  return /^\/(?:words\/listen\/[a-zA-Z0-9_-]{1,96}|(?:words|study)\/custom-[a-f0-9]{64}-w\d+|wordbooks\/custom-[a-f0-9]{64}(?:\/edit)?)$/.test(path);
+  return /^\/(?:words\/listen\/[a-zA-Z0-9_-]{1,96}|(?:words|study)\/(?:custom-[a-f0-9]{64}-w\d+|dict-[a-z0-9][a-z0-9_-]{0,79})|wordbooks\/(?:custom-[a-f0-9]{64}(?:\/edit)?|official-(?:zk|gk|cet4|cet6|ky|ielts|toefl|gre)))$/.test(path);
 }
 
 // Next requests both the HTML and static route data when navigating in-app.

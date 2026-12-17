@@ -124,7 +124,7 @@ try {
   const copy = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/wordbooks");
+  await page.goto("/account");
   await selector().waitFor();
   assert.equal(await selector().inputValue(), book.id);
   await deny("setItem", "lexi-offline-book-v1:", "SecurityError");
@@ -144,12 +144,16 @@ try {
   } finally { release(); }
   await button("移除离线副本").waitFor();
   assert.equal((await copy()).words.length, 3);
-  for (const id of ["daily", "cet4"]) {
+  for (const id of ["official-zk", "official-cet4"]) {
     await selector().selectOption(id);
     await button("准备离线学习").tap();
     await button("移除离线副本").waitFor();
   }
-  await panel().getByText("已准备 3 本 · 离线可练 11 词").waitFor();
+  const summaryEl = panel().getByText(/已准备 3 本 · 离线可练 \d+ 词/);
+  await summaryEl.waitFor();
+  const offlineCountMatch = (await summaryEl.innerText()).match(/离线可练 (\d+) 词/);
+  assert.ok(offlineCountMatch && Number(offlineCountMatch[1]) > 100);
+  const preparedWordCount = offlineCountMatch[1];
   assert.equal(await panel().getByRole("link", { name: /打开离线练习/ }).count(), 3);
   for (const [width, height, font] of [[320, 620, 16], [390, 844, 16], [320, 640, 24], [1280, 900, 16]]) {
     await resize(width, height, font);
@@ -169,7 +173,7 @@ try {
 
   page = await context.newPage();
   await page.goto("/app");
-  await page.getByText(/可练 3 本 · 11 词/).waitFor();
+  await page.getByText(new RegExp(`可练 3 本 · ${preparedWordCount} 词`)).waitFor();
   await resize(320, 620);
   await shot("list");
   const row = () => page.locator(".row").filter({ hasText: name });
@@ -321,7 +325,7 @@ try {
   await old.getByText("学习空间已变化").waitFor();
   await authenticate("signup", "new_" + randomUUID().slice(0, 8));
   assert.deepEqual((await progress()).progress.words, {});
-  await page.goto("/wordbooks");
+  await page.goto("/account");
   await panel().getByText("已准备 0 本 · 离线可练 0 词").waitFor();
   assert.equal(await panel().getByText(name).count(), 0);
   assert.equal(await old.locator(".choice").count(), 0);
@@ -336,37 +340,40 @@ try {
   await button("退出登录").tap();
   await page.getByText(/已退出账号/).waitFor();
   await authenticate("login", username);
-  await page.goto("/wordbooks");
-  await panel().getByText("已准备 3 本 · 离线可练 11 词").waitFor();
+  await page.goto("/account");
+  await panel().getByText(new RegExp(`已准备 3 本 · 离线可练 ${preparedWordCount} 词`)).waitFor();
   await panel().getByRole("link", { name: "打开离线练习 · " + name }).tap();
   await page.getByRole("heading", { name: "trail", exact: true }).waitFor();
   assert.deepEqual(await copy(), previous);
   console.log("PASS unconfirmed reply / retry, round restart, expired login, logout, account switch and exact original snapshot restored", browser.version());
+  const accountTab = await context.newPage();
+  await accountTab.goto("/account");
+  await accountTab.getByText(new RegExp(`已准备 3 本 · 离线可练 ${preparedWordCount} 词`)).waitFor();
   const library = await context.newPage();
   await library.goto("/wordbooks");
-  await library.getByText("已准备 3 本 · 离线可练 11 词").waitFor();
   await context.setOffline(true);
-  await library.locator(".library-card").filter({ hasText: "日常核心" }).getByRole("button", { name: "设为当前" }).tap();
+  await library.locator(".library-card").filter({ hasText: "雅思核心词汇" }).getByRole("button", { name: "设为当前词书" }).tap();
   await page.getByText(/其中有 0 条答案/).waitFor();
   await page.locator(".choice").first().tap();
   await page.getByText(/其中有 1 条答案/).waitFor();
-  await library.getByText(/本机 2 条待同步（答案 1 条）/).waitFor();
+  await accountTab.getByText(/本机 2 条待同步（答案 1 条）/).waitFor();
   await shot("mixed");
   assert.equal((await pending()).length, 2);
   await context.setOffline(false);
   await until(async () => !(await pending()).length, "Mixed queue did not drain");
   await page.getByText(/答题记录已同步/).waitFor();
   const mixed = await progress();
-  assert.equal(mixed.progress.activeWordbook, "daily");
+  assert.equal(mixed.progress.activeWordbook, "official-ielts");
   assert.equal(mixed.progress.words[book.wordIds[1]].attempts, 2);
   await context.setOffline(true);
-  await library.locator(".library-card").filter({ hasText: "大学英语四级" }).getByRole("button", { name: "设为当前" }).tap();
+  await library.locator(".library-card").filter({ hasText: "大学英语四级" }).getByRole("button", { name: "设为当前词书" }).tap();
   await page.getByText(/其中有 0 条答案/).waitFor();
   await context.setOffline(false);
   await until(async () => !(await pending()).length, "Preference still pending");
   await page.getByText(/本机暂无待同步记录/).waitFor();
   assert.doesNotMatch(await page.locator("#connection").innerText(), /答题记录已同步/);
-  assert.equal((await progress()).progress.activeWordbook, "cet4");
+  assert.equal((await progress()).progress.activeWordbook, "official-cet4");
+  await accountTab.close();
   await library.close();
   assert.deepEqual(errors, []);
   console.log("PASS mixed preference and answer count in library and offline round");

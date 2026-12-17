@@ -1,0 +1,168 @@
+.sentenceWrap {
+  display: grid;
+  gap: 10px;
+}
+
+.sentenceText {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.token {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-bottom: 1px dotted rgba(28, 107, 77, 0.35);
+  border-radius: 2px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.token:hover,
+.token:focus-visible {
+  background: #e6f2ea;
+  color: #164e36;
+  outline: none;
+}
+
+.tokenSelected {
+  background: #dff0e5;
+  color: #164e36;
+  border-bottom: 1.5px solid #1c6b4d;
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  color: #7c8980;
+}
+
+.card {
+  padding: 12px 14px;
+  border: 1px solid #d5e2d8;
+  border-radius: 12px;
+  background: #fbfdfb;
+  box-shadow: 0 8px 20px rgba(24, 52, 36, 0.08);
+  display: grid;
+  gap: 8px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cardTitle strong {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: #1f3c2d;
+}
+
+.cardTitle span {
+  font-size: 12px;
+  color: #5c6f63;
+}
+
+.lemmaBadge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ebf4ed;
+  color: #1c6b4d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e1e8e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #5b6b61;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.closeBtn:hover {
+  border-color: #1c6b4d;
+  color: #1c6b4d;
+}
+
+.meaning {
+  margin: 0;
+  font-size: 14px;
+  color: #293b30;
+  line-height: 1.5;
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #eef3ef;
+  color: #4b6154;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.speakBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #dce5de;
+  border-radius: 9px;
+  background: #fff;
+  color: #1c6b4d;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.speakBtn:hover {
+  border-color: #1c6b4d;
+  background: #f1f7f3;
+}
+
+.detailLink {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #1c6b4d;
+  text-decoration: none;
+}
+
+.detailLink:hover {
+  text-decoration: underline;
+}

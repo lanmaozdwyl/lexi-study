@@ -1,0 +1,11 @@
+{
+  "entries": 43823,
+  "forms": 39538,
+  "zhGlossPairs": 113587,
+  "examples": 14171,
+  "books": 8,
+  "sources": {
+    "dictionary": "ECDICT (MIT License)",
+    "examples": "Tatoeba English CC0"
+  }
+}

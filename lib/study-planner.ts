@@ -1,3 +1,4 @@
+import { officialBookMeta } from "./official-catalog.ts";
 import { catalogBookWords, catalogWords } from "./study-catalog.ts";
 import type { StudyMode, StudyProgress, WordProgress } from "./study-engine.ts";
 
@@ -58,7 +59,9 @@ export function reviewPriority(word: WordProgress, now: Date) {
 }
 
 export function dueWords(progress: StudyProgress, now: Date, acrossBooks = false, strategy = progress.studyPlan?.strategy ?? "due") {
-  const words = acrossBooks ? catalogWords(progress, false) : catalogBookWords(progress.activeWordbook, progress);
+  const words = acrossBooks
+    ? catalogWords(progress, false)
+    : catalogBookWords(progress.activeWordbook, progress);
   return words.filter(word => Date.parse(progress.words[word.id]?.dueAt) <= now.getTime())
     .sort((a, b) => {
       const left = progress.words[a.id], right = progress.words[b.id];
@@ -68,6 +71,27 @@ export function dueWords(progress: StudyProgress, now: Date, acrossBooks = false
       }
       return Date.parse(left.dueAt) - Date.parse(right.dueAt);
     });
+}
+
+/** Count all due words in progress even before a remote official catalog JSON is fetched. */
+export function totalDueCount(progress: StudyProgress, now: Date) {
+  const loaded = new Map(catalogWords(progress, false).map((w) => [w.id, w]));
+  const archived = new Set(Object.entries(progress.bookMetadata ?? {}).filter(([, m]) => m.archived).map(([id]) => id));
+  const archivedWordIds = new Set(
+    (progress.customBooks ?? []).filter((b) => archived.has(b.id)).flatMap((b) => b.wordIds),
+  );
+  let count = 0;
+  for (const [id, record] of Object.entries(progress.words)) {
+    if (archivedWordIds.has(id) && !loaded.has(id)) continue;
+    if (Date.parse(record.dueAt) <= now.getTime()) count++;
+  }
+  return count;
+}
+
+export function activeBookWordCount(progress: StudyProgress) {
+  const official = officialBookMeta(progress.activeWordbook);
+  if (official) return official.wordCount;
+  return catalogBookWords(progress.activeWordbook, progress).length;
 }
 
 export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string) {

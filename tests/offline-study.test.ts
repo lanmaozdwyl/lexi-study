@@ -1,6 +1,8 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { demoWordbooks, demoWords } from "../lib/study-data.ts";
+import { readFileSync } from "node:fs";
+import { OFFICIAL_BOOKS, officialAnswerIndex } from "../lib/official-catalog.ts";
+import { buildOfficialBookWords, type OfficialBookPayload } from "../lib/question-builder.ts";
 import { createProgress } from "../lib/study-engine.ts";
 import { validateOperations } from "../lib/server/validation.ts";
 import { applyPending } from "../lib/sync-engine.ts";
@@ -20,15 +22,20 @@ const mockStorage = {
   getItem: (key: string) => entries.get(key) ?? null,
   removeItem: (key: string) => entries.delete(key),
 };
+const meta = OFFICIAL_BOOKS.find((b) => b.id === "official-cet4")!;
+const sampleWords = buildOfficialBookWords(JSON.parse(readFileSync(new URL("../public/catalog/books/official-cet4.json", import.meta.url), "utf8")) as OfficialBookPayload).slice(0, 8);
+const sampleBookId = meta.id;
+const rightChoice = officialAnswerIndex(sampleWords[0].id);
+
 const account = (id: string) => ({ account: { id }, progress: createProgress(), revision: 0 });
 function login(id: string) {
   localStorage.setItem(ACTIVE_KEY, id);
   localStorage.setItem(ACCESS_KEY, id);
   localStorage.setItem(CACHE_PREFIX + id, JSON.stringify(account(id)));
 }
-function prepare() { prepareBook("a", demoWordbooks[0], demoWords); }
+function prepare() { prepareBook("a", { id: sampleBookId, name: meta.name }, sampleWords); }
 const first = () => offlineBooks("a")[0].words[0];
-function choose() { saveChoice("a", "daily", first().operationId, 1); }
+function choose() { saveChoice("a", sampleBookId, first().operationId, rightChoice); }
 beforeEach(() => {
   entries.clear();
   denied = "";
@@ -45,13 +52,13 @@ test("a prepared round survives reopening, rejects stale clicks and keeps its ou
   const initial = first();
   assert.equal(initial.pick, null);
   choose();
-  assert.equal(first().pick, 1);
+  assert.equal(first().pick, rightChoice);
   assert.throws(choose, /题目已变化/);
   assert.equal(pendingCount("a"), 1);
   const raw = localStorage.getItem(operationPrefix("a") + initial.operationId)!;
   const [operation] = validateOperations([JSON.parse(raw)]);
-  assert.equal(applyPending(createProgress(), [operation]).words.allocate.correct, 1);
-  removeBook("a", "daily");
+  assert.equal(applyPending(createProgress(), [operation]).words[initial.id].correct, 1);
+  removeBook("a", sampleBookId);
   assert.deepEqual(offlineBooks("a"), []);
   assert.equal(pendingCount("a"), 1);
   prepare();
@@ -67,8 +74,8 @@ test("guests, switched accounts and known expired sessions cannot open or write 
   assert.throws(() => offlineBooks("a"));
   login("b");
   assert.deepEqual(offlineBooks("b"), []);
-  assert.throws(() => saveChoice("a", "daily", word.operationId, 0));
-  assert.throws(() => removeBook("a", "daily"));
+  assert.throws(() => saveChoice("a", sampleBookId, word.operationId, 0));
+  assert.throws(() => removeBook("a", sampleBookId));
   assert.equal(pendingCount("b"), 0);
   login("a");
   globalThis.fetch = async (path) => {
@@ -92,7 +99,7 @@ test("storage denial never marks a failed preparation or answer as saved", () =>
   assert.equal(pendingCount("a"), 0);
   denied = BOOK_PREFIX;
   assert.throws(choose, /答案已进入待同步队列/);
-  assert.equal(first().pick, 1);
+  assert.equal(first().pick, rightChoice);
   assert.equal(pendingCount("a"), 1);
 });
 
@@ -108,7 +115,7 @@ test("a saved answer repairs an interrupted position write before it leaves the 
   };
   await reconnect("a");
   assert.equal(pendingCount("a"), 0);
-  assert.equal(first().pick, 1);
+  assert.equal(first().pick, rightChoice);
   assert.throws(choose, /题目已变化/);
 });
 
@@ -116,12 +123,12 @@ test("archiving or damaging a local copy blocks practice without destroying the 
   prepare();
   choose();
   localStorage.setItem(CACHE_PREFIX + "a", JSON.stringify({
-    ...account("a"), progress: { ...createProgress(), bookMetadata: { daily: { archived: true } } },
+    ...account("a"), progress: { ...createProgress(), bookMetadata: { [sampleBookId]: { archived: true } } },
   }));
   assert.equal(offlineBooks("a")[0].unavailable, "已归档");
-  localStorage.setItem(BOOK_PREFIX + "a:daily", "{bad");
+  localStorage.setItem(BOOK_PREFIX + "a:" + sampleBookId, "{bad");
   assert.match(offlineBooks("a")[0].unavailable, /重新准备/);
-  removeBook("a", "daily");
+  removeBook("a", sampleBookId);
   assert.equal(pendingCount("a"), 1);
 });
 
@@ -147,7 +154,7 @@ test("a lost reply or invalid acknowledgement retains the exact operation until 
   assert.equal(sent.length, 3);
   assert.equal(new Set(sent).size, 1);
   assert.equal(pendingCount("a"), 0);
-  assert.equal(first().pick, 1);
+  assert.equal(first().pick, rightChoice);
 });
 
 test("a late reply after a cross-tab switch cannot clear or replace either account's records", async () => {

@@ -14,7 +14,7 @@ context.setDefaultTimeout(10000);
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
-const search = page.getByRole("searchbox", { name: "搜索我的词汇" });
+const search = page.getByRole("searchbox", { name: "搜索词汇" });
 async function fit(width) {
   await page.setViewportSize({ width, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url() + " " + width);

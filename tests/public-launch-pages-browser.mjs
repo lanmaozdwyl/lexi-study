@@ -203,8 +203,10 @@ async function verifyPrivacyPage(browser, origin) {
       "修改密码与无法自助找回说明",
       "暂不提供自助找回",
       "LEXI_SUPPORT_CONTACT",
-      "AI 翻译与外部请求边界",
-      "不调用任何外部 AI 模型",
+      "开源词库许可、内容生成与请求边界",
+      "ECDICT",
+      "Tatoeba",
+      "不向第三方词典接口或外部 AI 模型发送查询",
     ]) {
       assert.ok(bodyText.includes(expected), `/privacy missing expected content: ${expected}`);
     }

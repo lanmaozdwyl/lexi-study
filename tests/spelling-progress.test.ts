@@ -5,7 +5,7 @@ import { applySpelling, spellingTotals, type SpellingOutcome } from "../lib/spel
 import { mergeProgress } from "../lib/sync-engine.ts";
 
 const at = (second: number) => new Date(Date.UTC(2026, 1, 15, 12, 0, second)).toISOString();
-function add(p: StudyProgress, outcome: SpellingOutcome, time: number, retry = false, wordId = "allocate") {
+function add(p: StudyProgress, outcome: SpellingOutcome, time: number, retry = false, wordId = "dict-allocate") {
   return applySpelling(p, { wordId, outcome, retry }, at(time));
 }
 
@@ -20,12 +20,12 @@ test("old and disabled snapshots do not record any spelling input", () => {
 });
 
 test("correction and answer reveal finish the same question without inflating accuracy", () => {
-  const base = applyAnswer(createProgress(), "allocate", false, new Date(at(0)));
+  const base = applyAnswer(createProgress(), "dict-allocate", false, new Date(at(0)));
   let p = applySpelling(base, { enabled: true }, at(1));
   p = add(p, "wrong", 2);
   assert.equal(spellingTotals(p.spelling).first.wrong, 1);
   p = add(p, "corrected", 3);
-  p = add(p, "correct", 4, false, "resilient");
+  p = add(p, "correct", 4, false, "dict-resilient");
   p = add(p, "shown", 5);
   p = add(p, "wrong", 6);
   p = add(p, "shownAfterWrong", 7);
@@ -42,7 +42,7 @@ test("correction and answer reveal finish the same question without inflating ac
   assert.equal(totals.retry.corrected, 1);
   assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(p))), p);
   const { spelling, ...unchanged } = p;
-  assert.equal(spelling?.words.allocate.lastRetry, true);
+  assert.equal(spelling?.words["dict-allocate"].lastRetry, true);
   assert.deepEqual(unchanged, base);
 });
 
@@ -50,7 +50,7 @@ test("late results preserve latest outcome and an older switch cannot undo opt-o
   const p = applySpelling(createProgress(), { enabled: true }, at(1));
   const updated = applySpelling(add(p, "correct", 8), { enabled: false }, at(9));
   const late = add(updated, "wrong", 2);
-  assert.equal(late.spelling?.words.allocate.lastOutcome, "correct");
+  assert.equal(late.spelling?.words["dict-allocate"].lastOutcome, "correct");
   assert.equal(spellingTotals(late.spelling).accuracy, 50);
   assert.equal(applySpelling(late, { enabled: true }, at(3)), late);
   assert.equal(add(late, "correct", 10), late);
@@ -59,9 +59,9 @@ test("late results preserve latest outcome and an older switch cannot undo opt-o
 test("guest import is idempotent, retains account choice and drops unknown words and raw fields", () => {
   const guest = add(applySpelling(createProgress(), { enabled: true }, at(1)), "shown", 2);
   const injected = JSON.parse(JSON.stringify(guest));
-  injected.spelling.words.allocate.input = "never-persist";
-  injected.spelling.words.allocate.first.raw = "never-persist";
-  injected.spelling.words.unknown = injected.spelling.words.allocate;
+  injected.spelling.words["dict-allocate"].input = "never-persist";
+  injected.spelling.words["dict-allocate"].first.raw = "never-persist";
+  injected.spelling.words.unknown = injected.spelling.words["dict-allocate"];
   const safe = normalizeProgress(injected);
   assert.deepEqual(safe, guest);
   assert.equal(spellingTotals(safe.spelling).accuracy, null);

@@ -184,6 +184,16 @@
   overflow-wrap: anywhere;
 }
 
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  vertical-align: middle;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .callout {
   margin-top: 14px;
   padding: 16px 18px;
@@ -250,7 +260,8 @@
 
 .brandLink:focus-visible,
 .navLink:focus-visible,
-.actionButton:focus-visible {
+.actionButton:focus-visible,
+.inlineLink:focus-visible {
   outline: 3px solid #1c6b4d;
   outline-offset: 2px;
 }

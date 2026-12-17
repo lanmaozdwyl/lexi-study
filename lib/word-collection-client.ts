@@ -1,6 +1,7 @@
 "use client";
 
 import { currentAccount, operationBase, queueOperation } from "./account-sync.ts";
+import { isOfficialWordId } from "./official-catalog.ts";
 import { catalogWords } from "./study-catalog.ts";
 import { readProgress, saveProgress } from "./study-progress.ts";
 import { applyCollectionUpdate, type CollectionUpdate } from "./word-collection.ts";
@@ -10,7 +11,7 @@ export function updateCollection(ownerId: string | null, update: CollectionUpdat
   // React received the storage event. Never apply that click to a new owner.
   if ((currentAccount()?.id ?? null) !== ownerId) return false;
   const progress = readProgress();
-  if (!catalogWords(progress, false).some(word => word.id === update.wordId)) return false;
+  if (!isOfficialWordId(update.wordId) && !catalogWords(progress, false).some(word => word.id === update.wordId)) return false;
   const op = { ...operationBase(), type: "word-collection" as const, ...update };
   const previous = progress.wordCollection?.[op.wordId]?.[op.field];
   if (previous && previous.at >= op.at) {

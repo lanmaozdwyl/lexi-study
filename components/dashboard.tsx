@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
-import { StarterShelf } from "./starter-shelf";
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Compass, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
 import styles from "./study-shortcuts-mobile.module.css";
 import { STUDY_SHORTCUTS, getShortcutsToggleState, toggleShortcutsCollapsed } from "@/lib/study-shortcuts-mobile";
+import { isOfficialBookId } from "@/lib/official-catalog";
 import { formatCount } from "@/lib/study-data";
-import { catalogBooks, catalogWords, catalogBookWords } from "@/lib/study-catalog";
+import { bookTotalCount, catalogBooks, catalogBookWords, catalogWords } from "@/lib/study-catalog";
 import { useAccountSync } from "@/lib/account-sync";
 import { PlanSettingsForm, PlanSummary } from "./study-plan";
 import { useStoredProgress } from "@/lib/study-progress";
 import { studyAction } from "@/lib/study-insights";
-import { dueWords, newWordsOn } from "@/lib/study-planner";
+import { activeBookWordCount, newWordsOn, totalDueCount } from "@/lib/study-planner";
 import { dateKey, getBookStats, getProgressStats } from "@/lib/study-engine";
 
 const subscribe = () => () => {};
@@ -30,31 +30,58 @@ function DashboardContent() {
   const now = new Date();
   const stats = getProgressStats(progress, now);
   const action = studyAction(progress, now);
-  const allDue = dueWords(progress, now, true).length;
+  const allDue = totalDueCount(progress, now);
+  const activeCount = activeBookWordCount(progress);
   const capped = progress.studyPlan?.newLimit != null && newWordsOn(progress, dateKey(now)) >= progress.studyPlan.newLimit;
   const { week } = stats;
   const chartMax = Math.max(4, ...week.map((item) => item.value));
   const dailyPercent = Math.min(100, Math.round((stats.dailyDone / progress.dailyGoal) * 100));
-  const activeBook = catalogBooks(progress).find((book) => book.id === progress.activeWordbook) ?? catalogBooks(progress)[0];
+  const allBooks = catalogBooks(progress);
+  const activeBook = allBooks.find((book) => book.id === progress.activeWordbook) ?? allBooks[0];
   const bookStats = getBookStats(progress, activeBook.id);
+  const totalInBook = Math.max(bookStats.wordCount, bookTotalCount(activeBook.id, progress), activeCount);
   const newToday = action.queue.filter((word) => !progress.words[word.id]).length;
-  const focusWord = catalogWords(progress, false).find((word) => word.id === stats.mistakeIds[0]) ?? catalogBookWords(activeBook.id, progress)[0] ?? catalogWords(progress)[0];
+  const focusWord =
+    catalogWords(progress, false).find((word) => word.id === stats.mistakeIds[0]) ??
+    catalogBookWords(activeBook.id, progress)[0] ??
+    catalogWords(progress)[0];
   const [shortcutsCollapsed, setShortcutsCollapsed] = useState(false);
   const shortcutsToggle = getShortcutsToggleState(shortcutsCollapsed);
   const hour = new Date().getHours();
   const greeting = hour < 6 ? "夜深了" : hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
   const weekday = new Intl.DateTimeFormat("zh-CN", { weekday: "long" }).format(new Date());
+
   return (
     <div className={`dashboard-page ${styles.dashboardMobile}`}>
       <section className="welcome-row">
         <div>
           <div className="eyebrow"><span className="eyebrow-dot" />{weekday} · 继续你的学习节奏</div>
           <h1>{greeting}，<em>{sync.account?.displayName ?? "学习者"}。</em></h1>
-          <p className="page-lede">{action.queue.length
-            ? `${activeBook.name} · 本轮复习 ${action.queue.length - newToday} 词，新学 ${newToday} 词。`
-            : capped ? "今天的新词额度已用完。可以继续复习，或调整学习计划。" : bookStats.percent === 100 ? "当前词书已学完，可以换书或查看接下来的复习安排。" : "今日目标已完成，可以休息，也可以再学一组。"}</p>
+          <p className="page-lede">
+            {action.queue.length
+              ? `${activeBook.name} · 本轮复习 ${action.queue.length - newToday} 词，新学 ${newToday} 词。`
+              : isOfficialBookId(activeBook.id) && !catalogBookWords(activeBook.id, progress).length
+                ? `${activeBook.name}（${formatCount(totalInBook)} 词）已就绪，点击即可开始语境记忆。`
+                : capped
+                  ? "今天的新词额度已用完。可以继续复习，或调整学习计划。"
+                  : bookStats.percent === 100
+                    ? "当前词书已学完，可以换书或查看接下来的复习安排。"
+                    : "今日目标已完成，可以休息，也可以再学一组。"}
+          </p>
         </div>
-        <div className="welcome-actions"><PlanSettingsForm key={JSON.stringify([sync.account?.id, progress.dailyGoal, progress.studyPlan])} progress={progress} owner={sync.account?.id} now={now} /><Link href={action.href} className="button button-primary"><Sparkles size={17} />{action.label}<ArrowRight size={16} /></Link></div>
+        <div className="welcome-actions">
+          <PlanSettingsForm
+            key={JSON.stringify([sync.account?.id, progress.dailyGoal, progress.studyPlan])}
+            progress={progress}
+            owner={sync.account?.id}
+            now={now}
+          />
+          <Link href={action.href} className="button button-primary">
+            <Sparkles size={17} />
+            {action.queue.length ? action.label : "开始学习"}
+            <ArrowRight size={16} />
+          </Link>
+        </div>
       </section>
 
       <section className="stat-grid" aria-label="学习概况">
@@ -62,7 +89,7 @@ function DashboardContent() {
           <div className="stat-top"><span>今日目标</span><span className="stat-icon green"><Target size={17} /></span></div>
           <div className="stat-value">{stats.dailyDone}<small> / {progress.dailyGoal} 词</small></div>
           <div className="progress-track"><span style={{ width: dailyPercent + "%" }} /></div>
-          <div className="stat-caption"><span>{dailyPercent}% 已完成</span><span>{dailyPercent === 100 ? "已达标" : `还差 ${progress.dailyGoal - stats.dailyDone} 词`}</span></div>
+          <div className="stat-caption"><span>{dailyPercent}% 已完成</span><span>{dailyPercent === 100 ? "已达标" : `还差 ${Math.max(0, progress.dailyGoal - stats.dailyDone)} 词`}</span></div>
         </article>
         <article className="stat-card">
           <div className="stat-top"><span>全部待复习</span><span className="stat-icon lavender"><RotateCcw size={17} /></span></div>
@@ -85,13 +112,13 @@ function DashboardContent() {
         <div className="left-stack">
           <article className="panel continue-panel">
             <div className="panel-heading">
-              <div><span className="section-kicker">当前词书</span><h2>{bookStats.learned ? "接着上次的进度" : "从第一组语境题开始"}</h2></div>
-              <Link href="/wordbooks" className="text-link">全部词书 <ArrowUpRight size={14} /></Link>
+              <div><span className="section-kicker">当前词书</span><h2>{bookStats.learned ? "接着上次的进度" : "从语境例句开始积累"}</h2></div>
+              <Link href="/wordbooks" className="text-link">切换阶段词书 <ArrowUpRight size={14} /></Link>
             </div>
             <div className="book-feature">
               <div className={"book-art " + activeBook.tint}>
                 <div className="book-shine" />
-                <span className="book-edition">词舟 · 核心词汇</span>
+                <span className="book-edition">词舟 · 核心词库</span>
                 <strong>{activeBook.mark}</strong>
                 <span className="book-art-caption">{activeBook.name}</span>
               </div>
@@ -101,8 +128,14 @@ function DashboardContent() {
                 <p>{activeBook.subtitle}</p>
                 <div className="book-progress-label"><span>已经学过</span><strong>{bookStats.percent}%</strong></div>
                 <div className="progress-track"><span style={{ width: bookStats.percent + "%" }} /></div>
-                <div className="book-progress-label bottom"><span>{formatCount(bookStats.learned)} / {formatCount(bookStats.wordCount)} 词</span><span>{activeBook.category === "自定义" ? "我的词表" : "体验词表"}</span></div>
-                <Link href={action.href} className="button button-dark">{action.queue.length ? "继续学习" : action.label}<ArrowRight size={15} /></Link>
+                <div className="book-progress-label bottom">
+                  <span>{formatCount(bookStats.learned)} / {formatCount(totalInBook)} 词</span>
+                  <span>{activeBook.category === "自定义" ? "我的自建词表" : "官方分阶段词书"}</span>
+                </div>
+                <Link href="/study" className="button button-dark">
+                  {action.queue.length ? "继续学习" : "开始学习"}
+                  <ArrowRight size={15} />
+                </Link>
               </div>
             </div>
           </article>
@@ -143,7 +176,6 @@ function DashboardContent() {
               </button>
             </div>
           </div>
-          {!progress.customBooks?.length && <StarterShelf compact />}
 
           <article className="panel rhythm-panel">
             <div className="panel-heading">
@@ -156,7 +188,7 @@ function DashboardContent() {
                 {week.map((item, index) => (
                   <div className="bar-column" key={item.date}>
                     <div className="bar-value">{item.value}</div>
-                    <div className="bar-rail"><span className={index === 6 ? "bar-fill current" : "bar-fill"} style={{ height: (item.value / chartMax * 100) + "%" }} /></div>
+                    <div className="bar-rail"><span className={index === 6 ? "bar-fill current" : "bar-fill"} style={{ height: (item.value / chartMax) * 100 + "%" }} /></div>
                     <span className={index === 6 ? "bar-label today" : "bar-label"}>{item.day}</span>
                   </div>
                 ))}
@@ -168,18 +200,30 @@ function DashboardContent() {
 
         <aside className="right-stack">
           <PlanSummary progress={progress} now={now} />
-          <article className="focus-card">
-            <div className="focus-topline"><span><Sparkles size={14} />今日一词</span><span className="focus-index">语境卡片</span></div>
-            <div className="focus-word">{focusWord.word}</div>
-            <div className="focus-pronunciation">{focusWord.phonetic}<span>{focusWord.partOfSpeech}</span></div>
-            <div className="focus-divider" />
-            <p className="focus-context">{focusWord.context}</p>
-            <div className="focus-actions">
-              <Link href={`/words/${focusWord.id}`} className="focus-link">详情与听写 <ArrowUpRight size={14} /></Link>
-              <Link href={`/study/${focusWord.id}`} className="focus-link">放进语境里学 <ArrowRight size={15} /></Link>
-            </div>
-            <span className="focus-watermark">Aa</span>
-          </article>
+          {focusWord ? (
+            <article className="focus-card">
+              <div className="focus-topline"><span><Sparkles size={14} />今日一词</span><span className="focus-index">语境卡片</span></div>
+              <div className="focus-word">{focusWord.word}</div>
+              <div className="focus-pronunciation">{focusWord.phonetic}<span>{focusWord.partOfSpeech}</span></div>
+              <div className="focus-divider" />
+              <p className="focus-context">{focusWord.context}</p>
+              <div className="focus-actions">
+                <Link href={`/words/${focusWord.id}`} className="focus-link">详情与听写 <ArrowUpRight size={14} /></Link>
+                <Link href={`/study/${focusWord.id}`} className="focus-link">放进语境里学 <ArrowRight size={15} /></Link>
+              </div>
+              <span className="focus-watermark">Aa</span>
+            </article>
+          ) : (
+            <article className="focus-card">
+              <div className="focus-topline"><span><Compass size={14} />词汇诊断</span><span className="focus-index">免登录</span></div>
+              <div className="focus-word">测一测词汇量</div>
+              <p className="focus-context">30 道自适应词频题，2 分钟评估当前水平并匹配最合适的官方千词书。</p>
+              <div className="focus-actions">
+                <Link href="/vocab-test" className="focus-link">开始自测 <ArrowRight size={15} /></Link>
+              </div>
+              <span className="focus-watermark">Aa</span>
+            </article>
+          )}
 
           <article className="quote-card">
             <span className="quote-mark">“</span>
@@ -190,19 +234,33 @@ function DashboardContent() {
       </section>
 
       <section className="bottom-section">
-        <div className="section-title-row"><div><span className="section-kicker">我的词书</span><h2>正在积累的词汇</h2></div><Link href="/wordbooks" className="text-link">管理词书<ArrowRight size={14} /></Link></div>
+        <div className="section-title-row"><div><span className="section-kicker">分阶段词书</span><h2>备考与日常核心词库</h2></div><Link href="/wordbooks" className="text-link">浏览全部词书<ArrowRight size={14} /></Link></div>
         <div className="mini-book-grid">
-          {[...catalogBooks(progress)].sort((a, b) => Number(b.id === progress.activeWordbook) - Number(a.id === progress.activeWordbook)).slice(0, 3).map((book) => (
-            <Link className="mini-book-card" href={`/wordbooks/${book.id}`} key={book.id}>
-              <span className={"mini-book-mark " + book.tint}>{book.mark}</span>
-              <span className="mini-book-copy"><strong>{book.name}</strong><small>{formatCount(book.wordIds.length)} 个词 · 已学 {formatCount(getBookStats(progress, book.id).learned)}</small></span>
-              <ArrowUpRight size={16} className="mini-book-arrow" />
-            </Link>
-          ))}
+          {[...allBooks]
+            .sort((a, b) => Number(b.id === progress.activeWordbook) - Number(a.id === progress.activeWordbook))
+            .slice(0, 3)
+            .map((book) => (
+              <Link className="mini-book-card" href={`/wordbooks/${book.id}`} key={book.id}>
+                <span className={"mini-book-mark " + book.tint}>{book.mark}</span>
+                <span className="mini-book-copy">
+                  <strong>{book.name}</strong>
+                  <small>{formatCount(bookTotalCount(book.id, progress))} 词 · 已学 {formatCount(getBookStats(progress, book.id).learned)}</small>
+                </span>
+                <ArrowUpRight size={16} className="mini-book-arrow" />
+              </Link>
+            ))}
         </div>
       </section>
 
-      <div className="local-note"><Sparkles size={15} /><span>{sync.account ? "学习记录已绑定账号，答题后会自动同步到这台服务器。" : "当前为本地体验。创建账号后，可在其他设备登录并同步学习记录。"}</span><Link href="/account" className="text-link">{sync.account ? "管理账号" : "登录与同步"}<ArrowRight size={14} /></Link></div>
+      <div className="local-note">
+        <Sparkles size={15} />
+        <span>
+          {sync.account
+            ? "学习记录已绑定账号，答题后会自动同步到这台服务器。"
+            : "当前为本地体验。创建账号后，可在其他设备登录并同步学习记录。"}
+        </span>
+        <Link href="/account" className="text-link">{sync.account ? "账号、离线与导入管理" : "登录与同步"}<ArrowRight size={14} /></Link>
+      </div>
     </div>
   );
 }

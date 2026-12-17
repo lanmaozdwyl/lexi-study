@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { authenticate, flushSync, operationBase, queueOperation, requestAccountExport } from "../lib/account-sync.ts";
+import { officialAnswerIndex } from "../lib/official-catalog.ts";
 import { createProgress } from "../lib/study-engine.ts";
 import { applyPending } from "../lib/sync-engine.ts";
 import { offlineOwner, reconnect } from "../public/offline-store.js";
@@ -63,7 +64,7 @@ test("export waits for a confirmed sync and rechecks the live queue, account and
   await assert.rejects(download, /离线/);
   online = true;
   failSync = true;
-  queueOperation({ ...operationBase(), type: "answer", wordId: "allocate", choiceIndex: 1 });
+  queueOperation({ ...operationBase(), type: "answer", wordId: "dict-allocate", choiceIndex: officialAnswerIndex("dict-allocate") });
   await flushSync();
   await assert.rejects(download, /同步未完成/);
   expired = true;
@@ -75,7 +76,7 @@ test("export waits for a confirmed sync and rechecks the live queue, account and
   assert.equal(downloads, 0);
   readable = true;
   const copy = await download();
-  assert.equal(copy.progress.words.allocate.attempts, 1);
+  assert.equal(copy.progress.words["dict-allocate"].attempts, 1);
   assert.equal(copy.revision, 1);
   assert.equal(downloads, 1);
 

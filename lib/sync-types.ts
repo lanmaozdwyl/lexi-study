@@ -3,11 +3,11 @@ import type { PlanSettings } from "./study-planner.ts";
 import type { BookUpdate } from "./book-management.ts";
 import type { CollectionUpdate } from "./word-collection.ts";
 import type { ImportedBook } from "./wordbook-import.ts";
-import type { StudyProgress } from "./study-engine.ts";
+import type { StudyProgress, ReviewRating } from "./study-engine.ts";
 
 export type Account = { id: string; username: string; displayName: string };
 export type SyncOperation = { id: string; at: string; timezone: string } & (
-  | { type: "answer"; wordId: string; choiceIndex: number }
+  | { type: "answer"; wordId: string; choiceIndex: number; rating?: ReviewRating }
   | { type: "study-plan"; plan: PlanSettings; dailyGoal?: number }
   | ({ type: "spelling-attempt" } & SpellingEvent)
   | { type: "preferences"; dailyGoal?: number; activeWordbook?: string }

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CloudDownload } from "lucide-react";
 import { useAccountSync, refreshAndSync } from "@/lib/account-sync";
-import { catalogBooks, catalogBookWords } from "@/lib/study-catalog";
+import { isOfficialBookId } from "@/lib/official-catalog";
+import { loadOfficialBook } from "@/lib/official-books-client";
+import { bookTotalCount, catalogBooks, catalogBookWords } from "@/lib/study-catalog";
 import { useStorageWarning, useStoredProgress } from "@/lib/study-progress";
 import {
   BOOK_PREFIX, CACHE_PREFIX, offlineBooks, offlineOwner, operationPrefix, prepareBook, removeBook, syncRequest,
@@ -101,8 +103,11 @@ function AccountBooks({ id }: { id: string }) {
   // disclosure only needs the counts, never the words or another account.
   const saved = useSyncExternalStore(subscribe, () => snapshot(id), () => "");
   const progress = useStoredProgress();
-  const books = saved ? catalogBooks(progress).filter(book => book.wordIds.length)
-    .map(({ id, name, wordIds }) => ({ id, name, count: wordIds.length })) : [];
+  const books = saved
+    ? catalogBooks(progress)
+        .filter((book) => bookTotalCount(book.id, progress) > 0)
+        .map((book) => ({ id: book.id, name: book.name, count: Math.min(100, bookTotalCount(book.id, progress)) }))
+    : [];
   return <OfflinePanel id={id} summary={saved ? JSON.parse(saved) : null} books={books} current={progress.activeWordbook} />;
 }
 
@@ -285,6 +290,19 @@ function Preparation({ id, summary, books, active, online, ready, verify, showPe
         }
         if (offlineBooks(id).some((entry) => entry.id === current.id)) {
           setMessage("另一页已保存这本词书，本轮位置已保留。");
+        } else if (isOfficialBookId(book.id)) {
+          const allWords = await loadOfficialBook(book.id);
+          const nowMs = Date.now();
+          const dueSlice = allWords.filter((w) => {
+            const rec = data.progress.words?.[w.id];
+            return rec && Date.parse(rec.dueAt) <= nowMs;
+          });
+          const freshSlice = allWords.filter((w) => !data.progress.words?.[w.id]);
+          const seenIds = new Set([...dueSlice, ...freshSlice].map((w) => w.id));
+          const rest = allWords.filter((w) => !seenIds.has(w.id));
+          const pack = [...dueSlice, ...freshSlice, ...rest].slice(0, 100);
+          prepareBook(id, { ...book, wordIds: pack.map((w) => w.id) }, pack);
+          setMessage(`已将《${book.name}》优先待练 100 词保存到此浏览器。`);
         } else {
           prepareBook(id, book, catalogBookWords(book.id, data.progress));
           setMessage("已保存到此浏览器。可从下方打开练习。");

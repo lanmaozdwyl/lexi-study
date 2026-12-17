@@ -1,3 +1,4 @@
+import { isOfficialWordId, officialAnswerIndex } from "../official-catalog.ts";
 import { applySpelling } from "../spelling-progress.ts";
 import { applyPlan } from "../study-planner.ts";
 import { applyBookUpdate } from "../book-management.ts";
@@ -12,8 +13,12 @@ export function reduceProgress(initial: StudyProgress, operations: SyncOperation
   let progress = normalizeProgress(initial);
   for (const op of operations) {
     if (op.type === "answer") {
-      const word = catalogWords(progress).find((word) => word.id === op.wordId)!;
-      progress = applyAnswer(progress, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
+      if (isOfficialWordId(op.wordId)) {
+        progress = applyAnswer(progress, op.wordId, officialAnswerIndex(op.wordId) === op.choiceIndex, new Date(op.at), operationDay(op), op.rating);
+      } else {
+        const word = catalogWords(progress).find((word) => word.id === op.wordId)!;
+        progress = applyAnswer(progress, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op), op.rating);
+      }
     } else if (op.type === "spelling-attempt") progress = applySpelling(progress, op, op.at);
     else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
     else if (op.type === "wordbook-update") progress = applyBookUpdate(progress, op, op.at);

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { refreshAndSync, requestAccountExport } from "../lib/account-sync.ts";
-import { demoWordbooks, demoWords } from "../lib/study-data.ts";
+import { OFFICIAL_BOOKS } from "../lib/official-catalog.ts";
+import { buildOfficialBookWords, type OfficialBookPayload } from "../lib/question-builder.ts";
 import { applyOperations, createAccount, openDatabase, readServerProgress } from "../lib/server/database.ts";
 import { validateOperations } from "../lib/server/validation.ts";
 import { offlineBooks, pendingCount, prepareBook, reconnect, saveChoice } from "../public/offline-store.js";
@@ -52,10 +54,11 @@ test("after a lost SQLite commit response, export retries the offline answer wit
 
   await refreshAndSync();
   navigator.onLine = false;
-  const book = demoWordbooks[0];
-  prepareBook(account.id, book, demoWords);
+  const meta = OFFICIAL_BOOKS.find((b) => b.id === "official-cet4")!;
+  const words = buildOfficialBookWords(JSON.parse(readFileSync(new URL("../public/catalog/books/official-cet4.json", import.meta.url), "utf8")) as OfficialBookPayload).slice(0, 8);
+  prepareBook(account.id, { id: meta.id, name: meta.name }, words);
   const word = offlineBooks(account.id)[0].words[0];
-  saveChoice(account.id, book.id, word.operationId, word.answerIndex);
+  saveChoice(account.id, meta.id, word.operationId, word.answerIndex);
   const download = () => requestAccountExport(account.id);
   await assert.rejects(download, /离线/);
   assert.equal(saved().revision, 0);

@@ -1,3 +1,4 @@
+import { isOfficialWordId, officialAnswerIndex } from "./official-catalog.ts";
 import { applySpelling, mergeSpelling } from "./spelling-progress.ts";
 import { applyPlan } from "./study-planner.ts";
 import { applyBookUpdate, mergeBookMetadata } from "./book-management.ts";
@@ -17,7 +18,7 @@ export function mergeProgress(current: StudyProgress, incoming: StudyProgress) {
   // A manual import fills missing settings. Existing account preferences win.
   if (!result.studyPlan && incoming.studyPlan) {
     result.studyPlan = incoming.studyPlan;
-    if (!Object.keys(current.words).length && current.dailyGoal === 6) result.dailyGoal = incoming.dailyGoal;
+    if (!Object.keys(current.words).length && (current.dailyGoal === 15 || current.dailyGoal === 6)) result.dailyGoal = incoming.dailyGoal;
   }
   if (incoming.spelling) result.spelling = mergeSpelling(result.spelling, incoming.spelling);
   const metadata = mergeBookMetadata(result.bookMetadata, incoming.bookMetadata);
@@ -55,8 +56,12 @@ export function applyPending(progress: StudyProgress, operations: SyncOperation[
   let result = progress;
   for (const op of operations) {
     if (op.type === "answer") {
-      const word = catalogWords(result).find((word) => word.id === op.wordId);
-      if (word) result = applyAnswer(result, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
+      if (isOfficialWordId(op.wordId)) {
+        result = applyAnswer(result, op.wordId, officialAnswerIndex(op.wordId) === op.choiceIndex, new Date(op.at), operationDay(op), op.rating);
+      } else {
+        const word = catalogWords(result).find((word) => word.id === op.wordId);
+        if (word) result = applyAnswer(result, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op), op.rating);
+      }
     } else if (op.type === "spelling-attempt") {
       result = applySpelling(result, op, op.at);
     } else if (op.type === "study-plan") {

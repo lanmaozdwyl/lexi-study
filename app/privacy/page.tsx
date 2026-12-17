@@ -84,7 +84,7 @@ export default function PrivacyPage() {
                 <strong>HttpOnly 会话 Cookie</strong>：登录后服务端签发 <code className={styles.code}>HttpOnly</code>、<code className={styles.code}>SameSite=Lax</code> 会话 Cookie（默认名为 <code className={styles.code}>{pages ? "__Host-lexi_session" : "lexi_session"}</code>，HTTPS 源下附带 <code className={styles.code}>Secure</code>），仅用于识别当前登录会话，网页脚本无法读取；服务端仅保存令牌的 SHA-256 哈希，最长保留 30 天，退出登录后即删除对应会话。
               </li>
               <li>
-                <strong>本地待同步与离线缓存</strong>：为支持断网答题与恢复后补传，浏览器 <code className={styles.code}>localStorage</code> 会存放以 <code className={styles.code}>lexi-pending-v1:</code> 为前缀的待同步暂存记录（服务端确认接收后逐条移除）、当前账号进度缓存及离线归属标记，以及你在“我的词书”主动准备的离线词书副本（未准备则不会写入，可随时逐本移除）。AI 翻译草稿仅暂存在当前标签页的 <code className={styles.code}>sessionStorage</code> 中。
+                <strong>本地待同步与离线缓存</strong>：为支持断网答题与恢复后补传，浏览器 <code className={styles.code}>localStorage</code> 会存放以 <code className={styles.code}>lexi-pending-v1:</code> 为前缀的待同步暂存记录（服务端确认接收后逐条移除）、当前账号进度缓存及离线归属标记，以及你在“账号与同步 → 离线学习”主动准备的离线词书副本（每次最多缓存 100 词，未准备则不会写入，可随时逐本移除）。
               </li>
               <li>
                 <strong>公开静态外壳缓存</strong>：生产环境注册的 Service Worker（<code className={styles.code}>/sw.js</code>）仅缓存离线页壳和图标资源，不缓存 HTML 页面、<code className={styles.code}>/api/*</code> 响应或个人进度。
@@ -149,15 +149,18 @@ export default function PrivacyPage() {
               <span className={styles.iconBox}><ShieldCheck size={19} /></span>
               <div className={styles.cardMeta}>
                 <span className={styles.number}>05</span>
-                <h2 id="section-ai-boundary">AI 翻译与外部请求边界</h2>
+                <h2 id="section-ai-boundary">开源词库许可、内容生成与请求边界</h2>
               </div>
             </div>
             <ul className={styles.list}>
               <li>
-                语境选词、复习、拼写练习和词书试学<strong>不调用任何外部 AI 模型</strong>。公开词表和例句随站点提供，无需向语料库发送查询。仅在你点击来源链接后，浏览器才会访问相应的外部网站。
+                <strong>公开开源词库与语料声明</strong>：站内总词库及分阶段官方词书的词条释义、音标与考纲分级索引基于 MIT 许可的开源项目 <strong>ECDICT</strong> 自动筛选编排；配套英文例句精选自遵循 Creative Commons CC0 协议的公开语料库 <strong>Tatoeba</strong>（详情见 <a className={`${styles.code} ${styles.inlineLink}`} href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">/wordbooks/credits.txt</a>）。所有分阶段词书及练习题干扰项均由离线脚本结合开源数据自动生成，未经过人工逐条校审；如发现释义或语料偏差，欢迎通过下方公开联系方式反馈。
               </li>
               <li>
-                <strong>AI 翻译仅在开启且主动提交时发送单题内容</strong>：当服务未配置密钥或处于“公测筹备中 / 未开放”状态时，服务端会直接拦截并拒绝调用模型。仅在未来开启 AI 翻译点评且由你主动提交译文时，服务端才会把该词条的英文例句、目标词释义、解析与你本次提交的译文发送给已配置的模型接口，不会附带密码、Cookie 或其余学习记录。
+                词汇检索、句内点词、词汇量自测、语境复习与拼写练习<strong>完全在当前浏览器与开源静态词库片区内完成，不向第三方词典接口或外部 AI 模型发送查询</strong>。仅在你点击例句后的 Tatoeba 外部来源链接时，浏览器才会访问外部网站。
+              </li>
+              <li>
+                <strong>AI 接口关闭说明</strong>：当前免费公测版已关闭在线 AI 翻译点评接口（服务端返回不可用状态），不会向外发送任何句子或作答文本。
               </li>
             </ul>
           </section>

@@ -3,18 +3,43 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, Volume2 } from "lucide-react";
+import { browserDictionaryLoader, searchDictionary, type DictionaryHit } from "@/lib/dictionary-search";
+import { isOfficialWordId } from "@/lib/official-catalog";
 import type { WordItem } from "@/lib/study-data";
+import { localEnglish, selectVoice, speakLocal } from "@/lib/word-audio";
+import styles from "./vocabulary-search.module.css";
+
+function speakWordOnce(word: string) {
+  try {
+    const engine = window.speechSynthesis;
+    if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
+    const voice = selectVoice(localEnglish(engine.getVoices()), "en-US");
+    if (voice) {
+      speakLocal(word, voice, 1, () => {});
+    } else {
+      engine.cancel();
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-US";
+      engine.speak(utterance);
+    }
+  } catch {
+    // Ignore unsupported synthesis contexts cleanly
+  }
+}
 
 export function VocabularySearch({ words }: { words: WordItem[] }) {
   const input = useRef<HTMLInputElement>(null);
+  const requestSeq = useRef(0);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<{ query: string; hits: DictionaryHit[] }>({ query: "", hits: [] });
+  const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
-  const term = query.trim().toLowerCase();
-  const results = open && term
-    ? words.filter(({ word, meaning }) => (word + " " + meaning).toLowerCase().includes(term)).slice(0, 6)
-    : [];
+  const trimmed = query.trim();
+  const hits = open && trimmed && result.query === trimmed ? result.hits : [];
+  const loading = open && Boolean(trimmed) && result.query !== trimmed;
+  const active = hits.length ? Math.min(activeIndex, hits.length - 1) : 0;
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -29,51 +54,138 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
     return () => window.removeEventListener("keydown", focusSearch);
   }, []);
 
+  useEffect(() => {
+    if (!open || !trimmed) return;
+    const seq = ++requestSeq.current;
+    const timer = window.setTimeout(() => {
+      const customWords = words.filter((w) => !isOfficialWordId(w.id));
+      void searchDictionary(trimmed, browserDictionaryLoader, { limit: 12, customWords })
+        .then((res) => {
+          if (requestSeq.current !== seq) return;
+          setResult({ query: trimmed, hits: res });
+          setActiveIndex(0);
+        })
+        .catch(() => {
+          if (requestSeq.current !== seq) return;
+          setResult({ query: trimmed, hits: [] });
+        });
+    }, 90);
+    return () => window.clearTimeout(timer);
+  }, [trimmed, open, words]);
+
   function clear() {
     setQuery("");
     setOpen(false);
+    setActiveIndex(0);
   }
 
+  const fuzzyOnly = hits.length > 0 && hits[0].matchType === "fuzzy";
+
   return (
-    <div className="search-wrap" role="search" onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-    }} onKeyDown={(event) => {
-      if (event.key === "Escape") {
-        input.current?.focus();
-        clear();
-      }
-    }}>
+    <div
+      className="search-wrap"
+      role="search"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          input.current?.focus();
+          clear();
+        }
+      }}
+    >
       <label className="search-box">
-        <Search size={16} />
-        <input type="search" ref={input} aria-label="搜索我的词汇" placeholder="搜索我的词汇"
-          value={query} onFocus={() => setOpen(true)} onChange={(event) => {
+        <Search size={16} aria-hidden />
+        <input
+          type="search"
+          ref={input}
+          aria-label="搜索词汇"
+          placeholder="搜索词汇（英/中/词形）"
+          value={query}
+          onFocus={() => setOpen(true)}
+          onChange={(event) => {
             setOpen(true);
             setQuery(event.target.value);
+            setActiveIndex(0);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing && results[0]) {
+            if (event.key === "ArrowDown" && hits.length > 0) {
               event.preventDefault();
-              router.push("/study/" + results[0].id);
+              setActiveIndex((active + 1) % hits.length);
+            } else if (event.key === "ArrowUp" && hits.length > 0) {
+              event.preventDefault();
+              setActiveIndex((active - 1 + hits.length) % hits.length);
+            } else if (event.key === "Enter" && !event.nativeEvent.isComposing && hits[active]) {
+              event.preventDefault();
+              const target = hits[active];
+              router.push("/words/" + target.id);
               clear();
             }
           }}
         />
         <kbd>⌘ K</kbd>
       </label>
-      {open && term && (
-        <div className="search-results">
-          {results.map((word) => (
-            <div className="search-row" key={word.id}>
-              <Link href={"/study/" + word.id} className="search-result"
-              onMouseDown={(event) => event.preventDefault()} onClick={clear}>
-              <span><strong>{word.word}</strong><small>{word.partOfSpeech}</small></span>
-              <em>{word.meaning}</em>
+
+      {open && trimmed && (
+        <div className={`search-results ${styles.panel}`} role="listbox" aria-label="词汇搜索结果">
+          {fuzzyOnly && <div className={styles.hint}>拼写相近推荐 · 未找到完全匹配词</div>}
+          {hits.map((hit, idx) => (
+            <div
+              className={`${styles.row} ${idx === active ? styles.rowActive : ""}`}
+              key={hit.id}
+              role="option"
+              aria-selected={idx === active}
+            >
+              <Link
+                href={"/words/" + hit.id}
+                className={styles.mainLink}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={clear}
+              >
+                <span className={styles.head}>
+                  <strong>{hit.word}</strong>
+                  {hit.phonetic && <span className={styles.phonetic}>{hit.phonetic}</span>}
+                  {hit.lemmaNote && <em className={styles.lemma}>{hit.lemmaNote}</em>}
+                </span>
+                <p className={styles.zh}>{hit.shortZh}</p>
+                {hit.tags.length > 0 && (
+                  <span className={styles.tags}>
+                    {hit.tags.slice(0, 3).map((tag) => (
+                      <span className={styles.tag} key={tag}>{tag}</span>
+                    ))}
+                  </span>
+                )}
               </Link>
-              <Link href={"/words/" + word.id} className="search-detail" aria-label={"查看 " + word.word + " 详情"}
-                onMouseDown={event => event.preventDefault()} onClick={clear}>详情</Link>
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.audioBtn}
+                  aria-label={`朗读 ${hit.word}`}
+                  title={`朗读 ${hit.word}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    speakWordOnce(hit.word);
+                  }}
+                >
+                  <Volume2 size={14} aria-hidden />
+                </button>
+                <Link
+                  href={"/study/" + hit.id}
+                  className={styles.practiceBtn}
+                  aria-label={`练习 ${hit.word}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={clear}
+                >
+                  练习
+                </Link>
+              </div>
             </div>
           ))}
-          {!results.length && <span className="search-empty" role="status">没有匹配的词汇</span>}
+          {loading && !hits.length && <span className={styles.status} role="status">正在检索总词库…</span>}
+          {!loading && !hits.length && <span className={styles.status} role="status">未找到匹配词汇，试试英文拼写或中文关键词</span>}
         </div>
       )}
     </div>

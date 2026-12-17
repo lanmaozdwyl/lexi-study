@@ -1,3 +1,4 @@
+import { isOfficialWordId } from "./official-catalog.ts";
 import { catalogWords } from "./study-catalog.ts";
 import type { StudyProgress } from "./study-engine.ts";
 
@@ -70,7 +71,7 @@ export function parseWordCollection(value: unknown, knownIds: Set<string>, serve
 export function validateCollectionUpdate(item: Record<string, unknown>, progress: StudyProgress): CollectionUpdate {
   const { wordId, field, value } = item;
   // An offline device can still have changes for a book archived elsewhere.
-  if (typeof wordId !== "string" || !catalogWords(progress).some(word => word.id === wordId)) {
+  if (typeof wordId !== "string" || (!isOfficialWordId(wordId) && !catalogWords(progress).some(word => word.id === wordId))) {
     throw new Error("生词本词条不存在。");
   }
   if (field === "favorite" && typeof value === "boolean") return { wordId, field, value };

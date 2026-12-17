@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { applyBookUpdate } from "../lib/book-management.ts";
+import { buildOfficialBookWords, type OfficialBookPayload } from "../lib/question-builder.ts";
 import { applySpelling, spellingTotals, type SpellingOutcome } from "../lib/spelling-progress.ts";
 import { reviewRound, spellingReview } from "../lib/spelling-review.ts";
+import { clearLoadedOfficialCache, registerLoadedOfficialBook } from "../lib/study-catalog.ts";
 import { applyAnswer, createProgress, type StudyProgress } from "../lib/study-engine.ts";
 import { addImportedBook } from "../lib/sync-engine.ts";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
@@ -12,27 +15,50 @@ function record(p: StudyProgress, wordId: string, outcome: SpellingOutcome, seco
   return applySpelling(p, { wordId, outcome, retry }, at(second));
 }
 
-function sample() {
-  let p = applySpelling(applyAnswer(createProgress(), "allocate", false, new Date(at(0))), { enabled: true }, at(0));
-  p = record(p, "allocate", "wrong", 1);
-  p = record(p, "resilient", "wrong", 2);
-  p = record(p, "resilient", "corrected", 3);
-  p = record(p, "glimpse", "shown", 4);
-  p = record(p, "deliberate", "wrong", 5);
-  p = record(p, "deliberate", "shownAfterWrong", 6);
-  p = record(p, "vivid", "correct", 7);
-  return record(p, "retain", "wrong", 8, true);
+function setupCatalog() {
+  const allCet4 = buildOfficialBookWords(JSON.parse(readFileSync(new URL("../public/catalog/books/official-cet4.json", import.meta.url), "utf8")) as OfficialBookPayload);
+  const allKy = buildOfficialBookWords(JSON.parse(readFileSync(new URL("../public/catalog/books/official-ky.json", import.meta.url), "utf8")) as OfficialBookPayload);
+  const kyIds = new Set(allKy.map((w) => w.id));
+  const cet4Ids = new Set(allCet4.map((w) => w.id));
+  const shared = allCet4.filter((w) => kyIds.has(w.id));
+  const cet4Only = allCet4.filter((w) => !kyIds.has(w.id));
+  const kyOnly = allKy.filter((w) => !cet4Ids.has(w.id));
+  const [sharedA, sharedD] = shared;
+  const [cet4B, cet4C, extraCet4] = cet4Only;
+  const [kyOnlyE, kyOnlyF] = kyOnly;
+  registerLoadedOfficialBook("official-cet4", [...shared.slice(0, 8), ...cet4Only.slice(0, 8)]);
+  registerLoadedOfficialBook("official-ky", [...shared.slice(0, 8), ...kyOnly.slice(0, 8)]);
+  return { sharedA, cet4B, cet4C, sharedD, kyOnlyE, kyOnlyF, extraCet4 };
 }
 
-test("four mutually exclusive groups use only the latest result, including retries", () => {
-  const p = sample();
+function sample(words: ReturnType<typeof setupCatalog>) {
+  let p = applySpelling(applyAnswer(createProgress(), words.sharedA.id, false, new Date(at(0))), { enabled: true }, at(0));
+  p = record(p, words.sharedA.id, "wrong", 1);       // sharedA: in cet4 & ky -> wrong
+  p = record(p, words.kyOnlyE.id, "wrong", 2);
+  p = record(p, words.kyOnlyE.id, "corrected", 3);   // kyOnlyE: ky-only -> corrected
+  p = record(p, words.cet4B.id, "shown", 4);         // cet4B: cet4-only -> shown
+  p = record(p, words.kyOnlyF.id, "wrong", 5);
+  p = record(p, words.kyOnlyF.id, "shownAfterWrong", 6); // kyOnlyF: ky-only -> shownAfterWrong
+  p = record(p, words.cet4C.id, "correct", 7);       // cet4C: cet4-only -> correct
+  return record(p, words.sharedD.id, "wrong", 8, true); // sharedD: in cet4 & ky -> wrong (retry)
+}
+
+test("four mutually exclusive groups use only the latest result, including retries", (t) => {
+  clearLoadedOfficialCache();
+  const w = setupCatalog();
+  t.after(() => clearLoadedOfficialCache());
+
+  const p = sample(w);
   const before = structuredClone(p);
   const result = spellingReview(p);
   assert.deepEqual(result.groups, {
-    wrong: ["retain", "allocate"], corrected: ["resilient"], shown: ["glimpse"], shownAfterWrong: ["deliberate"],
+    wrong: [w.sharedD.id, w.sharedA.id],
+    corrected: [w.kyOnlyE.id],
+    shown: [w.cet4B.id],
+    shownAfterWrong: [w.kyOnlyF.id],
   });
   assert.deepEqual([result.recorded, result.independent], [6, 1]);
-  assert.deepEqual(result.missed, ["retain", "deliberate", "glimpse", "resilient", "allocate"]);
+  assert.deepEqual(result.missed, [w.sharedD.id, w.kyOnlyF.id, w.cet4B.id, w.kyOnlyE.id, w.sharedA.id]);
   assert.equal(result.history[0][1].lastRetry, true);
   assert.deepEqual(result.retryResults, { wrong: 1, corrected: 0, shown: 0, shownAfterWrong: 0 });
   const totals = spellingTotals(p.spelling);
@@ -40,76 +66,95 @@ test("four mutually exclusive groups use only the latest result, including retri
   assert.deepEqual(p, before);
 });
 
-test("book membership narrows the denominator, never the original one-click queue", () => {
-  const p = sample();
-  const cet4 = spellingReview(p, "cet4");
-  assert.deepEqual(cet4.groups.wrong, ["retain", "allocate"]);
-  assert.deepEqual(cet4.groups.shown, ["glimpse"]);
-  assert.equal(cet4.recorded, 3);
-  const graduate = spellingReview(p, "graduate");
-  assert.equal(graduate.recorded, 2);
-  assert.equal(graduate.retryResults.wrong, 0);
-  assert.deepEqual(graduate.groups.wrong, ["allocate"]);
-  assert.deepEqual(graduate.groups.shown, []);
-  assert.deepEqual(graduate.missed, cet4.missed);
+test("book membership narrows the denominator, never the original one-click queue", (t) => {
+  clearLoadedOfficialCache();
+  const w = setupCatalog();
+  t.after(() => clearLoadedOfficialCache());
+
+  const p = sample(w);
+  const cet4 = spellingReview(p, "official-cet4");
+  assert.deepEqual(cet4.groups.wrong, [w.sharedD.id, w.sharedA.id]);
+  assert.deepEqual(cet4.groups.shown, [w.cet4B.id]);
+  assert.equal(cet4.recorded, 4);
+  const ky = spellingReview(p, "official-ky");
+  assert.equal(ky.recorded, 4);
+  assert.deepEqual(ky.groups.wrong, [w.sharedD.id, w.sharedA.id]);
+  assert.deepEqual(ky.groups.shown, []);
+  assert.deepEqual(ky.missed, cet4.missed);
   const missing = spellingReview(p, "no-such-book");
   assert.equal(missing.missingBook, true);
   assert.equal(missing.recorded, 0);
   assert.deepEqual(missing.groups.wrong, []);
 });
 
-test("retry can move a word, and independent success supersedes an older arriving result", () => {
-  let p = record(sample(), "retain", "corrected", 9, true);
-  assert.deepEqual(spellingReview(p).groups.corrected, ["retain", "resilient"]);
-  p = record(p, "allocate", "correct", 11, true);
-  p = record(p, "allocate", "wrong", 10);
-  p = record(p, "glimpse", "wrong", 12, true);
-  p = record(p, "glimpse", "shownAfterWrong", 13, true);
+test("retry can move a word, and independent success supersedes an older arriving result", (t) => {
+  clearLoadedOfficialCache();
+  const w = setupCatalog();
+  t.after(() => clearLoadedOfficialCache());
+
+  let p = record(sample(w), w.sharedD.id, "corrected", 9, true);
+  assert.deepEqual(spellingReview(p).groups.corrected, [w.sharedD.id, w.kyOnlyE.id]);
+  p = record(p, w.sharedA.id, "correct", 11, true);
+  p = record(p, w.sharedA.id, "wrong", 10);
+  p = record(p, w.cet4B.id, "wrong", 12, true);
+  p = record(p, w.cet4B.id, "shownAfterWrong", 13, true);
   const { groups, independent, missed } = spellingReview(p);
   assert.deepEqual(groups.wrong, []);
   assert.deepEqual(groups.shown, []);
-  assert.deepEqual(groups.shownAfterWrong, ["glimpse", "deliberate"]);
+  assert.deepEqual(groups.shownAfterWrong, [w.cet4B.id, w.kyOnlyF.id]);
   assert.equal(independent, 2);
-  assert.ok(!missed.includes("allocate"));
+  assert.ok(!missed.includes(w.sharedA.id));
 });
 
-test("empty, all correct and disabled histories keep distinct meanings", () => {
+test("empty, all correct and disabled histories keep distinct meanings", (t) => {
+  clearLoadedOfficialCache();
+  const w = setupCatalog();
+  t.after(() => clearLoadedOfficialCache());
+
   const empty = spellingReview(createProgress());
   assert.deepEqual([empty.recorded, empty.independent, empty.missed.length], [0, 0, 0]);
-  const one = record(applySpelling(createProgress(), { enabled: true }, at(0)), "allocate", "correct", 1);
+  const one = record(applySpelling(createProgress(), { enabled: true }, at(0)), w.sharedA.id, "correct", 1);
   const good = spellingReview(one);
   assert.deepEqual([good.recorded, good.independent, good.missed.length], [1, 1, 0]);
-  const off = applySpelling(sample(), { enabled: false }, at(9));
-  assert.deepEqual(spellingReview(record(off, "retain", "correct", 10, true)), spellingReview(sample()));
+  const off = applySpelling(sample(w), { enabled: false }, at(9));
+  assert.deepEqual(spellingReview(record(off, w.sharedD.id, "correct", 10, true)), spellingReview(sample(w)));
 });
 
-test("equal timestamps have deterministic order and a requested round never pads or mutates it", () => {
-  const p = record(sample(), "assess", "wrong", 8);
+test("equal timestamps have deterministic order and a requested round never pads or mutates it", (t) => {
+  clearLoadedOfficialCache();
+  const w = setupCatalog();
+  t.after(() => clearLoadedOfficialCache());
+
+  const p = record(sample(w), w.extraCet4.id, "wrong", 8);
   const { wrong } = spellingReview(p).groups;
-  assert.deepEqual(reviewRound(wrong, 1), ["assess"]);
-  assert.deepEqual(reviewRound(wrong, 100), ["assess", "retain", "allocate"]);
+  assert.deepEqual(reviewRound(wrong, 1), [w.extraCet4.id]);
+  assert.deepEqual(reviewRound(wrong, 100), [w.extraCet4.id, w.sharedD.id, w.sharedA.id]);
   assert.deepEqual(reviewRound([], 10), []);
   for (const count of [0, -1, 1.5, NaN, Infinity, 101]) assert.deepEqual(reviewRound(wrong, count), []);
   assert.equal(wrong.length, 3);
 });
 
-function book(place: string) {
+function book(place: string, word = "allocate") {
   const preview = previewWordbook([
     "word,meaning,context,distractor1,distractor2,distractor3",
-    "allocate,划拨,We allocate funds for " + place + ".,归还,增加,通知",
+    `${word},划拨,We test ${word} funds for ${place}.,归还,增加,通知`,
   ].join("\n"));
   assert.deepEqual(preview.issues, []);
   return makeImportedBook(place, "自编", preview.words, at(0));
 }
 
-test("same spelling in different versions stays separate, including rename, archive and restore", () => {
-  const a = book("research");
-  const b = book("education");
-  let p = addImportedBook(addImportedBook(sample(), a), b);
+test("same spelling in different versions stays separate, including rename, archive and restore", (t) => {
+  clearLoadedOfficialCache();
+  const w = setupCatalog();
+  t.after(() => clearLoadedOfficialCache());
+
+  const a = book("research", w.sharedA.word);
+  const b = book("education", w.sharedA.word);
+  let p = addImportedBook(addImportedBook(sample(w), a), b);
   p = record(p, a.wordIds[0], "wrong", 9);
   p = record(p, b.wordIds[0], "shown", 10);
   p = applyBookUpdate(p, { bookId: a.id, name: "科研" }, at(11));
-  assert.deepEqual(spellingReview(p).groups.wrong, [a.wordIds[0], "retain", "allocate"]);
+  assert.deepEqual(spellingReview(p).groups.wrong, [a.wordIds[0], w.sharedD.id, w.sharedA.id]);
   assert.deepEqual(spellingReview(p, b.id).groups.shown, [b.wordIds[0]]);
   assert.equal(spellingReview(p).books.find(item => item.id === a.id)?.name, "科研");
   const archived = applyBookUpdate(p, { bookId: a.id, archived: true }, at(12));

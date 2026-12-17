@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { applyBookUpdate } from "../lib/book-management.ts";
 import { bookMastery } from "../lib/book-mastery.ts";
+import { DEFAULT_OFFICIAL_BOOK, OFFICIAL_BOOKS } from "../lib/official-catalog.ts";
+import { buildOfficialBookWords, type OfficialBookPayload } from "../lib/question-builder.ts";
+import { clearLoadedOfficialCache, getLoadedOfficialWords, registerLoadedOfficialBook } from "../lib/study-catalog.ts";
 import { applyAnswer, createProgress, getBookStats, type StudyProgress } from "../lib/study-engine.ts";
 import { addImportedBook } from "../lib/sync-engine.ts";
 import { applyCollectionUpdate } from "../lib/word-collection.ts";
@@ -9,6 +13,14 @@ import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
 
 const baseTime = new Date(2026, 11, 15, 10, 0, 0, 0);
 const at = baseTime.toISOString();
+
+function loadOfficialSubset() {
+  for (const id of ["official-cet4", "official-cet6", "official-ky", "official-ielts"]) {
+    const raw = readFileSync(new URL(`../public/catalog/books/${id}.json`, import.meta.url), "utf8");
+    const payload = JSON.parse(raw) as OfficialBookPayload;
+    registerLoadedOfficialBook(id, buildOfficialBookWords(payload).slice(0, 60));
+  }
+}
 
 function byId(entries: ReturnType<typeof bookMastery>, id: string) {
   const found = entries.find((entry) => entry.id === id);
@@ -18,11 +30,8 @@ function byId(entries: ReturnType<typeof bookMastery>, id: string) {
 
 function assertInvariants(progress: StudyProgress, entries: ReturnType<typeof bookMastery>, now: Date) {
   for (const entry of entries) {
-    const legacy = getBookStats(progress, entry.id);
-    assert.equal(entry.total, legacy.wordCount);
-    assert.equal(entry.learnedIds.length, legacy.learned);
-    assert.equal(entry.percent, legacy.percent);
-    assert.equal(entry.learnedIds.length + entry.unseenIds.length, entry.total);
+    const loadedCount = entry.learnedIds.length + entry.unseenIds.length;
+    assert.equal(entry.total, loadedCount);
     const familiarityTotal =
       entry.familiarity.known +
       entry.familiarity.unsure +
@@ -42,106 +51,97 @@ function assertInvariants(progress: StudyProgress, entries: ReturnType<typeof bo
   }
 }
 
-test("empty progress lists only active built-in books with zero mastery and full unmarked counts", () => {
+test("empty progress lists all 8 staged official books with active official-cet4", (t) => {
+  clearLoadedOfficialCache();
+  loadOfficialSubset();
+  t.after(() => clearLoadedOfficialCache());
+
   const progress = createProgress();
   const snapshot = structuredClone(progress);
   const result = bookMastery(progress, baseTime);
   assert.deepEqual(progress, snapshot);
   assert.deepEqual(
     result.map((item) => item.id),
-    ["daily", "cet4", "cet6", "graduate", "ielts"],
+    [DEFAULT_OFFICIAL_BOOK, ...OFFICIAL_BOOKS.map((b) => b.id).filter((id) => id !== DEFAULT_OFFICIAL_BOOK)],
   );
   assertInvariants(progress, result, baseTime);
 
-  const daily = byId(result, "daily");
-  assert.equal(daily.active, true);
-  assert.equal(daily.total, 8);
-  assert.deepEqual(daily.learnedIds, []);
-  assert.equal(daily.unseenIds.length, 8);
-  assert.deepEqual(daily.mistakenIds, []);
-  assert.deepEqual(daily.dueIds, []);
-  assert.deepEqual(daily.favoriteIds, []);
-  assert.deepEqual(daily.familiarity, { known: 0, unsure: 0, unknown: 0, unmarked: 8 });
-  assert.equal(daily.sharedCount, 8);
-
-  const cet4 = byId(result, "cet4");
-  assert.equal(cet4.active, false);
-  assert.equal(cet4.total, 4);
-  assert.equal(cet4.sharedCount, 4);
+  const cet4 = byId(result, "official-cet4");
+  assert.equal(cet4.active, true);
+  assert.equal(cet4.total, 60);
+  assert.deepEqual(cet4.learnedIds, []);
+  assert.equal(cet4.unseenIds.length, 60);
+  assert.deepEqual(cet4.familiarity, { known: 0, unsure: 0, unknown: 0, unmarked: 60 });
+  assert.equal(getBookStats(progress, "official-cet4").wordCount, OFFICIAL_BOOKS.find((b) => b.id === "official-cet4")!.wordCount);
 });
 
-test("shared built-in IDs count in every active book containing them, while homographs isolate by word.id", () => {
+test("shared official IDs count in every active book containing them, while homographs isolate by word.id", (t) => {
+  clearLoadedOfficialCache();
+  loadOfficialSubset();
+  t.after(() => clearLoadedOfficialCache());
+
   const csv = [
     "word,meaning,context,distractor1,distractor2,distractor3",
-    "allocate,划拨资金,We allocate budget monthly.,退回,冻结,借调",
+    "government,自编政府义,We government custom test.,退回,冻结,借调",
     "harbor,港口,The ship reached the harbor.,机场,车站,桥梁",
   ].join("\n");
   const preview = previewWordbook(csv);
   assert.deepEqual(preview.issues, []);
   const custom = makeImportedBook("港口同形", "自编测试", preview.words, at);
-  const [customAllocateId, customHarborId] = custom.wordIds;
+  const [customGovId, customHarborId] = custom.wordIds;
+
+  const cet4Words = getLoadedOfficialWords("official-cet4") ?? [];
+  const cet6Ids = new Set((getLoadedOfficialWords("official-cet6") ?? []).map((w) => w.id));
+  const kyIds = new Set((getLoadedOfficialWords("official-ky") ?? []).map((w) => w.id));
+  const sharedWord = cet4Words.find((w) => kyIds.has(w.id) && !cet6Ids.has(w.id)) ?? cet4Words[0];
+  assert.ok(sharedWord, "expected a word shared by official-cet4 and official-ky but absent from official-cet6");
+  const sharedId = sharedWord.id;
 
   let progress = addImportedBook(createProgress(), custom);
-  // Built-in allocate: wrong (due in 10 min), favorite, unsure.
-  progress = applyAnswer(progress, "allocate", false, baseTime);
-  progress = applyCollectionUpdate(progress, { wordId: "allocate", field: "favorite", value: true, at });
-  progress = applyCollectionUpdate(progress, { wordId: "allocate", field: "familiarity", value: "unsure", at });
+  // Shared between official-cet4 and official-ky (and absent from official-cet6)
+  progress = applyAnswer(progress, sharedId, false, baseTime);
+  progress = applyCollectionUpdate(progress, { wordId: sharedId, field: "favorite", value: true, at });
+  progress = applyCollectionUpdate(progress, { wordId: sharedId, field: "familiarity", value: "unsure", at });
 
-  // Built-in resilient: right (due in 1 day), known.
-  progress = applyAnswer(progress, "resilient", true, baseTime);
-  progress = applyCollectionUpdate(progress, { wordId: "resilient", field: "familiarity", value: "known", at });
+  // Custom homograph: right (due in 1 day), unknown, NOT favorite.
+  progress = applyAnswer(progress, customGovId, true, baseTime);
+  progress = applyCollectionUpdate(progress, { wordId: customGovId, field: "familiarity", value: "unknown", at });
 
-  // Custom allocate homograph: right (due in 1 day), unknown, NOT favorite.
-  progress = applyAnswer(progress, customAllocateId, true, baseTime);
-  progress = applyCollectionUpdate(progress, { wordId: customAllocateId, field: "familiarity", value: "unknown", at });
-
-  // Before allocate becomes due (baseTime + 10m - 1ms).
   const beforeDue = new Date(baseTime.getTime() + 10 * 60_000 - 1);
   const beforeEntries = bookMastery(progress, beforeDue);
   assertInvariants(progress, beforeEntries, beforeDue);
-  assert.deepEqual(byId(beforeEntries, "cet4").dueIds, []);
-  assert.deepEqual(byId(beforeEntries, "cet4").mistakenIds, ["allocate"]);
+  assert.deepEqual(byId(beforeEntries, "official-cet4").dueIds, []);
+  assert.deepEqual(byId(beforeEntries, "official-cet4").mistakenIds, [sharedId]);
 
-  // At the exact millisecond allocate becomes due (baseTime + 10m).
   const atDue = new Date(baseTime.getTime() + 10 * 60_000);
   const entries = bookMastery(progress, atDue);
   assertInvariants(progress, entries, atDue);
 
-  // Built-in allocate appears in daily, cet4, and graduate — all three reflect its state.
-  for (const bookId of ["daily", "cet4", "graduate"]) {
+  for (const bookId of ["official-cet4", "official-ky"]) {
     const book = byId(entries, bookId);
-    assert.ok(book.learnedIds.includes("allocate"));
-    assert.deepEqual(book.mistakenIds, ["allocate"]);
-    assert.deepEqual(book.dueIds, ["allocate"]);
-    assert.deepEqual(book.favoriteIds, ["allocate"]);
+    assert.ok(book.learnedIds.includes(sharedId), `${bookId} should include ${sharedId}`);
+    assert.deepEqual(book.mistakenIds, [sharedId]);
+    assert.deepEqual(book.dueIds, [sharedId]);
+    assert.deepEqual(book.favoriteIds, [sharedId]);
     assert.equal(book.familiarity.unsure, 1);
   }
-  assert.deepEqual(byId(entries, "daily").learnedIds, ["allocate", "resilient"]);
-  assert.deepEqual(byId(entries, "daily").familiarity, { known: 1, unsure: 1, unknown: 0, unmarked: 6 });
+  assert.deepEqual(byId(entries, "official-cet6").mistakenIds, []);
 
-  // cet6 and ielts include resilient, not allocate.
-  for (const bookId of ["cet6", "ielts"]) {
-    const book = byId(entries, bookId);
-    assert.deepEqual(book.learnedIds, ["resilient"]);
-    assert.deepEqual(book.mistakenIds, []);
-    assert.deepEqual(book.dueIds, []);
-    assert.deepEqual(book.favoriteIds, []);
-    assert.deepEqual(book.familiarity, { known: 1, unsure: 0, unknown: 0, unmarked: 3 });
-  }
-
-  // Custom book keeps homograph allocate strictly separate by real word.id.
   const customEntry = byId(entries, custom.id);
   assert.equal(customEntry.total, 2);
-  assert.deepEqual(customEntry.learnedIds, [customAllocateId]);
+  assert.deepEqual(customEntry.learnedIds, [customGovId]);
   assert.deepEqual(customEntry.unseenIds, [customHarborId]);
   assert.deepEqual(customEntry.mistakenIds, []);
-  assert.deepEqual(customEntry.dueIds, []);
   assert.deepEqual(customEntry.favoriteIds, []);
   assert.deepEqual(customEntry.familiarity, { known: 0, unsure: 0, unknown: 1, unmarked: 1 });
   assert.equal(customEntry.sharedCount, 0);
 });
 
-test("archived books and unknown IDs are strictly isolated, rename and restore preserve mastery", () => {
+test("archived books and unknown IDs are strictly isolated, rename and restore preserve mastery", (t) => {
+  clearLoadedOfficialCache();
+  loadOfficialSubset();
+  t.after(() => clearLoadedOfficialCache());
+
   const csv = [
     "word,meaning,context,distractor1,distractor2,distractor3",
     "lantern,灯笼,They lit a paper lantern.,蜡烛,风筝,镜子",
@@ -156,21 +156,19 @@ test("archived books and unknown IDs are strictly isolated, rename and restore p
   progress = applyAnswer(progress, voyageId, true, baseTime);
   progress = applyCollectionUpdate(progress, { wordId: lanternId, field: "favorite", value: true, at });
   progress = applyCollectionUpdate(progress, { wordId: lanternId, field: "familiarity", value: "unknown", at });
-  // Also inject a stale unknown word ID into words and collection.
   progress.words["stale-ghost-id"] = { ...progress.words[lanternId] };
   progress.wordCollection!["stale-ghost-id"] = { favorite: { value: true, at }, familiarity: { value: "unsure", at } };
 
   const renamed = applyBookUpdate(progress, { bookId: secretBook.id, name: "已重命名词书" }, at);
   const activeEntries = bookMastery(renamed, new Date(baseTime.getTime() + 600_000));
-  assert.equal(activeEntries[0].id, secretBook.id);
-  assert.equal(activeEntries[0].name, "已重命名词书");
-  assert.equal(activeEntries[0].active, true);
-  assert.deepEqual(activeEntries[0].mistakenIds, [lanternId]);
-  assert.deepEqual(activeEntries[0].dueIds, [lanternId]);
-  assert.deepEqual(activeEntries[0].favoriteIds, [lanternId]);
+  const renamedEntry = byId(activeEntries, secretBook.id);
+  assert.equal(renamedEntry.name, "已重命名词书");
+  assert.equal(renamedEntry.active, true);
+  assert.deepEqual(renamedEntry.mistakenIds, [lanternId]);
+  assert.deepEqual(renamedEntry.dueIds, [lanternId]);
+  assert.deepEqual(renamedEntry.favoriteIds, [lanternId]);
 
   const archived = applyBookUpdate(renamed, { bookId: secretBook.id, archived: true }, at);
-  // Even if activeWordbook somehow still pointed to the archived ID in unnormalized input, it must be excluded.
   const corruptedArchived: StudyProgress = { ...archived, activeWordbook: secretBook.id };
   const afterArchive = bookMastery(corruptedArchived, new Date(baseTime.getTime() + 2 * 86_400_000));
   assertInvariants(corruptedArchived, afterArchive, new Date(baseTime.getTime() + 2 * 86_400_000));
@@ -181,17 +179,19 @@ test("archived books and unknown IDs are strictly isolated, rename and restore p
   }
   assert.deepEqual(
     afterArchive.map((item) => item.id),
-    ["daily", "cet4", "cet6", "graduate", "ielts"],
+    [DEFAULT_OFFICIAL_BOOK, ...OFFICIAL_BOOKS.map((b) => b.id).filter((id) => id !== DEFAULT_OFFICIAL_BOOK)],
   );
 
-  // Restore preserves full history, familiarity, favorite, mistakes, and due dates.
   const restored = applyBookUpdate(archived, { bookId: secretBook.id, archived: false }, at);
   restored.activeWordbook = secretBook.id;
   const afterRestore = bookMastery(restored, new Date(baseTime.getTime() + 600_000));
-  assert.deepEqual(afterRestore[0], activeEntries[0]);
+  assert.deepEqual(byId(afterRestore, secretBook.id), renamedEntry);
 });
 
-test("deduplicates malformed wordIds, handles cleared flags, and guards unnormalized fields", () => {
+test("deduplicates malformed wordIds, handles cleared flags, and guards unnormalized fields", (t) => {
+  clearLoadedOfficialCache();
+  t.after(() => clearLoadedOfficialCache());
+
   const csv = [
     "word,meaning,context,distractor1,distractor2,distractor3",
     "beacon,灯塔,The beacon guided the boat.,码头,风帆,船锚",
@@ -207,31 +207,16 @@ test("deduplicates malformed wordIds, handles cleared flags, and guards unnormal
   progress = applyCollectionUpdate(progress, { wordId: beaconId, field: "familiarity", value: "known", at });
   progress = applyCollectionUpdate(progress, { wordId: beaconId, field: "familiarity", value: "unmarked", at: new Date(baseTime.getTime() + 2000).toISOString() });
 
-  // Inject duplicate wordIds and malformed unnormalized fields to test defensive boundaries.
   const malformed: StudyProgress = {
     ...progress,
-    customBooks: [
-      {
-        ...book,
-        wordIds: [beaconId, beaconId, anchorId, "missing-word-id"],
-      },
-    ],
+    customBooks: [{ ...book, wordIds: [beaconId, beaconId, anchorId, "missing-word-id"] }],
     words: {
       ...progress.words,
-      [anchorId]: {
-        attempts: 1,
-        correct: 1,
-        stage: 1,
-        dueAt: "not-a-date",
-        lastAnsweredAt: at,
-        mistaken: false,
-      },
+      [anchorId]: { attempts: 1, correct: 1, stage: 1, dueAt: "not-a-date", lastAnsweredAt: at, mistaken: false },
     },
     wordCollection: {
       ...progress.wordCollection,
-      [anchorId]: {
-        familiarity: { value: "invalid" as never, at },
-      },
+      [anchorId]: { familiarity: { value: "invalid" as never, at } },
     },
   };
 

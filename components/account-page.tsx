@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowRight, Check, Cloud, Download, LogOut, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
 import { authenticate, changePassword, queueLocalImport, refreshAndSync, requestAccountExport, signOut, useAccountSync } from "@/lib/account-sync";
 import { readLocalProgress, useStoredProgress } from "@/lib/study-progress";
+import { OfflineBooks } from "./offline-books";
 import styles from "./account-export.module.css";
 import passwordStyles from "./account-password.module.css";
 
@@ -142,8 +143,9 @@ export function AccountPage() {
               <button type="button" className="button button-soft" disabled={busy || sync.phase !== "ready"} onClick={exportLearningData}>
                 <Download size={15} />{exporting ? "正在同步并准备下载…" : "导出学习数据"}
               </button>
-              <Link className="button button-quiet" href="/wordbooks#offline" prefetch={false}>查看待同步明细<ArrowRight size={15} /></Link>
+              <Link className="button button-quiet" href="/account#offline" prefetch={false}>管理离线副本<ArrowRight size={15} /></Link>
               <Link className="button button-quiet" href="/account/check-export" prefetch={false}>检查本地导出文件<ArrowRight size={15} /></Link>
+              <Link className="button button-quiet" href="/wordbooks/import" prefetch={false}>导入自建 CSV 词表<ArrowRight size={15} /></Link>
             </div>
           </section>
           <section className={passwordStyles.section} aria-labelledby="password-title">
@@ -247,5 +249,6 @@ export function AccountPage() {
         </article>
       </aside>
     </div>
+    <OfflineBooks />
   </div>;
 }

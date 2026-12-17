@@ -1,11 +1,13 @@
 import { WordbookDetail } from "@/components/wordbook-detail";
-import { demoWordbooks } from "@/lib/study-data";
+import { OFFICIAL_BOOKS, isOfficialBookId } from "@/lib/official-catalog";
 import { notFound } from "next/navigation";
 
-export function generateStaticParams() { return demoWordbooks.filter((book) => book.wordIds.length).map((book) => ({ bookId: book.id })); }
+export function generateStaticParams() {
+  return OFFICIAL_BOOKS.map((book) => ({ bookId: book.id }));
+}
 
 export default async function BookPage({ params }: { params: Promise<{ bookId: string }> }) {
   const { bookId } = await params;
-  if (!demoWordbooks.some((book) => book.id === bookId && book.wordIds.length) && !/^custom-[a-f0-9]{64}$/.test(bookId)) notFound();
+  if (!isOfficialBookId(bookId) && !/^custom-[a-f0-9]{64}$/.test(bookId)) notFound();
   return <WordbookDetail key={bookId} bookId={bookId} />;
 }

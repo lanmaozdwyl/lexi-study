@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { applyBookUpdate } from "../lib/book-management.ts";
 import { MAX_ROUND_SIZE, advanceQuestion, answerQuestion, retryRound, retrySelected } from "../lib/focus-practice.ts";
 import { filterMistakes } from "../lib/mistake-filter.ts";
 import { previewMistakes, startMistakeRound } from "../lib/mistake-practice.ts";
+import { buildOfficialBookWords, type OfficialBookPayload } from "../lib/question-builder.ts";
+import { clearLoadedOfficialCache, registerLoadedOfficialBook } from "../lib/study-catalog.ts";
 import { applyAnswer, createProgress, type StudyProgress } from "../lib/study-engine.ts";
 import { applyCollectionUpdate } from "../lib/word-collection.ts";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
@@ -19,22 +22,39 @@ function makeBook(rows: string[]) {
   assert.deepEqual(preview.issues, []);
   return makeImportedBook("练习", "自编", preview.words, at);
 }
-const custom = makeBook(["allocate,划拨,We allocate funds in May.", "sail,航行,We sail to port."]);
-const [other, sail] = custom.wordIds;
+
 function mistakes(progress: StudyProgress, ids: string[]) {
   return ids.reduce((state, id) => applyAnswer(state, id, false, time), progress);
 }
-const data = mistakes({ ...createProgress(), customBooks: [custom],
-  wordCollection: { allocate: { familiarity: { value: "unsure", at } } },
-}, ["allocate", "retain", other, sail]);
 
-test("targets use the full book and rating intersection by ID, options use active books", () => {
+function setup() {
+  const cet4 = buildOfficialBookWords(JSON.parse(readFileSync(new URL("../public/catalog/books/official-cet4.json", import.meta.url), "utf8")) as OfficialBookPayload).slice(0, 10);
+  const ky = buildOfficialBookWords(JSON.parse(readFileSync(new URL("../public/catalog/books/official-ky.json", import.meta.url), "utf8")) as OfficialBookPayload).slice(0, 10);
+  registerLoadedOfficialBook("official-cet4", cet4);
+  registerLoadedOfficialBook("official-ky", ky);
+  const shared = cet4.find((w) => ky.some((k) => k.id === w.id)) ?? cet4[0];
+  const otherOfficial = cet4.find((w) => w.id !== shared.id)!;
+  const thirdOfficial = cet4.find((w) => w.id !== shared.id && w.id !== otherOfficial.id)!;
+  const custom = makeBook([`${shared.word},划拨,We test ${shared.word} in May.`, "sail,航行,We sail to port."]);
+  const [other, sail] = custom.wordIds;
+  const data = mistakes({
+    ...createProgress(), customBooks: [custom],
+    wordCollection: { [shared.id]: { familiarity: { value: "unsure", at } } },
+  }, [shared.id, otherOfficial.id, other, sail]);
+  return { shared, otherOfficial, thirdOfficial, custom, other, sail, data };
+}
+
+test("targets use the full book and rating intersection by ID, options use active books", (t) => {
+  clearLoadedOfficialCache();
+  const { shared, otherOfficial, custom, other, sail, data } = setup();
+  t.after(() => clearLoadedOfficialCache());
+
   const before = structuredClone(data);
   for (const [bookId, rating, ids] of [
-    ["", "", ["allocate", "retain", other, sail]],
-    ["", "unmarked", ["retain", other, sail]],
-    ["graduate", "unsure", ["allocate"]],
-    ["cet4", "unsure", ["allocate"]],
+    ["", "", [shared.id, otherOfficial.id, other, sail]],
+    ["", "unmarked", [otherOfficial.id, other, sail]],
+    ["official-ky", "unsure", [shared.id]],
+    ["official-cet4", "unsure", [shared.id]],
     [custom.id, "unmarked", [other, sail]],
   ] as const) {
     const filters = { bookId, rating };
@@ -54,7 +74,11 @@ test("targets use the full book and rating intersection by ID, options use activ
   assert.deepEqual(data, before);
 });
 
-test("hidden pages participate in the random draw before the shared cap", () => {
+test("hidden pages participate in the random draw before the shared cap", (t) => {
+  clearLoadedOfficialCache();
+  setup();
+  t.after(() => clearLoadedOfficialCache());
+
   const letters = "abcdefghijklmnopqrstuvwxyz";
   const rows = Array.from({ length: MAX_ROUND_SIZE + 1 }, (_, i) => {
     const word = "ship" + letters[Math.floor(i / 26)] + letters[i % 26];
@@ -70,9 +94,13 @@ test("hidden pages participate in the random draw before the shared cap", () => 
   assert.ok(actual.includes(ids.at(-1)!));
 });
 
-test("no round on an empty or unusable subset, no hidden options after archive", () => {
+test("no round on an empty or unusable subset, no hidden options after archive", (t) => {
+  clearLoadedOfficialCache();
+  const { shared } = setup();
+  t.after(() => clearLoadedOfficialCache());
+
   const conflict = makeBook(["anchor,anchor,We anchor here.", "dock,码头,We reach the dock."]);
-  const data = mistakes({ ...createProgress(), customBooks: [conflict] }, ["allocate", ...conflict.wordIds]);
+  const data = mistakes({ ...createProgress(), customBooks: [conflict] }, [shared.id, ...conflict.wordIds]);
   const progress = applyCollectionUpdate(data, { wordId: conflict.wordIds[0], field: "familiarity", value: "known", at });
   for (const rating of ["unsure", "known", ""]) {
     const filters = { bookId: conflict.id, rating };
@@ -91,28 +119,30 @@ test("no round on an empty or unusable subset, no hidden options after archive",
   assert.ok(round.questions[0].options.every(item => !conflict.wordIds.includes(item.id)));
 });
 
-test("same-size substitutions, formal corrections and changed ratings before launch require review", () => {
+test("same-size substitutions, formal corrections and changed ratings before launch require review", (t) => {
+  clearLoadedOfficialCache();
+  const { shared, thirdOfficial, custom, other, sail, data } = setup();
+  t.after(() => clearLoadedOfficialCache());
+
   const { matches } = filterMistakes(data, all);
   const correct = applyAnswer(data, sail, true, time);
-  const swapped = applyAnswer(correct, "vivid", false, time);
+  const swapped = applyAnswer(correct, thirdOfficial.id, false, time);
   assert.equal(filterMistakes(swapped, all).matches.length, matches.length);
   for (const state of [correct, swapped]) assert.equal(startMistakeRound(state, all, matches, "text"), null);
   const filters = { ...all, rating: "unmarked" };
   const marked = applyCollectionUpdate(data, { wordId: other, field: "familiarity", value: "known", at });
   assert.equal(startMistakeRound(marked, filters, filterMistakes(data, filters).matches, "text"), null);
-});
 
-test("right, revealed and retry stay in the round and preserve the formal record", () => {
   const before = structuredClone(data);
-  const filters = { ...all, bookId: custom.id };
-  const round = startMistakeRound(data, filters, filterMistakes(data, filters).matches, "text", fixed)!;
+  const bookFilters = { ...all, bookId: custom.id };
+  const round = startMistakeRound(data, bookFilters, filterMistakes(data, bookFilters).matches, "text", fixed)!;
   const first = round.questions[0];
   const right = first.options.findIndex(word => word.id === first.word.id);
   const next = advanceQuestion(answerQuestion(round, 0, right), 0);
   const done = advanceQuestion(answerQuestion(next, 1, null), 1);
   assert.deepEqual(done.answers.map(a => a.outcome), ["right", "revealed"]);
   assert.equal(retryRound(done, "revealed").questions[0].word.id, done.questions[1].word.id);
-  const selected = retrySelected(done, new Set(["allocate", first.word.id]), data, custom.id, "listen")!;
+  const selected = retrySelected(done, new Set([shared.id, first.word.id]), data, custom.id, "listen")!;
   assert.deepEqual(selected.questions.map(q => q.word.id), [first.word.id]);
   assert.deepEqual(data, before);
 });

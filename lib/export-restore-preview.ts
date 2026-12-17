@@ -1,7 +1,8 @@
 import type { BookMetadata } from "./book-management.ts";
 import type { ExportedProgress, ExportedStudyPlan, ExportSummary } from "./export-check.ts";
+import { isOfficialWordId, officialBookMeta } from "./official-catalog.ts";
 import { outcomes, type SpellingOutcome, type SpellingProgress } from "./spelling-progress.ts";
-import { demoWordbooks, demoWords } from "./study-data.ts";
+import { demoWords } from "./study-data.ts";
 import type { StudyProgress, WordProgress } from "./study-engine.ts";
 import type { SyncStatus } from "./sync-types.ts";
 import { familiarityLabels, type CollectionEntry, type Familiarity } from "./word-collection.ts";
@@ -225,6 +226,23 @@ function buildWordSourceMap(
       map.set(word.id, { wordText: word.word, sourceBookId: book.id, sourceBookName: bookName });
     }
   }
+  const allRecordIds = new Set([
+    ...Object.keys(exported.words),
+    ...Object.keys(exported.wordCollection ?? {}),
+    ...Object.keys(exported.spelling?.words ?? {}),
+    ...Object.keys(current.words),
+    ...Object.keys(current.wordCollection ?? {}),
+    ...Object.keys(current.spelling?.words ?? {}),
+  ]);
+  for (const id of allRecordIds) {
+    if (!map.has(id) && isOfficialWordId(id)) {
+      map.set(id, {
+        wordText: id.slice("dict-".length),
+        sourceBookId: "official-dict",
+        sourceBookName: "官方词库",
+      });
+    }
+  }
   return map;
 }
 
@@ -233,8 +251,8 @@ function resolveBookLabel(
   progress: ExportedProgress | StudyProgress,
   fallbackProgress?: ExportedProgress | StudyProgress,
 ): string {
-  const builtIn = demoWordbooks.find((book) => book.id === bookId);
-  if (builtIn) return `${builtIn.name} (${bookId})`;
+  const official = officialBookMeta(bookId);
+  if (official) return `${official.name} (${bookId})`;
   const ownCustom = progress.customBooks?.find((book) => book.id === bookId);
   if (ownCustom) {
     const name = progress.bookMetadata?.[bookId]?.name ?? ownCustom.name;

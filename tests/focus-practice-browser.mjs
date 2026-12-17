@@ -301,7 +301,7 @@ async function accountPractice(page, before) {
   await fit(page, "long-word");
   const correct = (await labels(page)).indexOf(longWord);
   assert.ok(correct >= 0);
-  const search = page.getByRole("searchbox", { name: "搜索我的词汇" });
+  const search = page.getByRole("searchbox", { name: "搜索词汇" });
   await search.fill("1");
   await search.press(String(correct + 1));
   assert.ok(await options(page).first().isEnabled());

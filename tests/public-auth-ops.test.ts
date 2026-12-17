@@ -26,6 +26,7 @@ import {
   resetUserPassword,
   verifyInviteCode,
 } from "../lib/server/public-auth.ts";
+import { officialAnswerIndex } from "../lib/official-catalog.ts";
 import { createProgress } from "../lib/study-engine.ts";
 import type { Account, SyncOperation } from "../lib/sync-types.ts";
 
@@ -66,8 +67,8 @@ test("online password change revokes all existing sessions, clears pw attempts, 
       at: "2026-12-16T08:00:00Z",
       timezone: "Asia/Shanghai",
       type: "answer",
-      wordId: "allocate",
-      choiceIndex: 1,
+      wordId: "dict-allocate",
+      choiceIndex: officialAnswerIndex("dict-allocate"),
     };
     applyOperations(db, primary, [answerOp]);
 
@@ -97,7 +98,7 @@ test("online password change revokes all existing sessions, clears pw attempts, 
 
     assert.equal(db.prepare("SELECT attempts FROM auth_attempts WHERE key = ?").get("pw:" + primary.username), undefined);
     assert.ok(db.prepare("SELECT attempts FROM auth_attempts WHERE key = ?").get(primary.username));
-    assert.equal(readServerProgress(db, primary).progress.words.allocate.attempts, 1);
+    assert.equal(readServerProgress(db, primary).progress.words["dict-allocate"].attempts, 1);
   } finally {
     db.close();
   }
@@ -135,8 +136,8 @@ test("reset-password parser and helper reject plaintext --password, missing db, 
       at: "2026-12-16T08:10:00Z",
       timezone: "Asia/Shanghai",
       type: "answer",
-      wordId: "allocate",
-      choiceIndex: 1,
+      wordId: "dict-allocate",
+      choiceIndex: officialAnswerIndex("dict-allocate"),
     };
     const db = openDatabase(join(dataDir, "lexi.sqlite"));
     let sessionA: string;
@@ -248,7 +249,7 @@ test("reset-password parser and helper reject plaintext --password, missing db, 
 
       const saved = readServerProgress(verifyDb, user);
       assert.equal(saved.revision, 1);
-      assert.equal(saved.progress.words.allocate.attempts, 1);
+      assert.equal(saved.progress.words["dict-allocate"].attempts, 1);
       const opCount = verifyDb.prepare("SELECT count(*) AS n FROM operations WHERE user_id = ?").get(user.id) as { n: number };
       assert.equal(opCount.n, 1);
     } finally {

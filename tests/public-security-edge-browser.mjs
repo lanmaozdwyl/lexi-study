@@ -284,7 +284,7 @@ try {
       type: "answer",
       at: new Date().toISOString(),
       timezone: "Asia/Shanghai",
-      wordId: "allocate",
+      wordId: "dict-allocate",
       choiceIndex: 1,
     });
 

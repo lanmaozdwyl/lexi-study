@@ -70,7 +70,7 @@ async function checkCache() {
 }
 
 try {
-  await goto("/wordbooks");
+  await goto("/account");
   await page.getByText(/游客可以在已打开的页面练习/).waitFor();
   await signup();
   await goto("/wordbooks/import");
@@ -81,11 +81,11 @@ try {
   await button("生成词书并设为当前").click();
   await page.getByText("已加入我的词书").waitFor();
   await waitForSync();
-  await goto("/wordbooks");
+  await goto("/account");
   const selector = () => page.getByLabel("离线词书", { exact: true });
   await selector().waitFor();
   const bookId = await selector().inputValue();
-  assert.notEqual(bookId, "daily");
+  assert.notEqual(bookId, "official-cet4");
   await failWrites("lexi-offline-book-v1:");
   await button("准备离线学习").click();
   await page.getByText(/存储失败/).waitFor();
@@ -94,7 +94,7 @@ try {
   await button("准备离线学习").click();
   await button("移除离线副本").waitFor();
   await capture("prepared.png");
-  await selector().selectOption("daily");
+  await selector().selectOption("official-cet4");
   await button("准备离线学习").click();
   await button("移除离线副本").waitFor();
   await page.setViewportSize({ width: 320, height: 800 });
@@ -140,7 +140,7 @@ try {
   await row.waitFor({ state: "hidden" });
   assert.equal(await pending(), 2);
   await page.reload();
-  await page.getByText("日常核心").waitFor();
+  await page.getByText("大学英语四级").waitFor();
   assert.equal(await page.getByText(custom).count(), 0);
   console.log("PASS cold tab, offline navigation, quota failure, choice persisted, resume after reload, removal preserves two answers");
 
@@ -166,6 +166,7 @@ try {
   const normal = await context.newPage();
   await normal.goto(origin + "/app");
   await normal.getByText("已同步", { exact: true }).waitFor();
+  const beforeConcurrentKeys = new Set(Object.keys((await server()).words));
   await context.setOffline(true);
   await button("开始练习").click();
   await page.locator(".choice").first().click();
@@ -177,7 +178,10 @@ try {
   await context.setOffline(false);
   await waitForSync();
   await normal.getByText("已同步", { exact: true }).waitFor();
-  assert.equal((await server()).words.allocate.attempts, 1);
+  const afterConcurrentWords = (await server()).words;
+  const addedWordIds = Object.keys(afterConcurrentWords).filter((id) => !beforeConcurrentKeys.has(id));
+  assert.equal(addedWordIds.length, 1);
+  assert.equal(afterConcurrentWords[addedWordIds[0]].attempts, 1);
   assert.equal(concurrentUploads, 1, "One shared outbox must only be drained once");
   console.log("PASS normal and offline tabs reconnect together without a second POST");
   // Keep the signed-in account page open while a different tab signs out.
@@ -197,7 +201,7 @@ try {
   await context.setOffline(true);
   await goto("/app");
   await page.getByText("尚未登录或登录已过期").waitFor();
-  assert.equal(await page.getByText("日常核心").count(), 0);
+  assert.equal(await page.getByText("大学英语四级").count(), 0);
   await context.setOffline(false);
   await signup();
   await download.waitFor();
@@ -211,7 +215,7 @@ try {
   await context.setOffline(true);
   await goto("/app");
   await page.getByText("还没有准备词书").waitFor();
-  assert.equal(await page.getByText("日常核心").count(), 0);
+  assert.equal(await page.getByText("大学英语四级").count(), 0);
   await checkCache();
   assert.deepEqual(errors, []);
   console.log("PASS sign-out locks old tab, guest and second account have no access to earlier copies", browser.version());

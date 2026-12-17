@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Download, FileText, Upload, X } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { importWordbook, useStoredProgress } from "@/lib/study-progress";
-import { allStarterWordbooks, openWordbooks } from "@/lib/starter-wordbooks";
 import { makeImportedBook } from "@/lib/wordbook-import";
 import { previewImport, type FilePreview } from "@/lib/import-overlap";
 import { ACCESS_KEY, ACTIVE_KEY } from "@/public/offline-store.js";
@@ -16,23 +15,9 @@ import styles from "./import-overlap/comparison.module.css";
 
 function ImportIntro({ success }: { success: boolean }) {
   return <>
-    <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回我的词书</Link>
-    <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入词书</h1><p className="page-lede">上传词表，检查语境和选项，再开始一轮属于自己的练习。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
-    {!success && <section id="starter-wordbooks" className="starter-downloads" aria-labelledby="starter-title">
-      <div>
-        <h2 id="starter-title">下载精选词书</h2>
-        <p><Link className="text-link" href="/wordbooks">在线试学并加入</Link>，或下载后在下方选择文件。来源可填写下方标注的“词舟原创”或“词舟选编”。</p>
-        <p>选编版附第二例句和中文译文，原版导入后自动匹配。<a className="text-link" href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">数据来源与许可</a></p>
-      </div>
-      <div className="starter-links">
-        {allStarterWordbooks.map(({ file, title }) => (
-          <a key={file} href={`/wordbooks/${file}`} download>
-            <span>{title}<small>{openWordbooks.some(book => book.file === file) ? "词舟选编" : "词舟原创"} · 50 词 · CSV</small></span>
-            <Download size={17} aria-hidden="true" />
-          </a>
-        ))}
-      </div>
-    </section>}
+    <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回分阶段词书</Link>
+    <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入自建词表</h1><p className="page-lede">上传 CSV 或 TSV 词表，检查语境和选项，再开始一轮属于自己的练习。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
+    {!success && <div className="local-note"><span>需要系统备考词汇？可直接在<Link className="text-link" href="/wordbooks">分阶段词书</Link>选用中考、高考、四六级、考研、雅思、托福、GRE 官方大词库；<a className="text-link" href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">查看开源词典与语料许可</a>。</span></div>}
   </>;
 }
 

@@ -1,20 +1,17 @@
-词舟精选词书 · 数据来源与许可
+词舟开源总词库与精选词书 · 数据来源与许可
 
-《旅行与住宿》《自然与天气》《情绪与人际》《科研与阅读》《四级高频》《六级进阶》《考研英语》《雅思学术》
+1. 开源英汉词典与词形/考纲标签：ECDICT
+项目地址：https://github.com/skywind3000/ECDICT
+许可协议：MIT License
+https://opensource.org/licenses/MIT
+词舟从 ECDICT（ecdict.csv）筛选高频及考纲词汇（中考 zk、高考 gk、大学英语四级 cet4、大学英语六级 cet6、考研 ky、雅思 ielts、托福 toefl、GRE gre），提取音标、词性、中英文释义及词形变化索引，按阶段组织千词级词书，未修改原许可协议要求。
 
-词形与词性选自 Open English Wordnet 2026，由 Open English Wordnet 社区维护，源自 Princeton WordNet。词舟筛选单词、选定义项并重新分组，将词性标记转换为完整英文名称。未收录原词典的英文定义。
-https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition
-Creative Commons Attribution 4.0 International (CC BY 4.0)
-https://creativecommons.org/licenses/by/4.0/
-John P. McCrae, Alexandre Rademaker, Francis Bond, Ewa Rudnicka and Christiane Fellbaum (2019). English WordNet 2019 – An Open-Source WordNet for English.
-https://aclanthology.org/2019.gwc-1.31/
-
-补充例句中标有 Tatoeba 的英文原句选自英语 CC0 导出。每句的原始链接见 CSV 的 exampleSource 列或试读页的译文下方。未导入音频、其他语种译文或普通授权句库。
-https://tatoeba.org/en/downloads
+2. 英文语境例句：Tatoeba 英语 CC0 导出集
+下载地址：https://tatoeba.org/en/downloads
 https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2
-CC0 1.0 Universal
+许可协议：CC0 1.0 Universal（公有领域贡献）
 https://creativecommons.org/publicdomain/zero/1.0/
+系统自动匹配英语 CC0 句库中结构完整、语境清晰的例句并标注原句链接，未导入音频、其他语种译文或非 CC0 授权句子。
 
-词舟编写中文释义、解析、题目、选项、译文、主例句和标明词舟原创的补充例句。上述数据源许可各自适用于相应的源材料。选编内容未经专业审校，可通过隐私页的支持邮箱反馈书名、单词和建议。
-
-《日常生活》《学习与校园》《职场沟通》沿用词舟原创试用内容。
+3. 数据使用与人工复核说明
+以上两份开源数据源各自适用其原许可协议。站内例句与选项按公开词典字段及词性规则程序化生成，未经专业教学团队逐条人工审校。如发现释义偏差或例句搭配不当，欢迎通过隐私页公布的支持邮箱联系反馈。
