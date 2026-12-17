@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
 
-function worker(options: { offline?: boolean; missingFallback?: boolean; failedInstall?: boolean } = {}) {
+function worker(options: { offline?: boolean; missingFallback?: boolean; failedInstall?: boolean; icon?: "failed" | "stalled" } = {}) {
   const origin = "https://pwa.example";
   const handlers: Record<string, (event: Record<string, unknown>) => void> = {};
   const requests: Request[] = [];
@@ -14,9 +14,17 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
   const precached: Request[] = [];
   let claimed = 0;
   let skipped = 0;
+  let cancelled = 0;
   const cache = {
     addAll: async (items: Request[]) => {
       if (options.failedInstall) throw new Error("Download failed");
+      if (items.some(item => item.url.endsWith("/apple-touch-icon.png"))) {
+        if (options.icon === "failed") throw new Error("Missing icon");
+        if (options.icon === "stalled") {
+          items[0].signal.addEventListener("abort", () => { cancelled++; });
+          return new Promise<void>(() => {});
+        }
+      }
       precached.push(...items);
     },
     match: async (key: string) => {
@@ -31,7 +39,8 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
     }
   }
   vm.runInNewContext(source, {
-    URL, Request: WorkerRequest, Response,
+    URL, Request: WorkerRequest, Response, AbortController, clearTimeout,
+    setTimeout: options.icon === "stalled" ? (callback: () => void) => setTimeout(callback, 5) : setTimeout,
     self: {
       location: { origin },
       addEventListener: (name: string, callback: typeof handlers[string]) => { handlers[name] = callback; },
@@ -39,12 +48,12 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
       skipWaiting: async () => { skipped++; },
     },
     caches: {
-      open: async (name: string) => { assert.equal(name, "lexi-pwa-public-v5"); return cache; },
+      open: async (name: string) => { assert.equal(name, "lexi-pwa-public-v6"); return cache; },
       match: async (key: string, options: { cacheName: string }) => {
-        assert.equal(options.cacheName, "lexi-pwa-public-v5");
+        assert.equal(options.cacheName, "lexi-pwa-public-v6");
         return cache.match(key);
       },
-      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "other-app-cache"],
+      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6", "other-app-cache"],
       delete: async (name: string) => { deleted.push(name); return true; },
     },
     fetch: async (request: Request) => {
@@ -61,7 +70,7 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
     return response;
   }
   const request = (path: string, fields = {}) => ({ url: origin + path, method: "GET", headers: new Headers(), mode: "cors", destination: "", ...fields });
-  return { dispatch, request, requests, deleted, matched, precached, counts: () => ({ claimed, skipped }) };
+  return { dispatch, request, requests, deleted, matched, precached, counts: () => ({ claimed, skipped, cancelled }) };
 }
 
 test("worker precaches exactly public offline assets without credentials and never auto-activates updates", async () => {
@@ -75,9 +84,21 @@ test("worker precaches exactly public offline assets without credentials and nev
   await sw.dispatch("message", { data: { type: "ACTIVATE_UPDATE" } });
   assert.equal(sw.counts().skipped, 1);
   await sw.dispatch("activate");
-  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3", "lexi-pwa-public-v4"]);
+  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5"]);
   assert.equal(sw.counts().claimed, 1);
   await assert.rejects(worker({ failedInstall: true }).dispatch("install"), /Download failed/);
+});
+
+test("a missing or unresponsive icon never blocks offline study", {timeout:2000}, async () => {
+  for (const icon of ["failed", "stalled"] as const) {
+    const sw = worker({icon});
+    await sw.dispatch("install");
+    const paths = sw.precached.map(req => new URL(req.url).pathname);
+    assert.deepEqual(paths.slice(0,3), ["/offline.html","/offline-study.js","/offline-store.js"]);
+    assert.equal(paths.length,6);
+    assert.ok(!paths.includes("/icons/apple-touch-icon.png"));
+    assert.equal(sw.counts().cancelled,icon === "stalled" ? 1 : 0);
+  }
 });
 
 test("API, mutations, account fetches, RSC, prefetches, cross-origin and arbitrary assets bypass interception", async () => {
@@ -121,7 +142,7 @@ test("only allowlisted static paths can be served from the current public cache"
   assert.deepEqual(sw.matched, ["/icons/icon-192.png"]);
 });
 
-test("preparation checks the controlling v5 shell and reports a missing shell", async () => {
+test("preparation checks the controlling v6 shell and reports a missing shell", async () => {
   for (const missingFallback of [false, true]) {
     const sw = worker({ missingFallback });
     const replies: boolean[] = [];

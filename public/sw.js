@@ -1,24 +1,39 @@
 /* Bump this version whenever the worker or any public shell asset change. */
 const CACHE_PREFIX = "lexi-pwa-public-";
-const CACHE_NAME = `${CACHE_PREFIX}v5`;
+const CACHE_NAME = `${CACHE_PREFIX}v6`;
 const OFFLINE_URL = "/offline.html";
 const STUDY_SHELL = [OFFLINE_URL, "/offline-study.js", "/offline-store.js"];
-const PUBLIC_ASSETS = [
-  ...STUDY_SHELL,
+const ICONS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",
 ];
+const PUBLIC_ASSETS = [...STUDY_SHELL, ...ICONS];
+
+function publicRequest(path, signal) {
+  return new Request(path, { cache: "reload", credentials: "omit", redirect: "error", signal });
+}
+
+// A stalled icon must not prevent a complete study shell from working offline.
+// Keep the shell atomic and let each icon succeed or fail independently.
+async function prepareAssets(cache) {
+  const shell = cache.addAll(STUDY_SHELL.map(path => publicRequest(path)));
+  const controller = new AbortController();
+  let timer;
+  try {
+    const icons = Promise.allSettled(ICONS.map(path => cache.addAll([publicRequest(path, controller.signal)])));
+    const deadline = new Promise(resolve => { timer = setTimeout(resolve, 2500); });
+    await Promise.all([shell, Promise.race([icons, deadline])]);
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+  }
+}
 
 self.addEventListener("install", (event) => {
   // An update must remain waiting until the user chooses to activate it.
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(PUBLIC_ASSETS.map((path) => new Request(path, {
-      cache: "reload", credentials: "omit", redirect: "error",
-    })));
-  })());
+  event.waitUntil(caches.open(CACHE_NAME).then(prepareAssets));
 });
 
 self.addEventListener("activate", (event) => {

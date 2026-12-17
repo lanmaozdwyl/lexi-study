@@ -205,7 +205,7 @@ async function desktop() {
 
   // A missing shell is distinct from no reply. Only the test removes a
   // public asset, in this disposable context, before starting the audit.
-  assert.equal(await tab.evaluate(async () => (await caches.open("lexi-pwa-public-v5")).delete("/offline-study.js")), true);
+  assert.equal(await tab.evaluate(async () => (await caches.open("lexi-pwa-public-v6")).delete("/offline-study.js")), true);
   await readOnly(tab, () => retry(tab).click(), "missing shell", "尚未就绪");
   assert.equal(await tab.getByRole("link", { name: /打开离线练习/ }).count(), 0);
   assert.equal((await values(tab))[3], "1 本");
