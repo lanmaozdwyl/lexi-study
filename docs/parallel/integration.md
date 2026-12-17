@@ -3,6 +3,14 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-17 · 新增四级、六级、考研与雅思词书（基线 `e44d1ba`）
+
+在保留原有 3 本原创词书（及其固定 SHA-256 与 11 道审校候选）、原有 4 本公开语料选编书、内置 8 个 `demoWords`（及 `demoWordbooks` 名称）与单学习空间 `10 本 / 500 词` 上限的前提下，于精选书架新增四本考试向 50 词词书：`cet4`（《四级高频》）、`cet6`（《六级进阶》）、`kaoyan`（《考研英语》）与 `ielts`（《雅思学术》）。全套精选词书扩展为 11 册、550 个互不重复目标词与 1100 个可挖空英文语境（8 册选编书共 400 词，5 个主题各 10 词且词性对齐）。
+
+离线核验：`python3 scripts/check-open-sources.py` 通过 Open English Wordnet 2026（`400/400` 词形+词性对）与 Tatoeba 英语 CC0 压缩包（`305/305` 精确句号与原文，含四六级/考研/雅思 170 句 CC0 原句与 30 句词舟原创第二例句）；`npm test` **366/366**、`test:wordbooks`、`test:content`、`test:quality`、`test:pages`、`eslint`、`tsc --noEmit --incremental false`、62/62 页 `next build` 与 `test:api`（全 11 本试读及下载）全通过。`npm run build:pages`（注入公开支持邮箱 `lanmaowyl@163.com`）输出 52 页静态导出包，319 个产出文件扫描零秘密、零邀请码、零本机路径；`wrangler pages dev` 本地回环跑通 `tests/open-wordbooks-browser.mjs` 全部 8 册选编书；十一册合辑生成于 `data/m2-018/pages/词舟-11本精选词书.zip`（253,911 字节）。
+
+部署至 Cloudflare Pages 独立项目 `cizhou` 生产环境（部署 `9342d634`，`https://9342d634.cizhou-ag3.pages.dev` -> `https://cizhou-ag3.pages.dev`；未触碰 `lanmaospace-app` 与 Supabase 表结构）。公网 `check:public` 返回 `/api/health`、`HSTS`、`/api/account`（`inviteRequired: true`）、`/study` 正常，`cet4/cet6/kaoyan/ielts-50.csv` 及 `credits.txt` 逐字节与本地仓库一致，四本试读页 HTTP 200；公网 `tests/open-wordbooks-browser.mjs` 首次于 `/wordbooks/starter/travel` 遇单次 15 秒网络加载超时（页面短暂提示 `暂时连接不上服务器`），原地未改代码复跑一次全部 8 册及离线壳通过。尚未经专业语言教学审校；大陆直连与手机真机仍待验收。
+
 ### 2026-12-17 · 离线练习与图标分开下载
 
 生产版本 `9d5e241`，部署 `1c0b9bc0`。正式域名 sw.js 与提交字节相同，七册 CSV 逐字节一致，试读标题、公开健康检查、隐私页、登录、缓存策略通过。正式站 Chrome 访客测试用默认超时完整跑通四册试学、切换主题、译文和来源、加入词书、答题、单词详情与刷新，另验邀请码字段、不同宽度和离线缓存。新会话打开书架约 3.7 秒时 v6 可用，模拟断网成功打开离线页。另在本机让一个图标请求始终不返回，Chrome 约 2.53 秒启用新版，另外六项已缓存且能离线打开。耗时为单次样本。手机设备服务超时后未再操作手机。仍需真机和大陆多网络验证。
