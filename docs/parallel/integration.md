@@ -3,6 +3,10 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### Cloudflare 账号验证 · 接续 51e98f0
+
+用户已完成 Wrangler OAuth。核对 whoami 和 pages project list --json 成功，具备 Pages 写权限，账号内仅有蓝昴空间现有项目。未写入云端。当前 Supabase 连接状态为未连接，未取得实际免费项目名额。接续先核对 Supabase 是否已连接并只读查看组织和活跃项目，再按免费额度部署到两个独立的新项目。无需重复申请仍有效的 Cloudflare 授权。
+
 ### 21:00 · 免费 Pages 与 Supabase 适配，待账号授权（基线 `0cb16c3`）
 
 核对蓝昴空间 README 和 GitHub Actions，发现其通过 Pages Direct Upload 部署静态文件和 Worker，使用独立 Supabase 项目。其发布凭据保存在原仓库 Actions secrets，本机 Wrangler 未登录。不读取、不复用原项目凭据或数据库。Supabase 连接入口已提供，用户要求连接后先查询免费项目名额。尚未查到可用的已连接 Supabase 工具。未下单、推送、发布、创建云资源或改动真实学习数据。
