@@ -45,7 +45,19 @@ try {
   // Pages normalises .html URLs. The service worker requires a redirect-free offline request.
   renameSync(join(out, "offline.html"), join(out, "offline-shell.html"));
   put("out/_routes.json", JSON.stringify(routes));
-  put("out/_headers", "/*\n  Strict-Transport-Security: max-age=31536000\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/sw.js\n  Cache-Control: no-cache\n");
+  // Only hash-named JS and CSS may stay fresh across deployments. HTML,
+  // wordbooks and the offline bootstrap must still revalidate on updates.
+  put("out/_headers", `/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/_next/static/chunks/*
+  Cache-Control: public, max-age=31536000, immutable
+/sw.js
+  Cache-Control: no-cache
+`);
   await build({ entryPoints: [join(root, "cloud/worker.ts")], bundle: true, format: "esm", platform: "browser",
     target: "es2022", minify: true, outfile: join(out, "_worker.js") });
   const dest = join(root, "build", preview ? "pages-preview" : "pages");

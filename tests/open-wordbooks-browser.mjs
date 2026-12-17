@@ -65,13 +65,14 @@ try {
     await page.locator(".feedback-good").waitFor();
     await page.goto("/wordbooks/" + trial.id);
     await page.getByRole("link",{name:"单词详情",exact:true}).first().tap();
-    await heading(first.word).waitFor();
+    const detail = page.getByRole("article", { name:"单词详情" });
+    await detail.getByRole("heading", { name:first.word, exact:true }).waitFor();
     await button("换个语境").tap();
     await page.getByText("查看译文与出处").tap();
     await page.getByText(example.translation,{exact:true}).waitFor();
     await fit();
     await page.reload();
-    await heading(first.word).waitFor();
+    await detail.getByRole("heading", { name:first.word, exact:true }).waitFor();
     await page.goto("/wordbooks");
     await shelf.waitFor();
     console.log("PASS trial, topic, translation, add, answer, saved book and detail",slug);
