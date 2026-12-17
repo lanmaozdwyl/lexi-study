@@ -63,7 +63,7 @@ try {
   globalThis.fetch = async (url, options) => {
     try {
       assert.equal(String(url),env.LEXI_SUPABASE_URL + "/rest/v1/rpc/lexi_pages");
-      assert.equal(options?.redirect,"error");
+      assert.equal(options?.redirect,"manual");
       const sent = new Headers(options?.headers);
       assert.equal(sent.get("apikey"),env.LEXI_SUPABASE_PUBLISHABLE_KEY);
       assert.equal(sent.has("authorization"),false);
@@ -86,6 +86,13 @@ try {
     return {value,cookie:raw.split(";")[0]};
   };
   assert.equal((await call("health",200)).value.database,"ok");
+  const gateway = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(options?.redirect, "manual");
+    return Response.redirect("https://redirect.invalid",307);
+  };
+  await call("health",503);
+  globalThis.fetch = gateway;
   assert.equal((await call("account",200)).value.publicConfig.inviteRequired,true);
   const reg={action:"signup",username:"tester",password:"local-test-only-123",displayName:"试用",inviteCode:"invite-local"};
   await call("account",403,reg,"","https://other.invalid");

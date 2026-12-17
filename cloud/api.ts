@@ -63,8 +63,10 @@ export async function api(request: Request, env: Secrets) {
     const key = env.LEXI_SUPABASE_PUBLISHABLE_KEY;
     if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(env.LEXI_SUPABASE_URL) || !key?.startsWith("sb_publishable_")
         || !/^[a-f0-9]{64}$/.test(env.LEXI_RPC_TOKEN) || !invited?.length) throw Error();
+    // Older workerd dates reject redirect:"error" before the request is sent.
+    // Never forward the credential. Treat all 3xx responses as failures below.
     const reply = await fetch(env.LEXI_SUPABASE_URL + "/rest/v1/rpc/lexi_pages", {
-      method:"POST", redirect:"error", headers:{ apikey:key, "Content-Type":"application/json", "X-Lexi-Key":env.LEXI_RPC_TOKEN },
+      method:"POST", redirect:"manual", headers:{ apikey:key, "Content-Type":"application/json", "X-Lexi-Key":env.LEXI_RPC_TOKEN },
       body:JSON.stringify({action,arg:{ ...fields,session,ip }}), signal:AbortSignal.timeout(10000),
     });
     if (!reply.ok) throw Error();
