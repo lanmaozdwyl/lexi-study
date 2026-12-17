@@ -3,6 +3,12 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-17 · M3 P0+P1 基础体验升级与 Cloudflare Pages 公网发布（提交 `0f4c32c` / 部署 `73daf4a6`）
+
+- **产品升级内容**：在 `codex/integration-v0.18` 上完成 ECDICT + Tatoeba `357` 片区静态总词库与全站 `"搜索词汇"`（前缀、词形还原、中文反查、Damerau-Levenshtein 拼写容错与发音）、4 阶段 8 本官方千词书（`official-zk` `1,601` 词至 `official-gre` `7,504` 词，默认 `official-cet4`）、学习室发音/英美切换/例句内点词查词/自适应“不认识 & 太简单”评分、`/account#offline` 离线入口收口，以及 30 题 `/vocab-test` 自适应词汇量评估；并修复 `study-room.tsx` 类型传递、5 处 React Hooks lint、`lib/book-mastery.ts` 回退默认值、`lib/server/ai-service.ts` 官方词书磁盘加载及 `/privacy` 内联 `/wordbooks/credits.txt` 链接 44px 触控高度问题。
+- **构建与本地验收**：`tsc --noEmit --incremental false`、`npm run lint`（0 错 0 警告）、`npm test` **287/287**（0 失败 0 跳过）、`npm run build`（`50/50`）、`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全通过；隔离 Chrome 159（端口 `42201` 已释放）串行跑通 `tests/product-foundation-browser.mjs`、`tests/offline-study-browser.mjs`、`tests/mobile-offline-browser.mjs`、`tests/public-auth-ops-browser.mjs`、`tests/public-launch-pages-browser.mjs`、`tests/public-security-edge-browser.mjs`（说明：原硬编码旧版 8 词 `demoWords` 与 `/wordbooks/starter/{daily-life,study-campus}` 的 `study-framework-browser.mjs` / `focus-practice-browser.mjs` / `word-collection-browser.mjs` 未保留为 M3 验收脚本，由 `product-foundation-browser.mjs` 覆盖现行工作台核心流程）。
+- **Cloudflare Pages 打包、本地 Wrangler 与公网核验**：`npm run build:pages`（`LEXI_SUPPORT_CONTACT=lanmaowyl@163.com`）输出 **605** 个文件（最大 `catalog/books/official-gre.json` **1.44 MiB** < 25 MiB），605 个产出扫描零邀请码、零环境变量密钥、零 `/Users/` 路径；`npx wrangler pages dev`（端口 `42202` 已释放）10 路核心及动态路由全部 HTTP 200 并通过 `tests/product-foundation-browser.mjs`。随后 `npx wrangler pages deploy build/pages --project-name cizhou --branch main` 完成生产发布（`https://73daf4a6.cizhou-ag3.pages.dev` → `https://cizhou-ag3.pages.dev`）；线上实测 `npm run check:public`、11 路路由 HTTP 200、`/api/health` 数据库 `ok`、`/privacy` 联系邮箱及 `LEXI_PUBLIC_READONLY=1 node tests/product-foundation-browser.mjs` 全部通过（零云端测试账号写入，蓝昴空间与 `main` 主仓库未改动）。
+
 ### 2026-12-17 · 新增四级、六级、考研与雅思词书（基线 `e44d1ba`）
 
 在保留原有 3 本原创词书（及其固定 SHA-256 与 11 道审校候选）、原有 4 本公开语料选编书、内置 8 个 `demoWords`（及 `demoWordbooks` 名称）与单学习空间 `10 本 / 500 词` 上限的前提下，于精选书架新增四本考试向 50 词词书：`cet4`（《四级高频》）、`cet6`（《六级进阶》）、`kaoyan`（《考研英语》）与 `ielts`（《雅思学术》）。全套精选词书扩展为 11 册、550 个互不重复目标词与 1100 个可挖空英文语境（8 册选编书共 400 词，5 个主题各 10 词且词性对齐）。

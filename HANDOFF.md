@@ -1,5 +1,23 @@
 # 词舟项目交接
 
+## 0.18.0 · P0+P1 基础体验升级与公网发布（ECDICT 总词库 / 八阶段千词书 / 句内查词 / 词汇量测试） · 2026-12-17
+
+`codex/integration-v0.18`（功能提交 `0f4c32c`，并附带随后收口补交的公网回归等待条件与文档提交）已构建并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `73daf4a6`，预览地址 https://73daf4a6.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main`）及原有本机预览端口 `42205`（`PID 17967`）均未做任何改动。
+
+- **上线核心能力**：
+  - **P0-1 全站“搜索词汇”总词库**：集成 ECDICT (MIT) + Tatoeba (CC0) 生成 `public/dict/` 分片（`en/` 字母前缀与词形引用、`entries/00..ff.json` 完整释义例句、`zh/00..63.json` 中文反查、`vocab-test-pool.json`），支持英文前缀、词形还原（如 `studied → study`）、中文关键词反查及拼写容错推荐，直达 `/words/dict-*` 详情与 `/study/dict-*` 单题训练；
+  - **P0-2 四大阶段 8 本官方词书**：提供 `official-zk`（`1,601` 词）、`official-gk`（`3,674` 词）、`official-cet4`（`3,846` 词，默认当前词书）、`official-cet6`（`5,406` 词）、`official-ky`（`4,801` 词）、`official-ielts`（`5,040` 词）、`official-toefl`（`6,974` 词）、`official-gre`（`7,504` 词）与单元分页浏览器（`/wordbooks/official-*`），移除旧版 8 词 `demoWords` 与 11 本 50 词示例 CSV，旧试读路由 `/wordbooks/starter/[slug]` 提供一键升级指引卡；
+  - **P0-3 学习室体验升级与隐私链接触控修复**：`/study` 增加发音播放、美式/英式口音切换、自动发音、例句内点词即时浮层查词（`<InteractiveSentence />` + `Esc` 关闭）与“不认识 / 太简单”自适应间隔评分；AI 服务端接口补齐官方词书磁盘加载；`/privacy` 内联 `/wordbooks/credits.txt` 链接补充 `44px` 最小触控高度与焦点框；
+  - **P0-4 精简导航与离线入口迁移**：`<OfflineBooks />` 迁至 `/account#offline`，主导航聚焦学习首页、开始学习、分阶段词书与词汇量测试；
+  - **P1-5 2 分钟词汇量测评（`/vocab-test`）**：30 题 10 频段自适应测评，输出词汇量估算、8 阶段考纲参考覆盖度，并支持“设为当前词书并开始学习”。
+- **验证与公网核查结果**：
+  - 提交前全套检查全部 0 失败 0 跳过：`tsc --noEmit --incremental false`、`npm run lint`、`npm test`（**287/287**）、`npm run build`（`50/50`）、`npm run test:api`、`npm run test:ai`、`npm run test:pages`；
+  - Chrome 159 隔离本地生产回归全部通过：`tests/product-foundation-browser.mjs`（含核心搜索/词书/学习室/错题本/生词本/专项练习/统计/词汇量测试/离线面板/响应式 320·390·1280px）、`tests/offline-study-browser.mjs`、`tests/mobile-offline-browser.mjs`、`tests/public-auth-ops-browser.mjs`、`tests/public-launch-pages-browser.mjs`、`tests/public-security-edge-browser.mjs`（说明：面向已移除 8 词 `demoWords` 与 `/wordbooks/starter/{daily-life,study-campus}` 的旧版 `study-framework-browser.mjs` / `focus-practice-browser.mjs` / `word-collection-browser.mjs` 未保留为 M3 验收项，由 `product-foundation-browser.mjs` 覆盖现行工作台核心链路）；
+  - `npm run build:pages`（注入公开联系邮箱 `lanmaowyl@163.com`）产出 **605** 个文件（最大单文件 `catalog/books/official-gre.json` **1.44 MiB** < 25 MiB），经扫描零邀请码、零服务端密钥、零 `/Users/` 本机路径；`npx wrangler pages dev` 本地 10 路路由全部 HTTP 200 且通过 `tests/product-foundation-browser.mjs`；
+  - 公网 `https://cizhou-ag3.pages.dev` 实测通过：`npm run check:public`、11 路公开及动态路由 HTTP 200、`/api/health` 返回 `{"status":"ok","database":"ok"}`、隐私页含联系邮箱，无写入访客 Chrome 159 运行 `LEXI_PUBLIC_READONLY=1 node tests/product-foundation-browser.mjs` 全流程通过。
+- **已知边界与后续方向**：
+  - 官方分阶段词书与自动生成干扰项尚未经过专业语言教学人工逐条审校（已在 `/privacy` 与 `credits.txt` 如实说明），Android / iOS 手机真机与多地区运营商网络仍待后续实测。
+
 ## 0.18.0 · 新增四级、六级、考研与雅思词书 · 2026-12-17
 
 `e44d1ba` 已发布至独立项目 Cloudflare Pages `cizhou`（部署 ID `9342d634`，正式入口 https://cizhou-ag3.pages.dev/wordbooks ）。精选书架由 7 本扩展为 11 本（550 词、1100 个语境），新增《四级高频》《六级进阶》《考研英语》《雅思学术》（各 50 词、5 个主题，词形词性经 Open English Wordnet 2026 `400/400` 核验、第二例句含 Tatoeba 英语 CC0 `305/305` 原句），原有三册、四册先发选编书、内置 8 词及单空间 `10 本 / 500 词` 容量限制均保持不变。

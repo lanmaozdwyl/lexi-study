@@ -74,7 +74,8 @@ try {
     viewport: { width: 1280, height: 850 },
     serviceWorkers: "block",
   });
-  context.setDefaultTimeout(20000);
+  context.setDefaultTimeout(readOnlyPublic ? 40000 : 20000);
+  const waitMode = readOnlyPublic ? "networkidle" : "load";
   await context.addInitScript(stubSpeechSynthesis);
 
   const page = await context.newPage();
@@ -87,7 +88,7 @@ try {
   });
 
   // 1. P0-2 Staged 8 Official Wordbooks & Legacy Redirect
-  await page.goto("/wordbooks", { waitUntil: "domcontentloaded" });
+  await page.goto("/wordbooks", { waitUntil: waitMode });
   await page.getByRole("heading", { name: "精选阶段词书" }).waitFor();
   await page.getByText("8 本可用词书").waitFor();
   for (const stage of ["中学筑基", "大学考级", "考研深造", "出国留学"]) {
@@ -115,7 +116,7 @@ try {
   const ieltsCard = page.locator("article", { has: page.getByRole("heading", { name: "雅思核心词汇" }) });
   await ieltsCard.getByRole("button", { name: "设为当前词书" }).click();
   await ieltsCard.getByRole("button", { name: "当前正在学" }).waitFor();
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.reload({ waitUntil: waitMode });
   await page.locator("article", { has: page.getByRole("heading", { name: "雅思核心词汇" }) })
     .getByRole("button", { name: "当前正在学" })
     .waitFor();
@@ -131,7 +132,7 @@ try {
   await page.getByText("3,846").first().waitFor();
 
   // Legacy starter redirect card
-  await page.goto("/wordbooks/starter/cet4", { waitUntil: "domcontentloaded" });
+  await page.goto("/wordbooks/starter/cet4", { waitUntil: waitMode });
   await page.getByRole("heading", { name: "精选词书已升级为分阶段千词大词书" }).waitFor();
   await page.getByRole("link", { name: /前往《大学英语四级》（3,846 词）/ }).click();
   await page.waitForURL("**/wordbooks/official-cet4");
@@ -176,7 +177,7 @@ try {
   await page.getByRole("heading", { name: "allocate", exact: true }).waitFor();
 
   // 3. P0-3 Upgraded Study Experience (/study)
-  await page.goto("/study", { waitUntil: "domcontentloaded" });
+  await page.goto("/study", { waitUntil: waitMode });
   const heading = page.locator("main h1").first();
   await heading.waitFor();
   await page.locator(".answer-option:visible").first().waitFor();
@@ -235,10 +236,10 @@ try {
   );
 
   // 3b. Core workspace flows: /mistakes, /collection, /practice, /stats
-  await page.goto("/mistakes", { waitUntil: "domcontentloaded" });
+  await page.goto("/mistakes", { waitUntil: waitMode });
   await page.locator(".mistake-card").first().waitFor();
 
-  await page.goto("/collection", { waitUntil: "domcontentloaded" });
+  await page.goto("/collection", { waitUntil: waitMode });
   await page.getByRole("heading", { name: "生词本" }).waitFor();
   await page.getByRole("group", { name: "浏览范围" }).getByRole("button", { name: /全部词条/ }).click();
   const firstCard = page.locator("main article[aria-label]").first();
@@ -247,11 +248,11 @@ try {
   assert.ok(collectedWord, "Expected loaded official word card in /collection");
   await page.getByRole("button", { name: `收藏 ${collectedWord}`, exact: true }).click();
   await firstCard.getByRole("button", { name: "认识", exact: true }).click();
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.reload({ waitUntil: waitMode });
   await page.getByRole("heading", { name: "生词本" }).waitFor();
   await page.locator(`main article[aria-label="${collectedWord}"]`).waitFor();
 
-  await page.goto("/practice", { waitUntil: "domcontentloaded" });
+  await page.goto("/practice", { waitUntil: waitMode });
   await page.getByRole("heading", { name: "专项练习" }).waitFor();
   await page.getByRole("button", { name: /全部词条\s*\d+/ }).click();
   await page.getByRole("spinbutton", { name: "自定义" }).fill("2");
@@ -265,12 +266,12 @@ try {
   await page.getByRole("button", { name: "查看结果", exact: true }).click();
   await page.getByRole("heading", { name: "本轮结果", exact: true }).waitFor();
 
-  await page.goto("/stats", { waitUntil: "domcontentloaded" });
+  await page.goto("/stats", { waitUntil: waitMode });
   await page.getByRole("heading", { name: "学习统计" }).waitFor();
   await page.getByText(/全部历史共答对 \d+ \/ [2-9]\d* 次/).waitFor();
 
   // 4. P1-5 2-Minute Adaptive Vocab Test (/vocab-test)
-  await page.goto("/vocab-test", { waitUntil: "domcontentloaded" });
+  await page.goto("/vocab-test", { waitUntil: waitMode });
   await page.getByRole("button", { name: "开始测试" }).click();
 
   for (let step = 0; step < 30; step++) {
