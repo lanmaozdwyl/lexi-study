@@ -4,6 +4,13 @@ create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 create schema if not exists lexi_private;
 revoke all on schema lexi_private from public, anon, authenticated;
+-- Only a SHA-256 digest of the independent server credential is stored here.
+-- An unconfigured project has no row, and rejects every request.
+create table if not exists lexi_private.pages_key (
+  singleton boolean primary key default true check (singleton),
+  digest_hex text not null check (digest_hex ~ '^[a-f0-9]{64}$')
+);
+alter table lexi_private.pages_key enable row level security;
 create table if not exists lexi_private.accounts (
   id uuid primary key default gen_random_uuid(),
   username text unique not null check (username ~ '^[a-z0-9_]{3,24}$'),
@@ -44,16 +51,23 @@ returns boolean language sql volatile set search_path = '' as $$
 $$;
 revoke all on function lexi_private.allow_attempt(text,integer,integer) from public, anon, authenticated;
 
--- Only the Pages secret may call this RPC. Never accept a browser-supplied owner ID as authority.
-create or replace function public.lexi_api(action text, arg jsonb) returns jsonb
+-- The backend uses its own HttpOnly sessions, never a Supabase Auth user.
+-- Authorize the Worker before any operation, including health checks.
+create or replace function lexi_private.lexi_api(action text, arg jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
+  worker_key text := nullif(current_setting('request.headers',true),'')::jsonb->>'x-lexi-key';
   u lexi_private.accounts%rowtype;
   owner uuid;
   seen jsonb := '[]';
   n integer;
   identity_json jsonb;
 begin
+  if auth.uid() is not null or worker_key is null or worker_key !~ '^[a-f0-9]{64}$'
+     or not exists (select 1 from lexi_private.pages_key
+                    where digest_hex = encode(extensions.digest(worker_key,'sha256'),'hex')) then
+    raise insufficient_privilege using message = 'Worker authorization required';
+  end if;
   if action='health' then
     perform 1 from lexi_private.accounts limit 1;
     return '{"status":"ok","database":"ok"}';
@@ -126,6 +140,13 @@ begin
   return jsonb_build_object('account',identity_json,'progress',u.progress,'revision',u.revision,
     'goalAt',u.goal_at,'bookAt',u.book_at,'seen',seen);
 end $$;
-revoke all on function public.lexi_api(text,jsonb) from public, anon, authenticated;
-grant execute on function public.lexi_api(text,jsonb) to service_role;
+revoke all on function lexi_private.lexi_api(text,jsonb) from public, anon, authenticated, service_role;
+-- SQL-standard RETURN resolves the private name at definition time. The API role
+-- has no USAGE on lexi_private and no table privileges. Its only entry point
+-- requires the additional Worker key and resolves owners from session hashes.
+create or replace function public.lexi_pages(action text, arg jsonb) returns jsonb
+language sql security invoker set search_path = ''
+return lexi_private.lexi_api(action,arg);
+revoke all on function public.lexi_pages(text,jsonb) from public, anon, authenticated, service_role;
+grant execute on function lexi_private.lexi_api(text,jsonb), public.lexi_pages(text,jsonb) to anon;
 commit;

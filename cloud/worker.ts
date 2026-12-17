@@ -1,5 +1,5 @@
 import { api, type Secrets } from "./api.ts";
-import { localItem } from "./routes.mjs";
+import { shellAsset } from "./routes.mjs";
 type Assets = { fetch(request: Request): Promise<Response> };
 
 const worker = {
@@ -8,7 +8,7 @@ const worker = {
     if (url.pathname.startsWith("/api/")) {
       return api(request, env);
     }
-    const asset = url.pathname === "/offline.html" ? "/offline-shell" : localItem(url.pathname) ? "/cloud-item" : null;
+    const asset = shellAsset(url.pathname);
     if (!asset) return env.ASSETS.fetch(request);
     return env.ASSETS.fetch(new Request(new URL(asset, url), request));
   },

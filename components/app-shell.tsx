@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { AlertCircle, ArrowUpRight, Bookmark, BookOpen, ChartNoAxesColumn, Compass, House, Languages, Sparkles, UserRound, Ellipsis, Headphones, CalendarDays, CloudDownload, FileUp, PenLine, X } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
@@ -77,15 +77,21 @@ function MoreTools({ current, items }: { current?: string; items: typeof tools }
   </>;
 }
 
+const noSubscription = () => () => {};
+
 export function AppShell({ children }: { children: ReactNode }) {
   const sync = useAccountSync();
   useEffect(startAccountSync, []);
-  const pathname = usePathname();
+  const path = usePathname();
+  const segment = useSelectedLayoutSegment();
+  // All run-time word and book IDs share one prerendered Pages shell. Its
+  // initial navigation must match that shell until the browser takes over.
+  const pathname = useSyncExternalStore(noSubscription, () => path, () => segment === "cloud-item" ? "/cloud-item" : path);
   const inWord = pathname.startsWith("/words/");
   const current = navItems.find(({ href }) => inWord ? href === "/wordbooks" : pathname === href || pathname.startsWith(href + "/"));
   const title = pathname.startsWith("/words/listen/") ? "听音默写" : inWord ? "单词详情" : pathname === "/account/check-export" ? "检查导出文件" : pathname === "/wordbooks/import" ? "导入词书" : pathname.endsWith("/edit") ? "编辑词书" :
     pathname.startsWith("/wordbooks/starter/") ? "词书试读" : pathname.startsWith("/wordbooks/") ? "词书管理" : pathname.startsWith("/study/") ? "单词练习" :
-    current?.label ?? "账号与同步";
+    pathname === "/cloud-item" ? "学习内容" : current?.label ?? "账号与同步";
   const visibleNavItems = sync.aiHidden ? navItems.filter((item) => item.href !== "/ai-practice") : navItems;
   const visibleTools = sync.aiHidden ? tools.filter((item) => item.href !== "/ai-practice") : tools;
   const progress = useStoredProgress();

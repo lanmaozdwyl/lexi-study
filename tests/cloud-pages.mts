@@ -4,6 +4,18 @@ import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { build } from "esbuild";
 import type { Secrets } from "../cloud/api.ts";
+import { shellAsset } from "../cloud/routes.mjs";
+
+const id = "custom-" + "d".repeat(64);
+for (const path of ["/words/" + id + "-w1", "/wordbooks/" + id, "/wordbooks/" + id + "/edit", "/study/" + id + "-w2", "/words/listen/" + id]) {
+  for (const suffix of ["", ".txt", "/__next._tree.txt", "/__next.!KHdvcmtzcGFjZSk.cloud-item.__PAGE__.txt"]) {
+    assert.equal(shellAsset(path + suffix), "/cloud-item" + suffix);
+  }
+}
+for (const path of ["/account", "/wordbooks/starter/nature", "/wordbooks/custom-x", "/words/" + id, "/wordbooks/" + id + "/other.txt"]) {
+  assert.equal(shellAsset(path), null);
+}
+assert.equal(shellAsset("/offline.html"), "/offline-shell");
 
 // Exercise the actual Worker bundle and PostgreSQL functions offline. Nothing calls Supabase.
 const bundled = await build({ entryPoints:["cloud/worker.ts"], bundle:true, write:false, format:"esm",platform:"browser" });
@@ -11,26 +23,53 @@ const worker = (await import("data:text/javascript;base64," + Buffer.from(bundle
 const db = await PGlite.create({ extensions:{pgcrypto} });
 const migration = readFileSync("cloud/supabase.sql","utf8");
 const origin="https://lexi.example.invalid";
-const env: Secrets = {LEXI_SUPABASE_URL:"https://abcdefghijklmnopqrst.supabase.co",LEXI_SUPABASE_SECRET:"sb_secret_test",LEXI_INVITE_CODES:"invite-local"};
+const env: Secrets = {
+  LEXI_SUPABASE_URL:"https://abcdefghijklmnopqrst.supabase.co", LEXI_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_local",
+  LEXI_RPC_TOKEN:"a".repeat(64), LEXI_INVITE_CODES:"invite-local",
+};
+async function headers(token?: string) {
+  await db.query("select set_config('request.headers',$1,false)", [JSON.stringify({"x-lexi-key":token})]);
+}
 const original = globalThis.fetch;
 let failure: unknown;
 try {
-  await db.exec("create role anon; create role authenticated; create role service_role;");
+  await db.exec(`create role anon; create role authenticated; create role service_role;
+    create schema auth;
+    create function auth.uid() returns uuid language sql as $$
+      select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid
+    $$;`);
   await db.exec(migration);
   await db.exec(migration);
+  await headers(env.LEXI_RPC_TOKEN);
+  await assert.rejects(db.query("select public.lexi_pages('health','{}')"), /Worker authorization required/);
+  await db.query("insert into lexi_private.pages_key(digest_hex) values (encode(extensions.digest($1::text,'sha256'),'hex'))",[env.LEXI_RPC_TOKEN]);
   for(const role of ["anon","authenticated"]) {
     await db.exec("set role " + role);
-    await assert.rejects(db.query("select public.lexi_api('health','{}')"), /permission denied/);
+    await assert.rejects(db.query("select lexi_private.lexi_api('health','{}')"), /permission denied/);
     await assert.rejects(db.query("select * from lexi_private.accounts"), /permission denied/);
+    await assert.rejects(db.query("select * from lexi_private.pages_key"), /permission denied/);
+    if (role === "authenticated") await assert.rejects(db.query("select public.lexi_pages('health','{}')"), /permission denied/);
     await db.exec("reset role");
   }
-  await db.exec("set role service_role");
+  await db.exec("set role anon");
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [crypto.randomUUID()]);
+  await assert.rejects(db.query("select public.lexi_pages('health','{}')"), /Worker authorization required/);
+  await db.exec("reset request.jwt.claim.sub");
+  for (const token of [undefined, "", "x", "b".repeat(64)]) {
+    await headers(token);
+    await assert.rejects(db.query("select public.lexi_pages('health','{}')"), /Worker authorization required/);
+    await assert.rejects(db.query("select public.lexi_pages('signup','{\"invited\":true}')"), /Worker authorization required/);
+  }
   globalThis.fetch = async (url, options) => {
     try {
-      assert.equal(String(url),env.LEXI_SUPABASE_URL + "/rest/v1/rpc/lexi_api");
-      assert.equal(new Headers(options?.headers).get("apikey"),env.LEXI_SUPABASE_SECRET);
+      assert.equal(String(url),env.LEXI_SUPABASE_URL + "/rest/v1/rpc/lexi_pages");
+      assert.equal(options?.redirect,"error");
+      const sent = new Headers(options?.headers);
+      assert.equal(sent.get("apikey"),env.LEXI_SUPABASE_PUBLISHABLE_KEY);
+      assert.equal(sent.has("authorization"),false);
+      await headers(sent.get("x-lexi-key") ?? "");
       const {action,arg} = JSON.parse(String(options?.body));
-      const result = await db.query<{reply:unknown}>("select public.lexi_api($1::text,$2::jsonb) as reply",[action,JSON.stringify(arg)]);
+      const result = await db.query<{reply:unknown}>("select public.lexi_pages($1::text,$2::jsonb) as reply",[action,JSON.stringify(arg)]);
       return Response.json(result.rows[0].reply);
     } catch (error) { failure=error; throw error; }
   };
@@ -77,6 +116,12 @@ try {
   await call("account",200,{},updated.cookie,origin,"DELETE");
   await call("progress",401,undefined,updated.cookie);
   await call("ai/feedback",503,{});
+  for (const key of ["LEXI_RPC_TOKEN","LEXI_SUPABASE_PUBLISHABLE_KEY","LEXI_SUPABASE_URL"] as const) {
+    const before = env[key];
+    env[key] = "";
+    await call("health",503);
+    env[key] = before;
+  }
   env.LEXI_INVITE_CODES="";
   await call("health",503);
   console.log("Pages Worker + PostgreSQL: private schema, access, registration, session rotation, sync, replay, export and fail-closed checks passed.");

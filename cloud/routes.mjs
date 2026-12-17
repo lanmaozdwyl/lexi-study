@@ -3,3 +3,11 @@ export const routes = { version: 1, include: ["/api/*", "/words/custom-*", "/stu
 export function localItem(path) {
   return /^\/(?:words\/listen\/[a-zA-Z0-9_-]{1,96}|(?:words|study)\/custom-[a-f0-9]{64}-w\d+|wordbooks\/custom-[a-f0-9]{64}(?:\/edit)?)$/.test(path);
 }
+
+// Next requests both the HTML and static route data when navigating in-app.
+// Only allow the exported metadata of this shell, never arbitrary asset paths.
+export function shellAsset(path) {
+  if (path === "/offline.html") return "/offline-shell";
+  const suffix = path.match(/(?:\.txt|\/__next\.[A-Za-z0-9_!.\-$]+\.txt)$/)?.[0] ?? "";
+  return localItem(path.slice(0, path.length - suffix.length)) ? "/cloud-item" + suffix : null;
+}

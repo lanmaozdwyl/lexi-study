@@ -3,7 +3,12 @@ import { reduceProgress } from "../lib/server/progress-reducer.ts";
 import { validateOperations, validateImportedCollection } from "../lib/server/validation.ts";
 import type { ServerProgress } from "../lib/sync-types.ts";
 
-export type Secrets = { LEXI_SUPABASE_URL: string; LEXI_SUPABASE_SECRET: string; LEXI_INVITE_CODES: string };
+export type Secrets = {
+  LEXI_SUPABASE_URL: string;
+  LEXI_SUPABASE_PUBLISHABLE_KEY: string;
+  LEXI_RPC_TOKEN: string;
+  LEXI_INVITE_CODES: string;
+};
 type Payload = Record<string, unknown>;
 type Result = ServerProgress & { status?: number; database?: string; seen: string[]; goalAt: string; bookAt: string; conflict?: boolean };
 const encoder = new TextEncoder();
@@ -55,11 +60,11 @@ export async function api(request: Request, env: Secrets) {
   const ip = await hash(request.headers.get("CF-Connecting-IP") || "local");
   const invited = env.LEXI_INVITE_CODES?.split(",").map(s => s.trim()).filter(Boolean);
   async function rpc(action: string, fields: Payload = {}): Promise<Result> {
-    const key = env.LEXI_SUPABASE_SECRET;
-    if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(env.LEXI_SUPABASE_URL) || !key || !invited?.length) throw Error();
-    const reply = await fetch(env.LEXI_SUPABASE_URL + "/rest/v1/rpc/lexi_api", {
-      method:"POST", redirect:"error", headers:{ apikey:key, "Content-Type":"application/json",
-        ...(key.startsWith("eyJ") ? {Authorization:"Bearer " + key} : {}) },
+    const key = env.LEXI_SUPABASE_PUBLISHABLE_KEY;
+    if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(env.LEXI_SUPABASE_URL) || !key?.startsWith("sb_publishable_")
+        || !/^[a-f0-9]{64}$/.test(env.LEXI_RPC_TOKEN) || !invited?.length) throw Error();
+    const reply = await fetch(env.LEXI_SUPABASE_URL + "/rest/v1/rpc/lexi_pages", {
+      method:"POST", redirect:"error", headers:{ apikey:key, "Content-Type":"application/json", "X-Lexi-Key":env.LEXI_RPC_TOKEN },
       body:JSON.stringify({action,arg:{ ...fields,session,ip }}), signal:AbortSignal.timeout(10000),
     });
     if (!reply.ok) throw Error();
