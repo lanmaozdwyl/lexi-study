@@ -1,14 +1,9 @@
-import { applySpelling } from "../spelling-progress.ts";
-import { applyPlan } from "../study-planner.ts";
-import { applyBookUpdate } from "../book-management.ts";
-import { applyCollectionUpdate } from "../word-collection.ts";
+import { createProgress, normalizeProgress } from "../study-engine.ts";
+import { reduceProgress } from "./progress-reducer.ts";
 import Database from "better-sqlite3";
 import { mkdirSync, chmodSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { randomBytes, createHash } from "node:crypto";
-import { applyAnswer, createProgress, normalizeProgress } from "../study-engine.ts";
-import { catalogWords } from "../study-catalog.ts";
-import { addImportedBook, mergeProgress, operationDay } from "../sync-engine.ts";
 import type { Account, ServerProgress, SyncOperation } from "../sync-types.ts";
 
 export function openDatabase(filename: string) {
@@ -71,29 +66,10 @@ export function readServerProgress(db: Database.Database, account: Account): Ser
 export function applyOperations(db: Database.Database, account: Account, operations: SyncOperation[]): ServerProgress & { acknowledged: string[] } {
   return db.transaction(() => {
     const row = db.prepare("SELECT data, revision, goal_at, book_at FROM progress WHERE user_id = ?").get(account.id) as { data: string; revision: number; goal_at: string; book_at: string };
-    let progress = normalizeProgress(JSON.parse(row.data));
-    let revision = row.revision;
-    let goalAt = row.goal_at;
-    let bookAt = row.book_at;
-    for (const op of operations) {
-      const inserted = db.prepare("INSERT OR IGNORE INTO operations(user_id, id, payload, received_at) VALUES (?, ?, ?, ?)").run(account.id, op.id, JSON.stringify(op), new Date().toISOString());
-      if (!inserted.changes) continue;
-      if (op.type === "answer") {
-        const word = catalogWords(progress).find((word) => word.id === op.wordId)!;
-        progress = applyAnswer(progress, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
-      } else if (op.type === "spelling-attempt") progress = applySpelling(progress, op, op.at);
-      else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
-      else if (op.type === "wordbook-update") progress = applyBookUpdate(progress, op, op.at);
-      else if (op.type === "word-collection") progress = applyCollectionUpdate(progress, op);
-      else if (op.type === "import") progress = mergeProgress(progress, op.progress);
-      else {
-        if (op.type === "study-plan") progress = applyPlan(progress, op.plan, op.at);
-        if (op.dailyGoal !== undefined && op.at >= goalAt) { progress.dailyGoal = op.dailyGoal; goalAt = op.at; }
-        if (op.type === "preferences" && op.activeWordbook !== undefined && op.at >= bookAt) { progress.activeWordbook = op.activeWordbook; bookAt = op.at; }
-      }
-      revision++;
-    }
-    progress = normalizeProgress(progress);
+    const insert = db.prepare("INSERT OR IGNORE INTO operations(user_id, id, payload, received_at) VALUES (?, ?, ?, ?)");
+    const accepted = operations.filter(op => insert.run(account.id, op.id, JSON.stringify(op), new Date().toISOString()).changes);
+    const { progress, goalAt, bookAt } = reduceProgress(JSON.parse(row.data), accepted, row.goal_at, row.book_at);
+    const revision = row.revision + accepted.length;
     db.prepare("UPDATE progress SET data = ?, revision = ?, goal_at = ?, book_at = ? WHERE user_id = ?").run(JSON.stringify(progress), revision, goalAt, bookAt, account.id);
     return { account, progress, revision, acknowledged: operations.map((op) => op.id) };
   })();

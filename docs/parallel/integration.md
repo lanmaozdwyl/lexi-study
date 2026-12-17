@@ -3,6 +3,16 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 21:00 · 免费 Pages 与 Supabase 适配，待账号授权（基线 `0cb16c3`）
+
+核对蓝昴空间 README 和 GitHub Actions，发现其通过 Pages Direct Upload 部署静态文件和 Worker，使用独立 Supabase 项目。其发布凭据保存在原仓库 Actions secrets，本机 Wrangler 未登录。不读取、不复用原项目凭据或数据库。Supabase 连接入口已提供，用户要求连接后先查询免费项目名额。尚未查到可用的已连接 Supabase 工具。未下单、推送、发布、创建云资源或改动真实学习数据。
+
+新增 Pages 隔离构建、运行时词书入口、离线页免重定向、服务端同源 API、独立 Supabase 私有表与仅服务角色可执行的 RPC。保留原 Node/SQLite 入口，抽取共享进度计算逻辑。按版本提交与操作回执去重，保留改密撤销会话、邀请码、导出和速率限制。独立云构建时 AI 隐藏并禁止调用。详情见 [部署说明](../../cloud/README.md)。
+
+本机 Node 22.24.0 验证。npm test 363/363，npm run lint、tsc --noEmit --incremental false、npm run test:pages 通过。PGlite 内存 PostgreSQL 迁移重复执行通过，验证匿名与认证角色权限、注册、改密、会话撤销、账号隔离、重复提交、导出和未配置时拒绝访问。npm run build:pages 完成 44/44，输出 build/pages。已验证隐私页包含用户指定联系邮箱、存储说明和 Cookie 名。Wrangler 本机回环端口抽查 /study、/offline.html、动态词书、听写、/privacy 均 200 且无跳转。匿名账号返回需邀请码，AI 隐藏。无后端密钥时 /api/health 按预期返回 503。演练服务已停止。没有迁移、备份或传输真实库。
+
+待办为 Supabase 免费名额与 Cloudflare 授权、全新独立免费项目、云端机密变量及 SQL、前端实机交互和 REST 联调、备份恢复、大陆访问质量与免费配额实测。不得将本地接口测试表述为公网验收。邮箱只读自本机 data/m2-018/pages/public-contact.env，构建前导出该文件的变量。若没有免费项目空位，先评估 Cloudflare D1，勿暂停原项目。
+
 ### 20:37 · 香港选型与源码包复验（基线 `a094828`）
 
 改选香港地域，原大陆采购方案搁置。先按月试用，不代开续费。报价来自公开页面，未核实账号优惠、最终税费或实时库存，付款前须确认具体订单。暂未选定服务商、购买服务器或域名，也未开通公网服务。

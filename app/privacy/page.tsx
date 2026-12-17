@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
+  const pages = process.env.LEXI_CLOUD_PAGES === "1";
   const supportContact = process.env.LEXI_SUPPORT_CONTACT?.trim();
 
   return (
@@ -59,13 +60,13 @@ export default function PrivacyPage() {
             </div>
             <ul className={styles.list}>
               <li>
-                <strong>服务端保存内容</strong>：注册及同步时仅保存用户名、显示昵称、加盐 <code className={styles.code}>scrypt</code> 密码哈希（每次使用独立随机盐），以及你的答题进度、错题记录与复习排期、每日目标与学习计划、生词本收藏与自评、已记录的拼写结果计数和自定义词书（含已归档词书）。
+                <strong>服务端保存内容</strong>：注册及同步时仅保存用户名、显示昵称、加盐 <code className={styles.code}>{pages ? "SHA-256 + bcrypt" : "scrypt"}</code> 密码哈希（每次使用独立随机盐），以及你的答题进度、错题记录与复习排期、每日目标与学习计划、生词本收藏与自评、已记录的拼写结果计数和自定义词书（含已归档词书）。
               </li>
               <li>
                 <strong>不保存的内容</strong>：服务端不保存明文密码，也不保存拼写练习时的键盘输入原文或未提交草稿（仅保存拼写结果次数与最近记录时间）。未登录状态下以游客身份试学的记录仅留在当前浏览器本地，不会自动上传。
               </li>
               <li>
-                <strong>使用提醒</strong>：服务端数据保存在部署实例的本地 SQLite 数据库中。请为词舟设置独立密码，避免在未确认 HTTPS 加密或公开试用环境下复用其他重要网站密码。
+                <strong>使用提醒</strong>：{pages ? "词舟使用 Cloudflare Pages 提供页面和接口，账号与学习记录保存在词舟独立的 Supabase PostgreSQL 数据库。安全限流使用网络地址的摘要。" : "服务端数据保存在部署实例的本地 SQLite 数据库中。"}请为词舟设置独立密码，避免在未确认 HTTPS 加密或公开试用环境下复用其他重要网站密码。
               </li>
             </ul>
           </section>
@@ -80,7 +81,7 @@ export default function PrivacyPage() {
             </div>
             <ul className={styles.list}>
               <li>
-                <strong>HttpOnly 会话 Cookie</strong>：登录后服务端签发 <code className={styles.code}>HttpOnly</code>、<code className={styles.code}>SameSite=Lax</code> 会话 Cookie（默认名为 <code className={styles.code}>lexi_session</code>，HTTPS 源下附带 <code className={styles.code}>Secure</code>），仅用于识别当前登录会话，网页脚本无法读取；服务端仅保存令牌的 SHA-256 哈希，最长保留 30 天，退出登录后即删除对应会话。
+                <strong>HttpOnly 会话 Cookie</strong>：登录后服务端签发 <code className={styles.code}>HttpOnly</code>、<code className={styles.code}>SameSite=Lax</code> 会话 Cookie（默认名为 <code className={styles.code}>{pages ? "__Host-lexi_session" : "lexi_session"}</code>，HTTPS 源下附带 <code className={styles.code}>Secure</code>），仅用于识别当前登录会话，网页脚本无法读取；服务端仅保存令牌的 SHA-256 哈希，最长保留 30 天，退出登录后即删除对应会话。
               </li>
               <li>
                 <strong>本地待同步与离线缓存</strong>：为支持断网答题与恢复后补传，浏览器 <code className={styles.code}>localStorage</code> 会存放以 <code className={styles.code}>lexi-pending-v1:</code> 为前缀的待同步暂存记录（服务端确认接收后逐条移除）、当前账号进度缓存及离线归属标记，以及你在“我的词书”主动准备的离线词书副本（未准备则不会写入，可随时逐本移除）。AI 翻译草稿仅暂存在当前标签页的 <code className={styles.code}>sessionStorage</code> 中。

@@ -14,7 +14,9 @@
     "test:wordbooks": "node --experimental-default-type=module --experimental-strip-types scripts/verify-starter-wordbooks.mts",
     "test:ai": "node --experimental-default-type=module --experimental-strip-types scripts/verify-ai-feedback.mts",
     "backup": "node --experimental-strip-types scripts/backup.mts",
-    "test": "node --experimental-default-type=module --experimental-strip-types --test tests/*.test.ts"
+    "test": "node --experimental-default-type=module --experimental-strip-types --test tests/*.test.ts",
+    "build:pages": "node scripts/build-pages.mjs",
+    "test:pages": "node --experimental-strip-types tests/cloud-pages.mts"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.0",
@@ -25,14 +27,17 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.175.0"
   }
 }
