@@ -8,7 +8,8 @@ import type { SpellingOutcome } from "@/lib/spelling-progress";
 import { SpellingSwitch } from "./spelling-switch";
 import { ArrowLeft, ArrowRight, Check, PenLine } from "lucide-react";
 import type { WordItem } from "@/lib/study-data";
-import { secondExample } from "@/lib/second-example";
+import { exampleFor } from "@/lib/second-example";
+import { ExampleTranslation } from "./example-translation";
 import { matchesSpelling, recallSentence } from "@/lib/recall";
 import styles from "./recall-practice.module.css";
 
@@ -34,7 +35,7 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
   const queue = retry ? missed : words;
   const word = queue[index];
   const book = word && progress.customBooks?.find(item => item.wordIds.includes(word.id) && !progress.bookMetadata?.[item.id]?.archived);
-  const example = word && secondExample(book?.id, word);
+  const example = word && exampleFor(book?.id, word);
   const resolved = result === "correct" || result === "shown";
 
   function reset(next: number, useAlternate = retry) {
@@ -83,7 +84,8 @@ export function RecallPractice({ words, onExit, initialRetry = false }: Props) {
         {word ? <>
           <h1>{alternate && example ? "在新语境里拼出这个词" : "把刚学的词填回原句"}</h1>
           <SpellingSwitch disabled={checked} />
-          <blockquote lang="en">{recallSentence({ word: word.word, context: alternate && example ? example : word.context })}</blockquote>
+          <blockquote lang="en">{recallSentence({ word: word.word, context: alternate && example ? example.context : word.context })}</blockquote>
+          {resolved && alternate && example && <ExampleTranslation key={word.id} example={example} />}
           {example && <button type="button" className="text-link" onClick={() => setAlternate(!alternate)}>{alternate ? "回到原句" : "换个语境"}</button>}
           <p>词义提示　{word.meaning}</p>
           <form onSubmit={event => {

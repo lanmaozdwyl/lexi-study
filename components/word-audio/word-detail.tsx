@@ -7,7 +7,8 @@ import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Headphones } from "lucid
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
-import { secondExample } from "@/lib/second-example";
+import { exampleFor } from "@/lib/second-example";
+import { ExampleTranslation } from "../example-translation";
 import { escapePattern } from "@/lib/wordbook-import";
 import type { WordItem, Wordbook } from "@/lib/study-data";
 import type { WordProgress } from "@/lib/study-engine";
@@ -106,9 +107,9 @@ function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; reco
   const { settings, query } = usePageSettings();
   const item = book.wordIds.indexOf(word.id) + 1;
   const due = record && Date.parse(record.dueAt) <= now;
-  const alternate = secondExample(book.id, word);
+  const alternate = exampleFor(book.id, word);
   const [useAlternate, setUseAlternate] = useState(false);
-  const sentence = useAlternate && alternate ? alternate : word.context;
+  const sentence = useAlternate && alternate ? alternate.context : word.context;
   const parts = sentence.split(new RegExp(`(?<![a-z])(${escapePattern(word.word)})(?![a-z])`, "gi"));
   return (
     <article className={styles.page} aria-label="单词详情">
@@ -144,7 +145,10 @@ function WordCard({ word, book, record }: { word: WordItem; book: Wordbook; reco
           <blockquote lang="en">
             {parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}
           </blockquote>
-          {useAlternate ? <p className={styles.explanation}>同一个词义，换一个场景。点「朗读例句」听这句话。</p> : <>
+          {useAlternate && alternate ? <>
+            <p className={styles.explanation}>同一个词义，换一个场景。点「朗读例句」听这句话。</p>
+            <ExampleTranslation key={word.id} example={alternate} />
+          </> : <>
             <h2>语境解析</h2>
             <p className={styles.explanation}>{word.explanation || "暂无解析"}</p>
           </>}

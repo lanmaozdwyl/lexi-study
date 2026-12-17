@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## 0.18.0 · 公开语料选编 · 2026-12-17
+
+四册选编书已经接入书架、试读、下载、详情和拼写练习。全套七本 350 词、700 句，新书 200 条第二例句有中文译文，135 句来自 Tatoeba CC0。已对照原始压缩包核验，原有三册保留旧编号。365 项测试、内容回归、类型检查、lint、Next 构建及隔离 API 测试通过。尚未经专业语言审校。下一步接通独立的新加坡 Supabase 与 Cloudflare Pages，核实真实 HTTPS 和用户流程。
+
 ## 0.18.0 · 免费 Cloudflare Pages + Supabase · 2026-12-16
 
 用户暂停服务器与域名选购，要求参照蓝昴空间免费部署词舟。独立建站和建库，保留邀请码、空库，关闭 AI。用户已提供公开支持邮箱，保存在本机忽略目录 data/m2-018/pages/public-contact.env，仅在构建时传入，已核验发布版隐私页。使用现有工作树 codex/integration-v0.18。详见 [M2 记录](docs/parallel/integration.md#m2-018) 和 [免费部署手册](cloud/README.md)。

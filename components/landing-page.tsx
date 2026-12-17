@@ -55,7 +55,7 @@ export function LandingPage() {
             <Link href="/wordbooks#offline">查看待同步明细 <ArrowUpRight size={15} /></Link>
           </nav>
         </section>
-        <section className="landing-cta" id="features"><div className="cta-orb" /><div><span className="section-kicker">从一小组开始</span><h2>每天十分钟，慢慢积累自己的词汇。</h2><p>从日常生活、学习与校园、职场沟通中选一本。每本 50 词，试学无需注册。</p></div><Link href="/wordbooks" className="button button-light button-large">挑选词书<ArrowRight size={17} /></Link></section>
+        <section className="landing-cta" id="features"><div className="cta-orb" /><div><span className="section-kicker">从一小组开始</span><h2>每天十分钟，慢慢积累自己的词汇。</h2><p>从旅行问路到读懂论文，7 本主题词书任选。每本 50 词，无需注册就能试学。</p></div><Link href="/wordbooks" className="button button-light button-large">挑选词书<ArrowRight size={17} /></Link></section>
       </main>
       <footer className="landing-footer"><Link className="brand" href="/"><span className="brand-mark"><Sparkles size={17} /></span><span className="brand-copy"><strong>词舟</strong><small>LEXI STUDY</small></span></Link><span>一份持续打磨中的学习产品原型 · <Link href="/privacy" prefetch={false}>隐私与数据说明</Link></span><span>© 2026 词舟</span></footer>
     </div>

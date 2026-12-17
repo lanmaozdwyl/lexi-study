@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Download, FileText, Upload, X } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { importWordbook, useStoredProgress } from "@/lib/study-progress";
-import { starterWordbooks } from "@/lib/starter-wordbooks";
+import { allStarterWordbooks, openWordbooks } from "@/lib/starter-wordbooks";
 import { makeImportedBook } from "@/lib/wordbook-import";
 import { previewImport, type FilePreview } from "@/lib/import-overlap";
 import { ACCESS_KEY, ACTIVE_KEY } from "@/public/offline-store.js";
@@ -20,14 +20,14 @@ function ImportIntro({ success }: { success: boolean }) {
     <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入词书</h1><p className="page-lede">上传词表，检查语境和选项，再开始一轮属于自己的练习。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
     {!success && <section id="starter-wordbooks" className="starter-downloads" aria-labelledby="starter-title">
       <div>
-        <h2 id="starter-title">下载原创词书</h2>
-        <p><Link className="text-link" href="/wordbooks">在线试学并加入</Link>，或下载后在下方选择文件。来源可填“词舟原创”。</p>
-        <p>通用英语试用内容，尚未经专业审校。</p>
+        <h2 id="starter-title">下载精选词书</h2>
+        <p><Link className="text-link" href="/wordbooks">在线试学并加入</Link>，或下载后在下方选择文件。来源可填写下方标注的“词舟原创”或“词舟选编”。</p>
+        <p>选编版附第二例句和中文译文，原版导入后自动匹配。<a className="text-link" href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">数据来源与许可</a></p>
       </div>
       <div className="starter-links">
-        {starterWordbooks.map(({ file, title }) => (
+        {allStarterWordbooks.map(({ file, title }) => (
           <a key={file} href={`/wordbooks/${file}`} download>
-            <span>{title}<small>50 词 · CSV</small></span>
+            <span>{title}<small>{openWordbooks.some(book => book.file === file) ? "词舟选编" : "词舟原创"} · 50 词 · CSV</small></span>
             <Download size={17} aria-hidden="true" />
           </a>
         ))}

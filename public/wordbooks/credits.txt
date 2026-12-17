@@ -1,0 +1,20 @@
+词舟精选词书 · 数据来源与许可
+
+《旅行与住宿》《自然与天气》《情绪与人际》《科研与阅读》
+
+词形与词性选自 Open English Wordnet 2026，由 Open English Wordnet 社区维护，源自 Princeton WordNet。词舟筛选单词、选定义项并重新分组，将词性标记转换为完整英文名称。未收录原词典的英文定义。
+https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+John P. McCrae, Alexandre Rademaker, Francis Bond, Ewa Rudnicka and Christiane Fellbaum (2019). English WordNet 2019 – An Open-Source WordNet for English.
+https://aclanthology.org/2019.gwc-1.31/
+
+补充例句中标有 Tatoeba 的英文原句选自英语 CC0 导出。每句的原始链接见 CSV 的 exampleSource 列或试读页的译文下方。未导入音频、其他语种译文或普通授权句库。
+https://tatoeba.org/en/downloads
+https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+词舟编写中文释义、解析、题目、选项、译文、主例句和标明词舟原创的补充例句。上述数据源许可各自适用于相应的源材料。选编内容未经专业审校，可通过隐私页的支持邮箱反馈书名、单词和建议。
+
+《日常生活》《学习与校园》《职场沟通》沿用词舟原创试用内容。

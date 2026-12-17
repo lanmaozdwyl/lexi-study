@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
 import { prepareWordbookVersion, wordbookDrafts } from "../lib/wordbook-editor.ts";
 import { randomUUID } from "node:crypto";
-import { starterWordbooks } from "../lib/starter-wordbooks.ts";
+import { allStarterWordbooks } from "../lib/starter-wordbooks.ts";
 
 const probe = createServer();
 await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
@@ -173,7 +173,7 @@ try {
     assert.ok(html.includes('href="/ai-practice"'), path);
     assert.ok(html.includes('href="/stats"'), path);
     if (path === "/wordbooks/import") {
-      for (const { file, slug, title } of starterWordbooks) {
+      for (const { file, slug, title } of allStarterWordbooks) {
         const reader = await fetch(origin + "/wordbooks/starter/" + slug);
         assert.equal(reader.status, 200);
         assert.ok((await reader.text()).includes(title));

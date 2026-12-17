@@ -1,0 +1,1161 @@
+[
+  {
+    "slug": "travel",
+    "bookId": "custom-65261d06c0477945f2afa697b454ff4d07c973375228ee12aa8359a62661ff71",
+    "examples": [
+      {
+        "word": "airport",
+        "context": "I was only at the Boston airport for an hour.",
+        "translation": "我只在波士顿机场待了一个小时。",
+        "tatoebaId": 11392673
+      },
+      {
+        "word": "passport",
+        "context": "My passport was in the bag.",
+        "translation": "我的护照当时在包里。",
+        "tatoebaId": 10147193
+      },
+      {
+        "word": "flight",
+        "context": "Mina has a twenty-hour flight.",
+        "translation": "米娜要坐二十个小时的飞机。",
+        "tatoebaId": 8601416
+      },
+      {
+        "word": "ticket",
+        "context": "Does my ticket include the bus ride into town?",
+        "translation": "我的票包含进城的巴士车费吗？"
+      },
+      {
+        "word": "gate",
+        "context": "We walked to the wrong gate and almost missed our flight.",
+        "translation": "我们走错了登机口，差点误机。"
+      },
+      {
+        "word": "seat",
+        "context": "Just take a seat right here.",
+        "translation": "就在这儿坐吧。",
+        "tatoebaId": 10117545
+      },
+      {
+        "word": "passenger",
+        "context": "The passenger next to me offered me a mint.",
+        "translation": "邻座的乘客递给我一颗薄荷糖。"
+      },
+      {
+        "word": "pilot",
+        "context": "My aunt trained as a pilot in Canada.",
+        "translation": "我姑姑在加拿大接受了飞行员培训。"
+      },
+      {
+        "word": "runway",
+        "context": "Snow covered the only runway at the airport.",
+        "translation": "雪盖住了机场唯一的跑道。"
+      },
+      {
+        "word": "customs",
+        "context": "Do I need to show this form at customs?",
+        "translation": "我过海关时要出示这张表吗？"
+      },
+      {
+        "word": "hotel",
+        "context": "The hotel had a perfect view of the ocean.",
+        "translation": "从这家酒店看出去，海景美极了。",
+        "tatoebaId": 12764652
+      },
+      {
+        "word": "key",
+        "context": "You don't have the key to this door.",
+        "translation": "你没有这扇门的钥匙。",
+        "tatoebaId": 9432826
+      },
+      {
+        "word": "lobby",
+        "context": "A pianist plays in the lobby every evening.",
+        "translation": "每天晚上都有人在大堂弹钢琴。"
+      },
+      {
+        "word": "towel",
+        "context": "You left your swimsuit and towel.",
+        "translation": "你把泳衣和毛巾落下了。",
+        "tatoebaId": 11920925
+      },
+      {
+        "word": "lift",
+        "context": "The lift is out of order, so we took the stairs.",
+        "translation": "电梯坏了，所以我们走了楼梯。"
+      },
+      {
+        "word": "bed",
+        "context": "My cat is loafing at the end of the bed.",
+        "translation": "我的猫把爪子收在身下，趴在床尾。",
+        "tatoebaId": 9195735
+      },
+      {
+        "word": "shower",
+        "context": "I'm going to jump in the shower.",
+        "translation": "我去冲个澡。",
+        "tatoebaId": 11006453
+      },
+      {
+        "word": "balcony",
+        "context": "The sheriff watched from the balcony.",
+        "translation": "警长在阳台上观望。",
+        "tatoebaId": 12775235
+      },
+      {
+        "word": "breakfast",
+        "context": "When do you serve breakfast?",
+        "translation": "你们什么时候供应早餐？",
+        "tatoebaId": 9801075
+      },
+      {
+        "word": "suitcase",
+        "context": "One wheel came off my suitcase on the way here.",
+        "translation": "来的路上，我的旅行箱掉了一个轮子。"
+      },
+      {
+        "word": "map",
+        "context": "He found a map in the abandoned mine.",
+        "translation": "他在废弃矿井里找到了一张地图。",
+        "tatoebaId": 12775296
+      },
+      {
+        "word": "museum",
+        "context": "This museum is a popular tourist attraction.",
+        "translation": "这座博物馆是热门旅游景点。",
+        "tatoebaId": 10107576
+      },
+      {
+        "word": "palace",
+        "context": "The palace was alive with celebration.",
+        "translation": "宫殿里一片欢庆的景象。",
+        "tatoebaId": 12775927
+      },
+      {
+        "word": "bridge",
+        "context": "The river flowed gently under the bridge.",
+        "translation": "河水在桥下缓缓流过。",
+        "tatoebaId": 12768463
+      },
+      {
+        "word": "square",
+        "context": "Tom spent New Year's Eve at Times Square.",
+        "translation": "汤姆在时代广场度过了跨年夜。",
+        "tatoebaId": 12245441
+      },
+      {
+        "word": "cathedral",
+        "context": "The old cathedral is a popular tourist attraction.",
+        "translation": "这座古老的主教座堂是热门旅游景点。",
+        "tatoebaId": 10107577
+      },
+      {
+        "word": "castle",
+        "context": "You can't go in the castle at night.",
+        "translation": "晚上不能进入城堡。",
+        "tatoebaId": 10068145
+      },
+      {
+        "word": "statue",
+        "context": "The Statue of Liberty is way shorter than I expected.",
+        "translation": "自由女神像比我想象的矮多了。",
+        "tatoebaId": 11105492
+      },
+      {
+        "word": "fountain",
+        "context": "He tossed the coin into the fountain.",
+        "translation": "他把那枚硬币扔进了喷泉里。",
+        "tatoebaId": 12768560
+      },
+      {
+        "word": "tower",
+        "context": "A red light flashed at the top of the tower.",
+        "translation": "塔顶有一盏红灯在闪。"
+      },
+      {
+        "word": "train",
+        "context": "How do I get to Los Angeles by train?",
+        "translation": "坐火车去洛杉矶怎么走？",
+        "tatoebaId": 8612778
+      },
+      {
+        "word": "taxi",
+        "context": "Could you call a taxi for us after dinner?",
+        "translation": "晚饭后能帮我们叫辆出租车吗？"
+      },
+      {
+        "word": "subway",
+        "context": "Which subway line goes to the stadium?",
+        "translation": "哪条地铁线到体育场？"
+      },
+      {
+        "word": "bicycle",
+        "context": "The bicycle chain clinked as he pedaled.",
+        "translation": "他蹬车时，自行车链条叮当作响。",
+        "tatoebaId": 12768531
+      },
+      {
+        "word": "boat",
+        "context": "The boat drifted gently on the water.",
+        "translation": "小船在水面上轻轻漂着。",
+        "tatoebaId": 12768536
+      },
+      {
+        "word": "ferry",
+        "context": "They took a ferry to a nearby island for the day.",
+        "translation": "他们搭渡轮去附近的一个岛上玩了一天。",
+        "tatoebaId": 12764744
+      },
+      {
+        "word": "route",
+        "context": "I always took the non-toll route.",
+        "translation": "我以前总走那条不收费的路线。",
+        "tatoebaId": 11021149
+      },
+      {
+        "word": "station",
+        "context": "I saw a train pull into the station.",
+        "translation": "我看见一列火车驶进了车站。",
+        "tatoebaId": 12381184
+      },
+      {
+        "word": "tunnel",
+        "context": "We lost the radio signal inside the tunnel.",
+        "translation": "我们在隧道里收不到广播信号了。"
+      },
+      {
+        "word": "harbour",
+        "context": "We watched the ships sail out of the harbour.",
+        "translation": "我们看着船只驶出港湾。"
+      },
+      {
+        "word": "beach",
+        "context": "We're going to the beach on the lake.",
+        "translation": "我们正要去湖边的沙滩。",
+        "tatoebaId": 11854775
+      },
+      {
+        "word": "island",
+        "context": "Is the island economy dependent on tourism?",
+        "translation": "这座岛的经济依赖旅游业吗？",
+        "tatoebaId": 12766134
+      },
+      {
+        "word": "coast",
+        "context": "Tom enjoyed kayaking along the coast.",
+        "translation": "汤姆很喜欢沿着海岸划皮划艇。",
+        "tatoebaId": 12764672
+      },
+      {
+        "word": "lake",
+        "context": "The driver drove onto the frozen lake.",
+        "translation": "司机把车开上了结冰的湖面。",
+        "tatoebaId": 12297422
+      },
+      {
+        "word": "mountain",
+        "context": "The mountain view was unforgettable.",
+        "translation": "那片山景令人难忘。",
+        "tatoebaId": 12768222
+      },
+      {
+        "word": "forest",
+        "context": "They found a hidden path through the forest.",
+        "translation": "他们发现了一条穿过森林的隐秘小径。",
+        "tatoebaId": 12768144
+      },
+      {
+        "word": "river",
+        "context": "They camped by the river for the night.",
+        "translation": "他们在河边露营过夜。",
+        "tatoebaId": 12775734
+      },
+      {
+        "word": "hill",
+        "context": "She reached the top of the hill breathlessly.",
+        "translation": "她气喘吁吁地爬到了山顶。",
+        "tatoebaId": 12768530
+      },
+      {
+        "word": "village",
+        "context": "It's a village in Australia.",
+        "translation": "那是澳大利亚的一个村庄。",
+        "tatoebaId": 12319708
+      },
+      {
+        "word": "waterfall",
+        "context": "I think this trail leads to the waterfall.",
+        "translation": "我觉得这条小路通往瀑布。",
+        "tatoebaId": 11980596
+      }
+    ]
+  },
+  {
+    "slug": "nature",
+    "bookId": "custom-3fca7ddce3870310dfcb27f6affc4decd8def803c14659c2e85e001de0a658de",
+    "examples": [
+      {
+        "word": "sun",
+        "context": "We can use the sun to orient ourselves.",
+        "translation": "我们可以借助太阳辨别方向。",
+        "tatoebaId": 11591664
+      },
+      {
+        "word": "wind",
+        "context": "The wind whispered through the trees.",
+        "translation": "风吹过树林，发出轻柔的沙沙声。",
+        "tatoebaId": 12768422
+      },
+      {
+        "word": "rain",
+        "context": "The rain washed away the footprints.",
+        "translation": "雨水冲掉了脚印。",
+        "tatoebaId": 12768459
+      },
+      {
+        "word": "cloud",
+        "context": "That dog looks like a cloud I saw once.",
+        "translation": "那只狗像我以前见过的一朵云。",
+        "tatoebaId": 10463354
+      },
+      {
+        "word": "snow",
+        "context": "The snow crunched under their boots.",
+        "translation": "他们靴子下面的积雪咯吱作响。",
+        "tatoebaId": 12768502
+      },
+      {
+        "word": "storm",
+        "context": "The storm having passed, they emerged.",
+        "translation": "暴风雨过后，他们走了出来。",
+        "tatoebaId": 12770962
+      },
+      {
+        "word": "fog",
+        "context": "The car headlights cut through the fog.",
+        "translation": "汽车的前灯穿透了雾气。",
+        "tatoebaId": 12768569
+      },
+      {
+        "word": "lightning",
+        "context": "The plane was struck by lightning.",
+        "translation": "飞机遭到了雷击。",
+        "tatoebaId": 10100721
+      },
+      {
+        "word": "thunder",
+        "context": "The sound of thunder woke the dog.",
+        "translation": "雷声把狗惊醒了。"
+      },
+      {
+        "word": "rainbow",
+        "context": "There's a faint rainbow over there to the right.",
+        "translation": "右边那儿有一道淡淡的彩虹。",
+        "tatoebaId": 11021376
+      },
+      {
+        "word": "sky",
+        "context": "The sky darkened as the storm approached.",
+        "translation": "暴风雨临近，天色暗了下来。",
+        "tatoebaId": 12768213
+      },
+      {
+        "word": "ocean",
+        "context": "They studied the depths of the ocean.",
+        "translation": "他们研究了海洋深处的情况。",
+        "tatoebaId": 12775046
+      },
+      {
+        "word": "earth",
+        "context": "Is there intelligent life beyond Earth?",
+        "translation": "地球之外有智慧生命吗？",
+        "tatoebaId": 12766697
+      },
+      {
+        "word": "moon",
+        "context": "The moon cast a soft glow over the land.",
+        "translation": "月光柔和地洒在大地上。",
+        "tatoebaId": 12769073
+      },
+      {
+        "word": "star",
+        "context": "The black hole devoured the star.",
+        "translation": "黑洞吞噬了那颗恒星。",
+        "tatoebaId": 11280712
+      },
+      {
+        "word": "planet",
+        "context": "Humanity needs to protect its planet.",
+        "translation": "人类需要保护自己生活的星球。",
+        "tatoebaId": 12766723
+      },
+      {
+        "word": "sunlight",
+        "context": "Avoid exposure to direct sunlight.",
+        "translation": "避免阳光直晒。",
+        "tatoebaId": 10805997
+      },
+      {
+        "word": "shadow",
+        "context": "A shadow moved across the wall.",
+        "translation": "一道影子从墙上掠过。",
+        "tatoebaId": 12768457
+      },
+      {
+        "word": "ice",
+        "context": "The ice in my glass melted in minutes.",
+        "translation": "我杯子里的冰几分钟就化了。"
+      },
+      {
+        "word": "sand",
+        "context": "The warm sand felt amazing under their feet.",
+        "translation": "脚下暖暖的沙子让他们觉得舒服极了。",
+        "tatoebaId": 12764860
+      },
+      {
+        "word": "tree",
+        "context": "I really dream of such a tree in my garden.",
+        "translation": "我真希望自己的花园里能有这样一棵树。",
+        "tatoebaId": 10254509
+      },
+      {
+        "word": "leaf",
+        "context": "A single leaf floated to the ground.",
+        "translation": "一片树叶飘落到地上。",
+        "tatoebaId": 12768478
+      },
+      {
+        "word": "flower",
+        "context": "Is there any flower more Dutch than the tulip?",
+        "translation": "还有什么花比郁金香更能代表荷兰呢？",
+        "tatoebaId": 12416582
+      },
+      {
+        "word": "grass",
+        "context": "The morning dew glistened on the grass.",
+        "translation": "晨露在草叶上闪闪发光。",
+        "tatoebaId": 12768534
+      },
+      {
+        "word": "root",
+        "context": "A thin white root grew down into the soil.",
+        "translation": "一条白色的细根向下长进了土里。"
+      },
+      {
+        "word": "seed",
+        "context": "Each peach has a seed inside its hard stone.",
+        "translation": "每个桃子的硬核里都有一粒种子。"
+      },
+      {
+        "word": "branch",
+        "context": "I doubt that branch can support your weight.",
+        "translation": "我怀疑那根树枝能不能撑得住你的体重。",
+        "tatoebaId": 9954417
+      },
+      {
+        "word": "garden",
+        "context": "Let's go to the botanical garden.",
+        "translation": "我们去植物园吧。",
+        "tatoebaId": 11202764
+      },
+      {
+        "word": "field",
+        "context": "The wind swept across the open field.",
+        "translation": "风扫过开阔的田野。",
+        "tatoebaId": 12768538
+      },
+      {
+        "word": "soil",
+        "context": "The soil is alive.",
+        "translation": "土壤里充满了生命。",
+        "tatoebaId": 12006325
+      },
+      {
+        "word": "bird",
+        "context": "A tiny bird sang outside my window at dawn.",
+        "translation": "天刚亮，一只小鸟在我窗外歌唱。"
+      },
+      {
+        "word": "horse",
+        "context": "She rode her horse across the desert.",
+        "translation": "她骑着马穿过了沙漠。",
+        "tatoebaId": 12775236
+      },
+      {
+        "word": "rabbit",
+        "context": "Tom pulled a rabbit out of his hat.",
+        "translation": "汤姆从帽子里变出了一只兔子。",
+        "tatoebaId": 12003474
+      },
+      {
+        "word": "sheep",
+        "context": "We counted twelve sheep on the hillside.",
+        "translation": "我们数了数，山坡上有十二只绵羊。"
+      },
+      {
+        "word": "whale",
+        "context": "We saw the tail of a whale from the boat.",
+        "translation": "我们从船上看到了鲸的尾巴。"
+      },
+      {
+        "word": "bear",
+        "context": "A bear has escaped from the zoo.",
+        "translation": "一只熊从动物园逃了出来。",
+        "tatoebaId": 11150390
+      },
+      {
+        "word": "lion",
+        "context": "The lion let out a thunderous roar.",
+        "translation": "狮子发出一声震耳欲聋的吼叫。",
+        "tatoebaId": 12406053
+      },
+      {
+        "word": "elephant",
+        "context": "I want to be friends with an elephant.",
+        "translation": "我想和一头大象交朋友。",
+        "tatoebaId": 11717703
+      },
+      {
+        "word": "snake",
+        "context": "She heard the rattle of the snake.",
+        "translation": "她听见了蛇尾发出的咯咯声。",
+        "tatoebaId": 12775732
+      },
+      {
+        "word": "butterfly",
+        "context": "A blue butterfly landed on my sleeve.",
+        "translation": "一只蓝蝴蝶落在了我的衣袖上。"
+      },
+      {
+        "word": "wild",
+        "context": "What is your favorite wild animal?",
+        "translation": "你最喜欢的野生动物是什么？",
+        "tatoebaId": 10108812
+      },
+      {
+        "word": "deep",
+        "context": "How deep is the water under the bridge?",
+        "translation": "桥下的水有多深？"
+      },
+      {
+        "word": "wet",
+        "context": "Why are dogs' noses wet?",
+        "translation": "狗的鼻子为什么是湿的？",
+        "tatoebaId": 11998071
+      },
+      {
+        "word": "dry",
+        "context": "The wildfire raged across the dry fields.",
+        "translation": "野火在干燥的田野上肆虐。",
+        "tatoebaId": 12764894
+      },
+      {
+        "word": "warm",
+        "context": "It's not warm enough to open the window.",
+        "translation": "天气还没暖和到能开窗的程度。",
+        "tatoebaId": 10007156
+      },
+      {
+        "word": "cold",
+        "context": "The rivers are too cold to swim in.",
+        "translation": "这些河里的水太冷了，没法游泳。",
+        "tatoebaId": 11796831
+      },
+      {
+        "word": "bright",
+        "context": "That bright star there is Vega.",
+        "translation": "那边那颗明亮的星星是织女星。",
+        "tatoebaId": 11982706
+      },
+      {
+        "word": "dark",
+        "context": "It gets dark early in winter.",
+        "translation": "冬天天黑得早。"
+      },
+      {
+        "word": "quiet",
+        "context": "The campsite was quiet again after the wind died down.",
+        "translation": "风停后，营地又安静了下来。"
+      },
+      {
+        "word": "fresh",
+        "context": "The mountain air was fresh and invigorating.",
+        "translation": "山里的空气清新，让人精神一振。",
+        "tatoebaId": 12764706
+      }
+    ]
+  },
+  {
+    "slug": "people",
+    "bookId": "custom-ce1d2482f7bc56aa459f349859fbdd11729bd4f0bf9c1384fd26aa895f714cfc",
+    "examples": [
+      {
+        "word": "happy",
+        "context": "We used to be pretty happy together.",
+        "translation": "我们以前在一起挺开心的。",
+        "tatoebaId": 10735727
+      },
+      {
+        "word": "sad",
+        "context": "Seeing the empty playground made me sad.",
+        "translation": "看到空荡荡的操场，我有点难过。"
+      },
+      {
+        "word": "angry",
+        "context": "What really makes you angry?",
+        "translation": "什么事会让你真的生气？",
+        "tatoebaId": 9805765
+      },
+      {
+        "word": "afraid",
+        "context": "I'm not afraid when you're with me.",
+        "translation": "你和我在一起时，我就不害怕了。",
+        "tatoebaId": 11519781
+      },
+      {
+        "word": "tired",
+        "context": "Although tired, they continued on.",
+        "translation": "他们虽然累了，仍然继续前进。",
+        "tatoebaId": 12770932
+      },
+      {
+        "word": "lonely",
+        "context": "To be alone is not to be lonely.",
+        "translation": "独处不等于孤独。",
+        "tatoebaId": 12773344
+      },
+      {
+        "word": "hungry",
+        "context": "It depends on how hungry you are.",
+        "translation": "这取决于你有多饿。",
+        "tatoebaId": 9431733
+      },
+      {
+        "word": "proud",
+        "context": "Are you proud of where you come from?",
+        "translation": "你为自己的家乡感到自豪吗？",
+        "tatoebaId": 10159554
+      },
+      {
+        "word": "nervous",
+        "context": "Do you get nervous before a concert?",
+        "translation": "你在音乐会开始前会紧张吗？"
+      },
+      {
+        "word": "excited",
+        "context": "I was excited to see my name on the team list.",
+        "translation": "在队员名单上看到自己的名字，我很兴奋。"
+      },
+      {
+        "word": "glad",
+        "context": "I was glad I could be there for her.",
+        "translation": "我很高兴那时能陪在她身边。",
+        "tatoebaId": 12044296
+      },
+      {
+        "word": "sorry",
+        "context": "Sorry, sir, but this coupon is expired.",
+        "translation": "抱歉，先生，这张优惠券已经过期了。",
+        "tatoebaId": 11672345
+      },
+      {
+        "word": "surprised",
+        "context": "Were you surprised by the ending of the film?",
+        "translation": "电影的结局让你惊讶吗？"
+      },
+      {
+        "word": "worried",
+        "context": "I'm worried about my parents back home.",
+        "translation": "我很担心家乡的父母。",
+        "tatoebaId": 10087297
+      },
+      {
+        "word": "lucky",
+        "context": "We're lucky to live at the time we do.",
+        "translation": "能生活在这个时代，我们很幸运。",
+        "tatoebaId": 11523525
+      },
+      {
+        "word": "bored",
+        "context": "I've been bored the last few days.",
+        "translation": "这几天我一直觉得很无聊。",
+        "tatoebaId": 12111922
+      },
+      {
+        "word": "ready",
+        "context": "Are you ready to face new challenges?",
+        "translation": "你准备好迎接新的挑战了吗？",
+        "tatoebaId": 12776128
+      },
+      {
+        "word": "busy",
+        "context": "How do you unwind after a busy day?",
+        "translation": "忙碌了一天后，你会怎样放松？",
+        "tatoebaId": 12768348
+      },
+      {
+        "word": "curious",
+        "context": "He encourages others to be curious.",
+        "translation": "他鼓励别人保持好奇心。",
+        "tatoebaId": 12776190
+      },
+      {
+        "word": "calm",
+        "context": "A familiar voice helped me feel calm again.",
+        "translation": "一个熟悉的声音让我重新平静下来。"
+      },
+      {
+        "word": "honest",
+        "context": "To be honest, I never expected this.",
+        "translation": "说实话，我从没料到会这样。",
+        "tatoebaId": 12773255
+      },
+      {
+        "word": "gentle",
+        "context": "Be kind and gentle with yourself.",
+        "translation": "对自己友善、温柔一些。",
+        "tatoebaId": 10004405
+      },
+      {
+        "word": "kind",
+        "context": "I've been told I'm kind and compassionate.",
+        "translation": "有人说我善良而富有同情心。",
+        "tatoebaId": 8805567
+      },
+      {
+        "word": "brave",
+        "context": "No one else was brave enough to speak.",
+        "translation": "其他人都没有勇气开口。",
+        "tatoebaId": 12772645
+      },
+      {
+        "word": "patient",
+        "context": "Be patient with people.",
+        "translation": "对别人多一点耐心。",
+        "tatoebaId": 12128439
+      },
+      {
+        "word": "polite",
+        "context": "I was just asking to be polite.",
+        "translation": "我问一下只是出于礼貌。",
+        "tatoebaId": 10139289
+      },
+      {
+        "word": "careful",
+        "context": "Be careful not to let the cat out.",
+        "translation": "小心别让猫跑出去。",
+        "tatoebaId": 9550042
+      },
+      {
+        "word": "friendly",
+        "context": "The people are very friendly here.",
+        "translation": "这里的人非常友好。",
+        "tatoebaId": 10108821
+      },
+      {
+        "word": "clever",
+        "context": "She laughed at his clever remarks.",
+        "translation": "他机智的话逗笑了她。",
+        "tatoebaId": 12776692
+      },
+      {
+        "word": "funny",
+        "context": "I also noticed that and found it funny.",
+        "translation": "我也注意到了那一点，觉得很好笑。",
+        "tatoebaId": 9387323
+      },
+      {
+        "word": "smile",
+        "context": "Whenever I see her, I smile.",
+        "translation": "每当看见她，我就会微笑。",
+        "tatoebaId": 12770953
+      },
+      {
+        "word": "laugh",
+        "context": "He made her laugh until her sides ached.",
+        "translation": "他逗得她笑到肚子疼。",
+        "tatoebaId": 12776654
+      },
+      {
+        "word": "cry",
+        "context": "We don't know whether to laugh or cry.",
+        "translation": "我们都不知道该笑还是该哭。",
+        "tatoebaId": 10329641
+      },
+      {
+        "word": "whisper",
+        "context": "We had to whisper while the baby slept.",
+        "translation": "宝宝睡觉时，我们只好小声说话。"
+      },
+      {
+        "word": "shout",
+        "context": "Please don't shout at me when you are upset.",
+        "translation": "你心情不好时，请别冲我大喊。"
+      },
+      {
+        "word": "argue",
+        "context": "I'm not in the mood to argue with you.",
+        "translation": "我没心情和你争吵。",
+        "tatoebaId": 9984835
+      },
+      {
+        "word": "agree",
+        "context": "I bet most people would agree with you.",
+        "translation": "我敢说大多数人都会同意你的看法。",
+        "tatoebaId": 10116378
+      },
+      {
+        "word": "apologize",
+        "context": "You don't need to apologize for that.",
+        "translation": "你不用为那件事道歉。",
+        "tatoebaId": 10140573
+      },
+      {
+        "word": "promise",
+        "context": "They promise to reimburse any work-related expenses.",
+        "translation": "他们承诺报销一切与工作有关的费用。",
+        "tatoebaId": 12381039
+      },
+      {
+        "word": "thank",
+        "context": "Thank you so much for understanding.",
+        "translation": "非常感谢你的理解。",
+        "tatoebaId": 9373249
+      },
+      {
+        "word": "love",
+        "context": "I love this world.",
+        "translation": "我爱这个世界。",
+        "tatoebaId": 9165904
+      },
+      {
+        "word": "hate",
+        "context": "I don't like Tom's music, but I don't hate it, either.",
+        "translation": "我不喜欢汤姆的音乐，但也不讨厌。",
+        "tatoebaId": 11521173
+      },
+      {
+        "word": "like",
+        "context": "I like black coffee.",
+        "translation": "我喜欢黑咖啡。",
+        "tatoebaId": 8865116
+      },
+      {
+        "word": "hope",
+        "context": "I hope this is true.",
+        "translation": "我希望这是真的。",
+        "tatoebaId": 9716030
+      },
+      {
+        "word": "wish",
+        "context": "I wish you a year of peace and happiness.",
+        "translation": "祝你一年平安幸福。",
+        "tatoebaId": 8433409
+      },
+      {
+        "word": "miss",
+        "context": "What will you miss about your previous job?",
+        "translation": "你会怀念上一份工作里的什么？",
+        "tatoebaId": 9805727
+      },
+      {
+        "word": "trust",
+        "context": "Do you trust her judgment?",
+        "translation": "你相信她的判断吗？",
+        "tatoebaId": 12777423
+      },
+      {
+        "word": "respect",
+        "context": "Cats are very affectionate to people who respect their boundaries.",
+        "translation": "猫对尊重它们界限的人很亲昵。",
+        "tatoebaId": 8503914
+      },
+      {
+        "word": "forgive",
+        "context": "I forgive him now, but it took years.",
+        "translation": "我现在原谅他了，但这花了好几年。",
+        "tatoebaId": 12012184
+      },
+      {
+        "word": "remember",
+        "context": "Remember to clean up your workstation.",
+        "translation": "记得清理你的工作区。",
+        "tatoebaId": 9418746
+      }
+    ]
+  },
+  {
+    "slug": "science",
+    "bookId": "custom-a8469b987f62292cd6d6f67b596d226a214ca7c7df87cda22e2d88678ff16d38",
+    "examples": [
+      {
+        "word": "article",
+        "context": "The article is going to be published tomorrow.",
+        "translation": "这篇文章明天就要发表了。",
+        "tatoebaId": 12308108
+      },
+      {
+        "word": "abstract",
+        "context": "The journal limits each abstract to two hundred words.",
+        "translation": "这本期刊规定每篇摘要不超过两百词。"
+      },
+      {
+        "word": "author",
+        "context": "Who is the author of the study you mentioned?",
+        "translation": "你提到的那项研究的作者是谁？"
+      },
+      {
+        "word": "title",
+        "context": "Choose a short title that describes your main result.",
+        "translation": "选一个能说明主要结果的简短标题。"
+      },
+      {
+        "word": "journal",
+        "context": "This journal publishes a new issue every month.",
+        "translation": "这本期刊每月出一期。"
+      },
+      {
+        "word": "paragraph",
+        "context": "I'm not sure the last paragraph is necessary.",
+        "translation": "我不确定最后一段有没有必要保留。",
+        "tatoebaId": 10269302
+      },
+      {
+        "word": "section",
+        "context": "We moved that sentence to the discussion section.",
+        "translation": "我们把那句话移到了讨论部分。"
+      },
+      {
+        "word": "appendix",
+        "context": "You can find a map of the study area in the appendix.",
+        "translation": "你可以在附录中找到研究区域的地图。"
+      },
+      {
+        "word": "review",
+        "context": "We began by reading a review of recent work on memory.",
+        "translation": "我们先读了一篇关于近期记忆研究的综述。"
+      },
+      {
+        "word": "finding",
+        "context": "A second study confirmed the original finding.",
+        "translation": "另一项研究证实了最初的发现。"
+      },
+      {
+        "word": "experiment",
+        "context": "If it gets too intense, just let us know and we'll stop the experiment.",
+        "translation": "如果你觉得强度太大，告诉我们一声，我们就会停止实验。",
+        "tatoebaId": 10564970
+      },
+      {
+        "word": "instrument",
+        "context": "How often do you check the instrument for errors?",
+        "translation": "你们多久检查一次仪器有无误差？"
+      },
+      {
+        "word": "microscope",
+        "context": "The image on the screen came from a microscope.",
+        "translation": "屏幕上的图像来自一台显微镜。"
+      },
+      {
+        "word": "lens",
+        "context": "A second lens made the image appear larger.",
+        "translation": "第二片透镜让图像看起来更大。"
+      },
+      {
+        "word": "temperature",
+        "context": "What's the temperature in Celsius?",
+        "translation": "用摄氏度表示，温度是多少？",
+        "tatoebaId": 9439949
+      },
+      {
+        "word": "pressure",
+        "context": "We measured the pressure at the bottom of the tank.",
+        "translation": "我们测量了水箱底部的压力。"
+      },
+      {
+        "word": "volume",
+        "context": "Both boxes have the same volume but different shapes.",
+        "translation": "两个盒子体积相同，形状却不同。"
+      },
+      {
+        "word": "mass",
+        "context": "The mass of the sample was just under a gram.",
+        "translation": "样品的质量略低于一克。"
+      },
+      {
+        "word": "scale",
+        "context": "Each mark on this scale represents one millimetre.",
+        "translation": "这个刻度尺上的每一格代表一毫米。"
+      },
+      {
+        "word": "accuracy",
+        "context": "The accuracy of his predictions was startling.",
+        "translation": "他的预测准确得惊人。",
+        "tatoebaId": 11383940
+      },
+      {
+        "word": "cell",
+        "context": "The image shows the outline of a plant cell.",
+        "translation": "图中显示了一个植物细胞的轮廓。"
+      },
+      {
+        "word": "tissue",
+        "context": "Fascia is made of connective tissue.",
+        "translation": "筋膜由结缔组织构成。",
+        "tatoebaId": 7810087
+      },
+      {
+        "word": "protein",
+        "context": "The team compared two forms of the same protein.",
+        "translation": "团队比较了同一种蛋白质的两种形态。"
+      },
+      {
+        "word": "gene",
+        "context": "We measured how active the gene was in each cell.",
+        "translation": "我们测量了这个基因在每个细胞里的活跃程度。"
+      },
+      {
+        "word": "molecule",
+        "context": "The diagram shows a small molecule bound to the protein.",
+        "translation": "示意图显示一个与蛋白质结合的小分子。"
+      },
+      {
+        "word": "structure",
+        "context": "Does the structure change when the two parts come together?",
+        "translation": "两部分结合时，结构会变化吗？"
+      },
+      {
+        "word": "surface",
+        "context": "Meteorites are pieces of space rock that reach Earth's surface.",
+        "translation": "陨石是到达地球表面的太空岩石碎块。",
+        "tatoebaId": 12759626
+      },
+      {
+        "word": "function",
+        "context": "The change in shape affected the function of the enzyme.",
+        "translation": "形状的改变影响了酶的功能。"
+      },
+      {
+        "word": "species",
+        "context": "The Great Jerboa is a species of rodent.",
+        "translation": "大跳鼠是一种啮齿动物。",
+        "tatoebaId": 1565645
+      },
+      {
+        "word": "organism",
+        "context": "A halophile is an organism which lives in an environment of high salt concentration.",
+        "translation": "嗜盐生物是生活在高盐环境中的生物体。",
+        "tatoebaId": 12034453
+      },
+      {
+        "word": "chart",
+        "context": "The colours in the chart represent different age groups.",
+        "translation": "图表里的颜色代表不同的年龄组。"
+      },
+      {
+        "word": "graph",
+        "context": "Each dot on the graph represents one measurement.",
+        "translation": "图上的每个点代表一次测量。"
+      },
+      {
+        "word": "axis",
+        "context": "What unit is used on the vertical axis?",
+        "translation": "纵轴用的是什么单位？"
+      },
+      {
+        "word": "curve",
+        "context": "The blue curve reaches its peak at noon.",
+        "translation": "蓝色曲线在中午达到峰值。"
+      },
+      {
+        "word": "trend",
+        "context": "We see a similar trend in the second group.",
+        "translation": "我们在第二组中也看到了类似的趋势。"
+      },
+      {
+        "word": "average",
+        "context": "Her score was above the class average.",
+        "translation": "她的分数高于班级平均分。"
+      },
+      {
+        "word": "range",
+        "context": "The instrument works over a wide range of temperatures.",
+        "translation": "这台仪器能在很宽的温度范围内工作。"
+      },
+      {
+        "word": "rate",
+        "context": "Your heart is beating at a normal rate.",
+        "translation": "你的心跳频率正常。",
+        "tatoebaId": 12319701
+      },
+      {
+        "word": "ratio",
+        "context": "Keep the ratio of water to rice the same.",
+        "translation": "水和米的比例要保持不变。"
+      },
+      {
+        "word": "percentage",
+        "context": "The last column shows the percentage of correct answers.",
+        "translation": "最后一列显示答对的百分比。"
+      },
+      {
+        "word": "observe",
+        "context": "Space telescopes help scientists observe distant galaxies and stars.",
+        "translation": "太空望远镜帮助科学家观察遥远的星系和恒星。",
+        "tatoebaId": 12759674
+      },
+      {
+        "word": "measure",
+        "context": "In France they measure wine by the centilitre.",
+        "translation": "在法国，人们用厘升计量葡萄酒。",
+        "tatoebaId": 9004085
+      },
+      {
+        "word": "calculate",
+        "context": "Can you calculate the area of this triangle?",
+        "translation": "你能算出这个三角形的面积吗？"
+      },
+      {
+        "word": "analyze",
+        "context": "We must analyze the risk data.",
+        "translation": "我们必须分析这些风险数据。",
+        "tatoebaId": 12774911
+      },
+      {
+        "word": "examine",
+        "context": "They examine social structures.",
+        "translation": "他们仔细研究社会结构。",
+        "tatoebaId": 12776896
+      },
+      {
+        "word": "predict",
+        "context": "No one can predict what happens next.",
+        "translation": "没人能预测接下来会发生什么。",
+        "tatoebaId": 12773881
+      },
+      {
+        "word": "test",
+        "context": "How can we test whether this idea is correct?",
+        "translation": "我们怎样才能检验这个想法是否正确？"
+      },
+      {
+        "word": "explain",
+        "context": "Can you explain the steps in more detail?",
+        "translation": "你能更详细地解释这些步骤吗？",
+        "tatoebaId": 10116334
+      },
+      {
+        "word": "interpret",
+        "context": "Do they interpret the results correctly?",
+        "translation": "他们对结果的解读正确吗？",
+        "tatoebaId": 12776882
+      },
+      {
+        "word": "conclude",
+        "context": "What can we conclude from this small study?",
+        "translation": "我们能从这项小规模研究中得出什么结论？"
+      }
+    ]
+  }
+]

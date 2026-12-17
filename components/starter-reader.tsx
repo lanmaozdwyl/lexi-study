@@ -7,6 +7,8 @@ import { ArrowLeft, ArrowRight, Check, Download, Plus } from "lucide-react";
 import { choiceOrder } from "@/public/offline-store.js";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { studyAction } from "@/lib/study-insights";
+import { exampleFor } from "@/lib/second-example";
+import { ExampleTranslation } from "./example-translation";
 import { importWordbook, readProgress, setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
 import type { StarterPreview } from "@/lib/starter-preview";
 import { makeImportedBook, MAX_BOOKS, MAX_CATALOG_WORDS } from "@/lib/wordbook-import";
@@ -30,6 +32,7 @@ function Reader({ preview }: { preview: StarterPreview }) {
   const chapters = [...new Set(words.map(word => word.unit))];
   const filtered = unit ? words.filter(word => word.unit === unit) : words;
   const word = filtered[index];
+  const extra = exampleFor(id, word);
   const books = progress.customBooks ?? [];
   const existing = books.find(book => book.id === id);
   const archived = progress.bookMetadata?.[id]?.archived;
@@ -63,9 +66,9 @@ function Reader({ preview }: { preview: StarterPreview }) {
       <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回我的词书</Link>
       <section className="page-intro-row">
         <div>
-          <span className="section-kicker">词舟原创 · 试读</span>
+          <span className="section-kicker">{preview.curated ? "词舟选编" : "词舟原创"} · 试读</span>
           <h1>{title}</h1>
-          <p className="page-lede">{words.length} 个词 · {chapters.length} 个主题 · 通用英语试用内容，尚未经专业审校。</p>
+          <p className="page-lede">{words.length} 个词 · {chapters.length} 个主题 · 每词两句{preview.curated && "，第二句附中文译文"}</p>
         </div>
         <a className="button button-quiet" href={"/wordbooks/" + file} download><Download size={15} />下载 CSV</a>
       </section>
@@ -95,6 +98,11 @@ function Reader({ preview }: { preview: StarterPreview }) {
           {answered && <p className={styles.feedback} role="status">
             <strong>{choice === word.answerIndex ? "答对了。" : "正确答案是“" + word.meaning + "”。"}</strong>{word.explanation}
           </p>}
+          {answered && extra && <div className={styles.extra} key={word.id}>
+            <h3>换个语境</h3>
+            <p lang="en">{extra.context}</p>
+            <ExampleTranslation example={extra} />
+          </div>}
           <div className={styles.next}>
             <span>试学不计入进度和错题</span>
             <button className="button button-soft" type="button" onClick={() => {
@@ -115,6 +123,8 @@ function Reader({ preview }: { preview: StarterPreview }) {
           </button>}
           {existing && <Link href={"/wordbooks/" + id} className="button button-quiet">{archived ? "查看并恢复" : "查看已有词书"}</Link>}
           {error && <p className="auth-error" role="alert">{error}</p>}
+          {preview.curated && <p>词形与词性选自 Open English Wordnet，部分补充例句来自 Tatoeba。<a className="text-link" href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">来源与许可</a></p>}
+          <p>试用内容尚未经专业审校。</p>
         </aside>
       </div>
       <details className={styles.list}>
