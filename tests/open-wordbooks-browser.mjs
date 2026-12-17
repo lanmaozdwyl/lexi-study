@@ -29,7 +29,7 @@ try {
   await page.goto("/wordbooks");
   const shelf = page.getByRole("region", { name:"精选词书试读" });
   await shelf.waitFor();
-  assert.equal(await shelf.getByRole("link").count(),7);
+  assert.equal(await shelf.getByRole("link").count(),11);
   for (const width of [320,390,720,1200,1440]) {
     await page.setViewportSize({width,height:840});
     await fit();

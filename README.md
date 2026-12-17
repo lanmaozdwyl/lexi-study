@@ -92,7 +92,7 @@ npm run start -- --hostname 0.0.0.0 --port 3000
 - 每日回顾和周报只读取已有正式答题的日期及词条编号，包含已归档历史。历史沿用当时设备的本地日期。当前建议、收藏、自评与到期词反映当前状态。现有记录无法还原每天答题次数、准确率、用时或过去的目标达成率。
 
 - 单词详情从词书、首页、查词、学习过程、生词本和统计进入。页面只读当前空间可见词条。听写链接使用书号和位置，避免把拼写放进地址。口音、语速和例句朗读采用浏览器标识为本机的英语语音，具体可用声音由系统决定。没有本机语音时会提示，可手动看答案。听写结果只在本轮显示。
-- 七册共 350 个词、700 个语境。在单词详情和语境填空里可以换例句。第二句与原书号、词条编号和拼写一一对应，改名不影响匹配。编辑成新版本后不会搭配旧句子。四册选编书的补充例句附译文和出处，见[数据说明](public/wordbooks/credits.txt)。[11 道修订候选](docs/content-quality-review.md)仅供原三册审阅，未替换原题。
+- 十一册共 550 个词、1100 个语境。在单词详情和语境填空里可以换例句。第二句与原书号、词条编号和拼写一一对应，改名不影响匹配。编辑成新版本后不会搭配旧句子。八册选编书（含四级高频、六级进阶、考研英语、雅思学术及旅行、自然、人际、科研）的补充例句附译文和出处，见[数据说明](public/wordbooks/credits.txt)。[11 道修订候选](docs/content-quality-review.md)仅供原三册审阅，未替换原题。
 - 在 `/collection` 查看收藏或全部词条，支持按书、熟悉程度、关键词筛选。自评有未标记、认识、模糊、不认识四档。收藏和自评分别同步，按各自最后修改时间合并。同一时刻优先取消收藏或清空自评。归档隐藏，恢复可见。不同语境按词条 ID 区分。
 - 每日目标默认 6 词，范围 1–100。每日新词可设 0–100，每轮复习量可设 1–100，留空不限。到期词可分多轮学，目标完成后仍可复习。新词加练一次最多 5 个并占用新词额度。单词点练、独立离线词书和已开始的轮次不强制拦截。多端断网时各按本机进度组题，汇合后按词条和日期去重。
 - 默认按到期先后复习，可改新词优先或复习优先。选择“重点优先”时只排列已到期词。以逾期分钟数为基础，错题加 60 分，练过一两次加 15 分。答错 10 分钟后复习，答对按 1、3、7、14、30 天递进。提前练对不推迟到期日。
@@ -247,7 +247,7 @@ node --experimental-default-type=module --experimental-strip-types --test tests/
 
 生产构建的浏览器回归按顺序运行 [学习与词书](tests/study-framework-browser.mjs)、[PWA 更新](tests/pwa-browser.mjs)、[离线练习](tests/offline-study-browser.mjs) 和 [补传与 JSON 下载](tests/offline-export-browser.mjs)。请按[本轮复验方法](docs/parallel/integration.md#v016-browser)准备独立目录、临时数据库、端口与浏览器上下文。PWA 更新测试会暂时替换并恢复 `public/sw.js` 和部分公开外壳文件，请勿在现有预览或正式服务目录运行。
 
-用 `npm test` 检查七册的去重、例句、答案、版本和学习记录。四册选编书的 CSV 保留原有十列，另附词表出处、第二例句、译文和例句来源。修改选编书后执行 `node --experimental-default-type=module --experimental-strip-types scripts/index-open-examples.mts` 重建例句索引。用 `python3 scripts/check-open-sources.py <原始语料目录>` 离线核实词形、词性和 CC0 原句。校验脚本固定了 Open English Wordnet 2026 与 Tatoeba 2026-12-12 英文 CC0 压缩包的校验值，后续版本需要单独审核。下载地址见[数据说明](public/wordbooks/credits.txt)。
+用 `npm test` 检查十一册的去重、例句、答案、版本和学习记录。八册选编书的 CSV 保留原有十列，另附词表出处、第二例句、译文和例句来源。修改选编书后执行 `node --experimental-default-type=module --experimental-strip-types scripts/index-open-examples.mts` 重建例句索引。用 `python3 scripts/check-open-sources.py <原始语料目录>` 离线核实词形、词性和 CC0 原句。校验脚本固定了 Open English Wordnet 2026 与 Tatoeba 2026-12-12 英文 CC0 压缩包的校验值，后续版本需要单独审核。下载地址见[数据说明](public/wordbooks/credits.txt)。
 
 `test:wordbooks` 保留 0.8 两册断言。`test:content` 检查三册、第二例句、内容编号与回导。另在同一临时副本串行执行 `node tests/<名称>-browser.mjs`，名称为 `content-expansion`、`word-audio`、`word-collection`、`study-planner`、`integration-v09`。`test:quality` 检查全部 300 句及 11 份候选，补跑 `content-quality`、`focus-practice`、`study-reports`、`mobile-offline` 和 `integration-v010`。以上 14 套再加 `content-trial`、`export-check`、`spelling-review`、`integration-v011` 共 18 套。独立副本中的运行参数、三段真实版本升级与外壳哈希核验见 [0.11 集成报告](docs/parallel/integration.md#v011-regression)。
 

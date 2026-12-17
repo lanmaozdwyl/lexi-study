@@ -24,10 +24,10 @@ const books = allStarterWordbooks.map(({file}) => {
   return upload;
 });
 
-test("精选七册覆盖 350 词、700 个语境，例句版次与下载文件一致", () => {
+test("精选十一册覆盖 550 词、1100 个语境，例句版次与下载文件一致", () => {
   assert.deepEqual(selected, indexOpenExamples());
-  assert.equal(openWordbooks.length, 4);
-  assert.equal(new Set(books.map(book => book.id)).size, 7);
+  assert.equal(openWordbooks.length, 8);
+  assert.equal(new Set(books.map(book => book.id)).size, 11);
   const targets = new Set(demoWords.map(item => item.word));
   const contexts = new Set<string>();
   const ids = new Set<number>();
@@ -63,14 +63,14 @@ test("精选七册覆盖 350 词、700 个语境，例句版次与下载文件�
     }
     assert.deepEqual([...units.values()], [10,10,10,10,10]);
   }
-  assert.equal(contexts.size, 700);
-  assert.equal(translated, 200);
-  assert.equal(ids.size, 135);
+  assert.equal(contexts.size, 1100);
+  assert.equal(translated, 400);
+  assert.equal(ids.size, 305);
 });
 
-test("整套逐本导入与重放保留原进度，均能出题", () => {
+test("整套逐本导入与重放保留原进度，均能出题并受 10 本容量上限约束", () => {
   let progress = createProgress();
-  for (const book of books) {
+  for (const book of books.slice(0, 10)) {
     const ops = validateOperations([{type:"wordbook-import", id:randomUUID(), at, timezone:"Asia/Shanghai", book}], Date.parse(at), progress);
     progress = applyPending(progress, ops);
     const queue = getStudyQueue({...progress, activeWordbook:book.id}, "learn", new Date(at));
@@ -80,7 +80,26 @@ test("整套逐本导入与重放保留原进度，均能出题", () => {
     progress = applyPending(applyPending(progress, answer), ops);
     assert.equal(progress.words[word.id].correct, 1);
   }
-  assert.equal(progress.customBooks?.length, 7);
-  assert.equal(progress.customBooks?.flatMap(b => b.words).length, 350);
-  assert.equal(Object.keys(progress.words).length, 7);
+  assert.equal(progress.customBooks?.length, 10);
+  assert.equal(progress.customBooks?.flatMap(b => b.words).length, 500);
+  assert.equal(Object.keys(progress.words).length, 10);
+  assert.throws(
+    () => validateOperations([{type:"wordbook-import", id:randomUUID(), at, timezone:"Asia/Shanghai", book:books[10]}], Date.parse(at), progress),
+    /最多保存 10 本/
+  );
+
+  let openProgress = createProgress();
+  for (const book of books.slice(3)) {
+    const ops = validateOperations([{type:"wordbook-import", id:randomUUID(), at, timezone:"Asia/Shanghai", book}], Date.parse(at), openProgress);
+    openProgress = applyPending(openProgress, ops);
+    const queue = getStudyQueue({...openProgress, activeWordbook:book.id}, "learn", new Date(at));
+    assert.ok(queue.length && queue.every(word => book.wordIds.includes(word.id)));
+    const word = queue[0];
+    const answer = validateOperations([{type:"answer", id:randomUUID(), at, timezone:"Asia/Shanghai", wordId:word.id, choiceIndex:word.answerIndex}], Date.parse(at), openProgress);
+    openProgress = applyPending(applyPending(openProgress, answer), ops);
+    assert.equal(openProgress.words[word.id].correct, 1);
+  }
+  assert.equal(openProgress.customBooks?.length, 8);
+  assert.equal(openProgress.customBooks?.flatMap(b => b.words).length, 400);
+  assert.equal(Object.keys(openProgress.words).length, 8);
 });

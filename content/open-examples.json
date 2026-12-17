@@ -1157,5 +1157,1199 @@
         "translation": "我们能从这项小规模研究中得出什么结论？"
       }
     ]
+  },
+  {
+    "slug": "cet4",
+    "bookId": "custom-350c692997cbce8ed3d34dd6e4f861cad7cc8f2f0383f6fd9fb3143524294297",
+    "examples": [
+      {
+        "word": "semester",
+        "context": "My last undergraduate semester is over.",
+        "translation": "我的最后一个本科生学期已经结束了。",
+        "tatoebaId": 10116588
+      },
+      {
+        "word": "curriculum",
+        "context": "Our curriculum is comprehensive.",
+        "translation": "我们的课程设置非常全面。",
+        "tatoebaId": 10161801
+      },
+      {
+        "word": "faculty",
+        "context": "Professor Jackson is my faculty advisor.",
+        "translation": "杰克逊教授是我的学院导师。",
+        "tatoebaId": 12465786
+      },
+      {
+        "word": "degree",
+        "context": "I went back and finished my degree.",
+        "translation": "我重返校园，拿下了我的学位。",
+        "tatoebaId": 12315803
+      },
+      {
+        "word": "diploma",
+        "context": "Remember to flip your tassel after receiving your diploma.",
+        "translation": "领到毕业证书后，记得把帽穗拨到另一侧。",
+        "tatoebaId": 10640499
+      },
+      {
+        "word": "scholarship",
+        "context": "Am I eligible for the scholarship?",
+        "translation": "我符合这项奖学金的申请条件吗？",
+        "tatoebaId": 12104896
+      },
+      {
+        "word": "credit",
+        "context": "Are there any extra credit opportunities?",
+        "translation": "有加修额外学分的机会吗？",
+        "tatoebaId": 10110298
+      },
+      {
+        "word": "essay",
+        "context": "Can you read the rough draft of my essay?",
+        "translation": "你能帮我看看我论文的初稿吗？",
+        "tatoebaId": 12331780
+      },
+      {
+        "word": "exam",
+        "context": "I studied for the exam and didn't even end up having to take it.",
+        "translation": "我为考试复习了很久，结果最后竟然不用考。",
+        "tatoebaId": 11855936
+      },
+      {
+        "word": "dictionary",
+        "context": "If you come across a word you don't know while reading, look up its definition in the dictionary.",
+        "translation": "阅读时如果遇到不认识的词，就去词典里查一下它的释义。",
+        "tatoebaId": 10179225
+      },
+      {
+        "word": "policy",
+        "context": "She advocates for a new policy.",
+        "translation": "她积极倡导推行一项新政策。",
+        "tatoebaId": 12776959
+      },
+      {
+        "word": "opportunity",
+        "context": "He sees opportunity in every setback.",
+        "translation": "他在每一次挫折中都能看到机遇。",
+        "tatoebaId": 12776199
+      },
+      {
+        "word": "crisis",
+        "context": "The crisis showed no signs of slowing down.",
+        "translation": "这场危机没有一点放缓的迹象。",
+        "tatoebaId": 12764955
+      },
+      {
+        "word": "reform",
+        "context": "He suggested economic reform.",
+        "translation": "他提出了经济改革建议。",
+        "tatoebaId": 12774783
+      },
+      {
+        "word": "impact",
+        "context": "They aim to create lasting impact.",
+        "translation": "他们致力于创造持久的影响。",
+        "tatoebaId": 12776121
+      },
+      {
+        "word": "charity",
+        "context": "He performs at charity events every year.",
+        "translation": "他每年都会参加慈善义演。",
+        "tatoebaId": 12777288
+      },
+      {
+        "word": "election",
+        "context": "Are they voting in the election?",
+        "translation": "他们去参加选举投票了吗？",
+        "tatoebaId": 12776971
+      },
+      {
+        "word": "community",
+        "context": "He organizes a community event.",
+        "translation": "他组织了一场社区活动。",
+        "tatoebaId": 12776999
+      },
+      {
+        "word": "security",
+        "context": "Data security protects our future.",
+        "translation": "数据安全保护着我们的未来。",
+        "tatoebaId": 12767015
+      },
+      {
+        "word": "service",
+        "context": "There is no charge for this service.",
+        "translation": "这项服务不收费。",
+        "tatoebaId": 12197525
+      },
+      {
+        "word": "persuade",
+        "context": "We managed to persuade the team to delay the launch by one week.",
+        "translation": "我们成功说服团队把上线时间推迟了一周。"
+      },
+      {
+        "word": "acknowledge",
+        "context": "Tom didn't even acknowledge me.",
+        "translation": "汤姆连招呼都没有和我打一下。",
+        "tatoebaId": 10361261
+      },
+      {
+        "word": "convince",
+        "context": "Tom's arguments didn't convince us.",
+        "translation": "汤姆的论据没能说服我们。",
+        "tatoebaId": 10116325
+      },
+      {
+        "word": "debate",
+        "context": "They debate the research methods.",
+        "translation": "他们对研究方法展开了辩论。",
+        "tatoebaId": 12776874
+      },
+      {
+        "word": "emphasize",
+        "context": "The speaker paused briefly to emphasize her main conclusion.",
+        "translation": "演讲者稍作停顿，以强调她的核心结论。"
+      },
+      {
+        "word": "comment",
+        "context": "I don't know enough about this to comment.",
+        "translation": "我对这事了解还不够深入，不好发表评论。",
+        "tatoebaId": 11484835
+      },
+      {
+        "word": "respond",
+        "context": "I'll respond to that later.",
+        "translation": "我过会儿再回复那件事。",
+        "tatoebaId": 10143376
+      },
+      {
+        "word": "insist",
+        "context": "Why do you insist on being right all the time?",
+        "translation": "你为什么总是坚持认为自己一定是对的？",
+        "tatoebaId": 10143793
+      },
+      {
+        "word": "recommend",
+        "context": "I don't recommend this book.",
+        "translation": "我不推荐这本书。",
+        "tatoebaId": 12426263
+      },
+      {
+        "word": "announce",
+        "context": "The man went to the door, and returned to announce that all was quiet.",
+        "translation": "那人走到门口看了看，回来宣布一切都安静下来了。",
+        "tatoebaId": 11702063
+      },
+      {
+        "word": "achieve",
+        "context": "They achieve great things together.",
+        "translation": "他们齐心协力取得了很棒的成果。",
+        "tatoebaId": 12775152
+      },
+      {
+        "word": "overcome",
+        "context": "She found strength in teaching others to overcome adversity.",
+        "translation": "她在教别人克服逆境的过程中找到了力量。",
+        "tatoebaId": 12765074
+      },
+      {
+        "word": "improve",
+        "context": "They want to improve their abilities.",
+        "translation": "他们希望提升自己的能力。",
+        "tatoebaId": 12775091
+      },
+      {
+        "word": "maintain",
+        "context": "How do you maintain balance in your life?",
+        "translation": "你在生活中是如何保持平衡的？",
+        "tatoebaId": 12768409
+      },
+      {
+        "word": "expand",
+        "context": "Tom and Mary often attend educational events to expand their knowledge.",
+        "translation": "汤姆和玛丽经常参加教育活动来拓展知识面。",
+        "tatoebaId": 12759808
+      },
+      {
+        "word": "reduce",
+        "context": "What steps can we take to reduce pollution?",
+        "translation": "我们可以采取哪些措施来减少污染？",
+        "tatoebaId": 12767871
+      },
+      {
+        "word": "encourage",
+        "context": "Do you encourage others to grow?",
+        "translation": "你会鼓励其他人不断成长吗？",
+        "tatoebaId": 12775133
+      },
+      {
+        "word": "adapt",
+        "context": "Resilience helps us adapt to a changing world.",
+        "translation": "韧性帮助我们适应不断变化的世界。",
+        "tatoebaId": 12767830
+      },
+      {
+        "word": "explore",
+        "context": "Do we need to explore further?",
+        "translation": "我们需要继续深入探索吗？",
+        "tatoebaId": 12775013
+      },
+      {
+        "word": "pursue",
+        "context": "We're here to support you in the goals you choose to pursue.",
+        "translation": "我们在这里支持你去追求自己选定的目标。",
+        "tatoebaId": 12149008
+      },
+      {
+        "word": "essential",
+        "context": "The boat carried essential goods.",
+        "translation": "这艘船运载着不可或缺的物资。",
+        "tatoebaId": 12774914
+      },
+      {
+        "word": "practical",
+        "context": "He wasn't a theoretician, she says, he was interested in the practical application of knowledge.",
+        "translation": "她说他并不是空谈的理论家，而是重视知识的实际应用。",
+        "tatoebaId": 12416011
+      },
+      {
+        "word": "efficient",
+        "context": "The brothers built upon data from German experimenter Otto Lillienthal to improve the shape of wings for most efficient lift.",
+        "translation": "两兄弟借鉴了德国实验者奥托·李林塔尔的数据，改进了机翼外形，以获得最高效的升力。",
+        "tatoebaId": 12133285
+      },
+      {
+        "word": "obvious",
+        "context": "It's simply obvious.",
+        "translation": "这简直再明显不过了。",
+        "tatoebaId": 10092445
+      },
+      {
+        "word": "frequent",
+        "context": "A downside to frequent flyer miles is that using them is complicated.",
+        "translation": "常旅客里程的一个缺点是使用规则比较复杂。",
+        "tatoebaId": 11062502
+      },
+      {
+        "word": "reliable",
+        "context": "Is Tom a reliable narrator?",
+        "translation": "汤姆是个可靠的叙述者吗？",
+        "tatoebaId": 11040336
+      },
+      {
+        "word": "accurate",
+        "context": "Your assessment is accurate.",
+        "translation": "你的评估非常准确。",
+        "tatoebaId": 12065414
+      },
+      {
+        "word": "formal",
+        "context": "This is the formal definition of philosophy.",
+        "translation": "这是哲学的正式定义。",
+        "tatoebaId": 9801002
+      },
+      {
+        "word": "flexible",
+        "context": "Is the future predetermined or flexible?",
+        "translation": "未来是早已注定的，还是灵活可变的？",
+        "tatoebaId": 12777885
+      },
+      {
+        "word": "reasonable",
+        "context": "Tom's request was perfectly reasonable.",
+        "translation": "汤姆的要求完全合理。",
+        "tatoebaId": 12188670
+      }
+    ]
+  },
+  {
+    "slug": "cet6",
+    "bookId": "custom-a4224fe42c21197bcd2b87ff1e30a4c018385b3e9f20d5e82c4f03752304e03a",
+    "examples": [
+      {
+        "word": "currency",
+        "context": "Devaluing the currency also means that prices rise for consumers, and it tends to crimp consumer spending.",
+        "translation": "本币贬值也意味着消费者面临物价上涨，而且这往往会抑制消费支出。",
+        "tatoebaId": 11995907
+      },
+      {
+        "word": "margin",
+        "context": "Tight fuel prices narrowed our delivery margin throughout winter.",
+        "translation": "燃料价格高企让整个冬季的配送利润率有所收窄。"
+      },
+      {
+        "word": "tariff",
+        "context": "The four pacts include simplification of visa and customs rules to boost trade and reduce tariff barriers.",
+        "translation": "这四项协定包含简化签证和海关规则，以促进贸易并降低关税壁垒。",
+        "tatoebaId": 11739145
+      },
+      {
+        "word": "inflation",
+        "context": "The government is taking steps to quell voter unrest over surging inflation.",
+        "translation": "政府正在采取措施平息选民对物价飞涨的不满。",
+        "tatoebaId": 11074609
+      },
+      {
+        "word": "venture",
+        "context": "Starting a regional train cafe proved to be a rewarding venture.",
+        "translation": "在地区火车站开一家咖啡馆后来证明是一次值得的商业尝试。"
+      },
+      {
+        "word": "merger",
+        "context": "Both companies’ shareholders overwhelmingly approved the merger, which analysts say was designed to ensure the survival of both firms.",
+        "translation": "两家公司的股东都以压倒性多数批准了这次合并，分析师称此举旨在确保双方生存下去。",
+        "tatoebaId": 11050897
+      },
+      {
+        "word": "dividend",
+        "context": "While some countries are in position to reap a 'demographic dividend,' others must prepare to care for a much older population.",
+        "translation": "虽然部分国家具备收获“人口红利”的条件，但另一些国家必须准备照料老龄化程度更高的人口。",
+        "tatoebaId": 11457104
+      },
+      {
+        "word": "deficit",
+        "context": "Cutting waste gradually reduced the municipal transit deficit.",
+        "translation": "减少浪费逐步降低了市政公交系统的预算赤字。"
+      },
+      {
+        "word": "enterprise",
+        "context": "The Internet is not a result of free enterprise.",
+        "translation": "互联网并不是自由企业制度单一作用的产物。",
+        "tatoebaId": 11277247
+      },
+      {
+        "word": "investment",
+        "context": "Taking care of your body is an investment in your future.",
+        "translation": "照顾好自己的身体就是对未来的投资。",
+        "tatoebaId": 12768282
+      },
+      {
+        "word": "statute",
+        "context": "What's the statute of limitations on theft?",
+        "translation": "盗窃罪的诉讼时效是多少年？",
+        "tatoebaId": 12381223
+      },
+      {
+        "word": "verdict",
+        "context": "Will the court reach a fair verdict?",
+        "translation": "法院会作出公正的裁决吗？",
+        "tatoebaId": 12766041
+      },
+      {
+        "word": "treaty",
+        "context": "Have they signed the treaty?",
+        "translation": "他们签署那项条约了吗？",
+        "tatoebaId": 12774730
+      },
+      {
+        "word": "authority",
+        "context": "She speaks with quiet authority.",
+        "translation": "她说话带着一种沉静的权威感。",
+        "tatoebaId": 12769329
+      },
+      {
+        "word": "consent",
+        "context": "Consent can be revoked at any time.",
+        "translation": "同意随时都可以撤回。",
+        "tatoebaId": 9870426
+      },
+      {
+        "word": "amendment",
+        "context": "The amendment is still pending ratification.",
+        "translation": "这项修正案仍在等待批准。",
+        "tatoebaId": 7741289
+      },
+      {
+        "word": "compliance",
+        "context": "I've brought the website into compliance with W3C standards.",
+        "translation": "我已经使网站符合万维网联盟的技术标准。",
+        "tatoebaId": 8893821
+      },
+      {
+        "word": "jurisdiction",
+        "context": "The coastal reserve remains under the marine bureau's jurisdiction.",
+        "translation": "这片海岸保护区目前仍归海事局管辖。"
+      },
+      {
+        "word": "legislation",
+        "context": "She lobbies for new legislation.",
+        "translation": "她正为推动新立法而游说。",
+        "tatoebaId": 12776973
+      },
+      {
+        "word": "privilege",
+        "context": "Privacy is your right, not a privilege.",
+        "translation": "隐私是你的权利，而不是特权。",
+        "tatoebaId": 12767032
+      },
+      {
+        "word": "advocate",
+        "context": "Do they advocate for reforms?",
+        "translation": "他们是在倡导进行改革吗？",
+        "tatoebaId": 12776976
+      },
+      {
+        "word": "enforce",
+        "context": "Will the justice system enforce new reforms?",
+        "translation": "司法体系会落实新出台的改革措施吗？",
+        "tatoebaId": 12766074
+      },
+      {
+        "word": "implement",
+        "context": "The idea is very interesting, but I'm worried about how we are going to implement it.",
+        "translation": "这个想法很有趣，但我担心我们该如何去落实它。",
+        "tatoebaId": 12065621
+      },
+      {
+        "word": "justify",
+        "context": "I don't feel any need to justify this position.",
+        "translation": "我觉得没有必要为这一立场作辩护。",
+        "tatoebaId": 10092443
+      },
+      {
+        "word": "demonstrate",
+        "context": "That's what I want to demonstrate.",
+        "translation": "这正是我想要证明的内容。",
+        "tatoebaId": 11488281
+      },
+      {
+        "word": "contradict",
+        "context": "Latest temperature readings contradict the earlier forecast model.",
+        "translation": "最新的气温读数与早前的预报模型相互矛盾。"
+      },
+      {
+        "word": "undermine",
+        "context": "Data breaches undermine trust.",
+        "translation": "数据泄露会破坏信任。",
+        "tatoebaId": 12767049
+      },
+      {
+        "word": "reinforce",
+        "context": "Clear feedback helps reinforce good writing habits over time.",
+        "translation": "及时的反馈有助于长期巩固良好的写作习惯。"
+      },
+      {
+        "word": "assert",
+        "context": "The manual states rules clearly without needing to assert them twice.",
+        "translation": "手册把规则交代得很清楚，无需反复申明。"
+      },
+      {
+        "word": "speculate",
+        "context": "What could I do other than speculate as to your motives, when you didn't tell me them?",
+        "translation": "你既然没告诉我你的动机，除了猜测我还能做什么呢？",
+        "tatoebaId": 12188991
+      },
+      {
+        "word": "restrict",
+        "context": "New park rules restrict open fires during dry summer months.",
+        "translation": "公园新规限制在干燥的夏季月份生起明火。"
+      },
+      {
+        "word": "regulate",
+        "context": "The ability to regulate your blood temperature confers an evolutionary advantage.",
+        "translation": "调节体温的能力能带来进化上的优势。",
+        "tatoebaId": 12486973
+      },
+      {
+        "word": "mitigate",
+        "context": "What can be done to mitigate the risk?",
+        "translation": "能做些什么来降低这种风险呢？",
+        "tatoebaId": 12328040
+      },
+      {
+        "word": "evaluate",
+        "context": "They evaluate team productivity.",
+        "translation": "他们负责评估团队的生产率。",
+        "tatoebaId": 12777011
+      },
+      {
+        "word": "stimulate",
+        "context": "Tom often encourages Mary to ask more questions to stimulate conversation.",
+        "translation": "汤姆经常鼓励玛丽多提问题，以激发讨论。",
+        "tatoebaId": 12759866
+      },
+      {
+        "word": "stabilize",
+        "context": "Will the economy stabilize after the reforms?",
+        "translation": "改革之后经济会趋于稳定吗？",
+        "tatoebaId": 12766044
+      },
+      {
+        "word": "sustain",
+        "context": "Can the island sustain itself without trade?",
+        "translation": "没有外部贸易，这座岛能养活自己吗？",
+        "tatoebaId": 12766110
+      },
+      {
+        "word": "compromise",
+        "context": "Mina refuses to compromise.",
+        "translation": "米娜拒绝妥协。",
+        "tatoebaId": 8601413
+      },
+      {
+        "word": "compensate",
+        "context": "Added battery capacity helps compensate for cold winter conditions.",
+        "translation": "增加的电池容量有助于弥补冬季低温带来的续航损耗。"
+      },
+      {
+        "word": "diminish",
+        "context": "Warm coats cannot fully diminish the chill of an icy wind.",
+        "translation": "厚大衣无法完全驱散凛冽寒风带来的寒意。"
+      },
+      {
+        "word": "crucial",
+        "context": "Data protection is crucial in the modern age.",
+        "translation": "数据保护在现代社会至关重要。",
+        "tatoebaId": 12767033
+      },
+      {
+        "word": "substantial",
+        "context": "Cement is the glue holding concrete together, and it is the manufacture of cement that creates concrete's substantial carbon footprint.",
+        "translation": "水泥是把混凝土粘合在一起的材料，而正是水泥的生产造成了混凝土可观的碳足迹。",
+        "tatoebaId": 11101105
+      },
+      {
+        "word": "inevitable",
+        "context": "Is change inevitable?",
+        "translation": "变化是不可避免的吗？",
+        "tatoebaId": 12777607
+      },
+      {
+        "word": "consistent",
+        "context": "Improvement comes through consistent effort.",
+        "translation": "进步源于持之以恒的努力。",
+        "tatoebaId": 12766801
+      },
+      {
+        "word": "relevant",
+        "context": "Do you have an objection to the source, or a relevant piece of evidence to refute the claim?",
+        "translation": "你是对信息来源有异议，还是有相关证据来反驳这个说法？",
+        "tatoebaId": 11040981
+      },
+      {
+        "word": "valid",
+        "context": "That's a valid criticism.",
+        "translation": "这是一个站得住脚的批评。",
+        "tatoebaId": 11619514
+      },
+      {
+        "word": "legitimate",
+        "context": "Every resident has a legitimate right to inspect public budget sheets.",
+        "translation": "每位居民都有正当权利查阅公共预算表。"
+      },
+      {
+        "word": "feasible",
+        "context": "I don't think it's feasible.",
+        "translation": "我觉得这事并不可行。",
+        "tatoebaId": 11520837
+      },
+      {
+        "word": "transparent",
+        "context": "It's my goal to be as transparent as possible.",
+        "translation": "做到尽可能公开透明是我一直以来的目标。",
+        "tatoebaId": 12140225
+      },
+      {
+        "word": "vulnerable",
+        "context": "Did the mission reach the most vulnerable?",
+        "translation": "这项救援行动惠及最脆弱的人群了吗？",
+        "tatoebaId": 12765982
+      }
+    ]
+  },
+  {
+    "slug": "kaoyan",
+    "bookId": "custom-3f4804a800c573aa8ddf995f3ec00418306517468938b2a6a7f62a14067cf951",
+    "examples": [
+      {
+        "word": "notion",
+        "context": "Fresh fossils challenged the long-held notion of slow island drift.",
+        "translation": "新发现的化石挑战了关于岛屿缓慢漂移的固有观念。"
+      },
+      {
+        "word": "insight",
+        "context": "He seeks insight from every experience.",
+        "translation": "他从每一次经历中寻求洞察与启发。",
+        "tatoebaId": 12776176
+      },
+      {
+        "word": "bias",
+        "context": "Sorting applicants by number removes accidental selection bias.",
+        "translation": "按编号筛选申请人有助于消除无意中产生的选择偏差。"
+      },
+      {
+        "word": "logic",
+        "context": "Every high school student should be required to take an introductory logic course.",
+        "translation": "每位高中生都应当必修一门逻辑导论课。",
+        "tatoebaId": 10554118
+      },
+      {
+        "word": "motive",
+        "context": "Curiosity, rather than profit, served as her chief motive.",
+        "translation": "好奇心而非利益，才是她最主要的动机。"
+      },
+      {
+        "word": "premise",
+        "context": "At least that is the premise of a global gathering of scientists, government representatives and innovators in Senegal this week.",
+        "translation": "至少那是本周在塞内加尔举行的全球科学家、政府代表与创新者大会的前提。",
+        "tatoebaId": 10876688
+      },
+      {
+        "word": "perception",
+        "context": "Learning opens new doors of perception.",
+        "translation": "学习会打开认知的新大门。",
+        "tatoebaId": 12766805
+      },
+      {
+        "word": "perspective",
+        "context": "Life on other planets could change our perspective.",
+        "translation": "地外生命可能会改变我们的视角。",
+        "tatoebaId": 12766788
+      },
+      {
+        "word": "assumption",
+        "context": "Your assumption that I love food is correct.",
+        "translation": "你认为我喜欢美食的猜测完全正确。",
+        "tatoebaId": 11266249
+      },
+      {
+        "word": "virtue",
+        "context": "Charity is a virtue.",
+        "translation": "行善助人是一种美德。",
+        "tatoebaId": 11857015
+      },
+      {
+        "word": "paradigm",
+        "context": "The GNH Commission secretary says the Gross National Happiness paradigm offers an alternative approach to development.",
+        "translation": "国民幸福总值委员会秘书表示，国民幸福总值范式提供了一种替代性的发展路径。",
+        "tatoebaId": 11233231
+      },
+      {
+        "word": "legacy",
+        "context": "Work well done leaves a lasting legacy.",
+        "translation": "扎实完成的工作会留下持久的印记与遗产。",
+        "tatoebaId": 12766944
+      },
+      {
+        "word": "era",
+        "context": "The intergalactic voyage was the start of a new era for humanity.",
+        "translation": "这次星际航行为人类开启了一个新时代。",
+        "tatoebaId": 12765342
+      },
+      {
+        "word": "hierarchy",
+        "context": "Hierarchy is a social construct.",
+        "translation": "等级秩序是一种社会建构。",
+        "tatoebaId": 9051969
+      },
+      {
+        "word": "framework",
+        "context": "The Bangladesh Armed Forces have inherited the institutional framework of the British military and the British Indian Army.",
+        "translation": "孟加拉国武装部队继承了英国军队及英属印度陆军的制度框架。",
+        "tatoebaId": 11501845
+      },
+      {
+        "word": "transition",
+        "context": "The Dead Sea Scrolls show a smooth transition between late Biblical Hebrew and Mishnaic Hebrew.",
+        "translation": "死海古卷显示了晚期圣经希伯来语与密西拿希伯来语之间的平稳过渡。",
+        "tatoebaId": 9192206
+      },
+      {
+        "word": "consensus",
+        "context": "They reached a consensus.",
+        "translation": "他们达成了共识。",
+        "tatoebaId": 12774776
+      },
+      {
+        "word": "essence",
+        "context": "Privacy protects the essence of who we are.",
+        "translation": "隐私保护着我们之所以为我们的本质。",
+        "tatoebaId": 12767857
+      },
+      {
+        "word": "phenomenon",
+        "context": "Scientists look to explain the phenomenon of mass beaching by whales and dolphins.",
+        "translation": "科学家正试图解释鲸鱼和海豚集体搁浅这一现象。",
+        "tatoebaId": 12150313
+      },
+      {
+        "word": "heritage",
+        "context": "Mary explored the cultural heritage of a remote island.",
+        "translation": "玛丽探索了一座偏远岛屿的文化遗产。",
+        "tatoebaId": 12767975
+      },
+      {
+        "word": "discern",
+        "context": "Quiet observers often discern patterns missed during rushed meetings.",
+        "translation": "沉静的观察者往往能察觉匆忙会议中遗漏的规律。"
+      },
+      {
+        "word": "perceive",
+        "context": "Is there more to life than we perceive?",
+        "translation": "生命之中是否还有超出我们感知的事物？",
+        "tatoebaId": 12777751
+      },
+      {
+        "word": "distinguish",
+        "context": "Philosophers distinguish between a priori and a posteriori knowledge.",
+        "translation": "哲学家区分了先验知识与后验知识。",
+        "tatoebaId": 5153393
+      },
+      {
+        "word": "reconcile",
+        "context": "It's best not to try to reconcile the contradictions.",
+        "translation": "最好不要强行试图去调和这些矛盾。",
+        "tatoebaId": 10020643
+      },
+      {
+        "word": "attribute",
+        "context": "Never attribute to malice that which is adequately explained by stupidity.",
+        "translation": "能用愚蠢充分解释的事，切勿归因于恶意。",
+        "tatoebaId": 2570990
+      },
+      {
+        "word": "ponder",
+        "context": "We paused on the ridge to ponder which trail offered safer shelter.",
+        "translation": "我们在山脊上停下来琢磨哪条小径能提供更安全的遮蔽。"
+      },
+      {
+        "word": "contemplate",
+        "context": "Look which way she would, she saw how much had been done in the year that was past, and it was a pleasure to her to contemplate it.",
+        "translation": "无论她望向何处，都看到过去一年已完成了那么多事，这让她心怀欣喜地沉思回味。",
+        "tatoebaId": 12431303
+      },
+      {
+        "word": "resemble",
+        "context": "Life elsewhere might not resemble ours.",
+        "translation": "其他星球的生命或许并不与我们相似。",
+        "tatoebaId": 12766707
+      },
+      {
+        "word": "assume",
+        "context": "Let's assume you're right. So what?",
+        "translation": "就算假设你是对的，那又怎样呢？",
+        "tatoebaId": 7792170
+      },
+      {
+        "word": "dispute",
+        "context": "The two engineers politely dispute the bridge's estimated wind load.",
+        "translation": "两位工程师礼貌地对这座桥的预估风荷载提出了不同看法。"
+      },
+      {
+        "word": "foster",
+        "context": "Improved conditions foster human potential.",
+        "translation": "改善的条件能够激发并培养人的潜能。",
+        "tatoebaId": 12766942
+      },
+      {
+        "word": "cultivate",
+        "context": "They cultivate a creative environment.",
+        "translation": "他们培育出一种富有创造力的环境。",
+        "tatoebaId": 12776004
+      },
+      {
+        "word": "reshape",
+        "context": "Quiet river parks gradually reshape how residents spend Sunday afternoons.",
+        "translation": "宁静的滨河公园正逐渐重塑居民度过周日午后的方式。"
+      },
+      {
+        "word": "prevail",
+        "context": "Will justice prevail in the ongoing trial?",
+        "translation": "正义会在正在进行的审判中伸张吗？",
+        "tatoebaId": 12766066
+      },
+      {
+        "word": "yield",
+        "context": "We should plant aplenty of cherry and small fruit trees to yield feed for birds.",
+        "translation": "我们应当多栽种樱桃树和小果树，为鸟类产出食物来源。",
+        "tatoebaId": 11756596
+      },
+      {
+        "word": "elevate",
+        "context": "Work should elevate the human spirit.",
+        "translation": "工作应当提升人的精神境界。",
+        "tatoebaId": 12766828
+      },
+      {
+        "word": "confront",
+        "context": "Humanity must confront its greatest challenges.",
+        "translation": "人类必须直面自己最大的挑战。",
+        "tatoebaId": 12766733
+      },
+      {
+        "word": "flourish",
+        "context": "Tom practices composting to help his garden flourish.",
+        "translation": "汤姆通过堆肥来帮助他的花园蓬勃生长。",
+        "tatoebaId": 12767890
+      },
+      {
+        "word": "thrive",
+        "context": "Humanity must learn to thrive together.",
+        "translation": "人类必须学会共同蓬勃发展。",
+        "tatoebaId": 12766777
+      },
+      {
+        "word": "transcend",
+        "context": "Can love transcend time and space?",
+        "translation": "爱能够超越时间与空间吗？",
+        "tatoebaId": 12777697
+      },
+      {
+        "word": "profound",
+        "context": "They listened intently: a profound silence reigned throughout the house.",
+        "translation": "他们全神贯注地倾听着：屋子里笼罩着一片深沉的寂静。",
+        "tatoebaId": 12128614
+      },
+      {
+        "word": "subtle",
+        "context": "Cat communication is subtle.",
+        "translation": "猫咪之间的交流十分微妙。",
+        "tatoebaId": 10644763
+      },
+      {
+        "word": "inherent",
+        "context": "The inherent difficulty of quantifying prosperity complicates the question of which countries are most prosperous.",
+        "translation": "量化繁荣程度时固有的困难，使“哪些国家最繁荣”这个问题更加复杂。",
+        "tatoebaId": 5251250
+      },
+      {
+        "word": "rigorous",
+        "context": "That's just a meme, not a rigorous study.",
+        "translation": "那只是一个网络梗图，并不是一项严谨的研究。",
+        "tatoebaId": 11238620
+      },
+      {
+        "word": "skeptical",
+        "context": "There is a physical reality, but we must be skeptical of our knowledge of it.",
+        "translation": "客观的物理现实是存在的，但我们必须对自身关于它的认识保持怀疑态度。",
+        "tatoebaId": 10154439
+      },
+      {
+        "word": "prevalent",
+        "context": "This was a very prevalent issue at the time.",
+        "translation": "这在当时是一个非常普遍的问题。",
+        "tatoebaId": 10164944
+      },
+      {
+        "word": "eloquent",
+        "context": "She delivered an eloquent defense of keeping neighborhood libraries free.",
+        "translation": "她就保持社区图书馆免费开放作了极富说服力的陈述。"
+      },
+      {
+        "word": "plausible",
+        "context": "The trick is to maintain plausible deniability.",
+        "translation": "其中的诀窍在于保持表面上合理的推诿余地。",
+        "tatoebaId": 12061522
+      },
+      {
+        "word": "intricate",
+        "context": "Mary's skirt was covered in an intricate pattern.",
+        "translation": "玛丽的裙子上布满了繁复精致的图案。",
+        "tatoebaId": 9931848
+      },
+      {
+        "word": "arbitrary",
+        "context": "The distinction between a language and a dialect is arbitrary.",
+        "translation": "语言与方言之间的界线划分往往是武断而任意的。",
+        "tatoebaId": 12043829
+      }
+    ]
+  },
+  {
+    "slug": "ielts",
+    "bookId": "custom-cbfc3bc823494abe0b83c29bc5c5ec3c3e29f45d710201fed2427b229e5b53ed",
+    "examples": [
+      {
+        "word": "deposit",
+        "context": "I want to get my security deposit back.",
+        "translation": "我想拿回我的租房押金。",
+        "tatoebaId": 10830091
+      },
+      {
+        "word": "tenant",
+        "context": "The incoming tenant inspected the meter readings before signing.",
+        "translation": "新来的租客在签字前检查了水电表读数。"
+      },
+      {
+        "word": "landlord",
+        "context": "Your landlord can't make you pay for that.",
+        "translation": "你的房东不能让你来付这笔费用。",
+        "tatoebaId": 12435322
+      },
+      {
+        "word": "lease",
+        "context": "We're signing a new lease on Sunday.",
+        "translation": "我们周日要签一份新租约。",
+        "tatoebaId": 10054477
+      },
+      {
+        "word": "suburb",
+        "context": "The skeleton of a 50,000-year-old mastodon comes from Simi Valley, which is today a quiet Los Angeles suburb.",
+        "translation": "这具距今五万年的乳齿象骨骼出自锡米谷，如今那里是洛杉矶一处安静的郊区。",
+        "tatoebaId": 11168780
+      },
+      {
+        "word": "facility",
+        "context": "The facility only has three beds.",
+        "translation": "这处设施只有三张床位。",
+        "tatoebaId": 12197528
+      },
+      {
+        "word": "orientation",
+        "context": "This orientation course will teach you everything you need to know.",
+        "translation": "这门入门导向课程会教你所有你需要了解的内容。",
+        "tatoebaId": 10778152
+      },
+      {
+        "word": "clinic",
+        "context": "The student clinic opens early for routine checkups every Friday.",
+        "translation": "学生诊所每周五早间开放常规体检预约。"
+      },
+      {
+        "word": "gallery",
+        "context": "He curates art shows for a local gallery.",
+        "translation": "他为当地一家画廊策划艺术展览。",
+        "tatoebaId": 12777358
+      },
+      {
+        "word": "neighborhood",
+        "context": "Stop by if you're in the neighborhood.",
+        "translation": "要是在这片街区附近，欢迎顺路过来坐坐。",
+        "tatoebaId": 10832779
+      },
+      {
+        "word": "habitat",
+        "context": "Koala populations are declining, largely due to habitat loss and fragmentation.",
+        "translation": "考拉数量正在下降，主要原因是栖息地丧失和破碎化。",
+        "tatoebaId": 10723428
+      },
+      {
+        "word": "ecosystem",
+        "context": "The pollution was damaging the fragile ecosystem.",
+        "translation": "污染正在破坏这片脆弱的生态系统。",
+        "tatoebaId": 12765059
+      },
+      {
+        "word": "erosion",
+        "context": "Ecologists say the environmental damage is alarming. Overlogging and failure to replant cause widespread soil erosion and loss of wildlife habitat.",
+        "translation": "生态学家表示环境破坏令人警醒，过度采伐和未能补种造成大面积水土流失与野生动物栖息地丧失。",
+        "tatoebaId": 12296973
+      },
+      {
+        "word": "drought",
+        "context": "How does Tom keep his garden thriving during a drought?",
+        "translation": "汤姆在干旱期间是怎么让花园保持生机的？",
+        "tatoebaId": 12767967
+      },
+      {
+        "word": "conservation",
+        "context": "Tom and Mary often discuss the importance of environmental conservation.",
+        "translation": "汤姆和玛丽经常讨论环境保护的重要性。",
+        "tatoebaId": 12768033
+      },
+      {
+        "word": "biodiversity",
+        "context": "Tom and Mary planted native species to support local biodiversity.",
+        "translation": "汤姆和玛丽种下了本地物种，以支持当地的生物多样性。",
+        "tatoebaId": 12768064
+      },
+      {
+        "word": "pollution",
+        "context": "Pollution clouded the skies for weeks.",
+        "translation": "污染连续数周笼罩着天空。",
+        "tatoebaId": 12765000
+      },
+      {
+        "word": "glacier",
+        "context": "The glacier descends from the summit into the White River Valley.",
+        "translation": "这条冰川从山顶延伸而下，进入怀特河谷。",
+        "tatoebaId": 12366729
+      },
+      {
+        "word": "deforestation",
+        "context": "Tom and Mary planted trees to help combat deforestation.",
+        "translation": "汤姆和玛丽种树来帮助对抗森林砍伐。",
+        "tatoebaId": 12767988
+      },
+      {
+        "word": "agriculture",
+        "context": "Tom read about the impact of global warming on agriculture.",
+        "translation": "汤姆读到了全球变暖对农业影响的文章。",
+        "tatoebaId": 12768026
+      },
+      {
+        "word": "fluctuate",
+        "context": "Seasonal ferry tickets fluctuate slightly during holiday weekends.",
+        "translation": "节假日周末的渡轮票量会出现轻微波动。"
+      },
+      {
+        "word": "decline",
+        "context": "Scientists noted the decline in brain cell activation was proportional to the monkeys’ age.",
+        "translation": "科学家注意到脑细胞激活程度的下降与猴子的年龄成正比。",
+        "tatoebaId": 11280143
+      },
+      {
+        "word": "dominate",
+        "context": "Hydro power continues to dominate energy output in northern valleys.",
+        "translation": "水力发电继续在北部河谷地区的能源产出中占据主导地位。"
+      },
+      {
+        "word": "double",
+        "context": "Bicycle commutes can double when protected lanes connect campus gates.",
+        "translation": "当受保护的车道连接起校门时，骑车通勤量可能会翻倍。"
+      },
+      {
+        "word": "constitute",
+        "context": "Irreligious people constitute 13.3 percent of the population of the United States and 10.6 percent of its physician workforce.",
+        "translation": "非宗教人士占美国人口的百分之十三点三，占其医师队伍的百分之十点六。",
+        "tatoebaId": 11923193
+      },
+      {
+        "word": "increase",
+        "context": "Can they increase the volume of trade?",
+        "translation": "他们今年能增加贸易量吗？",
+        "tatoebaId": 12766050
+      },
+      {
+        "word": "differ",
+        "context": "How does Afrikaans differ from Dutch?",
+        "translation": "南非荷兰语与荷兰语有什么不同？",
+        "tatoebaId": 12001360
+      },
+      {
+        "word": "vary",
+        "context": "Garnets vary considerably in chemical composition, but the variation is limited within a certain range.",
+        "translation": "石榴石在化学成分上差异很大，但变化仍局限在一定范围内。",
+        "tatoebaId": 12351522
+      },
+      {
+        "word": "remain",
+        "context": "The stars remain, unchanging and eternal.",
+        "translation": "群星依旧留存，恒定不变。",
+        "tatoebaId": 12769134
+      },
+      {
+        "word": "rank",
+        "context": "Northern bike routes rank highest for shade and smooth paving.",
+        "translation": "北部自行车道在树荫覆盖和平整度方面排名最高。"
+      },
+      {
+        "word": "preserve",
+        "context": "Museum curators work carefully to preserve delicate paper maps.",
+        "translation": "博物馆策展人小心翼翼地保护着脆弱的纸质地图。"
+      },
+      {
+        "word": "restore",
+        "context": "Martha Berryman, the museum's director, says old photos helped to authentically restore the house.",
+        "translation": "博物馆馆长玛莎·贝里曼表示，老照片帮助他们原汁原味地修复了这座房屋。",
+        "tatoebaId": 12134834
+      },
+      {
+        "word": "relocate",
+        "context": "Are you willing to relocate?",
+        "translation": "你愿意搬迁到别处工作吗？",
+        "tatoebaId": 9805626
+      },
+      {
+        "word": "construct",
+        "context": "Local crews plan to construct two timber walkways along the marsh.",
+        "translation": "当地施工队计划沿着沼泽修建两条木质步道。"
+      },
+      {
+        "word": "invest",
+        "context": "Did the company invest enough in cybersecurity?",
+        "translation": "这家公司在网络安全方面的投入足够吗？",
+        "tatoebaId": 12766080
+      },
+      {
+        "word": "contaminate",
+        "context": "David Paige says it is important not to contaminate Mars with a microbe that could spread.",
+        "translation": "戴维·佩奇说，不要用可能扩散的微生物污染火星是很重要的。",
+        "tatoebaId": 11148934
+      },
+      {
+        "word": "conserve",
+        "context": "Tom is growing drought-resistant plants to conserve water.",
+        "translation": "汤姆正在种植耐旱植物来节约用水。",
+        "tatoebaId": 12768061
+      },
+      {
+        "word": "establish",
+        "context": "Will they establish new trade routes soon?",
+        "translation": "他们很快会建立新的贸易路线吗？",
+        "tatoebaId": 12766036
+      },
+      {
+        "word": "consume",
+        "context": "Smart heating controls consume far less gas during mild nights.",
+        "translation": "智能温控在温和的夜晚消耗的燃气要少得多。"
+      },
+      {
+        "word": "promote",
+        "context": "They promote peaceful dialogue.",
+        "translation": "他们积极促进和平对话。",
+        "tatoebaId": 12774874
+      },
+      {
+        "word": "sustainable",
+        "context": "Tom is committed to sustainable gardening practices.",
+        "translation": "汤姆致力于实践可持续的园艺方式。",
+        "tatoebaId": 12767898
+      },
+      {
+        "word": "urban",
+        "context": "She draws inspiration from urban landscapes.",
+        "translation": "她从城市景观中汲取灵感。",
+        "tatoebaId": 12777367
+      },
+      {
+        "word": "rural",
+        "context": "One of my favorite parts of the trip was visiting the rural areas of Bangladesh.",
+        "translation": "这次旅行我最喜欢的部分之一就是探访孟加拉国的乡村地区。",
+        "tatoebaId": 11522248
+      },
+      {
+        "word": "steep",
+        "context": "Tom and Mary climbed a steep mountain trail together.",
+        "translation": "汤姆和玛丽一起爬上了一条陡峭的山间小路。",
+        "tatoebaId": 12764726
+      },
+      {
+        "word": "gradual",
+        "context": "Gradual improvements can be hard to notice, but they're still there.",
+        "translation": "渐进式的改善有时不易察觉，但它们确实正在发生。",
+        "tatoebaId": 10772265
+      },
+      {
+        "word": "dramatic",
+        "context": "But when the test results are broken down by subgroup, the differences are dramatic.",
+        "translation": "但把测试结果按亚组拆分后，差异就显得十分显著了。",
+        "tatoebaId": 11526956
+      },
+      {
+        "word": "domestic",
+        "context": "The cheetah is very closely related to the domestic cat.",
+        "translation": "猎豹与家猫的亲缘关系其实非常密切。",
+        "tatoebaId": 11309260
+      },
+      {
+        "word": "global",
+        "context": "Are global leaders addressing economic inequality?",
+        "translation": "全球领导人是否正在应对经济不平等问题？",
+        "tatoebaId": 12766185
+      },
+      {
+        "word": "accessible",
+        "context": "They focus on making art accessible to all.",
+        "translation": "他们致力于让艺术变得人人都能接触到。",
+        "tatoebaId": 12777376
+      },
+      {
+        "word": "scarce",
+        "context": "Her gaze spoke volumes where words were scarce.",
+        "translation": "在言语匮乏之时，她的目光道出了千言万语。",
+        "tatoebaId": 12769160
+      }
+    ]
   }
 ]

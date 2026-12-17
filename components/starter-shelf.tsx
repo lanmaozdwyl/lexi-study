@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, Coffee, GraduationCap, Leaf, MessagesSquare, Microscope, Plane } from "lucide-react";
+import { ArrowRight, Award, BookOpenCheck, BriefcaseBusiness, Coffee, Globe, GraduationCap, Leaf, Library, MessagesSquare, Microscope, Plane } from "lucide-react";
 import { allStarterWordbooks, starterWordbooks } from "@/lib/starter-wordbooks";
 import styles from "./starter.module.css";
 
 const covers = {
   "daily-life": Coffee, "study-campus": GraduationCap, workplace: BriefcaseBusiness,
   travel: Plane, nature: Leaf, people: MessagesSquare, science: Microscope,
+  cet4: BookOpenCheck, cet6: Award, kaoyan: Library, ielts: Globe,
 };
 
 export function StarterShelf({ compact = false }: { compact?: boolean }) {

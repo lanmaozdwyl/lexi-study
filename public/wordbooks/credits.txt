@@ -1,6 +1,6 @@
 词舟精选词书 · 数据来源与许可
 
-《旅行与住宿》《自然与天气》《情绪与人际》《科研与阅读》
+《旅行与住宿》《自然与天气》《情绪与人际》《科研与阅读》《四级高频》《六级进阶》《考研英语》《雅思学术》
 
 词形与词性选自 Open English Wordnet 2026，由 Open English Wordnet 社区维护，源自 Princeton WordNet。词舟筛选单词、选定义项并重新分组，将词性标记转换为完整英文名称。未收录原词典的英文定义。
 https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition

@@ -28,7 +28,7 @@ for file in (root / "public/wordbooks").glob("*-50.csv"):
             if item["exampleSource"].startswith("Tatoeba CC0 "):
                 sentences[item["exampleSource"].split("/")[-1]] = item["secondContext"]
 
-if len(terms) != 200 or len(sentences) != 135:
+if len(terms) != 400 or len(sentences) != 305:
     raise SystemExit("Unexpected number of selected items")
 with gzip.open(lexicon) as stream:
     for _, element in etree.iterparse(stream):
@@ -45,4 +45,4 @@ with bz2.open(corpus, "rt", encoding="utf-8") as stream:
             del sentences[sid]
 if terms or sentences:
     raise SystemExit(f"Unverified entries: {sorted(terms)} / {list(sentences)}")
-print("Open English Wordnet 2026: 200/200 word + POS pairs. Tatoeba English CC0: 135/135 exact sentence IDs and texts.")
+print("Open English Wordnet 2026: 400/400 word + POS pairs. Tatoeba English CC0: 305/305 exact sentence IDs and texts.")

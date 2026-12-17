@@ -79,6 +79,10 @@ a:nth-of-type(3n + 2) > .cover { background: #e6e8f7; color: #555c90; }
 .shelf a:nth-of-type(5) .cover { background: #e3eed0; color: #42693e; }
 .shelf a:nth-of-type(6) .cover { background: #fae1da; color: #8a4442; }
 .shelf a:nth-of-type(7) .cover { background: #dceeed; color: #236468; }
+.shelf a:nth-of-type(8) .cover { background: #f6ead2; color: #7b5524; }
+.shelf a:nth-of-type(9) .cover { background: #e5e4f7; color: #4c4a8a; }
+.shelf a:nth-of-type(10) .cover { background: #f8e2e4; color: #8c3b4a; }
+.shelf a:nth-of-type(11) .cover { background: #ddeaf8; color: #2b5788; }
 .compact a.more { display: inline-flex; align-items: center; background: none; border: 0; color: var(--green); padding: 4px 0; font-size: 13px; margin-left: auto; }
 .extra { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--line); }
 .extra h3 { margin-bottom: 6px; }
