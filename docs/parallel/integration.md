@@ -3,6 +3,10 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 双平台状态复查
+
+Cloudflare 重新实查成功，仍只有原蓝昴空间项目。Supabase 已显示连接成功，当前工具尚未提供 list_projects，组织、项目列表和免费名额待查。未修改云端。
+
 ### Cloudflare 账号验证 · 接续 51e98f0
 
 用户已完成 Wrangler OAuth。核对 whoami 和 pages project list --json 成功，具备 Pages 写权限，账号内仅有蓝昴空间现有项目。未写入云端。当前 Supabase 连接状态为未连接，未取得实际免费项目名额。接续先核对 Supabase 是否已连接并只读查看组织和活跃项目，再按免费额度部署到两个独立的新项目。无需重复申请仍有效的 Cloudflare 授权。
