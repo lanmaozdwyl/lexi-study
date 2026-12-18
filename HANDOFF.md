@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## M8 · 语境例句、磨耳朵与自带密钥的 AI 私教 · 2026-12-18 UTC
+
+代码 `7ee3248` 在 Cloudflare Pages 的 `cizhou` 项目重新发布成功。原始日志显示先前请求超时，接手时正式站实际是 M7，不能依据历史发布提示确认上线。已复测正式域名 https://cizhou-ag3.pages.dev/listen 和 https://cizhou-ag3.pages.dev/ai-coach 及词典，新包 `b29f6c21` 生效。5 套公网访客流程全部通过。AI 私教需学习者自带密钥，服务端模型仍关闭，未调用真实付费服务。详见[集成记录](docs/parallel/integration.md#m2-018)。
+
 ## 0.18.0 · M7 旗舰前端质感与深浅色精雕 · 2026-12-18
 
 `codex/integration-v0.18`（前端代码提交 `5a0ecdf`，后附公网 `waitMode` 稳定化与文档提交）保持 **0 元/月纯免费架构**，通过四线并行完成全站旗舰级视觉层次、布局缺陷修复与 Obsidian-Forest 深色体系打磨，并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `edb6c560`，预览地址 https://edb6c560.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main` `721b798`）及原有本机预览端口均未改动。

@@ -3,6 +3,14 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-18 · M8 上线接续与后续优化
+
+重试已完成。仅在本次 Wrangler 进程用 Undici 单连接并放宽建连超时，保留默认 TLS 验证。上传 509 个新文件，122 个复用，另有路由、响应头和 Worker。独立生产项目 `cizhou` 返回部署 `b29f6c21`，正式域名 10 条路由、词典元数据和健康检查均 200，关键页面与本地包逐字节一致，`check:public` 通过。Chrome 只读访客回归 M8、M6、M5、M4、Foundation 各通过一轮，包括词条换例句、搭配、词族、磨耳朵切换、未配置私教、阅读及导入。浏览器测试使用模拟语音，不推断真机发音与后台存活。无真实 AI 服务调用和数据库改动。
+
+实数统计来自 256 个词条文件。43,823 个词条中，30,972 个有例句，26,153 个有多条例句，16,366 个有词族，9,181 个有搭配。100,331 条例句引用里有 81,898 条去重后的英文句子，26,209 条引用配有中文翻译。元数据 examples 指有例句的词条数。
+
+在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 接续。工作区起点 `7ee3248`，无未提交文件。初查正式域名 /listen、/ai-coach 仍是 404，Cloudflare 生产列表最新为 M7，旧版例句覆盖词数 16,882。初次重试上传在连接 Cloudflare API 时超时。已核对原发布包 634 个文件、公开联系方式、私密配置隔离及词典与源文件一致性，改用本次进程内的单连接重新上传。后续优先验证正式域名，然后处理弱网查词、文章抽词和无需第三方服务的语境主动输出。不变更账号库和其他项目。
+
 ### 2026-12-18 · M7 旗舰前端质感与深浅色精雕（提交 `5a0ecdf` / 部署 `edb6c560`）
 
 - **四线并行质感升级**：保持 0 元/月纯免费架构与 `app/layout.tsx`、`lib/study-shortcuts-mobile.ts` 零改动，完成四线并行视觉与交互打磨（共 25 个文件，新建 [components/study-companion.tsx](../../components/study-companion.tsx) 与 [study-companion.module.css](../../components/study-companion.module.css)）：（1）全局设计系统升级 `--surface-subtle / --border-subtle / --shadow-card`、Obsidian-Forest 暗色面板与 `inset 0 1px 0 rgba(255,255,255,0.05)` 顶部高光边框、磨砂粘性顶栏、左侧翠绿活动导航条、`tabular-nums` 等宽数字、实体 `<kbd>` 按键帽、[vocabulary-search.tsx](../../components/vocabulary-search.tsx) 键盘提示页脚，并修复显式与系统暗色下 `[class*="scoreNumber"] > span` 直子代匹配；（2）学习室接入零文本纯 SVG `<StudyCompanion />`、将 `<StudyWordTools>` 限为 `resolved` 后按需呈现以去除三重音频栏冗余、升级 Recessed Linear 风格分段 [study-mode-bar.tsx](../../components/study-mode-bar.tsx) 与选项两行省略钳位；（3）[word-detail.tsx](../../components/word-audio/word-detail.tsx) 改为无空白 `.primaryCol` + 吸顶 `.side` 双栏结构并补充 `.posBadge` 与例句左翠绿引线、[vocab-test.tsx](../../components/vocab-test.tsx) 与 [vocab-test.module.css](../../components/vocab-test.module.css) 修复 `.scoreNumber > span` 恢复大号衬线主数字并默认折叠 `> 8` 盲区词、[article-reader.tsx](../../components/article-reader.tsx) 与 [article-reader.module.css](../../components/article-reader.module.css) 将单词与紧邻标点绑定为 `.wordCluster` 消除孤立换行逗号并默认折叠 `> 12` 可学词汇卡；（4）[dashboard.tsx](../../components/dashboard.tsx) 快捷入口升级为图标与副标题启动台、[study-plan.tsx](../../components/study-plan.tsx) 摘要改为结构化元数据行、[wordbook-library.tsx](../../components/wordbook-library.tsx) 适配单书横向 Showcase（`.library-grid-single` / `.library-card-featured`）与双书对称网格（`.library-grid-two`），并统一落地页 Hero / Bento 暗色表面。
