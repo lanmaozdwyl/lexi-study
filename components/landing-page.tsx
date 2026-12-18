@@ -16,6 +16,7 @@ export function LandingPage() {
           <a href="#method">学习方式</a>
           <Link href="/wordbooks">分阶段词书</Link>
           <Link href="/vocab-test">词汇量测试</Link>
+          <Link href="/read">沉浸阅读</Link>
           <Link href="/app">学习工作台</Link>
         </nav>
         <div className="landing-header-actions">
@@ -58,6 +59,7 @@ export function LandingPage() {
             <Link href="/stats#review" prefetch={false}>查看掌握度与到期明细 <ArrowUpRight size={16} /></Link>
           </nav>
           <nav className="landing-tools" aria-label="更多练习与记录">
+            <Link href="/read">分级短文沉浸阅读 <ArrowUpRight size={15} /></Link>
             <Link href="/collection">生词本筛词练习 <ArrowUpRight size={15} /></Link>
             <Link href="/mistakes" prefetch={false}>错题巩固复习 <ArrowUpRight size={15} /></Link>
             <Link href="/account#offline">账号同步与离线管理 <ArrowUpRight size={15} /></Link>

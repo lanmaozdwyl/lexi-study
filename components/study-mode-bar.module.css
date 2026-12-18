@@ -59,6 +59,16 @@
   opacity: 0.92;
 }
 
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+
 .requeueToggle {
   display: inline-flex;
   align-items: center;
@@ -81,6 +91,31 @@
   cursor: pointer;
 }
 
+.retentionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.retentionBtn:hover {
+  border-color: var(--green);
+  background: #dceee0;
+  color: var(--green-dark);
+}
+
 /* Study room mode extensions */
 .kicker {
   flex-wrap: wrap;
@@ -98,6 +133,51 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.comboBadge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1px solid #e4c99b;
+  border-radius: 999px;
+  background: #fbf3e4;
+  color: #8c5a18;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.sentenceHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.sentenceAudioBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #d5e4d7;
+  border-radius: 999px;
+  background: #eef6ef;
+  color: #1c6b4d;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.sentenceAudioBtn:hover {
+  border-color: #1c6b4d;
+  background: #e1efe4;
 }
 
 .clozeSentenceWrap :global(.cloze-sentence) {
@@ -127,6 +207,78 @@
   min-height: 44px;
   padding: 0 18px;
   font-size: 13px;
+}
+
+.spellMask {
+  display: inline-block;
+  max-width: 100%;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(24px, 5.2vw, 36px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.spellForm {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.spellInput {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1.5px solid #cfdcd0;
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.spellInput::placeholder {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+.spellInput:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(28, 107, 77, 0.14);
+}
+
+.spellNotice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #ecd4b4;
+  border-radius: 9px;
+  background: #fdf6ea;
+  color: #8a5b24;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.spellActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spellActions :global(.button) {
+  min-height: 42px;
 }
 
 .flashWrap :global(.flash-actions) {
@@ -202,6 +354,20 @@
   font-weight: 700;
 }
 
+.finishStats {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.finishNotes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
 .finishRetryNote {
   margin: 0 0 14px;
   padding: 7px 14px;
@@ -209,6 +375,21 @@
   border-radius: 999px;
   background: var(--green-soft);
   color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.finishNotes .finishRetryNote {
+  margin: 0;
+}
+
+.finishComboNote {
+  margin: 0;
+  padding: 7px 14px;
+  border: 1px solid #e4c99b;
+  border-radius: 999px;
+  background: #fbf3e4;
+  color: #8c5a18;
   font-size: 12px;
   font-weight: 650;
 }
@@ -225,25 +406,55 @@
   min-width: 0;
 }
 
+@media (max-width: 820px) {
+  .modeBtn,
+  .retentionBtn,
+  .requeueToggle {
+    min-height: 44px;
+  }
+
+  .spellActions :global(.button) {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 620px) {
   .bar {
-    gap: 5px 8px;
+    gap: 6px 8px;
     margin-bottom: 8px;
     padding: 6px 8px;
   }
 
   .modes {
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 100%;
+    width: 100%;
+    gap: 5px;
   }
 
   .modeBtn {
-    min-height: 40px;
-    padding: 0 8px;
+    min-height: 44px;
+    width: 100%;
+    padding: 0 6px;
     font-size: 12px;
+    text-align: center;
+  }
+
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px 8px;
   }
 
   .requeueToggle {
-    min-height: 40px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .retentionBtn {
+    min-height: 44px;
+    padding: 0 10px;
     font-size: 12px;
   }
 
@@ -254,5 +465,177 @@
   .flashWrap :global(.flash-actions) {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .spellActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spellActions :global(.button-primary) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .modeBtn {
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+
+  .retentionBtn {
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .requeueToggle {
+    font-size: 11.5px;
+  }
+}
+
+/* Explicit dark mode overrides */
+:global(:root[data-theme="dark"]) .retentionBtn {
+  background: var(--green-soft);
+  border-color: #2b4e3e;
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .retentionBtn:hover {
+  background: #234234;
+  border-color: var(--green);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .comboBadge,
+:global(:root[data-theme="dark"]) .finishComboNote {
+  background: #362919;
+  border-color: #6b5028;
+  color: #f4d39d;
+}
+
+:global(:root[data-theme="dark"]) .sentenceAudioBtn {
+  background: var(--green-soft);
+  border-color: #2b4e3e;
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .sentenceAudioBtn:hover {
+  background: #234234;
+  border-color: var(--green);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .spellMask {
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .spellForm {
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .spellInput {
+  background: #141d18;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .spellInput::placeholder {
+  color: #7c9084;
+}
+
+:global(:root[data-theme="dark"]) .spellInput:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(71, 179, 131, 0.22);
+}
+
+:global(:root[data-theme="dark"]) .spellNotice {
+  background: #362a1a;
+  border-color: #664e2b;
+  color: #f0d7b1;
+}
+
+:global(:root[data-theme="dark"]) .spellActions :global(.button-soft) {
+  background: var(--green-soft);
+  border-color: #2b4e3e;
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .spellActions :global(.button-quiet) {
+  background: #1c2822;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .retentionBtn {
+    background: var(--green-soft);
+    border-color: #2b4e3e;
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .retentionBtn:hover {
+    background: #234234;
+    border-color: var(--green);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .comboBadge,
+  :global(:root:not([data-theme="light"])) .finishComboNote {
+    background: #362919;
+    border-color: #6b5028;
+    color: #f4d39d;
+  }
+
+  :global(:root:not([data-theme="light"])) .sentenceAudioBtn {
+    background: var(--green-soft);
+    border-color: #2b4e3e;
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .sentenceAudioBtn:hover {
+    background: #234234;
+    border-color: var(--green);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .spellMask {
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .spellForm {
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .spellInput {
+    background: #141d18;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .spellInput::placeholder {
+    color: #7c9084;
+  }
+
+  :global(:root:not([data-theme="light"])) .spellInput:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(71, 179, 131, 0.22);
+  }
+
+  :global(:root:not([data-theme="light"])) .spellNotice {
+    background: #362a1a;
+    border-color: #664e2b;
+    color: #f0d7b1;
+  }
+
+  :global(:root:not([data-theme="light"])) .spellActions :global(.button-soft) {
+    background: var(--green-soft);
+    border-color: #2b4e3e;
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .spellActions :global(.button-quiet) {
+    background: #1c2822;
+    border-color: var(--line);
+    color: var(--ink);
   }
 }

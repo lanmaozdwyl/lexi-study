@@ -10,6 +10,7 @@ import { catalogBooks, catalogWords, getCatalogVersion, subscribeCatalog } from 
 import { addImportedBook } from "./sync-engine.ts";
 import type { ImportedBook } from "./wordbook-import.ts";
 import { applyAnswer, createProgress, normalizeProgress, type ReviewRating, type StudyProgress } from "./study-engine.ts";
+import { getRetentionFactor, readRetentionTarget } from "./retention-target.ts";
 
 const STORAGE_KEY = "lexi-study-progress-v2";
 const LEGACY_KEY = "lexi-study-progress-v1";
@@ -96,7 +97,15 @@ export function recordAnswer(wordId: string, choiceIndex: number, rating?: Revie
     queueOperation({ ...operationBase(), type: "answer", wordId, choiceIndex, ...(rating ? { rating } : {}) });
     return readProgress().words[wordId];
   }
-  const next = applyAnswer(readProgress(), wordId, choiceIndex === answerIndex, new Date(), undefined, rating);
+  const next = applyAnswer(
+    readProgress(),
+    wordId,
+    choiceIndex === answerIndex,
+    new Date(),
+    undefined,
+    rating,
+    getRetentionFactor(readRetentionTarget()),
+  );
   saveProgress(next);
   return next.words[wordId];
 }

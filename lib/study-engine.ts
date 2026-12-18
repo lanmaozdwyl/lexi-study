@@ -72,7 +72,9 @@ export function computeAdaptiveReview(
   correct: boolean,
   now: Date,
   explicitRating?: ReviewRating,
+  retentionFactor = 1,
 ): { stage: number; dueAt: string; mistaken: boolean; stability: number; difficulty: number; rating: ReviewRating } {
+  const factor = clamp(Number.isFinite(retentionFactor) ? retentionFactor : 1, 0.65, 1.4);
   const rating: ReviewRating = !correct ? "again" : explicitRating && explicitRating !== "again" ? explicitRating : "good";
   const prevStability = previous?.stability ?? (previous ? Math.max(0.5, LEGACY_REVIEW_DAYS[clamp(previous.stage, 0, LEGACY_REVIEW_DAYS.length - 1)] || 0.5) : 0);
   const prevDifficulty = previous?.difficulty ?? (previous?.mistaken ? 6.5 : 5);
@@ -108,15 +110,35 @@ export function computeAdaptiveReview(
 
   let days: number;
   if (!previous || prevStability < 0.8) {
-    days = rating === "hard" ? 0.5 : rating === "easy" ? 3 : 1;
+    if (factor === 1) {
+      days = rating === "hard" ? 0.5 : rating === "easy" ? 3 : 1;
+    } else {
+      days =
+        rating === "hard"
+          ? factor < 0.85
+            ? 0.5
+            : factor > 1.15
+              ? 0.75
+              : 0.5
+          : rating === "easy"
+            ? Math.max(2, Math.round(3 * factor))
+            : factor <= 0.85
+              ? 1
+              : factor >= 1.15
+                ? 2
+                : 1;
+    }
   } else {
     const elapsedDays = Math.max(0, (now.getTime() - Date.parse(previous.lastAnsweredAt)) / DAY);
     const retrievability = Math.exp(Math.log(0.9) * (elapsedDays / Math.max(0.5, prevStability)));
     const difficultyFactor = 1.15 - (nextDifficulty - 5) * 0.05; // 0.90 .. 1.35
     const overdueBonus = 1 + 0.35 * clamp(1 - retrievability, 0, 1);
     const multiplier = rating === "hard" ? 1.25 : rating === "easy" ? 2.65 : 2.1;
-    const rawDays = prevStability * multiplier * clamp(difficultyFactor, 0.85, 1.35) * overdueBonus;
-    days = rating === "hard" ? clamp(rawDays, 0.5, 14) : clamp(rawDays, prevStability + 1, 180);
+    const rawDays = prevStability * multiplier * clamp(difficultyFactor, 0.85, 1.35) * overdueBonus * factor;
+    days =
+      rating === "hard"
+        ? clamp(rawDays, 0.5, 14)
+        : clamp(rawDays, Math.max(1, prevStability + (factor < 1 ? 0.5 : 1)), 180);
   }
 
   const roundedDays = days < 1 ? 0.5 : Math.round(days);
@@ -238,10 +260,11 @@ export function applyAnswer(
   now = new Date(),
   activityDay = dateKey(now),
   explicitRating?: ReviewRating,
+  retentionFactor = 1,
 ): StudyProgress {
   if (!isOfficialWordId(wordId) && !catalogWords(progress).some((word) => word.id === wordId)) return progress;
   const previous = progress.words[wordId];
-  const scheduled = computeAdaptiveReview(previous, correct, now, explicitRating);
+  const scheduled = computeAdaptiveReview(previous, correct, now, explicitRating, retentionFactor);
   const schedule = previous && Date.parse(previous.lastAnsweredAt) > now.getTime()
     ? {
         stage: previous.stage,

@@ -66,9 +66,9 @@ export function BentoShowcase() {
             </span>
             <span className={styles.itemKicker}>02 · PRACTICE</span>
           </div>
-          <h3 className={styles.itemTitle}>5 种练习题型 + 错词重测</h3>
+          <h3 className={styles.itemTitle}>6 种练习题型 + 错词重测</h3>
           <p className={styles.itemDesc}>
-            覆盖语境猜词、例句填空、看中选英、听音辨义与极速刷词五种题型，自动触发错词本轮重测，当场巩固易错词。
+            覆盖语境猜词、例句填空、看中选英、听音辨义、拼写填空与极速刷词六种题型，自动触发错词本轮重测，当场巩固易错词。
           </p>
         </div>
         <div className={`${styles.itemVisual} ${styles.chipRow}`} aria-hidden="true">
@@ -76,6 +76,7 @@ export function BentoShowcase() {
           <span className={styles.chip}>例句填空</span>
           <span className={styles.chip}>看中选英</span>
           <span className={styles.chip}>听音辨义</span>
+          <span className={styles.chip}>拼写填空</span>
           <span className={styles.chip}>极速刷词</span>
         </div>
       </article>
@@ -105,20 +106,20 @@ export function BentoShowcase() {
             <span className={`${styles.iconBadge} ${styles.iconSage}`} aria-hidden="true">
               <FileText size={19} />
             </span>
-            <span className={styles.itemKicker}>04 · SMART IMPORT</span>
+            <span className={styles.itemKicker}>04 · IMMERSIVE READING</span>
           </div>
-          <h3 className={styles.itemTitle}>文章粘贴提词 · 自建词表</h3>
+          <h3 className={styles.itemTitle}>沉浸阅读 · 文章提词建书</h3>
           <p className={styles.itemDesc}>
-            粘贴英文短文或个人词单，自动分词去重并匹配总词库释义与例句，一键生成你的专属词书。
+            内置精选分级短文与自贴文本阅读器，即时高亮当前词书生词与错词并支持点词即查，一键抽词生成专属词书直接开练。
           </p>
         </div>
         <div className={styles.itemVisual} aria-hidden="true">
           <div className={styles.flowStrip}>
-            <span>粘贴英文短文</span>
+            <span>分级短文高亮</span>
             <span className={styles.flowArrow}>→</span>
-            <span>自动分词匹配</span>
+            <span>点词即时查</span>
             <span className={styles.flowArrow}>→</span>
-            <span>生成专属词书</span>
+            <span>一键抽词成书</span>
           </div>
         </div>
       </article>

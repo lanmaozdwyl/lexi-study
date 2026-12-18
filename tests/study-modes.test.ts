@@ -3,8 +3,11 @@ import test from "node:test";
 import type { WordItem } from "../lib/study-data.ts";
 import {
   buildEnglishOptions,
+  buildSpellHint,
   insertRequeueItem,
+  isSpellMatch,
   maskWordInSentence,
+  normalizeSpellInput,
   REQUEUE_STORAGE_KEY,
   STUDY_EXERCISE_MODES,
   STUDY_MODE_STORAGE_KEY,
@@ -31,7 +34,7 @@ function makeWord(
   };
 }
 
-test("study mode constants expose expected keys and 5 exercise modes", () => {
+test("study mode constants expose expected keys and 6 exercise modes", () => {
   assert.equal(STUDY_MODE_STORAGE_KEY, "lexi-study-exercise-mode-v1");
   assert.equal(REQUEUE_STORAGE_KEY, "lexi-study-requeue-v1");
   assert.deepEqual(
@@ -42,6 +45,7 @@ test("study mode constants expose expected keys and 5 exercise modes", () => {
       ["zh-to-en", "看中选英"],
       ["listen", "听音辨义"],
       ["flash", "极速刷词"],
+      ["spell", "拼写填空"],
     ],
   );
   for (const item of STUDY_EXERCISE_MODES) {
@@ -216,4 +220,39 @@ test("insertRequeueItem inserts at currentIndex + 3, clamps to end, caps retries
   assert.equal(twice.length, 7);
   assert.equal(twice[5].word.id, "w1");
   assert.equal(twice[5].isRetry, true);
+});
+
+test("normalizeSpellInput trims, normalizes curly apostrophes, collapses whitespace, and lowercases", () => {
+  assert.equal(normalizeSpellInput("  ReSilienT  "), "resilient");
+  assert.equal(normalizeSpellInput("  It’s   ‘well\tknown’ \n "), "it's 'well known'");
+  assert.equal(normalizeSpellInput("   \t\n  "), "");
+  assert.equal(normalizeSpellInput("don’t"), "don't");
+});
+
+test("isSpellMatch matches normalized non-empty input against target", () => {
+  assert.equal(isSpellMatch("  ALLOCATE ", "allocate"), true);
+  assert.equal(isSpellMatch("don’t", "don't"), true);
+  assert.equal(isSpellMatch("  ice   cream ", "ice cream"), true);
+  assert.equal(isSpellMatch("", "allocate"), false);
+  assert.equal(isSpellMatch("   ", ""), false);
+  assert.equal(isSpellMatch("allocat", "allocate"), false);
+});
+
+test("buildSpellHint clamps revealedCount and preserves hyphens, apostrophes, and spaces cleanly", () => {
+  assert.equal(buildSpellHint("resilient", 0), "_ _ _ _ _ _ _ _ _");
+  assert.equal(buildSpellHint("resilient", -3), "_ _ _ _ _ _ _ _ _");
+  assert.equal(buildSpellHint("resilient", 2), "r e _ _ _ _ _ _ _");
+  assert.equal(buildSpellHint("resilient", 99), "r e s i l i e n t");
+  assert.equal(buildSpellHint("resilient", Number.NaN), "_ _ _ _ _ _ _ _ _");
+
+  assert.equal(buildSpellHint("well-known", 2), "w e _ _ - _ _ _ _ _");
+  assert.equal(buildSpellHint("well-known", 4), "w e l l - _ _ _ _ _");
+  assert.equal(buildSpellHint("well-known", 5), "w e l l - k _ _ _ _");
+
+  assert.equal(buildSpellHint("don't", 2), "d o _ ' _");
+  assert.equal(buildSpellHint("don’t", 3), "d o n ' _");
+
+  assert.equal(buildSpellHint("ice cream", 2), "i c _   _ _ _ _ _");
+  assert.equal(buildSpellHint("ice cream", 4), "i c e   c _ _ _ _");
+  assert.equal(buildSpellHint("   ", 2), "");
 });

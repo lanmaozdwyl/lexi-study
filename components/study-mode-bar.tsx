@@ -1,7 +1,17 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { STUDY_EXERCISE_MODES, type StudyExerciseMode } from "@/lib/study-modes";
+import {
+  readRetentionTarget,
+  RETENTION_PRESETS,
+  saveRetentionTarget,
+  subscribeRetentionTarget,
+  type RetentionTarget,
+} from "@/lib/retention-target";
 import styles from "./study-mode-bar.module.css";
+
+const RETENTION_ORDER: readonly RetentionTarget[] = ["relaxed", "standard", "intensive"];
 
 export function StudyModeBar({
   mode,
@@ -16,6 +26,29 @@ export function StudyModeBar({
   onRequeueChange: (enabled: boolean) => void;
   disabled?: boolean;
 }) {
+  const retentionTarget = useSyncExternalStore(
+    subscribeRetentionTarget,
+    readRetentionTarget,
+    () => "standard" as RetentionTarget,
+  );
+  const activePreset =
+    RETENTION_PRESETS.find((item) => item.id === retentionTarget) ??
+    RETENTION_PRESETS[1] ??
+    RETENTION_PRESETS[0] ?? {
+      id: "standard" as RetentionTarget,
+      label: "标准记忆",
+      shortLabel: "90%",
+      percent: 90,
+      factor: 1,
+      hint: "平衡记忆巩固与复习负荷",
+    };
+
+  const handleCycleRetention = () => {
+    const idx = RETENTION_ORDER.indexOf(retentionTarget);
+    const next = RETENTION_ORDER[(idx + 1) % RETENTION_ORDER.length];
+    saveRetentionTarget(next);
+  };
+
   return (
     <div className={styles.bar}>
       <div className={styles.modes} role="radiogroup" aria-label="练习题型">
@@ -37,15 +70,26 @@ export function StudyModeBar({
           );
         })}
       </div>
-      <label className={styles.requeueToggle}>
-        <input
-          type="checkbox"
-          aria-label="错词本轮重测"
-          checked={requeueEnabled}
-          onChange={(e) => onRequeueChange(e.target.checked)}
-        />
-        <span>错词本轮重测</span>
-      </label>
+      <div className={styles.controls}>
+        <label className={styles.requeueToggle}>
+          <input
+            type="checkbox"
+            aria-label="错词本轮重测"
+            checked={requeueEnabled}
+            onChange={(e) => onRequeueChange(e.target.checked)}
+          />
+          <span>错词本轮重测</span>
+        </label>
+        <button
+          type="button"
+          className={styles.retentionBtn}
+          aria-label="切换目标记忆率"
+          title={`${activePreset.label}：${activePreset.hint}（点击切换）`}
+          onClick={handleCycleRetention}
+        >
+          记忆率 {activePreset.shortLabel}
+        </button>
+      </div>
     </div>
   );
 }

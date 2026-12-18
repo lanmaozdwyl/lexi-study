@@ -1,7 +1,7 @@
 import { fnv1a32 } from "./official-catalog.ts";
 import type { WordItem } from "./study-data.ts";
 
-export type StudyExerciseMode = "context" | "cloze" | "zh-to-en" | "listen" | "flash";
+export type StudyExerciseMode = "context" | "cloze" | "zh-to-en" | "listen" | "flash" | "spell";
 
 export const STUDY_MODE_STORAGE_KEY = "lexi-study-exercise-mode-v1";
 export const REQUEUE_STORAGE_KEY = "lexi-study-requeue-v1";
@@ -12,6 +12,7 @@ export const STUDY_EXERCISE_MODES: readonly { id: StudyExerciseMode; label: stri
   { id: "zh-to-en", label: "看中选英", hint: "看中文释义反向匹配对应英文单词" },
   { id: "listen", label: "听音辨义", hint: "先听单词发音再辨别中文释义" },
   { id: "flash", label: "极速刷词", hint: "快速自评掌握程度，极速推进刷词节奏" },
+  { id: "spell", label: "拼写填空", hint: "结合挖空例句与中文释义，键盘拼写目标英文单词" },
 ];
 
 const FALLBACK_DISTRACTORS: readonly string[] = [
@@ -174,4 +175,47 @@ export function insertRequeueItem<T extends { word: WordItem; isRetry?: boolean 
   }
   const insertAt = Math.max(0, Math.min(queue.length, currentIndex + 3));
   return [...queue.slice(0, insertAt), { word, isRetry: true } as T, ...queue.slice(insertAt)];
+}
+
+/** Normalizes keyboard spelling input by straightening apostrophes, trimming, collapsing spaces, and lowercasing. */
+export function normalizeSpellInput(raw: string): string {
+  return raw.replace(/[’‘]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/** Returns true when normalized non-empty input matches the normalized target word. */
+export function isSpellMatch(input: string, target: string): boolean {
+  const normalizedInput = normalizeSpellInput(input);
+  const normalizedTarget = normalizeSpellInput(target);
+  return normalizedInput !== "" && normalizedInput === normalizedTarget;
+}
+
+/** Builds a spaced spelling hint revealing the first `revealedCount` letters and preserving hyphens/apostrophes/spaces. */
+export function buildSpellHint(target: string, revealedCount: number): string {
+  const cleaned = target.replace(/[’‘]/g, "'").trim().replace(/\s+/g, " ");
+  if (!cleaned) return "";
+
+  let letterCount = 0;
+  for (const ch of cleaned) {
+    if (/[a-zA-Z]/.test(ch)) letterCount++;
+  }
+
+  const rawCount = Number.isNaN(revealedCount) ? 0 : Math.floor(revealedCount);
+  const clamped = Math.max(0, Math.min(letterCount, rawCount));
+
+  let seenLetters = 0;
+  return cleaned
+    .split(" ")
+    .map((segment) => {
+      const tokens: string[] = [];
+      for (const ch of segment) {
+        if (/[a-zA-Z]/.test(ch)) {
+          tokens.push(seenLetters < clamped ? ch : "_");
+          seenLetters++;
+        } else {
+          tokens.push(ch);
+        }
+      }
+      return tokens.join(" ");
+    })
+    .join("   ");
 }

@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import {
+  readRetentionTarget,
+  RETENTION_PRESETS,
+  saveRetentionTarget,
+  subscribeRetentionTarget,
+  type RetentionTarget,
+} from "@/lib/retention-target";
 import { dateKey, getStudyQueue, type StudyProgress } from "@/lib/study-engine";
 import { reviewPlan, studyAction } from "@/lib/study-insights";
 import { defaultPlan, dueWords, newWordsOn, reviewPriority, type PlanSettings } from "@/lib/study-planner";
@@ -16,6 +23,18 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
   const [review, setReview] = useState(String(plan.reviewLimit ?? ""));
   const [order, setOrder] = useState(plan.order);
   const [strategy, setStrategy] = useState(plan.strategy);
+  const currentRetention = useSyncExternalStore(
+    subscribeRetentionTarget,
+    readRetentionTarget,
+    () => "standard" as RetentionTarget,
+  );
+  const [retention, setRetention] = useState<RetentionTarget>(currentRetention);
+  const [syncedRetention, setSyncedRetention] = useState<RetentionTarget>(currentRetention);
+  if (currentRetention !== syncedRetention) {
+    setSyncedRetention(currentRetention);
+    setRetention(currentRetention);
+  }
+  const selectedRetention = RETENTION_PRESETS.find((preset) => preset.id === retention) ?? RETENTION_PRESETS[1];
   const [error, setError] = useState("");
   const draft = { newLimit: fresh ? Number(fresh) : null, reviewLimit: review ? Number(review) : null, order, strategy };
   const preview = getStudyQueue({ ...progress, dailyGoal: Number(goal), studyPlan: { ...draft, updatedAt: now.toISOString() } }, "learn", now);
@@ -24,6 +43,9 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
   function save(form: HTMLFormElement, restore = false) {
     try {
       saveStudyPlan(restore ? defaultPlan : draft, restore ? 6 : Number(goal), owner, restore);
+      const nextRetention: RetentionTarget = restore ? "standard" : retention;
+      saveRetentionTarget(nextRetention);
+      setRetention(nextRetention);
       setError("");
       form.closest("details")?.removeAttribute("open");
     } catch (cause) { setError((cause as Error).message); }
@@ -50,6 +72,12 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
         <option value="due">到期先后</option><option value="priority">重点优先</option>
       </select></label>
       <p>{strategy === "priority" ? "只排已到期的词。按逾期分钟排序，错题加 60 分，练过不超过 2 次再加 15 分。排期不变。" : "沿用原顺序，先练最早到期的词。"}</p>
+      <label>目标记忆率<select value={retention} onChange={event => setRetention(event.target.value as RetentionTarget)}>
+        {RETENTION_PRESETS.map(preset => (
+          <option key={preset.id} value={preset.id}>{preset.label}</option>
+        ))}
+      </select></label>
+      <p>{selectedRetention.hint}</p>
       <output aria-live="polite">{preview.length ? "下一轮 · 复习 " + (preview.length - count) + " 词，新学 " + count + " 词" : "当前词书暂无计划内题目"}</output>
       {error && <p role="alert">{error}</p>}
       <div>

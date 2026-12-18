@@ -6,13 +6,15 @@ import { InteractiveSentence } from "./inline-word-lookup";
 import { StudyWordTools } from "./word-tools";
 import { RecallPractice } from "./recall-practice";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, Maximize2, Minimize2, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { StudyModeBar } from "./study-mode-bar";
 import modeStyles from "./study-mode-bar.module.css";
 import {
   buildEnglishOptions,
+  buildSpellHint,
   insertRequeueItem,
+  isSpellMatch,
   maskWordInSentence,
   REQUEUE_STORAGE_KEY,
   STUDY_EXERCISE_MODES,
@@ -63,10 +65,113 @@ const kickerLabels: Record<StudyExerciseMode, string> = {
   "zh-to-en": "看中选英",
   listen: "听音辨义",
   flash: "极速刷词",
+  spell: "拼写填空",
 };
 type QueueEntry = { word: WordItem; isRetry?: boolean };
 
+let activeSentenceCleanup: ((notify?: boolean) => void) | null = null;
+
+function stopStudySentence(notify = true) {
+  const current = activeSentenceCleanup;
+  activeSentenceCleanup = null;
+  current?.(notify);
+}
+
+function playStudySentence(sentence: string, accent: Accent, onEnd?: () => void): boolean {
+  const text = sentence.trim();
+  if (!text) {
+    onEnd?.();
+    return false;
+  }
+  stopStudySentence(true);
+  try {
+    const engine = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    if (
+      !engine ||
+      typeof window.SpeechSynthesisUtterance !== "function" ||
+      typeof engine.speak !== "function"
+    ) {
+      onEnd?.();
+      return false;
+    }
+    const voices = typeof engine.getVoices === "function" ? engine.getVoices() : [];
+    const voice = selectVoice(localEnglish(voices), accent);
+    if (typeof engine.cancel === "function") {
+      engine.cancel();
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (voice) {
+      utterance.lang = voice.lang;
+      try {
+        utterance.voice = voice;
+      } catch {
+        // Mocked or cross-realm voice objects may not be native SpeechSynthesisVoice instances
+      }
+    } else {
+      utterance.lang = accent;
+    }
+    utterance.rate = 0.95;
+
+    let done = false;
+    let fallbackTimer: number | undefined;
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (fallbackTimer !== undefined) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = undefined;
+      }
+      utterance.onend = null;
+      utterance.onerror = null;
+      if (activeSentenceCleanup === cleanup) {
+        activeSentenceCleanup = null;
+      }
+      onEnd?.();
+    };
+
+    const cleanup = (notify = true) => {
+      if (done) return;
+      done = true;
+      if (fallbackTimer !== undefined) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = undefined;
+      }
+      utterance.onend = null;
+      utterance.onerror = null;
+      if (activeSentenceCleanup === cleanup) {
+        activeSentenceCleanup = null;
+      }
+      try {
+        if (typeof engine.cancel === "function") engine.cancel();
+      } catch {
+        // Ignore disconnected speech engine
+      }
+      if (notify) onEnd?.();
+    };
+
+    activeSentenceCleanup = cleanup;
+    utterance.onend = finish;
+    utterance.onerror = finish;
+
+    const estimatedMs = Math.min(30_000, Math.max(6_000, text.length * 140));
+    fallbackTimer = window.setTimeout(finish, estimatedMs);
+
+    engine.speak(utterance);
+    return true;
+  } catch {
+    onEnd?.();
+    return false;
+  }
+}
+
+function countSpellLetters(text: string): number {
+  return (text.match(/[a-zA-Z]/g) ?? []).length || Math.max(1, text.length);
+}
+
 function playStudyWord(text: string, accent: Accent, source: AudioSource = "local") {
+  stopStudySentence(true);
   try {
     const engine = typeof window !== "undefined" ? window.speechSynthesis : undefined;
     const voice = engine && typeof engine.getVoices === "function"
@@ -96,12 +201,22 @@ export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: s
   const sync = useAccountSync();
   const { bfcacheId } = useRouter();
   const [round, setRound] = useState(0);
+  const [sessionModeState, setSessionModeState] = useState<{ base: StudyMode; current: StudyMode }>({
+    base: mode,
+    current: mode,
+  });
+  const activeMode = sessionModeState.base === mode ? sessionModeState.current : mode;
+
+  const handleContinueMore = useCallback(() => {
+    setSessionModeState({ base: mode, current: "extra" });
+    setRound((value) => value + 1);
+  }, [mode]);
 
   const bookToLoad = !initialWordId && isOfficialBookId(progress.activeWordbook) ? progress.activeWordbook : undefined;
   const bookState = useOfficialBook(bookToLoad);
   const idsToEnsure = initialWordId
     ? [initialWordId]
-    : mode === "mistakes" || mode === "review-all" || mode === "review"
+    : activeMode === "mistakes" || activeMode === "review-all" || activeMode === "review"
       ? Object.keys(progress.words)
       : [];
   const wordsLoading = useEnsureOfficialWords(idsToEnsure);
@@ -126,7 +241,7 @@ export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: s
     }
   } else {
     const activeNeedsLoad = isOfficialBookId(progress.activeWordbook) && !getLoadedOfficialWords(progress.activeWordbook) && bookState.loading;
-    const progressNeedsLoad = (mode === "mistakes" || mode === "review-all")
+    const progressNeedsLoad = (activeMode === "mistakes" || activeMode === "review-all")
       && Object.keys(progress.words).some((id) => isOfficialWordId(id) && !getLoadedOfficialWord(id))
       && wordsLoading;
     if (activeNeedsLoad || progressNeedsLoad) {
@@ -145,12 +260,13 @@ export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: s
 
   return (
     <StudySession
-      key={`${round}-${bfcacheId}-${sync.account?.id ?? "guest"}-${mode}-${initialWordId ?? progress.activeWordbook}`}
+      key={`${round}-${bfcacheId}-${sync.account?.id ?? "guest"}-${activeMode}-${initialWordId ?? progress.activeWordbook}`}
       initialProgress={progress}
       initialWordId={initialWordId}
-      mode={mode}
+      mode={activeMode}
       signedIn={Boolean(sync.account)}
       onNextRound={() => setRound((value) => value + 1)}
+      onContinueMore={handleContinueMore}
     />
   );
 }
@@ -161,12 +277,14 @@ function StudySession({
   mode,
   signedIn,
   onNextRound,
+  onContinueMore,
 }: {
   initialProgress: StudyProgress;
   initialWordId?: string;
   mode: StudyMode;
   signedIn: boolean;
   onNextRound: () => void;
+  onContinueMore?: () => void;
 }) {
   // Freeze this round's queue: saving an answer must not remove the current card.
   const [queue, setQueue] = useState<QueueEntry[]>(() =>
@@ -205,6 +323,13 @@ function StudySession({
   const [retriedPassed, setRetriedPassed] = useState(0);
   const [dueAt, setDueAt] = useState("");
   const [stability, setStability] = useState<number | undefined>(undefined);
+  const [spellInput, setSpellInput] = useState("");
+  const [spellHintsUsed, setSpellHintsUsed] = useState(1);
+  const [spellAttempts, setSpellAttempts] = useState(0);
+  const [spellNotice, setSpellNotice] = useState("");
+  const [speakingSentence, setSpeakingSentence] = useState(false);
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
   const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(AUTO_SPEAK_KEY) === "1";
@@ -223,7 +348,10 @@ function StudySession({
   const focusMode = useSyncExternalStore(subscribeFocusMode, readFocusMode, () => false);
   const soundFxEnabled = useSyncExternalStore(subscribeSoundFx, readSoundFxEnabled, () => true);
 
-  useEffect(() => () => setFocusMode(false), []);
+  useEffect(() => () => {
+    setFocusMode(false);
+    stopStudySentence(false);
+  }, []);
 
   useEffect(() => {
     if (finished) {
@@ -232,6 +360,7 @@ function StudySession({
   }, [finished]);
 
   const locked = useRef(false);
+  const spellInputRef = useRef<HTMLInputElement>(null);
   const currentItem = queue[index];
   const word = currentItem?.word;
   const isRetryCard = currentItem?.isRetry === true;
@@ -251,7 +380,9 @@ function StudySession({
     [word, englishPool],
   );
   const unavailable = !!word && !englishPool.some((item) => item.id === word.id);
-  const clozeState = word && exerciseMode === "cloze" ? maskWordInSentence(word.context, word.word) : null;
+  const maskedSentenceState = word && (exerciseMode === "cloze" || exerciseMode === "spell")
+    ? maskWordInSentence(word.context, word.word)
+    : null;
 
   useEffect(() => {
     if (!word || finished || resolved) return;
@@ -260,8 +391,28 @@ function StudySession({
     playStudyWord(word.word, accent, audioSource);
   }, [word, autoSpeak, exerciseMode, accent, audioSource, finished, resolved]);
 
+  const speakCurrentSentence = useCallback(() => {
+    if (!word?.context) return;
+    let settled = false;
+    const started = playStudySentence(word.context, accent, () => {
+      settled = true;
+      setSpeakingSentence(false);
+    });
+    if (started && !settled) {
+      setSpeakingSentence(true);
+    } else {
+      setSpeakingSentence(false);
+    }
+  }, [word, accent]);
+
   const handleExerciseModeChange = (nextMode: StudyExerciseMode) => {
     if (resolved) return;
+    stopStudySentence(false);
+    setSpeakingSentence(false);
+    setSpellInput("");
+    setSpellHintsUsed(1);
+    setSpellAttempts(0);
+    setSpellNotice("");
     setExerciseMode(nextMode);
     try {
       window.localStorage.setItem(STUDY_MODE_STORAGE_KEY, nextMode);
@@ -322,6 +473,13 @@ function StudySession({
       const isCorrect = answerIndex === word.answerIndex;
       setRatingUsed(rating ?? (isCorrect ? "good" : "again"));
       setSelected(answerIndex);
+      if (isCorrect) {
+        const nextCombo = combo + 1;
+        setCombo(nextCombo);
+        setBestCombo((best) => Math.max(best, nextCombo));
+      } else {
+        setCombo(0);
+      }
       playSoundEffect(isCorrect ? "correct" : "wrong");
 
       if (isRetryCard) {
@@ -339,11 +497,13 @@ function StudySession({
         setQueue((current) => insertRequeueItem(current, index, word, 1));
       }
     },
-    [word, finished, unavailable, isRetryCard, requeueEnabled, initialWordId, index],
+    [word, finished, unavailable, isRetryCard, requeueEnabled, initialWordId, index, combo],
   );
 
   const next = useCallback(() => {
     if (!locked.current) return;
+    stopStudySentence(false);
+    setSpeakingSentence(false);
     if (index + 1 >= queue.length) {
       playSoundEffect("complete");
       setFinished(true);
@@ -355,7 +515,49 @@ function StudySession({
     setRatingUsed(null);
     setDueAt("");
     setStability(undefined);
+    setSpellInput("");
+    setSpellHintsUsed(1);
+    setSpellAttempts(0);
+    setSpellNotice("");
   }, [index, queue.length]);
+
+  const handleRevealLetter = () => {
+    if (!word || resolved) return;
+    const maxHints = countSpellLetters(word.word);
+    if (spellHintsUsed >= maxHints) {
+      setSpellNotice("已展示全部字母线索，请直接输入或点击看答案。");
+    } else {
+      setSpellHintsUsed((current) => Math.min(maxHints, current + 1));
+      setSpellNotice("");
+    }
+    spellInputRef.current?.focus();
+  };
+
+  const handleSpellSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!word || resolved || finished || unavailable) return;
+    if (!spellInput.trim()) {
+      setSpellNotice("请先输入英文单词拼写。");
+      spellInputRef.current?.focus();
+      return;
+    }
+    if (isSpellMatch(spellInput, word.word)) {
+      setSpellNotice("");
+      choose(word.answerIndex, spellHintsUsed > 1 || spellAttempts > 0 ? "hard" : "good");
+      return;
+    }
+    if (spellAttempts === 0) {
+      const maxHints = countSpellLetters(word.word);
+      setSpellAttempts(1);
+      setSpellHintsUsed((current) => Math.min(maxHints, current + 1));
+      playSoundEffect("wrong");
+      setSpellNotice("拼写还有偏差，已多提示 1 个字母，可再试一次或看答案。");
+      spellInputRef.current?.focus();
+      return;
+    }
+    setSpellNotice("");
+    choose((word.answerIndex + 1) % 4, "again");
+  };
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -407,31 +609,40 @@ function StudySession({
           if (event.key === "4") {
             return;
           }
-        } else if (/^[1-4]$/.test(event.key)) {
-          event.preventDefault();
-          if (exerciseMode === "cloze" || exerciseMode === "zh-to-en") {
-            const option = englishOptions[Number(event.key) - 1];
-            if (option) choose(option.choiceIndex);
-          } else {
-            choose(choiceOrder(word.id)[Number(event.key) - 1]);
+        } else if (exerciseMode !== "spell") {
+          if (/^[1-4]$/.test(event.key)) {
+            event.preventDefault();
+            if (exerciseMode === "cloze" || exerciseMode === "zh-to-en") {
+              const option = englishOptions[Number(event.key) - 1];
+              if (option) choose(option.choiceIndex);
+            } else {
+              choose(choiceOrder(word.id)[Number(event.key) - 1]);
+            }
+            return;
           }
-          return;
-        } else if (event.key === "5") {
-          event.preventDefault();
-          choose((word.answerIndex + 1) % 4, "again");
-          return;
-        }
-
-        if (event.key.toLowerCase() === "e") {
-          event.preventDefault();
-          choose(word.answerIndex, "easy");
-          return;
+          if (event.key === "5") {
+            event.preventDefault();
+            choose((word.answerIndex + 1) % 4, "again");
+            return;
+          }
+          if (event.key.toLowerCase() === "e") {
+            event.preventDefault();
+            choose(word.answerIndex, "easy");
+            return;
+          }
         }
       }
 
       if (event.key.toLowerCase() === "r" && word && (exerciseMode !== "zh-to-en" || resolved)) {
         event.preventDefault();
         playStudyWord(word.word, accent, audioSource);
+      } else if (
+        event.key.toLowerCase() === "s" &&
+        word &&
+        (exerciseMode === "context" || exerciseMode === "flash" || resolved)
+      ) {
+        event.preventDefault();
+        speakCurrentSentence();
       } else if (resolved && event.key === "Enter") {
         event.preventDefault();
         next();
@@ -439,7 +650,7 @@ function StudySession({
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [choose, next, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
+  }, [choose, next, speakCurrentSentence, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
 
   if (unavailable || (initialWordId && !word)) {
     return (
@@ -495,6 +706,10 @@ function StudySession({
     const nextMode = mode === "review" && dueWords(initialProgress, now).length ? "review" : "review-all";
     const batch = getStudyQueue(initialProgress, nextMode, now).length;
     const nextLabel = (nextMode === "review" ? "本书下一轮 " : "跨书下一轮 ") + batch + " 词 →";
+    const extraBatch = !initialWordId && (mode === "learn" || mode === "extra") && remaining === 0
+      ? getStudyQueue(initialProgress, "extra", now).length
+      : 0;
+    const canContinueMore = extraBatch > 0 && Boolean(onContinueMore);
     const items = answers.map((answer) => answer.word).filter((item) => visible.has(item.id));
     if (recalling && items.length) return <RecallPractice key={items.length} words={items} onExit={() => setRecalling(false)} />;
     return (
@@ -516,13 +731,20 @@ function StudySession({
               )}
             </p>
           )}
-          <div className="finish-stats">
+          <div className={`finish-stats ${modeStyles.finishStats}`}>
             <span><strong>{answers.length}</strong>完成练习</span>
             <span><strong>{correctCount}</strong>回答正确</span>
             <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>本轮正确率</span>
           </div>
-          {retriedPassed > 0 && (
-            <p className={modeStyles.finishRetryNote}>本轮重测巩固通过 {retriedPassed} 词</p>
+          {(bestCombo >= 2 || retriedPassed > 0) && (
+            <div className={modeStyles.finishNotes}>
+              {bestCombo >= 2 && (
+                <p className={modeStyles.finishComboNote}>最高连对 {bestCombo} 词</p>
+              )}
+              {retriedPassed > 0 && (
+                <p className={modeStyles.finishRetryNote}>本轮重测巩固通过 {retriedPassed} 词</p>
+              )}
+            </div>
           )}
           {wrongAnswers.length > 0 && (
             <div className="session-mistakes">
@@ -540,8 +762,17 @@ function StudySession({
           )}
           <p>专项练习结束后，可勾选想再练的词，换成听音或看中文选英文。重练不计入正式成绩。</p>
           <div className="finish-actions">
+            {canContinueMore && onContinueMore && (
+              <button type="button" className="button button-primary" onClick={onContinueMore}>
+                继续加练新词 →
+              </button>
+            )}
             {items.length > 0 && (
-              <button type="button" className="button button-primary" onClick={() => setRecalling(true)}>
+              <button
+                type="button"
+                className={canContinueMore ? "button button-soft" : "button button-primary"}
+                onClick={() => setRecalling(true)}
+              >
                 语境填空自测<ArrowRight size={15} />
               </button>
             )}
@@ -560,6 +791,21 @@ function StudySession({
       </div>
     );
   }
+
+  const renderSentenceHead = (label: string) => (
+    <div className={modeStyles.sentenceHead}>
+      <span className="sentence-label">{label}</span>
+      <button
+        type="button"
+        className={modeStyles.sentenceAudioBtn}
+        aria-label="朗读例句"
+        onClick={speakCurrentSentence}
+      >
+        <Volume2 size={13} aria-hidden />
+        {speakingSentence ? "朗读中…" : "朗读例句 (S)"}
+      </button>
+    </div>
+  );
 
   return (
     <div className="study-page">
@@ -596,7 +842,7 @@ function StudySession({
           </button>
           <details className="study-help">
             <summary aria-label="查看练习提示"><CircleHelp size={18} /></summary>
-            <p>读句子上下文，再选择最合适的含义。快捷键：1–4 作答，5 不认识，E 太简单，R 朗读单词，F 专注模式，Enter 下一题。点句中任意英文词可即时查词。</p>
+            <p>读句子上下文，再选择或拼写最合适的词义。快捷键：1–4 作答，5 不认识，E 太简单，R 朗读单词，S 朗读例句，F 专注模式，Enter 提交或下一题。点句中任意英文词可即时查词。</p>
           </details>
         </div>
       </div>
@@ -626,6 +872,11 @@ function StudySession({
           <span className="question-dot" />
           {kickerLabels[exerciseMode]}
           {isRetryCard && <span className="retry-badge">本轮重测</span>}
+          {combo >= 2 && (
+            <span className={modeStyles.comboBadge} aria-live="polite">
+              连对 {combo}
+            </span>
+          )}
         </div>
         <div className="word-display">
           <span className="word-label">
@@ -635,7 +886,9 @@ function StudySession({
                 ? "例句填空"
                 : exerciseMode === "zh-to-en"
                   ? "中文释义"
-                  : "听音辨义"}
+                  : exerciseMode === "spell"
+                    ? "键盘拼写"
+                    : "听音辨义"}
           </span>
           <h1>
             {resolved || exerciseMode === "context" || exerciseMode === "flash"
@@ -644,9 +897,15 @@ function StudySession({
                 ? "______"
                 : exerciseMode === "zh-to-en"
                   ? word.meaning
-                  : "请听发音辨词"}
+                  : exerciseMode === "spell"
+                    ? (
+                      <span className={modeStyles.spellMask} aria-live="polite">
+                        {buildSpellHint(word.word, Math.min(spellHintsUsed, Math.max(1, word.word.length)))}
+                      </span>
+                    )
+                    : "请听发音辨词"}
           </h1>
-          {exerciseMode === "zh-to-en" && resolved && (
+          {(exerciseMode === "spell" || (exerciseMode === "zh-to-en" && resolved)) && (
             <p className={modeStyles.meaningSub}>{word.meaning}</p>
           )}
           <div className="word-meta">
@@ -657,7 +916,9 @@ function StudySession({
                   ? "拼写与语境匹配"
                   : exerciseMode === "zh-to-en"
                     ? "选择匹配英文"
-                    : "先听发音再选释义"}
+                    : exerciseMode === "spell"
+                      ? word.phonetic || "根据释义与例句拼写"
+                      : "先听发音再选释义"}
             </span>
             <span>{word.partOfSpeech || "核心义"}</span>
           </div>
@@ -711,31 +972,38 @@ function StudySession({
 
         {(exerciseMode === "context" || exerciseMode === "flash") && (
           <div className="sentence-box">
-            <span className="sentence-label">读句子，找线索</span>
+            {renderSentenceHead("读句子，找线索")}
             <InteractiveSentence text={word.context} targetWord={word.word} showHint />
             {resolved && word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
           </div>
         )}
 
-        {exerciseMode === "cloze" && (
+        {(exerciseMode === "cloze" || exerciseMode === "spell") && (
           <div className={`sentence-box ${modeStyles.clozeSentenceWrap}`}>
-            <span className="sentence-label">{resolved ? "读句子，找线索" : "读句子，选出填入空缺处的单词"}</span>
             {resolved ? (
               <>
+                {renderSentenceHead(exerciseMode === "spell" ? "例句语境" : "读句子，找线索")}
                 <InteractiveSentence text={word.context} targetWord={word.word} showHint />
                 {word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
               </>
-            ) : clozeState?.matched ? (
-              <p lang="en" className="cloze-sentence">{clozeState.masked}</p>
             ) : (
-              <p className={modeStyles.clozeFallback}>中文提示：{word.meaning}</p>
+              <>
+                <span className="sentence-label">
+                  {exerciseMode === "spell" ? "结合例句上下文拼写目标词" : "读句子，选出填入空缺处的单词"}
+                </span>
+                {maskedSentenceState?.matched ? (
+                  <p lang="en" className="cloze-sentence">{maskedSentenceState.masked}</p>
+                ) : (
+                  <p className={modeStyles.clozeFallback}>中文提示：{word.meaning}</p>
+                )}
+              </>
             )}
           </div>
         )}
 
         {(exerciseMode === "zh-to-en" || exerciseMode === "listen") && resolved && (
           <div className="sentence-box">
-            <span className="sentence-label">例句语境</span>
+            {renderSentenceHead("例句语境")}
             <InteractiveSentence text={word.context} targetWord={word.word} showHint />
             {word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
           </div>
@@ -786,6 +1054,54 @@ function StudySession({
               </div>
             )}
           </>
+        ) : exerciseMode === "spell" ? (
+          !resolved && (
+            <>
+              <h2 className="question-title">根据释义与语境提示，拼写英文单词：</h2>
+              <form className={modeStyles.spellForm} onSubmit={handleSpellSubmit}>
+                <input
+                  ref={spellInputRef}
+                  type="text"
+                  className={modeStyles.spellInput}
+                  aria-label="输入目标英文单词"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder="输入英文拼写，按 Enter 检查…"
+                  value={spellInput}
+                  onChange={(event) => {
+                    setSpellInput(event.target.value);
+                    if (spellNotice) setSpellNotice("");
+                  }}
+                />
+                {spellNotice && (
+                  <p className={modeStyles.spellNotice} role="status">
+                    {spellNotice}
+                  </p>
+                )}
+                <div className={modeStyles.spellActions}>
+                  <button type="submit" className="button button-primary">
+                    检查拼写
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-soft"
+                    onClick={handleRevealLetter}
+                  >
+                    提示一个字母
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-quiet"
+                    onClick={() => choose((word.answerIndex + 1) % 4, "again")}
+                  >
+                    不会，看答案
+                  </button>
+                </div>
+              </form>
+            </>
+          )
         ) : (
           <>
             <h2 className="question-title">
@@ -840,7 +1156,7 @@ function StudySession({
           </>
         )}
 
-        {!resolved && exerciseMode !== "flash" && (
+        {!resolved && exerciseMode !== "flash" && exerciseMode !== "spell" && (
           <div className="quick-rating-row">
             <button
               type="button"
@@ -893,7 +1209,15 @@ function StudySession({
         )}
 
         <div className="question-footer">
-          <span>{resolved ? (isRetryCard ? "重测已完成" : "本题已记录") : "选中最符合语境的一项"}</span>
+          <span>
+            {resolved
+              ? isRetryCard
+                ? "重测已完成"
+                : "本题已记录"
+              : exerciseMode === "spell"
+                ? "输入完整英文拼写后检查"
+                : "选中最符合语境的一项"}
+          </span>
           {resolved ? (
             <button className="button button-primary" type="button" onClick={next}>
               {index + 1 === queue.length ? "查看本轮结果" : "下一题"}
@@ -902,10 +1226,14 @@ function StudySession({
           ) : (
             <span className="muted">
               {exerciseMode === "flash"
-                ? "1 不认识 · 2 模糊 · 3 认识 · E 太简单 · R 朗读"
-                : exerciseMode === "zh-to-en"
-                  ? "1–4 作答 · 5 不认识 · E 太简单"
-                  : "1–4 作答 · 5 不认识 · E 太简单 · R 朗读"}
+                ? "1 不认识 · 2 模糊 · 3 认识 · E 太简单 · R 朗读 · S 朗读例句"
+                : exerciseMode === "spell"
+                  ? "Enter 检查拼写 · R 朗读单词"
+                  : exerciseMode === "zh-to-en"
+                    ? "1–4 作答 · 5 不认识 · E 太简单"
+                    : exerciseMode === "context"
+                      ? "1–4 作答 · 5 不认识 · E 太简单 · R 朗读 · S 朗读例句"
+                      : "1–4 作答 · 5 不认识 · E 太简单 · R 朗读"}
             </span>
           )}
         </div>
