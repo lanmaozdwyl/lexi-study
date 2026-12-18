@@ -5,6 +5,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Bookmark, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
 import { readableOwner, usePracticeOwner, usePracticeSession } from "./focus-practice/session";
 import { Training } from "./focus-practice/training";
+import { SentencePractice } from "./sentence-practice";
+import { sentenceFromWord } from "@/lib/sentence-practice";
 import { FavoriteButton, ratings } from "./word-collection/controls";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { MAX_ROUND_SIZE, type PracticeMode } from "@/lib/focus-practice";
@@ -183,6 +185,7 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
               <button type="button" className="button button-primary" disabled={!count} onClick={begin}>
                 练习筛选结果<ArrowRight size={15} aria-hidden />
               </button>
+              <SentencePractice label="用错词拼句" sources={matches.map(({ word }) => sentenceFromWord(word))} />
             </div>
           </section>
         )}

@@ -5,6 +5,8 @@ import { choiceOrder } from "@/public/offline-store.js";
 import { InteractiveSentence } from "./inline-word-lookup";
 import { StudyWordTools } from "./word-tools";
 import { RecallPractice } from "./recall-practice";
+import { SentencePractice } from "./sentence-practice";
+import { sentenceFromWord } from "@/lib/sentence-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, Maximize2, Minimize2, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
@@ -844,6 +846,8 @@ function StudySession({
                 语境填空自测<ArrowRight size={15} />
               </button>
             )}
+            <SentencePractice accent={accent} label="本轮拼句" sources={[...wrongAnswers, ...answers.filter(a => a.correct)]
+              .filter(a => visible.has(a.word.id)).map(a => sentenceFromWord(a.word))} />
             {wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}
             <Link href={wrongAnswers.length ? "/practice?scope=mistaken" : "/practice?scope=all"} className="button button-soft">
               {wrongAnswers.length ? "待巩固词专项" : "换个题型练习"}
@@ -864,6 +868,11 @@ function StudySession({
     <div className={modeStyles.sentenceHead}>
       <span className="sentence-label">{label}</span>
       <div style={{ display: "inline-flex", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
+        {resolved && <SentencePractice compact label="练习拼句" accent={accent} key={cardKey}
+          onStart={() => { stopStudySentence(false); setSpeakingSentence(false); }}
+          sources={[activeDictExample
+            ? { ...activeDictExample, target: word.word, meaning: word.meaning }
+            : sentenceFromWord(word)]} />}
         {canCycleExamples && (
           <button
             type="button"

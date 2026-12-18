@@ -40,6 +40,7 @@ import {
 } from "@/lib/word-audio";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import { InteractiveSentence } from "../inline-word-lookup";
+import { SentencePractice } from "../sentence-practice";
 import { WordMarks } from "../word-tools";
 import { Dictation } from "./dictation";
 import { PronunciationControls, useVoiceSettings } from "./pronunciation-controls";
@@ -538,6 +539,10 @@ function WordCard({
               </div>
             )}
 
+            <SentencePractice compact accent={settings.accent}
+              onStart={() => { stopPlaybackRef.current?.(); setSpeakingKey(null); }}
+              sources={[...examples.slice(activeExampleIndex), ...examples.slice(0, activeExampleIndex)]
+                .map(ex => ({ ...ex, target: word.word, meaning: word.meaning }))} />
             {visibleExamples.length > 0 ? visibleExamples.map(({ ex, idx }) => (
               <div
                 className={`${styles.exampleItem} ${idx === activeExampleIndex ? styles.examplePrimary : ""}`}
