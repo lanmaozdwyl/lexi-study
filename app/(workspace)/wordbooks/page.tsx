@@ -1,5 +1,6 @@
-import { WordbookLibrary } from "@/components/wordbook-library";
+import { Suspense } from "react";
+import { LinkedWordbookLibrary, WordbookLibrary } from "@/components/wordbook-library";
 
 export default function WordbooksPage() {
-  return <WordbookLibrary />;
+  return <Suspense fallback={<WordbookLibrary />}><LinkedWordbookLibrary /></Suspense>;
 }

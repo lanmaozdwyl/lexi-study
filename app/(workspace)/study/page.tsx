@@ -1,16 +1,15 @@
 import { Suspense } from "react";
 import { StudyRoom } from "@/components/study-room";
-import type { StudyMode } from "@/lib/study-engine";
+import { studyRequest } from "@/lib/book-difference";
 
-type Props = { searchParams: Promise<{ mode?: string }> };
+type Props = { searchParams: Promise<{ mode?: string; from?: string; to?: string }> };
 
 export default function StudyPage({ searchParams }: Props) {
   return <Suspense fallback={<div className="empty-state" role="status">正在准备你的学习计划…</div>}><StudyContent searchParams={searchParams} /></Suspense>;
 }
 
 async function StudyContent({ searchParams }: Props) {
-  const { mode: requestedMode } = await searchParams;
-  const mode: StudyMode = requestedMode === "review" || requestedMode === "mistakes" ||
-    requestedMode === "review-all" || requestedMode === "extra" ? requestedMode : "learn";
-  return <StudyRoom key={mode} mode={mode} />;
+  const { mode, from, to } = await searchParams;
+  const request = studyRequest(mode, from, to);
+  return <StudyRoom key={request.mode} {...request} />;
 }

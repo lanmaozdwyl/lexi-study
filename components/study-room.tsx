@@ -8,7 +8,7 @@ import { RecallPractice } from "./recall-practice";
 import { SentencePractice } from "./sentence-practice";
 import { sentenceFromWord } from "@/lib/sentence-practice";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, Maximize2, Minimize2, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { StudyModeBar } from "./study-mode-bar";
 import modeStyles from "./study-mode-bar.module.css";
@@ -43,6 +43,9 @@ import {
 } from "@/lib/word-audio";
 import { WordEnrichment } from "./word-audio/word-enrichment";
 import { useAccountSync } from "@/lib/account-sync";
+import { comparisonHref, differenceBatch, pairName, type BookPair } from "@/lib/book-difference";
+import { useBookMembership } from "@/lib/use-book-membership";
+import { usePracticeOwner } from "./focus-practice/session";
 import {
   playSoundEffect,
   readSoundFxEnabled,
@@ -198,7 +201,80 @@ function playStudyWord(text: string, accent: Accent, source: AudioSource = "loca
   }
 }
 
-export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: string; mode?: StudyMode }) {
+type DifferenceRound = {
+  pair: BookPair;
+  items: WordItem[];
+  remaining: number;
+  total: number;
+};
+
+export function StudyRoom({ initialWordId, mode = "learn", difference }: {
+  initialWordId?: string;
+  mode?: StudyMode;
+  difference?: BookPair | null;
+}) {
+  if (difference === null) return (
+    <section className="empty-state">
+      <h2>请选择两本不同的阶段词书</h2>
+      <p>这条练习链接缺少有效的参照词书或目标词书。</p>
+      <Link className="button button-primary" href="/wordbooks">回到词书页</Link>
+    </section>
+  );
+  if (difference) return <DifferenceRoom key={difference.source + ":" + difference.target} pair={difference} />;
+  return <RegularRoom initialWordId={initialWordId} mode={mode} />;
+}
+
+function DifferenceRoom({ pair }: { pair: BookPair }) {
+  const progress = useStoredProgress();
+  const sync = useAccountSync();
+  const owner = usePracticeOwner();
+  const { bfcacheId } = useRouter();
+  const [round, setRound] = useState(0);
+  const membership = useBookMembership(true);
+  const book = useOfficialBook(pair.target);
+  if (sync.phase === "loading") return <p className="empty-state" role="status">正在核对学习记录…</p>;
+  if (sync.phase === "expired" || owner !== (sync.account?.id ?? "guest")) {
+    return <section className="empty-state">
+      <h2>学习账号已变化</h2>
+      <p>请确认当前账号后重新进入练习。</p>
+      <Link className="button button-primary" href="/account" prefetch={false}>前往账号与同步</Link>
+    </section>;
+  }
+  if (book.error || membership.error) return (
+    <section className="empty-state" role="alert">
+      <h2>独有词暂时没能加载</h2>
+      <p>请检查网络连接，当前词书和进度会保留。</p>
+      <button className="button button-primary" type="button" onClick={() => {
+        if (book.error) book.retry();
+        if (membership.error) membership.retry();
+      }}>重试加载独有词</button>
+      <Link className="button button-soft" href={comparisonHref(pair)}>返回词书对比</Link>
+    </section>
+  );
+  if (!membership.index || !book.words) return <p className="empty-state" role="status">正在筛选未学的独有词…</p>;
+  const batch = differenceBatch(membership.index, pair, progress);
+  const ids = membership.index.byBook.get(pair.target);
+  // Avoid grading the wrong queue if an older wordbook is still in an HTTP cache.
+  if (!batch || !ids || ids.length !== book.words.length || book.words.some((word, i) => word.id !== ids[i])) {
+    return <section className="empty-state" role="alert">
+      <h2>词书正在更新</h2>
+      <p>词表与索引版本不一致，请稍后刷新再试。</p>
+      <Link className="button button-soft" href={comparisonHref(pair)}>返回词书对比</Link>
+    </section>;
+  }
+  const selected = new Set(batch.ids);
+  const items = book.words.filter(word => selected.has(word.id));
+  return <StudySession
+    key={round + "-" + bfcacheId + "-" + owner}
+    initialProgress={progress}
+    difference={{ pair, items, remaining: batch.remaining, total: batch.total }}
+    mode="extra"
+    signedIn={Boolean(sync.account)}
+    onNextRound={() => setRound(value => value + 1)}
+  />;
+}
+
+function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: StudyMode }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const progress = useStoredProgress();
   const sync = useAccountSync();
@@ -292,6 +368,7 @@ export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: s
 function StudySession({
   initialProgress,
   initialWordId,
+  difference,
   mode,
   signedIn,
   onNextRound,
@@ -299,6 +376,7 @@ function StudySession({
 }: {
   initialProgress: StudyProgress;
   initialWordId?: string;
+  difference?: DifferenceRound;
   mode: StudyMode;
   signedIn: boolean;
   onNextRound: () => void;
@@ -306,10 +384,10 @@ function StudySession({
 }) {
   // Freeze this round's queue: saving an answer must not remove the current card.
   const [queue, setQueue] = useState<QueueEntry[]>(() =>
-    (initialWordId
+    (difference?.items ?? (initialWordId
       ? catalogWords(initialProgress, false).filter((word) => word.id === initialWordId)
       : getStudyQueue(initialProgress, mode)
-    ).map((word) => ({ word })),
+    )).map((word) => ({ word })),
   );
   const [exerciseMode, setExerciseMode] = useState<StudyExerciseMode>(() => {
     try {
@@ -335,8 +413,21 @@ function StudySession({
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [ratingUsed, setRatingUsed] = useState<ReviewRating | null>(null);
-  const [recalling, setRecalling] = useState(false);
+  const [recalling, setRecalling] = useState<"all" | "wrong" | null>(null);
   const [finished, setFinished] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  // The previous answer may have been near the bottom of a long card.
+  // Keep the first question's controls visible, then bring each prompt into view.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || recalling) return;
+    if (!finished && index === 0) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [index, finished, recalling]);
   const [answers, setAnswers] = useState<{ word: WordItem; correct: boolean }[]>([]);
   const [retriedPassed, setRetriedPassed] = useState(0);
   const [dueAt, setDueAt] = useState("");
@@ -426,7 +517,7 @@ function StudySession({
       ? "focus"
       : "idle";
   const books = catalogBooks(initialProgress);
-  const book = books.find((item) => item.id === initialProgress.activeWordbook) ?? books[0];
+  const book = books.find((item) => item.id === (difference?.pair.target ?? initialProgress.activeWordbook)) ?? books[0];
   const source = word && book && !book.wordIds.includes(word.id)
     ? books.find((item) => item.wordIds.includes(word.id)) ?? null
     : book ?? null;
@@ -439,6 +530,8 @@ function StudySession({
     [word, englishPool],
   );
   const unavailable = !!word && !englishPool.some((item) => item.id === word.id);
+  const staleDifference = Boolean(difference && word && !finished && !resolved && !isRetryCard &&
+    !difference.items.some(item => item.id === word.id));
   const maskedSentenceState = word && (exerciseMode === "cloze" || exerciseMode === "spell")
     ? maskWordInSentence(word.context, word.word)
     : null;
@@ -527,11 +620,17 @@ function StudySession({
 
   const choose = useCallback(
     (answerIndex: number, rating?: ReviewRating) => {
-      if (locked.current || !word || finished || unavailable) return;
+      if (locked.current || !word || finished || unavailable || staleDifference) return;
       locked.current = true;
       const isCorrect = answerIndex === word.answerIndex;
       setRatingUsed(rating ?? (isCorrect ? "good" : "again"));
       setSelected(answerIndex);
+      playSoundEffect(isCorrect ? "correct" : "wrong");
+      // Retries are practice. The score and streak both use first answers.
+      if (isRetryCard) {
+        if (isCorrect) setRetriedPassed(count => count + 1);
+        return;
+      }
       if (isCorrect) {
         const nextCombo = combo + 1;
         setCombo(nextCombo);
@@ -539,15 +638,6 @@ function StudySession({
       } else {
         setCombo(0);
       }
-      playSoundEffect(isCorrect ? "correct" : "wrong");
-
-      if (isRetryCard) {
-        if (isCorrect) {
-          setRetriedPassed((count) => count + 1);
-        }
-        return;
-      }
-
       const saved = recordAnswer(word.id, answerIndex, rating);
       setDueAt(saved?.dueAt ?? "");
       setStability(saved?.stability);
@@ -556,7 +646,7 @@ function StudySession({
         setQueue((current) => insertRequeueItem(current, index, word, 1));
       }
     },
-    [word, finished, unavailable, isRetryCard, requeueEnabled, initialWordId, index, combo],
+    [word, finished, unavailable, staleDifference, isRetryCard, requeueEnabled, initialWordId, index, combo],
   );
 
   const next = useCallback(() => {
@@ -722,6 +812,22 @@ function StudySession({
     return () => window.removeEventListener("keydown", handleKey);
   }, [choose, next, speakCurrentSentence, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
 
+  if (difference && (staleDifference || !queue.length)) {
+    const capped = difference.remaining > 0 && !difference.items.length;
+    return <section className="empty-state">
+      <span className="section-kicker">{pairName(difference.pair)} · 独有新词</span>
+      <h2>{capped ? "今天的新词额度已用完" : !difference.remaining
+        ? difference.total ? "目标书独有词已全部练过" : "这本词书没有独有词"
+        : "学习进度已更新"}</h2>
+      <p>{capped ? "可先复习到期词，或到学习首页调整计划。" :
+        difference.remaining ? "根据最新学习记录继续，跳过已经练过的词。" : "可以复习到期词，也可以对比其他词书。"}</p>
+      {difference.items.length > 0
+        ? <button type="button" className="button button-primary" onClick={onNextRound}>更新本轮</button>
+        : <Link className="button button-primary" href="/study?mode=review-all">复习到期词</Link>}
+      <Link className="button button-soft" href={comparisonHref(difference.pair)}>返回词书对比</Link>
+    </section>;
+  }
+
   if (unavailable || (initialWordId && !word)) {
     return (
       <section className="empty-state">
@@ -776,21 +882,28 @@ function StudySession({
     const nextMode = mode === "review" && dueWords(initialProgress, now).length ? "review" : "review-all";
     const batch = getStudyQueue(initialProgress, nextMode, now).length;
     const nextLabel = (nextMode === "review" ? "本书下一轮 " : "跨书下一轮 ") + batch + " 词 →";
-    const extraBatch = !initialWordId && (mode === "learn" || mode === "extra") && remaining === 0
+    const extraBatch = !difference && !initialWordId && (mode === "learn" || mode === "extra") && remaining === 0
       ? getStudyQueue(initialProgress, "extra", now).length
       : 0;
     const canContinueMore = extraBatch > 0 && Boolean(onContinueMore);
     const items = answers.map((answer) => answer.word).filter((item) => visible.has(item.id));
-    if (recalling && items.length) return <RecallPractice key={items.length} words={items} onExit={() => setRecalling(false)} />;
+    const errors = wrongAnswers.map(answer => answer.word).filter(item => visible.has(item.id));
+    const recallItems = recalling === "wrong" ? errors : items;
+    if (recalling && recallItems.length) return <RecallPractice key={recalling + recallItems.length} words={recallItems} onExit={() => setRecalling(null)} />;
     return (
       <div className="study-page">
         <ConfettiBurst active={answers.length > 0 && correctCount / answers.length >= 0.6} />
-        <Link className="back-link" href="/app"><ArrowLeft size={15} />返回学习首页</Link>
-        <section className="finish-card">
+        <Link className="back-link" href={difference ? comparisonHref(difference.pair) : "/app"}>
+          <ArrowLeft size={15} />{difference ? "返回词书对比" : "返回学习首页"}
+        </Link>
+        <section ref={panelRef} tabIndex={-1} aria-label="本轮结果" className={`finish-card ${modeStyles.results} ${modeStyles.step}`}>
           <div className="finish-icon"><Check size={28} /></div>
           <span className="section-kicker">这一轮完成</span>
-          <h1>{wrongAnswers.length ? "找到要巩固的词，也是一种进步。" : "做得很好，今天又向前了一点。"}</h1>
-          <p>本轮的答题记录和下次复习时间已经更新。{wrongAnswers.length ? "答错的词已加入错题本，可以单独再练。" : "下次到期时，再试着把这些词想起来。"}</p>
+          <h1>{wrongAnswers.length ? `还有 ${wrongAnswers.length} 个词需要巩固` : `这一轮的 ${answers.length} 个词都答对了`}</h1>
+          <p>{wrongAnswers.length ? "已加入错题本，重测结果单独统计。" : "已按本轮作答安排下次复习。"}</p>
+          {difference && <p>{pairName(difference.pair)} · {difference.remaining
+            ? `还剩 ${difference.remaining} 个独有词未学${difference.items.length ? "。" : "，今日新词额度已用完。"}`
+            : "独有词已全部练过。"} 当前词书未切换。</p>}
           {remaining > 0 && (
             <p>
               全部词书还有 {remaining} 词到期。
@@ -803,8 +916,8 @@ function StudySession({
           )}
           <div className={`finish-stats ${modeStyles.finishStats}`}>
             <span><strong>{answers.length}</strong>完成练习</span>
-            <span><strong>{correctCount}</strong>回答正确</span>
-            <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>本轮正确率</span>
+            <span><strong>{correctCount}</strong>首答正确</span>
+            <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>首答正确率</span>
           </div>
           {(bestCombo >= 2 || retriedPassed > 0) && (
             <div className={modeStyles.finishNotes}>
@@ -816,22 +929,23 @@ function StudySession({
               )}
             </div>
           )}
-          {wrongAnswers.length > 0 && (
+          {errors.length > 0 && (
             <div className="session-mistakes">
               <span>待巩固</span>
-              {wrongAnswers.map(({ word }) => (
-                <Link href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>
+              {errors.map(word => (
+                <Link prefetch={false} href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>
               ))}
+              {errors.length < items.length && <button type="button" className={modeStyles.onlyMissed} onClick={() => setRecalling("wrong")}>
+                只练本轮错词 <ArrowRight size={13} aria-hidden />
+              </button>}
             </div>
           )}
-          {items.length > 0 && (
-            <p className="spelling-guide">
-              填空自测不改变答题成绩或复习时间。开启记录后，可按最近的拼写结果重练。
-              <Link href="/stats#spelling">查看拼写分组 <ArrowRight size={14} /></Link>
-            </p>
-          )}
-          <p>专项练习结束后，可勾选想再练的词，换成听音或看中文选英文。重练不计入正式成绩。</p>
           <div className="finish-actions">
+            {difference && difference.items.length > 0 && (
+              <button type="button" className="button button-primary" onClick={onNextRound}>
+                继续练 {difference.items.length} 个独有词 <ArrowRight size={15} />
+              </button>
+            )}
             {canContinueMore && onContinueMore && (
               <button type="button" className="button button-primary" onClick={onContinueMore}>
                 继续加练新词 →
@@ -840,24 +954,32 @@ function StudySession({
             {items.length > 0 && (
               <button
                 type="button"
-                className={canContinueMore ? "button button-soft" : "button button-primary"}
-                onClick={() => setRecalling(true)}
+                className={canContinueMore || difference?.items.length ? "button button-soft" : "button button-primary"}
+                onClick={() => setRecalling("all")}
               >
                 语境填空自测<ArrowRight size={15} />
               </button>
             )}
             <SentencePractice accent={accent} label="本轮拼句" sources={[...wrongAnswers, ...answers.filter(a => a.correct)]
               .filter(a => visible.has(a.word.id)).map(a => sentenceFromWord(a.word))} />
-            {wrongAnswers.length > 0 && <Link href="/study?mode=mistakes" className="button button-soft">巩固错题</Link>}
-            <Link href={wrongAnswers.length ? "/practice?scope=mistaken" : "/practice?scope=all"} className="button button-soft">
-              {wrongAnswers.length ? "待巩固词专项" : "换个题型练习"}
-            </Link>
-            {wrongAnswers.length > 0 && <Link href="/mistakes" prefetch={false} className="button button-quiet">筛选错题</Link>}
-            <Link href="/stats#review" prefetch={false} className="button button-quiet">查看到期明细</Link>
-            <Link href="/collection" className="button button-quiet">筛选生词练习</Link>
-            <Link href="/reports" className="button button-quiet">每日回顾</Link>
-            <Link href="/stats" className="button button-soft">学习统计</Link>
-            <Link href="/app" className="button button-quiet">回到首页</Link>
+            {items.length > 0 && <p className={modeStyles.practiceHint}>填空与拼句只做练习，不改首答成绩和复习时间。</p>}
+            <nav aria-label="其他练习和学习记录" className={modeStyles.resultLinks}>
+              <div>
+                {errors.length > 0 && <Link href="/study?mode=mistakes" prefetch={false}>巩固错题</Link>}
+                {errors.length > 0 && <Link href="/mistakes" prefetch={false}>筛选错题</Link>}
+                <Link href={errors.length ? "/practice?scope=mistaken" : "/practice?scope=all"} prefetch={false}>
+                  {errors.length ? "待巩固词专项" : "换个题型练习"}
+                </Link>
+                <Link href="/collection" prefetch={false}>筛选生词练习</Link>
+              </div>
+              <div>
+                <Link href="/stats#spelling" prefetch={false}>查看拼写分组</Link>
+                <Link href="/stats#review" prefetch={false}>查看到期明细</Link>
+                <Link href="/reports" prefetch={false}>每日回顾</Link>
+                <Link href="/stats" prefetch={false}>学习统计</Link>
+                <Link href="/app">回到首页</Link>
+              </div>
+            </nav>
           </div>
         </section>
       </div>
@@ -907,12 +1029,14 @@ function StudySession({
   return (
     <div className="study-page">
       <div className="study-top">
-        <Link className="back-link" href="/app"><ArrowLeft size={15} />退出本轮</Link>
+        <Link className="back-link" href={difference ? comparisonHref(difference.pair) : "/app"}>
+          <ArrowLeft size={15} />{difference ? "返回词书对比" : "退出本轮"}
+        </Link>
         <div className="session-label">
           <Sparkles size={14} />
-          {initialWordId ? "单词练习" : modeLabels[mode]}
+          {difference ? "独有新词" : initialWordId ? "单词练习" : modeLabels[mode]}
           <span>·</span>
-          {mode === "mistakes" || mode === "review-all" ? "全部词书" : initialWordId ? word.unit || "总词库" : book?.name}
+          {difference ? pairName(difference.pair) : mode === "mistakes" || mode === "review-all" ? "全部词书" : initialWordId ? word.unit || "总词库" : book?.name}
         </div>
         <div className="study-top-controls">
           <button
@@ -962,7 +1086,9 @@ function StudySession({
 
       <section
         key={`${index}-${word.id}`}
-        className="question-card"
+        ref={panelRef}
+        tabIndex={-1}
+        className={`question-card ${modeStyles.step}`}
         aria-label={resolved || exerciseMode === "context" || exerciseMode === "flash" ? `练习 ${word.word}` : "词汇练习题目"}
       >
         <div className={`question-kicker ${modeStyles.kicker}`}>
@@ -970,7 +1096,7 @@ function StudySession({
           {kickerLabels[exerciseMode]}
           {isRetryCard && <span className="retry-badge">本轮重测</span>}
           <StudyCompanion mood={companionMood} combo={combo} />
-          {combo >= 2 && (
+          {combo >= 2 && (!isRetryCard || !resolved) && (
             <span className={modeStyles.comboBadge} aria-live="polite">
               连对 {combo}
             </span>

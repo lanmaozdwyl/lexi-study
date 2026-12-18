@@ -49,6 +49,11 @@ export function newWordsOn(progress: StudyProgress, day: string) {
   return firstSeen.size;
 }
 
+export function newWordAllowance(progress: StudyProgress, day: string) {
+  const cap = progress.studyPlan?.newLimit;
+  return cap == null ? Infinity : Math.max(0, cap - newWordsOn(progress, day));
+}
+
 // Only compare eligible words. The bounded boost cannot outrank an item more
 // than 75 minutes older and never changes its actual scheduled time.
 export function reviewPriority(word: WordProgress, now: Date) {
@@ -101,7 +106,7 @@ export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, d
   if (mode === "review" || mode === "review-all") return due;
 
   const words = catalogBookWords(progress.activeWordbook, progress);
-  const allowance = plan.newLimit === null ? Infinity : Math.max(0, plan.newLimit - newWordsOn(progress, day));
+  const allowance = newWordAllowance(progress, day);
   const fresh = words.filter(word => !progress.words[word.id]).slice(0, allowance);
   if (mode === "extra") return fresh.slice(0, 5);
 

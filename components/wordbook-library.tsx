@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { bookPair, type BookPair } from "@/lib/book-difference";
 import { useMemo, useState } from "react";
 import { ArrowRight, Bookmark, BookOpen, Check, Compass, FileText, Search, SlidersHorizontal, Upload } from "lucide-react";
 import { OFFICIAL_STAGES, isOfficialBookId, isOfficialWordId, officialBookMeta } from "@/lib/official-catalog";
@@ -19,11 +21,17 @@ function libraryGridClass(count: number) {
   return "library-grid";
 }
 
-export function WordbookLibrary() {
+export function LinkedWordbookLibrary() {
+  const params = useSearchParams();
+  const pair = bookPair(params.get("from"), params.get("to"));
+  return <WordbookLibrary key={pair ? pair.source + ":" + pair.target : "library"} linkedPair={pair} />;
+}
+
+export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("全部");
   const progress = useStoredProgress();
-  const [compare, setCompare] = useState(false);
+  const [compare, setCompare] = useState(Boolean(linkedPair));
   const membership = useBookMembership(compare || Object.keys(progress.words).some(isOfficialWordId));
 
   const filteredBooks = useMemo(() => {
@@ -142,7 +150,7 @@ export function WordbookLibrary() {
         </div>
       </section>
 
-      <BookComparison open={compare} onToggle={() => setCompare(value => !value)} membership={membership} progress={progress} />
+      <BookComparison open={compare} onToggle={() => setCompare(value => !value)} membership={membership} progress={progress} linkedPair={linkedPair} />
 
       <section className="library-toolbar">
         <label className="library-search">

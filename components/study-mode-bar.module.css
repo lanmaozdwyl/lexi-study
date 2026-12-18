@@ -401,6 +401,61 @@
   font-weight: 700;
 }
 
+.step { scroll-margin-top: 110px; }
+.step:focus { outline: none; }
+.results:global(.finish-card) {
+  padding: clamp(18px, 3.5vw, 36px);
+  margin-top: 18px;
+}
+
+.results:global(.finish-card) > p {
+  color: var(--ink-soft);
+  max-width: 560px;
+  text-wrap: pretty;
+}
+
+.results :global(.finish-actions) { width: 100%; align-items: center; }
+.results :global(.finish-actions) :global(.button) { min-height: 44px; }
+.results :global(.session-mistakes) { margin: 0 auto 20px; }
+.results :global(.session-mistakes) a { min-height: 40px; overflow-wrap: anywhere; }
+
+.onlyMissed, .resultLinks a {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.onlyMissed { padding: 0 8px; border: none; background: transparent; }
+.onlyMissed:hover, .resultLinks a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.practiceHint { flex: 0 0 100%; color: var(--ink-soft); font-size: 12px; line-height: 1.7; }
+.resultLinks { border-top: 1px solid var(--line); width: 100%; margin-top: 12px; padding-top: 6px; }
+.resultLinks div { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 22px; }
+.resultLinks div:last-child a { color: var(--ink-soft); font-weight: 500; }
+
+.results .finishStats {
+  width: min(100%, 440px);
+  padding: 14px 6px;
+  border-radius: 15px;
+  background: var(--surface-subtle);
+  justify-content: space-around;
+  gap: 4px;
+  margin: 22px 0 16px;
+}
+.results .finishStats span { color: var(--ink-soft); font-size: 12px; }
+.results .finishStats strong { color: var(--ink); font-size: clamp(21px, 3vw, 27px); font-variant-numeric: tabular-nums; }
+.results .finishStats span:last-child strong { color: var(--green); }
+@media (max-width: 540px) {
+  .results :global(.finish-actions) > :is(button, a) { flex: 1 1 100%; justify-content: center; }
+  .resultLinks div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4px; }
+  .resultLinks div + div { border-top: 1px solid var(--line); }
+}
+
 .finishStats {
   flex-wrap: wrap;
   justify-content: center;

@@ -4,13 +4,15 @@ import Link from "next/link";
 import { ArrowLeftRight, ArrowUpRight, ChevronDown, GitCompareArrows, RefreshCw } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { compareBooks, forecastDays, type BookMembership } from "@/lib/book-coverage";
+import { differenceBatchSize, differenceHref, type BookPair } from "@/lib/book-difference";
 import { DEFAULT_OFFICIAL_BOOK, OFFICIAL_BOOKS, TAG_LABELS, officialBookMeta } from "@/lib/official-catalog";
 import { formatCount } from "@/lib/study-data";
 import type { StudyProgress } from "@/lib/study-engine";
 import type { useBookMembership } from "@/lib/use-book-membership";
 import styles from "./book-comparison.module.css";
 
-export function BookComparison({ open, onToggle, membership, progress }: {
+export function BookComparison({ open, onToggle, membership, progress, linkedPair }: {
+  linkedPair?: BookPair | null;
   open: boolean;
   onToggle: () => void;
   membership: ReturnType<typeof useBookMembership>;
@@ -19,7 +21,7 @@ export function BookComparison({ open, onToggle, membership, progress }: {
   const panel = useId();
   const { error, index, retry } = membership;
   return (
-    <section className={styles.card} aria-label="对比词书">
+    <section id="compare" className={styles.card} aria-label="对比词书">
       <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panel} onClick={onToggle}>
         <GitCompareArrows aria-hidden size={19} />
         <strong>对比词书</strong>
@@ -32,15 +34,16 @@ export function BookComparison({ open, onToggle, membership, progress }: {
       </div>}
       <div id={panel} hidden={!open}>
         {open && !index && !error && <p className={styles.feedback} role="status">正在核对八本词书…</p>}
-        {open && index && <Comparison key={progress.activeWordbook} index={index} progress={progress} />}
+        {open && index && <Comparison key={progress.activeWordbook} index={index} progress={progress} linkedPair={linkedPair} />}
       </div>
     </section>
   );
 }
 
 const batchSize = 6;
-function Comparison({ index, progress }: { index: BookMembership; progress: StudyProgress }) {
+function Comparison({ index, progress, linkedPair }: { index: BookMembership; progress: StudyProgress; linkedPair?: BookPair | null }) {
   const [pair, setPair] = useState(() => {
+    if (linkedPair) return [linkedPair.source, linkedPair.target];
     const source = officialBookMeta(progress.activeWordbook)?.id ?? DEFAULT_OFFICIAL_BOOK;
     const i = OFFICIAL_BOOKS.findIndex(book => book.id === source);
     return [source, (OFFICIAL_BOOKS[i + 1] ?? OFFICIAL_BOOKS[i - 1]).id];
@@ -53,6 +56,7 @@ function Comparison({ index, progress }: { index: BookMembership; progress: Stud
   const name = TAG_LABELS[officialBookMeta(target)!.tag];
   const { shared, added, total, learned, unseen, addedUnseen, sharedUnseen } = result;
   const days = forecastDays(unseen, Number(pace));
+  const batch = differenceBatchSize(addedUnseen.length, progress);
   const pages = Math.ceil(addedUnseen.length / batchSize);
   const start = pages ? page % pages * batchSize : 0;
 
@@ -103,6 +107,17 @@ function Comparison({ index, progress }: { index: BookMembership; progress: Stud
             {index.words.get(id)!.word} <ArrowUpRight aria-hidden size={13} />
           </Link>
         ))}
+      </div>}
+      {addedUnseen.length > 0 && <div className={styles.start}>
+        {batch > 0 ? <>
+          <Link className="button button-primary" prefetch={false} href={differenceHref({ source, target })}>
+            只练独有新词 · {batch} 词 <ArrowUpRight size={15} aria-hidden />
+          </Link>
+          <span>答题计入学习和复习计划，不切换当前词书。</span>
+        </> : <>
+          <span>今日新词上限已到，明天可以继续练独有词。</span>
+          <Link className="text-link" href="/study?mode=review-all" prefetch={false}>去复习到期词</Link>
+        </>}
       </div>}
       <div className={styles.note}>
         <span>按词舟这两本词表对比。有答题记录就算已学，跨书共用进度。</span>
