@@ -1,0 +1,311 @@
+.companion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-subtle, #f4f7f3);
+  color: #556b5d;
+  flex-shrink: 0;
+  transition:
+    transform 240ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    border-color 200ms ease,
+    background 200ms ease,
+    color 200ms ease,
+    box-shadow 220ms ease;
+}
+
+.svg {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+}
+
+.owlBody {
+  transform-origin: 12px 13px;
+  transition: transform 240ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.contour {
+  fill: rgba(255, 255, 255, 0.72);
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+}
+
+.eyeDisc {
+  fill: var(--paper, #ffffff);
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.pupil {
+  fill: currentColor;
+}
+
+.eyeGlint {
+  fill: var(--paper, #ffffff);
+}
+
+.eyeArc {
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.beak {
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+.chest {
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.spark {
+  fill: #d4942a;
+}
+
+.sparkDot {
+  fill: var(--green, #1c6b4d);
+}
+
+/* Mood variants */
+.moodIdle {
+  background: var(--surface-subtle, #f4f7f3);
+  border-color: var(--line);
+  color: #586f60;
+}
+
+.moodFocus {
+  background: #edf6f0;
+  border-color: rgba(28, 107, 77, 0.46);
+  color: #1c6b4d;
+  box-shadow: 0 0 0 3px rgba(28, 107, 77, 0.12);
+}
+
+.moodCorrect {
+  background: #e7f6ec;
+  border-color: #298e62;
+  color: #175d42;
+  box-shadow:
+    0 0 0 3px rgba(28, 107, 77, 0.16),
+    0 4px 12px rgba(28, 107, 77, 0.18);
+  animation: companionPop 360ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+}
+
+.moodCorrect .contour {
+  fill: rgba(255, 255, 255, 0.9);
+}
+
+.moodWrong {
+  background: #fdf4e4;
+  border-color: #dfb26e;
+  color: #96601a;
+  box-shadow: 0 0 0 3px rgba(212, 148, 42, 0.12);
+  animation: companionSympathy 420ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.moodWrong .owlBody {
+  transform: rotate(-6deg);
+}
+
+.moodWrong .beak {
+  fill: #b8761f;
+}
+
+.moodStreak {
+  background: linear-gradient(145deg, #e7f7ec 0%, #f4f9e8 100%);
+  border-color: #258e62;
+  color: #155c40;
+  box-shadow:
+    0 0 0 3px rgba(28, 107, 77, 0.18),
+    0 0 14px rgba(45, 165, 112, 0.24);
+  animation: companionPop 380ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+}
+
+.withSpark .sparkGroup {
+  transform-origin: 19.8px 4.5px;
+  animation: companionSpark 520ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes companionPop {
+  0% {
+    transform: scale(0.86);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes companionSympathy {
+  0% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(-8deg) translateY(0.5px);
+  }
+  100% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes companionSpark {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotate(-18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Explicit dark mode (Obsidian-Forest) */
+:global(:root[data-theme="dark"]) .companion {
+  background: var(--surface-subtle, #151e19);
+  border-color: var(--line, #233329);
+  color: var(--muted, #9bb0a3);
+}
+
+:global(:root[data-theme="dark"]) .contour {
+  fill: rgba(18, 26, 22, 0.84);
+}
+
+:global(:root[data-theme="dark"]) .eyeDisc {
+  fill: var(--paper, #121a16);
+}
+
+:global(:root[data-theme="dark"]) .eyeGlint {
+  fill: var(--ink, #edf3ef);
+}
+
+:global(:root[data-theme="dark"]) .moodFocus {
+  background: #183025;
+  border-color: #47b383;
+  color: #7ee0b1;
+  box-shadow: 0 0 0 3px rgba(71, 179, 131, 0.2);
+}
+
+:global(:root[data-theme="dark"]) .moodCorrect {
+  background: #193829;
+  border-color: #50c28e;
+  color: #90efc0;
+  box-shadow:
+    0 0 0 3px rgba(71, 179, 131, 0.24),
+    0 4px 14px rgba(71, 179, 131, 0.22);
+}
+
+:global(:root[data-theme="dark"]) .moodWrong {
+  background: #332617;
+  border-color: #c28e43;
+  color: #f4ce8c;
+  box-shadow: 0 0 0 3px rgba(194, 142, 67, 0.18);
+}
+
+:global(:root[data-theme="dark"]) .moodWrong .beak {
+  fill: #f0bc68;
+}
+
+:global(:root[data-theme="dark"]) .moodStreak {
+  background: linear-gradient(145deg, #19392a 0%, #233c29 100%);
+  border-color: #56cf97;
+  color: #a9f4cd;
+  box-shadow:
+    0 0 0 3px rgba(86, 207, 151, 0.26),
+    0 0 14px rgba(86, 207, 151, 0.26);
+}
+
+:global(:root[data-theme="dark"]) .spark {
+  fill: #f4cf7a;
+}
+
+:global(:root[data-theme="dark"]) .sparkDot {
+  fill: #69dca4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .companion {
+    background: var(--surface-subtle, #151e19);
+    border-color: var(--line, #233329);
+    color: var(--muted, #9bb0a3);
+  }
+
+  :global(:root:not([data-theme="light"])) .contour {
+    fill: rgba(18, 26, 22, 0.84);
+  }
+
+  :global(:root:not([data-theme="light"])) .eyeDisc {
+    fill: var(--paper, #121a16);
+  }
+
+  :global(:root:not([data-theme="light"])) .eyeGlint {
+    fill: var(--ink, #edf3ef);
+  }
+
+  :global(:root:not([data-theme="light"])) .moodFocus {
+    background: #183025;
+    border-color: #47b383;
+    color: #7ee0b1;
+    box-shadow: 0 0 0 3px rgba(71, 179, 131, 0.2);
+  }
+
+  :global(:root:not([data-theme="light"])) .moodCorrect {
+    background: #193829;
+    border-color: #50c28e;
+    color: #90efc0;
+    box-shadow:
+      0 0 0 3px rgba(71, 179, 131, 0.24),
+      0 4px 14px rgba(71, 179, 131, 0.22);
+  }
+
+  :global(:root:not([data-theme="light"])) .moodWrong {
+    background: #332617;
+    border-color: #c28e43;
+    color: #f4ce8c;
+    box-shadow: 0 0 0 3px rgba(194, 142, 67, 0.18);
+  }
+
+  :global(:root:not([data-theme="light"])) .moodWrong .beak {
+    fill: #f0bc68;
+  }
+
+  :global(:root:not([data-theme="light"])) .moodStreak {
+    background: linear-gradient(145deg, #19392a 0%, #233c29 100%);
+    border-color: #56cf97;
+    color: #a9f4cd;
+    box-shadow:
+      0 0 0 3px rgba(86, 207, 151, 0.26),
+      0 0 14px rgba(86, 207, 151, 0.26);
+  }
+
+  :global(:root:not([data-theme="light"])) .spark {
+    fill: #f4cf7a;
+  }
+
+  :global(:root:not([data-theme="light"])) .sparkDot {
+    fill: #69dca4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion,
+  .owlBody,
+  .moodCorrect,
+  .moodWrong,
+  .moodStreak,
+  .withSpark .sparkGroup {
+    transition: none;
+    animation: none;
+  }
+}

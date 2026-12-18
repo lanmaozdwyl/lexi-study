@@ -30,6 +30,7 @@ import { FavoriteButton } from "./word-collection/controls";
 import styles from "./vocab-test.module.css";
 
 const EMPTY_HISTORY: VocabTestHistoryEntry[] = [];
+const BLIND_SPOT_PREVIEW_LIMIT = 8;
 let cachedHistoryRaw: string | null = null;
 let cachedHistoryList: VocabTestHistoryEntry[] = EMPTY_HISTORY;
 
@@ -117,6 +118,7 @@ export function VocabTest() {
   const [answers, setAnswers] = useState<VocabAnswer[]>([]);
   const [posterUrl, setPosterUrl] = useState("");
   const [bulkSaved, setBulkSaved] = useState(false);
+  const [showAllBlindSpots, setShowAllBlindSpots] = useState(false);
   const usedIdsRef = useRef<Set<string>>(new Set());
   const posterCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -153,6 +155,7 @@ export function VocabTest() {
     posterCanvasRef.current = null;
     setPosterUrl("");
     setBulkSaved(false);
+    setShowAllBlindSpots(false);
     setAnswers([]);
     setQuestion(first);
     setPhase("quiz");
@@ -367,6 +370,11 @@ export function VocabTest() {
 
   const result = estimateVocabResult(answers, pool);
   const blindSpots = extractBlindSpots(answers, pool);
+  const hasHiddenBlindSpots = blindSpots.length > BLIND_SPOT_PREVIEW_LIMIT;
+  const visibleBlindSpots =
+    hasHiddenBlindSpots && !showAllBlindSpots
+      ? blindSpots.slice(0, BLIND_SPOT_PREVIEW_LIMIT)
+      : blindSpots;
   const ownerId = sync.account?.id ?? null;
   const collectionDisabled = sync.phase === "loading" || sync.phase === "expired";
   const allSaved =
@@ -507,39 +515,55 @@ export function VocabTest() {
         </div>
 
         {blindSpots.length > 0 && (
-          <div className={styles.blindSpotGrid}>
-            {blindSpots.map((item) => (
-              <article key={item.wordId} className={styles.blindSpotCard}>
-                <div className={styles.blindSpotTop}>
-                  <div className={styles.blindSpotWordGroup}>
-                    <Link href={`/words/${item.wordId}`} className={styles.blindSpotWord} lang="en">
-                      {item.word}
-                    </Link>
-                    <div className={styles.blindSpotMeta}>
-                      {item.phonetic && <span>{item.phonetic}</span>}
-                      {item.pos && <span>{item.pos}</span>}
+          <>
+            <div className={styles.blindSpotGrid}>
+              {visibleBlindSpots.map((item) => (
+                <article key={item.wordId} className={styles.blindSpotCard}>
+                  <div className={styles.blindSpotTop}>
+                    <div className={styles.blindSpotWordGroup}>
+                      <Link href={`/words/${item.wordId}`} className={styles.blindSpotWord} lang="en">
+                        {item.word}
+                      </Link>
+                      <div className={styles.blindSpotMeta}>
+                        {item.phonetic && <span>{item.phonetic}</span>}
+                        {item.pos && <span>{item.pos}</span>}
+                      </div>
+                    </div>
+                    <div className={styles.blindSpotTags}>
+                      <span className={styles.bandTag}>Band {item.band + 1}</span>
+                      {item.unknown && <span className={styles.unknownTag}>不认识</span>}
                     </div>
                   </div>
-                  <div className={styles.blindSpotTags}>
-                    <span className={styles.bandTag}>Band {item.band + 1}</span>
-                    {item.unknown && <span className={styles.unknownTag}>不认识</span>}
+                  <p className={styles.blindSpotMeaning}>{item.meaning || "点击词条查看完整释义"}</p>
+                  <div className={styles.blindSpotFoot}>
+                    <Link href={`/words/${item.wordId}`} className={styles.detailLink}>
+                      查看词条详情<ArrowRight size={13} aria-hidden />
+                    </Link>
+                    <FavoriteButton
+                      word={{ id: item.wordId, word: item.word }}
+                      entry={progress.wordCollection?.[item.wordId]}
+                      ownerId={ownerId}
+                      disabled={collectionDisabled}
+                    />
                   </div>
-                </div>
-                <p className={styles.blindSpotMeaning}>{item.meaning || "点击词条查看完整释义"}</p>
-                <div className={styles.blindSpotFoot}>
-                  <Link href={`/words/${item.wordId}`} className={styles.detailLink}>
-                    查看词条详情<ArrowRight size={13} aria-hidden />
-                  </Link>
-                  <FavoriteButton
-                    word={{ id: item.wordId, word: item.word }}
-                    entry={progress.wordCollection?.[item.wordId]}
-                    ownerId={ownerId}
-                    disabled={collectionDisabled}
-                  />
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+            {hasHiddenBlindSpots && (
+              <div className={styles.blindSpotToggleRow}>
+                <button
+                  type="button"
+                  className={styles.blindSpotToggleBtn}
+                  aria-expanded={showAllBlindSpots}
+                  onClick={() => setShowAllBlindSpots((prev) => !prev)}
+                >
+                  {showAllBlindSpots
+                    ? "收起盲区词"
+                    : `展开全部 ${blindSpots.length} 个盲区词`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>

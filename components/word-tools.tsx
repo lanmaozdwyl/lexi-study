@@ -40,18 +40,31 @@ export function StudyWordTools({
   return (
     <div className={styles.tools} data-word-tools="">
       <div className={styles.row}>
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <Volume2 size={16} aria-hidden />
-          {open ? "收起朗读设置" : "朗读设置与例句发音"}
+        <button
+          type="button"
+          className={styles.pill}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <Volume2 size={15} aria-hidden />
+          <span>{open ? "收起朗读设置" : "朗读设置与例句发音"}</span>
         </button>
         {resolved && (
           <>
-            <Link href={book ? "/words/" + word.id + "?from=" + book.id : "/words/" + word.id}>
-              单词详情<ArrowUpRight size={14} />
+            <Link
+              className={styles.pill}
+              href={book ? "/words/" + word.id + "?from=" + book.id : "/words/" + word.id}
+            >
+              <span>单词详情</span>
+              <ArrowUpRight size={14} aria-hidden />
             </Link>
             {book && item > 0 && (
-              <Link href={`/words/listen/${book.id}?item=${item}&accent=${settings.accent}&rate=${settings.rate}`}>
-                <Headphones size={15} />听音默写
+              <Link
+                className={styles.pill}
+                href={`/words/listen/${book.id}?item=${item}&accent=${settings.accent}&rate=${settings.rate}`}
+              >
+                <Headphones size={15} aria-hidden />
+                <span>听音默写</span>
               </Link>
             )}
           </>

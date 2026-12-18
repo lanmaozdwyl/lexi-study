@@ -54,6 +54,7 @@ import {
   toggleFocusMode,
 } from "@/lib/focus-mode";
 import { ConfettiBurst } from "./confetti-burst";
+import { StudyCompanion, type StudyCompanionMood } from "./study-companion";
 
 const subscribe = () => () => {};
 const AUTO_SPEAK_KEY = "lexi-auto-speak-v1";
@@ -366,6 +367,15 @@ function StudySession({
   const isRetryCard = currentItem?.isRetry === true;
   const resolved = selected !== null;
   const correct = selected === word?.answerIndex;
+  const companionMood: StudyCompanionMood = resolved
+    ? correct
+      ? combo >= 3
+        ? "streak"
+        : "correct"
+      : "wrong"
+    : focusMode
+      ? "focus"
+      : "idle";
   const books = catalogBooks(initialProgress);
   const book = books.find((item) => item.id === initialProgress.activeWordbook) ?? books[0];
   const source = word && book && !book.wordIds.includes(word.id)
@@ -604,6 +614,11 @@ function StudySession({
           if (event.key === "3") {
             event.preventDefault();
             choose(word.answerIndex, "good");
+            return;
+          }
+          if (event.key.toLowerCase() === "e") {
+            event.preventDefault();
+            choose(word.answerIndex, "easy");
             return;
           }
           if (event.key === "4") {
@@ -872,6 +887,7 @@ function StudySession({
           <span className="question-dot" />
           {kickerLabels[exerciseMode]}
           {isRetryCard && <span className="retry-badge">本轮重测</span>}
+          <StudyCompanion mood={companionMood} combo={combo} />
           {combo >= 2 && (
             <span className={modeStyles.comboBadge} aria-live="polite">
               连对 {combo}
@@ -966,9 +982,9 @@ function StudySession({
           )}
         </div>
 
-        {(resolved || exerciseMode === "context" || exerciseMode === "flash" || exerciseMode === "cloze") && (
+        {resolved ? (
           <StudyWordTools word={word} book={source} progress={initialProgress} resolved={resolved} />
-        )}
+        ) : null}
 
         {(exerciseMode === "context" || exerciseMode === "flash") && (
           <div className="sentence-box">
@@ -1128,7 +1144,7 @@ function StudySession({
                         disabled={resolved}
                       >
                         <span className="answer-letter">{String.fromCharCode(65 + position)}</span>
-                        <span>{option.label}</span>
+                        <span className="answer-text" title={option.label}>{option.label}</span>
                         {resolved && option.choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}
                       </button>
                     );
@@ -1147,7 +1163,7 @@ function StudySession({
                         disabled={resolved}
                       >
                         <span className="answer-letter">{String.fromCharCode(65 + position)}</span>
-                        <span>{choice}</span>
+                        <span className="answer-text" title={choice}>{choice}</span>
                         {resolved && choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}
                       </button>
                     );
@@ -1209,14 +1225,22 @@ function StudySession({
         )}
 
         <div className="question-footer">
-          <span>
-            {resolved
-              ? isRetryCard
-                ? "重测已完成"
-                : "本题已记录"
-              : exerciseMode === "spell"
-                ? "输入完整英文拼写后检查"
-                : "选中最符合语境的一项"}
+          <span className={modeStyles.footerStatus}>
+            <span>
+              {resolved
+                ? isRetryCard
+                  ? "重测已完成"
+                  : "本题已记录"
+                : exerciseMode === "spell"
+                  ? "输入完整英文拼写后检查"
+                  : "选中最符合语境的一项"}
+            </span>
+            {resolved && (
+              <span className={`muted ${modeStyles.footerHint}`}>
+                <kbd>Enter</kbd>
+                <span>{index + 1 === queue.length ? "查看结果" : "下一题"}</span>
+              </span>
+            )}
           </span>
           {resolved ? (
             <button className="button button-primary" type="button" onClick={next}>
@@ -1224,16 +1248,43 @@ function StudySession({
               <ArrowRight size={15} />
             </button>
           ) : (
-            <span className="muted">
-              {exerciseMode === "flash"
-                ? "1 不认识 · 2 模糊 · 3 认识 · E 太简单 · R 朗读 · S 朗读例句"
-                : exerciseMode === "spell"
-                  ? "Enter 检查拼写 · R 朗读单词"
-                  : exerciseMode === "zh-to-en"
-                    ? "1–4 作答 · 5 不认识 · E 太简单"
-                    : exerciseMode === "context"
-                      ? "1–4 作答 · 5 不认识 · E 太简单 · R 朗读 · S 朗读例句"
-                      : "1–4 作答 · 5 不认识 · E 太简单 · R 朗读"}
+            <span className={`muted ${modeStyles.shortcutHints}`}>
+              {exerciseMode === "flash" ? (
+                <>
+                  <span className={modeStyles.shortcutItem}><kbd>1</kbd> 不认识</span>
+                  <span className={modeStyles.shortcutItem}><kbd>2</kbd> 模糊</span>
+                  <span className={modeStyles.shortcutItem}><kbd>3</kbd> 认识</span>
+                  <span className={modeStyles.shortcutItem}><kbd>E</kbd> 太简单</span>
+                  <span className={modeStyles.shortcutItem}><kbd>R</kbd> 朗读</span>
+                  <span className={modeStyles.shortcutItem}><kbd>S</kbd> 例句</span>
+                </>
+              ) : exerciseMode === "spell" ? (
+                <>
+                  <span className={modeStyles.shortcutItem}><kbd>Enter</kbd> 检查拼写</span>
+                  <span className={modeStyles.shortcutItem}><kbd>R</kbd> 朗读</span>
+                </>
+              ) : exerciseMode === "zh-to-en" ? (
+                <>
+                  <span className={modeStyles.shortcutItem}><kbd>1</kbd>-<kbd>4</kbd> 选择</span>
+                  <span className={modeStyles.shortcutItem}><kbd>5</kbd> 不认识</span>
+                  <span className={modeStyles.shortcutItem}><kbd>E</kbd> 太简单</span>
+                </>
+              ) : exerciseMode === "context" ? (
+                <>
+                  <span className={modeStyles.shortcutItem}><kbd>1</kbd>-<kbd>4</kbd> 选择</span>
+                  <span className={modeStyles.shortcutItem}><kbd>5</kbd> 不认识</span>
+                  <span className={modeStyles.shortcutItem}><kbd>E</kbd> 太简单</span>
+                  <span className={modeStyles.shortcutItem}><kbd>R</kbd> 朗读</span>
+                  <span className={modeStyles.shortcutItem}><kbd>S</kbd> 例句</span>
+                </>
+              ) : (
+                <>
+                  <span className={modeStyles.shortcutItem}><kbd>1</kbd>-<kbd>4</kbd> 选择</span>
+                  <span className={modeStyles.shortcutItem}><kbd>5</kbd> 不认识</span>
+                  <span className={modeStyles.shortcutItem}><kbd>E</kbd> 太简单</span>
+                  <span className={modeStyles.shortcutItem}><kbd>R</kbd> 朗读</span>
+                </>
+              )}
             </span>
           )}
         </div>

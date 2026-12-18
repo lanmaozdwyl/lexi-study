@@ -6,6 +6,7 @@
   overscroll-behavior: contain;
   padding: 18px;
   box-shadow: 0 10px 40px #193c3224;
+  scroll-padding-bottom: 72px;
 }
 .settings.settings label {
   display: flex;
@@ -19,7 +20,7 @@
   width: 110px;
   min-height: 40px;
   padding: 6px 10px;
-  background: white;
+  background: var(--paper);
   border-radius: 9px;
   border: 1px solid #ccd9d0;
   color: var(--green-dark);
@@ -39,32 +40,175 @@
   font-size: 12px;
   color: var(--green-dark);
   background: var(--green-soft);
-  padding: 11px 5px;
+  padding: 11px 8px;
   border-radius: 10px;
   margin: 12px 0;
+  font-variant-numeric: tabular-nums;
 }
 .settings button { flex: 1; min-height: 42px; }
 .summary { padding: 18px; min-width: 0; }
+.summary :global(.plan-count) { font-variant-numeric: tabular-nums; }
 .summary summary { font-size: 12px; color: var(--green); cursor: pointer; padding: 9px 0 13px; }
 .summary ol { margin: 0 0 14px; padding-left: 22px; list-style: decimal; max-height: 180px; overflow: auto; }
 .summary li { font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .summary small { color: #586e60; }
-.counts { align-items: center; margin-bottom: 4px; }
-.counts b { font-size: 18px; margin-left: 3px; }
-.counts + p { margin-top: 12px; }
+.counts { align-items: center; margin-bottom: 4px; gap: 10px; }
+.counts > span { display: inline-flex; align-items: baseline; gap: 4px; }
+.counts b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.metaList {
+  margin: 8px 0 10px;
+  padding: 0;
+  display: grid;
+}
+.metaRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.metaRow:last-child {
+  border-bottom: 0;
+}
+.metaRow dt {
+  color: #576b62;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.metaRow dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.metaRow dd b {
+  font-weight: 750;
+}
 @media (max-width: 760px) {
   .settings.settings input, .settings select { font-size: 16px; }
   .settings.settings form { max-height: 53dvh; }
 }
 .summary details strong { font-size: 12px; color: var(--green-dark); }
+.summary details + .metaList { margin-top: 2px; }
 .summary details + details { border-top: 1px solid var(--line); }
 .summary > a { min-height: 42px; font-size: 12px; }
 .settings form > div {
   position: sticky;
   bottom: -18px;
-  background: white;
+  background: var(--paper);
   padding-block: 10px;
   margin-bottom: -10px;
   border-top: 1px solid var(--line);
 }
-.settings form { scroll-padding-bottom: 72px; }
+
+/* Dark theme support */
+:global(:root[data-theme="dark"]) .settings.settings input,
+:global(:root[data-theme="dark"]) .settings select {
+  background: #141d18;
+  border-color: var(--line);
+  color: var(--ink);
+}
+:global(:root[data-theme="dark"]) .settings p,
+:global(:root[data-theme="dark"]) .summary p,
+:global(:root[data-theme="dark"]) .summary small,
+:global(:root[data-theme="dark"]) .metaRow dt {
+  color: var(--muted);
+}
+:global(:root[data-theme="dark"]) .settings p[role="alert"] {
+  color: #f6b9aa;
+}
+:global(:root[data-theme="dark"]) .settings form > div {
+  background: var(--paper);
+  border-top-color: var(--line);
+}
+:global(:root[data-theme="dark"]) .summary {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:global(:root[data-theme="dark"]) .summary :global(.plan-count),
+:global(:root[data-theme="dark"]) .metaRow dd,
+:global(:root[data-theme="dark"]) .counts b {
+  color: var(--ink);
+}
+:global(:root[data-theme="dark"]) .summary :global(.plan-count) small {
+  color: var(--muted);
+}
+:global(:root[data-theme="dark"]) .counts {
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border: 1px solid #284537;
+}
+:global(:root[data-theme="dark"]) .metaRow {
+  border-bottom-color: var(--line);
+}
+:global(:root[data-theme="dark"]) .summary :global(.text-link) {
+  color: var(--muted);
+}
+:global(:root[data-theme="dark"]) .summary :global(.text-link):hover {
+  color: var(--green);
+}
+:global(:root[data-theme="dark"]) .summary :global(.plan-cta) {
+  background: var(--green-soft);
+  border: 1px solid #2b4e3e;
+  color: var(--green-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .settings.settings input,
+  :global(:root:not([data-theme="light"])) .settings select {
+    background: #141d18;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :global(:root:not([data-theme="light"])) .settings p,
+  :global(:root:not([data-theme="light"])) .summary p,
+  :global(:root:not([data-theme="light"])) .summary small,
+  :global(:root:not([data-theme="light"])) .metaRow dt {
+    color: var(--muted);
+  }
+  :global(:root:not([data-theme="light"])) .settings p[role="alert"] {
+    color: #f6b9aa;
+  }
+  :global(:root:not([data-theme="light"])) .settings form > div {
+    background: var(--paper);
+    border-top-color: var(--line);
+  }
+  :global(:root:not([data-theme="light"])) .summary {
+    background: var(--paper);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :global(:root:not([data-theme="light"])) .summary :global(.plan-count),
+  :global(:root:not([data-theme="light"])) .metaRow dd,
+  :global(:root:not([data-theme="light"])) .counts b {
+    color: var(--ink);
+  }
+  :global(:root:not([data-theme="light"])) .summary :global(.plan-count) small {
+    color: var(--muted);
+  }
+  :global(:root:not([data-theme="light"])) .counts {
+    background: var(--green-soft);
+    color: var(--green-dark);
+    border: 1px solid #284537;
+  }
+  :global(:root:not([data-theme="light"])) .metaRow {
+    border-bottom-color: var(--line);
+  }
+  :global(:root:not([data-theme="light"])) .summary :global(.text-link) {
+    color: var(--muted);
+  }
+  :global(:root:not([data-theme="light"])) .summary :global(.text-link):hover {
+    color: var(--green);
+  }
+  :global(:root:not([data-theme="light"])) .summary :global(.plan-cta) {
+    background: var(--green-soft);
+    border: 1px solid #2b4e3e;
+    color: var(--green-dark);
+  }
+}

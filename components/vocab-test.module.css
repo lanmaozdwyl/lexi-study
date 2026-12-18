@@ -254,17 +254,20 @@
 .scoreNumber {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .scoreNumber strong {
   font-family: Georgia, serif;
   font-size: clamp(38px, 6vw, 54px);
+  font-weight: 700;
   color: #1c6b4d;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.scoreNumber span {
+.scoreNumber > span {
   color: #4f6458;
   font-size: 14px;
   font-weight: 600;
@@ -586,6 +589,87 @@
   text-decoration: underline;
 }
 
+.blindSpotToggleRow {
+  display: flex;
+  justify-content: center;
+}
+
+.blindSpotToggleBtn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #d5e2d7;
+  border-radius: 10px;
+  background: #f3f8f4;
+  color: #1c6b4d;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+}
+
+.blindSpotToggleBtn:hover {
+  border-color: #1c6b4d;
+  background: #e8f3eb;
+}
+
+.blindSpotToggleBtn:focus-visible {
+  outline: 2px solid var(--green, #1c6b4d);
+  outline-offset: 2px;
+}
+
+/* Dark theme overrides (Obsidian-Forest) */
+:global(:root[data-theme="dark"]) .resultCard .scoreHero {
+  background: linear-gradient(135deg, #16251f, #1a2821);
+  border-color: #2b4438;
+}
+
+:global(:root[data-theme="dark"]) .resultCard .scoreNumber strong,
+:global(:root[data-theme="dark"]) .resultCard .scoreNumber strong > span {
+  color: var(--green);
+}
+
+:global(:root[data-theme="dark"]) .resultCard .scoreNumber > span {
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .blindSpotToggleBtn {
+  background: #1b2821;
+  border-color: var(--line);
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .blindSpotToggleBtn:hover {
+  background: #22352b;
+  border-color: var(--green);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .resultCard .scoreHero {
+    background: linear-gradient(135deg, #16251f, #1a2821);
+    border-color: #2b4438;
+  }
+
+  :global(:root:not([data-theme="light"])) .resultCard .scoreNumber strong,
+  :global(:root:not([data-theme="light"])) .resultCard .scoreNumber strong > span {
+    color: var(--green);
+  }
+
+  :global(:root:not([data-theme="light"])) .resultCard .scoreNumber > span {
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .blindSpotToggleBtn {
+    background: #1b2821;
+    border-color: var(--line);
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .blindSpotToggleBtn:hover {
+    background: #22352b;
+    border-color: var(--green);
+  }
+}
+
 @media (max-width: 640px) {
   .highlights,
   .options,
@@ -597,6 +681,16 @@
     grid-template-columns: 96px 1fr 40px;
     gap: 8px;
     font-size: 12px;
+  }
+
+  .speakBtn,
+  .detailLink,
+  .blindSpotToggleBtn {
+    min-height: 44px;
+  }
+
+  .blindSpotToggleBtn {
+    width: 100%;
   }
 }
 
@@ -632,7 +726,8 @@
   .coverageTrack span,
   .speakBtn,
   .optionBtn,
-  .unknownBtn {
+  .unknownBtn,
+  .blindSpotToggleBtn {
     transition: none;
   }
 

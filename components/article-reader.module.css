@@ -324,14 +324,14 @@
 .articleCard {
   min-width: 0;
   max-width: 100%;
-  padding: 22px 24px;
+  padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
   box-shadow: var(--shadow);
   overflow-wrap: anywhere;
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .articleTop {
@@ -424,7 +424,7 @@
 
 .proseBody {
   display: grid;
-  gap: 16px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -432,8 +432,9 @@
   margin: 0;
   color: var(--ink);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 17px;
-  line-height: 1.9;
+  font-size: 17.5px;
+  line-height: 1.92;
+  letter-spacing: 0.004em;
   overflow-wrap: anywhere;
 }
 
@@ -448,6 +449,11 @@
   margin: -2px -4px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+.wordCluster {
+  display: inline;
+  white-space: nowrap;
 }
 
 .wordToken {
@@ -846,6 +852,34 @@
   gap: 8px;
 }
 
+.wordSelectMore {
+  display: flex;
+  justify-content: center;
+}
+
+.expandWordsBtn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--green) 24%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--green-soft) 50%, var(--paper));
+  color: var(--green-dark);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.expandWordsBtn:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.expandWordsBtn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
 .selectWordBtn {
   display: flex;
   align-items: flex-start;
@@ -980,7 +1014,8 @@
   .inspectorLink,
   .selectWordBtn,
   .generateBtn,
-  .quickBtn {
+  .quickBtn,
+  .expandWordsBtn {
     min-height: 44px;
   }
 
@@ -1008,7 +1043,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .generateBtn {
+  .generateBtn,
+  .expandWordsBtn {
     width: 100%;
   }
 }
@@ -1022,6 +1058,66 @@
 :global(:root[data-theme="dark"]) .extractPanel {
   background: var(--paper);
   border-color: var(--line);
+}
+
+:global(:root[data-theme="dark"]) .sourceTabs {
+  background: #141e19;
+  border-color: var(--line);
+}
+
+:global(:root[data-theme="dark"]) .sourceTabActive {
+  background: #1f3028;
+  border-color: rgba(71, 179, 131, 0.34);
+  color: var(--green-dark);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+:global(:root[data-theme="dark"]) .articleBtn,
+:global(:root[data-theme="dark"]) .filterBtn,
+:global(:root[data-theme="dark"]) .quickBtn,
+:global(:root[data-theme="dark"]) .selectWordBtn,
+:global(:root[data-theme="dark"]) .inspectorPlaceholder,
+:global(:root[data-theme="dark"]) .inspectorEnDef,
+:global(:root[data-theme="dark"]) .inspectorContext,
+:global(:root[data-theme="dark"]) .loadingBanner {
+  background: #131c18;
+  border-color: var(--line);
+}
+
+:global(:root[data-theme="dark"]) .articleBtn:hover,
+:global(:root[data-theme="dark"]) .filterBtn:hover,
+:global(:root[data-theme="dark"]) .quickBtn:hover,
+:global(:root[data-theme="dark"]) .selectWordBtn:hover {
+  background: #1b2a23;
+  border-color: rgba(71, 179, 131, 0.45);
+}
+
+:global(:root[data-theme="dark"]) .articleBtnActive,
+:global(:root[data-theme="dark"]) .filterBtn[aria-pressed="true"],
+:global(:root[data-theme="dark"]) .selectWordBtn[aria-pressed="true"] {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .morphPillRoot {
+  background: #15241d;
+  border-color: var(--green);
+}
+
+:global(:root[data-theme="dark"]) .inspectorBtn,
+:global(:root[data-theme="dark"]) .inspectorLink,
+:global(:root[data-theme="dark"]) .expandWordsBtn {
+  background: #1b2922;
+  border-color: var(--line);
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .inspectorBtn:hover,
+:global(:root[data-theme="dark"]) .inspectorLink:hover,
+:global(:root[data-theme="dark"]) .expandWordsBtn:hover {
+  background: #23382e;
+  border-color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .tokenMistaken {
@@ -1056,27 +1152,27 @@
   background: rgba(71, 179, 131, 0.22);
 }
 
-:global(:root[data-theme="dark"]) .statusMistaken {
+:global(:root[data-theme="dark"]) .statusBadge.statusMistaken {
   background: #402318;
   color: #f7b698;
 }
 
-:global(:root[data-theme="dark"]) .statusInBook {
+:global(:root[data-theme="dark"]) .statusBadge.statusInBook {
   background: #1b3a2c;
   color: #9de2c2;
 }
 
-:global(:root[data-theme="dark"]) .statusFavorite {
+:global(:root[data-theme="dark"]) .statusBadge.statusFavorite {
   background: #1b3140;
   color: #a6d6f0;
 }
 
-:global(:root[data-theme="dark"]) .statusMastered {
+:global(:root[data-theme="dark"]) .statusBadge.statusMastered {
   background: #213727;
   color: #acdba8;
 }
 
-:global(:root[data-theme="dark"]) .statusNewDict {
+:global(:root[data-theme="dark"]) .statusBadge.statusNewDict {
   background: #212c26;
   color: #b6c8be;
 }
@@ -1087,13 +1183,20 @@
   color: #f6b9a0;
 }
 
-:global(:root[data-theme="dark"]) .audioBtnActive,
+:global(:root[data-theme="dark"]) .audioToolbar .audioBtn {
+  background: #1b2d24;
+  border-color: #2b4437;
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .audioToolbar .audioBtnActive,
 :global(:root[data-theme="dark"]) .generateBtn {
   background: #2a855f;
+  border-color: #2a855f;
   color: #ffffff;
 }
 
-:global(:root[data-theme="dark"]) .audioBtnActive:hover,
+:global(:root[data-theme="dark"]) .audioToolbar .audioBtnActive:hover,
 :global(:root[data-theme="dark"]) .generateBtn:hover:not(:disabled) {
   background: #339b70;
 }
@@ -1107,6 +1210,66 @@
   :global(:root:not([data-theme="light"])) .extractPanel {
     background: var(--paper);
     border-color: var(--line);
+  }
+
+  :global(:root:not([data-theme="light"])) .sourceTabs {
+    background: #141e19;
+    border-color: var(--line);
+  }
+
+  :global(:root:not([data-theme="light"])) .sourceTabActive {
+    background: #1f3028;
+    border-color: rgba(71, 179, 131, 0.34);
+    color: var(--green-dark);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  }
+
+  :global(:root:not([data-theme="light"])) .articleBtn,
+  :global(:root:not([data-theme="light"])) .filterBtn,
+  :global(:root:not([data-theme="light"])) .quickBtn,
+  :global(:root:not([data-theme="light"])) .selectWordBtn,
+  :global(:root:not([data-theme="light"])) .inspectorPlaceholder,
+  :global(:root:not([data-theme="light"])) .inspectorEnDef,
+  :global(:root:not([data-theme="light"])) .inspectorContext,
+  :global(:root:not([data-theme="light"])) .loadingBanner {
+    background: #131c18;
+    border-color: var(--line);
+  }
+
+  :global(:root:not([data-theme="light"])) .articleBtn:hover,
+  :global(:root:not([data-theme="light"])) .filterBtn:hover,
+  :global(:root:not([data-theme="light"])) .quickBtn:hover,
+  :global(:root:not([data-theme="light"])) .selectWordBtn:hover {
+    background: #1b2a23;
+    border-color: rgba(71, 179, 131, 0.45);
+  }
+
+  :global(:root:not([data-theme="light"])) .articleBtnActive,
+  :global(:root:not([data-theme="light"])) .filterBtn[aria-pressed="true"],
+  :global(:root:not([data-theme="light"])) .selectWordBtn[aria-pressed="true"] {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .morphPillRoot {
+    background: #15241d;
+    border-color: var(--green);
+  }
+
+  :global(:root:not([data-theme="light"])) .inspectorBtn,
+  :global(:root:not([data-theme="light"])) .inspectorLink,
+  :global(:root:not([data-theme="light"])) .expandWordsBtn {
+    background: #1b2922;
+    border-color: var(--line);
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .inspectorBtn:hover,
+  :global(:root:not([data-theme="light"])) .inspectorLink:hover,
+  :global(:root:not([data-theme="light"])) .expandWordsBtn:hover {
+    background: #23382e;
+    border-color: var(--green);
   }
 
   :global(:root:not([data-theme="light"])) .tokenMistaken {
@@ -1141,27 +1304,27 @@
     background: rgba(71, 179, 131, 0.22);
   }
 
-  :global(:root:not([data-theme="light"])) .statusMistaken {
+  :global(:root:not([data-theme="light"])) .statusBadge.statusMistaken {
     background: #402318;
     color: #f7b698;
   }
 
-  :global(:root:not([data-theme="light"])) .statusInBook {
+  :global(:root:not([data-theme="light"])) .statusBadge.statusInBook {
     background: #1b3a2c;
     color: #9de2c2;
   }
 
-  :global(:root:not([data-theme="light"])) .statusFavorite {
+  :global(:root:not([data-theme="light"])) .statusBadge.statusFavorite {
     background: #1b3140;
     color: #a6d6f0;
   }
 
-  :global(:root:not([data-theme="light"])) .statusMastered {
+  :global(:root:not([data-theme="light"])) .statusBadge.statusMastered {
     background: #213727;
     color: #acdba8;
   }
 
-  :global(:root:not([data-theme="light"])) .statusNewDict {
+  :global(:root:not([data-theme="light"])) .statusBadge.statusNewDict {
     background: #212c26;
     color: #b6c8be;
   }
@@ -1172,10 +1335,22 @@
     color: #f6b9a0;
   }
 
-  :global(:root:not([data-theme="light"])) .audioBtnActive,
+  :global(:root:not([data-theme="light"])) .audioToolbar .audioBtn {
+    background: #1b2d24;
+    border-color: #2b4437;
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .audioToolbar .audioBtnActive,
   :global(:root:not([data-theme="light"])) .generateBtn {
     background: #2a855f;
+    border-color: #2a855f;
     color: #ffffff;
+  }
+
+  :global(:root:not([data-theme="light"])) .audioToolbar .audioBtnActive:hover,
+  :global(:root:not([data-theme="light"])) .generateBtn:hover:not(:disabled) {
+    background: #339b70;
   }
 }
 
@@ -1188,6 +1363,7 @@
   .wordToken,
   .inspectorBtn,
   .selectWordBtn,
+  .expandWordsBtn,
   .generateBtn {
     transition: none;
   }

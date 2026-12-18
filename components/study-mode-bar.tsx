@@ -65,7 +65,8 @@ export function StudyModeBar({
               className={`${styles.modeBtn} ${active ? styles.modeBtnActive : ""}`}
               onClick={() => onModeChange(item.id)}
             >
-              {item.label}
+              {active && <span className={styles.modeDot} aria-hidden="true" />}
+              <span>{item.label}</span>
             </button>
           );
         })}
@@ -87,7 +88,8 @@ export function StudyModeBar({
           title={`${activePreset.label}：${activePreset.hint}（点击切换）`}
           onClick={handleCycleRetention}
         >
-          记忆率 {activePreset.shortLabel}
+          <span className={styles.retentionDot} aria-hidden="true" />
+          <span>记忆率 {activePreset.shortLabel}</span>
         </button>
       </div>
     </div>

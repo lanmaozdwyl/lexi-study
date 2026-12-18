@@ -2,7 +2,24 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Compass, Flame, RotateCcw, Sparkles, Target } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  BookMarked,
+  BookOpen,
+  BookOpenText,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  Flame,
+  Headphones,
+  RotateCcw,
+  Sparkles,
+  Stethoscope,
+  Target,
+  type LucideIcon,
+} from "lucide-react";
 import styles from "./study-shortcuts-mobile.module.css";
 import { STUDY_SHORTCUTS, getShortcutsToggleState, toggleShortcutsCollapsed } from "@/lib/study-shortcuts-mobile";
 import { isOfficialBookId } from "@/lib/official-catalog";
@@ -17,6 +34,25 @@ import { activeBookWordCount, newWordsOn, totalDueCount } from "@/lib/study-plan
 import { dateKey, getBookStats, getProgressStats } from "@/lib/study-engine";
 
 const subscribe = () => () => {};
+
+type ShortcutMeta = {
+  icon: LucideIcon;
+  subtitle: string;
+};
+
+const DEFAULT_SHORTCUT_META: ShortcutMeta = {
+  icon: Sparkles,
+  subtitle: "快捷学习入口",
+};
+
+const SHORTCUT_META: Record<string, ShortcutMeta> = {
+  "/vocab-test": { icon: Compass, subtitle: "30 题阶梯定级" },
+  "/wordbooks": { icon: BookOpenText, subtitle: "八大阶段核心词库" },
+  "/collection": { icon: BookMarked, subtitle: "收藏与熟悉度筛练" },
+  "/mistakes": { icon: Stethoscope, subtitle: "错词重测与巩固" },
+  "/practice?scope=all": { icon: Headphones, subtitle: "听音、填空与拼写" },
+  "/reports": { icon: BarChart3, subtitle: "每周节奏与增量" },
+};
 
 export function Dashboard() {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
@@ -148,18 +184,31 @@ function DashboardContent() {
               data-collapsed={shortcutsCollapsed ? "true" : "false"}
             >
               {STUDY_SHORTCUTS.map((item) => {
+                const meta = SHORTCUT_META[item.href] ?? DEFAULT_SHORTCUT_META;
+                const Icon = meta.icon;
                 const linkClass = [
+                  "shortcut-item",
                   item.fullWidth ? "import-shortcut" : "",
                   item.tier === "secondary" ? styles.secondaryShortcut : "",
-                ].filter(Boolean).join(" ") || undefined;
+                ].filter(Boolean).join(" ");
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     prefetch={item.prefetch}
                     className={linkClass}
+                    aria-label={item.label}
                   >
-                    {item.label} <ArrowUpRight size={15} />
+                    <div className="shortcut-main">
+                      <span className="shortcut-icon" aria-hidden="true">
+                        <Icon size={17} strokeWidth={2} />
+                      </span>
+                      <span className="shortcut-copy">
+                        <span className="shortcut-label">{item.label}</span>
+                        <span className="shortcut-sub">{meta.subtitle}</span>
+                      </span>
+                    </div>
+                    <ArrowUpRight className="shortcut-arrow" size={16} aria-hidden="true" />
                   </Link>
                 );
               })}

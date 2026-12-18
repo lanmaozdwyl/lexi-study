@@ -11,6 +11,12 @@ import { setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
 
 const filters = ["全部", "中学筑基", "大学考级", "考研深造", "出国留学", "我的自建", "已归档"] as const;
 
+function libraryGridClass(count: number) {
+  if (count === 1) return "library-grid library-grid-single";
+  if (count === 2) return "library-grid library-grid-two";
+  return "library-grid";
+}
+
 export function WordbookLibrary() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("全部");
@@ -46,14 +52,19 @@ export function WordbookLibrary() {
     setActiveWordbook(id);
   }
 
-  function renderCard(book: Wordbook) {
+  function renderCard(book: Wordbook, featured = false) {
     const archived = progress.bookMetadata?.[book.id]?.archived === true;
     const active = !archived && progress.activeWordbook === book.id;
     const meta = officialBookMeta(book.id);
     const { percent, learned, wordCount } = getBookStats(progress, book.id);
     const total = Math.max(wordCount, bookTotalCount(book.id, progress));
+    const cardClass = [
+      "library-card",
+      active ? "selected" : "",
+      featured ? "library-card-featured" : "",
+    ].filter(Boolean).join(" ");
     return (
-      <article className={active ? "library-card selected" : "library-card"} key={book.id}>
+      <article className={cardClass} key={book.id}>
         <div className={"library-cover " + book.tint}>
           <span>{meta ? `${meta.stageLabel} · ${meta.unitCount} 单元` : "词舟 · 自建词书"}</span>
           <strong className={book.mark.length > 1 ? "cover-mark-wide" : undefined}>{book.mark}</strong>
@@ -160,7 +171,9 @@ export function WordbookLibrary() {
             <h2 id={`stage-${stage.id}`}>{stage.label}</h2>
             <p>{stage.description}</p>
           </div>
-          <div className="library-grid">{stage.books.map(renderCard)}</div>
+          <div className={libraryGridClass(stage.books.length)}>
+            {stage.books.map((book) => renderCard(book, stage.books.length === 1))}
+          </div>
         </section>
       ))}
 
@@ -170,7 +183,9 @@ export function WordbookLibrary() {
             <h2 id="stage-custom">{filter === "已归档" ? "已归档的自建词书" : "我的自建词书"}</h2>
             <p>导入的专属词表，可随时编辑、导出或归档</p>
           </div>
-          <div className="library-grid">{customBooks.map(renderCard)}</div>
+          <div className={libraryGridClass(customBooks.length)}>
+            {customBooks.map((book) => renderCard(book, customBooks.length === 1))}
+          </div>
         </section>
       )}
 

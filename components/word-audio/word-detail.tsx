@@ -166,100 +166,107 @@ function WordCard({
         </Link>
       )}
       <div className={styles.grid}>
-        <section className={`panel ${styles.entry}`}>
-          <div className={styles.top}>
-            <span>{book ? (word.unit || book.name) : "总词库查词"}</span>
-            <span className={record?.mistaken ? styles.mistake : styles.badge}>
-              {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}
-            </span>
-          </div>
-          <h1 lang="en" className={word.word.length > 18 ? styles.long : undefined}>{word.word}</h1>
-          <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
-          <p className={styles.meaning}><span>{word.partOfSpeech || "核心义"}</span>{word.meaning}</p>
-
-          {(tagBadges.length > 0 || dictEntry?.oxford || (dictEntry?.collins ?? 0) > 0) && (
-            <div className={styles.metaTags}>
-              {tagBadges.map((tag) => <span className={styles.metaTag} key={tag}>{tag}</span>)}
-              {dictEntry?.oxford && <span className={styles.metaTag}>牛津核心 3000</span>}
-              {dictEntry && dictEntry.collins > 0 && <span className={styles.metaTag}>柯林斯 {dictEntry.collins}★</span>}
+        <div className={styles.primaryCol}>
+          <section className={`panel ${styles.entry}`}>
+            <div className={styles.top}>
+              <span>{book ? (word.unit || book.name) : "总词库查词"}</span>
+              <span className={record?.mistaken ? styles.mistake : styles.badge}>
+                {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}
+              </span>
             </div>
-          )}
+            <h1 lang="en" className={word.word.length > 18 ? styles.long : undefined}>{word.word}</h1>
+            <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
+            <p className={styles.meaning}>
+              <span className={styles.posBadge}>{word.partOfSpeech || "核心义"}</span>
+              {word.meaning}
+            </p>
 
-          {zhLines.length > 1 && (
-            <div className={styles.dictSection}>
-              <h2>完整中文释义</h2>
-              <ul className={styles.zhLines}>
-                {zhLines.map((line, i) => <li key={i}>{line}</li>)}
-              </ul>
-            </div>
-          )}
-
-          {enLines.length > 0 && (
-            <div className={styles.dictSection}>
-              <h2>英文释义</h2>
-              <ul className={styles.enLines}>
-                {enLines.map((line, i) => <li key={i} lang="en">{line}</li>)}
-              </ul>
-            </div>
-          )}
-
-          {forms.length > 0 && (
-            <div className={styles.dictSection}>
-              <h2>词形变化</h2>
-              <div className={styles.formsRow}>
-                {forms.map(([label, form]) => (
-                  <span className={styles.formChip} key={`${label}-${form}`}>{label}：{form}</span>
-                ))}
+            {(tagBadges.length > 0 || dictEntry?.oxford || (dictEntry?.collins ?? 0) > 0) && (
+              <div className={styles.metaTags}>
+                {tagBadges.map((tag) => <span className={styles.metaTag} key={tag}>{tag}</span>)}
+                {dictEntry?.oxford && <span className={styles.metaTag}>牛津核心 3000</span>}
+                {dictEntry && dictEntry.collins > 0 && <span className={styles.metaTag}>柯林斯 {dictEntry.collins}★</span>}
               </div>
+            )}
+
+            {zhLines.length > 1 && (
+              <div className={styles.dictSection}>
+                <h2>完整中文释义</h2>
+                <ul className={styles.zhLines}>
+                  {zhLines.map((line, i) => <li key={i}>{line}</li>)}
+                </ul>
+              </div>
+            )}
+
+            {enLines.length > 0 && (
+              <div className={styles.dictSection}>
+                <h2>英文释义</h2>
+                <ul className={styles.enLines}>
+                  {enLines.map((line, i) => <li key={i} lang="en">{line}</li>)}
+                </ul>
+              </div>
+            )}
+
+            {forms.length > 0 && (
+              <div className={styles.dictSection}>
+                <h2>词形变化</h2>
+                <div className={styles.formsRow}>
+                  {forms.map(([label, form]) => (
+                    <span className={styles.formChip} key={`${label}-${form}`}>{label}：{form}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <WordMarks word={word} progress={progress} />
+
+            {book && item > 0 ? (
+              <Link className={`button button-primary ${styles.start}`}
+                href={`/words/listen/${book.id}?item=${item}&${query}`}>
+                <Headphones size={17} aria-hidden />听音默写
+              </Link>
+            ) : (
+              <Link className={`button button-primary ${styles.start}`} href={`/study/${word.id}`}>
+                放进语境里练习<ArrowRight size={16} aria-hidden />
+              </Link>
+            )}
+          </section>
+
+          <section className={`panel ${styles.example}`}>
+            <div className={styles.top}>
+              <h2>真实语境例句</h2>
             </div>
-          )}
-
-          <WordMarks word={word} progress={progress} />
-
-          {book && item > 0 ? (
-            <Link className={`button button-primary ${styles.start}`}
-              href={`/words/listen/${book.id}?item=${item}&${query}`}>
-              <Headphones size={17} aria-hidden />听音默写
-            </Link>
-          ) : (
-            <Link className={`button button-primary ${styles.start}`} href={`/study/${word.id}`}>
-              放进语境里练习<ArrowRight size={16} aria-hidden />
-            </Link>
-          )}
-        </section>
-
-        <section className={`panel ${styles.sound}`}>
-          <PronunciationControls word={word.word} sentence={primarySentence} settings={settings} />
-        </section>
-
-        <section className={`panel ${styles.example}`}>
-          <div className={styles.top}>
-            <h2>真实语境例句</h2>
-          </div>
-          {examples.length > 0 ? examples.map((ex, idx) => (
-            <div className={styles.exampleItem} key={idx}>
-              <blockquote>
-                <InteractiveSentence text={ex.en} targetWord={word.word} showHint={idx === 0} />
-              </blockquote>
-              {ex.zh && <p className={styles.exampleZh}>{ex.zh}</p>}
-              {ex.id && (
-                <p className={styles.exampleSource}>
-                  公开语料：<a href={`https://tatoeba.org/en/sentences/show/${ex.id}`} target="_blank" rel="noreferrer">Tatoeba #{ex.id} ({ex.zh ? "CC BY 2.0 FR" : "CC0"})</a>
-                </p>
-              )}
-            </div>
-          )) : (
-            <p className={styles.explanation}>{word.explanation || "当前词条暂无公开语料例句，可结合完整中英文释义记忆。"}</p>
-          )}
-          {examples.length > 0 && word.explanation && (
-            <>
-              <h2>词典与语境来源</h2>
-              <p className={styles.explanation}>{word.explanation}</p>
-            </>
-          )}
-        </section>
+            {examples.length > 0 ? examples.map((ex, idx) => (
+              <div
+                className={`${styles.exampleItem} ${idx === 0 ? styles.examplePrimary : ""}`}
+                key={idx}
+              >
+                <blockquote>
+                  <InteractiveSentence text={ex.en} targetWord={word.word} showHint={idx === 0} />
+                </blockquote>
+                {ex.zh && <p className={styles.exampleZh}>{ex.zh}</p>}
+                {ex.id && (
+                  <p className={styles.exampleSource}>
+                    公开语料：<a href={`https://tatoeba.org/en/sentences/show/${ex.id}`} target="_blank" rel="noreferrer">Tatoeba #{ex.id} ({ex.zh ? "CC BY 2.0 FR" : "CC0"})</a>
+                  </p>
+                )}
+              </div>
+            )) : (
+              <p className={styles.explanation}>{word.explanation || "当前词条暂无公开语料例句，可结合完整中英文释义记忆。"}</p>
+            )}
+            {examples.length > 0 && word.explanation && (
+              <>
+                <h2>词典与语境来源</h2>
+                <p className={styles.explanation}>{word.explanation}</p>
+              </>
+            )}
+          </section>
+        </div>
 
         <aside className={styles.side}>
+          <section className={`panel ${styles.sound}`}>
+            <PronunciationControls word={word.word} sentence={primarySentence} settings={settings} />
+          </section>
           <section className={`panel ${styles.review}`}>
             <h2><CalendarDays size={17} aria-hidden />复习安排</h2>
             {record ? (

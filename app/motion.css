@@ -145,15 +145,18 @@
 .library-card,
 .mini-book-card,
 .stat-card,
-.method-card {
-  transition: transform 220ms var(--ease-out-expo), box-shadow 220ms var(--ease-out-expo), border-color 180ms ease;
+.method-card,
+.mistake-card,
+.shortcut-item {
+  transition: transform 220ms var(--ease-out-expo), box-shadow 220ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
 }
 
 @media (hover: hover) {
   .library-card:hover,
   .mini-book-card:hover,
   .stat-card:hover,
-  .method-card:hover {
+  .method-card:hover,
+  .mistake-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
   }
@@ -187,14 +190,14 @@
 }
 
 :root[data-focus-mode="true"] .app-frame {
-  grid-template-columns: 1fr;
+  display: block;
 }
 
 :root[data-focus-mode="true"] .page-content {
   max-width: 920px;
   width: 100%;
   margin: 0 auto;
-  padding: clamp(18px, 4vw, 40px) clamp(14px, 3vw, 28px);
+  padding: clamp(20px, 4vw, 44px) clamp(14px, 3vw, 28px);
 }
 
 :root[data-focus-mode="true"] .study-page {
@@ -204,6 +207,7 @@
 }
 
 :root[data-focus-mode="true"] .study-page .question-card {
+  border-color: var(--line);
   box-shadow: var(--shadow-lg);
 }
 

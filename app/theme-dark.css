@@ -5,46 +5,60 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #101613;
-  --paper: #18221d;
-  --ink: #e9efe9;
-  --muted: #9eb0a5;
-  --line: #293831;
-  --green: #47b383;
-  --green-dark: #d2efe0;
-  --green-soft: #1b3328;
-  --mint: #244a39;
-  --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.48);
-  --hm-0: #212e27;
-  --hm-1: #1f4b38;
-  --hm-2: #2d6f51;
-  --hm-3: #39966b;
+  --bg: #0b100d;
+  --bg-warm: #0f1612;
+  --page: #0b100d;
+  --paper: #121a16;
+  --paper-2: #18231d;
+  --surface-subtle: #151e19;
+  --ink: #edf3ef;
+  --ink-soft: #9bb0a3;
+  --muted: #9bb0a3;
+  --line: #233329;
+  --border-subtle: rgba(237, 243, 239, 0.08);
+  --green: #38b87c;
+  --green-dark: #63d39a;
+  --green-soft: rgba(56, 184, 124, 0.14);
+  --mint: #214535;
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.36);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(0, 0, 0, 0.42);
+  --shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 22px 54px rgba(0, 0, 0, 0.55);
+  --hm-0: #18231d;
+  --hm-1: #1b4634;
+  --hm-2: #27694b;
+  --hm-3: #359267;
   --hm-4: #56cf97;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #101613;
-    --paper: #18221d;
-    --ink: #e9efe9;
-    --muted: #9eb0a5;
-    --line: #293831;
-    --green: #47b383;
-    --green-dark: #d2efe0;
-    --green-soft: #1b3328;
-    --mint: #244a39;
-    --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.48);
-    --hm-0: #212e27;
-    --hm-1: #1f4b38;
-    --hm-2: #2d6f51;
-    --hm-3: #39966b;
+    --bg: #0b100d;
+    --bg-warm: #0f1612;
+    --page: #0b100d;
+    --paper: #121a16;
+    --paper-2: #18231d;
+    --surface-subtle: #151e19;
+    --ink: #edf3ef;
+    --ink-soft: #9bb0a3;
+    --muted: #9bb0a3;
+    --line: #233329;
+    --border-subtle: rgba(237, 243, 239, 0.08);
+    --green: #38b87c;
+    --green-dark: #63d39a;
+    --green-soft: rgba(56, 184, 124, 0.14);
+    --mint: #214535;
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.36);
+    --shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+    --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(0, 0, 0, 0.42);
+    --shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 22px 54px rgba(0, 0, 0, 0.55);
+    --hm-0: #18231d;
+    --hm-1: #1b4634;
+    --hm-2: #27694b;
+    --hm-3: #359267;
     --hm-4: #56cf97;
   }
 }
@@ -52,20 +66,20 @@
 /* ---------- Explicit Dark Theme Overrides ---------- */
 :root[data-theme="dark"] .sidebar,
 :root[data-theme="dark"] .landing-proof-strip {
-  background: #141c18;
+  background: var(--bg-warm);
   border-color: var(--line);
 }
 
 :root[data-theme="dark"] .topbar {
-  background: rgba(16, 22, 19, 0.88);
-  border-bottom-color: var(--line);
+  background: rgba(11, 16, 13, 0.82);
+  border-bottom-color: var(--border-subtle);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 :root[data-theme="dark"] .landing-header {
-  background: rgba(16, 22, 19, 0.86);
-  border-bottom-color: var(--line);
+  background: rgba(11, 16, 13, 0.84);
+  border-bottom-color: var(--border-subtle);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -99,30 +113,46 @@
 }
 
 :root[data-theme="dark"] .mobile-nav {
-  background: rgba(20, 28, 24, 0.96);
-  border-top-color: var(--line);
+  background: rgba(15, 22, 18, 0.94);
+  border-top-color: var(--border-subtle);
 }
 
 :root[data-theme="dark"] .mobile-nav-link {
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 :root[data-theme="dark"] .mobile-nav-link.active {
-  color: var(--green);
+  color: var(--green-dark);
 }
 
 :root[data-theme="dark"] .nav-link {
-  color: #b4c3b9;
+  color: var(--ink-soft);
 }
 
 :root[data-theme="dark"] .nav-link:hover {
-  background: #1e2a24;
+  background: rgba(237, 243, 239, 0.05);
   color: var(--ink);
 }
 
 :root[data-theme="dark"] .nav-link.active {
   background: var(--green-soft);
   color: var(--green-dark);
+  box-shadow: inset 0 0 0 1px rgba(56, 184, 124, 0.18);
+}
+
+:root[data-theme="dark"] .nav-link.active::before {
+  background: var(--green);
+}
+
+:root[data-theme="dark"] .profile-card {
+  background: var(--paper);
+  border-color: var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="dark"] .profile-card:hover {
+  background: var(--paper-2);
+  border-color: var(--line);
 }
 
 :root[data-theme="dark"] .nav-count {
@@ -131,8 +161,6 @@
 }
 
 :root[data-theme="dark"] .sidebar-note,
-:root[data-theme="dark"] .book-feature,
-:root[data-theme="dark"] .sentence-box,
 :root[data-theme="dark"] .soft-chip,
 :root[data-theme="dark"] .local-note,
 :root[data-theme="dark"] .detail-management,
@@ -141,11 +169,18 @@
 :root[data-theme="dark"] .import-validation,
 :root[data-theme="dark"] .account-note,
 :root[data-theme="dark"] .mistake-tip,
+:root[data-theme="dark"] .study-autospeak {
+  background: var(--surface-subtle);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .book-feature,
+:root[data-theme="dark"] .sentence-box,
 :root[data-theme="dark"] .quote-card,
-:root[data-theme="dark"] .study-autospeak,
 :root[data-theme="dark"] .quick-rating-btn,
 :root[data-theme="dark"] .hero-sentence {
-  background: #1b2721;
+  background: var(--paper-2);
   border-color: var(--line);
   color: var(--ink);
 }
@@ -170,6 +205,7 @@
 :root[data-theme="dark"] .card,
 :root[data-theme="dark"] .question-card,
 :root[data-theme="dark"] .library-card,
+:root[data-theme="dark"] .library-card-featured,
 :root[data-theme="dark"] .study-tools,
 :root[data-theme="dark"] .finish-card,
 :root[data-theme="dark"] .empty-state,
@@ -177,6 +213,7 @@
 :root[data-theme="dark"] .mistake-card,
 :root[data-theme="dark"] .mini-book-card,
 :root[data-theme="dark"] .study-shortcuts a,
+:root[data-theme="dark"] .shortcut-item,
 :root[data-theme="dark"] .goal-control > summary,
 :root[data-theme="dark"] .goal-control form,
 :root[data-theme="dark"] .study-help summary,
@@ -199,14 +236,87 @@
   color: var(--ink);
 }
 
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .question-card,
+:root[data-theme="dark"] .library-card,
+:root[data-theme="dark"] .library-card-featured,
+:root[data-theme="dark"] .finish-card,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .mistake-card,
+:root[data-theme="dark"] .mini-book-card,
+:root[data-theme="dark"] .study-shortcuts a,
+:root[data-theme="dark"] .shortcut-item,
+:root[data-theme="dark"] .hero-visual,
+:root[data-theme="dark"] .floating-note,
+:root[data-theme="dark"] .method-card,
+:root[data-theme="dark"] .study-tools,
+:root[data-theme="dark"] .goal-control form,
+:root[data-theme="dark"] .study-help p,
+:root[data-theme="dark"] .rename-book form,
+:root[data-theme="dark"] [class*="introCard"],
+:root[data-theme="dark"] [class*="quizCard"],
+:root[data-theme="dark"] [class*="resultCard"],
+:root[data-theme="dark"] [class*="historyCard"],
+:root[data-theme="dark"] [class*="blindSpotSection"] {
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme="dark"] .shortcut-item:hover,
+:root[data-theme="dark"] .study-shortcuts a:hover {
+  background: var(--paper-2);
+  border-color: var(--green);
+}
+
+:root[data-theme="dark"] .shortcut-icon {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+:root[data-theme="dark"] .shortcut-item:hover .shortcut-icon {
+  background: #215740;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .shortcut-label {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .shortcut-sub {
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .shortcut-arrow {
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .shortcut-item:hover .shortcut-arrow {
+  color: var(--green-dark);
+}
+
+:root[data-theme="dark"] .library-card.selected {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(56, 184, 124, 0.2), var(--shadow-card);
+}
+
+:root[data-theme="dark"] .library-study-go,
+:root[data-theme="dark"] .library-start,
+:root[data-theme="dark"] .stats-links a,
+:root[data-theme="dark"] .landing-tools a,
+:root[data-theme="dark"] .app-footer a,
+:root[data-theme="dark"] .landing-footer a:not(.brand),
+:root[data-theme="dark"] .account-note a {
+  color: var(--green-dark);
+}
+
 :root[data-theme="dark"] .focus-card {
-  background: #1b332a;
-  border-color: #2c4c3f;
-  color: #eff4ed;
+  background: linear-gradient(155deg, #162e24 0%, #10211a 100%);
+  border: 1px solid #284739;
+  color: #edf3ef;
+  box-shadow: var(--shadow-card);
 }
 
 :root[data-theme="dark"] .landing {
-  background: var(--page);
+  background: var(--bg);
   color: var(--ink);
 }
 
@@ -218,25 +328,35 @@
 }
 
 :root[data-theme="dark"] .landing-cta {
-  background: #183228;
-  color: #eff4ed;
-}
-
-:root[data-theme="dark"] .search-box,
-:root[data-theme="dark"] .library-search,
-:root[data-theme="dark"] .search-results {
-  background: #18221d;
-  border-color: var(--line);
-  color: var(--ink);
+  background: linear-gradient(155deg, #152b22 0%, #0f2019 100%);
+  border: 1px solid #284739;
+  color: #edf3ef;
+  box-shadow: var(--shadow-card);
 }
 
 :root[data-theme="dark"] .search-box,
 :root[data-theme="dark"] .library-search {
-  color: var(--muted);
+  background: var(--bg-warm);
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .search-box:focus-within,
+:root[data-theme="dark"] .library-search:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(56, 184, 124, 0.18);
+}
+
+:root[data-theme="dark"] .search-box:focus-within svg,
+:root[data-theme="dark"] .library-search:focus-within svg {
+  color: var(--green);
 }
 
 :root[data-theme="dark"] .search-results {
-  box-shadow: var(--shadow);
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow-card), var(--shadow);
 }
 
 :root[data-theme="dark"] .search-row,
@@ -325,10 +445,15 @@
   color: #7c9084;
 }
 
-:root[data-theme="dark"] kbd {
-  background: #202e27;
-  border-color: var(--line);
-  color: var(--muted);
+:root[data-theme="dark"] kbd,
+:root[data-theme="dark"] .lexi-kbd,
+:root[data-theme="dark"] .question-footer kbd,
+:root[data-theme="dark"] .shortcuts-bar kbd {
+  background: linear-gradient(180deg, #1d2a23 0%, #151f1a 100%);
+  border-color: #2d4035;
+  border-bottom-color: #1f2e25;
+  color: #b7c9be;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 :root[data-theme="dark"] .answer-option,
@@ -341,7 +466,7 @@
 :root[data-theme="dark"] .detail-word,
 :root[data-theme="dark"] .import-preview-grid > article,
 :root[data-theme="dark"] .preview-choices > span {
-  background: #1d2922;
+  background: var(--paper-2);
   border-color: var(--line);
   color: var(--ink);
 }
@@ -382,13 +507,20 @@
   box-shadow: var(--shadow-lg);
 }
 
-:root[data-theme="dark"] .answer-letter {
-  background: #27372f;
-  color: var(--muted);
+:root[data-theme="dark"] .answer-letter,
+:root[data-theme="dark"] .answer-key {
+  background: #213028;
+  border-color: var(--border-subtle);
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .answer-option .answer-badge {
+  background: var(--surface-subtle);
+  color: var(--ink-soft);
 }
 
 :root[data-theme="dark"] .answer-selected {
-  background: #20372c;
+  background: #1c3227;
   border-color: var(--green);
 }
 
@@ -396,15 +528,29 @@
 :root[data-theme="dark"] .hero-options .option-correct,
 :root[data-theme="dark"] .preview-choices .correct,
 :root[data-theme="dark"] .detail-options .correct {
-  background: #193728;
+  background: #173426;
   border-color: #3a8f68;
   color: #d2efe0;
+}
+
+:root[data-theme="dark"] .answer-correct .answer-letter,
+:root[data-theme="dark"] .answer-correct .answer-key {
+  background: #225e43;
+  border-color: transparent;
+  color: #edf3ef;
 }
 
 :root[data-theme="dark"] .answer-wrong {
   background: #3a211f;
   border-color: #b46458;
   color: #f6d5cf;
+}
+
+:root[data-theme="dark"] .answer-wrong .answer-letter,
+:root[data-theme="dark"] .answer-wrong .answer-key {
+  background: #87473e;
+  border-color: transparent;
+  color: #fdf0ee;
 }
 
 :root[data-theme="dark"] .feedback-good {
@@ -612,7 +758,7 @@
   color: var(--green);
 }
 
-:root[data-theme="dark"] [class*="scoreNumber"] span,
+:root[data-theme="dark"] [class*="scoreNumber"] > span,
 :root[data-theme="dark"] [class*="coveragePct"] {
   color: var(--green-dark);
 }
@@ -632,7 +778,7 @@
 :root[data-theme="dark"] [class*="posterPreview"],
 :root[data-theme="dark"] [class*="blindSpotCard"],
 :root[data-theme="dark"] [class*="historyItem"] {
-  background: #1b2721;
+  background: var(--paper-2);
   border-color: var(--line);
 }
 
@@ -807,27 +953,42 @@
 
 :root[data-theme="dark"] [class*="rowActive"],
 :root[data-theme="dark"] .search-results [class*="row"]:hover {
-  background: #202e27;
+  background: var(--paper-2);
+}
+
+:root[data-theme="dark"] .search-results [class*="head"] strong {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .search-results [class*="footerHint"] {
+  background: var(--bg-warm);
+  border-top-color: var(--border-subtle);
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .search-results [class*="practiceBtn"]:hover {
+  background: #1c6b4d;
+  color: #ffffff;
 }
 
 /* ---------- OS System Dark Mode Fallback (:root:not([data-theme="light"])) ---------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .sidebar,
   :root:not([data-theme="light"]) .landing-proof-strip {
-    background: #141c18;
+    background: var(--bg-warm);
     border-color: var(--line);
   }
 
   :root:not([data-theme="light"]) .topbar {
-    background: rgba(16, 22, 19, 0.88);
-    border-bottom-color: var(--line);
+    background: rgba(11, 16, 13, 0.82);
+    border-bottom-color: var(--border-subtle);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 
   :root:not([data-theme="light"]) .landing-header {
-    background: rgba(16, 22, 19, 0.86);
-    border-bottom-color: var(--line);
+    background: rgba(11, 16, 13, 0.84);
+    border-bottom-color: var(--border-subtle);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
@@ -861,30 +1022,46 @@
   }
 
   :root:not([data-theme="light"]) .mobile-nav {
-    background: rgba(20, 28, 24, 0.96);
-    border-top-color: var(--line);
+    background: rgba(15, 22, 18, 0.94);
+    border-top-color: var(--border-subtle);
   }
 
   :root:not([data-theme="light"]) .mobile-nav-link {
-    color: var(--muted);
+    color: var(--ink-soft);
   }
 
   :root:not([data-theme="light"]) .mobile-nav-link.active {
-    color: var(--green);
+    color: var(--green-dark);
   }
 
   :root:not([data-theme="light"]) .nav-link {
-    color: #b4c3b9;
+    color: var(--ink-soft);
   }
 
   :root:not([data-theme="light"]) .nav-link:hover {
-    background: #1e2a24;
+    background: rgba(237, 243, 239, 0.05);
     color: var(--ink);
   }
 
   :root:not([data-theme="light"]) .nav-link.active {
     background: var(--green-soft);
     color: var(--green-dark);
+    box-shadow: inset 0 0 0 1px rgba(56, 184, 124, 0.18);
+  }
+
+  :root:not([data-theme="light"]) .nav-link.active::before {
+    background: var(--green);
+  }
+
+  :root:not([data-theme="light"]) .profile-card {
+    background: var(--paper);
+    border-color: var(--border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  :root:not([data-theme="light"]) .profile-card:hover {
+    background: var(--paper-2);
+    border-color: var(--line);
   }
 
   :root:not([data-theme="light"]) .nav-count {
@@ -893,8 +1070,6 @@
   }
 
   :root:not([data-theme="light"]) .sidebar-note,
-  :root:not([data-theme="light"]) .book-feature,
-  :root:not([data-theme="light"]) .sentence-box,
   :root:not([data-theme="light"]) .soft-chip,
   :root:not([data-theme="light"]) .local-note,
   :root:not([data-theme="light"]) .detail-management,
@@ -903,11 +1078,18 @@
   :root:not([data-theme="light"]) .import-validation,
   :root:not([data-theme="light"]) .account-note,
   :root:not([data-theme="light"]) .mistake-tip,
+  :root:not([data-theme="light"]) .study-autospeak {
+    background: var(--surface-subtle);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :root:not([data-theme="light"]) .book-feature,
+  :root:not([data-theme="light"]) .sentence-box,
   :root:not([data-theme="light"]) .quote-card,
-  :root:not([data-theme="light"]) .study-autospeak,
   :root:not([data-theme="light"]) .quick-rating-btn,
   :root:not([data-theme="light"]) .hero-sentence {
-    background: #1b2721;
+    background: var(--paper-2);
     border-color: var(--line);
     color: var(--ink);
   }
@@ -932,6 +1114,7 @@
   :root:not([data-theme="light"]) .card,
   :root:not([data-theme="light"]) .question-card,
   :root:not([data-theme="light"]) .library-card,
+  :root:not([data-theme="light"]) .library-card-featured,
   :root:not([data-theme="light"]) .study-tools,
   :root:not([data-theme="light"]) .finish-card,
   :root:not([data-theme="light"]) .empty-state,
@@ -939,6 +1122,7 @@
   :root:not([data-theme="light"]) .mistake-card,
   :root:not([data-theme="light"]) .mini-book-card,
   :root:not([data-theme="light"]) .study-shortcuts a,
+  :root:not([data-theme="light"]) .shortcut-item,
   :root:not([data-theme="light"]) .goal-control > summary,
   :root:not([data-theme="light"]) .goal-control form,
   :root:not([data-theme="light"]) .study-help summary,
@@ -961,14 +1145,87 @@
     color: var(--ink);
   }
 
+  :root:not([data-theme="light"]) .panel,
+  :root:not([data-theme="light"]) .question-card,
+  :root:not([data-theme="light"]) .library-card,
+  :root:not([data-theme="light"]) .library-card-featured,
+  :root:not([data-theme="light"]) .finish-card,
+  :root:not([data-theme="light"]) .stat-card,
+  :root:not([data-theme="light"]) .mistake-card,
+  :root:not([data-theme="light"]) .mini-book-card,
+  :root:not([data-theme="light"]) .study-shortcuts a,
+  :root:not([data-theme="light"]) .shortcut-item,
+  :root:not([data-theme="light"]) .hero-visual,
+  :root:not([data-theme="light"]) .floating-note,
+  :root:not([data-theme="light"]) .method-card,
+  :root:not([data-theme="light"]) .study-tools,
+  :root:not([data-theme="light"]) .goal-control form,
+  :root:not([data-theme="light"]) .study-help p,
+  :root:not([data-theme="light"]) .rename-book form,
+  :root:not([data-theme="light"]) [class*="introCard"],
+  :root:not([data-theme="light"]) [class*="quizCard"],
+  :root:not([data-theme="light"]) [class*="resultCard"],
+  :root:not([data-theme="light"]) [class*="historyCard"],
+  :root:not([data-theme="light"]) [class*="blindSpotSection"] {
+    box-shadow: var(--shadow-card);
+  }
+
+  :root:not([data-theme="light"]) .shortcut-item:hover,
+  :root:not([data-theme="light"]) .study-shortcuts a:hover {
+    background: var(--paper-2);
+    border-color: var(--green);
+  }
+
+  :root:not([data-theme="light"]) .shortcut-icon {
+    background: var(--green-soft);
+    color: var(--green-dark);
+  }
+
+  :root:not([data-theme="light"]) .shortcut-item:hover .shortcut-icon {
+    background: #215740;
+    color: var(--ink);
+  }
+
+  :root:not([data-theme="light"]) .shortcut-label {
+    color: var(--ink);
+  }
+
+  :root:not([data-theme="light"]) .shortcut-sub {
+    color: var(--ink-soft);
+  }
+
+  :root:not([data-theme="light"]) .shortcut-arrow {
+    color: var(--ink-soft);
+  }
+
+  :root:not([data-theme="light"]) .shortcut-item:hover .shortcut-arrow {
+    color: var(--green-dark);
+  }
+
+  :root:not([data-theme="light"]) .library-card.selected {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(56, 184, 124, 0.2), var(--shadow-card);
+  }
+
+  :root:not([data-theme="light"]) .library-study-go,
+  :root:not([data-theme="light"]) .library-start,
+  :root:not([data-theme="light"]) .stats-links a,
+  :root:not([data-theme="light"]) .landing-tools a,
+  :root:not([data-theme="light"]) .app-footer a,
+  :root:not([data-theme="light"]) .landing-footer a:not(.brand),
+  :root:not([data-theme="light"]) .account-note a {
+    color: var(--green-dark);
+  }
+
   :root:not([data-theme="light"]) .focus-card {
-    background: #1b332a;
-    border-color: #2c4c3f;
-    color: #eff4ed;
+    background: linear-gradient(155deg, #162e24 0%, #10211a 100%);
+    border: 1px solid #284739;
+    color: #edf3ef;
+    box-shadow: var(--shadow-card);
   }
 
   :root:not([data-theme="light"]) .landing {
-    background: var(--page);
+    background: var(--bg);
     color: var(--ink);
   }
 
@@ -980,25 +1237,35 @@
   }
 
   :root:not([data-theme="light"]) .landing-cta {
-    background: #183228;
-    color: #eff4ed;
-  }
-
-  :root:not([data-theme="light"]) .search-box,
-  :root:not([data-theme="light"]) .library-search,
-  :root:not([data-theme="light"]) .search-results {
-    background: #18221d;
-    border-color: var(--line);
-    color: var(--ink);
+    background: linear-gradient(155deg, #152b22 0%, #0f2019 100%);
+    border: 1px solid #284739;
+    color: #edf3ef;
+    box-shadow: var(--shadow-card);
   }
 
   :root:not([data-theme="light"]) .search-box,
   :root:not([data-theme="light"]) .library-search {
-    color: var(--muted);
+    background: var(--bg-warm);
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+
+  :root:not([data-theme="light"]) .search-box:focus-within,
+  :root:not([data-theme="light"]) .library-search:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(56, 184, 124, 0.18);
+  }
+
+  :root:not([data-theme="light"]) .search-box:focus-within svg,
+  :root:not([data-theme="light"]) .library-search:focus-within svg {
+    color: var(--green);
   }
 
   :root:not([data-theme="light"]) .search-results {
-    box-shadow: var(--shadow);
+    background: var(--paper);
+    border-color: var(--line);
+    color: var(--ink);
+    box-shadow: var(--shadow-card), var(--shadow);
   }
 
   :root:not([data-theme="light"]) .search-row,
@@ -1087,10 +1354,15 @@
     color: #7c9084;
   }
 
-  :root:not([data-theme="light"]) kbd {
-    background: #202e27;
-    border-color: var(--line);
-    color: var(--muted);
+  :root:not([data-theme="light"]) kbd,
+  :root:not([data-theme="light"]) .lexi-kbd,
+  :root:not([data-theme="light"]) .question-footer kbd,
+  :root:not([data-theme="light"]) .shortcuts-bar kbd {
+    background: linear-gradient(180deg, #1d2a23 0%, #151f1a 100%);
+    border-color: #2d4035;
+    border-bottom-color: #1f2e25;
+    color: #b7c9be;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.35);
   }
 
   :root:not([data-theme="light"]) .answer-option,
@@ -1103,7 +1375,7 @@
   :root:not([data-theme="light"]) .detail-word,
   :root:not([data-theme="light"]) .import-preview-grid > article,
   :root:not([data-theme="light"]) .preview-choices > span {
-    background: #1d2922;
+    background: var(--paper-2);
     border-color: var(--line);
     color: var(--ink);
   }
@@ -1144,13 +1416,20 @@
     box-shadow: var(--shadow-lg);
   }
 
-  :root:not([data-theme="light"]) .answer-letter {
-    background: #27372f;
-    color: var(--muted);
+  :root:not([data-theme="light"]) .answer-letter,
+  :root:not([data-theme="light"]) .answer-key {
+    background: #213028;
+    border-color: var(--border-subtle);
+    color: var(--ink-soft);
+  }
+
+  :root:not([data-theme="light"]) .answer-option .answer-badge {
+    background: var(--surface-subtle);
+    color: var(--ink-soft);
   }
 
   :root:not([data-theme="light"]) .answer-selected {
-    background: #20372c;
+    background: #1c3227;
     border-color: var(--green);
   }
 
@@ -1158,15 +1437,29 @@
   :root:not([data-theme="light"]) .hero-options .option-correct,
   :root:not([data-theme="light"]) .preview-choices .correct,
   :root:not([data-theme="light"]) .detail-options .correct {
-    background: #193728;
+    background: #173426;
     border-color: #3a8f68;
     color: #d2efe0;
+  }
+
+  :root:not([data-theme="light"]) .answer-correct .answer-letter,
+  :root:not([data-theme="light"]) .answer-correct .answer-key {
+    background: #225e43;
+    border-color: transparent;
+    color: #edf3ef;
   }
 
   :root:not([data-theme="light"]) .answer-wrong {
     background: #3a211f;
     border-color: #b46458;
     color: #f6d5cf;
+  }
+
+  :root:not([data-theme="light"]) .answer-wrong .answer-letter,
+  :root:not([data-theme="light"]) .answer-wrong .answer-key {
+    background: #87473e;
+    border-color: transparent;
+    color: #fdf0ee;
   }
 
   :root:not([data-theme="light"]) .feedback-good {
@@ -1373,7 +1666,7 @@
     color: var(--green);
   }
 
-  :root:not([data-theme="light"]) [class*="scoreNumber"] span,
+  :root:not([data-theme="light"]) [class*="scoreNumber"] > span,
   :root:not([data-theme="light"]) [class*="coveragePct"] {
     color: var(--green-dark);
   }
@@ -1393,7 +1686,7 @@
   :root:not([data-theme="light"]) [class*="posterPreview"],
   :root:not([data-theme="light"]) [class*="blindSpotCard"],
   :root:not([data-theme="light"]) [class*="historyItem"] {
-    background: #1b2721;
+    background: var(--paper-2);
     border-color: var(--line);
   }
 
@@ -1568,6 +1861,21 @@
 
   :root:not([data-theme="light"]) [class*="rowActive"],
   :root:not([data-theme="light"]) .search-results [class*="row"]:hover {
-    background: #202e27;
+    background: var(--paper-2);
+  }
+
+  :root:not([data-theme="light"]) .search-results [class*="head"] strong {
+    color: var(--ink);
+  }
+
+  :root:not([data-theme="light"]) .search-results [class*="footerHint"] {
+    background: var(--bg-warm);
+    border-top-color: var(--border-subtle);
+    color: var(--ink-soft);
+  }
+
+  :root:not([data-theme="light"]) .search-results [class*="practiceBtn"]:hover {
+    background: #1c6b4d;
+    color: #ffffff;
   }
 }

@@ -351,161 +351,180 @@
   }
 }
 
-/* Dark theme support */
+/* Dark theme support (Obsidian-Forest palette) */
 :global(:root[data-theme="dark"]) .bentoGrid .bentoItem {
-  background: var(--paper);
-  border-color: var(--line);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  background: #121a16;
+  border-color: rgba(237, 243, 239, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.38);
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .bentoItem::before {
   background: radial-gradient(
     360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(71, 179, 131, 0.14),
+    rgba(56, 184, 124, 0.14),
     transparent 65%
   );
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .itemTitle {
-  color: var(--ink);
+  color: #edf3ef;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .itemDesc,
 :global(:root[data-theme="dark"]) .bentoGrid .itemKicker,
 :global(:root[data-theme="dark"]) .bentoGrid .heatTop,
 :global(:root[data-theme="dark"]) .bentoGrid .heatLegend {
-  color: var(--muted);
+  color: #9eb0a5;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .iconGreen,
 :global(:root[data-theme="dark"]) .bentoGrid .iconSage {
-  background: var(--green-soft);
-  color: var(--green);
+  background: rgba(56, 184, 124, 0.14);
+  color: #56cf97;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .iconBlue {
-  background: #1d2f3a;
+  background: rgba(112, 178, 214, 0.14);
   color: #88bedc;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .iconAmber {
-  background: #382a1e;
+  background: rgba(227, 171, 126, 0.14);
   color: #e3ab7e;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .chip {
-  background: #1d2922;
-  border-color: var(--line);
-  color: var(--muted);
+  background: #18231d;
+  border-color: rgba(237, 243, 239, 0.08);
+  color: #b5c5bb;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .chipAccent {
-  background: var(--green-soft);
-  border-color: #2f5a45;
-  color: var(--green-dark);
+  background: rgba(56, 184, 124, 0.14);
+  border-color: rgba(56, 184, 124, 0.34);
+  color: #d2efe0;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .chipCode {
-  color: var(--green);
+  color: #56cf97;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .flowStrip,
 :global(:root[data-theme="dark"]) .bentoGrid .heatBox,
 :global(:root[data-theme="dark"]) .bentoGrid .syncRow {
-  background: #141d18;
-  border-color: var(--line);
-  color: var(--ink);
+  background: #0b100d;
+  border-color: rgba(237, 243, 239, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  color: #edf3ef;
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .flowArrow {
-  color: var(--green);
+  color: #56cf97;
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .syncDot {
+  background: #38b87c;
+  box-shadow: 0 0 8px rgba(56, 184, 124, 0.45);
 }
 
 :global(:root[data-theme="dark"]) .bentoGrid .heatCell,
 :global(:root[data-theme="dark"]) .bentoGrid .heatSwatches i {
-  border-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(237, 243, 239, 0.08);
 }
 
 @media (hover: hover) and (pointer: fine) {
   :global(:root[data-theme="dark"]) .bentoGrid .bentoItem:hover {
-    border-color: #365646;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+    border-color: rgba(56, 184, 124, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 32px rgba(56, 184, 124, 0.14);
   }
 }
 
 @media (prefers-color-scheme: dark) {
   :global(:root:not([data-theme="light"])) .bentoGrid .bentoItem {
-    background: var(--paper);
-    border-color: var(--line);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    background: #121a16;
+    border-color: rgba(237, 243, 239, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.38);
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .bentoItem::before {
     background: radial-gradient(
       360px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(71, 179, 131, 0.14),
+      rgba(56, 184, 124, 0.14),
       transparent 65%
     );
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .itemTitle {
-    color: var(--ink);
+    color: #edf3ef;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .itemDesc,
   :global(:root:not([data-theme="light"])) .bentoGrid .itemKicker,
   :global(:root:not([data-theme="light"])) .bentoGrid .heatTop,
   :global(:root:not([data-theme="light"])) .bentoGrid .heatLegend {
-    color: var(--muted);
+    color: #9eb0a5;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .iconGreen,
   :global(:root:not([data-theme="light"])) .bentoGrid .iconSage {
-    background: var(--green-soft);
-    color: var(--green);
+    background: rgba(56, 184, 124, 0.14);
+    color: #56cf97;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .iconBlue {
-    background: #1d2f3a;
+    background: rgba(112, 178, 214, 0.14);
     color: #88bedc;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .iconAmber {
-    background: #382a1e;
+    background: rgba(227, 171, 126, 0.14);
     color: #e3ab7e;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .chip {
-    background: #1d2922;
-    border-color: var(--line);
-    color: var(--muted);
+    background: #18231d;
+    border-color: rgba(237, 243, 239, 0.08);
+    color: #b5c5bb;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .chipAccent {
-    background: var(--green-soft);
-    border-color: #2f5a45;
-    color: var(--green-dark);
+    background: rgba(56, 184, 124, 0.14);
+    border-color: rgba(56, 184, 124, 0.34);
+    color: #d2efe0;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .chipCode {
-    color: var(--green);
+    color: #56cf97;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .flowStrip,
   :global(:root:not([data-theme="light"])) .bentoGrid .heatBox,
   :global(:root:not([data-theme="light"])) .bentoGrid .syncRow {
-    background: #141d18;
-    border-color: var(--line);
-    color: var(--ink);
+    background: #0b100d;
+    border-color: rgba(237, 243, 239, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    color: #edf3ef;
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .flowArrow {
-    color: var(--green);
+    color: #56cf97;
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .syncDot {
+    background: #38b87c;
+    box-shadow: 0 0 8px rgba(56, 184, 124, 0.45);
   }
 
   :global(:root:not([data-theme="light"])) .bentoGrid .heatCell,
   :global(:root:not([data-theme="light"])) .bentoGrid .heatSwatches i {
-    border-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(237, 243, 239, 0.08);
+  }
+}
+
+@media (prefers-color-scheme: dark) and (hover: hover) and (pointer: fine) {
+  :global(:root:not([data-theme="light"])) .bentoGrid .bentoItem:hover {
+    border-color: rgba(56, 184, 124, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 32px rgba(56, 184, 124, 0.14);
   }
 }
 

@@ -111,8 +111,24 @@ export function PlanSummary({ progress, now }: Props) {
       <summary>按出题顺序查看 {next.length} 个词</summary>
       <ol>{next.map(word => <li key={word.id}>{word.word} <small>{progress.words[word.id] ? "复习" : "新词"}</small></li>)}</ol>
     </details>}
-    <p>今天已新学 {today} 词{plan.newLimit === null ? "，不限量" : "，上限 " + plan.newLimit + " 词"}。{plan.reviewLimit === null ? "单独复习不限量。" : "每轮最多复习 " + plan.reviewLimit + " 词，可分多轮。"} </p>
-    <p>全部词书已到期 <b>{calendar.due.length}</b> 词，本轮未排入 {remaining} 词。今天稍后另有 {calendar.days[0].ids.length} 词到期。</p>
+    <dl className={styles.metaList}>
+      <div className={styles.metaRow}>
+        <dt>今日已新学</dt>
+        <dd>{today} 词{plan.newLimit === null ? " · 不限量" : ` / 上限 ${plan.newLimit} 词`}</dd>
+      </div>
+      <div className={styles.metaRow}>
+        <dt>每轮复习上限</dt>
+        <dd>{plan.reviewLimit === null ? "不限量" : `${plan.reviewLimit} 词 · 可分多轮`}</dd>
+      </div>
+      <div className={styles.metaRow}>
+        <dt>全部词书已到期</dt>{" "}
+        <dd><b>{calendar.due.length}</b> 词，本轮未排入 {remaining} 词</dd>
+      </div>
+      <div className={styles.metaRow}>
+        <dt>今天稍后到期</dt>
+        <dd>{calendar.days[0].ids.length} 词</dd>
+      </div>
+    </dl>
     {calendar.due.length > 0 && <details>
       <summary>比较跨书复习顺序 · {plan.strategy === "priority" ? "重点优先" : "到期先后"}</summary>
       <p>只看已到期的词。重点分按逾期分钟计算，错题加 60 分，练过 1–2 次加 15 分。分数相同先练到期早的词。</p>

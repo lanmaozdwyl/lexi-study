@@ -89,6 +89,9 @@ const EXTRACTABLE_STATUSES = new Set<ReaderTokenStatus>([
   "favorite",
 ]);
 
+const EXTRACT_PREVIEW_LIMIT = 12;
+const ATTACHED_PUNCT_RE = /^[,.;:!?'"”’)\]]+/;
+
 function inferPosPrefix(raw: string): string {
   const match = raw.trim().match(/^([a-zA-Z.&/]+\.)\s*/);
   return match ? match[1] : "";
@@ -194,6 +197,51 @@ type ActiveSource = {
   body: string;
 };
 
+type ParagraphRenderUnit =
+  | { kind: "sep"; key: string; text: string }
+  | {
+      kind: "word";
+      key: string;
+      token: Extract<ReaderParagraph["tokens"][number], { kind: "word" }>;
+      attachedPunct: string;
+    };
+
+function buildParagraphUnits(tokens: ReaderParagraph["tokens"]): ParagraphRenderUnit[] {
+  const units: ParagraphRenderUnit[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.kind === "sep") {
+      units.push({ kind: "sep", key: `sep-${i}`, text: token.text });
+      continue;
+    }
+
+    const next = tokens[i + 1];
+    const punctMatch = next && next.kind === "sep" ? next.text.match(ATTACHED_PUNCT_RE) : null;
+    if (punctMatch && next && next.kind === "sep") {
+      const attachedPunct = punctMatch[0];
+      const trailingSep = next.text.slice(attachedPunct.length);
+      units.push({
+        kind: "word",
+        key: `word-${i}`,
+        token,
+        attachedPunct,
+      });
+      if (trailingSep) {
+        units.push({ kind: "sep", key: `sep-${i + 1}`, text: trailingSep });
+      }
+      i++;
+    } else {
+      units.push({
+        kind: "word",
+        key: `word-${i}`,
+        token,
+        attachedPunct: "",
+      });
+    }
+  }
+  return units;
+}
+
 function ParagraphTokens({
   paragraph,
   analysis,
@@ -209,17 +257,20 @@ function ParagraphTokens({
   speakingSentenceIndex: number | null;
   onSelectWord: (lower: string, surface: string, sentence: string, sentenceIndex: number) => void;
 }) {
-  const renderTokenNode = (token: ReaderParagraph["tokens"][number], idx: number) => {
-    if (token.kind === "sep") {
-      return <span key={idx}>{token.text}</span>;
+  const units = useMemo(() => buildParagraphUnits(paragraph.tokens), [paragraph.tokens]);
+
+  const renderUnit = (unit: ParagraphRenderUnit) => {
+    if (unit.kind === "sep") {
+      return <span key={unit.key}>{unit.text}</span>;
     }
+    const { token, attachedPunct } = unit;
     const info = analysis?.wordsByLower[token.lower];
     const highlighted = Boolean(info && shouldHighlightStatus(info.status, filter));
     const statusClass = highlighted && info ? (STATUS_META[info.status].tokenClass ?? "") : "";
     const isSelected = selectedLower === token.lower;
-    return (
+    const wordButton = (
       <button
-        key={idx}
+        key={attachedPunct ? undefined : unit.key}
         type="button"
         className={`${styles.wordToken} ${statusClass} ${isSelected ? styles.wordTokenSelected : ""}`}
         aria-pressed={isSelected}
@@ -230,33 +281,43 @@ function ParagraphTokens({
         {token.text}
       </button>
     );
+
+    if (attachedPunct) {
+      return (
+        <span key={unit.key} className={styles.wordCluster}>
+          {wordButton}
+          {attachedPunct}
+        </span>
+      );
+    }
+    return wordButton;
   };
 
   if (speakingSentenceIndex === null) {
-    return <>{paragraph.tokens.map(renderTokenNode)}</>;
+    return <>{units.map(renderUnit)}</>;
   }
 
   let firstIdx = -1;
   let lastIdx = -1;
-  for (let i = 0; i < paragraph.tokens.length; i++) {
-    const t = paragraph.tokens[i];
-    if (t.kind === "word" && t.sentenceIndex === speakingSentenceIndex) {
+  for (let i = 0; i < units.length; i++) {
+    const unit = units[i];
+    if (unit.kind === "word" && unit.token.sentenceIndex === speakingSentenceIndex) {
       if (firstIdx === -1) firstIdx = i;
       lastIdx = i;
     }
   }
 
   if (firstIdx === -1) {
-    return <>{paragraph.tokens.map(renderTokenNode)}</>;
+    return <>{units.map(renderUnit)}</>;
   }
 
   return (
     <>
-      {paragraph.tokens.slice(0, firstIdx).map((t, i) => renderTokenNode(t, i))}
+      {units.slice(0, firstIdx).map(renderUnit)}
       <span className={`${styles.sentenceSpan} ${styles.sentenceActive}`}>
-        {paragraph.tokens.slice(firstIdx, lastIdx + 1).map((t, i) => renderTokenNode(t, firstIdx + i))}
+        {units.slice(firstIdx, lastIdx + 1).map(renderUnit)}
       </span>
-      {paragraph.tokens.slice(lastIdx + 1).map((t, i) => renderTokenNode(t, lastIdx + 1 + i))}
+      {units.slice(lastIdx + 1).map(renderUnit)}
     </>
   );
 }
@@ -390,6 +451,7 @@ function ArticleReaderClient() {
     key: "",
     selected: new Set(),
   });
+  const [expandedExtractKey, setExpandedExtractKey] = useState<string | null>(null);
   const [buildingBook, setBuildingBook] = useState(false);
   const [buildError, setBuildError] = useState("");
 
@@ -723,6 +785,13 @@ function ArticleReaderClient() {
     () => extractableWords.filter((item) => activeSelectedLowers.has(item.lower)),
     [extractableWords, activeSelectedLowers],
   );
+
+  const showAllExtractable = expandedExtractKey === activeSource.key;
+  const hasMoreExtractable = extractableWords.length > EXTRACT_PREVIEW_LIMIT;
+  const visibleExtractableWords =
+    hasMoreExtractable && !showAllExtractable
+      ? extractableWords.slice(0, EXTRACT_PREVIEW_LIMIT)
+      : extractableWords;
 
   const toggleExtractWord = (lower: string) => {
     setBuildError("");
@@ -1322,34 +1391,54 @@ function ArticleReaderClient() {
         </div>
 
         {extractableWords.length > 0 ? (
-          <div className={styles.wordSelectGrid}>
-            {extractableWords.map((item) => {
-              const checked = activeSelectedLowers.has(item.lower);
-              const badge = STATUS_META[item.status];
-              const bookMatch =
-                (item.wordId ? activeBookById.get(item.wordId) : undefined) ??
-                activeBookByLower.get(item.lower);
-              const gloss = item.hit?.shortZh || bookMatch?.meaning || "点击文中单词查看详情";
-              return (
+          <>
+            <div className={styles.wordSelectGrid}>
+              {visibleExtractableWords.map((item) => {
+                const checked = activeSelectedLowers.has(item.lower);
+                const badge = STATUS_META[item.status];
+                const bookMatch =
+                  (item.wordId ? activeBookById.get(item.wordId) : undefined) ??
+                  activeBookByLower.get(item.lower);
+                const gloss = item.hit?.shortZh || bookMatch?.meaning || "点击文中单词查看详情";
+                return (
+                  <button
+                    key={item.lower}
+                    type="button"
+                    aria-pressed={checked}
+                    className={styles.selectWordBtn}
+                    onClick={() => toggleExtractWord(item.lower)}
+                  >
+                    <div className={styles.selectWordCopy}>
+                      <strong lang="en">{item.displayWord}</strong>
+                      <span>{gloss}</span>
+                    </div>
+                    <div style={{ display: "grid", justifyItems: "end", gap: 6, flexShrink: 0 }}>
+                      <span className={`${styles.statusBadge} ${badge.badgeClass}`}>{badge.label}</span>
+                      {checked && <Check size={14} color="var(--green)" aria-hidden />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            {hasMoreExtractable && (
+              <div className={styles.wordSelectMore}>
                 <button
-                  key={item.lower}
                   type="button"
-                  aria-pressed={checked}
-                  className={styles.selectWordBtn}
-                  onClick={() => toggleExtractWord(item.lower)}
+                  className={styles.expandWordsBtn}
+                  aria-expanded={showAllExtractable}
+                  onClick={() =>
+                    setExpandedExtractKey((prev) =>
+                      prev === activeSource.key ? null : activeSource.key,
+                    )
+                  }
                 >
-                  <div className={styles.selectWordCopy}>
-                    <strong lang="en">{item.displayWord}</strong>
-                    <span>{gloss}</span>
-                  </div>
-                  <div style={{ display: "grid", justifyItems: "end", gap: 6, flexShrink: 0 }}>
-                    <span className={`${styles.statusBadge} ${badge.badgeClass}`}>{badge.label}</span>
-                    {checked && <Check size={14} color="var(--green)" aria-hidden />}
-                  </div>
+                  {showAllExtractable
+                    ? "收起可学词汇"
+                    : `展开全部 ${extractableWords.length} 个可学词汇`}
                 </button>
-              );
-            })}
-          </div>
+              </div>
+            )}
+          </>
         ) : (
           <div className={styles.inspectorPlaceholder}>
             {isAnalyzing

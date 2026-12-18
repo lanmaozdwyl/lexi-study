@@ -95,8 +95,8 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
         }
       }}
     >
-      <label className="search-box">
-        <Search size={16} aria-hidden />
+      <label className={`search-box ${styles.searchBox}`}>
+        <Search size={16} className={styles.searchIcon} aria-hidden />
         <input
           type="search"
           ref={input}
@@ -124,68 +124,77 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
             }
           }}
         />
-        <kbd>⌘ K</kbd>
+        <kbd className={styles.keyHint} aria-hidden="true">{open && trimmed ? "Esc" : "⌘ K"}</kbd>
       </label>
 
       {open && trimmed && (
         <div className={`search-results ${styles.panel}`} role="listbox" aria-label="词汇搜索结果">
-          {fuzzyOnly && <div className={styles.hint}>拼写相近推荐 · 未找到完全匹配词</div>}
-          {hits.map((hit, idx) => (
-            <div
-              className={`${styles.row} ${idx === active ? styles.rowActive : ""}`}
-              key={hit.id}
-              role="option"
-              aria-selected={idx === active}
-            >
-              <Link
-                href={"/words/" + hit.id}
-                className={styles.mainLink}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={clear}
+          <div className={styles.resultsList}>
+            {fuzzyOnly && <div className={styles.hint}>拼写相近推荐 · 未找到完全匹配词</div>}
+            {hits.map((hit, idx) => (
+              <div
+                className={`${styles.row} ${idx === active ? styles.rowActive : ""}`}
+                key={hit.id}
+                role="option"
+                aria-selected={idx === active}
               >
-                <span className={styles.head}>
-                  <strong>{hit.word}</strong>
-                  {hit.phonetic && <span className={styles.phonetic}>{hit.phonetic}</span>}
-                  {hit.lemmaNote && <em className={styles.lemma}>{hit.lemmaNote}</em>}
-                </span>
-                <p className={styles.zh}>{hit.shortZh}</p>
-                {hit.tags.length > 0 && (
-                  <span className={styles.tags}>
-                    {hit.tags.slice(0, 3).map((tag) => (
-                      <span className={styles.tag} key={tag}>{tag}</span>
-                    ))}
-                  </span>
-                )}
-              </Link>
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.audioBtn}
-                  aria-label={`朗读 ${hit.word}`}
-                  title={`朗读 ${hit.word}`}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    speakWordOnce(hit.word);
-                  }}
-                >
-                  <Volume2 size={14} aria-hidden />
-                </button>
                 <Link
-                  href={"/study/" + hit.id}
-                  className={styles.practiceBtn}
-                  aria-label={`练习 ${hit.word}`}
+                  href={"/words/" + hit.id}
+                  className={styles.mainLink}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={clear}
                 >
-                  练习
+                  <span className={styles.head}>
+                    <strong>{hit.word}</strong>
+                    {hit.phonetic && <span className={styles.phonetic}>{hit.phonetic}</span>}
+                    {hit.lemmaNote && <em className={styles.lemma}>{hit.lemmaNote}</em>}
+                  </span>
+                  <p className={styles.zh}>{hit.shortZh}</p>
+                  {hit.tags.length > 0 && (
+                    <span className={styles.tags}>
+                      {hit.tags.slice(0, 3).map((tag) => (
+                        <span className={styles.tag} key={tag}>{tag}</span>
+                      ))}
+                    </span>
+                  )}
                 </Link>
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.audioBtn}
+                    aria-label={`朗读 ${hit.word}`}
+                    title={`朗读 ${hit.word}`}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      speakWordOnce(hit.word);
+                    }}
+                  >
+                    <Volume2 size={14} aria-hidden />
+                  </button>
+                  <Link
+                    href={"/study/" + hit.id}
+                    className={styles.practiceBtn}
+                    aria-label={`练习 ${hit.word}`}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={clear}
+                  >
+                    练习
+                  </Link>
+                </div>
               </div>
-            </div>
-          ))}
-          {loading && !hits.length && <span className={styles.status} role="status">正在检索总词库…</span>}
-          {!loading && !hits.length && <span className={styles.status} role="status">未找到匹配词汇，试试英文拼写或中文关键词</span>}
+            ))}
+            {loading && !hits.length && <span className={styles.status} role="status">正在检索总词库…</span>}
+            {!loading && !hits.length && <span className={styles.status} role="status">未找到匹配词汇，试试英文拼写或中文关键词</span>}
+          </div>
+          <div className={styles.footerHint} aria-hidden="true">
+            <span><kbd>↑↓</kbd> 选择</span>
+            <span className={styles.footerDot}>·</span>
+            <span><kbd>Enter</kbd> 打开</span>
+            <span className={styles.footerDot}>·</span>
+            <span><kbd>Esc</kbd> 关闭</span>
+          </div>
         </div>
       )}
     </div>

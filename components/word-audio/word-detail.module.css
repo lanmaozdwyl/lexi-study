@@ -2,34 +2,37 @@
 .back { display: inline-flex; align-items: center; gap: 7px; color: #52665b; font-size: 13px; min-height: 44px; margin-bottom: 12px; }
 .back:hover { color: var(--green); }
 .back svg { flex: none; }
-.grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(310px, 1fr); gap: 20px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.primaryCol { display: grid; gap: 20px; min-width: 0; }
 .entry, .example { padding: clamp(24px, 3vw, 38px); min-width: 0; }
-.entry { display: flex; flex-direction: column; justify-content: center; }
+.entry { display: flex; flex-direction: column; }
 .sound { min-width: 0; padding: 23px 23px 13px; }
 .example { align-self: start; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
-.badge, .mistake { border-radius: 20px; padding: 5px 12px; flex: none; font-size: 12px; background: var(--green-soft); }
+.badge, .mistake { border-radius: 20px; padding: 5px 12px; flex: none; font-size: 12px; background: var(--green-soft); color: var(--green); }
 .mistake { color: #924810; background: #fff3dc; }
 .entry h1 { color: var(--green-dark); font: 600 clamp(36px, 4vw, 56px)/1.1 Georgia, serif; letter-spacing: -.035em; margin: 15px 0 7px; }
 .phonetic { color: #52665b; font-size: 17px; }
-.meaning { font-size: 19px; font-weight: 650; margin-top: 20px; }
-.meaning span { display: inline; color: var(--green); font-size: 14px; font-weight: 500; margin-right: 12px; }
+.meaning { font-size: 19px; font-weight: 650; line-height: 1.55; margin-top: 20px; color: var(--ink); }
+.posBadge { display: inline-flex; align-items: center; margin-right: 10px; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--green) 22%, var(--line)); background: var(--green-soft); color: var(--green-dark); font-size: 12.5px; font-weight: 700; letter-spacing: .01em; line-height: 1.4; vertical-align: 2px; }
 .page h2 { display: flex; align-items: center; gap: 8px; color: var(--green-dark); font-size: 15px; font-weight: 700; }
-.example blockquote { margin: 12px 0 8px; padding: 16px 18px; font: 20px/1.65 Georgia, serif; color: #203d32; background: #f2f7ef; border-radius: 12px; }
+.example blockquote { margin: 12px 0 8px; padding: 15px 18px; font: 19px/1.68 Georgia, serif; color: #203d32; background: #f2f7ef; border-left: 3.5px solid var(--green); border-radius: 4px 12px 12px 4px; }
+.examplePrimary blockquote { background: #edf5ea; border-left-width: 4px; }
 .example mark { font-weight: bold; color: #185537; background: linear-gradient(transparent 65%, var(--mint) 65%); }
 .explanation { color: #495e53; margin-top: 9px; font-size: 15px; line-height: 1.85; }
-.side { align-self: start; display: grid; min-width: 0; gap: 16px; }
-.review { padding: 23px; }
+.side { display: grid; gap: 20px; min-width: 0; position: sticky; top: 84px; }
+.review { padding: 23px; min-width: 0; }
 .review p { font-size: 13px; color: #53695e; margin-top: 10px; line-height: 1.7; }
 .review a { width: 100%; margin-top: 18px; min-height: 44px; font-size: 14px; }
 .entryLink { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border-radius: 9px; font-size: 12px; font-weight: 650; background: var(--green-soft); color: var(--green-dark); }
 .entryLink:hover { background: #dbeddd; }
-@media (max-width: 970px) {
+@media (max-width: 920px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .side { position: static; }
 }
 @media (max-width: 520px) {
   .entry, .review, .example, .sound { padding: 19px; }
-  .example blockquote { padding: 13px; font-size: 18px; }
+  .example blockquote { padding: 13px 14px; font-size: 18px; }
   .back { margin-bottom: 6px; }
 }
 button.back { cursor: pointer; }
@@ -38,19 +41,66 @@ button.back { cursor: pointer; }
 .intro { grid-column: 1 / -1; }
 .intro h1 { font-size: 27px; font-weight: 750; letter-spacing: -.015em; color: var(--green-dark); outline: none; }
 .intro p { margin-top: 6px; line-height: 1.6; font-size: 14px; color: #52665b; }
-@media (max-width: 970px) {
+@media (max-width: 920px) {
   .practice { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
 .entry h1.long { font-size: clamp(24px, 2.5vw, 32px); letter-spacing: -.01em; line-height: 1.2; }
 .metaTags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.metaTag { padding: 3px 9px; border-radius: 999px; background: #eff5f0; color: #2d5940; font-size: 12px; font-weight: 600; }
-.dictSection { margin-top: 18px; padding-top: 16px; border-top: 1px solid #edf2ed; display: grid; gap: 8px; }
+.metaTag { padding: 3px 10px; border-radius: 999px; border: 1px solid #e1ebe2; background: #eff5f0; color: #2d5940; font-size: 12px; font-weight: 600; }
+.dictSection { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; min-width: 0; }
 .dictSection h2 { margin: 0; font-size: 13px; color: #4e6357; }
 .zhLines { margin: 0; padding-left: 16px; color: #364a3f; font-size: 14px; line-height: 1.75; }
 .enLines { margin: 0; padding-left: 16px; color: #54665c; font-size: 13px; line-height: 1.65; }
 .formsRow { display: flex; flex-wrap: wrap; gap: 8px; }
 .formChip { padding: 4px 10px; border-radius: 8px; background: #f6f8f5; border: 1px solid #e6ece6; font-size: 12px; color: #3d5246; }
-.exampleItem { display: grid; gap: 6px; margin-bottom: 14px; }
+.exampleItem { display: grid; gap: 6px; min-width: 0; margin-bottom: 14px; }
+.exampleItem + .exampleItem { padding-top: 10px; border-top: 1px solid var(--line); }
+.exampleItem:last-child { margin-bottom: 0; }
 .exampleZh { margin: 0 0 2px; font-size: 14px; line-height: 1.65; color: #465d50; }
 .exampleSource { font-size: 12px; color: #677b6f; }
 .exampleSource a { color: #2c6e4e; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Dark theme overrides (Obsidian-Forest) */
+:global(:root[data-theme="dark"]) .back,
+:global(:root[data-theme="dark"]) .intro p { color: var(--muted); }
+:global(:root[data-theme="dark"]) .back:hover { color: var(--green); }
+:global(:root[data-theme="dark"]) .badge { background: var(--green-soft); color: var(--green-dark); }
+:global(:root[data-theme="dark"]) .mistake { background: #382819; color: #f6cfa0; border: 1px solid #664c28; }
+:global(:root[data-theme="dark"]) .posBadge { border-color: rgba(71, 179, 131, 0.34); background: var(--green-soft); color: var(--green-dark); }
+:global(:root[data-theme="dark"]) .metaTag { background: #1d2c24; border-color: var(--line); color: var(--green-dark); }
+:global(:root[data-theme="dark"]) .dictSection h2 { color: var(--green-dark); }
+:global(:root[data-theme="dark"]) .entry .zhLines { color: var(--ink); }
+:global(:root[data-theme="dark"]) .enLines { color: var(--muted); }
+:global(:root[data-theme="dark"]) .formChip { background: #1b2721; border-color: var(--line); color: var(--ink); }
+:global(:root[data-theme="dark"]) .example blockquote { background: #14221b; color: var(--ink); border-left-color: var(--green); }
+:global(:root[data-theme="dark"]) .examplePrimary blockquote { background: #172921; }
+:global(:root[data-theme="dark"]) .example mark { color: #d9f5e4; background: linear-gradient(transparent 62%, rgba(71, 179, 131, 0.38) 62%); }
+:global(:root[data-theme="dark"]) .exampleZh,
+:global(:root[data-theme="dark"]) .explanation,
+:global(:root[data-theme="dark"]) .review p { color: var(--muted); }
+:global(:root[data-theme="dark"]) .exampleSource { color: var(--muted); }
+:global(:root[data-theme="dark"]) .exampleSource a { color: var(--green); }
+:global(:root[data-theme="dark"]) .entryLink:hover { background: #234234; }
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .back,
+  :global(:root:not([data-theme="light"])) .intro p { color: var(--muted); }
+  :global(:root:not([data-theme="light"])) .back:hover { color: var(--green); }
+  :global(:root:not([data-theme="light"])) .badge { background: var(--green-soft); color: var(--green-dark); }
+  :global(:root:not([data-theme="light"])) .mistake { background: #382819; color: #f6cfa0; border: 1px solid #664c28; }
+  :global(:root:not([data-theme="light"])) .posBadge { border-color: rgba(71, 179, 131, 0.34); background: var(--green-soft); color: var(--green-dark); }
+  :global(:root:not([data-theme="light"])) .metaTag { background: #1d2c24; border-color: var(--line); color: var(--green-dark); }
+  :global(:root:not([data-theme="light"])) .dictSection h2 { color: var(--green-dark); }
+  :global(:root:not([data-theme="light"])) .entry .zhLines { color: var(--ink); }
+  :global(:root:not([data-theme="light"])) .enLines { color: var(--muted); }
+  :global(:root:not([data-theme="light"])) .formChip { background: #1b2721; border-color: var(--line); color: var(--ink); }
+  :global(:root:not([data-theme="light"])) .example blockquote { background: #14221b; color: var(--ink); border-left-color: var(--green); }
+  :global(:root:not([data-theme="light"])) .examplePrimary blockquote { background: #172921; }
+  :global(:root:not([data-theme="light"])) .example mark { color: #d9f5e4; background: linear-gradient(transparent 62%, rgba(71, 179, 131, 0.38) 62%); }
+  :global(:root:not([data-theme="light"])) .exampleZh,
+  :global(:root:not([data-theme="light"])) .explanation,
+  :global(:root:not([data-theme="light"])) .review p { color: var(--muted); }
+  :global(:root:not([data-theme="light"])) .exampleSource { color: var(--muted); }
+  :global(:root:not([data-theme="light"])) .exampleSource a { color: var(--green); }
+  :global(:root:not([data-theme="light"])) .entryLink:hover { background: #234234; }
+}
