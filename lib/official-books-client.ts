@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { entryShardOf, isOfficialBookId, isOfficialWordId } from "./official-catalog.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
+import { learnerEntry } from "./learner-gloss.ts";
 import {
   buildOfficialBookWords,
   dictEntryToWordItem,
@@ -61,7 +62,10 @@ export const loadEntryShard = cachedLexiconPart(async (shard) => {
       Object.entries(value).every(([key, entry]) => entry?.id === key && Array.isArray(entry.examples)),
     "词典加载失败，请检查网络后重试。",
   );
-  for (const [id, entry] of Object.entries(data)) rawEntryCache.set(id, entry);
+  for (const [id, entry] of Object.entries(data)) {
+    data[id] = learnerEntry(entry);
+    rawEntryCache.set(id, data[id]);
+  }
   return data;
 });
 
@@ -229,12 +233,12 @@ export function useHydrateProgressCatalog(progress: {
   words: Record<string, unknown>;
   wordCollection?: Record<string, unknown>;
   spelling?: { words?: Record<string, unknown> };
-}) {
-  const { loading } = useOfficialBook(progress.activeWordbook);
-  const ids = [
+}, enabled = true) {
+  const { loading } = useOfficialBook(enabled ? progress.activeWordbook : undefined);
+  const ids = enabled ? [
     ...Object.keys(progress.words ?? {}),
     ...Object.keys(progress.wordCollection ?? {}),
     ...Object.keys(progress.spelling?.words ?? {}),
-  ];
+  ] : [];
   useEnsureOfficialWords(loading ? [] : ids);
 }

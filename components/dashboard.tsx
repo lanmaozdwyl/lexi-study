@@ -1,5 +1,7 @@
 "use client";
 
+import { wordClassLabel } from "@/lib/learner-gloss";
+
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import {
@@ -256,7 +258,7 @@ function DashboardContent() {
             <article className="focus-card">
               <div className="focus-topline"><span><Sparkles size={14} />今日一词</span><span className="focus-index">语境卡片</span></div>
               <div className="focus-word">{focusWord.word}</div>
-              <div className="focus-pronunciation">{focusWord.phonetic}<span>{focusWord.partOfSpeech}</span></div>
+              <div className="focus-pronunciation">{focusWord.phonetic}<span>{wordClassLabel(focusWord)}</span></div>
               <div className="focus-divider" />
               <p className="focus-context">{focusWord.context}</p>
               <div className="focus-actions">

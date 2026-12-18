@@ -5,6 +5,7 @@ import {
   officialBookMeta,
 } from "./official-catalog.ts";
 import type { WordItem, Wordbook } from "./study-data.ts";
+import { learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
 
 /** Compact row stored in /catalog/books/<bookId>.json:
  * [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh?]
@@ -59,26 +60,23 @@ function cleanMeaningKey(text: string): string {
   return text.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
 }
 
-function conciseGloss(meaning: string): string {
-  const cleaned = meaning.replace(/^[a-zA-Z.&/\s]+\.\s*/g, "").trim();
-  return cleaned || meaning;
-}
-
 export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWordItem[] {
   const rows = payload.words;
   const byPos = new Map<string, number[]>();
-  rows.forEach((row, index) => {
-    const pos = row[3] || "vocabulary";
+  const meanings = rows.map((row, index) => {
+    const guide = learnerGuide(row[0]);
+    const pos = guide?.pos ?? officialPos(row[3], row[4]);
     const bucket = byPos.get(pos) ?? [];
     bucket.push(index);
     byPos.set(pos, bucket);
+    return { pos, meaning: guide?.meaning ?? quizGloss(row[4]), enDef: guide?.definition ?? row[8] };
   });
 
   const result: OfficialWordItem[] = new Array(rows.length);
   for (let i = 0; i < rows.length; i++) {
-    const [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh] = rows[i];
+    const [id, word, phonetic, , , contextEn, tatoebaId, unitIndex, , contextZh] = rows[i];
+    const { pos, meaning, enDef } = meanings[i];
     const cleanContextZh = typeof contextZh === "string" ? contextZh.trim() : "";
-    const meaning = conciseGloss(shortZh);
     const seen = new Set<string>([cleanMeaningKey(meaning)]);
     const distractors: string[] = [];
     const samePos = byPos.get(pos) ?? [];
@@ -91,7 +89,7 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
       for (let step = 1; step <= n && distractors.length < 3; step++) {
         const idx = isAll ? (start + step * 37) % n : indices[(start + step * 17) % n];
         if (idx === i) continue;
-        const cand = conciseGloss(rows[idx][4]);
+        const cand = meanings[idx].meaning;
         const key = cleanMeaningKey(cand);
         if (!cand || seen.has(key)) continue;
         seen.add(key);
@@ -119,11 +117,11 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
       ? contextEn
       : enDef
         ? `English definition of ${word}: ${enDef}`
-        : `Word: ${word} (${pos})`;
+        : `Word: ${word}`;
     const explanation = [
-      `${pos ? pos + " · " : ""}${shortZh}`,
+      `${pos ? posLabel(pos) + " · " : ""}${meaning}`,
       enDef ? `英文释义：${enDef}` : "",
-      hasExample ? "以上为 Tatoeba 开源语料真实例句。" : "该词暂未匹配到语料例句，以上展示词典英文释义。",
+      hasExample ? "例句来自 Tatoeba。" : enDef ? "此词暂无语料例句，题面提供英文释义。" : "此词暂无语料例句。",
     ]
       .filter(Boolean)
       .join(" ");
@@ -150,7 +148,9 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
 }
 
 export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
-  const meaning = conciseGloss(entry.shortZh || entry.zh);
+  const guide = learnerGuide(entry.id);
+  const meaning = guide?.meaning ?? quizGloss(entry.shortZh || entry.zh);
+  const enDef = guide?.definition ?? entry.en;
   const seen = new Set<string>([cleanMeaningKey(meaning)]);
   const seed = fnv1a32(entry.id);
   const distractors: string[] = [];
@@ -170,25 +170,25 @@ export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
   const cleanContextZh = typeof ex?.zh === "string" ? ex.zh.trim() : "";
   const context = hasExample
     ? ex.en
-    : entry.en
-      ? `English definition of ${entry.word}: ${entry.en.split("\n")[0]}`
+    : enDef
+      ? `English definition of ${entry.word}: ${enDef.split("\n")[0]}`
       : `Word: ${entry.word}`;
   return {
     id: entry.id,
     word: entry.word,
     phonetic: entry.phonetic,
-    partOfSpeech: entry.pos || "vocabulary",
+    partOfSpeech: guide?.pos ?? officialPos(entry.pos, entry.shortZh || entry.zh),
     meaning,
     context,
     ...(cleanContextZh ? { contextZh: cleanContextZh } : {}),
     prompt: hasExample ? `结合例句语境，${entry.word} 最接近哪项释义？` : `选择 ${entry.word} 的准确中文释义：`,
     choices,
     answerIndex,
-    explanation: `${entry.zh.replace(/\n+/g, "；")}${entry.en ? " · " + entry.en.split("\n")[0] : ""}`,
+    explanation: `${meaning}${enDef ? " · " + enDef.split("\n")[0] : ""}`,
     unit: entry.tags[0] ? entry.tags[0].toUpperCase() : "总词库查词",
     hasExample,
     ...(ex?.id ? { tatoebaId: ex.id } : {}),
-    ...(entry.en ? { enDef: entry.en } : {}),
+    ...(enDef ? { enDef } : {}),
     tags: entry.tags,
     forms: entry.forms,
   };

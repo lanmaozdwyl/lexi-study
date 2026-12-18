@@ -87,7 +87,7 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
           <div className="library-card-head">
             <div>
               <span className="category-label">{book.category}</span>
-              <h2><Link href={`/wordbooks/${book.id}`}>{book.name}</Link></h2>
+              <h2><Link prefetch={false} href={`/wordbooks/${book.id}`}>{book.name}</Link></h2>
             </div>
             {active && <span className="selected-check" aria-label="当前词书"><Check size={14} /></span>}
           </div>
@@ -110,12 +110,13 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
             )}
           </div>
           <div className="library-card-links">
-            <Link href={`/wordbooks/${book.id}`} className="library-start">
+            <Link prefetch={false} href={`/wordbooks/${book.id}`} className="library-start">
               {archived ? "查看与恢复 →" : "查看词表与单元 →"}
             </Link>
             {!archived && (
               <Link
                 href="/study"
+                prefetch={false}
                 className="library-study-go"
                 onClick={() => chooseBook(book.id)}
               >

@@ -1,5 +1,7 @@
 "use client";
 
+import { wordClassLabel } from "@/lib/learner-gloss";
+
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Bookmark, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
@@ -200,7 +202,7 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
                 <span className="mistake-flag"><RotateCcw size={14} /></span>
                 <div>
                   <h2 lang="en">{word.word}</h2>
-                  <p>{word.phonetic}<span>{word.partOfSpeech}</span></p>
+                  <p>{word.phonetic}<span>{wordClassLabel(word)}</span></p>
                 </div>
                 <span className={styles.rating} data-rating={current}>{familiarityLabels[current]}</span>
               </div>

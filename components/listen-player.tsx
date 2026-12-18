@@ -1,5 +1,7 @@
 "use client";
 
+import { wordClassLabel } from "@/lib/learner-gloss";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -1226,7 +1228,7 @@ function ListenPlayerClient() {
                   <span className={styles.phoneticText}>{currentWord.phonetic}</span>
                 )}
                 {currentWord.partOfSpeech && (
-                  <span className={styles.posPill}>{currentWord.partOfSpeech}</span>
+                  <span className={styles.posPill}>{wordClassLabel(currentWord)}</span>
                 )}
               </div>
             )}

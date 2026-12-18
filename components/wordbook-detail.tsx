@@ -1,5 +1,7 @@
 "use client";
 
+import { wordClassLabel } from "@/lib/learner-gloss";
+
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, BookOpen, Check, Download, Pencil, RotateCcw, Search, Volume2 } from "lucide-react";
@@ -284,7 +286,7 @@ function Book({ bookId }: { bookId: string }) {
                     <div className="detail-word-top">
                       <div>
                         <h3>{word.word}</h3>
-                        <span>{[word.phonetic, word.partOfSpeech, word.unit].filter(Boolean).join(" · ")}</span>
+                        <span>{[word.phonetic, wordClassLabel(word), word.unit].filter(Boolean).join(" · ")}</span>
                       </div>
                       <span className={`word-state ${record?.mistaken ? "needs-review" : record ? "seen" : ""}`}>
                         {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}

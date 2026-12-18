@@ -26,6 +26,7 @@ import {
 import { isOfficialBookId, isOfficialWordId, TAG_LABELS } from "@/lib/official-catalog";
 import { useDictEntry, useOfficialBook } from "@/lib/official-books-client";
 import type { DictEntry, DictExample } from "@/lib/question-builder";
+import { learnerGuide, posLabel, wordClassLabel } from "@/lib/learner-gloss";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
 import type { WordItem, Wordbook } from "@/lib/study-data";
@@ -277,6 +278,7 @@ function WordCard({
       : [];
 
   const primarySentence = examples[activeExampleIndex]?.en ?? examples[0]?.en ?? word.context;
+  const guide = learnerGuide(word.id);
   const tagBadges = (dictEntry?.tags ?? word.tags ?? []).map((t) => TAG_LABELS[t] ?? t);
   const forms = dictEntry?.forms ?? word.forms ?? [];
   const collocations = (dictEntry?.collocations ?? []).filter((phrase) => Boolean(phrase?.trim()));
@@ -386,9 +388,18 @@ function WordCard({
             <h1 lang="en" className={word.word.length > 18 ? styles.long : undefined}>{word.word}</h1>
             <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
             <p className={styles.meaning}>
-              <span className={styles.posBadge}>{word.partOfSpeech || "核心义"}</span>
+              <span className={styles.posBadge}>{wordClassLabel(word) || "核心义"}</span>
               {word.meaning}
             </p>
+            {guide && <div className={styles.usage}>
+              <span>常用搭配</span>
+              <button type="button" aria-label={"朗读搭配 " + guide.collocation}
+                aria-pressed={speakingKey === "guide"} onClick={() => speakSnippet("guide", guide.collocation)}>
+                <Volume2 size={16} aria-hidden />
+                <strong lang="en">{guide.collocation}</strong>
+              </button>
+              <span>{guide.translation}</span>
+            </div>}
 
             {(tagBadges.length > 0 || dictEntry?.oxford || (dictEntry?.collins ?? 0) > 0) && (
               <div className={styles.metaTags}>
@@ -398,7 +409,7 @@ function WordCard({
               </div>
             )}
 
-            {zhLines.length > 1 && (
+            {!guide && zhLines.length > 1 && (
               <div className={styles.dictSection}>
                 <h2>完整中文释义</h2>
                 <ul className={styles.zhLines}>
@@ -699,7 +710,7 @@ function WordCard({
                   >
                     <div className={styles.familyChipHead}>
                       <span lang="en" className={styles.familyWord}>{memberWord}</span>
-                      {memberPos && <span className={styles.familyPos}>{memberPos}</span>}
+                      {memberPos && <span className={styles.familyPos}>{posLabel(memberPos)}</span>}
                     </div>
                     {memberShortZh && <span className={styles.familyZh}>{memberShortZh}</span>}
                   </Link>

@@ -403,6 +403,8 @@
 
 .step { scroll-margin-top: 110px; }
 .step:focus { outline: none; }
+.usage { margin: 8px 0; overflow-wrap: anywhere; }
+.usage strong { color: var(--ink); }
 .results:global(.finish-card) {
   padding: clamp(18px, 3.5vw, 36px);
   margin-top: 18px;

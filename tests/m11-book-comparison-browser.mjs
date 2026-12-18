@@ -101,7 +101,7 @@ try {
   await action("交换两本词书").click();
   await panel.getByText(/雅思共 5,040 词/).waitFor();
   assert.equal(await read(), original);
-  assert.deepEqual([...books],["/catalog/books/official-cet4.json"]);
+  assert.deepEqual([...books],[], "the comparison and shelf must not load any full books");
   await go("/app");
   await page.locator(".mini-book-card").filter({hasText:"中考核心词"}).getByText(/已学 1/).waitFor();
   await go("/stats");

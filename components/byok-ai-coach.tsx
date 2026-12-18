@@ -1,5 +1,7 @@
 "use client";
 
+import { wordClassLabel } from "@/lib/learner-gloss";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -815,7 +817,7 @@ function ByokAiCoachClient() {
               <div className={styles.wordHeading}>
                 <strong lang="en">{selectedWord.word}</strong>
                 {selectedWord.phonetic && <span className={styles.phonetic}>{selectedWord.phonetic}</span>}
-                {selectedWord.partOfSpeech && <span className={styles.posTag}>{selectedWord.partOfSpeech}</span>}
+                {selectedWord.partOfSpeech && <span className={styles.posTag}>{wordClassLabel(selectedWord)}</span>}
               </div>
               <p className={styles.wordMeaning}>{selectedWord.meaning}</p>
               <p className={styles.wordContext} lang="en">

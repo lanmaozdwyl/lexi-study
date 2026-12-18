@@ -197,12 +197,14 @@ def parse_pos(pos_field: str, zh_raw: str) -> str:
         mapping = {"n": "noun", "v": "verb", "j": "adjective", "a": "adjective", "r": "adverb", "p": "preposition", "c": "conjunction"}
         if first in mapping:
             return mapping[first]
-    m = re.search(r"\b(n|vt|vi|v|adj|adv|prep|conj|pron|num|art)\.", zh_raw)
+    m = re.search(r"\b(n|vt|vi|v|a|adj|adv|prep|conj|pron|num|art|pl|interj|int|abbr|aux)\.", zh_raw)
     if m:
         code = m.group(1)
         return {
             "n": "noun", "vt": "verb", "vi": "verb", "v": "verb",
-            "adj": "adjective", "adv": "adverb", "prep": "preposition",
+            "a": "adjective", "adj": "adjective", "adv": "adverb", "prep": "preposition",
+            "pl": "noun", "interj": "interjection", "int": "interjection",
+            "abbr": "abbreviation", "aux": "auxiliary verb",
             "conj": "conjunction", "pron": "pronoun", "num": "numeral", "art": "article",
         }.get(code, "")
     return ""

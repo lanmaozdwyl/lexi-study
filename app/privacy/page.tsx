@@ -154,7 +154,7 @@ export default function PrivacyPage() {
             </div>
             <ul className={styles.list}>
               <li>
-                <strong>公开开源词库与语料声明</strong>：站内总词库及分阶段官方词书的词条释义、音标与考纲分级索引基于 MIT 许可的开源项目 <strong>ECDICT</strong> 自动筛选编排；配套英文例句与普通话中文翻译精选自公开语料库 <strong>Tatoeba</strong>（遵循 Creative Commons CC0 1.0 与 CC BY 2.0 FR 许可协议，详情见 <a className={`${styles.code} ${styles.inlineLink}`} href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">/wordbooks/credits.txt</a>）。所有分阶段词书及练习题干扰项均由离线脚本结合开源数据自动生成，未经过人工逐条校审；如发现释义或语料偏差，欢迎通过下方公开联系方式反馈。
+                <strong>词库与语料来源</strong>　总词库和阶段词书基于 MIT 许可的开源项目 <strong>ECDICT</strong> 编排。词舟为部分词条另写了学习释义和双语搭配。公开语料例句及部分中文译文来自 <strong>Tatoeba</strong>（CC0 1.0 与 CC BY 2.0 FR，详见<a className={`${styles.code} ${styles.inlineLink}`} href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">语料与许可说明</a>）。词表和干扰选项由程序编排，尚未全部经过人工校审。若发现释义或语料偏差，欢迎通过下方联系方式反馈。
               </li>
               <li>
                 词汇检索、句内点词、词汇量自测、语境复习与拼写练习<strong>完全在当前浏览器与开源静态词库片区内完成，不向第三方词典接口或外部 AI 模型发送查询</strong>。单词发音默认采用设备本地语音合成（<code className={styles.code}>本机离线</code>），不产生外部网络请求；仅在你主动切换至 <code className={styles.code}>在线人声</code> 选项时，浏览器才会按需请求公开在线词典语音接口（<code className={styles.code}>dict.youdao.com</code>），失败时自动回退至本机语音；点击例句后的 Tatoeba 外部来源链接时，浏览器才会访问外部网站。

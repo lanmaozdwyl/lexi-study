@@ -25,9 +25,10 @@ import {
 } from "@/lib/study-modes";
 import type { WordItem } from "@/lib/study-data";
 import { isOfficialBookId, isOfficialWordId } from "@/lib/official-catalog";
-import { useDictEntry, useEnsureOfficialWords, useOfficialBook } from "@/lib/official-books-client";
+import { useDictEntry, useEnsureOfficialWords, useHydrateProgressCatalog, useOfficialBook } from "@/lib/official-books-client";
 import { catalogWords, catalogBooks, catalogBookWords, getLoadedOfficialWord, getLoadedOfficialWords } from "@/lib/study-catalog";
-import { dueWords } from "@/lib/study-planner";
+import { dueWords, totalDueCount } from "@/lib/study-planner";
+import { learnerGuide, wordClassLabel } from "@/lib/learner-gloss";
 import { getStudyQueue, type ReviewRating, type StudyMode, type StudyProgress } from "@/lib/study-engine";
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
 import {
@@ -277,6 +278,7 @@ function DifferenceRoom({ pair }: { pair: BookPair }) {
 function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: StudyMode }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const progress = useStoredProgress();
+  useHydrateProgressCatalog(progress, !initialWordId);
   const sync = useAccountSync();
   const { bfcacheId } = useRouter();
   const [round, setRound] = useState(0);
@@ -878,9 +880,10 @@ function StudySession({
   if (finished) {
     const visible = new Set(catalogWords(initialProgress, false).map((item) => item.id));
     const now = new Date();
-    const remaining = dueWords(initialProgress, now, true).length;
+    const remaining = totalDueCount(initialProgress, now);
     const nextMode = mode === "review" && dueWords(initialProgress, now).length ? "review" : "review-all";
-    const batch = getStudyQueue(initialProgress, nextMode, now).length;
+    const batch = nextMode === "review-all" ? Math.min(remaining, initialProgress.studyPlan?.reviewLimit ?? remaining)
+      : getStudyQueue(initialProgress, nextMode, now).length;
     const nextLabel = (nextMode === "review" ? "本书下一轮 " : "跨书下一轮 ") + batch + " 词 →";
     const extraBatch = !difference && !initialWordId && (mode === "learn" || mode === "extra") && remaining === 0
       ? getStudyQueue(initialProgress, "extra", now).length
@@ -986,6 +989,7 @@ function StudySession({
     );
   }
 
+  const guide = learnerGuide(word.id);
   const renderSentenceHead = (label: string) => (
     <div className={modeStyles.sentenceHead}>
       <span className="sentence-label">{label}</span>
@@ -1144,7 +1148,7 @@ function StudySession({
                       ? word.phonetic || "根据释义与例句拼写"
                       : "先听发音再选释义"}
             </span>
-            <span>{word.partOfSpeech || "核心义"}</span>
+            {word.partOfSpeech && <span>{wordClassLabel(word)}</span>}
           </div>
           {(exerciseMode !== "zh-to-en" || resolved) && (
             <div className="study-audio-bar">
@@ -1421,6 +1425,9 @@ function StudySession({
                       : "这道题先记入错题复习。"}
               </strong>
               <p>{word.explanation}</p>
+              {guide && <p className={modeStyles.usage}>
+                <strong lang="en">{guide.collocation}</strong> · {guide.translation}
+              </p>}
               {!isRetryCard && (
                 <p>
                   {correct && dueAt

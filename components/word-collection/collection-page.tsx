@@ -1,5 +1,7 @@
 "use client";
 
+import { wordClassLabel } from "@/lib/learner-gloss";
+
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bookmark, BookOpen, RotateCcw, Search, Undo2 } from "lucide-react";
@@ -177,7 +179,7 @@ function Collection({ ownerId }: { ownerId: string | null }) {
                 <div className={styles.top}>
                   <div>
                     <h2 lang="en">{word.word}</h2>
-                    <p>{[word.phonetic, word.partOfSpeech].filter(Boolean).join("  ·  ")}</p>
+                    <p>{[word.phonetic, wordClassLabel(word)].filter(Boolean).join("  ·  ")}</p>
                   </div>
                   <FavoriteButton {...control} onRemove={() => setRemovedId(word.id)} />
                 </div>

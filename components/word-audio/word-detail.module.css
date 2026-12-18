@@ -209,6 +209,36 @@ button.back { cursor: pointer; }
   color: var(--green-dark);
 }
 
+.usage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 14px 0;
+  padding: 6px 13px;
+  background: var(--surface-subtle);
+  border-radius: 13px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.usage > span:first-child { font-size: 12px; }
+.usage button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 16px;
+  border: 0;
+  color: var(--green);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.usage button svg { flex: none; }
+.usage button:hover strong, .usage button[aria-pressed=true] strong { text-decoration: underline; text-underline-offset: 4px; }
+.usage button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
 .collocationIcon {
   flex-shrink: 0;
   color: var(--green);

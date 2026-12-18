@@ -144,11 +144,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sync = useAccountSync();
   useEffect(startAccountSync, []);
   const progress = useStoredProgress();
-  useHydrateProgressCatalog(progress);
-
   const path = usePathname();
   const segment = useSelectedLayoutSegment();
   const pathname = useSyncExternalStore(noSubscription, () => path, () => (segment === "cloud-item" ? "/cloud-item" : path));
+  // The shelf uses its small membership index. The book and study screens
+  // request exactly the catalog they need, which can differ from the active one.
+  const managesCatalog = pathname === "/wordbooks" || pathname.startsWith("/wordbooks/official-") || pathname === "/study";
+  useHydrateProgressCatalog(progress, !managesCatalog);
   useEffect(() => {
     if (!pathname.startsWith("/study")) {
       setFocusMode(false);
@@ -225,6 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             return (
               <Link
                 className={active ? "nav-link active" : "nav-link"}
+                prefetch={false}
                 href={href}
                 key={href}
                 title={toolHints[href]}

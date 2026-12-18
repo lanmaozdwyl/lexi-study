@@ -1,5 +1,7 @@
 "use client";
 
+import { posLabel } from "@/lib/learner-gloss";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -1265,7 +1267,7 @@ function ArticleReaderClient() {
                   </h3>
                   <div className={styles.inspectorMeta}>
                     {inspectorPhonetic && <span>{inspectorPhonetic}</span>}
-                    {inspectorPos && <span className={styles.posChip}>{inspectorPos}</span>}
+                    {inspectorPos && <span className={styles.posChip}>{posLabel(inspectorPos)}</span>}
                     {resolvedHit?.lemmaNote && (
                       <span className={styles.lemmaChip}>{resolvedHit.lemmaNote}</span>
                     )}

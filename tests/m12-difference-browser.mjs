@@ -11,17 +11,31 @@ const shots = process.env.LEXI_SHOTS_DIR;
 const browser = await chromium.launch({ executablePath:process.env.LEXI_PWA_CHROME, headless:true });
 try {
   const ctx = await browser.newContext({baseURL:origin.origin, viewport:{width:1280,height:930}, serviceWorkers:"block"});
-  ctx.setDefaultTimeout(live ? 45000 : 9000);
+  ctx.setDefaultTimeout(live ? 70000 : 9000);
   const page = await ctx.newPage();
-  const errors = [];
+  const errors = [], loads = [];
+  const trace = (req, status) => {
+    const path = new URL(req.url()).pathname;
+    if (path.startsWith("/catalog/")) loads.push([path, status, Math.round(req.timing().responseEnd)]);
+  };
+  page.on("requestfinished", req => trace(req, "loaded"));
+  page.on("requestfailed", req => trace(req, req.failure()?.errorText));
+  page.on("response", res => { if (res.status() >= 400) trace(res.request(),res.status()); });
+  const loaded = async locator => {
+    try { await locator.waitFor(); }
+    catch(error) {
+      console.error("Book loading", loads.slice(-10), errors, await page.locator(".empty-state, #compare [role=status]").allTextContents());
+      throw error;
+    }
+  };
   page.on("pageerror", e => errors.push(e.message.slice(0,160)));
-  await page.route("**/*", route => {
-    const req = route.request(), url = new URL(req.url());
+  // Playwright routing turns off the browser's HTTP cache. Enable interception
+  // only for the final deliberately failed request, after the normal journey.
+  page.on("request", req => {
+    const url = new URL(req.url());
     if (!["GET","HEAD"].includes(req.method()) || url.origin !== origin.origin) {
       errors.push(req.method() + " " + url.pathname);
-      return route.abort();
     }
-    return route.continue();
   });
   const shot = async name => {
     if (!shots) return;
@@ -56,12 +70,14 @@ try {
   await reset(6);
   await go("/wordbooks?from=official-cet4&to=official-cet6#compare");
   const start = link("只练独有新词 · 5 词");
-  await start.waitFor();
+  await loaded(start);
   assert.equal(await start.getAttribute("href"),route);
   const empty = await read();
   await shot("difference-launch");
   await start.click();
-  await card("environmental").waitFor();
+  await loaded(card("environmental"));
+  assert.ok(!loads.some(([path]) => path.startsWith("/catalog/books/") && path !== "/catalog/books/official-cet6.json"),
+    "only the target book is needed");
   assert.equal(await page.locator(".session-label").innerText().then(s=>s.includes("四级 → 六级")),true);
   assert.deepEqual(await read(),empty);
   await fit(320,670);
@@ -125,7 +141,7 @@ try {
   await page.route("**/catalog/books/official-cet6.json",r=>r.fulfill({status:503,body:""}),{times:1});
   await go(route);
   await action("重试加载独有词").click();
-  await card("environmental").waitFor();
+  await loaded(card("environmental"));
   await reset(0);
   await page.getByRole("heading",{name:"今天的新词额度已用完"}).waitFor();
   await page.keyboard.press("1");

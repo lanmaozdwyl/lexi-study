@@ -1,4 +1,5 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
+import { learnerGuide, guidedChineseMatches } from "./learner-gloss.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
 import type { WordItem } from "./study-data.ts";
 
@@ -160,7 +161,7 @@ function rowToHit(
     id: row[1],
     word: row[0],
     phonetic: row[2],
-    shortZh: row[3],
+    shortZh: learnerGuide(row[1])?.meaning ?? row[3],
     tags: decodeTagMask(row[4]),
     tagMask: row[4],
     rank: row[5],
@@ -201,10 +202,18 @@ export async function searchDictionary(
     const primaryQuery = cjkChars || trimmed;
     const firstChar = primaryQuery[0];
     if (firstChar) {
+      for (const { id, guide, score } of guidedChineseMatches(primaryQuery)) {
+        addHit({
+          id, word: guide.word, phonetic: guide.phonetic, shortZh: guide.meaning,
+          tags: decodeTagMask(guide.mask), tagMask: guide.mask, rank: guide.rank,
+          matchType: "zh", score: score + examImportance(guide.mask, guide.rank),
+        });
+      }
       const rows = await loader.loadZhBucket(zhBucketOf(firstChar));
       if (rows) {
         for (const row of rows) {
           const [gloss, word, id, phonetic, shortZh, tagMask, rank] = row;
+          if (learnerGuide(id)) continue;
           let baseScore = 0;
           if (gloss === primaryQuery) baseScore = 1000;
           else if (gloss.startsWith(primaryQuery)) baseScore = 760 - Math.min(40, gloss.length - primaryQuery.length);
