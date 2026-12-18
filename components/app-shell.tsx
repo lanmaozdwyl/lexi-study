@@ -12,6 +12,7 @@ import {
   Bot,
   CalendarDays,
   ChartNoAxesColumn,
+  Columns2,
   CloudDownload,
   Compass,
   Ellipsis,
@@ -40,6 +41,7 @@ const navItems = [
   { href: "/vocab-test", label: "词汇量测试", shortLabel: "测词", icon: Compass },
   { href: "/read", label: "沉浸阅读", shortLabel: "阅读", icon: FileText },
   { href: "/listen", label: "磨耳朵", shortLabel: "磨耳", icon: AudioLines },
+  { href: "/confusables", label: "易混词辨析", shortLabel: "辨析", icon: Columns2 },
   { href: "/collection", label: "生词本", shortLabel: "生词", icon: Bookmark },
   { href: "/mistakes", label: "错题复习", shortLabel: "错题", icon: AlertCircle },
   { href: "/stats", label: "学习统计", shortLabel: "统计", icon: ChartNoAxesColumn },
@@ -47,11 +49,12 @@ const navItems = [
   { href: "/ai-practice", label: "AI 翻译", shortLabel: "翻译", icon: Languages },
 ];
 
-const more = new Set(["/read", "/listen", "/collection", "/mistakes", "/stats", "/ai-coach", "/ai-practice"]);
+const more = new Set(["/read", "/listen", "/confusables", "/collection", "/mistakes", "/stats", "/ai-coach", "/ai-practice"]);
 const essentials = navItems.filter((item) => !more.has(item.href));
 const tools = [
   { href: "/read", label: "沉浸阅读", icon: FileText },
   { href: "/listen", label: "磨耳朵", icon: AudioLines },
+  { href: "/confusables", label: "易混词辨析", icon: Columns2 },
   { href: "/collection", label: "生词本", icon: Bookmark },
   { href: "/mistakes", label: "错题复习", icon: AlertCircle },
   { href: "/practice", label: "专项练习", icon: Headphones },
@@ -65,6 +68,7 @@ const tools = [
 const toolHints: Record<string, string> = {
   "/read": "阅读分级或自贴短文，高亮词书生词并一键开练",
   "/listen": "单词与例句连播磨耳朵，支持盲听、跟读和后台播放",
+  "/confusables": "选出适合语境的词，换个句子重练错题",
   "/wordbooks": "按中学、大学、考研、留学阶段挑词书",
   "/vocab-test": "2 分钟免登录估算词汇量与考纲覆盖率",
   "/mistakes": "筛选错题，巩固掌握薄弱词汇",
@@ -149,7 +153,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useSyncExternalStore(noSubscription, () => path, () => (segment === "cloud-item" ? "/cloud-item" : path));
   // The shelf uses its small membership index. The book and study screens
   // request exactly the catalog they need, which can differ from the active one.
-  const managesCatalog = pathname === "/wordbooks" || pathname.startsWith("/wordbooks/official-") || pathname === "/study";
+  const managesCatalog = pathname === "/wordbooks" || pathname.startsWith("/wordbooks/official-")
+    || pathname === "/study" || pathname === "/confusables";
   useHydrateProgressCatalog(progress, !managesCatalog);
   useEffect(() => {
     if (!pathname.startsWith("/study")) {

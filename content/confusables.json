@@ -1,0 +1,130 @@
+[
+  {"group": "日常用法", "words": [
+    {"word":"borrow","cue":"从别人那里借来，常用 borrow sth from sb。","examples":[{"gap":"Can I ___ your pen for a minute?","zh":"我能借用一下你的笔吗？"},{"gap":"We can ___ up to six books from this library.","zh":"我们可以从这家图书馆借走最多六本书。"}]},
+    {"word":"lend","cue":"把东西借给别人，常用 lend sb sth。","examples":[{"gap":"Could you ___ me a pen until lunch?","zh":"能把笔借给我用到午饭时吗？"},{"gap":"The bank refused to ___ us the money.","zh":"银行拒绝借钱给我们。"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"rise","cue":"事物自己上升，后面不直接接上升的对象。","examples":[{"gap":"The river may ___ another metre tonight.","zh":"今晚河水可能再涨一米。"},{"gap":"Warm air tends to ___ above the cooler air.","zh":"暖空气往往会上升到冷空气上方。"}]},
+    {"word":"raise","cue":"使某物升高或举起，后面接动作对象。","examples":[{"gap":"Please ___ your hand before you speak.","zh":"发言前请举手。"},{"gap":"The landlord plans to ___ the rent in July.","zh":"房东打算七月份涨房租。"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"lie","cue":"表示躺下时，主语自己躺下。","examples":[{"gap":"I need to ___ down for a few minutes.","zh":"我得躺一会儿。"},{"gap":"The dogs like to ___ in the sun.","zh":"狗狗们喜欢躺着晒太阳。"}]},
+    {"word":"lay","cue":"把某物放下，后面要有放置的对象。","examples":[{"gap":"Please ___ the map flat on the table.","zh":"请把地图平铺在桌子上。"},{"gap":"You can ___ your coat on the spare bed.","zh":"你可以把外套放在空床上。"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"say","cue":"强调说出的内容，提到听者时常用 to。","examples":[{"gap":"What did she ___ to the driver?","zh":"她对司机说了什么？"},{"gap":"Did he ___ anything about the delay?","zh":"他有没有提到延误的事？"}]},
+    {"word":"tell","cue":"告诉某人，常用 tell sb sth 或 tell sb to do sth。","examples":[{"gap":"Please ___ the driver our address.","zh":"请把我们的地址告诉司机。"},{"gap":"Could you ___ me how to get there?","zh":"你能告诉我怎么去那里吗？"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"hear","cue":"表示听见声音，直接接听见的内容。","examples":[{"gap":"I could ___ footsteps in the empty hall.","zh":"我能听见空荡荡的大厅里有脚步声。"},{"gap":"Can you ___ the bell from here?","zh":"你在这里能听到铃声吗？"}]},
+    {"word":"listen","cue":"强调主动去听，接听的对象时用 listen to。","examples":[{"gap":"I like to ___ to jazz while I cook.","zh":"我喜欢边做饭边听爵士乐。"},{"gap":"Please ___ carefully to the instructions.","zh":"请仔细听操作说明。"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"beside","cue":"表示位置，意思是在……旁边。","examples":[{"gap":"The chair stands right ___ the window.","zh":"那把椅子就放在窗边。"},{"gap":"She parked her bike right ___ mine.","zh":"她把自行车紧挨着我的车停好。"}]},
+    {"word":"besides","cue":"表示添加，意思是除了……还有。","examples":[{"gap":"Who else is coming ___ Ben?","zh":"除了本，还有谁会来？"},{"gap":"What other languages do you speak ___ English?","zh":"除了英语，你还会说哪些语言？"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"during","cue":"介词，后面接表示一段时间或活动的名词。","examples":[{"gap":"We stayed indoors ___ the storm.","zh":"暴风雨期间我们一直待在屋里。"},{"gap":"My phone rang ___ the final scene.","zh":"演到最后一幕时，我的手机响了。"}]},
+    {"word":"while","cue":"引出同时发生的动作，这里后接完整分句。","examples":[{"gap":"We played cards ___ the rain fell outside.","zh":"外面下着雨，我们在屋里打牌。"},{"gap":"Please wait here ___ I check your ticket.","zh":"我核对票的时候，请在这里等一下。"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"learn","cue":"自己学会一项技能或获得知识。","examples":[{"gap":"I want to ___ French from a native speaker.","zh":"我想跟着母语者学法语。"},{"gap":"What can we ___ from this mistake?","zh":"我们能从这次错误中学到什么？"}]},
+    {"word":"teach","cue":"把知识或技能教给别人，常用 teach sb to do sth。","examples":[{"gap":"Can you ___ me to play chess?","zh":"你能教我下国际象棋吗？"},{"gap":"My uncle will ___ us how to sail.","zh":"叔叔会教我们怎么驾驶帆船。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"quiet","cue":"形容环境安静，或人不出声。","examples":[{"gap":"Please keep ___ in the reading room.","zh":"请在阅览室里保持安静。"},{"gap":"The street was unusually ___ after the parade.","zh":"游行结束后，这条街出奇地安静。"}]},
+    {"word":"quite","cue":"副词，修饰程度，这里表示相当。","examples":[{"gap":"The room was ___ small but very comfortable.","zh":"房间相当小，但很舒适。"},{"gap":"The test was actually ___ easy.","zh":"这次测验其实相当容易。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"desert","cue":"作名词时指沙漠，常与沙丘、干旱有关。","examples":[{"gap":"Camels carried our supplies across the ___.","zh":"骆驼驮着我们的补给穿过沙漠。"},{"gap":"Few plants survive in this dry ___.","zh":"很少有植物能在这片干旱的沙漠中存活。"}]},
+    {"word":"dessert","cue":"餐后甜点，中间有两个 s。","examples":[{"gap":"We shared a slice of cake for ___.","zh":"我们分着吃了一块蛋糕当甜点。"},{"gap":"Would you like to see the ___ menu?","zh":"您想看看甜点菜单吗？"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"lose","cue":"动词，表示丢失或输掉。","examples":[{"gap":"Keep the key safe so you don't ___ it.","zh":"把钥匙收好，免得弄丢。"},{"gap":"We cannot afford to ___ another match.","zh":"我们再也输不起比赛了。"}]},
+    {"word":"loose","cue":"形容词，表示松的、没有固定好的。","examples":[{"gap":"One of the screws is still ___.","zh":"有一颗螺丝还松着。"},{"gap":"This jacket feels too ___ around the waist.","zh":"这件夹克的腰部感觉太松了。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"weather","cue":"名词，指晴雨、气温等天气状况。","examples":[{"gap":"Bad ___ forced the ferry to turn back.","zh":"恶劣天气迫使渡船返航。"},{"gap":"Have you checked the ___ forecast yet?","zh":"你看过天气预报了吗？"}]},
+    {"word":"whether","cue":"连词，引出有待确定的选择，表示是否。","examples":[{"gap":"I wonder ___ the ferry will run today.","zh":"我想知道今天渡船是否开航。"},{"gap":"We must decide ___ to stay or leave.","zh":"我们得决定是走还是留。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"later","cue":"表示时间更晚或在某段时间之后。","examples":[{"gap":"The second train arrived ten minutes ___.","zh":"第二趟列车十分钟后到了。"},{"gap":"I will send you the photos ___ today.","zh":"我今天晚些时候会把照片发给你。"}]},
+    {"word":"latter","cue":"指先后提到的两者中的后者，常用 the latter。","examples":[{"gap":"Of tea and coffee, I prefer the ___.","zh":"在茶和咖啡之间，我更喜欢后者。"},{"gap":"One plan saves time and the other saves money. We chose the ___.","zh":"两个方案一个省时间，一个省钱。我们选了后者。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"price","cue":"为商品或服务支付的价格。","examples":[{"gap":"Is delivery included in the ___ of this sofa?","zh":"这张沙发的价格包含运费吗？"},{"gap":"The shop cut the ___ by ten percent.","zh":"商店把价格下调了百分之十。"}]},
+    {"word":"prize","cue":"在比赛中获得的奖项或奖品。","examples":[{"gap":"Her photo won first ___ in the contest.","zh":"她的照片在比赛中赢得了一等奖。"},{"gap":"The winner will receive a cash ___.","zh":"获胜者将获得一笔奖金。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"stationary","cue":"形容人或物位置不变，处于静止状态。","examples":[{"gap":"Stay seated until the train is completely ___.","zh":"火车完全停稳前请坐好。"},{"gap":"The camera must remain ___ throughout the shot.","zh":"拍摄这个镜头时，相机必须始终保持静止。"}]},
+    {"word":"stationery","cue":"不可数名词，指信纸、信封等文具。","examples":[{"gap":"We ordered office ___ including pens and envelopes.","zh":"我们订购了钢笔、信封等办公文具。"},{"gap":"The shop sells ___ such as notebooks and pencils.","zh":"这家店出售笔记本、铅笔等文具。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"personal","cue":"形容词，属于个人的或私人的。","examples":[{"gap":"Please keep your ___ belongings with you.","zh":"请随身携带个人物品。"},{"gap":"I would rather keep my ___ life private.","zh":"我更愿意对自己的私生活保密。"}]},
+    {"word":"personnel","cue":"名词，统称某个机构的工作人员。","examples":[{"gap":"Only authorized ___ may enter the lab.","zh":"只有获得授权的人员可以进入实验室。"},{"gap":"All medical ___ must wear their badges.","zh":"所有医务人员都必须佩戴工作牌。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"affect","cue":"常作动词，表示影响某人或某事。","examples":[{"gap":"How does noise ___ your sleep?","zh":"噪声会怎样影响你的睡眠？"},{"gap":"Heavy rain can ___ the quality of the harvest.","zh":"大雨会影响收成的质量。"}]},
+    {"word":"effect","cue":"常作名词，表示产生的结果，常用 have an effect on。","examples":[{"gap":"What ___ does noise have on your sleep?","zh":"噪声对你的睡眠有什么影响？"},{"gap":"The new timetable had little ___ on attendance.","zh":"新时间表对出勤率影响不大。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"advice","cue":"不可数名词，表示建议，一条建议用 a piece of advice。","examples":[{"gap":"She gave me a useful piece of ___.","zh":"她给了我一条有用的建议。"},{"gap":"Thank you for your honest ___.","zh":"感谢你坦诚的建议。"}]},
+    {"word":"advise","cue":"动词，表示提出建议，常用 advise sb to do sth。","examples":[{"gap":"I would ___ you to book in advance.","zh":"我建议你提前预订。"},{"gap":"Can you ___ us on which route to take?","zh":"你能建议我们走哪条路线吗？"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"principal","cue":"作形容词表示主要的，作名词也可以指校长。","examples":[{"gap":"Cost was the ___ reason for the delay.","zh":"费用是延误的主要原因。"},{"gap":"The school ___ welcomed the new students.","zh":"校长向新同学表示欢迎。"}]},
+    {"word":"principle","cue":"名词，指指导行为的原则或解释现象的原理。","examples":[{"gap":"Fairness is a basic ___ of our rules.","zh":"公平是我们制定规则的一项基本原则。"},{"gap":"Both machines work on the same ___.","zh":"这两台机器的工作原理相同。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"accept","cue":"动词，表示同意接受邀请、提议等。","examples":[{"gap":"Will you ___ our invitation to dinner?","zh":"你愿意接受我们的晚餐邀请吗？"},{"gap":"This shop does not ___ credit cards.","zh":"这家店不接受信用卡付款。"}]},
+    {"word":"except","cue":"排除一项，表示除……以外。","examples":[{"gap":"Everyone ___ Mia arrived on time.","zh":"除了米娅，大家都准时到了。"},{"gap":"The museum opens every day ___ Monday.","zh":"博物馆除周一外每天开放。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"adapt","cue":"调整以适应新情况，常用 adapt to。","examples":[{"gap":"It takes time to ___ to a new climate.","zh":"适应新的气候需要时间。"},{"gap":"Our eyes soon ___ to the darkness.","zh":"我们的眼睛很快就适应了黑暗。"}]},
+    {"word":"adopt","cue":"正式采纳做法，或收养孩子、领养动物。","examples":[{"gap":"They hope to ___ a dog from the shelter.","zh":"他们希望从救助站领养一只狗。"},{"gap":"The council voted to ___ the proposal without changes.","zh":"委员会表决通过了提案原文。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"compliment","cue":"夸奖某人，常用 compliment sb on sth。","examples":[{"gap":"I wanted to ___ her on her clear explanation.","zh":"我想夸她讲解得清楚。"},{"gap":"Did he pay you a ___ on your speech?","zh":"他夸奖了你的演讲吗？"}]},
+    {"word":"complement","cue":"与另一事物相配，使整体效果更好。","examples":[{"gap":"These herbs ___ the rich flavour of the soup.","zh":"这些香草与汤的浓郁风味相得益彰。"},{"gap":"The two players have skills that ___ each other.","zh":"两名球员的技术互为补充。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"access","cue":"表示进入或使用的机会，常用 have access to。","examples":[{"gap":"All students have free ___ to the archive.","zh":"所有学生都能免费使用这个档案库。"},{"gap":"The ramp provides easy ___ to the main hall.","zh":"这条坡道让人可以方便地进入大厅。"}]},
+    {"word":"assess","cue":"动词，表示评估程度、价值或风险。","examples":[{"gap":"We need to ___ how much damage was done.","zh":"我们需要评估损失有多大。"},{"gap":"The tutor will ___ how well you explain your ideas.","zh":"老师会评估你阐述想法的能力。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"precede","cue":"在另一件事之前发生，后面直接接该事件。","examples":[{"gap":"A short film will ___ the main feature.","zh":"正片放映前会先放一部短片。"},{"gap":"A brief introduction should ___ the first chapter.","zh":"第一章之前应有一段简短的引言。"}]},
+    {"word":"proceed","cue":"表示继续进行或前往，常用 proceed with 或 proceed to。","examples":[{"gap":"We can now ___ with the interview.","zh":"我们现在可以继续面试了。"},{"gap":"Passengers should ___ to gate six.","zh":"请旅客前往六号登机口。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"efficient","cue":"重视投入产出，用更少的时间、能源或材料办成事。","examples":[{"gap":"The new engine is more fuel ___ than the old one.","zh":"新发动机比旧发动机更省油。"},{"gap":"Both lamps are equally bright, but the LED is more energy ___.","zh":"两盏灯一样亮，但这盏 LED 灯更节能。"}]},
+    {"word":"effective","cue":"重视能否达到目的，也可表示规定开始生效。","examples":[{"gap":"The rule becomes ___ on the first of May.","zh":"这条规定于五月一日生效。"},{"gap":"The treatment was ___ against the infection despite its high cost.","zh":"这种治疗费用虽高，却能有效对抗感染。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"economic","cue":"表示与经济、经济活动有关。","examples":[{"gap":"The report tracks ___ growth in Asia.","zh":"这份报告追踪亚洲的经济增长。"},{"gap":"Rising unemployment is a serious ___ problem.","zh":"失业率上升是一个严重的经济问题。"}]},
+    {"word":"economical","cue":"表示节省金钱或其他资源。","examples":[{"gap":"This little car is cheap to buy and ___ to run.","zh":"这辆小车买着便宜，用着也省钱。"},{"gap":"Taking the bus is more ___ than hiring a taxi.","zh":"坐公交车比打车更省钱。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"historic","cue":"强调意义重大、足以载入史册。","examples":[{"gap":"Winning the country's first Olympic gold was a ___ achievement.","zh":"为国家赢得首枚奥运金牌是一项历史性成就。"},{"gap":"Today we celebrate a ___ first for women in space.","zh":"今天我们庆祝女性航天史上一次具有里程碑意义的突破。"}]},
+    {"word":"historical","cue":"表示与历史、过去的资料或研究有关。","examples":[{"gap":"The economist used ___ data to estimate past prices.","zh":"经济学家利用历史数据估算过去的价格。"},{"gap":"She writes ___ fiction set in ancient Rome.","zh":"她创作以古罗马为背景的历史小说。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"sensible","cue":"表示做法明智、合乎情理。","examples":[{"gap":"Taking a map on this hike is a ___ precaution.","zh":"这次远足带上地图是明智的预防措施。"},{"gap":"Saving some money each month seems like a ___ idea.","zh":"每月存点钱看来是个明智的主意。"}]},
+    {"word":"sensitive","cue":"表示对刺激或某些话题敏感，常用 sensitive to。","examples":[{"gap":"My eyes are ___ to bright light.","zh":"我的眼睛对强光很敏感。"},{"gap":"These instruments are highly ___ to vibration.","zh":"这些仪器对振动非常敏感。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"considerable","cue":"强调数量、程度或规模很大。","examples":[{"gap":"The repairs will cost a ___ amount of money.","zh":"修理要花相当多的钱。"},{"gap":"The storm caused ___ damage to the bridge.","zh":"暴风雨使大桥严重受损。"}]},
+    {"word":"considerate","cue":"形容人或行为体贴、为别人着想。","examples":[{"gap":"It was ___ of you to save me a seat.","zh":"你给我留了座位，真体贴。"},{"gap":"Please be ___ of neighbours who work at night.","zh":"请体谅那些夜间上班的邻居。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"respectful","cue":"对人或事心怀敬意，常用 respectful of。","examples":[{"gap":"Visitors should be ___ of local customs.","zh":"游客应尊重当地风俗。"},{"gap":"The children listened in ___ silence.","zh":"孩子们恭敬地静听着。"}]},
+    {"word":"respective","cue":"表示分别对应不同人或事物的、各自的。","examples":[{"gap":"After the meeting, the delegates returned to their ___ countries.","zh":"会议结束后，代表们回到了各自的国家。"},{"gap":"Please put the books back in their ___ places.","zh":"请把这些书放回各自原来的位置。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"industrial","cue":"与工业、生产或制造业有关。","examples":[{"gap":"The factory moved to an ___ zone outside town.","zh":"工厂搬到了城外的工业区。"},{"gap":"The river was polluted by ___ waste.","zh":"这条河受到了工业废料的污染。"}]},
+    {"word":"industrious","cue":"形容人勤劳、肯下功夫。","examples":[{"gap":"She is an ___ student who studies even on holidays.","zh":"她是个勤奋的学生，放假也在学习。"},{"gap":"Our most ___ volunteer spent weeks sorting every letter by hand.","zh":"我们最勤快的志愿者花了几个星期逐封手工整理信件。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"imply","cue":"信息发出者没有明说，但话里含有某种意思。","examples":[{"gap":"Did you mean to ___ that I was lying?","zh":"你的意思是暗示我在撒谎吗？"},{"gap":"His words seem to ___ that the plan has changed.","zh":"他的话似乎暗示计划有变。"}]},
+    {"word":"infer","cue":"信息接收者根据线索推断，常用 infer sth from sth。","examples":[{"gap":"What can we ___ from the footprints?","zh":"根据这些脚印我们能推断出什么？"},{"gap":"Readers can ___ her age from the dates in the diary.","zh":"读者可以从日记里的日期推断出她的年龄。"}]}
+  ]}
+]

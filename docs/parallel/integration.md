@@ -3,7 +3,15 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-18 · M14 易混词辨析
+
+接续 M13 的同一工作树和集成分支，基线 `ee475c5`。参考 [Cambridge 常见易混词](https://dictionary.cambridge.org/grammar/british-grammar/easily-confused) 与 [affect 和 effect 用法](https://dictionary.cambridge.org/grammar/british-grammar/affect-or-effect)，为 32 对已有词条分别编写用法提示和两套语境，共 128 句双语练习，尚未经外部审校。入口 `/confusables` 与 `/confusables?word=affect`，也可从 64 个单词详情进入。支持中英文筛选、按错题和生词标记选题、每批最多 4 组 8 题、换例句只练错题、保留下一批、原句重组与本机朗读。练习独立计分，无账号写入、复习排期或每日限额变更。
+
+类型、lint、374 项单测、Next 构建、临时 SQLite 接口、模拟 AI、Pages 与临时 PostgreSQL 验证通过。Pages 发布包 648 个文件通过公开内容一致性、体积和敏感值检查。Next 与本地 Pages 各通过 11 套浏览器回归（M14、M13、M12、M11、M10、M9、M8、M6、M5、M4、基础产品）。检查了 320、390 与 1280 像素下的题库、作答、答后讲解和换句重练，朗读使用模拟本机语音。Android 真机尚未复测。
+
 ### 2026-12-18 · M13 词性、常用义与弱网整书下载
+
+正式部署 `60416518`，代码 `ee475c5`。HTTPS 检查通过，M12 独有词重跑通过，包括仅请求目标词书、5 + 1 词、到量限制、错词重练和故障恢复。M13 中英文检索、搭配朗读（模拟本机语音）和 M11 跨书对比均在正式域名通过访客回归。两种本地环境各 10 套浏览器回归通过。
 
 修正 ECDICT 的 `a.`、`interj.`、`pl.` 等词性识别，兼容已分发的旧词表，也修正后续构建脚本。为提前排除了非核心义的 56 个词及余下未标词性的 128 个词补写简明释义、英中搭配和英文解释，合计 184 个，见 `content/learner-guides.json`。释义与搭配为本项目自行编写。参考 [Cambridge 对 natural 的用法分类](https://dictionary.cambridge.org/dictionary/english/natural) 和 [tough 的用法分类](https://dictionary.cambridge.org/dictionary/english/tough)。英文检索、中文反查、词书答题、阅读、详情和词族共用对应的学习释义。词性按主要用法显示，多义词保留补充词性。未修改原词库分片、个人词书、词条 ID 或服务端答案位置。
 

@@ -44,7 +44,7 @@ try {
   });
   if (result.status !== 0) throw result.error ?? Error("静态构建失败。");
   const out = at("out");
-  for (const file of ["index.html", "study.html", "app.html", "account.html", "vocab-test.html", "read.html", "listen.html", "ai-coach.html", "cloud-item.html", "sw.js", "manifest.webmanifest", "privacy.html"]) {
+  for (const file of ["index.html", "study.html", "app.html", "account.html", "vocab-test.html", "read.html", "listen.html", "confusables.html", "ai-coach.html", "cloud-item.html", "sw.js", "manifest.webmanifest", "privacy.html"]) {
     if (!existsSync(join(out, file))) throw Error("缺失静态文件 " + file);
   }
   if (existsSync(join(out, "api"))) throw Error("静态输出中不应包含 API。");

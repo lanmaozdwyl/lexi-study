@@ -42,6 +42,7 @@ import {
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import { InteractiveSentence } from "../inline-word-lookup";
 import { SentencePractice } from "../sentence-practice";
+import { contrastLabel, findContrast } from "@/lib/confusables";
 import { WordMarks } from "../word-tools";
 import { Dictation } from "./dictation";
 import { PronunciationControls, useVoiceSettings } from "./pronunciation-controls";
@@ -279,6 +280,7 @@ function WordCard({
 
   const primarySentence = examples[activeExampleIndex]?.en ?? examples[0]?.en ?? word.context;
   const guide = learnerGuide(word.id);
+  const contrast = word.id.startsWith("dict-") ? findContrast(word.id.slice(5)) : undefined;
   const tagBadges = (dictEntry?.tags ?? word.tags ?? []).map((t) => TAG_LABELS[t] ?? t);
   const forms = dictEntry?.forms ?? word.forms ?? [];
   const collocations = (dictEntry?.collocations ?? []).filter((phrase) => Boolean(phrase?.trim()));
@@ -440,6 +442,9 @@ function WordCard({
 
             <WordMarks word={word} progress={progress} />
 
+            {contrast && <Link className={styles.compareLink} href={`/confusables?word=${word.id.slice(5)}`} prefetch={false}>
+              辨析 {contrastLabel(contrast)} <ArrowRight size={15} aria-hidden />
+            </Link>}
             {book && item > 0 ? (
               <Link className={`button button-primary ${styles.start}`}
                 href={`/words/listen/${book.id}?item=${item}&${query}`}>
