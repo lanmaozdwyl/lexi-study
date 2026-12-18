@@ -1,5 +1,19 @@
 # 词舟项目交接
 
+## 0.18.0 · M6 补齐对标能力 P1（输出闭环与保持率调节）+ P2（沉浸阅读器 `/read`） · 2026-12-18
+
+`codex/integration-v0.18`（功能提交 `9ee3f43`）保持 **0 元/月纯免费架构**（零新增运行期依赖、AI 接口关闭），通过四线并行完成学习室主动输出闭环与沉浸式短文/外刊阅读器，并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `dfc10a13`，预览地址 https://dfc10a13.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main`）及原有本机预览端口均未改动。
+
+- **M6（P1 + P2）上线新增能力**：
+  - **P1 引擎、第 6 题型「拼写填空」与目标记忆率调节**（[retention-target.ts](lib/retention-target.ts)、[study-modes.ts](lib/study-modes.ts)、[study-engine.ts](lib/study-engine.ts)、[study-progress.ts](lib/study-progress.ts)、[study-plan.tsx](components/study-plan.tsx)）：新增客户端持久化目标记忆保持率（轻松 `85%` / 标准 `90%` / 强化 `95%`，缩放因子 `1.25 / 1.0 / 0.78`，不破坏现有 `StudyPlan` 与导出/同步结构），并扩展 `STUDY_EXERCISE_MODES` 第 6 题型 `"spell"`（拼写填空）及 `normalizeSpellInput` / `isSpellMatch` / `buildSpellHint`。
+  - **P1 学习室输入输出一体化与连击续刷**（[study-room.tsx](components/study-room.tsx)、[study-mode-bar.tsx](components/study-mode-bar.tsx)、[study-mode-bar.module.css](components/study-mode-bar.module.css)）：支持键盘拼写输入、逐步揭示字母提示、一次纠错二次记错入重测队列；完整英文例句区新增一键整句朗读（快捷键 `S`）；顶部题型栏纳入记忆率循环切换按钮；答对追踪连续连击 `连对 N` 与结算页 `最高连对 N 词`，支持轮末一键 `继续加练新词 →`。
+  - **P2 沉浸式短文阅读器 `/read` 与分级范文**（[article-reader.ts](lib/article-reader.ts)、[article-reader.tsx](components/article-reader.tsx)、[read/page.tsx](app/(workspace)/read/page.tsx)、[app-shell.tsx](components/app-shell.tsx)、[landing-page.tsx](components/landing-page.tsx)、[bento-showcase.tsx](components/landing/bento-showcase.tsx)、[build-pages.mjs](scripts/build-pages.mjs)）：内置 6 篇面向中考/高考/四级/六级/考研/雅思的免版权原创短文，同步支持粘贴自定义文章与全文顺序朗读；按 `待巩固 / 当前词书 / 已收藏 / 词库生词` 动态着色并提供四种高亮过滤模式；右侧查词卡支持单词/所在句发音、词根词缀、收藏与跳转详情/单题练，底部可将选定生词一键抽取成专属词书直接进入 `/study` 练习。
+- **验证与公网核查结果**：
+  - `npx tsc --noEmit --incremental false`、`npm run lint`（0 错 0 警告）、`npm test`（**333/333**，含 [retention-target.test.ts](tests/retention-target.test.ts)、[study-modes.test.ts](tests/study-modes.test.ts) 与 [article-reader.test.ts](tests/article-reader.test.ts) 新增单测）、`npm run build`（`51/51` 含 `/read`）、`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过；
+  - 隔离本机 Next 生产端口 `42218`（已释放）跑通全部 **8 套** Chrome 159 回归：`tests/m6-output-reader-browser.mjs`、`tests/m5-ui-motion-browser.mjs`、`tests/m4-upgrades-browser.mjs`、`tests/product-foundation-browser.mjs`、`tests/offline-study-browser.mjs`、`tests/mobile-offline-browser.mjs`、`tests/public-security-edge-browser.mjs`、`tests/public-launch-pages-browser.mjs`；
+  - `npm run build:pages`（注入公开联系邮箱 `lanmaowyl@163.com`）产出 **616** 个文件（含 `build/pages/read.html`，最大单文件 `catalog/books/official-toefl.json` **1.60 MiB** < 25 MiB），扫描静态产物与 `_worker.js` 零敏感信息/本机路径泄露；`npx wrangler pages dev`（端口 `42219` 已释放）8 路路由全 HTTP 200 且通过 M6/M5/M4/Foundation 四套浏览器测试；
+  - 公网 `https://cizhou-ag3.pages.dev` 实测通过：`npm run check:public`、8 路路由 HTTP 200、`/api/health` 返回 `{"status":"ok","database":"ok"}`；只读访客 Chrome 159 运行 `LEXI_PUBLIC_READONLY=1` 通过 `tests/m6-output-reader-browser.mjs`、`tests/m5-ui-motion-browser.mjs`、`tests/m4-upgrades-browser.mjs` 与 `tests/product-foundation-browser.mjs`（注：`m4-upgrades-browser.mjs` 首次冷加载 `/app` 出现单次 `networkidle` 超时，立即重试后与 `product-foundation-browser.mjs` 均一次通过）。
+
 ## 0.18.0 · M5 界面排版、微交互动效、交互式首页与专注模式升级 · 2026-12-18
 
 `codex/integration-v0.18`（功能提交 `2a0d0f1`）保持 **0 元/月纯免费架构**（零新增外部重依赖、零外部音频资源，AI 接口继续关闭），完成四线并行的 M5 界面与微交互全面升级并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `1941a0b8`，预览地址 https://1941a0b8.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main`）及原有本机预览端口均未改动。
