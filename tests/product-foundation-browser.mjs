@@ -75,7 +75,7 @@ try {
     serviceWorkers: "block",
   });
   context.setDefaultTimeout(readOnlyPublic ? 40000 : 20000);
-  const waitMode = readOnlyPublic ? "networkidle" : "load";
+  const waitMode = process.env.LEXI_WAIT_MODE || "load";
   await context.addInitScript(stubSpeechSynthesis);
 
   const page = await context.newPage();
