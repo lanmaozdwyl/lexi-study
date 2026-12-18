@@ -1,5 +1,20 @@
 # 词舟项目交接
 
+## 0.18.0 · M5 界面排版、微交互动效、交互式首页与专注模式升级 · 2026-12-18
+
+`codex/integration-v0.18`（功能提交 `2a0d0f1`）保持 **0 元/月纯免费架构**（零新增外部重依赖、零外部音频资源，AI 接口继续关闭），完成四线并行的 M5 界面与微交互全面升级并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `1941a0b8`，预览地址 https://1941a0b8.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main`）及原有本机预览端口均未改动。
+
+- **M5 上线新增体验**：
+  - **全局排版字号与动效 Token 系统**（[motion.css](app/motion.css)、[globals.css](app/globals.css)、[theme-dark.css](app/theme-dark.css)、[inline-word-lookup.module.css](components/inline-word-lookup.module.css)、[vocabulary-search.module.css](components/vocabulary-search.module.css)）：系统梳理并放大桌面与移动端偏小交互字号（选项 `14px`、按钮 `13px–14px`、标签与辅助信息 `>= 12px`），补充 `--ease-out-expo` / `--ease-spring`、毛玻璃粘性顶栏、GPU 轻量进场/弹跳/错答轻震动效、查词与搜索弹窗 spring 入场，收紧 `theme-dark.css` 中的通配选择器（避免误染动效类名），并在 `@media (prefers-reduced-motion: reduce)` 下全局静默所有过渡和动画。
+  - **交互式首页 Hero 沙盒与 Spotlight Bento 特性墙**（[hero-sandbox.tsx](components/landing/hero-sandbox.tsx)、[bento-showcase.tsx](components/landing/bento-showcase.tsx)、[landing-page.tsx](components/landing-page.tsx)）：首页顶栏接入 `<ThemeToggle />`，Hero 右侧替换为可切换 3 个示例词（`resilient` / `allocate` / `sustainable`）、点击例句单词即时查释义、点击选项试答并发音的交互沙盒，下方方法区升级为支持鼠标聚光灯随动光晕与 7×10 热力预览的 6 格 Bento 特性网格，并修正宣传条“八大阶段千词大库”文案。
+  - **学习室专注模式、零依赖 Web Audio 音效与彩带**（[focus-mode.ts](lib/focus-mode.ts)、[sound-effects.ts](lib/sound-effects.ts)、[confetti-burst.tsx](components/confetti-burst.tsx)、[app-shell.tsx](components/app-shell.tsx)、[study-room.tsx](components/study-room.tsx)）：新增会话态“专注模式”（支持顶部按钮或 `F` / `Esc` 切换，隐藏侧栏与顶栏并居中放大题卡，离开 `/study` 或完成本轮自动复位）、纯 Web Audio API 答题音效合成（`lexi-sound-fx-v1` 持久化静音开关）、题卡平滑切换与高分轮次 CSS 彩带。
+  - **词汇测评与首页计数动效**（[number-motion.ts](lib/number-motion.ts)、[animated-number.tsx](components/animated-number.tsx)、[vocab-test.tsx](components/vocab-test.tsx)、[dashboard.tsx](components/dashboard.tsx)）：采用 `requestAnimationFrame` 实现 `easeOutExpo` 数字递增渲染（`prefers-reduced-motion` 或 SSR 立即直出最终数值），覆盖 `/vocab-test` 预估词汇量主数字与 `/app` 首页 4 项 KPI 指标，并平滑 `/vocab-test` 换题过渡与覆盖率进度条。
+- **验证与公网核查结果**：
+  - `npx tsc --noEmit --incremental false`、`npm run lint`（0 错 0 警告）、`npm test`（**317/317**，含新增 7 项 [m5-ui-motion.test.ts](tests/m5-ui-motion.test.ts) 与 2 项 [number-motion.test.ts](tests/number-motion.test.ts)）、`npm run build`（`50/50`）、`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过；
+  - 隔离本机 Next 生产端口 `42218`（已释放）跑通全部 7 套 Chrome 159 回归：`tests/m5-ui-motion-browser.mjs`、`tests/m4-upgrades-browser.mjs`、`tests/product-foundation-browser.mjs`、`tests/offline-study-browser.mjs`、`tests/mobile-offline-browser.mjs`、`tests/public-security-edge-browser.mjs`、`tests/public-launch-pages-browser.mjs`；
+  - `npm run build:pages`（注入公开联系邮箱 `lanmaowyl@163.com`）产出 **608** 个文件（最大 `catalog/books/official-toefl.json` **1.60 MiB** < 25 MiB），扫描静态产物与 Worker 零密钥/邀请码/本机路径泄露；`npx wrangler pages dev`（端口 `42219` 已释放）7 路核心路由 HTTP 200 且通过 `m5-ui-motion-browser.mjs`、`m4-upgrades-browser.mjs` 与 `product-foundation-browser.mjs`；
+  - 公网 `https://cizhou-ag3.pages.dev` 实测通过：`npm run check:public`、7 路路由 HTTP 200、`/api/health` 返回 `{"status":"ok","database":"ok"}`；只读访客 Chrome 159 运行 `LEXI_PUBLIC_READONLY=1` 通过 `tests/m5-ui-motion-browser.mjs`、`tests/m4-upgrades-browser.mjs` 与 `tests/product-foundation-browser.mjs`（注：`m4-upgrades-browser.mjs` 首次冷加载 `/app` 出现单次 `networkidle` 超时，立即重试后通过）。
+
 ## 0.18.0 · M4 对标词灵核心能力补齐（多题型/文章抽词/双语语料/盲区海报/深色模式/年度热力图） · 2026-12-18
 
 `codex/integration-v0.18`（功能提交 `f0f4f08`）保持 **0 元/月纯免费架构**（AI 接口保持关闭），已完成 M4 四条并行线的联调、本地与 Wrangler 验收并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `d669a858`，预览地址 https://d669a858.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main`）及原有本机预览端口均未改动。
