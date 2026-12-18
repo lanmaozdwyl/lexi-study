@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { browserDictionaryLoader } from "@/lib/dictionary-search";
-import { loadDictEntry } from "@/lib/official-books-client";
+import { readDictEntry } from "@/lib/official-books-client";
 import type { StudyProgress } from "@/lib/study-engine";
 import { importWordbook } from "@/lib/study-progress";
 import {
   buildSmartImportWords,
   extractWordsFromText,
   type ExtractedCandidate,
+  type ExtractionProgress,
   type ExtractWordsResult,
 } from "@/lib/text-word-extractor";
 import { hasTarget, makeImportedBook, MAX_BOOKS, MAX_WORDS } from "@/lib/wordbook-import";
@@ -65,7 +66,8 @@ export function SmartTextImporter({
   const [skipStop, setSkipStop] = useState(true);
   const [skipLearned, setSkipLearned] = useState(true);
   const [useSourceSentences, setUseSourceSentences] = useState(true);
-  const [extracting, setExtracting] = useState(false);
+  const [step, setStep] = useState<ExtractionProgress | null>(null);
+  const extracting = step !== null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ExtractWordsResult | null>(null);
@@ -76,13 +78,14 @@ export function SmartTextImporter({
   const [agreed, setAgreed] = useState(false);
 
   const mountedRef = useRef(true);
-  const extractVersion = useRef(0);
+  const run = useRef<AbortController | null>(null);
   const submittedRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      run.current?.abort();
     };
   }, []);
 
@@ -96,39 +99,48 @@ export function SmartTextImporter({
     return result.candidates.filter((c) => selectedIds.has(c.id)).slice(0, MAX_WORDS);
   }, [result, selectedIds]);
 
-  function fillSample(text: string) {
-    extractVersion.current++;
-    setRawText(text);
+  function resetExtraction() {
+    run.current?.abort();
+    run.current = null;
+    setStep(null);
     setError("");
     setResult(null);
     setSelectedIds(new Set());
   }
 
+  function changeText(text: string) {
+    resetExtraction();
+    setRawText(text);
+  }
+
   async function handleExtract() {
-    if (extracting || busy || !rawText.trim()) return;
+    if (run.current || busy || !rawText.trim()) return;
     if (!onCheckOwner()) return;
-    const version = ++extractVersion.current;
-    setExtracting(true);
-    setError("");
+    resetExtraction();
+    const controller = new AbortController();
+    run.current = controller;
     try {
       const extracted = await extractWordsFromText(
         rawText,
         browserDictionaryLoader,
-        loadDictEntry,
+        readDictEntry,
         {
+          signal: controller.signal,
+          onProgress: setStep,
           skipStopWords: skipStop,
           skipLearnedIds: skipLearned ? learnedIds : undefined,
         },
       );
-      if (!mountedRef.current || version !== extractVersion.current || !onCheckOwner()) return;
+      if (!mountedRef.current || controller.signal.aborted || !onCheckOwner()) return;
       setResult(extracted);
       setSelectedIds(new Set(extracted.candidates.slice(0, MAX_WORDS).map((c) => c.id)));
     } catch {
-      if (!mountedRef.current || version !== extractVersion.current) return;
-      setError("词条检索失败，请检查网络连接或稍后重试。");
+      if (!mountedRef.current || controller.signal.aborted) return;
+      setError("词典未能加载完整。原文已保留，请检查网络后重新识别。");
     } finally {
-      if (mountedRef.current && version === extractVersion.current) {
-        setExtracting(false);
+      if (mountedRef.current && run.current === controller) {
+        run.current = null;
+        setStep(null);
       }
     }
   }
@@ -196,14 +208,14 @@ export function SmartTextImporter({
           <button
             type="button"
             className={styles.sampleBtn}
-            onClick={() => fillSample(ARTICLE_SAMPLE)}
+            onClick={() => changeText(ARTICLE_SAMPLE)}
           >
             填入外刊段落示例
           </button>
           <button
             type="button"
             className={styles.sampleBtn}
-            onClick={() => fillSample(WORD_LIST_SAMPLE)}
+            onClick={() => changeText(WORD_LIST_SAMPLE)}
           >
             填入纯词单示例
           </button>
@@ -213,10 +225,7 @@ export function SmartTextImporter({
           className={styles.textarea}
           aria-label="粘贴英文文章或单词列表"
           value={rawText}
-          onChange={(event) => {
-            setRawText(event.target.value);
-            if (error) setError("");
-          }}
+          onChange={(event) => changeText(event.target.value)}
           placeholder="在此粘贴英文阅读段落、外刊摘录，或每行一个单词的纯词单（最多提取 400 个不重复词形，单本词书最多选 100 词）…"
         />
 
@@ -225,7 +234,7 @@ export function SmartTextImporter({
             <input
               type="checkbox"
               checked={skipStop}
-              onChange={(event) => setSkipStop(event.target.checked)}
+              onChange={(event) => { resetExtraction(); setSkipStop(event.target.checked); }}
             />
             <span>过滤基础停用词</span>
           </label>
@@ -233,7 +242,7 @@ export function SmartTextImporter({
             <input
               type="checkbox"
               checked={skipLearned}
-              onChange={(event) => setSkipLearned(event.target.checked)}
+              onChange={(event) => { resetExtraction(); setSkipLearned(event.target.checked); }}
             />
             <span>跳过已学单词</span>
           </label>
@@ -257,9 +266,15 @@ export function SmartTextImporter({
             <Sparkles size={15} />
             {extracting ? "正在检索词库…" : "智能识别词条"}
           </button>
-          <span className={styles.extractHint}>
-            支持常见时态/复数自动还原，全过程在本地词库完成
-          </span>
+          {step ? <>
+            <button type="button" className="button button-quiet" onClick={resetExtraction}>取消识别</button>
+            <span className={styles.extractProgress} role="status">
+              {step.phase === "lookup" ? "匹配词形" : "补全释义与例句"} · {step.completed} / {step.total}
+              <progress max={step.total || 1} value={step.completed} aria-label="词条识别进度" />
+            </span>
+          </> : <span className={styles.extractHint}>
+            识别在浏览器中完成。编辑原文或筛选条件后，请重新识别。
+          </span>}
         </div>
       </div>
 

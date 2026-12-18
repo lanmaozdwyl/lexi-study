@@ -59,10 +59,16 @@ export type ExtractWordsResult = {
   isWordList: boolean;
 };
 
+export type ExtractionProgress = {
+  phase: "lookup" | "entries";
+  completed: number;
+  total: number;
+};
+
 const WORD_PATTERN = /^[a-zA-Z][a-zA-Z'’ -]{0,79}$/;
 const TOKEN_REGEX = /\b[a-zA-Z]{2,30}\b/g;
 const MAX_UNIQUE_TOKENS = 400;
-const CHUNK_SIZE = 16;
+const CHUNK_SIZE = 8;
 
 const FALLBACK_GLOSSES = [
   "重要；显著",
@@ -177,7 +183,7 @@ export function tokenizeEnglishInput(rawText: string): TokenizeResult {
         seenInSentence.add(lowerTok);
         if (!hasTarget(sentence, lowerTok)) continue;
 
-        const existing = sentencesByToken[lowerTok];
+        const existing = Object.hasOwn(sentencesByToken, lowerTok) ? sentencesByToken[lowerTok] : undefined;
         if (!existing) {
           sentencesByToken[lowerTok] = sentence;
         } else if (!isPreferredSentence(existing) && isPreferredSentence(sentence)) {
@@ -229,6 +235,8 @@ export async function extractWordsFromText(
     skipStopWords?: boolean;
     skipLearnedIds?: ReadonlySet<string>;
     maxCandidates?: number;
+    signal?: AbortSignal;
+    onProgress?: (progress: ExtractionProgress) => void;
   },
 ): Promise<ExtractWordsResult> {
   const tokenized = tokenizeEnglishInput(rawText);
@@ -236,19 +244,28 @@ export async function extractWordsFromText(
   const maxCandidates = Math.max(1, options?.maxCandidates ?? 120);
   const cachedLoader = memoizeShardLoader(shardLoader);
 
-  let skippedStopCount = 0;
   let skippedLearnedCount = 0;
   const unmatchedTokens: string[] = [];
   const seenIds = new Set<string>();
   const matchedHits: Array<{ hit: DictionaryHit; rawToken: string }> = [];
-
-  for (const token of tokenized.tokens) {
-    if (skipStop && ENGLISH_STOP_WORDS.has(token)) {
-      skippedStopCount++;
-      continue;
-    }
-
-    const hit = await lookupExactToken(token, cachedLoader);
+  // Never cancel a shared fetch (other views may need it). Stop scheduling new
+  // batches and discard any result from an abandoned draft, even the last batch.
+  function checkpoint(phase: ExtractionProgress["phase"], completed: number, total: number) {
+    if (options?.signal?.aborted) throw new DOMException("已取消识别", "AbortError");
+    options?.onProgress?.({ phase, completed, total });
+  }
+  const tokens = tokenized.tokens.filter(token => !skipStop || !ENGLISH_STOP_WORDS.has(token));
+  let skippedStopCount = tokenized.tokens.length - tokens.length;
+  const matches: Array<DictionaryHit | null> = [];
+  checkpoint("lookup", 0, tokens.length);
+  for (let i = 0; i < tokens.length; i += CHUNK_SIZE) {
+    const batch = tokens.slice(i, i + CHUNK_SIZE);
+    const results = await Promise.all(batch.map(token => lookupExactToken(token, cachedLoader)));
+    matches.push(...results);
+    checkpoint("lookup", matches.length, tokens.length);
+  }
+  for (const [index, token] of tokens.entries()) {
+    const hit = matches[index];
     if (!hit) {
       unmatchedTokens.push(token);
       continue;
@@ -274,8 +291,11 @@ export async function extractWordsFromText(
   }
 
   const candidates: ExtractedCandidate[] = [];
-  for (let i = 0; i < matchedHits.length && candidates.length < maxCandidates; i += CHUNK_SIZE) {
-    const batch = matchedHits.slice(i, i + CHUNK_SIZE);
+  const target = Math.min(matchedHits.length, maxCandidates);
+  if (target) checkpoint("entries", 0, target);
+  for (let i = 0; i < matchedHits.length && candidates.length < maxCandidates;) {
+    const batch = matchedHits.slice(i, i + Math.min(CHUNK_SIZE, maxCandidates - candidates.length));
+    i += batch.length;
     const loaded = await Promise.all(
       batch.map(async ({ hit, rawToken }) => {
         const entry = await entryLoader(hit.id);
@@ -298,8 +318,9 @@ export async function extractWordsFromText(
         .map((line) => cleanNfc(line))
         .find(Boolean) ?? "";
 
-      const canonicalSentence = tokenized.sentencesByToken[canonicalLower];
-      const rawSentence = tokenized.sentencesByToken[rawToken];
+      const { sentencesByToken } = tokenized;
+      const canonicalSentence = Object.hasOwn(sentencesByToken, canonicalLower) ? sentencesByToken[canonicalLower] : undefined;
+      const rawSentence = Object.hasOwn(sentencesByToken, rawToken) ? sentencesByToken[rawToken] : undefined;
       const sourceSentence =
         canonicalSentence && hasTarget(canonicalSentence, canonicalWord)
           ? canonicalSentence
@@ -321,6 +342,7 @@ export async function extractWordsFromText(
         tags: Array.isArray(entry.tags) && entry.tags.length ? entry.tags : hit.tags,
       });
     }
+    checkpoint("entries", candidates.length, target);
   }
 
   return {

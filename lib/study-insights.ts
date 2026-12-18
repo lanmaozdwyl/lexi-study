@@ -1,5 +1,6 @@
 import { dueWords, newWordsOn } from "./study-planner.ts";
-import { catalogWords } from "./study-catalog.ts";
+import { catalogWords, getLoadedOfficialWords } from "./study-catalog.ts";
+import { isOfficialBookId } from "./official-catalog.ts";
 import { dateKey, getStudyQueue, type StudyProgress } from "./study-engine.ts";
 
 function calendarDay(now: Date, offset: number) {
@@ -49,6 +50,9 @@ export function studyAction(progress: StudyProgress, now: Date) {
     return dueWords(progress, now, true).length
       ? { href: "/study?mode=review-all", label: "继续跨书复习", queue }
       : { href: "/stats", label: "查看学习安排", queue };
+  }
+  if (isOfficialBookId(progress.activeWordbook) && !getLoadedOfficialWords(progress.activeWordbook)) {
+    return { href: "/study", label: "开始学习", queue };
   }
   return { href: "/wordbooks", label: "挑选下一本词书", queue };
 }

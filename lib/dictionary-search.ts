@@ -1,4 +1,5 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
+import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
 import type { WordItem } from "./study-data.ts";
 
 export type EnPrefixRow = [
@@ -391,28 +392,20 @@ export async function lookupExactToken(
   return null;
 }
 
-const enShardCache = new Map<string, Promise<EnShard | null>>();
-const zhBucketCache = new Map<string, Promise<ZhRow[] | null>>();
+const unavailable = "暂时无法加载词典，请检查网络后重试。";
+const loadEnglish = cachedLexiconPart((key) => fetchLexiconJson<EnShard>(
+  `/dict/en/${key}.json`, value => Array.isArray(value.w) && Array.isArray(value.x), unavailable,
+));
+const loadChinese = cachedLexiconPart((key) => fetchLexiconJson<ZhRow[]>(
+  `/dict/zh/${key}.json`, Array.isArray, unavailable,
+));
 
 export const browserDictionaryLoader: DictionaryShardLoader = {
   loadEnShard(letter: string) {
     const key = letter.toLowerCase();
-    if (key < "a" || key > "z") return Promise.resolve(null);
-    const existing = enShardCache.get(key);
-    if (existing) return existing;
-    const p = fetch(`/dict/en/${key}.json`, { cache: "force-cache" })
-      .then((res) => (res.ok ? (res.json() as Promise<EnShard>) : null))
-      .catch(() => null);
-    enShardCache.set(key, p);
-    return p;
+    return /^[a-z]$/.test(key) ? loadEnglish(key) : Promise.resolve(null);
   },
   loadZhBucket(bucket: string) {
-    const existing = zhBucketCache.get(bucket);
-    if (existing) return existing;
-    const p = fetch(`/dict/zh/${bucket}.json`, { cache: "force-cache" })
-      .then((res) => (res.ok ? (res.json() as Promise<ZhRow[]>) : null))
-      .catch(() => null);
-    zhBucketCache.set(bucket, p);
-    return p;
+    return /^\d{2}$/.test(bucket) && Number(bucket) < 64 ? loadChinese(bucket) : Promise.resolve(null);
   },
 };

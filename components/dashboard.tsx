@@ -115,7 +115,7 @@ function DashboardContent() {
           />
           <Link href={action.href} className="button button-primary">
             <Sparkles size={17} />
-            {action.queue.length ? action.label : "开始学习"}
+            {action.label}
             <ArrowRight size={16} />
           </Link>
         </div>

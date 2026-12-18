@@ -33,7 +33,7 @@ type LookupState =
   | { status: "idle" }
   | { status: "loading"; token: string }
   | { status: "found"; token: string; hit: DictionaryHit }
-  | { status: "missing"; token: string };
+  | { status: "missing" | "failed"; token: string };
 
 export function InteractiveSentence({
   text,
@@ -58,7 +58,10 @@ export function InteractiveSentence({
   useEffect(() => {
     if (lookup.status === "idle") return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setStoredLookup({ text, state: { status: "idle" } });
+      if (e.key === "Escape") {
+        seqRef.current++;
+        setStoredLookup({ text, state: { status: "idle" } });
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -76,13 +79,13 @@ export function InteractiveSentence({
       const hit = await lookupExactToken(token, browserDictionaryLoader);
       if (seqRef.current !== seq) return;
       if (hit) {
-        void loadDictEntry(hit.id);
+        void loadDictEntry(hit.id).catch(() => undefined);
         setStoredLookup({ text, state: { status: "found", token, hit } });
       } else {
         setStoredLookup({ text, state: { status: "missing", token } });
       }
     } catch {
-      if (seqRef.current === seq) setStoredLookup({ text, state: { status: "missing", token } });
+      if (seqRef.current === seq) setStoredLookup({ text, state: { status: "failed", token } });
     }
   }
 
@@ -119,7 +122,7 @@ export function InteractiveSentence({
           <span>正在查询 “{lookup.token}”…</span>
         </div>
       )}
-      {lookup.status === "missing" && (
+      {(lookup.status === "missing" || lookup.status === "failed") && (
         <div className={styles.card} role="region" aria-label="句内查词结果">
           <div className={styles.cardTop}>
             <div className={styles.cardTitle}>
@@ -134,7 +137,10 @@ export function InteractiveSentence({
               <X size={15} />
             </button>
           </div>
-          <p className={styles.meaning}>总词库暂未收录该专有名词或缩写，可尝试顶部全局搜索。</p>
+          {lookup.status === "failed"
+            ? <div data-word-tools=""><p className={styles.meaning} role="status">词典暂时无法连接。</p>
+                <button type="button" className="button button-soft" onClick={() => void inspect(lookup.token)}>重试查词</button></div>
+            : <p className={styles.meaning}>总词库暂未收录该词，可尝试顶部全局搜索。</p>}
         </div>
       )}
       {lookup.status === "found" && (

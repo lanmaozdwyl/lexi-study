@@ -163,6 +163,23 @@
   line-height: 1.5;
 }
 
+.extractProgress {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--green-dark);
+}
+
+.extractProgress progress {
+  width: 100%;
+  max-width: 320px;
+  height: 8px;
+  accent-color: var(--green);
+}
+
 .summaryBanner {
   display: flex;
   flex-wrap: wrap;

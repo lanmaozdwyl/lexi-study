@@ -30,10 +30,10 @@ function speakWordOnce(word: string) {
 
 export function VocabularySearch({ words }: { words: WordItem[] }) {
   const input = useRef<HTMLInputElement>(null);
-  const requestSeq = useRef(0);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [result, setResult] = useState<{ query: string; hits: DictionaryHit[] }>({ query: "", hits: [] });
+  const [result, setResult] = useState<{ query: string; hits: DictionaryHit[]; failed?: boolean }>({ query: "", hits: [] });
+  const [attempt, setAttempt] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
   const trimmed = query.trim();
@@ -56,22 +56,30 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
 
   useEffect(() => {
     if (!open || !trimmed) return;
-    const seq = ++requestSeq.current;
+    let cancelled = false;
     const timer = window.setTimeout(() => {
       const customWords = words.filter((w) => !isOfficialWordId(w.id));
       void searchDictionary(trimmed, browserDictionaryLoader, { limit: 12, customWords })
         .then((res) => {
-          if (requestSeq.current !== seq) return;
+          if (cancelled) return;
           setResult({ query: trimmed, hits: res });
           setActiveIndex(0);
         })
-        .catch(() => {
-          if (requestSeq.current !== seq) return;
-          setResult({ query: trimmed, hits: [] });
+        .catch(async () => {
+          // Custom books remain searchable when the public index is unreachable.
+          const hits = await searchDictionary(trimmed, {
+            loadEnShard: async () => null, loadZhBucket: async () => null,
+          }, { limit: 12, customWords });
+          if (cancelled) return;
+          setResult({ query: trimmed, hits, failed: true });
+          setActiveIndex(0);
         });
     }, 90);
-    return () => window.clearTimeout(timer);
-  }, [trimmed, open, words]);
+    return () => {
+      window.clearTimeout(timer);
+      cancelled = true;
+    };
+  }, [trimmed, open, words, attempt]);
 
   function clear() {
     setQuery("");
@@ -186,7 +194,15 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
               </div>
             ))}
             {loading && !hits.length && <span className={styles.status} role="status">正在检索总词库…</span>}
-            {!loading && !hits.length && <span className={styles.status} role="status">未找到匹配词汇，试试英文拼写或中文关键词</span>}
+            {!loading && result.failed && <span className={styles.status} role="status">
+              总词库暂时无法连接，已搜索自建词书。
+              <button type="button" className="button button-soft" onClick={() => {
+                input.current?.focus();
+                setResult({ query: "", hits: [] });
+                setAttempt(n => n + 1);
+              }}>重试查词</button>
+            </span>}
+            {!loading && !result.failed && !hits.length && <span className={styles.status} role="status">未找到匹配词汇，试试英文拼写或中文关键词</span>}
           </div>
           <div className={styles.footerHint} aria-hidden="true">
             <span><kbd>↑↓</kbd> 选择</span>

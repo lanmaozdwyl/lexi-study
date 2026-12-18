@@ -32,7 +32,7 @@ import {
   type DictionaryHit,
 } from "@/lib/dictionary-search";
 import { isOfficialBookId, isOfficialWordId } from "@/lib/official-catalog";
-import { loadDictEntry, useOfficialBook } from "@/lib/official-books-client";
+import { loadDictEntry, readDictEntry, useOfficialBook } from "@/lib/official-books-client";
 import type { DictEntry, OfficialWordItem } from "@/lib/question-builder";
 import { catalogBookWords, catalogBooks } from "@/lib/study-catalog";
 import type { WordItem } from "@/lib/study-data";
@@ -853,7 +853,7 @@ function ArticleReaderClient() {
       const extracted = await extractWordsFromText(
         rawTokenList,
         browserDictionaryLoader,
-        loadDictEntry,
+        readDictEntry,
         {
           skipStopWords: false,
           maxCandidates: MAX_WORDS,

@@ -94,6 +94,16 @@ export function WordDetail(route: WordRoute) {
     return <div className="empty-state" role="status">正在从词库加载词条…</div>;
   }
 
+  if (visible && !detail && (dictState.error || bookState.error)) {
+    const failed = dictState.error ? dictState : bookState;
+    return (
+      <section className="empty-state">
+        <p role="alert">{failed.error}</p>
+        <button className="button button-primary" type="button" onClick={failed.retry}>重试加载</button>
+      </section>
+    );
+  }
+
   if (!detail) {
     return (
       <section className="empty-state">

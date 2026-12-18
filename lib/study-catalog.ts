@@ -36,9 +36,20 @@ export function registerLoadedOfficialBook(bookId: string, words: WordItem[]) {
   bumpCatalogVersion();
 }
 
+export function registerLoadedDictWords(words: WordItem[]) {
+  let changed = false;
+  for (const word of words) {
+    // A detail lookup must never replace a book's unit, context or distractors.
+    if (loadedWords.has(word.id)) continue;
+    loadedWords.set(word.id, word);
+    changed = true;
+  }
+  if (changed) bumpCatalogVersion();
+  return changed;
+}
+
 export function registerLoadedDictWord(word: WordItem) {
-  loadedWords.set(word.id, word);
-  bumpCatalogVersion();
+  registerLoadedDictWords([word]);
 }
 
 export function getLoadedOfficialWords(bookId: string): WordItem[] | undefined {

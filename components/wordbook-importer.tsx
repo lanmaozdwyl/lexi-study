@@ -18,7 +18,7 @@ import importerStyles from "./smart-text-importer.module.css";
 function ImportIntro({ success }: { success: boolean }) {
   return <>
     <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回分阶段词书</Link>
-    <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入自建词表</h1><p className="page-lede">上传 CSV 或 TSV 词表，检查语境和选项，再开始一轮属于自己的练习。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
+    <section className="page-intro-row import-intro"><div><span className="section-kicker">把自己的词汇带进来</span><h1>导入自建词表</h1><p className="page-lede">粘贴英文文章、词单，或上传 CSV、TSV 表格。预览词义和例句后，再选出想学的词。</p></div><a href="/templates/wordbook-template.csv" download className="button button-quiet"><Download size={16} />下载示例模板</a></section>
     {!success && <div className="local-note"><span>需要系统备考词汇？可直接在<Link className="text-link" href="/wordbooks">分阶段词书</Link>选用中考、高考、四六级、考研、雅思、托福、GRE 官方大词库；<a className="text-link" href="/wordbooks/credits.txt" target="_blank" rel="noreferrer">查看开源词典与语料许可</a>。</span></div>}
   </>;
 }

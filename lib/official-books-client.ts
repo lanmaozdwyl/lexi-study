@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { entryShardOf, isOfficialBookId, isOfficialWordId } from "./official-catalog.ts";
+import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
 import {
   buildOfficialBookWords,
   dictEntryToWordItem,
@@ -12,12 +13,11 @@ import {
 import {
   getLoadedOfficialWord,
   getLoadedOfficialWords,
-  registerLoadedDictWord,
+  registerLoadedDictWords,
   registerLoadedOfficialBook,
 } from "./study-catalog.ts";
 
 const bookPromises = new Map<string, Promise<OfficialWordItem[]>>();
-const shardPromises = new Map<string, Promise<Record<string, DictEntry>>>();
 const rawEntryCache = new Map<string, DictEntry>();
 const bookListeners = new Set<() => void>();
 
@@ -35,10 +35,12 @@ export async function loadOfficialBook(bookId: string): Promise<OfficialWordItem
   const pending = bookPromises.get(bookId);
   if (pending) return pending;
 
-  const task = fetch(`/catalog/books/${bookId}.json`, { cache: "force-cache" })
-    .then(async (res) => {
-      if (!res.ok) throw new Error("词书加载失败，请稍后重试。");
-      const payload = (await res.json()) as OfficialBookPayload;
+  const task = fetchLexiconJson<OfficialBookPayload>(
+    `/catalog/books/${bookId}.json`,
+    value => value.id === bookId && Array.isArray(value.words) && value.words.length > 0,
+    "词书加载失败，请稍后重试。",
+  )
+    .then((payload) => {
       const words = buildOfficialBookWords(payload);
       registerLoadedOfficialBook(bookId, words);
       notifyCatalogUpdated();
@@ -51,52 +53,58 @@ export async function loadOfficialBook(bookId: string): Promise<OfficialWordItem
   return task;
 }
 
-export async function loadEntryShard(shard: string): Promise<Record<string, DictEntry>> {
-  const existing = shardPromises.get(shard);
-  if (existing) return existing;
-  const task = fetch(`/dict/entries/${shard}.json`, { cache: "force-cache" }).then(async (res) => {
-    if (!res.ok) throw new Error("词典数据加载失败。");
-    const data = (await res.json()) as Record<string, DictEntry>;
-    for (const [id, entry] of Object.entries(data)) {
-      rawEntryCache.set(id, entry);
-    }
-    return data;
-  });
-  shardPromises.set(shard, task);
-  return task;
-}
+export const loadEntryShard = cachedLexiconPart(async (shard) => {
+  if (!/^[a-f0-9]{2}$/.test(shard)) throw new Error("无效的词典分片。");
+  const data = await fetchLexiconJson<Record<string, DictEntry>>(
+    `/dict/entries/${shard}.json`,
+    value => typeof value === "object" && !Array.isArray(value) &&
+      Object.entries(value).every(([key, entry]) => entry?.id === key && Array.isArray(entry.examples)),
+    "词典加载失败，请检查网络后重试。",
+  );
+  for (const [id, entry] of Object.entries(data)) rawEntryCache.set(id, entry);
+  return data;
+});
 
-export async function loadDictEntry(wordId: string): Promise<DictEntry | null> {
+// Previews and imports can read many entries. They do not enroll them in a study queue.
+export async function readDictEntry(wordId: string): Promise<DictEntry | null> {
   if (!isOfficialWordId(wordId)) return null;
   const cached = rawEntryCache.get(wordId);
   if (cached) return cached;
   const shard = await loadEntryShard(entryShardOf(wordId));
-  const entry = shard[wordId] ?? null;
-  if (entry) {
-    rawEntryCache.set(wordId, entry);
-    registerLoadedDictWord(dictEntryToWordItem(entry));
-    notifyCatalogUpdated();
-  }
+  return shard[wordId] ?? null;
+}
+
+export async function loadDictEntry(wordId: string): Promise<DictEntry | null> {
+  const entry = await readDictEntry(wordId);
+  if (entry && !getLoadedOfficialWord(wordId) &&
+    registerLoadedDictWords([dictEntryToWordItem(entry)])) notifyCatalogUpdated();
   return entry;
 }
 
 export async function loadDictEntries(wordIds: string[]): Promise<Map<string, DictEntry>> {
   const dictIds = [...new Set(wordIds.filter(isOfficialWordId))];
-  const shards = [...new Set(dictIds.map(entryShardOf).filter((s) => !rawEntryCache.size || dictIds.some((id) => entryShardOf(id) === s && !rawEntryCache.has(id))))];
-  await Promise.all(shards.map(loadEntryShard));
+  const shards = [...new Set(dictIds.filter(id => !rawEntryCache.has(id)).map(entryShardOf))];
+  // Keep a large history from monopolising all the network slots on a cold visit.
+  let next = 0;
+  async function worker() {
+    while (next < shards.length) {
+      const shard = shards[next++];
+      await loadEntryShard(shard).catch(() => undefined);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(6, shards.length) }, worker));
   const result = new Map<string, DictEntry>();
-  let updated = false;
+  const pending: OfficialWordItem[] = [];
   for (const id of dictIds) {
     const entry = rawEntryCache.get(id);
     if (entry) {
       result.set(id, entry);
       if (!getLoadedOfficialWord(id)) {
-        registerLoadedDictWord(dictEntryToWordItem(entry));
-        updated = true;
+        pending.push(dictEntryToWordItem(entry));
       }
     }
   }
-  if (updated) notifyCatalogUpdated();
+  if (registerLoadedDictWords(pending)) notifyCatalogUpdated();
   return result;
 }
 
@@ -105,6 +113,7 @@ export function getCachedDictEntry(wordId: string): DictEntry | undefined {
 }
 
 export function useOfficialBook(bookId: string | undefined) {
+  const [attempt, setAttempt] = useState(0);
   const isOfficial = !!bookId && isOfficialBookId(bookId);
   const cached = isOfficial && bookId ? (getLoadedOfficialWords(bookId) as OfficialWordItem[] | undefined) : undefined;
   const [asyncState, setAsyncState] = useState<{ bookId: string; words: OfficialWordItem[] | null; error: string }>({
@@ -130,27 +139,27 @@ export function useOfficialBook(bookId: string | undefined) {
     return () => {
       cancelled = true;
     };
-  }, [bookId, isOfficial, cached]);
+  }, [bookId, isOfficial, cached, attempt]);
 
   const words = cached?.length ? cached : isOfficial && asyncState.bookId === bookId ? asyncState.words : null;
   const error = isOfficial && !cached?.length && asyncState.bookId === bookId ? asyncState.error : "";
   const loading = isOfficial && Boolean(bookId) && !cached?.length && asyncState.bookId !== bookId;
-  return { isOfficial, words, loading, error };
+  function retry() {
+    setAsyncState({ bookId: "", words: null, error: "" });
+    setAttempt(n => n + 1);
+  }
+  return { isOfficial, words, loading, error, retry };
 }
 
 export function useEnsureOfficialWords(wordIds: string[]) {
-  const missing = wordIds.filter((id) => isOfficialWordId(id) && !rawEntryCache.has(id));
+  const missing = wordIds.filter((id) => isOfficialWordId(id) && !getLoadedOfficialWord(id));
   const key = [...new Set(missing)].sort().join(",");
   const [doneKey, setDoneKey] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!key) return;
     let cancelled = false;
-    const ids = key.split(",");
-    const batches: string[][] = [];
-    for (let i = 0; i < ids.length; i += 120) {
-      batches.push(ids.slice(i, i + 120));
-    }
-    void Promise.all(batches.map((batch) => loadDictEntries(batch)))
+    void loadDictEntries(key.split(","))
       .catch(() => undefined)
       .finally(() => {
         if (!cancelled) setDoneKey(key);
@@ -158,13 +167,20 @@ export function useEnsureOfficialWords(wordIds: string[]) {
     return () => {
       cancelled = true;
     };
-  }, [key]);
-  return Boolean(key) && doneKey !== key;
+  }, [key, attempt]);
+  const loading = Boolean(key) && doneKey !== key;
+  function retry() {
+    setDoneKey("");
+    setAttempt(n => n + 1);
+  }
+  return { loading, missing: loading ? 0 : missing.length, retry };
 }
 
 export function useDictEntry(wordId: string | undefined) {
   const isDict = !!wordId && isOfficialWordId(wordId);
   const cached = isDict && wordId ? rawEntryCache.get(wordId) : undefined;
+  const ready = !!(cached && wordId && getLoadedOfficialWord(wordId));
+  const [attempt, setAttempt] = useState(0);
   const [asyncState, setAsyncState] = useState<{ wordId: string; entry: DictEntry | null; error: string }>({
     wordId: "",
     entry: null,
@@ -172,7 +188,7 @@ export function useDictEntry(wordId: string | undefined) {
   });
 
   useEffect(() => {
-    if (!isDict || !wordId || cached) return;
+    if (!isDict || !wordId || ready) return;
     let cancelled = false;
     void loadDictEntry(wordId)
       .then((loaded) => {
@@ -196,12 +212,16 @@ export function useDictEntry(wordId: string | undefined) {
     return () => {
       cancelled = true;
     };
-  }, [isDict, wordId, cached]);
+  }, [isDict, wordId, ready, attempt]);
 
   const entry = cached ?? (isDict && asyncState.wordId === wordId ? asyncState.entry : null);
   const error = isDict && !cached && asyncState.wordId === wordId ? asyncState.error : "";
-  const loading = isDict && Boolean(wordId) && !cached && asyncState.wordId !== wordId;
-  return { isDict, entry, loading, error };
+  const loading = isDict && Boolean(wordId) && !ready && asyncState.wordId !== wordId;
+  function retry() {
+    setAsyncState({ wordId: "", entry: null, error: "" });
+    setAttempt(n => n + 1);
+  }
+  return { isDict, entry, loading, error, retry };
 }
 
 export function useHydrateProgressCatalog(progress: {
@@ -210,11 +230,11 @@ export function useHydrateProgressCatalog(progress: {
   wordCollection?: Record<string, unknown>;
   spelling?: { words?: Record<string, unknown> };
 }) {
-  useOfficialBook(progress.activeWordbook);
+  const { loading } = useOfficialBook(progress.activeWordbook);
   const ids = [
     ...Object.keys(progress.words ?? {}),
     ...Object.keys(progress.wordCollection ?? {}),
     ...Object.keys(progress.spelling?.words ?? {}),
   ];
-  useEnsureOfficialWords(ids);
+  useEnsureOfficialWords(loading ? [] : ids);
 }

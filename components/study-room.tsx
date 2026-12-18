@@ -215,12 +215,16 @@ export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: s
 
   const bookToLoad = !initialWordId && isOfficialBookId(progress.activeWordbook) ? progress.activeWordbook : undefined;
   const bookState = useOfficialBook(bookToLoad);
+  const now = new Date().getTime();
   const idsToEnsure = initialWordId
     ? [initialWordId]
-    : activeMode === "mistakes" || activeMode === "review-all" || activeMode === "review"
-      ? Object.keys(progress.words)
+    : !bookState.loading && (activeMode === "mistakes" || activeMode === "review-all")
+      ? Object.keys(progress.words).filter(id => activeMode === "mistakes"
+        ? progress.words[id].mistaken
+        : Date.parse(progress.words[id].dueAt) <= now)
       : [];
-  const wordsLoading = useEnsureOfficialWords(idsToEnsure);
+  const wordState = useEnsureOfficialWords(idsToEnsure);
+  const wordsLoading = wordState.loading;
 
   if (!ready || sync.phase === "loading") {
     return <div className="empty-state" role="status">正在准备你的学习计划…</div>;
@@ -235,25 +239,36 @@ export function StudyRoom({ initialWordId, mode = "learn" }: { initialWordId?: s
       return (
         <section className="empty-state">
           <h2>这个单词暂时不可用</h2>
-          <p>词书可能已归档。请在我的词书中恢复，或确认已登录收录它的账号。</p>
+          {wordState.missing ? <>
+            <p>未能加载词条，请检查网络或确认词条链接。</p>
+            <button className="button button-soft" type="button" onClick={wordState.retry}>重试加载</button>
+          </> : <p>词书可能已归档。请在我的词书中恢复，或确认已登录收录它的账号。</p>}
           <Link href="/wordbooks" className="button button-primary">查看我的词书</Link>
         </section>
       );
     }
   } else {
     const activeNeedsLoad = isOfficialBookId(progress.activeWordbook) && !getLoadedOfficialWords(progress.activeWordbook) && bookState.loading;
-    const progressNeedsLoad = (activeMode === "mistakes" || activeMode === "review-all")
-      && Object.keys(progress.words).some((id) => isOfficialWordId(id) && !getLoadedOfficialWord(id))
-      && wordsLoading;
-    if (activeNeedsLoad || progressNeedsLoad) {
+    if (activeNeedsLoad || wordsLoading) {
       return <div className="empty-state" role="status">正在加载词书词汇…</div>;
+    }
+    if (wordState.missing && !getStudyQueue(progress, activeMode).length) {
+      return (
+        <section className="empty-state">
+          <h2>还有 {wordState.missing} 个词暂时没能加载</h2>
+          <p>复习记录仍然保留，请检查网络后重试。</p>
+          <button className="button button-primary" type="button" onClick={wordState.retry}>重试加载</button>
+          <Link href="/app" className="button button-soft">返回学习首页</Link>
+        </section>
+      );
     }
     if (bookState.error && isOfficialBookId(progress.activeWordbook) && !getLoadedOfficialWords(progress.activeWordbook)) {
       return (
         <section className="empty-state">
           <h2>词书加载失败</h2>
           <p>{bookState.error}</p>
-          <Link href="/wordbooks" className="button button-primary">返回词书列表</Link>
+          <button className="button button-primary" type="button" onClick={bookState.retry}>重试加载</button>
+          <Link href="/wordbooks" className="button button-soft">返回词书列表</Link>
         </section>
       );
     }
