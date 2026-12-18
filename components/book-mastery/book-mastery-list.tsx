@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from "lucide-react";
 import type { BookMasteryEntry } from "@/lib/book-mastery";
+import { useOfficialBook } from "@/lib/official-books-client";
 import type { WordItem } from "@/lib/study-data";
 import { familiarityLabels, type Familiarity } from "@/lib/word-collection";
 import statsStyles from "../study-stats.module.css";
@@ -99,6 +100,7 @@ function BookMasteryDetails({
   words: ReadonlyMap<string, WordItem>;
 }) {
   const [activeTab, setActiveTab] = useState<CategoryKey>(() => defaultCategory(book));
+  const details = useOfficialBook(book.id);
   const idPrefix = useId();
   const categoryIds: Record<CategoryKey, string[]> = {
     mistaken: book.mistakenIds,
@@ -190,6 +192,7 @@ function BookMasteryDetails({
         aria-labelledby={`${idPrefix}-tab-${selected.key}`}
         className={styles.tabpanel}
       >
+        {details.error && <div role="status">词义暂时无法加载。 <button className="button button-quiet" type="button" onClick={details.retry}>重试加载词义</button></div>}
         <MasteryWordList
           key={selected.key}
           bookName={book.name}

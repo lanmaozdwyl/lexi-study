@@ -1,4 +1,5 @@
 import { DEFAULT_OFFICIAL_BOOK } from "./official-catalog.ts";
+import { learnedPercent, type BookMembership } from "./book-coverage.ts";
 import { catalogBooks, catalogWords } from "./study-catalog.ts";
 import type { StudyProgress } from "./study-engine.ts";
 import { isFamiliarity, type Familiarity } from "./word-collection.ts";
@@ -28,7 +29,7 @@ export type BookMasteryEntry = {
  * Every metric is keyed strictly by real `word.id` so homographs stay independent
  * while shared IDs across active books are counted in each book that includes them.
  */
-export function bookMastery(progress: StudyProgress, now = new Date()): BookMasteryEntry[] {
+export function bookMastery(progress: StudyProgress, now = new Date(), index?: BookMembership): BookMasteryEntry[] {
   const visibleIds = new Set(catalogWords(progress, false).map((word) => word.id));
   const rawBooks = catalogBooks(progress, false);
   const activeId = rawBooks.some((b) => b.id === progress.activeWordbook)
@@ -39,7 +40,7 @@ export function bookMastery(progress: StudyProgress, now = new Date()): BookMast
   );
   const membershipCount = new Map<string, number>();
   const uniqueBookWords = books.map((book) => {
-    const ids = Array.from(new Set(book.wordIds)).filter((id) => visibleIds.has(id));
+    const ids = index?.byBook.get(book.id) ?? Array.from(new Set(book.wordIds)).filter((id) => visibleIds.has(id));
     for (const id of ids) {
       membershipCount.set(id, (membershipCount.get(id) ?? 0) + 1);
     }
@@ -82,7 +83,7 @@ export function bookMastery(progress: StudyProgress, now = new Date()): BookMast
       category: book.category,
       active: book.id === activeId,
       total,
-      percent: total ? Math.round((learnedIds.length / total) * 100) : 0,
+      percent: learnedPercent(learnedIds.length, total),
       learnedIds,
       unseenIds,
       mistakenIds,

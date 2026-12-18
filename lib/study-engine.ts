@@ -1,4 +1,5 @@
 import { DEFAULT_OFFICIAL_BOOK, isOfficialBookId, isOfficialWordId, migrateLegacyBookId } from "./official-catalog.ts";
+import { learnedPercent, type BookMembership } from "./book-coverage.ts";
 import { dueWords, normalizePlan, planQueue, type StudyPlan } from "./study-planner.ts";
 import { normalizeSpelling, type SpellingProgress } from "./spelling-progress.ts";
 import type { BookMetadata } from "./book-management.ts";
@@ -321,9 +322,10 @@ export function getProgressStats(progress: StudyProgress, now = new Date()) {
   return { dailyDone: progress.activity[today]?.length ?? 0, dueToday: dueWords(progress, now).length, streak, learnedIds, mistakeIds, week };
 }
 
-export function getBookStats(progress: StudyProgress, bookId: string) {
-  const words = catalogBookWords(bookId, progress, true);
-  const wordCount = Math.max(words.length, bookTotalCount(bookId, progress));
-  const learned = words.filter((word) => progress.words[word.id]).length;
-  return { wordCount, learned, percent: wordCount ? Math.round((learned / wordCount) * 100) : 0 };
+export function getBookStats(progress: StudyProgress, bookId: string, index?: BookMembership) {
+  const ids = index?.byBook.get(bookId) ?? catalogBookWords(bookId, progress, true).map(word => word.id);
+  const wordCount = Math.max(ids.length, bookTotalCount(bookId, progress));
+  const learned = ids.reduce((count, id) => count + Number(Boolean(progress.words[id])), 0);
+  const pending = ids.length < wordCount && Object.keys(progress.words).some(isOfficialWordId);
+  return { wordCount, learned, pending, percent: learnedPercent(learned, wordCount) };
 }

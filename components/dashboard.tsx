@@ -22,7 +22,8 @@ import {
 } from "lucide-react";
 import styles from "./study-shortcuts-mobile.module.css";
 import { STUDY_SHORTCUTS, getShortcutsToggleState, toggleShortcutsCollapsed } from "@/lib/study-shortcuts-mobile";
-import { isOfficialBookId } from "@/lib/official-catalog";
+import { isOfficialBookId, isOfficialWordId } from "@/lib/official-catalog";
+import { useBookMembership } from "@/lib/use-book-membership";
 import { formatCount } from "@/lib/study-data";
 import { bookTotalCount, catalogBooks, catalogBookWords, catalogWords } from "@/lib/study-catalog";
 import { useAccountSync } from "@/lib/account-sync";
@@ -75,7 +76,8 @@ function DashboardContent() {
   const dailyPercent = Math.min(100, Math.round((stats.dailyDone / progress.dailyGoal) * 100));
   const allBooks = catalogBooks(progress);
   const activeBook = allBooks.find((book) => book.id === progress.activeWordbook) ?? allBooks[0];
-  const bookStats = getBookStats(progress, activeBook.id);
+  const membership = useBookMembership(stats.learnedIds.some(isOfficialWordId));
+  const bookStats = getBookStats(progress, activeBook.id, membership.index);
   const totalInBook = Math.max(bookStats.wordCount, bookTotalCount(activeBook.id, progress), activeCount);
   const newToday = action.queue.filter((word) => !progress.words[word.id]).length;
   const focusWord =
@@ -149,7 +151,7 @@ function DashboardContent() {
         <div className="left-stack">
           <article className="panel continue-panel">
             <div className="panel-heading">
-              <div><span className="section-kicker">当前词书</span><h2>{bookStats.learned ? "接着上次的进度" : "从语境例句开始积累"}</h2></div>
+              <div><span className="section-kicker">当前词书</span><h2>{bookStats.pending ? "今日学习" : bookStats.learned ? "接着上次的进度" : "从语境例句开始积累"}</h2></div>
               <Link href="/wordbooks" className="text-link">切换阶段词书 <ArrowUpRight size={14} /></Link>
             </div>
             <div className="book-feature">
@@ -163,10 +165,10 @@ function DashboardContent() {
                 <div className="book-info-top"><span className="tag tag-green">正在学习</span><span className="muted">{activeBook.category}</span></div>
                 <h3>{activeBook.name}</h3>
                 <p>{activeBook.subtitle}</p>
-                <div className="book-progress-label"><span>已经学过</span><strong>{bookStats.percent}%</strong></div>
+                <div className="book-progress-label"><span>已经学过</span><strong>{bookStats.pending ? "进度待加载" : bookStats.percent + "%"}</strong></div>
                 <div className="progress-track"><span style={{ width: bookStats.percent + "%" }} /></div>
                 <div className="book-progress-label bottom">
-                  <span>{formatCount(bookStats.learned)} / {formatCount(totalInBook)} 词</span>
+                  <span>{bookStats.pending ? "—" : formatCount(bookStats.learned)} / {formatCount(totalInBook)} 词</span>
                   <span>{activeBook.category === "自定义" ? "我的自建词表" : "官方分阶段词书"}</span>
                 </div>
                 <Link href="/study" className="button button-dark">
@@ -285,20 +287,24 @@ function DashboardContent() {
 
       <section className="bottom-section">
         <div className="section-title-row"><div><span className="section-kicker">分阶段词书</span><h2>备考与日常核心词库</h2></div><Link href="/wordbooks" className="text-link">浏览全部词书<ArrowRight size={14} /></Link></div>
+        {membership.error && <button type="button" className="button button-quiet" onClick={membership.retry}>重新加载跨书进度</button>}
         <div className="mini-book-grid">
           {[...allBooks]
             .sort((a, b) => Number(b.id === progress.activeWordbook) - Number(a.id === progress.activeWordbook))
             .slice(0, 3)
-            .map((book) => (
+            .map((book) => {
+              const summary = getBookStats(progress, book.id, membership.index);
+              return (
               <Link className="mini-book-card" href={`/wordbooks/${book.id}`} key={book.id}>
                 <span className={"mini-book-mark " + book.tint}>{book.mark}</span>
                 <span className="mini-book-copy">
                   <strong>{book.name}</strong>
-                  <small>{formatCount(bookTotalCount(book.id, progress))} 词 · 已学 {formatCount(getBookStats(progress, book.id).learned)}</small>
+                  <small>{formatCount(summary.wordCount)} 词 · {summary.pending ? "进度待加载" : "已学 " + formatCount(summary.learned)}</small>
                 </span>
                 <ArrowUpRight size={16} className="mini-book-arrow" />
               </Link>
-            ))}
+              );
+            })}
         </div>
       </section>
 

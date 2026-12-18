@@ -7,7 +7,9 @@ import csv
 import json
 import re
 import shutil
+import sys
 import unicodedata
+from graphlib import TopologicalSorter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -689,6 +691,40 @@ def build_word_families(entries: dict[str, dict]) -> int:
     return family_words
 
 
+def write_membership() -> None:
+    """Let the shelf count shared words without downloading eight books of examples."""
+    books = json.loads((CATALOG_DIR / "manifest.json").read_text(encoding="utf-8"))["books"]
+    rows = {}
+    # Merge the eight subsequences of the same frequency order. Filtering the
+    # result by one bit must reproduce that book, including its list order.
+    order = TopologicalSorter()
+    for index, book in enumerate(books):
+        book_id = book["id"]
+        payload = json.loads((CATALOG_DIR / "books" / f"{book_id}.json").read_text(encoding="utf-8"))
+        if payload["id"] != book_id or len(payload["words"]) != book["wordCount"]:
+            raise ValueError(f"Manifest mismatch: {book_id}")
+        bit = 1 << index
+        previous = None
+        for word_id, word, *_ in payload["words"]:
+            if not word_id.startswith("dict-"):
+                raise ValueError(f"Invalid dictionary ID: {word_id}")
+            suffix = word_id[5:]
+            if previous is None:
+                order.add(suffix)
+            else:
+                order.add(suffix, previous)
+            previous = suffix
+            row = rows.setdefault(suffix, [suffix, 0] if suffix == word else [suffix, 0, word])
+            if row[1] & bit or (row[2] if len(row) == 3 else suffix) != word:
+                raise ValueError(f"Conflicting dictionary entry: {word_id}")
+            row[1] |= bit
+    data = {"version": 1, "books": [b["id"] for b in books], "words": [rows[k] for k in order.static_order()]}
+    (CATALOG_DIR / "membership.json").write_text(
+        json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
+    print(f"Membership: {len(rows)} unique words across {len(books)} books")
+
+
 def main() -> None:
     assert ECDICT_CSV.exists(), f"Missing {ECDICT_CSV}"
     assert TATOEBA_BZ2.exists(), f"Missing {TATOEBA_BZ2}"
@@ -996,6 +1032,8 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    write_membership()
+
     # Pass 7: Build 10-band adaptive vocabulary size test pool (~35 words per band)
     # Use clean frequency bands from 1..30000 where meaning is unambiguous & has distractors
     band_ranges = [
@@ -1076,4 +1114,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--membership-only"]:
+        write_membership()
+    else:
+        main()

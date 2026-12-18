@@ -5,6 +5,8 @@ import { useEffect, useReducer, useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarClock, ChartNoAxesColumn, ChevronDown, RotateCcw } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
 import { bookMastery } from "@/lib/book-mastery";
+import { useBookMembership } from "@/lib/use-book-membership";
+import { isOfficialBookId } from "@/lib/official-catalog";
 import { dueBreakdown, nextReviewChange } from "@/lib/due-breakdown";
 import { catalogWords } from "@/lib/study-catalog";
 import { dateKey, getProgressStats, type StudyProgress } from "@/lib/study-engine";
@@ -72,7 +74,9 @@ function Report({ progress }: { progress: StudyProgress }) {
   const words = new Map(catalogWords(progress, false).map(word => [word.id, word]));
   const known = new Set(catalogWords(progress).map(word => word.id));
   const due = new Set([...current, ...later]);
-  const mastery = bookMastery(progress, now);
+  const membership = useBookMembership(true);
+  const mastery = bookMastery(progress, now, membership.index)
+    .filter(book => membership.index || !isOfficialBookId(book.id) || book.total > 0);
   const nextTime = plan.next && new Intl.DateTimeFormat("zh-CN", {
     month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
   }).format(new Date(plan.next));
@@ -192,7 +196,10 @@ function Report({ progress }: { progress: StudyProgress }) {
           <h2 id="books-heading">各词书进度</h2>
           <Link href="/wordbooks" className="text-link">管理词书<ArrowRight size={14} /></Link>
         </div>
-        <p className={styles.hint}>下方只列在用词书。多本体验词书共用的词条，在跨词书复习中只出现一次。</p>
+        <p className={styles.hint}>同一词条在收录它的每本词书里都计入进度，跨书复习时只出现一次。</p>
+        {!membership.index && (membership.error
+          ? <div role="status">部分词书的进度暂时无法显示。 <button type="button" className="button button-quiet" onClick={membership.retry}>重新加载跨书进度</button></div>
+          : <p role="status">正在核对各词书进度…</p>)}
         <BookMasteryList key={dateKey(now)} books={mastery} words={words} />
       </section>
     </div>

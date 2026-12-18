@@ -124,8 +124,8 @@ function Book({ bookId }: { bookId: string }) {
           <p>{book.subtitle}</p>
           <div className="detail-summary">
             <span><strong>{formatCount(totalWords)}</strong> 收录词条</span>
-            <span><strong>{formatCount(stats.learned)}</strong> 已经学过</span>
-            <span><strong>{stats.percent}%</strong> 学习进度</span>
+            <span><strong>{stats.pending ? "—" : formatCount(stats.learned)}</strong> 已经学过</span>
+            <span><strong>{stats.pending ? "—" : stats.percent + "%"}</strong> 学习进度</span>
           </div>
           <div className="progress-track"><span style={{ width: `${stats.percent}%` }} /></div>
           <div className="detail-actions">
@@ -202,7 +202,8 @@ function Book({ bookId }: { bookId: string }) {
             <h2>词条与例句</h2>
           </div>
           <span role="status" className="soft-chip">
-            {bookState.loading && !words.length ? `正在加载全书 ${formatCount(totalWords)} 词…` : `匹配 ${formatCount(visible.length)} / 全书 ${formatCount(words.length)} 词`}
+            {!words.length && bookState.error ? `全书 ${formatCount(totalWords)} 词` :
+              bookState.loading && !words.length ? `正在加载全书 ${formatCount(totalWords)} 词…` : `匹配 ${formatCount(visible.length)} / 全书 ${formatCount(words.length)} 词`}
           </span>
         </div>
 
@@ -262,7 +263,13 @@ function Book({ bookId }: { bookId: string }) {
           </p>
         </div>
 
-        {bookState.loading && !words.length ? (
+        {bookState.error && !words.length ? (
+          <div className="empty-search" role="alert">
+            <strong>暂时无法打开《{book.name}》</strong>
+            <span>请检查网络连接。已有学习记录会保留。</span>
+            <button type="button" className="button button-primary" onClick={bookState.retry}>重试加载词书</button>
+          </div>
+        ) : bookState.loading && !words.length ? (
           <div className="empty-search" role="status">
             <strong>正在加载《{book.name}》{formatCount(totalWords)} 个词条…</strong>
             <span>千词词表按需静默加载，仅在浏览或开始该词书时获取。</span>

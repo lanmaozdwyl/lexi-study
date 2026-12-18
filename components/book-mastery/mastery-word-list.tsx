@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { WordItem } from "@/lib/study-data";
+import { useBookMembership } from "@/lib/use-book-membership";
 import styles from "./book-mastery.module.css";
 
 type Props = {
@@ -20,6 +21,7 @@ export function MasteryWordList({ bookName, label, emptyMessage, ids, words }: P
   const list = useRef<HTMLOListElement>(null);
   const focusIndex = useRef<number | null>(null);
   const shown = ids.slice(0, limit);
+  const { index: membership } = useBookMembership(shown.some(id => !words.has(id)));
   const more = Math.min(BATCH_STEP, ids.length - shown.length);
 
   // Move focus onto the first newly revealed row when activated via keyboard.
@@ -39,14 +41,15 @@ export function MasteryWordList({ bookName, label, emptyMessage, ids, words }: P
       <ol ref={list} className={styles.wordList}>
         {shown.map((id, index) => {
           const word = words.get(id);
+          const text = word?.word ?? membership?.words.get(id)?.word;
           return (
             <li key={id}>
-              {word ? (
+              {text ? (
                 <Link href={"/words/" + id} prefetch={false}>
                   <span aria-hidden="true">{index + 1}</span>
                   <span>
-                    <b lang="en">{word.word}</b>
-                    <small>{word.meaning}</small>
+                    <b lang="en">{text}</b>
+                    <small>{word?.meaning ?? "查看词条"}</small>
                   </span>
                   <ArrowUpRight size={15} aria-hidden />
                 </Link>

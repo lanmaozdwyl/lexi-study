@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Bookmark, BookOpen, Check, Compass, FileText, Search, SlidersHorizontal, Upload } from "lucide-react";
-import { OFFICIAL_STAGES, isOfficialBookId, officialBookMeta } from "@/lib/official-catalog";
+import { OFFICIAL_STAGES, isOfficialBookId, isOfficialWordId, officialBookMeta } from "@/lib/official-catalog";
+import { useBookMembership } from "@/lib/use-book-membership";
+import { BookComparison } from "./book-comparison";
 import { formatCount, type Wordbook } from "@/lib/study-data";
 import { bookTotalCount, catalogBooks } from "@/lib/study-catalog";
 import { getBookStats } from "@/lib/study-engine";
@@ -21,6 +23,8 @@ export function WordbookLibrary() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("全部");
   const progress = useStoredProgress();
+  const [compare, setCompare] = useState(false);
+  const membership = useBookMembership(compare || Object.keys(progress.words).some(isOfficialWordId));
 
   const filteredBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -56,7 +60,7 @@ export function WordbookLibrary() {
     const archived = progress.bookMetadata?.[book.id]?.archived === true;
     const active = !archived && progress.activeWordbook === book.id;
     const meta = officialBookMeta(book.id);
-    const { percent, learned, wordCount } = getBookStats(progress, book.id);
+    const { percent, learned, wordCount, pending } = getBookStats(progress, book.id, membership.index);
     const total = Math.max(wordCount, bookTotalCount(book.id, progress));
     const cardClass = [
       "library-card",
@@ -80,12 +84,12 @@ export function WordbookLibrary() {
             {active && <span className="selected-check" aria-label="当前词书"><Check size={14} /></span>}
           </div>
           <p className="library-count">
-            {formatCount(total)} 词 <span>·</span> 已学 {formatCount(learned)}
-            {meta ? <><span>·</span> {formatCount(meta.exampleCount)} 真实例句</> : null}
+            {formatCount(total)} 词 <span>·</span> {pending ? "进度待加载" : "已学 " + formatCount(learned)}
+            {meta ? <><span>·</span> {formatCount(meta.exampleCount)} 词配例句</> : null}
           </p>
           <div className="progress-track"><span style={{ width: percent + "%" }} /></div>
           <div className="library-card-foot">
-            <span>{archived ? "进度已保留" : `${percent}% 已学`}</span>
+            <span>{archived ? "进度已保留" : pending ? "—" : `${percent}% 已学`}</span>
             {!archived && (
               <button
                 className={active ? "book-select active" : "book-select"}
@@ -137,6 +141,8 @@ export function WordbookLibrary() {
           </div>
         </div>
       </section>
+
+      <BookComparison open={compare} onToggle={() => setCompare(value => !value)} membership={membership} progress={progress} />
 
       <section className="library-toolbar">
         <label className="library-search">
