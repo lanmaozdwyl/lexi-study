@@ -7,7 +7,7 @@ import { StudyWordTools } from "./word-tools";
 import { RecallPractice } from "./recall-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleHelp, RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleHelp, Maximize2, Minimize2, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { StudyModeBar } from "./study-mode-bar";
 import modeStyles from "./study-mode-bar.module.css";
 import {
@@ -39,6 +39,19 @@ import {
 } from "@/lib/word-audio";
 import { WordEnrichment } from "./word-audio/word-enrichment";
 import { useAccountSync } from "@/lib/account-sync";
+import {
+  playSoundEffect,
+  readSoundFxEnabled,
+  saveSoundFxEnabled,
+  subscribeSoundFx,
+} from "@/lib/sound-effects";
+import {
+  readFocusMode,
+  setFocusMode,
+  subscribeFocusMode,
+  toggleFocusMode,
+} from "@/lib/focus-mode";
+import { ConfettiBurst } from "./confetti-burst";
 
 const subscribe = () => () => {};
 const AUTO_SPEAK_KEY = "lexi-auto-speak-v1";
@@ -207,6 +220,16 @@ function StudySession({
     }
   });
   const audioSource = useSyncExternalStore(subscribeAudioSource, readAudioSource, () => "local" as AudioSource);
+  const focusMode = useSyncExternalStore(subscribeFocusMode, readFocusMode, () => false);
+  const soundFxEnabled = useSyncExternalStore(subscribeSoundFx, readSoundFxEnabled, () => true);
+
+  useEffect(() => () => setFocusMode(false), []);
+
+  useEffect(() => {
+    if (finished) {
+      setFocusMode(false);
+    }
+  }, [finished]);
 
   const locked = useRef(false);
   const currentItem = queue[index];
@@ -284,6 +307,14 @@ function StudySession({
     if (word && (exerciseMode !== "zh-to-en" || resolved)) playStudyWord(word.word, accent, nextSource);
   };
 
+  const toggleSoundFx = () => {
+    const nextVal = !soundFxEnabled;
+    saveSoundFxEnabled(nextVal);
+    if (nextVal) {
+      playSoundEffect("tap");
+    }
+  };
+
   const choose = useCallback(
     (answerIndex: number, rating?: ReviewRating) => {
       if (locked.current || !word || finished || unavailable) return;
@@ -291,6 +322,7 @@ function StudySession({
       const isCorrect = answerIndex === word.answerIndex;
       setRatingUsed(rating ?? (isCorrect ? "good" : "again"));
       setSelected(answerIndex);
+      playSoundEffect(isCorrect ? "correct" : "wrong");
 
       if (isRetryCard) {
         if (isCorrect) {
@@ -313,6 +345,7 @@ function StudySession({
   const next = useCallback(() => {
     if (!locked.current) return;
     if (index + 1 >= queue.length) {
+      playSoundEffect("complete");
       setFinished(true);
       return;
     }
@@ -326,7 +359,7 @@ function StudySession({
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      const target = event.target as HTMLElement;
+      const target = event.target as HTMLElement | null;
       if (
         finished ||
         event.defaultPrevented ||
@@ -335,8 +368,23 @@ function StudySession({
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
-        target.closest("input, textarea, select, [contenteditable=true], [data-word-tools], dialog, nav, header, aside")
+        target?.closest?.("input, textarea, select, [contenteditable=true], [data-word-tools], dialog, nav, header, aside")
       ) {
+        return;
+      }
+      if (event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        toggleFocusMode();
+        return;
+      }
+      if (
+        event.key === "Escape" &&
+        readFocusMode() &&
+        !document.querySelector("dialog[open]") &&
+        !document.activeElement?.closest?.("dialog, [data-word-tools]")
+      ) {
+        event.preventDefault();
+        setFocusMode(false);
         return;
       }
       if (!resolved && word) {
@@ -451,6 +499,7 @@ function StudySession({
     if (recalling && items.length) return <RecallPractice key={items.length} words={items} onExit={() => setRecalling(false)} />;
     return (
       <div className="study-page">
+        <ConfettiBurst active={answers.length > 0 && correctCount / answers.length >= 0.6} />
         <Link className="back-link" href="/app"><ArrowLeft size={15} />返回学习首页</Link>
         <section className="finish-card">
           <div className="finish-icon"><Check size={28} /></div>
@@ -522,10 +571,34 @@ function StudySession({
           <span>·</span>
           {mode === "mistakes" || mode === "review-all" ? "全部词书" : initialWordId ? word.unit || "总词库" : book?.name}
         </div>
-        <details className="study-help">
-          <summary aria-label="查看练习提示"><CircleHelp size={18} /></summary>
-          <p>读句子上下文，再选择最合适的含义。快捷键：1–4 作答，5 不认识，E 太简单，R 朗读单词，Enter 下一题。点句中任意英文词可即时查词。</p>
-        </details>
+        <div className="study-top-controls">
+          <button
+            type="button"
+            className="study-tool-pill"
+            aria-label="切换专注模式"
+            aria-pressed={focusMode}
+            onClick={() => toggleFocusMode()}
+            title={focusMode ? "退出专注模式 (F / Esc)" : "进入专注模式 (F)"}
+          >
+            {focusMode ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}
+            <span>{focusMode ? "退出专注" : "专注"}</span>
+          </button>
+          <button
+            type="button"
+            className="study-tool-pill"
+            aria-label="切换答题音效"
+            aria-pressed={soundFxEnabled}
+            onClick={toggleSoundFx}
+            title={soundFxEnabled ? "关闭答题音效" : "开启答题音效"}
+          >
+            {soundFxEnabled ? <Volume2 size={14} aria-hidden /> : <VolumeX size={14} aria-hidden />}
+            <span>{soundFxEnabled ? "音效" : "静音"}</span>
+          </button>
+          <details className="study-help">
+            <summary aria-label="查看练习提示"><CircleHelp size={18} /></summary>
+            <p>读句子上下文，再选择最合适的含义。快捷键：1–4 作答，5 不认识，E 太简单，R 朗读单词，F 专注模式，Enter 下一题。点句中任意英文词可即时查词。</p>
+          </details>
+        </div>
       </div>
 
       <StudyModeBar
@@ -545,6 +618,7 @@ function StudySession({
       </div>
 
       <section
+        key={`${index}-${word.id}`}
         className="question-card"
         aria-label={resolved || exerciseMode === "context" || exerciseMode === "flash" ? `练习 ${word.word}` : "词汇练习题目"}
       >

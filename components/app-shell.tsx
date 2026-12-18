@@ -27,6 +27,7 @@ import { useHydrateProgressCatalog } from "@/lib/official-books-client";
 import { catalogWords } from "@/lib/study-catalog";
 import { startAccountSync, useAccountSync, refreshAndSync } from "@/lib/account-sync";
 import { useStorageWarning, useStoredProgress } from "@/lib/study-progress";
+import { setFocusMode } from "@/lib/focus-mode";
 import styles from "./study-shortcuts-mobile.module.css";
 
 const navItems = [
@@ -136,6 +137,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const segment = useSelectedLayoutSegment();
   const pathname = useSyncExternalStore(noSubscription, () => path, () => (segment === "cloud-item" ? "/cloud-item" : path));
+  useEffect(() => {
+    if (!pathname.startsWith("/study")) {
+      setFocusMode(false);
+    }
+  }, [pathname]);
   const inWord = pathname.startsWith("/words/");
   const current = navItems.find(({ href }) => (inWord ? href === "/wordbooks" : pathname === href || pathname.startsWith(href + "/")));
   const title = pathname.startsWith("/words/listen/")

@@ -1,0 +1,44 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.piece {
+  position: absolute;
+  top: -18px;
+  left: var(--x, 50%);
+  width: var(--w, 8px);
+  height: var(--h, 12px);
+  border-radius: 2px;
+  background: var(--color, #1c6b4d);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: confettiFall var(--duration, 1400ms) cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay, 0ms) forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.75);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx, 0px) * 0.2), 14vh, 0) rotate(calc(var(--rot, 360deg) * 0.2)) scale(1);
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 0px), 88vh, 0) rotate(var(--rot, 360deg)) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    display: none;
+  }
+}

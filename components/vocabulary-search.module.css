@@ -2,6 +2,7 @@
   width: min(440px, 92vw);
   max-height: 64dvh;
   padding: 6px;
+  animation: lexi-popover-in 180ms var(--ease-out-expo) both;
 }
 
 .hint {
@@ -25,6 +26,7 @@
   padding: 6px 8px;
   border-radius: 9px;
   border-bottom: 1px solid #f0f2ef;
+  transition: background-color 140ms ease;
 }
 
 .row:last-child {
@@ -119,11 +121,16 @@
   background: #fff;
   color: #1c6b4d;
   cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out-expo);
 }
 
 .audioBtn:hover {
   border-color: #1c6b4d;
   background: #eef5f0;
+}
+
+.audioBtn:active {
+  transform: scale(0.96);
 }
 
 .practiceBtn {
@@ -139,11 +146,16 @@
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out-expo);
 }
 
 .practiceBtn:hover {
   background: #1c6b4d;
   color: #fff;
+}
+
+.practiceBtn:active {
+  transform: scale(0.97);
 }
 
 @media (max-width: 640px) {

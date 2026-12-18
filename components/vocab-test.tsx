@@ -25,6 +25,7 @@ import {
 } from "@/lib/vocab-test";
 import { updateCollection } from "@/lib/word-collection-client";
 import { localEnglish, selectVoice, speakLocal } from "@/lib/word-audio";
+import { AnimatedNumber } from "./animated-number";
 import { FavoriteButton } from "./word-collection/controls";
 import styles from "./vocab-test.module.css";
 
@@ -318,45 +319,47 @@ export function VocabTest() {
             <span style={{ width: `${(step / VOCAB_TEST_LENGTH) * 100}%` }} />
           </div>
 
-          <div className={styles.wordHeader}>
-            <h2 lang="en">{question.word.word}</h2>
-            <div className={styles.wordMeta}>
-              {question.word.phonetic && <span>{question.word.phonetic}</span>}
-              {question.word.pos && <span>{question.word.pos}</span>}
-              <button
-                type="button"
-                className={styles.speakBtn}
-                onClick={() => speakSampleWord(question.word.word)}
-                aria-label={`朗读 ${question.word.word}`}
-              >
-                <Volume2 size={14} aria-hidden />发音
-              </button>
+          <div key={question.word.id} className={styles.quizBody}>
+            <div className={styles.wordHeader}>
+              <h2 lang="en">{question.word.word}</h2>
+              <div className={styles.wordMeta}>
+                {question.word.phonetic && <span>{question.word.phonetic}</span>}
+                {question.word.pos && <span>{question.word.pos}</span>}
+                <button
+                  type="button"
+                  className={styles.speakBtn}
+                  onClick={() => speakSampleWord(question.word.word)}
+                  aria-label={`朗读 ${question.word.word}`}
+                >
+                  <Volume2 size={14} aria-hidden />发音
+                </button>
+              </div>
             </div>
+
+            <div className={styles.options}>
+              {question.choices.map((choice, idx) => (
+                <button
+                  key={`${question.word.id}-${idx}`}
+                  type="button"
+                  className={styles.optionBtn}
+                  onClick={() => submitChoice(idx)}
+                >
+                  <span className={styles.optionLetter}>{idx + 1}</span>
+                  <span>{choice}</span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className={styles.unknownBtn}
+              onClick={() => submitChoice(null)}
+            >
+              不认识这个词（诚实跳过，不猜题 · 按 5）
+            </button>
+
+            <p className={styles.quizHint}>快捷键：1–4 选择释义，5 选“不认识”，R 朗读单词</p>
           </div>
-
-          <div className={styles.options}>
-            {question.choices.map((choice, idx) => (
-              <button
-                key={`${question.word.id}-${idx}`}
-                type="button"
-                className={styles.optionBtn}
-                onClick={() => submitChoice(idx)}
-              >
-                <span className={styles.optionLetter}>{idx + 1}</span>
-                <span>{choice}</span>
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className={styles.unknownBtn}
-            onClick={() => submitChoice(null)}
-          >
-            不认识这个词（诚实跳过，不猜题 · 按 5）
-          </button>
-
-          <p className={styles.quizHint}>快捷键：1–4 选择释义，5 选“不认识”，R 朗读单词</p>
         </section>
       </div>
     );
@@ -404,7 +407,9 @@ export function VocabTest() {
 
         <div className={styles.scoreHero}>
           <div className={styles.scoreNumber}>
-            <strong>{formatCount(result.estimatedVocab)}</strong>
+            <strong>
+              <AnimatedNumber value={result.estimatedVocab} formatter={formatCount} durationMs={600} />
+            </strong>
             <span>{result.levelLabel}</span>
           </div>
           <div className={styles.scoreMeta}>

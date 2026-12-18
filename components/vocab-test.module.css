@@ -21,6 +21,10 @@
   gap: 16px;
 }
 
+.resultCard {
+  animation: lexi-fade-up 340ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
 .kicker {
   display: inline-flex;
   align-items: center;
@@ -99,7 +103,14 @@
   display: block;
   height: 100%;
   background: linear-gradient(90deg, #4b8d63, #1c6b4d);
-  transition: width 0.2s ease;
+  transition: width 320ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.quizBody {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  animation: lexi-card-in 260ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
 
 .wordHeader {
@@ -138,6 +149,17 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 160ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)), border-color 0.14s ease, background 0.14s ease;
+}
+
+.speakBtn:hover:not(:disabled) {
+  border-color: #9bc5a8;
+  background: #e6f3ea;
+  transform: translateY(-1px);
+}
+
+.speakBtn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .options {
@@ -159,12 +181,18 @@
   font-size: 13px;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.14s ease, background 0.14s ease;
+  transition: transform 160ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)), border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }
 
 .optionBtn:hover:not(:disabled) {
   border-color: #1c6b4d;
   background: #f4f9f5;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(28, 107, 77, 0.08);
+}
+
+.optionBtn:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .optionLetter {
@@ -190,12 +218,18 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 160ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)), border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 
-.unknownBtn:hover {
+.unknownBtn:hover:not(:disabled) {
   border-color: #9bb8a0;
   color: #20372b;
   background: #f2f7f3;
+  transform: translateY(-1px);
+}
+
+.unknownBtn:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .quizHint {
@@ -274,6 +308,7 @@
   height: 100%;
   border-radius: 999px;
   background: #4e9066;
+  transition: width 550ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .coveragePct {
@@ -562,5 +597,51 @@
     grid-template-columns: 96px 1fr 40px;
     gap: 8px;
     font-size: 12px;
+  }
+}
+
+@keyframes lexi-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lexi-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quizBody,
+  .resultCard {
+    animation: none;
+  }
+
+  .progressTrack span,
+  .coverageTrack span,
+  .speakBtn,
+  .optionBtn,
+  .unknownBtn {
+    transition: none;
+  }
+
+  .speakBtn:hover:not(:disabled),
+  .speakBtn:active:not(:disabled),
+  .optionBtn:hover:not(:disabled),
+  .optionBtn:active:not(:disabled),
+  .unknownBtn:hover:not(:disabled),
+  .unknownBtn:active:not(:disabled) {
+    transform: none;
   }
 }

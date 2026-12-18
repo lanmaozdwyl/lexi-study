@@ -1,0 +1,518 @@
+.bentoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  margin-top: 32px;
+  min-width: 0;
+}
+
+.bentoItem {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e4ebe2;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(24, 42, 31, 0.025);
+  opacity: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.bentoItem::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(28, 107, 77, 0.085),
+    transparent 65%
+  );
+  transition: opacity 0.24s ease;
+}
+
+.itemBody {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.itemHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.iconBadge {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+.iconGreen {
+  color: #1c6b4d;
+  background: #eaf4ec;
+}
+
+.iconBlue {
+  color: #46728f;
+  background: #ebf3f8;
+}
+
+.iconAmber {
+  color: #9e6c3b;
+  background: #faf1e4;
+}
+
+.iconSage {
+  color: #3a7554;
+  background: #edf5ea;
+}
+
+.itemKicker {
+  color: #98a49b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.itemTitle {
+  margin: 2px 0 0;
+  color: #1d2821;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.itemDesc {
+  margin: 0;
+  color: #6b7970;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.itemVisual {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid #e3ebe2;
+  border-radius: 999px;
+  background: #f6f9f4;
+  color: #4a5e51;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.chipAccent {
+  border-color: #cde0d1;
+  background: #ecf5ee;
+  color: #1c6b4d;
+}
+
+.chipCode {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #1c6b4d;
+  font-weight: 700;
+}
+
+.flowStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #e6ece4;
+  border-radius: 11px;
+  background: #f8faf6;
+  color: #53665a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.flowArrow {
+  color: #8ba890;
+}
+
+.heatmapSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.heatBox {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #e2eae0;
+  border-radius: 12px;
+  background: #f8faf6;
+  display: grid;
+  gap: 8px;
+}
+
+.heatTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #6b7970;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.heatCols {
+  display: flex;
+  gap: 3px;
+}
+
+.heatCol {
+  display: grid;
+  grid-template-rows: repeat(7, 10px);
+  gap: 3px;
+}
+
+.heatCell {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  border: 1px solid rgba(28, 107, 77, 0.08);
+  background: var(--hm-0, #edf2ed);
+}
+
+.heatCell[data-level="1"] {
+  background: var(--hm-1, #c4e4ce);
+}
+
+.heatCell[data-level="2"] {
+  background: var(--hm-2, #7ec59a);
+}
+
+.heatCell[data-level="3"] {
+  background: var(--hm-3, #3c9969);
+}
+
+.heatCell[data-level="4"] {
+  background: var(--hm-4, #155e42);
+}
+
+.heatLegend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #7c8980;
+  font-size: 10px;
+}
+
+.heatSwatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.heatSwatches i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1px solid rgba(28, 107, 77, 0.08);
+  background: var(--hm-0, #edf2ed);
+}
+
+.heatSwatches i[data-level="1"] {
+  background: var(--hm-1, #c4e4ce);
+}
+
+.heatSwatches i[data-level="2"] {
+  background: var(--hm-2, #7ec59a);
+}
+
+.heatSwatches i[data-level="3"] {
+  background: var(--hm-3, #3c9969);
+}
+
+.heatSwatches i[data-level="4"] {
+  background: var(--hm-4, #155e42);
+}
+
+.syncList {
+  display: grid;
+  gap: 8px;
+}
+
+.syncRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid #e6ece4;
+  border-radius: 10px;
+  background: #f8faf6;
+  color: #46584d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.syncDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3d8e63;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bentoItem:hover {
+    border-color: #c8dbc9;
+    box-shadow: 0 12px 28px rgba(28, 58, 40, 0.07);
+    transform: translateY(-2px);
+  }
+
+  .bentoItem:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 640px) {
+  .bentoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 13px;
+  }
+
+  .spanTwo {
+    grid-column: span 2;
+  }
+
+  .heatmapSplit {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+  }
+}
+
+@media (min-width: 960px) {
+  .bentoGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 14px;
+    margin-top: 35px;
+  }
+
+  .spanTwo {
+    grid-column: span 2;
+  }
+
+  .spanRowTwo {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+  }
+}
+
+@media (max-width: 639px) {
+  .bentoItem {
+    padding: 17px;
+    border-radius: 14px;
+  }
+}
+
+/* Dark theme support */
+:global(:root[data-theme="dark"]) .bentoGrid .bentoItem {
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .bentoItem::before {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(71, 179, 131, 0.14),
+    transparent 65%
+  );
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .itemTitle {
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .itemDesc,
+:global(:root[data-theme="dark"]) .bentoGrid .itemKicker,
+:global(:root[data-theme="dark"]) .bentoGrid .heatTop,
+:global(:root[data-theme="dark"]) .bentoGrid .heatLegend {
+  color: var(--muted);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .iconGreen,
+:global(:root[data-theme="dark"]) .bentoGrid .iconSage {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .iconBlue {
+  background: #1d2f3a;
+  color: #88bedc;
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .iconAmber {
+  background: #382a1e;
+  color: #e3ab7e;
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .chip {
+  background: #1d2922;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .chipAccent {
+  background: var(--green-soft);
+  border-color: #2f5a45;
+  color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .chipCode {
+  color: var(--green);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .flowStrip,
+:global(:root[data-theme="dark"]) .bentoGrid .heatBox,
+:global(:root[data-theme="dark"]) .bentoGrid .syncRow {
+  background: #141d18;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .flowArrow {
+  color: var(--green);
+}
+
+:global(:root[data-theme="dark"]) .bentoGrid .heatCell,
+:global(:root[data-theme="dark"]) .bentoGrid .heatSwatches i {
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global(:root[data-theme="dark"]) .bentoGrid .bentoItem:hover {
+    border-color: #365646;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .bentoGrid .bentoItem {
+    background: var(--paper);
+    border-color: var(--line);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .bentoItem::before {
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(71, 179, 131, 0.14),
+      transparent 65%
+    );
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .itemTitle {
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .itemDesc,
+  :global(:root:not([data-theme="light"])) .bentoGrid .itemKicker,
+  :global(:root:not([data-theme="light"])) .bentoGrid .heatTop,
+  :global(:root:not([data-theme="light"])) .bentoGrid .heatLegend {
+    color: var(--muted);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .iconGreen,
+  :global(:root:not([data-theme="light"])) .bentoGrid .iconSage {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .iconBlue {
+    background: #1d2f3a;
+    color: #88bedc;
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .iconAmber {
+    background: #382a1e;
+    color: #e3ab7e;
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .chip {
+    background: #1d2922;
+    border-color: var(--line);
+    color: var(--muted);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .chipAccent {
+    background: var(--green-soft);
+    border-color: #2f5a45;
+    color: var(--green-dark);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .chipCode {
+    color: var(--green);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .flowStrip,
+  :global(:root:not([data-theme="light"])) .bentoGrid .heatBox,
+  :global(:root:not([data-theme="light"])) .bentoGrid .syncRow {
+    background: #141d18;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .flowArrow {
+    color: var(--green);
+  }
+
+  :global(:root:not([data-theme="light"])) .bentoGrid .heatCell,
+  :global(:root:not([data-theme="light"])) .bentoGrid .heatSwatches i {
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bentoItem,
+  .bentoItem::before {
+    transition: none !important;
+    transform: none !important;
+  }
+}

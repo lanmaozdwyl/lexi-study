@@ -15,6 +15,9 @@
   --green-soft: #1b3328;
   --mint: #244a39;
   --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.48);
   --hm-0: #212e27;
   --hm-1: #1f4b38;
   --hm-2: #2d6f51;
@@ -35,6 +38,9 @@
     --green-soft: #1b3328;
     --mint: #244a39;
     --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.48);
     --hm-0: #212e27;
     --hm-1: #1f4b38;
     --hm-2: #2d6f51;
@@ -54,6 +60,14 @@
   background: rgba(16, 22, 19, 0.88);
   border-bottom-color: var(--line);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:root[data-theme="dark"] .landing-header {
+  background: rgba(16, 22, 19, 0.86);
+  border-bottom-color: var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 :root[data-theme="dark"] .mobile-brand strong,
@@ -319,6 +333,7 @@
 
 :root[data-theme="dark"] .answer-option,
 :root[data-theme="dark"] .study-accent-pill,
+:root[data-theme="dark"] .study-tool-pill,
 :root[data-theme="dark"] .book-select,
 :root[data-theme="dark"] .local-note button,
 :root[data-theme="dark"] .icon-button,
@@ -331,14 +346,40 @@
   color: var(--ink);
 }
 
+:root[data-theme="dark"] .study-top-controls {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .study-tool-pill {
+  color: var(--muted);
+}
+
 :root[data-theme="dark"] .answer-option:not(:disabled):hover,
 :root[data-theme="dark"] .quick-rating-btn:hover,
 :root[data-theme="dark"] .study-accent-pill:hover,
+:root[data-theme="dark"] .study-tool-pill:hover,
 :root[data-theme="dark"] .book-select:hover,
 :root[data-theme="dark"] .book-select.active {
   background: #24352c;
   border-color: var(--green);
   color: var(--green-dark);
+}
+
+:root[data-theme="dark"] .study-tool-pill[aria-pressed="true"] {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+:root[data-theme="dark"][data-focus-mode="true"],
+:root[data-theme="dark"][data-focus-mode="true"] body {
+  background: var(--page);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"][data-focus-mode="true"] .study-page .question-card {
+  border-color: #2f453a;
+  box-shadow: var(--shadow-lg);
 }
 
 :root[data-theme="dark"] .answer-letter {
@@ -747,7 +788,8 @@
   color: var(--muted);
 }
 
-:root[data-theme="dark"] [class*="tag"] {
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] [class*="__tag"] {
   background: #223029;
   color: var(--muted);
 }
@@ -780,6 +822,14 @@
     background: rgba(16, 22, 19, 0.88);
     border-bottom-color: var(--line);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  :root:not([data-theme="light"]) .landing-header {
+    background: rgba(16, 22, 19, 0.86);
+    border-bottom-color: var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   :root:not([data-theme="light"]) .mobile-brand strong,
@@ -1045,6 +1095,7 @@
 
   :root:not([data-theme="light"]) .answer-option,
   :root:not([data-theme="light"]) .study-accent-pill,
+  :root:not([data-theme="light"]) .study-tool-pill,
   :root:not([data-theme="light"]) .book-select,
   :root:not([data-theme="light"]) .local-note button,
   :root:not([data-theme="light"]) .icon-button,
@@ -1057,14 +1108,40 @@
     color: var(--ink);
   }
 
+  :root:not([data-theme="light"]) .study-top-controls {
+    color: var(--ink);
+  }
+
+  :root:not([data-theme="light"]) .study-tool-pill {
+    color: var(--muted);
+  }
+
   :root:not([data-theme="light"]) .answer-option:not(:disabled):hover,
   :root:not([data-theme="light"]) .quick-rating-btn:hover,
   :root:not([data-theme="light"]) .study-accent-pill:hover,
+  :root:not([data-theme="light"]) .study-tool-pill:hover,
   :root:not([data-theme="light"]) .book-select:hover,
   :root:not([data-theme="light"]) .book-select.active {
     background: #24352c;
     border-color: var(--green);
     color: var(--green-dark);
+  }
+
+  :root:not([data-theme="light"]) .study-tool-pill[aria-pressed="true"] {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+
+  :root:not([data-theme="light"])[data-focus-mode="true"],
+  :root:not([data-theme="light"])[data-focus-mode="true"] body {
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  :root:not([data-theme="light"])[data-focus-mode="true"] .study-page .question-card {
+    border-color: #2f453a;
+    box-shadow: var(--shadow-lg);
   }
 
   :root:not([data-theme="light"]) .answer-letter {
@@ -1472,7 +1549,8 @@
     color: var(--muted);
   }
 
-  :root:not([data-theme="light"]) [class*="tag"] {
+  :root:not([data-theme="light"]) .tag,
+  :root:not([data-theme="light"]) [class*="__tag"] {
     background: #223029;
     color: var(--muted);
   }

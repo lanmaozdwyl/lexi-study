@@ -9,6 +9,7 @@ import { isOfficialBookId } from "@/lib/official-catalog";
 import { formatCount } from "@/lib/study-data";
 import { bookTotalCount, catalogBooks, catalogBookWords, catalogWords } from "@/lib/study-catalog";
 import { useAccountSync } from "@/lib/account-sync";
+import { AnimatedNumber } from "./animated-number";
 import { PlanSettingsForm, PlanSummary } from "./study-plan";
 import { useStoredProgress } from "@/lib/study-progress";
 import { studyAction } from "@/lib/study-insights";
@@ -85,25 +86,25 @@ function DashboardContent() {
       </section>
 
       <section className="stat-grid" aria-label="学习概况">
-        <article className="stat-card stat-progress">
+        <article className="stat-card stat-progress lexi-enter lexi-delay-1">
           <div className="stat-top"><span>今日目标</span><span className="stat-icon green"><Target size={17} /></span></div>
-          <div className="stat-value">{stats.dailyDone}<small> / {progress.dailyGoal} 词</small></div>
+          <div className="stat-value"><AnimatedNumber value={stats.dailyDone} durationMs={450} /><small> / {progress.dailyGoal} 词</small></div>
           <div className="progress-track"><span style={{ width: dailyPercent + "%" }} /></div>
           <div className="stat-caption"><span>{dailyPercent}% 已完成</span><span>{dailyPercent === 100 ? "已达标" : `还差 ${Math.max(0, progress.dailyGoal - stats.dailyDone)} 词`}</span></div>
         </article>
-        <article className="stat-card">
+        <article className="stat-card lexi-enter lexi-delay-2">
           <div className="stat-top"><span>全部待复习</span><span className="stat-icon lavender"><RotateCcw size={17} /></span></div>
-          <div className="stat-value">{allDue}<small> 个词</small></div>
+          <div className="stat-value"><AnimatedNumber value={allDue} durationMs={450} /><small> 个词</small></div>
           <Link href={allDue ? "/study?mode=review-all" : "/stats"} className="stat-caption single">{allDue ? "跨词书复习" : "查看复习日历"} →</Link>
         </article>
-        <article className="stat-card">
+        <article className="stat-card lexi-enter lexi-delay-3">
           <div className="stat-top"><span>连续学习</span><span className="stat-icon peach"><Flame size={17} /></span></div>
-          <div className="stat-value">{stats.streak}<small> 天</small></div>
+          <div className="stat-value"><AnimatedNumber value={stats.streak} durationMs={450} /><small> 天</small></div>
           <p className="stat-caption single">稳定比突击更重要</p>
         </article>
-        <article className="stat-card">
+        <article className="stat-card lexi-enter lexi-delay-4">
           <div className="stat-top"><span>已经学过</span><span className="stat-icon blue"><BookOpen size={17} /></span></div>
-          <div className="stat-value">{formatCount(stats.learnedIds.length)}<small> 个词</small></div>
+          <div className="stat-value"><AnimatedNumber value={stats.learnedIds.length} formatter={formatCount} durationMs={520} /><small> 个词</small></div>
           <Link href="/stats" className="stat-caption single">查看学习统计 →</Link>
         </article>
       </section>
