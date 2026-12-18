@@ -3,6 +3,12 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-18 · M4 对标词灵基础能力补齐与 Cloudflare Pages 公网发布（提交 `f0f4f08` / 部署 `d669a858`）
+
+- **四线并行实现与联调**：在保持 0 元/月免费架构、8 本官方词书规模（`zk=1,601` 至 `gre=7,504`）与现有离线/同步协议不变的前提下，完成四项能力集成：（1）`/study` 多题型练习栏（`看句选义 / 例句填空 / 看中选英 / 听音辨义 / 极速刷词`）及错词本轮 `index + 3` 重测（`isRetry` 卡不重复调用 `recordAnswer`）；（2）`/wordbooks/import?mode=text` 文章/纯词单智能抽词建书，基于本地总词库还原词形并自动构造合规四选一词书；（3）`/vocab-test` 盲区词清单与一键收藏、历史自测记录及 PNG 战绩海报，`/stats` 52 周热力图与每日打卡分享卡，以及 `<head>` 纯 ES5 防闪烁脚本 + 顶栏深浅色切换；（4）接入 Tatoeba `eng_sentences.tsv.bz2` + `cmn_sentences.tsv.bz2` + `eng-cmn_links.tsv.bz2` 重建静态词库，达到 `43,823` 词条、`16,882` 句例句、**`10,249` 条中文译文**，补齐词根词缀助记与按账号隔离的个人笔记、可选“在线人声（失败自动回落本机朗读）”，并同步更新 `credits.txt` 与 `/privacy`。
+- **全量校验与隔离浏览器验收**：`tsc --noEmit --incremental false`、`npm run lint`（0 错 0 警告）、`npm test`（**308/308** 全过）、`npm run build`（`50/50`）、`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全通过；在独立本机端口 `42218`（已释放）通过 Chrome 159 全 6 套回归（`m4-upgrades-browser.mjs`、`product-foundation-browser.mjs`、`offline-study-browser.mjs`、`mobile-offline-browser.mjs`、`public-security-edge-browser.mjs`、`public-launch-pages-browser.mjs`）。
+- **Pages 发布与线上核查**：`npm run build:pages`（`LEXI_SUPPORT_CONTACT=lanmaowyl@163.com`）产出 **606** 个文件（最大 `catalog/books/official-toefl.json` **1.60 MiB** < 25 MiB），扫描零密钥、零邀请码、零 `/Users/` 路径；`npx wrangler pages dev`（端口 `42219` 已释放）12 路路由 HTTP 200 且通过 `product-foundation-browser.mjs` 与 `m4-upgrades-browser.mjs`。随后部署至 `cizhou`（`https://d669a858.cizhou-ag3.pages.dev` → `https://cizhou-ag3.pages.dev`），公网 `npm run check:public`、13 路路由 HTTP 200、`/api/health` 数据库 `ok`、`/privacy` 支持邮箱，以及无写入访客 Chrome 159 运行 `product-foundation-browser.mjs` 与 `m4-upgrades-browser.mjs` 均通过（蓝昴空间与 `main` 主仓库未改动）。
+
 ### 2026-12-17 · M3 P0+P1 基础体验升级与 Cloudflare Pages 公网发布（提交 `0f4c32c` / 部署 `73daf4a6`）
 
 - **产品升级内容**：在 `codex/integration-v0.18` 上完成 ECDICT + Tatoeba `357` 片区静态总词库与全站 `"搜索词汇"`（前缀、词形还原、中文反查、Damerau-Levenshtein 拼写容错与发音）、4 阶段 8 本官方千词书（`official-zk` `1,601` 词至 `official-gre` `7,504` 词，默认 `official-cet4`）、学习室发音/英美切换/例句内点词查词/自适应“不认识 & 太简单”评分、`/account#offline` 离线入口收口，以及 30 题 `/vocab-test` 自适应词汇量评估；并修复 `study-room.tsx` 类型传递、5 处 React Hooks lint、`lib/book-mastery.ts` 回退默认值、`lib/server/ai-service.ts` 官方词书磁盘加载及 `/privacy` 内联 `/wordbooks/credits.txt` 链接 44px 触控高度问题。

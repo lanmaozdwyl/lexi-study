@@ -1,5 +1,20 @@
 # 词舟项目交接
 
+## 0.18.0 · M4 对标词灵核心能力补齐（多题型/文章抽词/双语语料/盲区海报/深色模式/年度热力图） · 2026-12-18
+
+`codex/integration-v0.18`（功能提交 `f0f4f08`）保持 **0 元/月纯免费架构**（AI 接口保持关闭），已完成 M4 四条并行线的联调、本地与 Wrangler 验收并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `d669a858`，预览地址 https://d669a858.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main`）及原有本机预览端口均未改动。
+
+- **M4 上线新增能力**：
+  - **多题型小课与当轮重测**（[study-modes.ts](lib/study-modes.ts)、[study-mode-bar.tsx](components/study-mode-bar.tsx)、[study-room.tsx](components/study-room.tsx)）：支持“看句选义 / 例句填空（Cloze）/ 看中选英 / 听音辨义 / 极速刷词”切换与错词本轮第 `index + 3` 顺位重测（重测卡展示“本轮重测”标识且不重复写入 `recordAnswer`）。
+  - **粘贴文章/词单智能抽词建书**（[text-word-extractor.ts](lib/text-word-extractor.ts)、[smart-text-importer.tsx](components/smart-text-importer.tsx)、[wordbook-importer.tsx](components/wordbook-importer.tsx)）：保留原有默认 CSV/TSV 导入标签兼容，通过 `?mode=text`（书架“文章/词单建书”入口）提供段落与纯词单提取，经本地总词库还原词形、过滤停用词/已学词并自动生成符合导入校验的词条后一键成书。
+  - **测评闭环、全局深色模式与年度热力图**（[vocab-test.tsx](components/vocab-test.tsx)、[vocab-poster.ts](lib/vocab-poster.ts)、[theme.ts](lib/theme.ts)、[theme-dark.css](app/theme-dark.css)、[study-heatmap.tsx](components/study-heatmap.tsx)）：`/vocab-test` 产出盲区词清单（一键全部收藏到生词本）、保存最近 10 次记录并生成 Canvas PNG 战绩海报；`/stats` 接入 52 周年度学习热力图与每日打卡分享卡；`<head>` 注入纯 ES5 防闪烁脚本配合顶栏 `<ThemeToggle />` 与系统深色自动适配。
+  - **Tatoeba 中英例句、词根助记笔记与可选在线人声**（[build-dictionary.py](scripts/build-dictionary.py)、[word-morphology.ts](lib/word-morphology.ts)、[word-notes.ts](lib/word-notes.ts)、[word-enrichment.tsx](components/word-audio/word-enrichment.tsx)、[word-audio.ts](lib/word-audio.ts)、[credits.txt](public/wordbooks/credits.txt)、[privacy/page.tsx](app/privacy/page.tsx)）：基于 Tatoeba `eng_sentences.tsv.bz2` + `cmn_sentences.tsv.bz2` + `eng-cmn_links.tsv.bz2` 与原 `eng_sentences_CC0.tsv.bz2` 重建词库，`43,823` 词条中包含 `16,882` 句例句与 **`10,249` 条中文译文**；详情页与学习室作答后展示词根词缀拆解与按账号隔离的助记笔记；发音默认本机离线，显式切到“在线人声”后按 `dict.youdao.com` 试播并在失败/超时后自动回落本机朗读（隐私页已同步如实披露）。
+- **验证与公网核查结果**：
+  - `node node_modules/typescript/bin/tsc --noEmit --incremental false`、`npm run lint`（0 错 0 警告）、`npm test`（**308/308**，0 失败 0 跳过）、`npm run build`（`50/50`）、`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过；
+  - 隔离本机 Next 生产端口 `42218`（已释放）跑通全部 6 套 Chrome 159 回归：`tests/m4-upgrades-browser.mjs`、`tests/product-foundation-browser.mjs`、`tests/offline-study-browser.mjs`、`tests/mobile-offline-browser.mjs`、`tests/public-security-edge-browser.mjs`、`tests/public-launch-pages-browser.mjs`；
+  - `npm run build:pages`（注入公开联系邮箱 `lanmaowyl@163.com`）产出 **606** 个文件（最大单文件 `catalog/books/official-toefl.json` **1.60 MiB** < 25 MiB），扫描零密钥/邀请码/本机路径泄露；`npx wrangler pages dev`（端口 `42219` 已释放）12 路核心路由 HTTP 200 且通过 `product-foundation-browser.mjs` 与 `m4-upgrades-browser.mjs`；
+  - 公网 `https://cizhou-ag3.pages.dev` 实测通过：`npm run check:public`、13 路静态与动态路由 HTTP 200、`/api/health` 返回 `{"status":"ok","database":"ok"}`、`/privacy` 含公开支持邮箱，只读访客 Chrome 159 运行 `LEXI_PUBLIC_READONLY=1 node tests/product-foundation-browser.mjs` 与 `tests/m4-upgrades-browser.mjs` 均通过。
+
 ## 0.18.0 · P0+P1 基础体验升级与公网发布（ECDICT 总词库 / 八阶段千词书 / 句内查词 / 词汇量测试） · 2026-12-17
 
 `codex/integration-v0.18`（功能提交 `0f4c32c`，并附带随后收口补交的公网回归等待条件与文档提交）已构建并发布至独立 Cloudflare Pages 项目 `cizhou`（部署 ID `73daf4a6`，预览地址 https://73daf4a6.cizhou-ag3.pages.dev ，正式生产地址 https://cizhou-ag3.pages.dev ）。蓝昴空间、主仓库 `/Users/lanmao/Documents/Codex/xingchi/lexi-study`（`main`）及原有本机预览端口 `42205`（`PID 17967`）均未做任何改动。
