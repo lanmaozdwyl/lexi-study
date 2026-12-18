@@ -5,6 +5,7 @@ export type WordItem = {
   partOfSpeech: string;
   meaning: string;
   context: string;
+  contextZh?: string;
   prompt: string;
   choices: string[];
   answerIndex: number;

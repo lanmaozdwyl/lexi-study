@@ -842,3 +842,5 @@ button:disabled { cursor: default; }
 @media (max-width: 660px) {
   .landing-steps { grid-template-columns: 1fr; gap: 8px; }
 }
+
+@import "./theme-dark.css";

@@ -14,6 +14,7 @@ import { BookMasteryList } from "./book-mastery/book-mastery-list";
 import { DueGroup } from "./due-breakdown/due-group";
 import { usePracticeOwner } from "./focus-practice/session";
 import { SpellingRecords } from "./spelling-records";
+import { StudyHeatmap } from "./study-heatmap";
 import styles from "./study-stats.module.css";
 
 export function StudyStats() {
@@ -181,6 +182,8 @@ function Report({ progress }: { progress: StudyProgress }) {
           </div>
         </section>
       </div>
+
+      <StudyHeatmap progress={progress} />
 
       <SpellingRecords progress={progress} />
 

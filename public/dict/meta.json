@@ -2,10 +2,12 @@
   "entries": 43823,
   "forms": 39538,
   "zhGlossPairs": 113587,
-  "examples": 14171,
+  "examples": 16882,
+  "translatedExamples": 10249,
   "books": 8,
   "sources": {
     "dictionary": "ECDICT (MIT License)",
-    "examples": "Tatoeba English CC0"
+    "examples": "Tatoeba English (CC0 & CC BY 2.0 FR)",
+    "exampleTranslations": "Tatoeba Mandarin (CC BY 2.0 FR)"
   }
 }

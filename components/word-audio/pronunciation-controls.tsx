@@ -1,8 +1,20 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AudioLines, ListMusic, RotateCcw, Square, Volume2 } from "lucide-react";
-import { localEnglish, matchesAccent, selectVoice, speakLocal, type Accent, type PlaybackState } from "@/lib/word-audio";
+import {
+  localEnglish,
+  matchesAccent,
+  playWordWithFallback,
+  readAudioSource,
+  saveAudioSource,
+  selectVoice,
+  speakLocal,
+  subscribeAudioSource,
+  type Accent,
+  type AudioSource,
+  type PlaybackState,
+} from "@/lib/word-audio";
 import styles from "./pronunciation-controls.module.css";
 
 type Voices = { state: "loading" | "unsupported" | "ready"; list: SpeechSynthesisVoice[] };
@@ -48,6 +60,10 @@ function useLocalVoices() {
 }
 
 const accents = { "en-US": "美式", "en-GB": "英式" } as const;
+const sources: readonly { id: AudioSource; label: string }[] = [
+  { id: "local", label: "本机离线" },
+  { id: "online", label: "在线人声" },
+];
 const rates = [0.6, 0.8, 1, 1.2, 1.5];
 
 export function useVoiceSettings(locale?: string | null, speed?: string | null) {
@@ -60,12 +76,20 @@ export function PronunciationControls({ word, sentence, round, settings, onWordP
   const { voices, refresh } = useLocalVoices();
   const localSettings = useVoiceSettings();
   const { accent, setAccent, rate, setRate } = settings ?? localSettings;
+  const source = useSyncExternalStore<AudioSource>(subscribeAudioSource, readAudioSource, () => "local");
+
+  function changeSource(next: AudioSource) {
+    saveAudioSource(next);
+  }
+
   const voice = selectVoice(voices.list, accent);
   const choices = (Object.keys(accents) as Accent[]).map(id => ({
     id, name: accents[id], available: voices.list.some(item => matchesAccent(item, id)),
   }));
   const missing = choices.filter(item => !item.available).map(item => item.name);
-  const message = voices.state === "loading" ? "正在读取设备语音…"
+  const message = source === "online"
+    ? ""
+    : voices.state === "loading" ? "正在读取设备语音…"
     : voices.state === "unsupported" ? "浏览器不支持语音朗读。请换用支持本机朗读的浏览器。"
     : !voice ? "未找到本机英语语音。请稍候或在系统设置中安装英语语音，再重新检测。"
     : missing.length ? `本机缺少${missing.join("和")}语音。当前使用 ${voice.lang}。` : "";
@@ -74,33 +98,69 @@ export function PronunciationControls({ word, sentence, round, settings, onWordP
     <section className={styles.audio} aria-label="发音设置与播放">
       <div className={styles.heading}>
         <h2><AudioLines size={18} aria-hidden />听发音</h2>
-        {voice && <span>本机 · {voice.name}</span>}
+        {source === "online"
+          ? <span>在线人声 · {accents[accent]}</span>
+          : voice && <span>本机 · {voice.name}</span>}
       </div>
       <div className={styles.settings}>
+        <div className={styles.sources} role="group" aria-label="发音来源">
+          {sources.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={source === id}
+              onClick={() => changeSource(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className={styles.accents} role="group" aria-label="英语口音">
           {choices.map(({ id, name, available }) => (
-            <button key={id} type="button" aria-pressed={!!voice && matchesAccent(voice, id)}
-              disabled={!available} onClick={() => setAccent(id)}>{name}</button>
+            <button
+              key={id}
+              type="button"
+              aria-pressed={source === "online" ? accent === id : (!!voice && matchesAccent(voice, id))}
+              disabled={source === "local" && !available}
+              onClick={() => setAccent(id)}
+            >
+              {name}
+            </button>
           ))}
         </div>
         <label>语速
-          <select value={rate} disabled={!voice} onChange={event => setRate(Number(event.target.value))}>
+          <select
+            value={rate}
+            disabled={source === "local" && !voice}
+            onChange={event => setRate(Number(event.target.value))}
+          >
             {rates.map(value => <option key={value} value={value}>{value}×</option>)}
           </select>
         </label>
       </div>
       {message && <p role="status" className={styles.message}>{message}</p>}
-      {!voice && voices.state === "ready" && (
+      {source === "local" && !voice && voices.state === "ready" && (
         <button className={styles.retry} type="button" onClick={refresh}>重新检测</button>
       )}
-      <Playback key={JSON.stringify([word, sentence, round])} word={word} sentence={sentence} voice={voice}
-        rate={rate} onWordPlayed={onWordPlayed} refresh={refresh} />
+      <Playback
+        key={JSON.stringify([word, sentence, round])}
+        word={word}
+        sentence={sentence}
+        voice={voice}
+        accent={accent}
+        source={source}
+        rate={rate}
+        onWordPlayed={onWordPlayed}
+        refresh={refresh}
+      />
     </section>
   );
 }
 
-function Playback({ word, sentence, voice, rate, onWordPlayed, refresh }: PronunciationProps & {
+function Playback({ word, sentence, voice, accent, source, rate, onWordPlayed, refresh }: PronunciationProps & {
   voice?: SpeechSynthesisVoice;
+  accent: Accent;
+  source: AudioSource;
   rate: number;
   refresh: () => void;
 }) {
@@ -109,6 +169,9 @@ function Playback({ word, sentence, voice, rate, onWordPlayed, refresh }: Pronun
   const stop = useRef<() => void>(undefined);
   const playing = state === "speaking" || state === "starting";
   const label = last === "sentence" ? "例句" : "单词";
+  const canPlayWord = Boolean(word.trim()) && (source === "online" || Boolean(voice));
+  const canPlaySentence = Boolean(sentence) && Boolean(voice);
+  const canReplay = last === "sentence" ? canPlaySentence : last === "word" ? canPlayWord : false;
   const status = state === "error" ? "朗读失败。请检查本机语音和播放权限，再重试。"
     : state === "starting" ? "正在准备朗读…"
     : state === "speaking" ? `正在朗读${label}…`
@@ -126,15 +189,23 @@ function Playback({ word, sentence, voice, rate, onWordPlayed, refresh }: Pronun
       document.removeEventListener("visibilitychange", onVisibility);
       cancel();
     };
-  }, [voice?.voiceURI, voice?.lang, voice?.name, rate]);
+  }, [voice?.voiceURI, voice?.lang, voice?.name, accent, source, rate]);
 
   function play(target: Target) {
-    const text = target === "word" ? word : sentence;
-    if (!voice || !text) return;
+    if (target === "word") {
+      if (!canPlayWord) return;
+      setLast(target);
+      stop.current = playWordWithFallback(word, accent, rate, voice, source, next => {
+        setState(next);
+        if (next === "ended") onWordPlayed?.();
+        if (next === "error") refresh();
+      });
+      return;
+    }
+    if (!voice || !sentence) return;
     setLast(target);
-    stop.current = speakLocal(text, voice, rate, next => {
+    stop.current = speakLocal(sentence, voice, rate, next => {
       setState(next);
-      if (next === "ended" && target === "word") onWordPlayed?.();
       if (next === "error") refresh();
     });
   }
@@ -142,22 +213,24 @@ function Playback({ word, sentence, voice, rate, onWordPlayed, refresh }: Pronun
   return (
     <>
       <div className={styles.play}>
-        <button type="button" disabled={!voice} onClick={() => play("word")}>
+        <button type="button" disabled={!canPlayWord} onClick={() => play("word")}>
           <Volume2 size={17} aria-hidden />朗读单词
         </button>
-        {sentence && <button type="button" disabled={!voice} onClick={() => play("sentence")}>
+        {sentence && <button type="button" disabled={!canPlaySentence} onClick={() => play("sentence")}>
           <ListMusic size={17} aria-hidden />朗读例句
         </button>}
       </div>
       <div className={styles.actions}>
-        <button type="button" disabled={!voice || !last} onClick={() => last && play(last)}>
+        <button type="button" disabled={!canReplay} onClick={() => last && play(last)}>
           <RotateCcw size={15} aria-hidden />重播
         </button>
         <button type="button" disabled={!playing} onClick={() => stop.current?.()}>
           <Square size={14} aria-hidden />停止
         </button>
       </div>
-      <p className={styles.feedback} role="status">{status || (voice && "只使用本机语音")}</p>
+      <p className={styles.feedback} role="status">
+        {status || (source === "online" ? "单词优先使用在线人声，失败自动回退本机" : voice && "只使用本机语音")}
+      </p>
     </>
   );
 }

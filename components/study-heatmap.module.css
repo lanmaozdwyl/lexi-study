@@ -1,0 +1,281 @@
+.panel {
+  min-width: 0;
+  padding: 24px;
+  margin-bottom: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.titleBlock h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.titleBlock h2 svg {
+  color: var(--green);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kpiCard {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  display: grid;
+  gap: 4px;
+}
+
+.kpiCard span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.kpiCard strong {
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.kpiCard small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.scrollWrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.board {
+  width: max-content;
+  display: grid;
+  gap: 4px;
+}
+
+.monthRow {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+
+.daySpacer {
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.monthLabel {
+  width: 12px;
+  flex-shrink: 0;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.gridArea {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.weekdayCol {
+  width: 18px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  gap: 3px;
+}
+
+.weekdayCol span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 2px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.grid {
+  display: flex;
+  gap: 3px;
+}
+
+.weekCol {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  gap: 3px;
+}
+
+.cell {
+  width: 12px;
+  height: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid rgba(28, 107, 77, 0.08);
+  border-radius: 3px;
+  background: var(--hm-0, #edf2ed);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cell[data-level="1"] {
+  background: var(--hm-1, #c4e4ce);
+}
+
+.cell[data-level="2"] {
+  background: var(--hm-2, #7ec59a);
+}
+
+.cell[data-level="3"] {
+  background: var(--hm-3, #3c9969);
+}
+
+.cell[data-level="4"] {
+  background: var(--hm-4, #155e42);
+}
+
+.cell[data-future="true"] {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.cell:not(:disabled):hover {
+  transform: scale(1.15);
+}
+
+.cell[aria-pressed="true"]:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.readout {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid rgba(28, 107, 77, 0.08);
+  background: var(--hm-0, #edf2ed);
+}
+
+.legend i[data-level="1"] {
+  background: var(--hm-1, #c4e4ce);
+}
+
+.legend i[data-level="2"] {
+  background: var(--hm-2, #7ec59a);
+}
+
+.legend i[data-level="3"] {
+  background: var(--hm-3, #3c9969);
+}
+
+.legend i[data-level="4"] {
+  background: var(--hm-4, #155e42);
+}
+
+.posterPreview {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--page);
+  display: grid;
+  gap: 12px;
+}
+
+.posterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.posterHead span {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.posterImg {
+  width: min(440px, 100%);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 26px rgba(18, 42, 31, 0.14);
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpiCard strong {
+    font-size: 20px;
+  }
+}

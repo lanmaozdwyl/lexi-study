@@ -1,0 +1,258 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.modes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.modeBtn {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.modeBtn:not(:disabled):hover {
+  border-color: var(--green);
+  color: var(--ink);
+  background: var(--green-soft);
+}
+
+.modeBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.modeBtnActive {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.modeBtnActive:disabled {
+  opacity: 0.92;
+}
+
+.requeueToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 4px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.requeueToggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+/* Study room mode extensions */
+.kicker {
+  flex-wrap: wrap;
+}
+
+.kicker :global(.retry-badge) {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.clozeSentenceWrap :global(.cloze-sentence) {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.clozeFallback {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.meaningSub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.listenHeroBtn {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.flashWrap :global(.flash-actions) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.flashBtn {
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.flashBtn:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.flashBtnAgain {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.flashBtnGood {
+  border-color: var(--green);
+  background: var(--paper);
+  color: var(--green-dark);
+}
+
+.flashBtnEasy {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.flashBtnEasy:hover {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.flashMeaningReveal {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.flashMeaningReveal span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.flashMeaningReveal strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.finishRetryNote {
+  margin: 0 0 14px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.contextZh {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.enrichmentWrap {
+  margin-top: 14px;
+  min-width: 0;
+}
+
+@media (max-width: 620px) {
+  .bar {
+    gap: 5px 8px;
+    margin-bottom: 8px;
+    padding: 6px 8px;
+  }
+
+  .modes {
+    gap: 4px;
+  }
+
+  .modeBtn {
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .requeueToggle {
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  .clozeSentenceWrap :global(.cloze-sentence) {
+    font-size: 13px;
+  }
+
+  .flashWrap :global(.flash-actions) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

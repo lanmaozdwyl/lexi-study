@@ -34,9 +34,34 @@ export type VocabAnswer = {
   band: number;
   wordId: string;
   word: string;
+  meaning?: string;
+  phonetic?: string;
+  pos?: string;
   correct: boolean;
   unknown?: boolean;
 };
+
+export type VocabBlindSpot = {
+  wordId: string;
+  word: string;
+  meaning: string;
+  phonetic: string;
+  pos: string;
+  band: number;
+  unknown: boolean;
+};
+
+export type VocabTestHistoryEntry = {
+  at: string;
+  estimatedVocab: number;
+  levelLabel: string;
+  recommendedBookId: string;
+  recommendedBookName: string;
+  blindSpotCount: number;
+};
+
+export const VOCAB_HISTORY_KEY = "lexi-vocab-test-history-v1";
+const VOCAB_HISTORY_MAX = 10;
 
 export type ExamCoverage = {
   bookId: string;
@@ -226,4 +251,80 @@ export function estimateVocabResult(answers: VocabAnswer[], pool?: VocabTestPool
     recommendedBook,
     coverages,
   };
+}
+
+export function extractBlindSpots(answers: VocabAnswer[], pool?: VocabTestPool): VocabBlindSpot[] {
+  const poolIndex = new Map<string, { word: VocabPoolWord; band: number }>();
+  if (pool) {
+    for (const band of pool.bands) {
+      for (const word of band.words) {
+        poolIndex.set(word.id, { word, band: band.band });
+      }
+    }
+  }
+
+  const seen = new Set<string>();
+  const spots: VocabBlindSpot[] = [];
+
+  for (const ans of answers) {
+    if (ans.correct && !ans.unknown) continue;
+    if (seen.has(ans.wordId)) continue;
+    seen.add(ans.wordId);
+
+    const fromPool = poolIndex.get(ans.wordId);
+    spots.push({
+      wordId: ans.wordId,
+      word: ans.word || fromPool?.word.word || "",
+      meaning: ans.meaning || fromPool?.word.meaning || "",
+      phonetic: ans.phonetic || fromPool?.word.phonetic || "",
+      pos: ans.pos || fromPool?.word.pos || "",
+      band: Number.isFinite(ans.band) ? ans.band : (fromPool?.band ?? 0),
+      unknown: Boolean(ans.unknown),
+    });
+  }
+
+  spots.sort((a, b) => a.band - b.band);
+  return spots;
+}
+
+function isValidHistoryEntry(value: unknown): value is VocabTestHistoryEntry {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.at === "string" &&
+    typeof item.estimatedVocab === "number" &&
+    Number.isFinite(item.estimatedVocab) &&
+    typeof item.levelLabel === "string" &&
+    typeof item.recommendedBookId === "string" &&
+    typeof item.recommendedBookName === "string" &&
+    typeof item.blindSpotCount === "number" &&
+    Number.isFinite(item.blindSpotCount)
+  );
+}
+
+export function readVocabHistory(): VocabTestHistoryEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(VOCAB_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidHistoryEntry).slice(0, VOCAB_HISTORY_MAX);
+  } catch {
+    return [];
+  }
+}
+
+export function saveVocabHistory(entry: VocabTestHistoryEntry): VocabTestHistoryEntry[] {
+  const current = readVocabHistory();
+  const next = [entry, ...current].slice(0, VOCAB_HISTORY_MAX);
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(VOCAB_HISTORY_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event("lexi-vocab-history-change"));
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }
+  return next;
 }

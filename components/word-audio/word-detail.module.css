@@ -15,7 +15,7 @@
 .meaning { font-size: 19px; font-weight: 650; margin-top: 20px; }
 .meaning span { display: inline; color: var(--green); font-size: 14px; font-weight: 500; margin-right: 12px; }
 .page h2 { display: flex; align-items: center; gap: 8px; color: var(--green-dark); font-size: 15px; font-weight: 700; }
-.example blockquote { margin: 12px 0 25px; padding: 16px 18px; font: 20px/1.65 Georgia, serif; color: #203d32; background: #f2f7ef; border-radius: 12px; }
+.example blockquote { margin: 12px 0 8px; padding: 16px 18px; font: 20px/1.65 Georgia, serif; color: #203d32; background: #f2f7ef; border-radius: 12px; }
 .example mark { font-weight: bold; color: #185537; background: linear-gradient(transparent 65%, var(--mint) 65%); }
 .explanation { color: #495e53; margin-top: 9px; font-size: 15px; line-height: 1.85; }
 .side { align-self: start; display: grid; min-width: 0; gap: 16px; }
@@ -51,5 +51,6 @@ button.back { cursor: pointer; }
 .formsRow { display: flex; flex-wrap: wrap; gap: 8px; }
 .formChip { padding: 4px 10px; border-radius: 8px; background: #f6f8f5; border: 1px solid #e6ece6; font-size: 12px; color: #3d5246; }
 .exampleItem { display: grid; gap: 6px; margin-bottom: 14px; }
+.exampleZh { margin: 0 0 2px; font-size: 14px; line-height: 1.65; color: #465d50; }
 .exampleSource { font-size: 12px; color: #677b6f; }
 .exampleSource a { color: #2c6e4e; text-decoration: underline; text-underline-offset: 2px; }

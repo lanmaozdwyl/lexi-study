@@ -6,8 +6,19 @@ import { InteractiveSentence } from "./inline-word-lookup";
 import { StudyWordTools } from "./word-tools";
 import { RecallPractice } from "./recall-practice";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { StudyModeBar } from "./study-mode-bar";
+import modeStyles from "./study-mode-bar.module.css";
+import {
+  buildEnglishOptions,
+  insertRequeueItem,
+  maskWordInSentence,
+  REQUEUE_STORAGE_KEY,
+  STUDY_EXERCISE_MODES,
+  STUDY_MODE_STORAGE_KEY,
+  type StudyExerciseMode,
+} from "@/lib/study-modes";
 import type { WordItem } from "@/lib/study-data";
 import { isOfficialBookId, isOfficialWordId } from "@/lib/official-catalog";
 import { useEnsureOfficialWords, useOfficialBook } from "@/lib/official-books-client";
@@ -15,19 +26,44 @@ import { catalogWords, catalogBooks, catalogBookWords, getLoadedOfficialWord, ge
 import { dueWords } from "@/lib/study-planner";
 import { getStudyQueue, type ReviewRating, type StudyMode, type StudyProgress } from "@/lib/study-engine";
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
-import { localEnglish, selectVoice, speakLocal, type Accent } from "@/lib/word-audio";
+import {
+  localEnglish,
+  playWordWithFallback,
+  readAudioSource,
+  saveAudioSource,
+  selectVoice,
+  speakLocal,
+  subscribeAudioSource,
+  type Accent,
+  type AudioSource,
+} from "@/lib/word-audio";
+import { WordEnrichment } from "./word-audio/word-enrichment";
 import { useAccountSync } from "@/lib/account-sync";
 
 const subscribe = () => () => {};
 const AUTO_SPEAK_KEY = "lexi-auto-speak-v1";
 const ACCENT_KEY = "lexi-study-accent-v1";
 const modeLabels = { learn: "今日学习", review: "到期复习", "review-all": "到期复习", extra: "新词加练", mistakes: "错题巩固" };
+const kickerLabels: Record<StudyExerciseMode, string> = {
+  context: "语境猜词",
+  cloze: "例句填空",
+  "zh-to-en": "看中选英",
+  listen: "听音辨义",
+  flash: "极速刷词",
+};
+type QueueEntry = { word: WordItem; isRetry?: boolean };
 
-function playStudyWord(text: string, accent: Accent) {
+function playStudyWord(text: string, accent: Accent, source: AudioSource = "local") {
   try {
-    const engine = window.speechSynthesis;
+    const engine = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    const voice = engine && typeof engine.getVoices === "function"
+      ? selectVoice(localEnglish(engine.getVoices()), accent)
+      : undefined;
+    if (source === "online") {
+      playWordWithFallback(text, accent, 1, voice, "online", () => {});
+      return;
+    }
     if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
-    const voice = selectVoice(localEnglish(engine.getVoices()), accent);
     if (voice) {
       speakLocal(text, voice, 1, () => {});
     } else {
@@ -120,17 +156,40 @@ function StudySession({
   onNextRound: () => void;
 }) {
   // Freeze this round's queue: saving an answer must not remove the current card.
-  const [queue] = useState<WordItem[]>(() =>
-    initialWordId
+  const [queue, setQueue] = useState<QueueEntry[]>(() =>
+    (initialWordId
       ? catalogWords(initialProgress, false).filter((word) => word.id === initialWordId)
-      : getStudyQueue(initialProgress, mode),
+      : getStudyQueue(initialProgress, mode)
+    ).map((word) => ({ word })),
   );
+  const [exerciseMode, setExerciseMode] = useState<StudyExerciseMode>(() => {
+    try {
+      const saved = window.localStorage.getItem(STUDY_MODE_STORAGE_KEY);
+      if (STUDY_EXERCISE_MODES.some((item) => item.id === saved)) {
+        return saved as StudyExerciseMode;
+      }
+    } catch {
+      // Ignore private storage limitations
+    }
+    return "context";
+  });
+  const [requeueEnabled, setRequeueEnabled] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(REQUEUE_STORAGE_KEY);
+      if (saved === "0" || saved === "false") return false;
+      if (saved === "1" || saved === "true") return true;
+    } catch {
+      // Ignore private storage limitations
+    }
+    return true;
+  });
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [ratingUsed, setRatingUsed] = useState<ReviewRating | null>(null);
   const [recalling, setRecalling] = useState(false);
   const [finished, setFinished] = useState(false);
   const [answers, setAnswers] = useState<{ word: WordItem; correct: boolean }[]>([]);
+  const [retriedPassed, setRetriedPassed] = useState(0);
   const [dueAt, setDueAt] = useState("");
   const [stability, setStability] = useState<number | undefined>(undefined);
   const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
@@ -147,9 +206,12 @@ function StudySession({
       return "en-US";
     }
   });
+  const audioSource = useSyncExternalStore(subscribeAudioSource, readAudioSource, () => "local" as AudioSource);
 
   const locked = useRef(false);
-  const word = queue[index];
+  const currentItem = queue[index];
+  const word = currentItem?.word;
+  const isRetryCard = currentItem?.isRetry === true;
   const resolved = selected !== null;
   const correct = selected === word?.answerIndex;
   const books = catalogBooks(initialProgress);
@@ -160,12 +222,39 @@ function StudySession({
   const correctCount = answers.filter((answer) => answer.correct).length;
   const wrongAnswers = answers.filter((answer) => !answer.correct);
 
-  const unavailable = !!word && !catalogWords(initialProgress, false).some((item) => item.id === word.id);
+  const englishPool = useMemo(() => catalogWords(initialProgress, false), [initialProgress]);
+  const englishOptions = useMemo(
+    () => (word ? buildEnglishOptions(word, englishPool) : []),
+    [word, englishPool],
+  );
+  const unavailable = !!word && !englishPool.some((item) => item.id === word.id);
+  const clozeState = word && exerciseMode === "cloze" ? maskWordInSentence(word.context, word.word) : null;
 
   useEffect(() => {
-    if (!word || !autoSpeak || finished || resolved) return;
-    playStudyWord(word.word, accent);
-  }, [word, autoSpeak, accent, finished, resolved]);
+    if (!word || finished || resolved) return;
+    if (exerciseMode === "zh-to-en") return;
+    if (!autoSpeak && exerciseMode !== "listen") return;
+    playStudyWord(word.word, accent, audioSource);
+  }, [word, autoSpeak, exerciseMode, accent, audioSource, finished, resolved]);
+
+  const handleExerciseModeChange = (nextMode: StudyExerciseMode) => {
+    if (resolved) return;
+    setExerciseMode(nextMode);
+    try {
+      window.localStorage.setItem(STUDY_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore private storage limitations
+    }
+  };
+
+  const handleRequeueChange = (enabled: boolean) => {
+    setRequeueEnabled(enabled);
+    try {
+      window.localStorage.setItem(REQUEUE_STORAGE_KEY, enabled ? "1" : "0");
+    } catch {
+      // Ignore private storage limitations
+    }
+  };
 
   const toggleAutoSpeak = () => {
     const nextVal = !autoSpeak;
@@ -175,7 +264,7 @@ function StudySession({
     } catch {
       // Ignore private storage limitations
     }
-    if (nextVal && word) playStudyWord(word.word, accent);
+    if (nextVal && word && (exerciseMode !== "zh-to-en" || resolved)) playStudyWord(word.word, accent, audioSource);
   };
 
   const toggleAccent = () => {
@@ -186,7 +275,13 @@ function StudySession({
     } catch {
       // Ignore
     }
-    if (word) playStudyWord(word.word, nextAcc);
+    if (word && (exerciseMode !== "zh-to-en" || resolved)) playStudyWord(word.word, nextAcc, audioSource);
+  };
+
+  const toggleAudioSource = () => {
+    const nextSource: AudioSource = audioSource === "online" ? "local" : "online";
+    saveAudioSource(nextSource);
+    if (word && (exerciseMode !== "zh-to-en" || resolved)) playStudyWord(word.word, accent, nextSource);
   };
 
   const choose = useCallback(
@@ -194,14 +289,25 @@ function StudySession({
       if (locked.current || !word || finished || unavailable) return;
       locked.current = true;
       const isCorrect = answerIndex === word.answerIndex;
+      setRatingUsed(rating ?? (isCorrect ? "good" : "again"));
+      setSelected(answerIndex);
+
+      if (isRetryCard) {
+        if (isCorrect) {
+          setRetriedPassed((count) => count + 1);
+        }
+        return;
+      }
+
       const saved = recordAnswer(word.id, answerIndex, rating);
       setDueAt(saved?.dueAt ?? "");
       setStability(saved?.stability);
-      setRatingUsed(rating ?? (isCorrect ? "good" : "again"));
-      setSelected(answerIndex);
       setAnswers((current) => [...current, { word, correct: isCorrect }]);
+      if (!isCorrect && requeueEnabled && !initialWordId) {
+        setQueue((current) => insertRequeueItem(current, index, word, 1));
+      }
     },
-    [word, finished, unavailable],
+    [word, finished, unavailable, isRetryCard, requeueEnabled, initialWordId, index],
   );
 
   const next = useCallback(() => {
@@ -233,18 +339,51 @@ function StudySession({
       ) {
         return;
       }
-      if (!resolved && /^[1-4]$/.test(event.key) && word) {
+      if (!resolved && word) {
+        if (exerciseMode === "flash") {
+          if (event.key === "1" || event.key === "5") {
+            event.preventDefault();
+            choose((word.answerIndex + 1) % 4, "again");
+            return;
+          }
+          if (event.key === "2") {
+            event.preventDefault();
+            choose(word.answerIndex, "hard");
+            return;
+          }
+          if (event.key === "3") {
+            event.preventDefault();
+            choose(word.answerIndex, "good");
+            return;
+          }
+          if (event.key === "4") {
+            return;
+          }
+        } else if (/^[1-4]$/.test(event.key)) {
+          event.preventDefault();
+          if (exerciseMode === "cloze" || exerciseMode === "zh-to-en") {
+            const option = englishOptions[Number(event.key) - 1];
+            if (option) choose(option.choiceIndex);
+          } else {
+            choose(choiceOrder(word.id)[Number(event.key) - 1]);
+          }
+          return;
+        } else if (event.key === "5") {
+          event.preventDefault();
+          choose((word.answerIndex + 1) % 4, "again");
+          return;
+        }
+
+        if (event.key.toLowerCase() === "e") {
+          event.preventDefault();
+          choose(word.answerIndex, "easy");
+          return;
+        }
+      }
+
+      if (event.key.toLowerCase() === "r" && word && (exerciseMode !== "zh-to-en" || resolved)) {
         event.preventDefault();
-        choose(choiceOrder(word.id)[Number(event.key) - 1]);
-      } else if (!resolved && event.key === "5" && word) {
-        event.preventDefault();
-        choose((word.answerIndex + 1) % 4, "again");
-      } else if (!resolved && event.key.toLowerCase() === "e" && word) {
-        event.preventDefault();
-        choose(word.answerIndex, "easy");
-      } else if (event.key.toLowerCase() === "r" && word) {
-        event.preventDefault();
-        playStudyWord(word.word, accent);
+        playStudyWord(word.word, accent, audioSource);
       } else if (resolved && event.key === "Enter") {
         event.preventDefault();
         next();
@@ -252,7 +391,7 @@ function StudySession({
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [choose, next, resolved, finished, word, accent]);
+  }, [choose, next, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
 
   if (unavailable || (initialWordId && !word)) {
     return (
@@ -331,8 +470,11 @@ function StudySession({
           <div className="finish-stats">
             <span><strong>{answers.length}</strong>完成练习</span>
             <span><strong>{correctCount}</strong>回答正确</span>
-            <span><strong>{Math.round((correctCount / answers.length) * 100)}%</strong>本轮正确率</span>
+            <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>本轮正确率</span>
           </div>
+          {retriedPassed > 0 && (
+            <p className={modeStyles.finishRetryNote}>本轮重测巩固通过 {retriedPassed} 词</p>
+          )}
           {wrongAnswers.length > 0 && (
             <div className="session-mistakes">
               <span>待巩固</span>
@@ -386,6 +528,14 @@ function StudySession({
         </details>
       </div>
 
+      <StudyModeBar
+        mode={exerciseMode}
+        onModeChange={handleExerciseModeChange}
+        requeueEnabled={requeueEnabled}
+        onRequeueChange={handleRequeueChange}
+        disabled={resolved}
+      />
+
       <div className="study-progress-row">
         <span>第 {index + 1} 题</span>
         <div className="study-progress-track">
@@ -394,70 +544,229 @@ function StudySession({
         <span>{index + 1} / {queue.length}</span>
       </div>
 
-      <section className="question-card" aria-label={`练习 ${word.word}`}>
-        <div className="question-kicker"><span className="question-dot" />语境猜词</div>
+      <section
+        className="question-card"
+        aria-label={resolved || exerciseMode === "context" || exerciseMode === "flash" ? `练习 ${word.word}` : "词汇练习题目"}
+      >
+        <div className={`question-kicker ${modeStyles.kicker}`}>
+          <span className="question-dot" />
+          {kickerLabels[exerciseMode]}
+          {isRetryCard && <span className="retry-badge">本轮重测</span>}
+        </div>
         <div className="word-display">
-          <span className="word-label">目标词</span>
-          <h1>{word.word}</h1>
+          <span className="word-label">
+            {resolved || exerciseMode === "context" || exerciseMode === "flash"
+              ? "目标词"
+              : exerciseMode === "cloze"
+                ? "例句填空"
+                : exerciseMode === "zh-to-en"
+                  ? "中文释义"
+                  : "听音辨义"}
+          </span>
+          <h1>
+            {resolved || exerciseMode === "context" || exerciseMode === "flash"
+              ? word.word
+              : exerciseMode === "cloze"
+                ? "______"
+                : exerciseMode === "zh-to-en"
+                  ? word.meaning
+                  : "请听发音辨词"}
+          </h1>
+          {exerciseMode === "zh-to-en" && resolved && (
+            <p className={modeStyles.meaningSub}>{word.meaning}</p>
+          )}
           <div className="word-meta">
-            <span>{word.phonetic || "暂无音标"}</span>
+            <span>
+              {resolved || exerciseMode === "context" || exerciseMode === "flash"
+                ? word.phonetic || "暂无音标"
+                : exerciseMode === "cloze"
+                  ? "拼写与语境匹配"
+                  : exerciseMode === "zh-to-en"
+                    ? "选择匹配英文"
+                    : "先听发音再选释义"}
+            </span>
             <span>{word.partOfSpeech || "核心义"}</span>
           </div>
-          <div className="study-audio-bar">
-            <button
-              type="button"
-              className="study-audio-btn"
-              onClick={() => playStudyWord(word.word, accent)}
-              aria-label={`朗读 ${word.word}`}
-            >
-              <Volume2 size={15} aria-hidden />朗读发音 (R)
-            </button>
-            <button
-              type="button"
-              className="study-accent-pill"
-              onClick={toggleAccent}
-              aria-label="切换英美发音"
-            >
-              {accent === "en-GB" ? "英式" : "美式"}
-            </button>
-            <label className="study-autospeak">
-              <input type="checkbox" checked={autoSpeak} onChange={toggleAutoSpeak} />
-              <span>自动发音</span>
-            </label>
-          </div>
-        </div>
-
-        <StudyWordTools word={word} book={source} progress={initialProgress} resolved={resolved} />
-
-        <div className="sentence-box">
-          <span className="sentence-label">读句子，找线索</span>
-          <InteractiveSentence text={word.context} targetWord={word.word} showHint />
-        </div>
-
-        <h2 className="question-title">{word.prompt}</h2>
-        <div className="answer-list">
-          {choiceOrder(word.id).map((choiceIndex, position) => {
-            const choice = word.choices[choiceIndex];
-            let state = "";
-            if (resolved && choiceIndex === word.answerIndex) state = " answer-correct";
-            else if (resolved && choiceIndex === selected) state = " answer-wrong";
-            return (
+          {(exerciseMode !== "zh-to-en" || resolved) && (
+            <div className="study-audio-bar">
               <button
-                className={"answer-option" + state}
                 type="button"
-                key={choice}
-                onClick={() => choose(choiceIndex)}
-                disabled={resolved}
+                className={
+                  exerciseMode === "listen" && !resolved
+                    ? `study-audio-btn ${modeStyles.listenHeroBtn}`
+                    : "study-audio-btn"
+                }
+                onClick={() => playStudyWord(word.word, accent, audioSource)}
+                aria-label={
+                  resolved || exerciseMode === "context" || exerciseMode === "flash"
+                    ? `朗读 ${word.word}`
+                    : "朗读当前单词"
+                }
               >
-                <span className="answer-letter">{String.fromCharCode(65 + position)}</span>
-                <span>{choice}</span>
-                {resolved && choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}
+                <Volume2 size={exerciseMode === "listen" && !resolved ? 17 : 15} aria-hidden />
+                {exerciseMode === "listen" && !resolved ? "朗读发音 (R) · 听音辨义" : "朗读发音 (R)"}
               </button>
-            );
-          })}
+              <button
+                type="button"
+                className="study-accent-pill"
+                onClick={toggleAccent}
+                aria-label="切换英美发音"
+              >
+                {accent === "en-GB" ? "英式" : "美式"}
+              </button>
+              <button
+                type="button"
+                className="study-accent-pill"
+                onClick={toggleAudioSource}
+                aria-label="切换发音来源"
+                title={audioSource === "online" ? "当前使用在线词典人声（失败自动回落本机）" : "当前使用本机离线语音"}
+              >
+                {audioSource === "online" ? "在线人声" : "本机离线"}
+              </button>
+              <label className="study-autospeak">
+                <input type="checkbox" checked={autoSpeak} onChange={toggleAutoSpeak} />
+                <span>自动发音</span>
+              </label>
+            </div>
+          )}
         </div>
 
-        {!resolved && (
+        {(resolved || exerciseMode === "context" || exerciseMode === "flash" || exerciseMode === "cloze") && (
+          <StudyWordTools word={word} book={source} progress={initialProgress} resolved={resolved} />
+        )}
+
+        {(exerciseMode === "context" || exerciseMode === "flash") && (
+          <div className="sentence-box">
+            <span className="sentence-label">读句子，找线索</span>
+            <InteractiveSentence text={word.context} targetWord={word.word} showHint />
+            {resolved && word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
+          </div>
+        )}
+
+        {exerciseMode === "cloze" && (
+          <div className={`sentence-box ${modeStyles.clozeSentenceWrap}`}>
+            <span className="sentence-label">{resolved ? "读句子，找线索" : "读句子，选出填入空缺处的单词"}</span>
+            {resolved ? (
+              <>
+                <InteractiveSentence text={word.context} targetWord={word.word} showHint />
+                {word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
+              </>
+            ) : clozeState?.matched ? (
+              <p lang="en" className="cloze-sentence">{clozeState.masked}</p>
+            ) : (
+              <p className={modeStyles.clozeFallback}>中文提示：{word.meaning}</p>
+            )}
+          </div>
+        )}
+
+        {(exerciseMode === "zh-to-en" || exerciseMode === "listen") && resolved && (
+          <div className="sentence-box">
+            <span className="sentence-label">例句语境</span>
+            <InteractiveSentence text={word.context} targetWord={word.word} showHint />
+            {word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
+          </div>
+        )}
+
+        {exerciseMode === "flash" ? (
+          <>
+            {!resolved ? (
+              <>
+                <h2 className="question-title">回忆这个词的含义，快速评估掌握度：</h2>
+                <div className={modeStyles.flashWrap}>
+                  <div className="flash-actions">
+                    <button
+                      type="button"
+                      className={`${modeStyles.flashBtn} ${modeStyles.flashBtnAgain}`}
+                      onClick={() => choose((word.answerIndex + 1) % 4, "again")}
+                    >
+                      不认识 (1 / 5)
+                    </button>
+                    <button
+                      type="button"
+                      className={modeStyles.flashBtn}
+                      onClick={() => choose(word.answerIndex, "hard")}
+                    >
+                      模糊 (2)
+                    </button>
+                    <button
+                      type="button"
+                      className={`${modeStyles.flashBtn} ${modeStyles.flashBtnGood}`}
+                      onClick={() => choose(word.answerIndex, "good")}
+                    >
+                      认识 (3)
+                    </button>
+                    <button
+                      type="button"
+                      className={`${modeStyles.flashBtn} ${modeStyles.flashBtnEasy}`}
+                      onClick={() => choose(word.answerIndex, "easy")}
+                    >
+                      太简单 (E)
+                    </button>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className={modeStyles.flashMeaningReveal}>
+                <span>完整释义</span>
+                <strong>{word.meaning}</strong>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <h2 className="question-title">
+              {exerciseMode === "cloze"
+                ? "选择填入空缺处的英文单词："
+                : exerciseMode === "zh-to-en"
+                  ? "选择最匹配的英文单词："
+                  : exerciseMode === "listen"
+                    ? "听读音，选择最匹配的中文释义："
+                    : word.prompt}
+            </h2>
+            <div className="answer-list">
+              {exerciseMode === "cloze" || exerciseMode === "zh-to-en"
+                ? englishOptions.map((option, position) => {
+                    let state = "";
+                    if (resolved && option.choiceIndex === word.answerIndex) state = " answer-correct";
+                    else if (resolved && option.choiceIndex === selected) state = " answer-wrong";
+                    return (
+                      <button
+                        className={"answer-option" + state}
+                        type="button"
+                        key={`${option.choiceIndex}-${option.label}`}
+                        onClick={() => choose(option.choiceIndex)}
+                        disabled={resolved}
+                      >
+                        <span className="answer-letter">{String.fromCharCode(65 + position)}</span>
+                        <span>{option.label}</span>
+                        {resolved && option.choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}
+                      </button>
+                    );
+                  })
+                : choiceOrder(word.id).map((choiceIndex, position) => {
+                    const choice = word.choices[choiceIndex];
+                    let state = "";
+                    if (resolved && choiceIndex === word.answerIndex) state = " answer-correct";
+                    else if (resolved && choiceIndex === selected) state = " answer-wrong";
+                    return (
+                      <button
+                        className={"answer-option" + state}
+                        type="button"
+                        key={choice}
+                        onClick={() => choose(choiceIndex)}
+                        disabled={resolved}
+                      >
+                        <span className="answer-letter">{String.fromCharCode(65 + position)}</span>
+                        <span>{choice}</span>
+                        {resolved && choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}
+                      </button>
+                    );
+                  })}
+            </div>
+          </>
+        )}
+
+        {!resolved && exerciseMode !== "flash" && (
           <div className="quick-rating-row">
             <button
               type="button"
@@ -481,31 +790,49 @@ function StudySession({
             <span className="feedback-icon">{correct ? <Check size={17} /> : <RotateCcw size={16} />}</span>
             <div>
               <strong>
-                {ratingUsed === "easy"
-                  ? "已标记为“太简单”，已为你大幅拉长复习间隔。"
-                  : correct
-                    ? "回答正确，抓住了语境线索。"
-                    : "这道题先记入错题复习。"}
+                {isRetryCard
+                  ? correct
+                    ? "本轮重测通过！该词仍保留在 10 分钟后复习计划中，加深巩固。"
+                    : "还没记牢，已保留在错题本中，稍后可继续巩固。"
+                  : ratingUsed === "easy"
+                    ? "已标记为“太简单”，已为你大幅拉长复习间隔。"
+                    : correct
+                      ? "回答正确，抓住了语境线索。"
+                      : "这道题先记入错题复习。"}
               </strong>
               <p>{word.explanation}</p>
-              <p>
-                {correct && dueAt
-                  ? `${stability ? `记忆稳定度 ${stability} 天 · ` : ""}下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}`
-                  : "已安排 10 分钟后再复习，也可以从错题本立即重练。"}
-              </p>
+              {!isRetryCard && (
+                <p>
+                  {correct && dueAt
+                    ? `${stability ? `记忆稳定度 ${stability} 天 · ` : ""}下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}`
+                    : "已安排 10 分钟后再复习，也可以从错题本立即重练。"}
+                </p>
+              )}
             </div>
           </div>
         )}
 
+        {resolved && (
+          <div className={modeStyles.enrichmentWrap}>
+            <WordEnrichment word={word.word} wordId={word.id} compact />
+          </div>
+        )}
+
         <div className="question-footer">
-          <span>{resolved ? "本题已记录" : "选中最符合语境的一项"}</span>
+          <span>{resolved ? (isRetryCard ? "重测已完成" : "本题已记录") : "选中最符合语境的一项"}</span>
           {resolved ? (
             <button className="button button-primary" type="button" onClick={next}>
               {index + 1 === queue.length ? "查看本轮结果" : "下一题"}
               <ArrowRight size={15} />
             </button>
           ) : (
-            <span className="muted">1–4 作答 · 5 不认识 · E 太简单 · R 朗读</span>
+            <span className="muted">
+              {exerciseMode === "flash"
+                ? "1 不认识 · 2 模糊 · 3 认识 · E 太简单 · R 朗读"
+                : exerciseMode === "zh-to-en"
+                  ? "1–4 作答 · 5 不认识 · E 太简单"
+                  : "1–4 作答 · 5 不认识 · E 太简单 · R 朗读"}
+            </span>
           )}
         </div>
       </section>

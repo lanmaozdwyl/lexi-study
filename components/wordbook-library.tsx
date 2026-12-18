@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Bookmark, BookOpen, Check, Compass, Search, SlidersHorizontal, Upload } from "lucide-react";
+import { ArrowRight, Bookmark, BookOpen, Check, Compass, FileText, Search, SlidersHorizontal, Upload } from "lucide-react";
 import { OFFICIAL_STAGES, isOfficialBookId, officialBookMeta } from "@/lib/official-catalog";
 import { formatCount, type Wordbook } from "@/lib/study-data";
 import { bookTotalCount, catalogBooks } from "@/lib/study-catalog";
@@ -118,6 +118,7 @@ export function WordbookLibrary() {
         <div className="library-head-actions">
           <Link href="/vocab-test" className="button button-soft"><Compass size={16} />2 分钟测词汇量</Link>
           <Link href="/collection" className="button button-quiet"><Bookmark size={16} />生词本</Link>
+          <Link href="/wordbooks/import?mode=text" className="button button-soft"><FileText size={16} />文章/词单建书</Link>
           <Link href="/wordbooks/import" className="button button-quiet"><Upload size={16} />导入自建词表</Link>
           <div className="library-total">
             <BookOpen size={18} />

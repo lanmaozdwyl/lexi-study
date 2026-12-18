@@ -7,16 +7,16 @@ import {
 import type { WordItem, Wordbook } from "./study-data.ts";
 
 /** Compact row stored in /catalog/books/<bookId>.json:
- * [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef]
+ * [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh?]
  */
-export type CatalogWordTuple = [string, string, string, string, string, string, number, number, string];
+export type CatalogWordTuple = [string, string, string, string, string, string, number, number, string, string?];
 export type OfficialBookPayload = {
   id: string;
   name: string;
   words: CatalogWordTuple[];
 };
 
-export type DictExample = { en: string; id?: number };
+export type DictExample = { en: string; zh?: string; id?: number };
 export type DictEntry = {
   id: string;
   word: string;
@@ -73,7 +73,8 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
 
   const result: OfficialWordItem[] = new Array(rows.length);
   for (let i = 0; i < rows.length; i++) {
-    const [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef] = rows[i];
+    const [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh] = rows[i];
+    const cleanContextZh = typeof contextZh === "string" ? contextZh.trim() : "";
     const meaning = conciseGloss(shortZh);
     const seen = new Set<string>([cleanMeaningKey(meaning)]);
     const distractors: string[] = [];
@@ -119,7 +120,7 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
     const explanation = [
       `${pos ? pos + " · " : ""}${shortZh}`,
       enDef ? `英文释义：${enDef}` : "",
-      hasExample ? "以上为 Tatoeba CC0 真实英文语境例句。" : "该词暂未匹配到 CC0 例句，以上展示词典英文释义。",
+      hasExample ? "以上为 Tatoeba 开源语料真实例句。" : "该词暂未匹配到语料例句，以上展示词典英文释义。",
     ]
       .filter(Boolean)
       .join(" ");
@@ -131,6 +132,7 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
       partOfSpeech: pos,
       meaning,
       context,
+      ...(cleanContextZh ? { contextZh: cleanContextZh } : {}),
       prompt: hasExample ? `结合例句语境，${word} 最接近哪项释义？` : `根据词典释义线索，${word} 最接近什么意思？`,
       choices,
       answerIndex,
@@ -162,6 +164,7 @@ export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
   choices.splice(answerIndex, 0, meaning);
   const ex = entry.examples[0];
   const hasExample = Boolean(ex?.en);
+  const cleanContextZh = typeof ex?.zh === "string" ? ex.zh.trim() : "";
   const context = hasExample
     ? ex.en
     : entry.en
@@ -174,6 +177,7 @@ export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
     partOfSpeech: entry.pos || "vocabulary",
     meaning,
     context,
+    ...(cleanContextZh ? { contextZh: cleanContextZh } : {}),
     prompt: hasExample ? `结合例句语境，${entry.word} 最接近哪项释义？` : `选择 ${entry.word} 的准确中文释义：`,
     choices,
     answerIndex,

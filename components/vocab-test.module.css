@@ -3,15 +3,19 @@
   margin: 0 auto;
   display: grid;
   gap: 20px;
+  min-width: 0;
 }
 
 .introCard,
 .quizCard,
-.resultCard {
-  padding: clamp(22px, 4vw, 36px);
-  border: 1px solid #e4eae3;
+.resultCard,
+.historyCard,
+.blindSpotSection {
+  min-width: 0;
+  padding: clamp(20px, 4vw, 34px);
+  border: 1px solid var(--line, #e4eae3);
   border-radius: 18px;
-  background: #fff;
+  background: var(--paper, #fff);
   box-shadow: var(--shadow);
   display: grid;
   gap: 16px;
@@ -309,9 +313,248 @@
   flex-wrap: wrap;
 }
 
+.historyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.historyHead h2 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink, #20372b);
+  font-size: 16px;
+}
+
+.historyHead h2 svg {
+  color: var(--green, #1c6b4d);
+}
+
+.historyHead span {
+  color: var(--muted, #75817a);
+  font-size: 12px;
+}
+
+.historyList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.historyItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #e7ebe5);
+  border-radius: 12px;
+  background: var(--page, #f7f8f5);
+}
+
+.historyScore {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.historyScore strong {
+  color: var(--green, #1c6b4d);
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+
+.historyScore span {
+  color: var(--ink, #20372b);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.historyMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--muted, #68796f);
+  font-size: 12px;
+}
+
+.posterPreview {
+  padding: 16px;
+  border: 1px solid var(--line, #dce8de);
+  border-radius: 14px;
+  background: var(--page, #f7f8f5);
+  display: grid;
+  gap: 12px;
+}
+
+.posterPreviewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.posterPreviewHead span {
+  color: var(--ink, #20372b);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.posterImage {
+  width: min(460px, 100%);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: 12px;
+  border: 1px solid var(--line, #dce6dd);
+  box-shadow: 0 10px 26px rgba(18, 42, 31, 0.14);
+}
+
+.blindSpotHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.blindSpotHeader h2 {
+  margin: 0;
+  color: var(--ink, #20372b);
+  font-size: 18px;
+}
+
+.blindSpotSub {
+  margin: 6px 0 0;
+  color: var(--muted, #65766c);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.blindSpotGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.blindSpotCard {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line, #e4eae3);
+  border-radius: 13px;
+  background: var(--page, #f8faf7);
+  display: grid;
+  gap: 10px;
+}
+
+.blindSpotTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.blindSpotWordGroup {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.blindSpotWord {
+  color: var(--ink, #1f3d2e);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.blindSpotWord:hover {
+  color: var(--green, #1c6b4d);
+  text-decoration: underline;
+}
+
+.blindSpotMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--muted, #6b7b70);
+  font-size: 12px;
+}
+
+.blindSpotTags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.bandTag,
+.unknownTag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.bandTag {
+  background: var(--green-soft, #e9f4ec);
+  color: var(--green, #1c6b4d);
+}
+
+.unknownTag {
+  background: #fbf1e4;
+  color: #8a5b24;
+}
+
+.blindSpotMeaning {
+  margin: 0;
+  color: var(--ink, #36493d);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.blindSpotFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line, #e7ebe5);
+}
+
+.detailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: var(--green, #1c6b4d);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.detailLink:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 640px) {
   .highlights,
-  .options {
+  .options,
+  .blindSpotGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 

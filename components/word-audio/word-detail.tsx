@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Headphones } from "lucid
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { isOfficialBookId, isOfficialWordId, TAG_LABELS } from "@/lib/official-catalog";
 import { useDictEntry, useOfficialBook } from "@/lib/official-books-client";
-import type { DictEntry } from "@/lib/question-builder";
+import type { DictEntry, DictExample } from "@/lib/question-builder";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
 import type { WordItem, Wordbook } from "@/lib/study-data";
@@ -17,6 +17,7 @@ import { InteractiveSentence } from "../inline-word-lookup";
 import { WordMarks } from "../word-tools";
 import { Dictation } from "./dictation";
 import { PronunciationControls, useVoiceSettings } from "./pronunciation-controls";
+import { WordEnrichment } from "./word-enrichment";
 import styles from "./word-detail.module.css";
 
 function subscribeOwner(refresh: () => void) {
@@ -138,10 +139,10 @@ function WordCard({
   const { settings, query } = usePageSettings();
   const item = book ? book.wordIds.indexOf(word.id) + 1 : 0;
   const due = record && Date.parse(record.dueAt) <= now;
-  const examples = dictEntry?.examples?.length
+  const examples: DictExample[] = dictEntry?.examples?.length
     ? dictEntry.examples
     : word.hasExample !== false
-      ? [{ en: word.context, id: word.tatoebaId }]
+      ? [{ en: word.context, zh: word.contextZh, id: word.tatoebaId }]
       : [];
   const primarySentence = examples[0]?.en ?? word.context;
   const tagBadges = (dictEntry?.tags ?? word.tags ?? []).map((t) => TAG_LABELS[t] ?? t);
@@ -240,9 +241,10 @@ function WordCard({
               <blockquote>
                 <InteractiveSentence text={ex.en} targetWord={word.word} showHint={idx === 0} />
               </blockquote>
+              {ex.zh && <p className={styles.exampleZh}>{ex.zh}</p>}
               {ex.id && (
                 <p className={styles.exampleSource}>
-                  公开语料：<a href={`https://tatoeba.org/en/sentences/show/${ex.id}`} target="_blank" rel="noreferrer">Tatoeba #{ex.id} (CC0)</a>
+                  公开语料：<a href={`https://tatoeba.org/en/sentences/show/${ex.id}`} target="_blank" rel="noreferrer">Tatoeba #{ex.id} ({ex.zh ? "CC BY 2.0 FR" : "CC0"})</a>
                 </p>
               )}
             </div>
@@ -270,6 +272,7 @@ function WordCard({
             ) : <p>完成单词练习后，这里会显示基于遗忘曲线计算的复习时间。</p>}
             <Link className="button button-soft" href={`/study/${word.id}`}>单词练习<ArrowRight size={16} aria-hidden /></Link>
           </section>
+          <WordEnrichment word={word.word} wordId={word.id} />
         </aside>
       </div>
     </article>

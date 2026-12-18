@@ -2,22 +2,88 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Compass, RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowLeft, ArrowRight, BookmarkPlus, Check, Compass, Download, History, Image as ImageIcon, RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { useAccountSync } from "@/lib/account-sync";
 import { formatCount } from "@/lib/study-data";
-import { setActiveWordbook } from "@/lib/study-progress";
+import { setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
+import { downloadCanvasPng, renderVocabPosterCanvas } from "@/lib/vocab-poster";
 import {
+  VOCAB_HISTORY_KEY,
   VOCAB_TEST_LENGTH,
   VOCAB_TEST_START_BAND,
   estimateVocabResult,
+  extractBlindSpots,
   nextAdaptiveBand,
   pickNextQuestion,
+  readVocabHistory,
+  saveVocabHistory,
   type VocabAnswer,
   type VocabQuestion,
+  type VocabTestHistoryEntry,
   type VocabTestPool,
 } from "@/lib/vocab-test";
+import { updateCollection } from "@/lib/word-collection-client";
 import { localEnglish, selectVoice, speakLocal } from "@/lib/word-audio";
+import { FavoriteButton } from "./word-collection/controls";
 import styles from "./vocab-test.module.css";
+
+const EMPTY_HISTORY: VocabTestHistoryEntry[] = [];
+let cachedHistoryRaw: string | null = null;
+let cachedHistoryList: VocabTestHistoryEntry[] = EMPTY_HISTORY;
+
+function subscribeHistory(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const handleStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === VOCAB_HISTORY_KEY) onStoreChange();
+  };
+  window.addEventListener("lexi-vocab-history-change", onStoreChange);
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    window.removeEventListener("lexi-vocab-history-change", onStoreChange);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getHistorySnapshot(): VocabTestHistoryEntry[] {
+  if (typeof window === "undefined") return EMPTY_HISTORY;
+  try {
+    const raw = window.localStorage.getItem(VOCAB_HISTORY_KEY);
+    if (raw === cachedHistoryRaw) return cachedHistoryList;
+    cachedHistoryRaw = raw;
+    cachedHistoryList = readVocabHistory();
+    return cachedHistoryList;
+  } catch {
+    return cachedHistoryList;
+  }
+}
+
+function getServerHistorySnapshot(): VocabTestHistoryEntry[] {
+  return EMPTY_HISTORY;
+}
+
+function formatHistoryTime(iso: string): string {
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return iso;
+  try {
+    return new Intl.DateTimeFormat("zh-CN", {
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(ts));
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
+
+function formatTodayDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 function speakSampleWord(word: string) {
   try {
@@ -39,13 +105,19 @@ function speakSampleWord(word: string) {
 
 export function VocabTest() {
   const router = useRouter();
+  const sync = useAccountSync();
+  const progress = useStoredProgress();
+  const history = useSyncExternalStore(subscribeHistory, getHistorySnapshot, getServerHistorySnapshot);
   const [pool, setPool] = useState<VocabTestPool | null>(null);
   const [loadingPool, setLoadingPool] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [phase, setPhase] = useState<"intro" | "quiz" | "result">("intro");
   const [question, setQuestion] = useState<VocabQuestion | null>(null);
   const [answers, setAnswers] = useState<VocabAnswer[]>([]);
+  const [posterUrl, setPosterUrl] = useState("");
+  const [bulkSaved, setBulkSaved] = useState(false);
   const usedIdsRef = useRef<Set<string>>(new Set());
+  const posterCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,6 +149,9 @@ export function VocabTest() {
     const first = pickNextQuestion(pool, VOCAB_TEST_START_BAND, usedIdsRef.current);
     if (!first) return;
     usedIdsRef.current.add(first.word.id);
+    posterCanvasRef.current = null;
+    setPosterUrl("");
+    setBulkSaved(false);
     setAnswers([]);
     setQuestion(first);
     setPhase("quiz");
@@ -91,23 +166,39 @@ export function VocabTest() {
         band: question.band,
         wordId: question.word.id,
         word: question.word.word,
+        meaning: question.word.meaning,
+        phonetic: question.word.phonetic,
+        pos: question.word.pos,
         correct,
         unknown,
       };
       const nextAnswers = [...answers, record];
       setAnswers(nextAnswers);
 
-      if (nextAnswers.length >= VOCAB_TEST_LENGTH) {
+      const finalize = () => {
+        const evaluated = estimateVocabResult(nextAnswers, pool);
+        const spots = extractBlindSpots(nextAnswers, pool);
+        saveVocabHistory({
+          at: new Date().toISOString(),
+          estimatedVocab: evaluated.estimatedVocab,
+          levelLabel: evaluated.levelLabel,
+          recommendedBookId: evaluated.recommendedBook.id,
+          recommendedBookName: evaluated.recommendedBook.name,
+          blindSpotCount: spots.length,
+        });
         setPhase("result");
         setQuestion(null);
+      };
+
+      if (nextAnswers.length >= VOCAB_TEST_LENGTH) {
+        finalize();
         return;
       }
 
       const nextBand = nextAdaptiveBand(question.band, correct, nextAnswers.length);
       const nextQ = pickNextQuestion(pool, nextBand, usedIdsRef.current);
       if (!nextQ) {
-        setPhase("result");
-        setQuestion(null);
+        finalize();
         return;
       }
       usedIdsRef.current.add(nextQ.word.id);
@@ -186,6 +277,30 @@ export function VocabTest() {
             <Link href="/study" className="button button-quiet">跳过，直接去学习</Link>
           </div>
         </section>
+
+        {history.length > 0 && (
+          <section className={styles.historyCard} aria-label="最近自测记录">
+            <div className={styles.historyHead}>
+              <h2><History size={16} aria-hidden />最近自测记录</h2>
+              <span>保留最近 {history.length} 次测评</span>
+            </div>
+            <ul className={styles.historyList}>
+              {history.map((entry, idx) => (
+                <li key={`${entry.at}-${idx}`} className={styles.historyItem}>
+                  <div className={styles.historyScore}>
+                    <strong>{formatCount(entry.estimatedVocab)} 词</strong>
+                    <span>{entry.levelLabel}</span>
+                  </div>
+                  <div className={styles.historyMeta}>
+                    <span>推荐《{entry.recommendedBookName}》</span>
+                    <span>盲区 {entry.blindSpotCount} 词</span>
+                    <time dateTime={entry.at}>{formatHistoryTime(entry.at)}</time>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     );
   }
@@ -248,6 +363,39 @@ export function VocabTest() {
   }
 
   const result = estimateVocabResult(answers, pool);
+  const blindSpots = extractBlindSpots(answers, pool);
+  const ownerId = sync.account?.id ?? null;
+  const collectionDisabled = sync.phase === "loading" || sync.phase === "expired";
+  const allSaved =
+    blindSpots.length > 0 &&
+    blindSpots.every((item) => progress.wordCollection?.[item.wordId]?.favorite?.value === true);
+
+  function handleGeneratePoster() {
+    const canvas = renderVocabPosterCanvas(result, blindSpots.length, formatTodayDate());
+    posterCanvasRef.current = canvas;
+    setPosterUrl(canvas.toDataURL("image/png"));
+  }
+
+  function handleDownloadPoster() {
+    const canvas =
+      posterCanvasRef.current ??
+      renderVocabPosterCanvas(result, blindSpots.length, formatTodayDate());
+    posterCanvasRef.current = canvas;
+    downloadCanvasPng(canvas, `cizhou-vocab-${result.estimatedVocab}.png`);
+  }
+
+  function handleBulkFavorite() {
+    let savedAny = false;
+    for (const item of blindSpots) {
+      if (!progress.wordCollection?.[item.wordId]?.favorite?.value) {
+        if (updateCollection(ownerId, { wordId: item.wordId, field: "favorite", value: true })) {
+          savedAny = true;
+        }
+      }
+    }
+    if (savedAny || allSaved) setBulkSaved(true);
+  }
+
   return (
     <div className={styles.wrap}>
       <section className={styles.resultCard} aria-label="词汇量测评结果">
@@ -300,11 +448,94 @@ export function VocabTest() {
         </div>
 
         <div className={styles.resultActions}>
+          <button type="button" className="button button-soft" onClick={handleGeneratePoster}>
+            <ImageIcon size={15} aria-hidden />生成战绩海报
+          </button>
           <button type="button" className="button button-soft" onClick={startTest}>
             <RotateCcw size={15} />再测一次
           </button>
           <Link href="/wordbooks" className="button button-quiet">浏览全部阶段词书</Link>
         </div>
+
+        {posterUrl && (
+          <div className={styles.posterPreview} aria-live="polite">
+            <div className={styles.posterPreviewHead}>
+              <span>战绩海报已生成</span>
+              <button type="button" className="button button-primary" onClick={handleDownloadPoster}>
+                <Download size={15} aria-hidden />下载 PNG 海报
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={posterUrl} alt="词汇量战绩海报预览" className={styles.posterImage} />
+          </div>
+        )}
+      </section>
+
+      <section className={styles.blindSpotSection} aria-label="本次盲区词清单">
+        <div className={styles.blindSpotHeader}>
+          <div>
+            <h2>本次盲区词清单</h2>
+            <p className={styles.blindSpotSub}>
+              {blindSpots.length > 0
+                ? `本次共发现 ${blindSpots.length} 个未掌握或跳过的词，已按词频阶梯由易到难排序。`
+                : "本次测试全部答对，暂无盲区词需要巩固。"}
+            </p>
+          </div>
+          {blindSpots.length > 0 && (
+            <button
+              type="button"
+              className="button button-soft"
+              disabled={collectionDisabled || allSaved || bulkSaved}
+              onClick={handleBulkFavorite}
+            >
+              {allSaved || bulkSaved ? (
+                <>
+                  <Check size={15} aria-hidden />已全部收藏到生词本 ✓
+                </>
+              ) : (
+                <>
+                  <BookmarkPlus size={15} aria-hidden />一键全部收藏到生词本
+                </>
+              )}
+            </button>
+          )}
+        </div>
+
+        {blindSpots.length > 0 && (
+          <div className={styles.blindSpotGrid}>
+            {blindSpots.map((item) => (
+              <article key={item.wordId} className={styles.blindSpotCard}>
+                <div className={styles.blindSpotTop}>
+                  <div className={styles.blindSpotWordGroup}>
+                    <Link href={`/words/${item.wordId}`} className={styles.blindSpotWord} lang="en">
+                      {item.word}
+                    </Link>
+                    <div className={styles.blindSpotMeta}>
+                      {item.phonetic && <span>{item.phonetic}</span>}
+                      {item.pos && <span>{item.pos}</span>}
+                    </div>
+                  </div>
+                  <div className={styles.blindSpotTags}>
+                    <span className={styles.bandTag}>Band {item.band + 1}</span>
+                    {item.unknown && <span className={styles.unknownTag}>不认识</span>}
+                  </div>
+                </div>
+                <p className={styles.blindSpotMeaning}>{item.meaning || "点击词条查看完整释义"}</p>
+                <div className={styles.blindSpotFoot}>
+                  <Link href={`/words/${item.wordId}`} className={styles.detailLink}>
+                    查看词条详情<ArrowRight size={13} aria-hidden />
+                  </Link>
+                  <FavoriteButton
+                    word={{ id: item.wordId, word: item.word }}
+                    entry={progress.wordCollection?.[item.wordId]}
+                    ownerId={ownerId}
+                    disabled={collectionDisabled}
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

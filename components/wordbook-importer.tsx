@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Download, FileText, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, FileText, Sparkles, Upload, X } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { importWordbook, useStoredProgress } from "@/lib/study-progress";
 import { makeImportedBook } from "@/lib/wordbook-import";
@@ -12,6 +12,8 @@ import { ACCESS_KEY, ACTIVE_KEY } from "@/public/offline-store.js";
 import { readableOwner, usePracticeOwner } from "./focus-practice/session";
 import { ImportComparison } from "./import-overlap/comparison";
 import styles from "./import-overlap/comparison.module.css";
+import { SmartTextImporter } from "./smart-text-importer";
+import importerStyles from "./smart-text-importer.module.css";
 
 function ImportIntro({ success }: { success: boolean }) {
   return <>
@@ -38,6 +40,7 @@ function ImportSession({ owner }: { owner: string }) {
   const router = useRouter();
   const sync = useAccountSync();
   const progress = useStoredProgress();
+  const [tab, setTab] = useState<"text" | "csv">("csv");
   const [name, setName] = useState("");
   const [source, setSource] = useState("");
   const [fileName, setFileName] = useState("");
@@ -46,6 +49,7 @@ function ImportSession({ owner }: { owner: string }) {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [importedCount, setImportedCount] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const readVersion = useRef(0);
@@ -62,7 +66,16 @@ function ImportSession({ owner }: { owner: string }) {
     setPreview(null);
     setError("");
     setSuccess(false);
+    setImportedCount(0);
     setShowAll(false);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const mode = new URLSearchParams(window.location.search).get("mode");
+      setTab(mode === "text" ? "text" : "csv");
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Activity can retain the form on navigation. Invalidate in-flight reads
@@ -126,12 +139,52 @@ function ImportSession({ owner }: { owner: string }) {
       const book = makeImportedBook(name, source, preview.words, new Date().toISOString());
       importWordbook(book);
       submitted.current = true;
+      setImportedCount(preview.words.length);
       setSuccess(true);
     } catch (error) { setError((error as Error).message); }
   }
+  const finalCount = tab === "text" ? importedCount : (preview?.words.length ?? importedCount);
   return <div className="import-page">
     <ImportIntro success={success} />
-    {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {preview?.words.length} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : <div className="import-grid">
+    {!success && (
+      <div className={importerStyles.modeTabs} role="tablist" aria-label="导入方式">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "text"}
+          className={`${importerStyles.modeTab} ${tab === "text" ? importerStyles.modeTabActive : ""}`}
+          onClick={() => { setTab("text"); setError(""); }}
+        >
+          <Sparkles size={15} />
+          粘贴文章 / 纯词单智能抽词（推荐）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "csv"}
+          className={`${importerStyles.modeTab} ${tab === "csv" ? importerStyles.modeTabActive : ""}`}
+          onClick={() => { setTab("csv"); setError(""); }}
+        >
+          <Upload size={15} />
+          上传 CSV / TSV 表格
+        </button>
+      </div>
+    )}
+    {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {finalCount} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : tab === "text" ? <div className="import-grid">
+      <div className="panel import-main">
+        <SmartTextImporter
+          progress={progress}
+          owner={owner}
+          onCheckOwner={stillCurrent}
+          onSuccess={(importedName, count) => {
+            setName(importedName);
+            setImportedCount(count);
+            setSuccess(true);
+          }}
+        />
+      </div>
+      <aside className="import-aside"><article className="panel import-guide"><Sparkles size={23} /><h2>粘贴即建词书。</h2><p>直接粘贴英文阅读段落、外刊摘录，或每行一个单词的纯词单，无需手动整理表格列。</p><p>系统会自动识别常见动词时态、名词复数等词形变化并还原为词根，同时从词舟总词库补全音标、词性与简明释义。</p><p>开启“优先保留原文例句”时，会优先使用你粘贴文本中的原句作为语境；若原句出现的是词形变化或未匹配到原句，将自动使用词典例句或标准语境补全，确保随时都能直接开始练习。</p></article></aside>
+    </div> : <div className="import-grid">
       <form className="panel import-main" onSubmit={submit}
         data-unsaved-draft={fileName || preview || busy || name || source || agreed ? "true" : undefined}>
         <div className="import-step"><span>01</span><div><h2>选择词表文件</h2><p>CSV / TSV · UTF-8 · 每本 1–100 个词</p></div></div>
@@ -164,6 +217,6 @@ function ImportSession({ owner }: { owner: string }) {
       </form>
       <aside className="import-aside"><article className="panel import-guide"><FileText size={23} /><h2>三列就能开始。</h2><dl><div><dt>word</dt><dd>英文单词或短语</dd></div><div><dt>meaning</dt><dd>语境中的中文含义</dd></div><div><dt>context</dt><dd>包含完整目标词的英文例句</dd></div></dl><p>可选：phonetic（音标）、partOfSpeech（词性）、explanation（解析）、unit（主题）。</p><p>默认从其他词条的释义生成三个干扰项，需要至少 4 种不同释义。你也可以填写 distractor1、distractor2、distractor3，自行设计每题选项。</p><p>请在下方预览题目，确认干扰项适合语境。格式校验通过不代表内容已经过审核。</p><a href="/templates/wordbook-template.csv" download className="text-link">下载含 12 个原创词条的模板<Download size={14} /></a></article></aside>
     </div>}
-    {!success && preview && !preview.issues.length && <section className="panel import-preview"><div className="panel-heading"><div><span className="section-kicker">导入前，先看一眼</span><h2>练习预览</h2></div><span className="soft-chip">展示 {showAll ? preview.words.length : Math.min(4, preview.words.length)} / {preview.words.length} 词</span></div><div className="import-preview-grid">{preview.words.slice(0, showAll ? undefined : 4).map((word) => <article key={word.word}><strong className="preview-word">{word.word}</strong><p className="preview-context">{word.context}</p><div className="preview-choices">{word.choices.map((choice, index) => <span className={index === word.answerIndex ? "correct" : ""} key={choice}><i>{String.fromCharCode(65 + index)}</i>{choice}{index === word.answerIndex && <Check size={14} />}</span>)}</div></article>)}</div>{preview.words.length > 4 && <button className="button button-soft preview-expand" type="button" onClick={() => setShowAll(!showAll)}>{showAll ? "收起预览" : `检查全部 ${preview.words.length} 道题`}</button>}</section>}
+    {!success && tab === "csv" && preview && !preview.issues.length && <section className="panel import-preview"><div className="panel-heading"><div><span className="section-kicker">导入前，先看一眼</span><h2>练习预览</h2></div><span className="soft-chip">展示 {showAll ? preview.words.length : Math.min(4, preview.words.length)} / {preview.words.length} 词</span></div><div className="import-preview-grid">{preview.words.slice(0, showAll ? undefined : 4).map((word) => <article key={word.word}><strong className="preview-word">{word.word}</strong><p className="preview-context">{word.context}</p><div className="preview-choices">{word.choices.map((choice, index) => <span className={index === word.answerIndex ? "correct" : ""} key={choice}><i>{String.fromCharCode(65 + index)}</i>{choice}{index === word.answerIndex && <Check size={14} />}</span>)}</div></article>)}</div>{preview.words.length > 4 && <button className="button button-soft preview-expand" type="button" onClick={() => setShowAll(!showAll)}>{showAll ? "收起预览" : `检查全部 ${preview.words.length} 道题`}</button>}</section>}
   </div>;
 }

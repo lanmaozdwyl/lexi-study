@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ECDICT_CSV = ROOT / "data/m3-dict/sources/ecdict.csv"
 ECDICT_LICENSE = ROOT / "data/m3-dict/sources/ECDICT-LICENSE"
 TATOEBA_BZ2 = ROOT / "data/m2-018/sources/eng_sentences_CC0.tsv.bz2"
+TATOEBA_ENG_ALL_BZ2 = ROOT / "data/m3-dict/sources/eng_sentences.tsv.bz2"
+TATOEBA_CMN_BZ2 = ROOT / "data/m3-dict/sources/cmn_sentences.tsv.bz2"
+TATOEBA_LINKS_BZ2 = ROOT / "data/m3-dict/sources/eng-cmn_links.tsv.bz2"
 DICT_DIR = ROOT / "public/dict"
 CATALOG_DIR = ROOT / "public/catalog"
 
@@ -157,6 +160,49 @@ def parse_exchange(exchange: str) -> list[tuple[str, str]]:
     return out
 
 
+def non_gb2312_count(text: str) -> int:
+    cnt = 0
+    for ch in text:
+        if "\u4e00" <= ch <= "\u9fff":
+            try:
+                ch.encode("gb2312")
+            except UnicodeEncodeError:
+                cnt += 1
+    return cnt
+
+
+def load_tatoeba_zh_map() -> dict[int, str]:
+    if not (TATOEBA_CMN_BZ2.exists() and TATOEBA_LINKS_BZ2.exists()):
+        return {}
+    cmn_raw: dict[int, str] = {}
+    with bz2.open(TATOEBA_CMN_BZ2, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 3 or parts[1] != "cmn":
+                continue
+            txt = unicodedata.normalize("NFC", parts[2].strip())
+            if 2 <= len(txt) <= 95 and re.search(r"[\u4e00-\u9fff]", txt) and not PROFANE_RE.search(txt):
+                cmn_raw[int(parts[0])] = txt
+
+    eng_candidates: dict[int, list[str]] = collections.defaultdict(list)
+    with bz2.open(TATOEBA_LINKS_BZ2, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 2:
+                continue
+            eng_id, cmn_id = int(parts[0]), int(parts[1])
+            if cmn_id in cmn_raw:
+                eng_candidates[eng_id].append(cmn_raw[cmn_id])
+
+    return {
+        eng_id: min(
+            cands,
+            key=lambda t: (non_gb2312_count(t), 1 if ("「" in t or "」" in t) else 0, abs(len(t) - 18), len(t)),
+        )
+        for eng_id, cands in eng_candidates.items()
+    }
+
+
 def main() -> None:
     assert ECDICT_CSV.exists(), f"Missing {ECDICT_CSV}"
     assert TATOEBA_BZ2.exists(), f"Missing {TATOEBA_BZ2}"
@@ -236,32 +282,76 @@ def main() -> None:
 
     print(f"Core dictionary entries loaded: {len(entries)}")
 
-    # Pass 2: Match Tatoeba CC0 sentences to words in our dictionary
+    # Pass 2: Match Tatoeba English sentences + Mandarin translations to dictionary words
+    eng_to_zh = load_tatoeba_zh_map()
+    print(f"Loaded Tatoeba Mandarin translation links: {len(eng_to_zh)}")
+
     entry_words_set = set(entries.keys())
-    examples_by_word: dict[str, list[tuple[int, str]]] = collections.defaultdict(list)
+    bilingual_by_word: dict[str, list[tuple[int, str]]] = collections.defaultdict(list)
+    fallback_by_word: dict[str, list[tuple[int, str]]] = collections.defaultdict(list)
+
+    if TATOEBA_ENG_ALL_BZ2.exists() and eng_to_zh:
+        with bz2.open(TATOEBA_ENG_ALL_BZ2, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) < 3:
+                    continue
+                sid = int(parts[0])
+                if sid not in eng_to_zh or parts[1] != "eng":
+                    continue
+                text = parts[2]
+                if not CLEAN_SENTENCE_RE.fullmatch(text) or PROFANE_RE.search(text):
+                    continue
+                tokens = set(re.findall(r"[a-zA-Z]+", text.lower())) & entry_words_set
+                for tok in tokens:
+                    cur = bilingual_by_word[tok]
+                    if len(cur) >= 3:
+                        continue
+                    # Verify single exact boundary match matching lib/recall.ts
+                    if len(re.findall(r"(^|[^a-zA-Z])" + re.escape(tok) + r"(?=[^a-zA-Z]|$)", text, flags=re.I)) == 1:
+                        cur.append((sid, text))
+
     with bz2.open(TATOEBA_BZ2, "rt", encoding="utf-8") as fh:
         for line in fh:
             sid_s, lg, text, _ = line.rstrip("\n").split("\t")
             if lg != "eng" or not CLEAN_SENTENCE_RE.fullmatch(text) or PROFANE_RE.search(text):
                 continue
             sid = int(sid_s)
+            has_zh = sid in eng_to_zh
             tokens = set(re.findall(r"[a-zA-Z]+", text.lower())) & entry_words_set
             for tok in tokens:
-                cur = examples_by_word[tok]
-                if len(cur) >= 3:
-                    continue
-                # Verify single exact boundary match matching lib/recall.ts
-                if len(re.findall(r"(^|[^a-zA-Z])" + re.escape(tok) + r"(?=[^a-zA-Z]|$)", text, flags=re.I)) == 1:
-                    cur.append((sid, text))
+                if has_zh:
+                    cur_bi = bilingual_by_word[tok]
+                    if len(cur_bi) < 3 and all(existing_sid != sid for existing_sid, _ in cur_bi):
+                        if len(re.findall(r"(^|[^a-zA-Z])" + re.escape(tok) + r"(?=[^a-zA-Z]|$)", text, flags=re.I)) == 1:
+                            cur_bi.append((sid, text))
+                else:
+                    if len(bilingual_by_word[tok]) >= 2:
+                        continue
+                    cur_fb = fallback_by_word[tok]
+                    if len(cur_fb) >= 2:
+                        continue
+                    if len(re.findall(r"(^|[^a-zA-Z])" + re.escape(tok) + r"(?=[^a-zA-Z]|$)", text, flags=re.I)) == 1:
+                        cur_fb.append((sid, text))
 
-    # Prefer well-formed sentences (~28..88 chars) for examples
+    # Prefer bilingual sentences with Chinese translation and moderate length (~54 chars)
     attached_examples = 0
+    translated_count = 0
     for k, item in entries.items():
-        opts = sorted(examples_by_word.get(k, []), key=lambda x: abs(len(x[1]) - 54))[:2]
-        item["examples"] = [{"en": txt, "id": sid} for sid, txt in opts]
-        if opts:
+        combined = bilingual_by_word.get(k, []) + fallback_by_word.get(k, [])[:2]
+        opts = sorted(combined, key=lambda x: (0 if x[0] in eng_to_zh else 1, abs(len(x[1]) - 54)))[:2]
+        ex_list = []
+        for sid, txt in opts:
+            ex_obj: dict[str, object] = {"en": txt, "id": sid}
+            if sid in eng_to_zh:
+                ex_obj["zh"] = eng_to_zh[sid]
+            ex_list.append(ex_obj)
+        item["examples"] = ex_list
+        if ex_list:
             attached_examples += 1
-    print(f"Words enriched with Tatoeba CC0 examples: {attached_examples}")
+        if any("zh" in ex for ex in ex_list):
+            translated_count += 1
+    print(f"Words enriched with Tatoeba examples: {attached_examples} (bilingual with zh: {translated_count})")
 
     # Clean output directories
     for d in (DICT_DIR, CATALOG_DIR):
@@ -377,6 +467,7 @@ def main() -> None:
                 ex["id"] if ex else 0,
                 unit_idx,
                 item["en"].splitlines()[0][:140] if item["en"] else "",
+                ex.get("zh", "") if ex else "",
             ])
         unit_count = (len(records) + 49) // 50
         (CATALOG_DIR / "books" / f"{book_id}.json").write_text(
@@ -461,10 +552,12 @@ def main() -> None:
         "forms": total_forms,
         "zhGlossPairs": len(seen_zh_pairs),
         "examples": attached_examples,
+        "translatedExamples": translated_count,
         "books": len(manifest_books),
         "sources": {
             "dictionary": "ECDICT (MIT License)",
-            "examples": "Tatoeba English CC0",
+            "examples": "Tatoeba English (CC0 & CC BY 2.0 FR)" if TATOEBA_ENG_ALL_BZ2.exists() else "Tatoeba English CC0",
+            "exampleTranslations": "Tatoeba Mandarin (CC BY 2.0 FR)",
         },
     }
     (DICT_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
+import { ThemeToggle } from "./theme-toggle";
 import { version } from "@/package.json";
 import { useHydrateProgressCatalog } from "@/lib/official-books-client";
 import { catalogWords } from "@/lib/study-catalog";
@@ -239,6 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="breadcrumb"><span>学习空间</span><span className="crumb-divider">/</span><strong>{title}</strong></div>
           <div className="topbar-actions">
             <VocabularySearch key={pathname + ":" + (sync.account?.id ?? "guest")} words={words} />
+            <ThemeToggle />
             <Link href="/account" className="sync-badge" title="账号、离线准备与导出管理"><UserRound size={14} />{badge}</Link>
           </div>
         </header>
