@@ -6,8 +6,10 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import {
   AlertCircle,
   ArrowUpRight,
+  AudioLines,
   Bookmark,
   BookOpen,
+  Bot,
   CalendarDays,
   ChartNoAxesColumn,
   CloudDownload,
@@ -37,27 +39,32 @@ const navItems = [
   { href: "/wordbooks", label: "分阶段词书", shortLabel: "词书", icon: BookOpen },
   { href: "/vocab-test", label: "词汇量测试", shortLabel: "测词", icon: Compass },
   { href: "/read", label: "沉浸阅读", shortLabel: "阅读", icon: FileText },
+  { href: "/listen", label: "磨耳朵", shortLabel: "磨耳", icon: AudioLines },
   { href: "/collection", label: "生词本", shortLabel: "生词", icon: Bookmark },
   { href: "/mistakes", label: "错题复习", shortLabel: "错题", icon: AlertCircle },
   { href: "/stats", label: "学习统计", shortLabel: "统计", icon: ChartNoAxesColumn },
+  { href: "/ai-coach", label: "AI 教练", shortLabel: "教练", icon: Bot },
   { href: "/ai-practice", label: "AI 翻译", shortLabel: "翻译", icon: Languages },
 ];
 
-const more = new Set(["/read", "/collection", "/mistakes", "/stats", "/ai-practice"]);
+const more = new Set(["/read", "/listen", "/collection", "/mistakes", "/stats", "/ai-coach", "/ai-practice"]);
 const essentials = navItems.filter((item) => !more.has(item.href));
 const tools = [
   { href: "/read", label: "沉浸阅读", icon: FileText },
+  { href: "/listen", label: "磨耳朵", icon: AudioLines },
   { href: "/collection", label: "生词本", icon: Bookmark },
   { href: "/mistakes", label: "错题复习", icon: AlertCircle },
   { href: "/practice", label: "专项练习", icon: Headphones },
   { href: "/stats", label: "学习统计与拼写", icon: ChartNoAxesColumn },
   { href: "/reports", label: "学习报告", icon: CalendarDays },
   { href: "/account#offline", label: "账号与离线准备", icon: CloudDownload },
+  { href: "/ai-coach", label: "AI 教练", icon: Bot },
   { href: "/ai-practice", label: "AI 翻译", icon: Languages },
 ];
 
 const toolHints: Record<string, string> = {
   "/read": "阅读分级或自贴短文，高亮词书生词并一键开练",
+  "/listen": "单词与例句连播磨耳朵，支持盲听、跟读和后台播放",
   "/wordbooks": "按中学、大学、考研、留学阶段挑词书",
   "/vocab-test": "2 分钟免登录估算词汇量与考纲覆盖率",
   "/mistakes": "筛选错题，巩固掌握薄弱词汇",
@@ -65,6 +72,7 @@ const toolHints: Record<string, string> = {
   "/collection": "按词书和熟悉程度筛选后练习",
   "/reports": "回看本周每日学习与两周对比",
   "/account#offline": "账号同步、数据导出与本机离线准备",
+  "/ai-coach": "自带 API Key 浏览器直连私教：造句纠错、翻译点评与场景例句",
 };
 
 function subscribeNetwork(update: () => void) {
@@ -156,7 +164,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         ? "词汇量测试"
         : pathname === "/read"
           ? "沉浸阅读"
-          : pathname === "/account/check-export"
+          : pathname === "/listen"
+            ? "磨耳朵"
+            : pathname === "/ai-coach"
+              ? "AI 教练"
+              : pathname === "/account/check-export"
           ? "检查导出文件"
           : pathname === "/wordbooks/import"
             ? "导入自建词表"

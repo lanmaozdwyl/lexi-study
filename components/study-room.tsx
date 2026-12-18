@@ -23,7 +23,7 @@ import {
 } from "@/lib/study-modes";
 import type { WordItem } from "@/lib/study-data";
 import { isOfficialBookId, isOfficialWordId } from "@/lib/official-catalog";
-import { useEnsureOfficialWords, useOfficialBook } from "@/lib/official-books-client";
+import { useDictEntry, useEnsureOfficialWords, useOfficialBook } from "@/lib/official-books-client";
 import { catalogWords, catalogBooks, catalogBookWords, getLoadedOfficialWord, getLoadedOfficialWords } from "@/lib/study-catalog";
 import { dueWords } from "@/lib/study-planner";
 import { getStudyQueue, type ReviewRating, type StudyMode, type StudyProgress } from "@/lib/study-engine";
@@ -349,9 +349,15 @@ function StudySession({
   const focusMode = useSyncExternalStore(subscribeFocusMode, readFocusMode, () => false);
   const soundFxEnabled = useSyncExternalStore(subscribeSoundFx, readSoundFxEnabled, () => true);
 
+  const collocationTimerRef = useRef<number | undefined>(undefined);
+
   useEffect(() => () => {
     setFocusMode(false);
     stopStudySentence(false);
+    if (collocationTimerRef.current !== undefined) {
+      window.clearTimeout(collocationTimerRef.current);
+      collocationTimerRef.current = undefined;
+    }
   }, []);
 
   useEffect(() => {
@@ -364,9 +370,35 @@ function StudySession({
   const spellInputRef = useRef<HTMLInputElement>(null);
   const currentItem = queue[index];
   const word = currentItem?.word;
+  const dictState = useDictEntry(isOfficialWordId(word?.id) ? word.id : undefined);
+  const cardKey = word ? `${index}-${word.id}` : "";
+  const [exampleCycle, setExampleCycle] = useState<{ key: string; offset: number }>({
+    key: "",
+    offset: 0,
+  });
+  const [speakingCollocation, setSpeakingCollocation] = useState<string | null>(null);
   const isRetryCard = currentItem?.isRetry === true;
   const resolved = selected !== null;
   const correct = selected === word?.answerIndex;
+  const dictExamples = dictState.entry?.examples ?? [];
+  const canCycleExamples = resolved && dictExamples.length > 1;
+  const exampleCycleOffset =
+    canCycleExamples && exampleCycle.key === cardKey
+      ? exampleCycle.offset % dictExamples.length
+      : 0;
+  const activeDictExample =
+    exampleCycleOffset > 0 ? dictExamples[exampleCycleOffset] : undefined;
+  const activeContext = activeDictExample?.en || word?.context || "";
+  const activeContextZh =
+    activeDictExample !== undefined ? activeDictExample.zh : word?.contextZh;
+  const topCollocations = resolved
+    ? (dictState.entry?.collocations ?? []).filter((phrase) => Boolean(phrase?.trim())).slice(0, 3)
+    : [];
+  const topFamily = resolved
+    ? (dictState.entry?.family ?? [])
+        .filter(([memberId]) => Boolean(memberId) && memberId !== word?.id)
+        .slice(0, 4)
+    : [];
   const companionMood: StudyCompanionMood = resolved
     ? correct
       ? combo >= 3
@@ -402,9 +434,9 @@ function StudySession({
   }, [word, autoSpeak, exerciseMode, accent, audioSource, finished, resolved]);
 
   const speakCurrentSentence = useCallback(() => {
-    if (!word?.context) return;
+    if (!activeContext) return;
     let settled = false;
-    const started = playStudySentence(word.context, accent, () => {
+    const started = playStudySentence(activeContext, accent, () => {
       settled = true;
       setSpeakingSentence(false);
     });
@@ -413,7 +445,7 @@ function StudySession({
     } else {
       setSpeakingSentence(false);
     }
-  }, [word, accent]);
+  }, [activeContext, accent]);
 
   const handleExerciseModeChange = (nextMode: StudyExerciseMode) => {
     if (resolved) return;
@@ -514,6 +546,12 @@ function StudySession({
     if (!locked.current) return;
     stopStudySentence(false);
     setSpeakingSentence(false);
+    if (collocationTimerRef.current !== undefined) {
+      window.clearTimeout(collocationTimerRef.current);
+      collocationTimerRef.current = undefined;
+    }
+    setSpeakingCollocation(null);
+    setExampleCycle({ key: "", offset: 0 });
     if (index + 1 >= queue.length) {
       playSoundEffect("complete");
       setFinished(true);
@@ -810,15 +848,35 @@ function StudySession({
   const renderSentenceHead = (label: string) => (
     <div className={modeStyles.sentenceHead}>
       <span className="sentence-label">{label}</span>
-      <button
-        type="button"
-        className={modeStyles.sentenceAudioBtn}
-        aria-label="朗读例句"
-        onClick={speakCurrentSentence}
-      >
-        <Volume2 size={13} aria-hidden />
-        {speakingSentence ? "朗读中…" : "朗读例句 (S)"}
-      </button>
+      <div style={{ display: "inline-flex", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
+        {canCycleExamples && (
+          <button
+            type="button"
+            className={modeStyles.sentenceAudioBtn}
+            onClick={() => {
+              stopStudySentence(false);
+              setSpeakingSentence(false);
+              setExampleCycle({
+                key: cardKey,
+                offset: (exampleCycleOffset + 1) % dictExamples.length,
+              });
+            }}
+          >
+            <RotateCcw size={12} aria-hidden />
+            <span>换一条例句</span>
+            <span>({exampleCycleOffset + 1}/{dictExamples.length})</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className={modeStyles.sentenceAudioBtn}
+          aria-label="朗读例句"
+          onClick={speakCurrentSentence}
+        >
+          <Volume2 size={13} aria-hidden />
+          {speakingSentence ? "朗读中…" : "朗读例句 (S)"}
+        </button>
+      </div>
     </div>
   );
 
@@ -983,14 +1041,20 @@ function StudySession({
         </div>
 
         {resolved ? (
-          <StudyWordTools word={word} book={source} progress={initialProgress} resolved={resolved} />
+          <StudyWordTools
+            word={word}
+            book={source}
+            progress={initialProgress}
+            resolved={resolved}
+            sentence={activeContext}
+          />
         ) : null}
 
         {(exerciseMode === "context" || exerciseMode === "flash") && (
           <div className="sentence-box">
             {renderSentenceHead("读句子，找线索")}
-            <InteractiveSentence text={word.context} targetWord={word.word} showHint />
-            {resolved && word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
+            <InteractiveSentence text={activeContext} targetWord={word.word} showHint />
+            {resolved && activeContextZh && <p className={modeStyles.contextZh}>{activeContextZh}</p>}
           </div>
         )}
 
@@ -999,8 +1063,8 @@ function StudySession({
             {resolved ? (
               <>
                 {renderSentenceHead(exerciseMode === "spell" ? "例句语境" : "读句子，找线索")}
-                <InteractiveSentence text={word.context} targetWord={word.word} showHint />
-                {word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
+                <InteractiveSentence text={activeContext} targetWord={word.word} showHint />
+                {activeContextZh && <p className={modeStyles.contextZh}>{activeContextZh}</p>}
               </>
             ) : (
               <>
@@ -1020,8 +1084,8 @@ function StudySession({
         {(exerciseMode === "zh-to-en" || exerciseMode === "listen") && resolved && (
           <div className="sentence-box">
             {renderSentenceHead("例句语境")}
-            <InteractiveSentence text={word.context} targetWord={word.word} showHint />
-            {word.contextZh && <p className={modeStyles.contextZh}>{word.contextZh}</p>}
+            <InteractiveSentence text={activeContext} targetWord={word.word} showHint />
+            {activeContextZh && <p className={modeStyles.contextZh}>{activeContextZh}</p>}
           </div>
         )}
 
@@ -1216,6 +1280,110 @@ function StudySession({
               )}
             </div>
           </div>
+        )}
+
+        {resolved && (topCollocations.length > 0 || topFamily.length > 0) && (
+          <section
+            aria-label="搭配与词族拓展"
+            style={{
+              marginTop: "12px",
+              padding: "12px 14px",
+              border: "1px solid var(--line)",
+              borderRadius: "12px",
+              background: "var(--surface-subtle, #f6f8f5)",
+              display: "grid",
+              gap: "10px",
+              minWidth: 0,
+            }}
+          >
+            {topCollocations.length > 0 && (
+              <div style={{ display: "grid", gap: "6px", minWidth: 0 }}>
+                <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--green-dark)" }}>
+                  高频搭配
+                </span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", minWidth: 0 }}>
+                  {topCollocations.map((phrase, collIdx) => {
+                    const active = speakingCollocation === phrase;
+                    return (
+                      <button
+                        key={`${phrase}-${collIdx}`}
+                        type="button"
+                        onClick={() => {
+                          if (collocationTimerRef.current !== undefined) {
+                            window.clearTimeout(collocationTimerRef.current);
+                          }
+                          setSpeakingCollocation(phrase);
+                          playStudyWord(phrase, accent, audioSource);
+                          collocationTimerRef.current = window.setTimeout(() => {
+                            setSpeakingCollocation((curr) => (curr === phrase ? null : curr));
+                            collocationTimerRef.current = undefined;
+                          }, 1200);
+                        }}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          minHeight: "36px",
+                          maxWidth: "100%",
+                          padding: "5px 11px",
+                          borderRadius: "999px",
+                          border: active ? "1px solid var(--green)" : "1px solid var(--line)",
+                          background: active ? "var(--green-soft)" : "var(--paper)",
+                          color: active ? "var(--green-dark)" : "var(--ink)",
+                          fontSize: "12.5px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          overflowWrap: "anywhere",
+                          textAlign: "left",
+                        }}
+                      >
+                        <Volume2 size={13} aria-hidden style={{ flexShrink: 0, color: "var(--green)" }} />
+                        <span lang="en">{phrase}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {topFamily.length > 0 && (
+              <div style={{ display: "grid", gap: "6px", minWidth: 0 }}>
+                <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--green-dark)" }}>
+                  同词族词汇
+                </span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", minWidth: 0 }}>
+                  {topFamily.map(([memberId, memberWord, , memberShortZh]) => (
+                    <Link
+                      key={memberId}
+                      href={`/words/${memberId}`}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: "5px",
+                        minHeight: "36px",
+                        maxWidth: "100%",
+                        padding: "5px 11px",
+                        borderRadius: "999px",
+                        border: "1px solid var(--line)",
+                        background: "var(--paper)",
+                        color: "var(--ink)",
+                        fontSize: "12.5px",
+                        textDecoration: "none",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      <strong lang="en" style={{ color: "var(--green-dark)", fontWeight: 700 }}>
+                        {memberWord}
+                      </strong>
+                      {memberShortZh && (
+                        <span style={{ color: "var(--muted)" }}>· {memberShortZh}</span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
         )}
 
         {resolved && (

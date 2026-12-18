@@ -140,6 +140,11 @@ function Book({ bookId }: { bookId: string }) {
                 本书专项练习
               </Link>
             )}
+            {!archived && (
+              <Link href={`/listen?book=${book.id}`} className="button button-quiet">
+                磨耳朵连播
+              </Link>
+            )}
             {custom && (
               <button type="button" className="button button-quiet" onClick={download}>
                 <Download size={15} />导出词表

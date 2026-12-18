@@ -2,8 +2,11 @@
   "entries": 43823,
   "forms": 39538,
   "zhGlossPairs": 113587,
-  "examples": 16882,
+  "examples": 30972,
+  "multiExampleWords": 26153,
   "translatedExamples": 10249,
+  "familyWords": 16366,
+  "collocationWords": 9181,
   "books": 8,
   "sources": {
     "dictionary": "ECDICT (MIT License)",

@@ -10,7 +10,7 @@
       "mark": "中",
       "wordCount": 1601,
       "unitCount": 33,
-      "exampleCount": 1584
+      "exampleCount": 1593
     },
     {
       "id": "official-gk",
@@ -22,7 +22,7 @@
       "mark": "高",
       "wordCount": 3674,
       "unitCount": 74,
-      "exampleCount": 3500
+      "exampleCount": 3658
     },
     {
       "id": "official-cet4",
@@ -34,7 +34,7 @@
       "mark": "4",
       "wordCount": 3846,
       "unitCount": 77,
-      "exampleCount": 3596
+      "exampleCount": 3823
     },
     {
       "id": "official-cet6",
@@ -46,7 +46,7 @@
       "mark": "6",
       "wordCount": 5406,
       "unitCount": 109,
-      "exampleCount": 4629
+      "exampleCount": 5348
     },
     {
       "id": "official-ky",
@@ -58,7 +58,7 @@
       "mark": "研",
       "wordCount": 4801,
       "unitCount": 97,
-      "exampleCount": 4287
+      "exampleCount": 4774
     },
     {
       "id": "official-ielts",
@@ -70,7 +70,7 @@
       "mark": "雅思",
       "wordCount": 5040,
       "unitCount": 101,
-      "exampleCount": 4185
+      "exampleCount": 4949
     },
     {
       "id": "official-toefl",
@@ -82,7 +82,7 @@
       "mark": "托福",
       "wordCount": 6974,
       "unitCount": 140,
-      "exampleCount": 4764
+      "exampleCount": 6572
     },
     {
       "id": "official-gre",
@@ -94,7 +94,7 @@
       "mark": "GRE",
       "wordCount": 7504,
       "unitCount": 151,
-      "exampleCount": 3745
+      "exampleCount": 6425
     }
   ]
 }

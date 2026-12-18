@@ -162,6 +162,9 @@ export default function PrivacyPage() {
               <li>
                 <strong>AI 接口关闭说明</strong>：当前免费公测版已关闭在线 AI 翻译点评接口（服务端返回不可用状态），不会向外发送任何句子或作答文本。
               </li>
+              <li>
+                <strong>可选自带密钥 AI 私教（BYOK，<code className={styles.code}>/ai-coach</code>）</strong>：仅当你在 AI 私教页主动保存自己的 API Key 时，配置（<code className={styles.code}>lexi-byok-ai-v1</code>）才会留在当前浏览器本地或当前会话，请求仅在浏览器与你自选的模型接口之间直连，不经过词舟服务器代理或留存。
+              </li>
             </ul>
           </section>
         </div>

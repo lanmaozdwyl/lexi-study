@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
-import { OFFICIAL_BOOKS } from "../lib/official-catalog.ts";
+import { entryShardOf, OFFICIAL_BOOKS } from "../lib/official-catalog.ts";
 import {
   buildOfficialBookWords,
   dictEntryToWordItem,
@@ -194,12 +194,46 @@ test("generated dictionary meta.json and official books meet bilingual coverage 
   const metaRaw = await readFile(join(process.cwd(), "public/dict/meta.json"), "utf8");
   const meta = JSON.parse(metaRaw) as {
     entries: number;
+    forms: number;
+    zhGlossPairs: number;
     examples: number;
+    multiExampleWords: number;
     translatedExamples: number;
+    familyWords: number;
+    collocationWords: number;
+    books: number;
     sources: Record<string, string>;
   };
   assert.ok(meta.translatedExamples > 5000, `Expected translatedExamples > 5000, got ${meta.translatedExamples}`);
+  assert.ok(meta.multiExampleWords > 5000, `Expected multiExampleWords > 5000, got ${meta.multiExampleWords}`);
+  assert.ok(meta.familyWords > 8000, `Expected familyWords > 8000, got ${meta.familyWords}`);
+  assert.ok(meta.collocationWords > 4000, `Expected collocationWords > 4000, got ${meta.collocationWords}`);
   assert.ok(meta.sources.exampleTranslations.includes("Tatoeba Mandarin"));
+
+  const entriesDir = join(process.cwd(), "public/dict/entries");
+  const shardFiles = (await readdir(entriesDir)).filter((name) => name.endsWith(".json"));
+  assert.equal(shardFiles.length, 256);
+  for (const name of shardFiles) {
+    const info = await stat(join(entriesDir, name));
+    assert.ok(info.size < 512 * 1024, `${name} exceeds 512 KiB: ${info.size}`);
+  }
+
+  const intlShardPath = join(entriesDir, `${entryShardOf("dict-international")}.json`);
+  const intlShard = JSON.parse(await readFile(intlShardPath, "utf8")) as Record<string, DictEntry>;
+  const intl = intlShard["dict-international"];
+  assert.ok(intl, "dict-international should exist in entry shard");
+  assert.ok(intl.examples.length >= 2 && intl.examples.length <= 4, `unexpected examples length: ${intl.examples.length}`);
+  assert.ok(intl.examples.some((ex) => typeof ex.zh === "string" && ex.zh.length > 0));
+  assert.ok(Array.isArray(intl.family) && intl.family.length >= 2 && intl.family.length <= 6);
+  for (const member of intl.family) {
+    assert.equal(member.length, 4);
+    assert.notEqual(member[0], intl.id);
+    assert.ok(member[0].startsWith("dict-") && member[1].length > 0 && member[3].length > 0);
+  }
+  assert.ok(Array.isArray(intl.collocations) && intl.collocations.length >= 2 && intl.collocations.length <= 6);
+  for (const phrase of intl.collocations) {
+    assert.ok(phrase.includes(" ") && phrase.toLowerCase().includes("international"), `unexpected collocation: ${phrase}`);
+  }
 
   for (const book of OFFICIAL_BOOKS) {
     const filePath = join(process.cwd(), "public/catalog/books", `${book.id}.json`);

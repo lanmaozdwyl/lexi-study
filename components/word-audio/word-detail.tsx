@@ -2,9 +2,27 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Headphones } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Headphones,
+  Layers,
+  Sparkles,
+  Volume2,
+} from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
+import {
+  isByokConfigured,
+  requestByokExamples,
+  subscribeByokConfig,
+  type ByokExampleScene,
+  type ByokGeneratedExample,
+} from "@/lib/byok-ai";
 import { isOfficialBookId, isOfficialWordId, TAG_LABELS } from "@/lib/official-catalog";
 import { useDictEntry, useOfficialBook } from "@/lib/official-books-client";
 import type { DictEntry, DictExample } from "@/lib/question-builder";
@@ -12,6 +30,14 @@ import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
 import type { WordItem, Wordbook } from "@/lib/study-data";
 import type { WordProgress } from "@/lib/study-engine";
+import {
+  localEnglish,
+  playWordWithFallback,
+  readAudioSource,
+  selectVoice,
+  subscribeAudioSource,
+  type AudioSource,
+} from "@/lib/word-audio";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import { InteractiveSentence } from "../inline-word-lookup";
 import { WordMarks } from "../word-tools";
@@ -123,6 +149,45 @@ function ListeningCard({ word, book }: { word: WordItem; book: Wordbook }) {
   );
 }
 
+const AI_SCENES: readonly { id: ByokExampleScene; label: string }[] = [
+  { id: "daily", label: "日常" },
+  { id: "work", label: "职场" },
+  { id: "academic", label: "学术" },
+  { id: "tech", label: "外刊" },
+];
+
+function readLocalVoicesSafe(): SpeechSynthesisVoice[] {
+  try {
+    const engine = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    if (!engine || typeof engine.getVoices !== "function") return [];
+    return localEnglish(engine.getVoices());
+  } catch {
+    return [];
+  }
+}
+
+function useLocalVoices() {
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    const refresh = () => setVoices(readLocalVoicesSafe());
+    const timers = [0, 400, 1600, 4000].map((delay) => window.setTimeout(refresh, delay));
+    let engine: SpeechSynthesis | undefined;
+    try {
+      engine = window.speechSynthesis;
+      engine?.addEventListener?.("voiceschanged", refresh);
+    } catch {
+      // Browser may restrict speechSynthesis access
+    }
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      engine?.removeEventListener?.("voiceschanged", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, []);
+  return voices;
+}
+
 function WordCard({
   word,
   book,
@@ -137,6 +202,49 @@ function WordCard({
   const now = useStudyTime();
   const progress = useStoredProgress();
   const { settings, query } = usePageSettings();
+  const byokReady = useSyncExternalStore(subscribeByokConfig, isByokConfigured, () => false);
+  const audioSource = useSyncExternalStore<AudioSource>(subscribeAudioSource, readAudioSource, () => "local");
+  const voices = useLocalVoices();
+
+  const [exampleView, setExampleView] = useState<{ wordId: string; index: number; showAll: boolean }>({
+    wordId: word.id,
+    index: 0,
+    showAll: false,
+  });
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  const stopPlaybackRef = useRef<(() => void) | null>(null);
+  const speakSeqRef = useRef(0);
+
+  const [aiScene, setAiScene] = useState<ByokExampleScene>("daily");
+  const [aiState, setAiState] = useState<{
+    wordId: string;
+    loading: boolean;
+    items: ByokGeneratedExample[];
+    error: string;
+  }>({
+    wordId: word.id,
+    loading: false,
+    items: [],
+    error: "",
+  });
+  const aiAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      stopPlaybackRef.current?.();
+      stopPlaybackRef.current = null;
+      aiAbortRef.current?.abort();
+      aiAbortRef.current = null;
+    };
+  }, [word.id]);
+
+  useEffect(() => {
+    if (!byokReady) {
+      aiAbortRef.current?.abort();
+      aiAbortRef.current = null;
+    }
+  }, [byokReady]);
+
   const item = book ? book.wordIds.indexOf(word.id) + 1 : 0;
   const due = record && Date.parse(record.dueAt) <= now;
   const examples: DictExample[] = dictEntry?.examples?.length
@@ -144,15 +252,105 @@ function WordCard({
     : word.hasExample !== false
       ? [{ en: word.context, zh: word.contextZh, id: word.tatoebaId }]
       : [];
-  const primarySentence = examples[0]?.en ?? word.context;
+
+  const activeExampleIndex =
+    exampleView.wordId === word.id
+      ? Math.min(exampleView.index, Math.max(0, examples.length - 1))
+      : 0;
+  const showAllExamples = exampleView.wordId === word.id ? exampleView.showAll : false;
+  const visibleExamples =
+    examples.length > 0
+      ? showAllExamples
+        ? examples.map((ex, idx) => ({ ex, idx }))
+        : [{ ex: examples[activeExampleIndex], idx: activeExampleIndex }]
+      : [];
+
+  const primarySentence = examples[activeExampleIndex]?.en ?? examples[0]?.en ?? word.context;
   const tagBadges = (dictEntry?.tags ?? word.tags ?? []).map((t) => TAG_LABELS[t] ?? t);
   const forms = dictEntry?.forms ?? word.forms ?? [];
+  const collocations = (dictEntry?.collocations ?? []).filter((phrase) => Boolean(phrase?.trim()));
+  const familyMembers = (dictEntry?.family ?? []).filter(
+    ([memberId]) => Boolean(memberId) && memberId !== word.id,
+  );
   const zhLines = dictEntry?.zh ? dictEntry.zh.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [];
   const enLines = dictEntry?.en
     ? dictEntry.en.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
     : word.enDef
       ? word.enDef.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
       : [];
+
+  const activeAi =
+    aiState.wordId === word.id
+      ? aiState
+      : { wordId: word.id, loading: false, items: [] as ByokGeneratedExample[], error: "" };
+
+  function speakSnippet(key: string, text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    if (speakingKey === key) {
+      stopPlaybackRef.current?.();
+      stopPlaybackRef.current = null;
+      setSpeakingKey(null);
+      return;
+    }
+    stopPlaybackRef.current?.();
+    const seq = ++speakSeqRef.current;
+    const currentVoice = selectVoice(voices.length ? voices : readLocalVoicesSafe(), settings.accent);
+    setSpeakingKey(key);
+    stopPlaybackRef.current = playWordWithFallback(
+      trimmed,
+      settings.accent,
+      settings.rate,
+      currentVoice,
+      audioSource,
+      (state) => {
+        if (speakSeqRef.current !== seq) return;
+        if (state === "ended" || state === "stopped" || state === "error") {
+          setSpeakingKey((curr) => (curr === key ? null : curr));
+        }
+      },
+    );
+  }
+
+  async function handleGenerateAiExamples() {
+    aiAbortRef.current?.abort();
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
+    setAiState({
+      wordId: word.id,
+      loading: true,
+      items: activeAi.items,
+      error: "",
+    });
+    try {
+      const generated = await requestByokExamples(
+        {
+          word: word.word,
+          meaning: word.meaning,
+          pos: word.partOfSpeech || dictEntry?.pos || undefined,
+          scene: aiScene,
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      setAiState({
+        wordId: word.id,
+        loading: false,
+        items: generated,
+        error: generated.length === 0 ? "未生成有效例句，请稍后重试。" : "",
+      });
+    } catch (err) {
+      if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+        return;
+      }
+      setAiState({
+        wordId: word.id,
+        loading: false,
+        items: [],
+        error: err instanceof Error && err.message ? err.message : "例句生成失败，请检查模型配置后重试。",
+      });
+    }
+  }
 
   return (
     <article className={styles.page} aria-label="单词详情">
@@ -235,14 +433,129 @@ function WordCard({
           <section className={`panel ${styles.example}`}>
             <div className={styles.top}>
               <h2>真实语境例句</h2>
+              {examples.length > 1 && (
+                <span className={styles.exampleCount}>
+                  {activeExampleIndex + 1} / {examples.length}
+                </span>
+              )}
             </div>
-            {examples.length > 0 ? examples.map((ex, idx) => (
+
+            {examples.length > 1 && (
+              <div className={styles.exampleSwitcher}>
+                <div className={styles.switcherPager} role="group" aria-label="切换例句">
+                  <button
+                    type="button"
+                    className={styles.switcherIconBtn}
+                    aria-label="上一条例句"
+                    onClick={() =>
+                      setExampleView({
+                        wordId: word.id,
+                        index: (activeExampleIndex - 1 + examples.length) % examples.length,
+                        showAll: false,
+                      })
+                    }
+                  >
+                    <ChevronLeft size={16} aria-hidden />
+                  </button>
+                  {examples.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`${styles.switcherNum} ${
+                        idx === activeExampleIndex && !showAllExamples ? styles.switcherNumActive : ""
+                      }`}
+                      aria-label={`第 ${idx + 1} 条例句`}
+                      aria-pressed={idx === activeExampleIndex && !showAllExamples}
+                      onClick={() =>
+                        setExampleView({
+                          wordId: word.id,
+                          index: idx,
+                          showAll: false,
+                        })
+                      }
+                    >
+                      {idx + 1}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={styles.switcherIconBtn}
+                    aria-label="下一条例句"
+                    onClick={() =>
+                      setExampleView({
+                        wordId: word.id,
+                        index: (activeExampleIndex + 1) % examples.length,
+                        showAll: false,
+                      })
+                    }
+                  >
+                    <ChevronRight size={16} aria-hidden />
+                  </button>
+                </div>
+
+                <div className={styles.switcherActions}>
+                  <button
+                    type="button"
+                    className={`${styles.switcherAction} ${
+                      speakingKey === `example-${activeExampleIndex}` ? styles.speakingActive : ""
+                    }`}
+                    aria-pressed={speakingKey === `example-${activeExampleIndex}`}
+                    onClick={() =>
+                      speakSnippet(
+                        `example-${activeExampleIndex}`,
+                        examples[activeExampleIndex]?.en ?? "",
+                      )
+                    }
+                  >
+                    <Volume2 size={14} aria-hidden />
+                    <span>朗读本句</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.switcherToggle}
+                    aria-expanded={showAllExamples}
+                    onClick={() =>
+                      setExampleView({
+                        wordId: word.id,
+                        index: activeExampleIndex,
+                        showAll: !showAllExamples,
+                      })
+                    }
+                  >
+                    {showAllExamples ? "仅看当前例句" : "展开全部例句"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {visibleExamples.length > 0 ? visibleExamples.map(({ ex, idx }) => (
               <div
-                className={`${styles.exampleItem} ${idx === 0 ? styles.examplePrimary : ""}`}
+                className={`${styles.exampleItem} ${idx === activeExampleIndex ? styles.examplePrimary : ""}`}
                 key={idx}
               >
+                {showAllExamples && (
+                  <div className={styles.exampleItemHead}>
+                    <span className={styles.exampleItemLabel}>例句 {idx + 1}</span>
+                    <button
+                      type="button"
+                      className={`${styles.exampleInlineSpeak} ${
+                        speakingKey === `example-${idx}` ? styles.speakingActive : ""
+                      }`}
+                      aria-label={`朗读第 ${idx + 1} 句`}
+                      aria-pressed={speakingKey === `example-${idx}`}
+                      onClick={() => speakSnippet(`example-${idx}`, ex.en)}
+                    >
+                      <Volume2 size={13} aria-hidden />
+                      <span>朗读</span>
+                    </button>
+                  </div>
+                )}
                 <blockquote>
-                  <InteractiveSentence text={ex.en} targetWord={word.word} showHint={idx === 0} />
+                  <InteractiveSentence
+                    text={ex.en}
+                    targetWord={word.word}
+                    showHint={idx === activeExampleIndex}
+                  />
                 </blockquote>
                 {ex.zh && <p className={styles.exampleZh}>{ex.zh}</p>}
                 {ex.id && (
@@ -260,7 +573,125 @@ function WordCard({
                 <p className={styles.explanation}>{word.explanation}</p>
               </>
             )}
+
+            {byokReady && (
+              <div className={styles.aiSection} aria-label="AI 场景例句">
+                <div className={styles.aiHeader}>
+                  <h3 className={styles.aiTitle}>
+                    <Sparkles size={15} aria-hidden />AI 场景例句
+                  </h3>
+                  <Link href={`/ai-coach?word=${word.id}`} className={styles.aiCoachLink}>
+                    用该词 AI 造句 →
+                  </Link>
+                </div>
+                <div className={styles.aiControls}>
+                  <div className={styles.aiSceneGroup} role="group" aria-label="AI 例句场景">
+                    {AI_SCENES.map((sceneItem) => (
+                      <button
+                        key={sceneItem.id}
+                        type="button"
+                        className={`${styles.aiScenePill} ${
+                          aiScene === sceneItem.id ? styles.aiScenePillActive : ""
+                        }`}
+                        aria-pressed={aiScene === sceneItem.id}
+                        onClick={() => setAiScene(sceneItem.id)}
+                      >
+                        {sceneItem.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.aiGenBtn}
+                    disabled={activeAi.loading}
+                    onClick={() => void handleGenerateAiExamples()}
+                  >
+                    {activeAi.loading ? "生成中…" : "生成例句"}
+                  </button>
+                </div>
+                {activeAi.error && (
+                  <p className={styles.aiError} role="alert">{activeAi.error}</p>
+                )}
+                {activeAi.items.length > 0 && (
+                  <div className={styles.aiResults}>
+                    {activeAi.items.map((gen, idx) => {
+                      const aiKey = `ai-${idx}`;
+                      const aiSpeaking = speakingKey === aiKey;
+                      return (
+                        <div className={styles.aiResultItem} key={idx}>
+                          <div className={styles.aiResultHead}>
+                            <p lang="en" className={styles.aiResultEn}>{gen.en}</p>
+                            <button
+                              type="button"
+                              className={`${styles.aiSpeakBtn} ${aiSpeaking ? styles.speakingActive : ""}`}
+                              aria-label={`朗读 AI 例句 ${idx + 1}`}
+                              aria-pressed={aiSpeaking}
+                              onClick={() => speakSnippet(aiKey, gen.en)}
+                            >
+                              <Volume2 size={14} aria-hidden />
+                            </button>
+                          </div>
+                          {gen.zh && <p className={styles.aiResultZh}>{gen.zh}</p>}
+                          {gen.note && <p className={styles.aiResultNote}>{gen.note}</p>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
+
+          {collocations.length > 0 && (
+            <section className={`panel ${styles.detailCluster}`} aria-label="高频搭配">
+              <div className={styles.top}>
+                <h2>高频搭配</h2>
+                <span className={styles.clusterHint}>点击短语朗读</span>
+              </div>
+              <div className={styles.collocationList}>
+                {collocations.map((phrase, idx) => {
+                  const collKey = `collocation-${idx}`;
+                  const isSpeaking = speakingKey === collKey;
+                  return (
+                    <button
+                      key={`${phrase}-${idx}`}
+                      type="button"
+                      className={`${styles.collocationChip} ${isSpeaking ? styles.collocationSpeaking : ""}`}
+                      aria-pressed={isSpeaking}
+                      onClick={() => speakSnippet(collKey, phrase)}
+                    >
+                      <Volume2 size={14} className={styles.collocationIcon} aria-hidden />
+                      <span lang="en">{phrase}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {familyMembers.length > 0 && (
+            <section className={`panel ${styles.detailCluster}`} aria-label="同词族词汇">
+              <div className={styles.top}>
+                <h2><Layers size={16} aria-hidden />同词族词汇</h2>
+                <span className={styles.clusterHint}>{familyMembers.length} 个关联词</span>
+              </div>
+              <div className={styles.familyGrid}>
+                {familyMembers.map(([memberId, memberWord, memberPos, memberShortZh]) => (
+                  <Link
+                    key={memberId}
+                    href={`/words/${memberId}${book ? `?from=${book.id}` : ""}`}
+                    className={styles.familyChip}
+                  >
+                    <div className={styles.familyChipHead}>
+                      <span lang="en" className={styles.familyWord}>{memberWord}</span>
+                      {memberPos && <span className={styles.familyPos}>{memberPos}</span>}
+                    </div>
+                    {memberShortZh && <span className={styles.familyZh}>{memberShortZh}</span>}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
         <aside className={styles.side}>

@@ -60,6 +60,470 @@ button.back { cursor: pointer; }
 .exampleSource { font-size: 12px; color: #677b6f; }
 .exampleSource a { color: #2c6e4e; text-decoration: underline; text-underline-offset: 2px; }
 
+.exampleCount {
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.exampleSwitcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.switcherPager,
+.switcherActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.switcherIconBtn,
+.switcherNum,
+.switcherAction,
+.switcherToggle,
+.exampleInlineSpeak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f6f8f5;
+  color: #3d5246;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.switcherIconBtn,
+.switcherNum {
+  min-width: 34px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.switcherIconBtn:hover,
+.switcherNum:hover,
+.switcherAction:hover,
+.switcherToggle:hover,
+.exampleInlineSpeak:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.switcherNumActive {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.switcherAction {
+  border-color: #d5e4d7;
+  background: #eef6ef;
+  color: #1c6b4d;
+}
+
+.speakingActive {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.speakingActive svg {
+  animation: lexi-speaker-pulse 900ms ease-in-out infinite;
+}
+
+.exampleItemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.exampleItemLabel {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.detailCluster {
+  padding: clamp(22px, 3vw, 32px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.clusterHint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.collocationList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.collocationChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f6f8f5;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.collocationChip:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.collocationIcon {
+  flex-shrink: 0;
+  color: var(--green);
+}
+
+.collocationSpeaking {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.collocationSpeaking .collocationIcon {
+  animation: lexi-speaker-pulse 900ms ease-in-out infinite;
+}
+
+.familyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.familyChip {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #f8faf7;
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.familyChip:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.familyChipHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.familyWord {
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green-dark);
+  overflow-wrap: anywhere;
+}
+
+.familyPos {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.familyZh {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #4f6357;
+  overflow-wrap: anywhere;
+}
+
+.aiSection {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.aiHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aiTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+
+.aiCoachLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 4px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--green);
+  text-decoration: none;
+}
+
+.aiCoachLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.aiControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.aiSceneGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.aiScenePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f6f8f5;
+  color: #4f6357;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.aiScenePill:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.aiScenePillActive {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.aiGenBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--green);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 150ms ease, opacity 150ms ease;
+}
+
+.aiGenBtn:hover:enabled {
+  background: #175b41;
+}
+
+.aiGenBtn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.aiError {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #e7c8a5;
+  border-radius: 10px;
+  background: #fdf5ea;
+  color: #8a4b15;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.aiResults {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.aiResultItem {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8faf7;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.aiResultHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.aiResultEn {
+  margin: 0;
+  font: 15.5px/1.6 Georgia, serif;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.aiSpeakBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aiSpeakBtn:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.aiResultZh {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #465d50;
+  overflow-wrap: anywhere;
+}
+
+.aiResultNote {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #5f7267;
+  overflow-wrap: anywhere;
+}
+
+@keyframes lexi-speaker-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.14); opacity: 0.72; }
+}
+
+@media (max-width: 640px) {
+  .switcherIconBtn,
+  .switcherNum,
+  .switcherAction,
+  .switcherToggle,
+  .exampleInlineSpeak,
+  .collocationChip,
+  .familyChip,
+  .aiCoachLink,
+  .aiScenePill,
+  .aiGenBtn,
+  .aiSpeakBtn {
+    min-height: 44px;
+  }
+
+  .switcherIconBtn,
+  .switcherNum,
+  .aiSpeakBtn {
+    min-width: 44px;
+  }
+
+  .detailCluster {
+    padding: 19px;
+  }
+
+  .aiGenBtn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speakingActive svg,
+  .collocationSpeaking .collocationIcon {
+    animation: none;
+  }
+}
+
 /* Dark theme overrides (Obsidian-Forest) */
 :global(:root[data-theme="dark"]) .back,
 :global(:root[data-theme="dark"]) .intro p { color: var(--muted); }
@@ -81,6 +545,64 @@ button.back { cursor: pointer; }
 :global(:root[data-theme="dark"]) .exampleSource { color: var(--muted); }
 :global(:root[data-theme="dark"]) .exampleSource a { color: var(--green); }
 :global(:root[data-theme="dark"]) .entryLink:hover { background: #234234; }
+:global(:root[data-theme="dark"]) .switcherIconBtn,
+:global(:root[data-theme="dark"]) .switcherNum,
+:global(:root[data-theme="dark"]) .switcherToggle,
+:global(:root[data-theme="dark"]) .exampleInlineSpeak,
+:global(:root[data-theme="dark"]) .collocationChip,
+:global(:root[data-theme="dark"]) .aiScenePill,
+:global(:root[data-theme="dark"]) .aiSpeakBtn {
+  background: var(--surface-subtle, #151e19);
+  border-color: var(--line, #233329);
+  color: var(--ink, #edf3ef);
+}
+:global(:root[data-theme="dark"]) .switcherAction {
+  background: var(--green-soft);
+  border-color: #2b4e3e;
+  color: var(--green-dark);
+}
+:global(:root[data-theme="dark"]) .switcherIconBtn:hover,
+:global(:root[data-theme="dark"]) .switcherNum:hover,
+:global(:root[data-theme="dark"]) .switcherAction:hover,
+:global(:root[data-theme="dark"]) .switcherToggle:hover,
+:global(:root[data-theme="dark"]) .exampleInlineSpeak:hover,
+:global(:root[data-theme="dark"]) .collocationChip:hover,
+:global(:root[data-theme="dark"]) .aiScenePill:hover,
+:global(:root[data-theme="dark"]) .aiSpeakBtn:hover,
+:global(:root[data-theme="dark"]) .switcherNumActive,
+:global(:root[data-theme="dark"]) .speakingActive,
+:global(:root[data-theme="dark"]) .collocationSpeaking,
+:global(:root[data-theme="dark"]) .aiScenePillActive {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+:global(:root[data-theme="dark"]) .familyChip,
+:global(:root[data-theme="dark"]) .aiResultItem {
+  background: var(--paper-2, #18231d);
+  border-color: var(--line, #233329);
+}
+:global(:root[data-theme="dark"]) .familyChip:hover {
+  background: var(--green-soft);
+  border-color: var(--green);
+}
+:global(:root[data-theme="dark"]) .familyZh,
+:global(:root[data-theme="dark"]) .aiResultZh,
+:global(:root[data-theme="dark"]) .aiResultNote {
+  color: var(--muted);
+}
+:global(:root[data-theme="dark"]) .aiGenBtn {
+  background: #1c6b4d;
+  color: #ffffff;
+}
+:global(:root[data-theme="dark"]) .aiGenBtn:hover:enabled {
+  background: #237d5b;
+}
+:global(:root[data-theme="dark"]) .aiError {
+  background: #362a1a;
+  border-color: #664e2b;
+  color: #f0d7b1;
+}
 
 @media (prefers-color-scheme: dark) {
   :global(:root:not([data-theme="light"])) .back,
@@ -103,4 +625,62 @@ button.back { cursor: pointer; }
   :global(:root:not([data-theme="light"])) .exampleSource { color: var(--muted); }
   :global(:root:not([data-theme="light"])) .exampleSource a { color: var(--green); }
   :global(:root:not([data-theme="light"])) .entryLink:hover { background: #234234; }
+  :global(:root:not([data-theme="light"])) .switcherIconBtn,
+  :global(:root:not([data-theme="light"])) .switcherNum,
+  :global(:root:not([data-theme="light"])) .switcherToggle,
+  :global(:root:not([data-theme="light"])) .exampleInlineSpeak,
+  :global(:root:not([data-theme="light"])) .collocationChip,
+  :global(:root:not([data-theme="light"])) .aiScenePill,
+  :global(:root:not([data-theme="light"])) .aiSpeakBtn {
+    background: var(--surface-subtle, #151e19);
+    border-color: var(--line, #233329);
+    color: var(--ink, #edf3ef);
+  }
+  :global(:root:not([data-theme="light"])) .switcherAction {
+    background: var(--green-soft);
+    border-color: #2b4e3e;
+    color: var(--green-dark);
+  }
+  :global(:root:not([data-theme="light"])) .switcherIconBtn:hover,
+  :global(:root:not([data-theme="light"])) .switcherNum:hover,
+  :global(:root:not([data-theme="light"])) .switcherAction:hover,
+  :global(:root:not([data-theme="light"])) .switcherToggle:hover,
+  :global(:root:not([data-theme="light"])) .exampleInlineSpeak:hover,
+  :global(:root:not([data-theme="light"])) .collocationChip:hover,
+  :global(:root:not([data-theme="light"])) .aiScenePill:hover,
+  :global(:root:not([data-theme="light"])) .aiSpeakBtn:hover,
+  :global(:root:not([data-theme="light"])) .switcherNumActive,
+  :global(:root:not([data-theme="light"])) .speakingActive,
+  :global(:root:not([data-theme="light"])) .collocationSpeaking,
+  :global(:root:not([data-theme="light"])) .aiScenePillActive {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+  :global(:root:not([data-theme="light"])) .familyChip,
+  :global(:root:not([data-theme="light"])) .aiResultItem {
+    background: var(--paper-2, #18231d);
+    border-color: var(--line, #233329);
+  }
+  :global(:root:not([data-theme="light"])) .familyChip:hover {
+    background: var(--green-soft);
+    border-color: var(--green);
+  }
+  :global(:root:not([data-theme="light"])) .familyZh,
+  :global(:root:not([data-theme="light"])) .aiResultZh,
+  :global(:root:not([data-theme="light"])) .aiResultNote {
+    color: var(--muted);
+  }
+  :global(:root:not([data-theme="light"])) .aiGenBtn {
+    background: #1c6b4d;
+    color: #ffffff;
+  }
+  :global(:root:not([data-theme="light"])) .aiGenBtn:hover:enabled {
+    background: #237d5b;
+  }
+  :global(:root:not([data-theme="light"])) .aiError {
+    background: #362a1a;
+    border-color: #664e2b;
+    color: #f0d7b1;
+  }
 }

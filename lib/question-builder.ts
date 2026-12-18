@@ -17,6 +17,7 @@ export type OfficialBookPayload = {
 };
 
 export type DictExample = { en: string; zh?: string; id?: number };
+export type WordFamilyMember = [id: string, word: string, pos: string, shortZh: string];
 export type DictEntry = {
   id: string;
   word: string;
@@ -31,6 +32,8 @@ export type DictEntry = {
   rank: number;
   forms: [string, string][];
   examples: DictExample[];
+  family?: WordFamilyMember[];
+  collocations?: string[];
 };
 
 export type OfficialWordItem = WordItem & {

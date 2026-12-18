@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, Headphones, Volume2 } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
+import { isByokConfigured, subscribeByokConfig } from "@/lib/byok-ai";
 import type { WordItem, Wordbook } from "@/lib/study-data";
 import type { StudyProgress } from "@/lib/study-engine";
 import { FavoriteButton, FamiliarityPicker } from "./word-collection/controls";
@@ -33,9 +34,11 @@ export function StudyWordTools({
   book,
   progress,
   resolved,
-}: Props & { book?: Wordbook | null; resolved: boolean }) {
+  sentence,
+}: Props & { book?: Wordbook | null; resolved: boolean; sentence?: string }) {
   const [open, setOpen] = useState(false);
   const settings = useVoiceSettings();
+  const byokReady = useSyncExternalStore(subscribeByokConfig, isByokConfigured, () => false);
   const item = book ? book.wordIds.indexOf(word.id) + 1 : 0;
   return (
     <div className={styles.tools} data-word-tools="">
@@ -67,12 +70,17 @@ export function StudyWordTools({
                 <span>听音默写</span>
               </Link>
             )}
+            {byokReady && (
+              <Link href={`/ai-coach?word=${word.id}`} className={styles.pill}>
+                AI 造句
+              </Link>
+            )}
           </>
         )}
       </div>
       {open && (
         <div className={styles.panel}>
-          <PronunciationControls key={word.id} word={word.word} sentence={word.context} settings={settings} />
+          <PronunciationControls key={word.id} word={word.word} sentence={sentence ?? word.context} settings={settings} />
         </div>
       )}
       {resolved && <WordMarks word={word} progress={progress} />}
