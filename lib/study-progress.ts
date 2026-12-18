@@ -3,7 +3,7 @@
 import { applySpelling, type SpellingEvent } from "./spelling-progress.ts";
 import { applyPlan, readPlanSettings, type PlanSettings } from "./study-planner.ts";
 import { applyBookUpdate, type BookUpdate } from "./book-management.ts";
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { isOfficialBookId, isOfficialWordId, officialAnswerIndex } from "./official-catalog.ts";
 import { accountProgressSnapshot, currentAccount, operationBase, queueOperation } from "./account-sync.ts";
 import { catalogBooks, catalogWords, getCatalogVersion, subscribeCatalog } from "./study-catalog.ts";
@@ -79,10 +79,15 @@ export function useStudyTime() {
 }
 export function useStoredProgress() {
   useStudyTime();
-  useSyncExternalStore(subscribeCatalog, getCatalogVersion, () => 0);
+  const catalogVersion = useSyncExternalStore(subscribeCatalog, getCatalogVersion, () => 0);
   const snapshot = useSyncExternalStore(subscribe, getProgressSnapshot, () => INITIAL_SNAPSHOT);
-  try { return normalizeProgress(JSON.parse(snapshot)); }
-  catch { return createProgress(); }
+  // Keep derived playlists stable during speech and countdown renders. Consumers
+  // also derive book contents from this value when a lazy catalog finishes loading.
+  return useMemo(() => {
+    void catalogVersion;
+    try { return normalizeProgress(JSON.parse(snapshot)); }
+    catch { return createProgress(); }
+  }, [snapshot, catalogVersion]);
 }
 
 export function useStorageWarning() {

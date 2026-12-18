@@ -34,14 +34,13 @@ import type { WordProgress } from "@/lib/study-engine";
 import {
   localEnglish,
   playWordWithFallback,
-  readAudioSource,
   selectVoice,
-  subscribeAudioSource,
-  type AudioSource,
 } from "@/lib/word-audio";
 import { ACTIVE_KEY, offlineOwner } from "@/public/offline-store.js";
 import { InteractiveSentence } from "../inline-word-lookup";
 import { SentencePractice } from "../sentence-practice";
+import { SentenceDictation } from "../sentence-dictation";
+import { dictationDeck } from "@/lib/sentence-dictation";
 import { contrastLabel, findContrast } from "@/lib/confusables";
 import { WordMarks } from "../word-tools";
 import { Dictation } from "./dictation";
@@ -216,7 +215,6 @@ function WordCard({
   const progress = useStoredProgress();
   const { settings, query } = usePageSettings();
   const byokReady = useSyncExternalStore(subscribeByokConfig, isByokConfigured, () => false);
-  const audioSource = useSyncExternalStore<AudioSource>(subscribeAudioSource, readAudioSource, () => "local");
   const voices = useLocalVoices();
 
   const [exampleView, setExampleView] = useState<{ wordId: string; index: number; showAll: boolean }>({
@@ -271,6 +269,12 @@ function WordCard({
       ? Math.min(exampleView.index, Math.max(0, examples.length - 1))
       : 0;
   const showAllExamples = exampleView.wordId === word.id ? exampleView.showAll : false;
+  const practicePrompts = [...examples.slice(activeExampleIndex), ...examples.slice(0, activeExampleIndex)]
+    .map(ex => ({ ...ex, target: word.word, meaning: word.meaning }));
+  function pauseExample() {
+    stopPlaybackRef.current?.();
+    setSpeakingKey(null);
+  }
   const visibleExamples =
     examples.length > 0
       ? showAllExamples
@@ -317,7 +321,7 @@ function WordCard({
       settings.accent,
       settings.rate,
       currentVoice,
-      audioSource,
+      "local",
       (state) => {
         if (speakSeqRef.current !== seq) return;
         if (state === "ended" || state === "stopped" || state === "error") {
@@ -555,10 +559,11 @@ function WordCard({
               </div>
             )}
 
-            <SentencePractice compact accent={settings.accent}
-              onStart={() => { stopPlaybackRef.current?.(); setSpeakingKey(null); }}
-              sources={[...examples.slice(activeExampleIndex), ...examples.slice(0, activeExampleIndex)]
-                .map(ex => ({ ...ex, target: word.word, meaning: word.meaning }))} />
+            <div className="flex flex-wrap items-center gap-2">
+              <SentencePractice compact accent={settings.accent} onStart={pauseExample} sources={practicePrompts} />
+              {dictationDeck(practicePrompts, 1).length > 0 && <SentenceDictation compact accent={settings.accent}
+                onStart={pauseExample} sources={() => practicePrompts} />}
+            </div>
             {visibleExamples.length > 0 ? visibleExamples.map(({ ex, idx }) => (
               <div
                 className={`${styles.exampleItem} ${idx === activeExampleIndex ? styles.examplePrimary : ""}`}

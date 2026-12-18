@@ -3,6 +3,17 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-18 · M15 盲听与逐句听写
+
+接续同一集成工作树，基线 `6c21459`。先修正盲听仍会显示词形、音标、锁屏信息，以及加载失败时误报空词表的问题。再接入仅用本机语音、可慢放和逐词对照的短句听写。参考 [Duolingo 的听力练习说明](https://blog.duolingo.com/covering-all-the-bases-duolingos-approach-to-listening-skills/)。
+
+- 实现与测试改动：修正 `components/listen-player.tsx`、`components/listen-player.module.css`、`lib/public-lexicon.ts`、`components/word-audio/word-detail.tsx` 等文件；新增 `lib/sentence-dictation.ts`、`components/sentence-dictation.tsx`、`components/sentence-dictation.module.css`、`tests/sentence-dictation.test.ts` 与 `tests/m15-sentence-dictation-browser.mjs`，同步更新 `components/app-shell.tsx`、`components/confusable-practice.tsx`、`components/vocabulary-search.tsx`、`lib/study-progress.ts`、`tests/book-download.test.ts`。
+- 静态、构建与回归验收：
+  - `npx tsc --noEmit --incremental false`、`npm run lint` 0 错 0 警告；`npm test` 通过 `381/381`（4 套测试文件，0 失败 0 跳过）。
+  - `npm run build` 构建 `55/55` 路由；`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过。
+  - 本地 Next `127.0.0.1:42218` 通过全部 `12` 套核心浏览器回归（`m15-sentence-dictation-browser` 至 `product-foundation-browser`）及 `tests/public-launch-pages-browser.mjs`，`320/390/1280px` 无横向溢出且移动端按钮高度 `>= 44px`；`m15-listen-blind.png`、`m15-dictation-diff.png`、`m15-dictation-dark.png` 视觉抽检正常。
+  - `npm run build:pages` 生成 `646` 份静态产物（最大单文件 `1,792,204` 字节 `< 25 MiB`），零符号链接，零本机路径或密钥泄露；本地 `wrangler pages dev`（`127.0.0.1:42219`）全部 `11` 个核心路由返回 HTTP `200` 并通过全部 `12` 套核心浏览器回归。
+
 ### 2026-12-18 · M14 易混词辨析
 
 接续 M13 的同一工作树和集成分支，基线 `ee475c5`。参考 [Cambridge 常见易混词](https://dictionary.cambridge.org/grammar/british-grammar/easily-confused) 与 [affect 和 effect 用法](https://dictionary.cambridge.org/grammar/british-grammar/affect-or-effect)，为 32 对已有词条分别编写用法提示和两套语境，共 128 句双语练习，尚未经外部审校。入口 `/confusables` 与 `/confusables?word=affect`，也可从 64 个单词详情进入。支持中英文筛选、按错题和生词标记选题、每批最多 4 组 8 题、换例句只练错题、保留下一批、原句重组与本机朗读。练习独立计分，无账号写入、复习排期或每日限额变更。

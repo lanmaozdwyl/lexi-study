@@ -1,0 +1,54 @@
+.body {
+  color: var(--ink);
+  font-size: 14px;
+  padding: 22px var(--pad) 0;
+}
+.body > p, .original p:not([lang]), .review small { font-size: 13px; color: var(--ink-soft); line-height: 1.6; margin: 7px 0; }
+.controls, .actions, .diff {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.controls, .actions { margin: 18px 0 12px; }
+.body button { min-height: 44px; }
+.actions button:last-child { margin-left: auto; }
+.body textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 118px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: 17px/1.65 ui-sans-serif, system-ui, sans-serif;
+  caret-color: var(--green);
+}
+.body textarea:focus { outline: 2px solid var(--green); }
+.body .notice { padding: 12px 14px; background: var(--surface-subtle); border-radius: 12px; color: var(--ink); }
+.feedback { padding-top: 6px; scroll-margin-top: 64px; }
+.diff { font-size: 17px; margin: 10px 0 14px; line-height: 1.4; }
+.error { padding: 4px 8px; display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: baseline; border-radius: 8px; background: color-mix(in srgb, #da8e38 13%, var(--paper)); }
+.error del { color: var(--ink-soft); text-decoration-thickness: 2px; overflow-wrap: anywhere; min-width: 0; }
+.error small { font-size: 12px; }
+.error b, .original strong, .review strong, .original a { color: var(--green-dark); }
+.original { background: var(--green-soft); border-radius: 14px; padding: 14px 18px; }
+.original p[lang], .review p { margin: 5px 0 0; font: 21px/1.5 Georgia, serif; }
+.original a { font-size: 12px; text-decoration: underline; }
+.next { width: 100%; margin-top: 18px; }
+.review li { padding: 12px 0; border-top: 1px solid var(--line); }
+.review p { font-size: 18px; }
+.review strong { font-size: 12px; }
+@media (max-width: 530px) {
+  .body { padding-top: 16px; }
+  .controls, .actions { gap: 6px; margin: 12px 0; }
+  .body button { padding: 0 10px; gap: 5px; }
+  .controls button, .actions button { flex: 1 1 auto; }
+  .controls button:last-child { padding: 0 5px; }
+  .controls button:last-child svg { display: none; }
+  .actions button:last-child { flex-basis: 100%; }
+  .shortcuts { display: none; }
+  .original { padding: 12px; }
+}

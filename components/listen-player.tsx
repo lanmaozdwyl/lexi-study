@@ -62,6 +62,9 @@ import {
   type AudioSource,
 } from "@/lib/word-audio";
 import { updateCollection } from "@/lib/word-collection-client";
+import { usePracticeOwner } from "./focus-practice/session";
+import { SentenceDictation } from "./sentence-dictation";
+import { listeningExamples } from "@/lib/sentence-dictation";
 import styles from "./listen-player.module.css";
 
 const subscribeNoop = () => () => {};
@@ -159,8 +162,16 @@ function ListenPlayerSkeleton() {
 
 export function ListenPlayer() {
   const ready = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  if (!ready) return <ListenPlayerSkeleton />;
-  return <ListenPlayerClient />;
+  const owner = usePracticeOwner();
+  const sync = useAccountSync();
+  if (!ready || sync.phase === "loading") return <ListenPlayerSkeleton />;
+  if (sync.phase === "expired" || owner !== (sync.account?.id ?? "guest")) {
+    return <section className="empty-state"><h1>请确认学习账号</h1>
+      <p>重新登录后可以继续使用自己的播放列表。</p>
+      <Link href="/account" className="button button-primary" prefetch={false}>前往账号与同步</Link>
+    </section>;
+  }
+  return <ListenPlayerClient key={owner} />;
 }
 
 function ListenPlayerClient() {
@@ -168,7 +179,6 @@ function ListenPlayerClient() {
   const sync = useAccountSync();
   const progress = useStoredProgress();
   const now = useStudyTime();
-  useHydrateProgressCatalog(progress);
 
   const [scope, setScope] = useState<ListenScope>(() => parseScopeParam(searchParams.get("scope")));
   const [selectedBookId, setSelectedBookId] = useState<string | null>(() => {
@@ -183,6 +193,7 @@ function ListenPlayerClient() {
   const [cursorIndex, setCursorIndex] = useState(0);
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const [activeStep, setActiveStep] = useState<ListenStep | null>(null);
   const [peekWordId, setPeekWordId] = useState<string | null>(null);
   const [playbackNotice, setPlaybackNotice] = useState("");
@@ -201,6 +212,7 @@ function ListenPlayerClient() {
 
   const books = useMemo(() => catalogBooks(progress, false), [progress]);
   const effectiveBookId = selectedBookId === null ? progress.activeWordbook : selectedBookId;
+  useHydrateProgressCatalog(progress, !effectiveBookId);
   const officialBookState = useOfficialBook(isOfficialBookId(effectiveBookId) ? effectiveBookId : undefined);
   const activeBook = useMemo(
     () => books.find((book) => book.id === effectiveBookId) ?? null,
@@ -375,7 +387,9 @@ function ListenPlayerClient() {
       const clean = text.trim();
       if (!clean) return Promise.resolve("error");
 
-      const source = readAudioSource();
+      // An unpunctuated example can be short enough to look like a word.
+      // The external pronunciation provider is only for individual words.
+      const source = isWord ? readAudioSource() : "local";
       const allVoices = readSystemVoices();
       const enVoice = selectVoice(allVoices, curSettings.accent);
 
@@ -838,7 +852,8 @@ function ListenPlayerClient() {
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
-        target?.closest?.("input, textarea, select, [contenteditable='true'], [contenteditable=''], dialog, nav, header, aside")
+        target?.closest?.("input, textarea, select, [contenteditable='true'], [contenteditable=''], dialog, nav, header, aside") ||
+        ((event.code === "Space" || event.key === " ") && target?.closest?.("button, a"))
       ) {
         return;
       }
@@ -887,25 +902,20 @@ function ListenPlayerClient() {
       return;
     }
     const ms = navigator.mediaSession;
-    if (currentWord && typeof MediaMetadata === "function") {
-      try {
-        ms.metadata = new MediaMetadata({
-          title: currentWord.word,
-          artist: [currentWord.phonetic, settings.blindMode ? "盲听模式" : currentWord.meaning]
-            .filter(Boolean)
-            .join(" · "),
-          album: activeBook ? `词舟磨耳朵 · ${activeBook.name}` : "词舟磨耳朵",
-        });
-      } catch {
-        // Ignore MediaMetadata errors in unsupported browsers
-      }
-    }
     try {
+      ms.metadata = currentWord && !dictating && typeof MediaMetadata === "function"
+        ? new MediaMetadata({
+            title: settings.blindMode ? `盲听 · 第 ${safeIndex + 1} 词` : currentWord.word,
+            artist: settings.blindMode ? "词舟磨耳朵" : [currentWord.phonetic, currentWord.meaning].filter(Boolean).join(" · "),
+            album: activeBook ? `词舟磨耳朵 · ${activeBook.name}` : "词舟磨耳朵",
+          })
+        : null;
       ms.playbackState = isPlaying ? "playing" : "paused";
     } catch {
       // Ignore playbackState restrictions
     }
-  }, [activeBook, currentWord, isPlaying, settings.blindMode]);
+    return () => { try { ms.metadata = null; } catch { /* Unsupported browser. */ } };
+  }, [activeBook, currentWord, isPlaying, settings.blindMode, safeIndex, dictating]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !navigator.mediaSession) {
@@ -919,6 +929,7 @@ function ListenPlayerClient() {
         // Action unsupported in current browser
       }
     };
+    if (dictating) return;
     bindAction("play", () => startPlaybackFrom(safeIndexRef.current));
     bindAction("pause", () => stopPlayback(true));
     bindAction("previoustrack", () => handleStepNav(-1));
@@ -935,7 +946,7 @@ function ListenPlayerClient() {
         // Ignore
       }
     };
-  }, [handleStepNav, startPlaybackFrom, stopPlayback]);
+  }, [handleStepNav, startPlaybackFrom, stopPlayback, dictating]);
 
   // Cleanly stop audio & release Wake Lock on route unmount / pagehide
   useEffect(() => {
@@ -964,9 +975,13 @@ function ListenPlayerClient() {
         <div className={styles.introCopy}>
           <span className="section-kicker">通勤免视听说</span>
           <h1>磨耳朵自动连播</h1>
-          <p>连续播报单词发音、跟读停顿、中文释义与语境例句，支持盲听、乱序与睡眠定时。</p>
+          <p>按词书、错题或生词连播。开启盲听隐藏答案，也可以每次精听 5 句，逐词核对。</p>
         </div>
         <div className={styles.introActions}>
+          {currentWord && <SentenceDictation accent={settings.accent}
+            sources={() => listeningExamples(orderedPlaylist, safeIndex)}
+            onStart={() => { stopPlayback(true); setPeekWordId(null); setDictating(true); }}
+            onExit={() => setDictating(false)} />}
           <button
             type="button"
             className={styles.sourceChip}
@@ -1079,7 +1094,13 @@ function ListenPlayerClient() {
       </section>
 
       {/* Main Stage Focus Card or Empty/Loading State */}
-      {officialBookState.loading && !orderedPlaylist.length && scope === "book" ? (
+      {officialBookState.error && !orderedPlaylist.length ? (
+        <section className={styles.emptyBox} role="alert">
+          <h2>这本词书暂时没有加载成功</h2>
+          <p>{officialBookState.error}</p>
+          <button type="button" className="button button-primary" onClick={officialBookState.retry}>重新加载词书</button>
+        </section>
+      ) : officialBookState.loading && !orderedPlaylist.length ? (
         <section className={styles.emptyBox} role="status">
           <div className={styles.emptyIcon}>
             <Headphones size={22} aria-hidden />
@@ -1168,7 +1189,7 @@ function ListenPlayerClient() {
                 type="button"
                 className={styles.toolBtn}
                 aria-pressed={settings.blindMode}
-                title="盲听模式（快捷键 B）：隐藏释义与例句，专注听力"
+                title="盲听模式（快捷键 B）隐藏拼写、音标、释义和例句"
                 onClick={handleToggleBlindMode}
               >
                 {settings.blindMode ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
@@ -1180,7 +1201,7 @@ function ListenPlayerClient() {
                 className={styles.favoriteBtn}
                 aria-pressed={isFavorite}
                 disabled={!canFavorite}
-                aria-label={`${isFavorite ? "取消收藏" : "收藏"} ${currentWord.word}`}
+                aria-label={`${isFavorite ? "取消收藏" : "收藏"} ${isContentBlurred ? "当前词" : currentWord.word}`}
                 onClick={() => {
                   updateCollection(ownerId, {
                     wordId: currentWord.id,
@@ -1193,14 +1214,14 @@ function ListenPlayerClient() {
                 <span>{isFavorite ? "已收藏" : "收藏"}</span>
               </button>
 
-              <Link
+              {!isContentBlurred && <Link
                 href={`/words/${currentWord.id}${effectiveBookId ? `?from=${encodeURIComponent(effectiveBookId)}` : ""}`}
                 className={styles.detailAnchor}
                 prefetch={false}
               >
                 <span>单词详情</span>
                 <ArrowRight size={14} aria-hidden />
-              </Link>
+              </Link>}
             </div>
           </div>
 
@@ -1218,11 +1239,11 @@ function ListenPlayerClient() {
               </div>
             </div>
 
-            <h2 className={styles.wordHeading} lang="en">
-              {currentWord.word}
+            <h2 className={isContentBlurred ? styles.listeningHeading : styles.wordHeading} lang={isContentBlurred ? "zh" : "en"}>
+              {isContentBlurred ? "听一听，这是哪个词？" : currentWord.word}
             </h2>
 
-            {(currentWord.phonetic || currentWord.partOfSpeech) && (
+            {!isContentBlurred && (currentWord.phonetic || currentWord.partOfSpeech) && (
               <div className={styles.wordMeta}>
                 {currentWord.phonetic && (
                   <span className={styles.phoneticText}>{currentWord.phonetic}</span>
@@ -1235,10 +1256,7 @@ function ListenPlayerClient() {
           </div>
 
           <div className={styles.meaningArea}>
-            <div
-              className={`${styles.meaningContent} ${isContentBlurred ? styles.meaningBlurred : ""}`}
-              aria-hidden={isContentBlurred}
-            >
+            {!isContentBlurred && <div className={styles.meaningContent}>
               <div>
                 <div className={styles.meaningTitle}>中文释义</div>
                 <p className={styles.meaningText}>{currentWord.meaning}</p>
@@ -1270,7 +1288,7 @@ function ListenPlayerClient() {
                   </button>
                 </div>
               )}
-            </div>
+            </div>}
 
             {isContentBlurred && (
               <div className={styles.blindVeil}>
@@ -1558,11 +1576,11 @@ function ListenPlayerClient() {
                   >
                     <span className={styles.queueIndex}>{idx + 1}</span>
                     <span className={styles.queueCopy}>
-                      <span className={styles.queueWord} lang="en">
-                        {item.word}
+                      <span className={styles.queueWord} lang={settings.blindMode ? "zh" : "en"}>
+                        {settings.blindMode ? `第 ${idx + 1} 词` : item.word}
                       </span>
                       <span className={styles.queueMeaning}>
-                        {settings.blindMode ? (item.phonetic || "盲听中") : item.meaning}
+                        {settings.blindMode ? "盲听中" : item.meaning}
                       </span>
                     </span>
                     {active && (

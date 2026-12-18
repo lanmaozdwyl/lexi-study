@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // The shelf uses its small membership index. The book and study screens
   // request exactly the catalog they need, which can differ from the active one.
   const managesCatalog = pathname === "/wordbooks" || pathname.startsWith("/wordbooks/official-")
-    || pathname === "/study" || pathname === "/confusables";
+    || pathname === "/study" || pathname === "/confusables" || pathname === "/listen";
   useHydrateProgressCatalog(progress, !managesCatalog);
   useEffect(() => {
     if (!pathname.startsWith("/study")) {

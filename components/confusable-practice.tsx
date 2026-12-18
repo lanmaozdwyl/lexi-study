@@ -10,15 +10,24 @@ import {
   type ContrastBatch, type GapCard,
 } from "@/lib/confusables";
 import { useStoredProgress } from "@/lib/study-progress";
+import { useAccountSync } from "@/lib/account-sync";
 import { selectVoice, speakLocal, type PlaybackState } from "@/lib/word-audio";
 import { usePracticeOwner } from "./focus-practice/session";
 import { SentencePractice } from "./sentence-practice";
+import { SentenceDictation } from "./sentence-dictation";
 import styles from "./confusable-practice.module.css";
 
 export function ConfusablePractice() {
   const word = useSearchParams().get("word");
   const owner = usePracticeOwner();
-  if (!owner) return <p role="status">正在准备练习…</p>;
+  const sync = useAccountSync();
+  if (sync.phase === "loading") return <p role="status">正在准备练习…</p>;
+  if (sync.phase === "expired" || owner !== (sync.account?.id ?? "guest")) {
+    return <section className="empty-state"><h1>请确认学习账号</h1>
+      <p>重新登录后可以继续练习自己的易混词。</p>
+      <Link href="/account" className="button button-primary" prefetch={false}>前往账号与同步</Link>
+    </section>;
+  }
   return <Practice key={JSON.stringify([owner, word])} word={word} />;
 }
 
@@ -215,6 +224,7 @@ function Round({ initial, leave }: { initial: ContrastBatch; leave: () => void }
         <button type="button" className={missed.length || remaining.length ? "button button-soft" : "button button-primary"}
           onClick={() => restart({cards:switchContexts(cards),remaining},true)}>全部换句再练</button>
         <SentencePractice label="重组本轮原句" sources={cards.map(contrastPrompt)} />
+        <SentenceDictation sources={() => cards.map(contrastPrompt)} />
       </div>
       <ul>{cards.map((item, i) => {
         const correct = item.answer.word === choices[i];

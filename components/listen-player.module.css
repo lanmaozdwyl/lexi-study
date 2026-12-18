@@ -528,11 +528,11 @@
   transition: filter 180ms ease, opacity 180ms ease;
 }
 
-.meaningBlurred {
-  filter: blur(9px);
-  opacity: 0.28;
-  user-select: none;
-  pointer-events: none;
+.listeningHeading {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(17px, 4vw, 22px);
+  font-weight: 650;
 }
 
 .meaningTitle {
@@ -575,11 +575,9 @@
 }
 
 .blindVeil {
-  position: absolute;
-  inset: 0;
   display: grid;
   place-items: center;
-  padding: 14px;
+  padding: 8px;
   background: rgba(248, 250, 247, 0.42);
   border-radius: inherit;
 }

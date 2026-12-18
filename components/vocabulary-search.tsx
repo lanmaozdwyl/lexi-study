@@ -109,7 +109,8 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
           type="search"
           ref={input}
           aria-label="搜索词汇"
-          placeholder="搜索词汇（英/中/词形）"
+          placeholder="查单词"
+          title="输入英文、中文或单词的变形"
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(event) => {
