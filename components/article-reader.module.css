@@ -312,6 +312,322 @@
   cursor: not-allowed;
 }
 
+.speedBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.speedBtn:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.clozeTray {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--green) 28%, var(--line));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--green-soft) 36%, var(--paper));
+  min-width: 0;
+}
+
+.clozeTrayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clozeTrayTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.clozeTrayTitle span {
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.clozeProgressTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 85%, transparent);
+  overflow: hidden;
+}
+
+.clozeProgressBar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 0.2s ease;
+}
+
+.clozePanelBody,
+.clozeFeedback,
+.clozeSummary {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.clozeNavRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clozeBlankCounter {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.clozeNavBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clozeMiniBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.clozeMiniBtn:hover:not(:disabled) {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.clozeMiniBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.clozeChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.clozeChoiceBtn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+}
+
+.clozeChoiceBtn:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.clozeChoiceBtn:focus-visible,
+.clozeMiniBtn:focus-visible,
+.clozeBlank:focus-visible,
+.speedBtn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.clozeKbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.clozeHintRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clozeHintBox {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--green) 26%, var(--line));
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--green-dark);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.clozeVerdict {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.clozeVerdictOk {
+  background: #e7f4ec;
+  color: #165d41;
+}
+
+.clozeVerdictAssisted {
+  background: #e7f2f8;
+  color: #1b5b7a;
+}
+
+.clozeVerdictWrong {
+  background: #fdece3;
+  color: #9e3d16;
+}
+
+.clozeGlossLine {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.clozeSummaryStats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clozeActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clozeBlank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 1px;
+  padding: 0 7px;
+  border: 1px dashed var(--green);
+  border-bottom: 2px solid var(--green);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--green-soft) 72%, var(--paper));
+  color: var(--green-dark);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.clozeBlankIdx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #ffffff;
+  font-size: 10.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clozeBlankActive {
+  border-style: solid;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 36%, transparent);
+}
+
+.clozeBlankFilled {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: inherit;
+  border-style: solid;
+  padding: 0 4px;
+}
+
+.clozeBlankCorrect {
+  background: #e7f4ec;
+  border-color: #1c6b4d;
+  color: #144d36;
+}
+
+.clozeBlankAssisted {
+  background: #e7f2f8;
+  border-color: #2b7ca3;
+  color: #1b5470;
+}
+
+.clozeBlankWrong {
+  background: #fdece3;
+  border-color: #d96b38;
+  color: #8c3714;
+}
+
 .workspaceGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
@@ -1009,6 +1325,10 @@
   .articleBtn,
   .filterBtn,
   .audioBtn,
+  .speedBtn,
+  .clozeMiniBtn,
+  .clozeChoiceBtn,
+  .clozeActions button,
   .inspectorBtn,
   .inspectorActions button,
   .inspectorLink,
@@ -1046,6 +1366,12 @@
   .generateBtn,
   .expandWordsBtn {
     width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .clozeChoices {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1187,6 +1513,70 @@
   background: #1b2d24;
   border-color: #2b4437;
   color: var(--green-dark);
+}
+
+:global(:root[data-theme="dark"]) .speedBtn,
+:global(:root[data-theme="dark"]) .clozeMiniBtn,
+:global(:root[data-theme="dark"]) .clozeChoiceBtn {
+  background: #131c18;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .speedBtn:hover,
+:global(:root[data-theme="dark"]) .clozeMiniBtn:hover:not(:disabled),
+:global(:root[data-theme="dark"]) .clozeChoiceBtn:hover {
+  background: #1f3028;
+  border-color: var(--green);
+}
+
+:global(:root[data-theme="dark"]) .clozeTray {
+  background: #13211b;
+  border-color: rgba(71, 179, 131, 0.34);
+}
+
+:global(:root[data-theme="dark"]) .clozeKbd {
+  background: #0f1613;
+  border-color: #2c4036;
+  color: #a9c2b5;
+}
+
+:global(:root[data-theme="dark"]) .clozeHintBox {
+  background: #101915;
+  border-color: rgba(71, 179, 131, 0.3);
+  color: #a9e5c9;
+}
+
+:global(:root[data-theme="dark"]) .clozeBlank {
+  background: rgba(71, 179, 131, 0.2);
+  border-color: #53c794;
+  color: #b7edd3;
+}
+
+:global(:root[data-theme="dark"]) .clozeBlankIdx {
+  background: #2f966a;
+  color: #ffffff;
+}
+
+:global(:root[data-theme="dark"]) .clozeBlankCorrect,
+:global(:root[data-theme="dark"]) .clozeVerdictOk {
+  background: #1b3a2c;
+  border-color: #53c794;
+  color: #b7edd3;
+}
+
+:global(:root[data-theme="dark"]) .clozeBlankAssisted,
+:global(:root[data-theme="dark"]) .clozeVerdictAssisted {
+  background: #1b3140;
+  border-color: #6bb9e2;
+  color: #bae3f7;
+}
+
+:global(:root[data-theme="dark"]) .clozeBlankWrong,
+:global(:root[data-theme="dark"]) .clozeVerdictWrong {
+  background: #402318;
+  border-color: #f08a5d;
+  color: #ffc8ae;
 }
 
 :global(:root[data-theme="dark"]) .audioToolbar .audioBtnActive,
@@ -1341,6 +1731,70 @@
     color: var(--green-dark);
   }
 
+  :global(:root:not([data-theme="light"])) .speedBtn,
+  :global(:root:not([data-theme="light"])) .clozeMiniBtn,
+  :global(:root:not([data-theme="light"])) .clozeChoiceBtn {
+    background: #131c18;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .speedBtn:hover,
+  :global(:root:not([data-theme="light"])) .clozeMiniBtn:hover:not(:disabled),
+  :global(:root:not([data-theme="light"])) .clozeChoiceBtn:hover {
+    background: #1f3028;
+    border-color: var(--green);
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeTray {
+    background: #13211b;
+    border-color: rgba(71, 179, 131, 0.34);
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeKbd {
+    background: #0f1613;
+    border-color: #2c4036;
+    color: #a9c2b5;
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeHintBox {
+    background: #101915;
+    border-color: rgba(71, 179, 131, 0.3);
+    color: #a9e5c9;
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeBlank {
+    background: rgba(71, 179, 131, 0.2);
+    border-color: #53c794;
+    color: #b7edd3;
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeBlankIdx {
+    background: #2f966a;
+    color: #ffffff;
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeBlankCorrect,
+  :global(:root:not([data-theme="light"])) .clozeVerdictOk {
+    background: #1b3a2c;
+    border-color: #53c794;
+    color: #b7edd3;
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeBlankAssisted,
+  :global(:root:not([data-theme="light"])) .clozeVerdictAssisted {
+    background: #1b3140;
+    border-color: #6bb9e2;
+    color: #bae3f7;
+  }
+
+  :global(:root:not([data-theme="light"])) .clozeBlankWrong,
+  :global(:root:not([data-theme="light"])) .clozeVerdictWrong {
+    background: #402318;
+    border-color: #f08a5d;
+    color: #ffc8ae;
+  }
+
   :global(:root:not([data-theme="light"])) .audioToolbar .audioBtnActive,
   :global(:root:not([data-theme="light"])) .generateBtn {
     background: #2a855f;
@@ -1359,6 +1813,11 @@
   .articleBtn,
   .filterBtn,
   .audioBtn,
+  .speedBtn,
+  .clozeMiniBtn,
+  .clozeChoiceBtn,
+  .clozeBlank,
+  .clozeProgressBar,
   .sentenceSpan,
   .wordToken,
   .inspectorBtn,

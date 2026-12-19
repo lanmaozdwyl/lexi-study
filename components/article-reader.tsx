@@ -9,12 +9,30 @@ import {
   ArrowRight,
   BookOpenText,
   Check,
+  ChevronLeft,
+  ChevronRight,
   FileText,
+  Gauge,
   Puzzle,
+  RefreshCw,
   Sparkles,
   Square,
   Volume2,
+  X,
 } from "lucide-react";
+import {
+  ARTICLE_SPEECH_RATES,
+  MIN_ARTICLE_CLOZE_BLANKS,
+  articleClozeSummary,
+  articleSentencePrompt,
+  buildArticleCloze,
+  evaluateClozeChoice,
+  type ArticleClozeAnswer,
+  type ArticleClozeBlank,
+  type ArticleSpeechRate,
+} from "@/lib/article-cloze";
+import { contrastLabel, findContrast } from "@/lib/confusables";
+import { dictationDeck } from "@/lib/sentence-dictation";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import {
   CURATED_ARTICLES,
@@ -48,6 +66,7 @@ import { localEnglish, selectVoice, speakLocal } from "@/lib/word-audio";
 import { analyzeWordMorphology } from "@/lib/word-morphology";
 import { hasTarget, makeImportedBook, MAX_WORDS } from "@/lib/wordbook-import";
 import { FavoriteButton } from "./word-collection/controls";
+import { SentenceDictation } from "./sentence-dictation";
 import styles from "./article-reader.module.css";
 
 const subscribeNoop = () => () => {};
@@ -115,6 +134,7 @@ function firstCleanLine(raw: string | undefined): string {
 
 function speakSingleText(
   text: string,
+  rate: ArticleSpeechRate = 1,
   onComplete?: (outcome: "ended" | "stopped" | "error") => void,
 ): () => void {
   const trimmed = text.trim();
@@ -148,7 +168,7 @@ function speakSingleText(
     const voices = typeof engine.getVoices === "function" ? engine.getVoices() : [];
     const voice = selectVoice(localEnglish(voices), "en-US");
     if (voice) {
-      localStop = speakLocal(trimmed, voice, 1, (state) => {
+      localStop = speakLocal(trimmed, voice, rate, (state) => {
         if (state === "ended" || state === "stopped" || state === "error") {
           finish(state);
         }
@@ -163,7 +183,7 @@ function speakSingleText(
     engine.cancel();
     utterance = new SpeechSynthesisUtterance(trimmed);
     utterance.lang = "en-US";
-    utterance.rate = 1;
+    utterance.rate = rate;
     utterance.onend = () => finish("ended");
     utterance.onerror = () => finish("error");
     timer = setTimeout(() => finish("error"), 45_000);
@@ -199,11 +219,28 @@ type ActiveSource = {
   body: string;
 };
 
+type ClozeSessionState = {
+  sourceKey: string;
+  round: number;
+  blanks: ArticleClozeBlank[];
+  activeIndex: number;
+  answers: Record<string, ArticleClozeAnswer>;
+  hintedIds: string[];
+  excludedLowers: string[];
+};
+
+type ClozeTokenEntry = {
+  blank: ArticleClozeBlank;
+  answer?: ArticleClozeAnswer;
+  isActive: boolean;
+};
+
 type ParagraphRenderUnit =
   | { kind: "sep"; key: string; text: string }
   | {
       kind: "word";
       key: string;
+      tokenIndex: number;
       token: Extract<ReaderParagraph["tokens"][number], { kind: "word" }>;
       attachedPunct: string;
     };
@@ -225,6 +262,7 @@ function buildParagraphUnits(tokens: ReaderParagraph["tokens"]): ParagraphRender
       units.push({
         kind: "word",
         key: `word-${i}`,
+        tokenIndex: i,
         token,
         attachedPunct,
       });
@@ -236,6 +274,7 @@ function buildParagraphUnits(tokens: ReaderParagraph["tokens"]): ParagraphRender
       units.push({
         kind: "word",
         key: `word-${i}`,
+        tokenIndex: i,
         token,
         attachedPunct: "",
       });
@@ -250,6 +289,8 @@ function ParagraphTokens({
   filter,
   selectedLower,
   speakingSentenceIndex,
+  clozeBlanksByPos,
+  onSelectBlank,
   onSelectWord,
 }: {
   paragraph: ReaderParagraph;
@@ -257,32 +298,81 @@ function ParagraphTokens({
   filter: ReaderHighlightFilter;
   selectedLower: string | undefined;
   speakingSentenceIndex: number | null;
+  clozeBlanksByPos?: ReadonlyMap<string, ClozeTokenEntry>;
+  onSelectBlank?: (blankIndex: number) => void;
   onSelectWord: (lower: string, surface: string, sentence: string, sentenceIndex: number) => void;
 }) {
   const units = useMemo(() => buildParagraphUnits(paragraph.tokens), [paragraph.tokens]);
+  const clozeMode = Boolean(clozeBlanksByPos);
 
   const renderUnit = (unit: ParagraphRenderUnit) => {
     if (unit.kind === "sep") {
       return <span key={unit.key}>{unit.text}</span>;
     }
-    const { token, attachedPunct } = unit;
-    const info = analysis?.wordsByLower[token.lower];
-    const highlighted = Boolean(info && shouldHighlightStatus(info.status, filter));
-    const statusClass = highlighted && info ? (STATUS_META[info.status].tokenClass ?? "") : "";
-    const isSelected = selectedLower === token.lower;
-    const wordButton = (
-      <button
-        key={attachedPunct ? undefined : unit.key}
-        type="button"
-        className={`${styles.wordToken} ${statusClass} ${isSelected ? styles.wordTokenSelected : ""}`}
-        aria-pressed={isSelected}
-        onClick={() =>
-          onSelectWord(token.lower, token.text, token.sentenceText, token.sentenceIndex)
-        }
-      >
-        {token.text}
-      </button>
-    );
+    const { token, attachedPunct, tokenIndex } = unit;
+    const clozeEntry = clozeBlanksByPos?.get(`${paragraph.index}:${tokenIndex}`);
+
+    let wordButton;
+    if (clozeEntry) {
+      const { blank, answer, isActive } = clozeEntry;
+      if (!answer) {
+        wordButton = (
+          <button
+            key={attachedPunct ? undefined : unit.key}
+            type="button"
+            className={`${styles.clozeBlank} ${isActive ? styles.clozeBlankActive : ""}`}
+            aria-label={`第 ${blank.index + 1} 空，未作答`}
+            aria-current={isActive ? "step" : undefined}
+            onClick={() => onSelectBlank?.(blank.index)}
+          >
+            <span className={styles.clozeBlankIdx}>{blank.index + 1}</span>
+            <span>____</span>
+          </button>
+        );
+      } else {
+        const outcomeClass =
+          answer.outcome === "independent"
+            ? styles.clozeBlankCorrect
+            : answer.outcome === "assisted"
+              ? styles.clozeBlankAssisted
+              : styles.clozeBlankWrong;
+        wordButton = (
+          <button
+            key={attachedPunct ? undefined : unit.key}
+            type="button"
+            className={`${styles.clozeBlank} ${styles.clozeBlankFilled} ${outcomeClass} ${
+              isActive ? styles.clozeBlankActive : ""
+            }`}
+            aria-label={`第 ${blank.index + 1} 空，已填 ${blank.surface}`}
+            aria-current={isActive ? "step" : undefined}
+            onClick={() => {
+              onSelectBlank?.(blank.index);
+              onSelectWord(token.lower, token.text, token.sentenceText, token.sentenceIndex);
+            }}
+          >
+            {blank.surface}
+          </button>
+        );
+      }
+    } else {
+      const info = analysis?.wordsByLower[token.lower];
+      const highlighted = Boolean(!clozeMode && info && shouldHighlightStatus(info.status, filter));
+      const statusClass = highlighted && info ? (STATUS_META[info.status].tokenClass ?? "") : "";
+      const isSelected = !clozeMode && selectedLower === token.lower;
+      wordButton = (
+        <button
+          key={attachedPunct ? undefined : unit.key}
+          type="button"
+          className={`${styles.wordToken} ${statusClass} ${isSelected ? styles.wordTokenSelected : ""}`}
+          aria-pressed={isSelected}
+          onClick={() =>
+            onSelectWord(token.lower, token.text, token.sentenceText, token.sentenceIndex)
+          }
+        >
+          {token.text}
+        </button>
+      );
+    }
 
     if (attachedPunct) {
       return (
@@ -447,7 +537,9 @@ function ArticleReaderClient() {
 
   const [speakingSentenceIndex, setSpeakingSentenceIndex] = useState<number | null>(null);
   const [isReadingAll, setIsReadingAll] = useState(false);
+  const [speechRate, setSpeechRate] = useState<ArticleSpeechRate>(1);
   const speechSessionRef = useRef<{ cancelled: boolean; stopCurrent?: () => void } | null>(null);
+  const [clozeSession, setClozeSession] = useState<ClozeSessionState | null>(null);
 
   const [selectionState, setSelectionState] = useState<{ key: string; selected: Set<string> }>({
     key: "",
@@ -645,7 +737,171 @@ function ArticleReaderClient() {
     [analysis, dictEntries, lazyHits],
   );
 
+  const activeCloze = clozeSession?.sourceKey === activeSource.key ? clozeSession : null;
+  const clozePreview = useMemo(
+    () => (analysis ? buildArticleCloze(analysis, { round: 1 }) : null),
+    [analysis],
+  );
+  const clozeAvailable = Boolean(clozePreview && clozePreview.blanks.length >= MIN_ARTICLE_CLOZE_BLANKS);
+  const clozeSummary = useMemo(
+    () => (activeCloze ? articleClozeSummary(activeCloze.blanks, activeCloze.answers) : null),
+    [activeCloze],
+  );
+  const activeBlank = activeCloze ? activeCloze.blanks[activeCloze.activeIndex] ?? activeCloze.blanks[0] : undefined;
+  const activeBlankAnswer = activeCloze && activeBlank ? activeCloze.answers[activeBlank.id] : undefined;
+  const activeBlankHinted = Boolean(activeCloze && activeBlank && activeCloze.hintedIds.includes(activeBlank.id));
+
+  const clozeBlanksByPos = useMemo(() => {
+    if (!activeCloze) return undefined;
+    const map = new Map<string, ClozeTokenEntry>();
+    for (const blank of activeCloze.blanks) {
+      map.set(`${blank.paragraphIndex}:${blank.tokenIndex}`, {
+        blank,
+        answer: activeCloze.answers[blank.id],
+        isActive: blank.index === activeCloze.activeIndex,
+      });
+    }
+    return map;
+  }, [activeCloze]);
+
+  const handleCycleSpeechRate = useCallback(() => {
+    setSpeechRate((prev) => {
+      const idx = ARTICLE_SPEECH_RATES.indexOf(prev);
+      return ARTICLE_SPEECH_RATES[(idx + 1) % ARTICLE_SPEECH_RATES.length];
+    });
+  }, []);
+
+  const handleToggleCloze = useCallback(() => {
+    if (activeCloze) {
+      stopSpeech();
+      setClozeSession(null);
+      return;
+    }
+    if (!analysis) return;
+    const built = buildArticleCloze(analysis, { round: 1 });
+    if (built.blanks.length < MIN_ARTICLE_CLOZE_BLANKS) return;
+    stopSpeech();
+    setSelectedToken(null);
+    setLazyLoadingLower(null);
+    setClozeSession({
+      sourceKey: activeSource.key,
+      round: built.round,
+      blanks: built.blanks,
+      activeIndex: 0,
+      answers: {},
+      hintedIds: [],
+      excludedLowers: [],
+    });
+  }, [activeCloze, activeSource.key, analysis, stopSpeech]);
+
+  const handleExitCloze = useCallback(() => {
+    stopSpeech();
+    setClozeSession(null);
+  }, [stopSpeech]);
+
+  const handleSelectBlank = useCallback(
+    (blankIndex: number) => {
+      setClozeSession((prev) => {
+        if (!prev || prev.sourceKey !== activeSource.key) return prev;
+        const clamped = Math.max(0, Math.min(prev.blanks.length - 1, blankIndex));
+        return { ...prev, activeIndex: clamped };
+      });
+    },
+    [activeSource.key],
+  );
+
+  const handleAnswerBlank = useCallback(
+    (blank: ArticleClozeBlank, chosenLower: string) => {
+      setClozeSession((prev) => {
+        if (!prev || prev.sourceKey !== activeSource.key) return prev;
+        if (prev.answers[blank.id]) return prev;
+        const hinted = prev.hintedIds.includes(blank.id);
+        const answer = evaluateClozeChoice(blank, chosenLower, hinted);
+        return {
+          ...prev,
+          answers: { ...prev.answers, [blank.id]: answer },
+        };
+      });
+    },
+    [activeSource.key],
+  );
+
+  const handleToggleBlankHint = useCallback(
+    (blank: ArticleClozeBlank) => {
+      if (!blank.gloss) return;
+      setClozeSession((prev) => {
+        if (!prev || prev.sourceKey !== activeSource.key) return prev;
+        if (prev.answers[blank.id] || prev.hintedIds.includes(blank.id)) return prev;
+        return { ...prev, hintedIds: [...prev.hintedIds, blank.id] };
+      });
+    },
+    [activeSource.key],
+  );
+
+  const handleJumpNextBlank = useCallback(() => {
+    setClozeSession((prev) => {
+      if (!prev || prev.sourceKey !== activeSource.key) return prev;
+      const total = prev.blanks.length;
+      for (let step = 1; step <= total; step++) {
+        const candidateIdx = (prev.activeIndex + step) % total;
+        if (!prev.answers[prev.blanks[candidateIdx].id]) {
+          return { ...prev, activeIndex: candidateIdx };
+        }
+      }
+      return { ...prev, activeIndex: (prev.activeIndex + 1) % total };
+    });
+  }, [activeSource.key]);
+
+  const handleRetryWeakBlanks = useCallback(() => {
+    if (!analysis || !activeCloze || !clozeSummary || clozeSummary.retryLowers.length === 0) return;
+    const retry = buildArticleCloze(analysis, {
+      round: activeCloze.round + 1,
+      onlyLowers: new Set(clozeSummary.retryLowers),
+    });
+    if (!retry.blanks.length) return;
+    stopSpeech();
+    setSelectedToken(null);
+    setClozeSession({
+      sourceKey: activeSource.key,
+      round: retry.round,
+      blanks: retry.blanks,
+      activeIndex: 0,
+      answers: {},
+      hintedIds: [],
+      excludedLowers: activeCloze.excludedLowers,
+    });
+  }, [activeCloze, activeSource.key, analysis, clozeSummary, stopSpeech]);
+
+  const handleFreshClozeRound = useCallback(() => {
+    if (!analysis || !activeCloze) return;
+    const mergedExcluded = [
+      ...new Set([...activeCloze.excludedLowers, ...activeCloze.blanks.map((b) => b.lower)]),
+    ];
+    let fresh = buildArticleCloze(analysis, {
+      round: activeCloze.round + 1,
+      excludeLowers: new Set(mergedExcluded),
+    });
+    let nextExcluded = mergedExcluded;
+    if (fresh.blanks.length < MIN_ARTICLE_CLOZE_BLANKS) {
+      fresh = buildArticleCloze(analysis, { round: activeCloze.round + 1 });
+      nextExcluded = [];
+    }
+    if (!fresh.blanks.length) return;
+    stopSpeech();
+    setSelectedToken(null);
+    setClozeSession({
+      sourceKey: activeSource.key,
+      round: fresh.round,
+      blanks: fresh.blanks,
+      activeIndex: 0,
+      answers: {},
+      hintedIds: [],
+      excludedLowers: nextExcluded,
+    });
+  }, [activeCloze, activeSource.key, analysis, stopSpeech]);
+
   const handleReadAllToggle = useCallback(() => {
+    if (activeCloze) return;
     if (isReadingAll) {
       stopSpeech();
       return;
@@ -667,7 +923,7 @@ function ArticleReaderClient() {
         return;
       }
       setSpeakingSentenceIndex(index);
-      session.stopCurrent = speakSingleText(sentences[index], (outcome) => {
+      session.stopCurrent = speakSingleText(sentences[index], speechRate, (outcome) => {
         if (session.cancelled || speechSessionRef.current !== session) return;
         if (outcome === "ended") {
           playAt(index + 1);
@@ -680,7 +936,7 @@ function ArticleReaderClient() {
     };
 
     playAt(0);
-  }, [isReadingAll, stopSpeech, analysis, activeSource.body]);
+  }, [activeCloze, isReadingAll, stopSpeech, analysis, activeSource.body, speechRate]);
 
   const handleSpeakSentence = useCallback(
     (sentence: string, sentenceIndex: number) => {
@@ -688,14 +944,14 @@ function ArticleReaderClient() {
       const session: { cancelled: boolean; stopCurrent?: () => void } = { cancelled: false };
       speechSessionRef.current = session;
       setSpeakingSentenceIndex(sentenceIndex);
-      session.stopCurrent = speakSingleText(sentence, () => {
+      session.stopCurrent = speakSingleText(sentence, speechRate, () => {
         if (speechSessionRef.current === session) {
           speechSessionRef.current = null;
           setSpeakingSentenceIndex(null);
         }
       });
     },
-    [stopSpeech],
+    [stopSpeech, speechRate],
   );
 
   const handleSpeakWord = useCallback(
@@ -703,14 +959,69 @@ function ArticleReaderClient() {
       stopSpeech();
       const session: { cancelled: boolean; stopCurrent?: () => void } = { cancelled: false };
       speechSessionRef.current = session;
-      session.stopCurrent = speakSingleText(word, () => {
+      session.stopCurrent = speakSingleText(word, speechRate, () => {
         if (speechSessionRef.current === session) {
           speechSessionRef.current = null;
         }
       });
     },
-    [stopSpeech],
+    [stopSpeech, speechRate],
   );
+
+  useEffect(() => {
+    if (!activeCloze) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector("dialog[open]")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleExitCloze();
+        return;
+      }
+      if (clozeSummary?.complete || !activeBlank) return;
+      const answered = Boolean(activeCloze.answers[activeBlank.id]);
+      if (!answered && /^[1-4]$/.test(event.key)) {
+        const choice = activeBlank.choices[Number(event.key) - 1];
+        if (choice) {
+          event.preventDefault();
+          handleAnswerBlank(activeBlank, choice.lower);
+        }
+      } else if (!answered && (event.key === "h" || event.key === "H") && activeBlank.gloss) {
+        event.preventDefault();
+        handleToggleBlankHint(activeBlank);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        handleSelectBlank(activeCloze.activeIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        handleSelectBlank(activeCloze.activeIndex + 1);
+      } else if (event.key === "Enter" && answered) {
+        event.preventDefault();
+        handleJumpNextBlank();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    activeBlank,
+    activeCloze,
+    clozeSummary,
+    handleAnswerBlank,
+    handleExitCloze,
+    handleJumpNextBlank,
+    handleSelectBlank,
+    handleToggleBlankHint,
+  ]);
 
   const handleSelectCurated = (article: CuratedArticle) => {
     stopSpeech();
@@ -993,6 +1304,16 @@ function ArticleReaderClient() {
         : null)
     : null;
 
+  const inspectorContrast =
+    selectedToken && inspectorDisplayWord ? findContrast(inspectorDisplayWord) : undefined;
+  const inspectorDictationPrompt =
+    selectedToken?.sentence && inspectorDisplayWord
+      ? articleSentencePrompt(selectedToken.sentence, inspectorDisplayWord, inspectorMeaning)
+      : null;
+  const canDictateInspector = Boolean(
+    inspectorDictationPrompt && dictationDeck([inspectorDictationPrompt], 1).length > 0,
+  );
+
   const collectionDisabled = sync.phase === "loading" || sync.phase === "expired";
   const stats = analysis?.stats;
   const targetAndNewCount = stats ? stats.newDictCount + stats.mistakenCount : 0;
@@ -1172,13 +1493,34 @@ function ArticleReaderClient() {
         <div className={styles.audioToolbar}>
           <button
             type="button"
+            className={styles.speedBtn}
+            aria-label={`朗读语速 ${speechRate} 倍，点击切换`}
+            onClick={handleCycleSpeechRate}
+          >
+            <Gauge size={14} aria-hidden />
+            {speechRate}×
+          </button>
+          <button
+            type="button"
             className={`${styles.audioBtn} ${isReadingAll ? styles.audioBtnActive : ""}`}
             aria-label="朗读整篇短文"
             aria-pressed={isReadingAll}
+            disabled={Boolean(activeCloze)}
             onClick={handleReadAllToggle}
           >
             {isReadingAll ? <Square size={14} aria-hidden /> : <Volume2 size={15} aria-hidden />}
             {isReadingAll ? "停止朗读" : "朗读全文"}
+          </button>
+          <button
+            type="button"
+            className={`${styles.audioBtn} ${activeCloze ? styles.audioBtnActive : ""}`}
+            aria-pressed={Boolean(activeCloze)}
+            disabled={!activeCloze && (isAnalyzing || !clozeAvailable)}
+            title={!clozeAvailable && !isAnalyzing ? "当前短文可挖空词汇不足 3 个" : undefined}
+            onClick={handleToggleCloze}
+          >
+            <Sparkles size={14} aria-hidden />
+            语境挖空
           </button>
         </div>
       </section>
@@ -1228,6 +1570,188 @@ function ArticleReaderClient() {
             </div>
           </div>
 
+          {activeCloze && clozeSummary && (
+            <section className={styles.clozeTray} aria-label="语境挖空精读">
+              <div className={styles.clozeTrayHead}>
+                <div className={styles.clozeTrayTitle}>
+                  <strong>语境挖空精读</strong>
+                  <span>
+                    已填 {clozeSummary.answered} / {clozeSummary.total}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className={styles.clozeMiniBtn}
+                  onClick={handleExitCloze}
+                >
+                  <X size={14} aria-hidden />
+                  退出挖空
+                </button>
+              </div>
+              <div className={styles.clozeProgressTrack} aria-hidden="true">
+                <span
+                  className={styles.clozeProgressBar}
+                  style={{
+                    width: `${clozeSummary.total ? (clozeSummary.answered / clozeSummary.total) * 100 : 0}%`,
+                  }}
+                />
+              </div>
+
+              {clozeSummary.complete ? (
+                <div className={styles.clozeSummary} role="status">
+                  <div className={styles.clozeSummaryStats}>
+                    <span>
+                      独立答对 <strong>{clozeSummary.independent} / {clozeSummary.total}</strong>
+                    </span>
+                    <span>提示后答对 {clozeSummary.assisted}</span>
+                    <span>答错 {clozeSummary.missed}</span>
+                  </div>
+                  <div className={styles.clozeActions}>
+                    {clozeSummary.retryLowers.length > 0 && (
+                      <button
+                        type="button"
+                        className="button button-primary"
+                        onClick={handleRetryWeakBlanks}
+                      >
+                        <RefreshCw size={14} aria-hidden />
+                        只重测这 {clozeSummary.retryLowers.length} 个薄弱空
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="button button-soft"
+                      onClick={handleFreshClozeRound}
+                    >
+                      <Sparkles size={14} aria-hidden />
+                      换一组新空
+                    </button>
+                    <button
+                      type="button"
+                      className="button button-quiet"
+                      onClick={handleExitCloze}
+                    >
+                      退出挖空
+                    </button>
+                  </div>
+                </div>
+              ) : activeBlank ? (
+                <div className={styles.clozePanelBody}>
+                  <div className={styles.clozeNavRow}>
+                    <span className={styles.clozeBlankCounter}>
+                      第 {activeBlank.index + 1} 空 / 共 {activeCloze.blanks.length} 空
+                    </span>
+                    <div className={styles.clozeNavBtns}>
+                      <button
+                        type="button"
+                        className={styles.clozeMiniBtn}
+                        disabled={activeBlank.index === 0}
+                        onClick={() => handleSelectBlank(activeBlank.index - 1)}
+                      >
+                        <ChevronLeft size={14} aria-hidden />
+                        上一空
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.clozeMiniBtn}
+                        disabled={activeBlank.index >= activeCloze.blanks.length - 1}
+                        onClick={() => handleSelectBlank(activeBlank.index + 1)}
+                      >
+                        下一空
+                        <ChevronRight size={14} aria-hidden />
+                      </button>
+                    </div>
+                  </div>
+
+                  {!activeBlankAnswer ? (
+                    <>
+                      <div className={styles.clozeChoices} role="group" aria-label={`第 ${activeBlank.index + 1} 空选项`}>
+                        {activeBlank.choices.map((choice, idx) => (
+                          <button
+                            key={choice.lower}
+                            type="button"
+                            className={styles.clozeChoiceBtn}
+                            onClick={() => handleAnswerBlank(activeBlank, choice.lower)}
+                          >
+                            <kbd className={styles.clozeKbd}>{idx + 1}</kbd>
+                            <span lang="en">{choice.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                      {activeBlank.gloss && (
+                        <div className={styles.clozeHintRow}>
+                          {activeBlankHinted ? (
+                            <p className={styles.clozeHintBox} role="status">
+                              提示：{activeBlank.gloss}
+                            </p>
+                          ) : (
+                            <button
+                              type="button"
+                              className={styles.clozeMiniBtn}
+                              onClick={() => handleToggleBlankHint(activeBlank)}
+                            >
+                              中文提示
+                              <kbd className={styles.clozeKbd}>H</kbd>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className={styles.clozeFeedback}>
+                      <p
+                        className={`${styles.clozeVerdict} ${
+                          activeBlankAnswer.outcome === "independent"
+                            ? styles.clozeVerdictOk
+                            : activeBlankAnswer.outcome === "assisted"
+                              ? styles.clozeVerdictAssisted
+                              : styles.clozeVerdictWrong
+                        }`}
+                        role="status"
+                      >
+                        {activeBlankAnswer.outcome === "independent"
+                          ? `独立答对 · ${activeBlank.surface}`
+                          : activeBlankAnswer.outcome === "assisted"
+                            ? `提示后答对 · ${activeBlank.surface}`
+                            : `选错：你选了 ${activeBlankAnswer.chosenLower}，正确为 ${activeBlank.surface}`}
+                      </p>
+                      {activeBlank.gloss && (
+                        <p className={styles.clozeGlossLine}>{activeBlank.gloss}</p>
+                      )}
+                      <div className={styles.clozeActions}>
+                        <button
+                          type="button"
+                          className={styles.inspectorBtn}
+                          onClick={() =>
+                            handleSpeakSentence(activeBlank.sentenceText, activeBlank.sentenceIndex)
+                          }
+                        >
+                          <Volume2 size={14} aria-hidden />
+                          朗读所在句
+                        </button>
+                        {activeBlank.wordId && (
+                          <FavoriteButton
+                            word={{ id: activeBlank.wordId, word: activeBlank.surface }}
+                            entry={progress.wordCollection?.[activeBlank.wordId]}
+                            ownerId={sync.account?.id ?? null}
+                            disabled={collectionDisabled}
+                          />
+                        )}
+                        <button
+                          type="button"
+                          className="button button-primary"
+                          onClick={handleJumpNextBlank}
+                        >
+                          下一空
+                          <ArrowRight size={14} aria-hidden />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </section>
+          )}
+
           <div className={styles.proseBody}>
             {fallbackParagraphs.map((paragraph) => (
               <p key={paragraph.index} className={styles.proseParagraph} lang="en">
@@ -1237,6 +1761,8 @@ function ArticleReaderClient() {
                   filter={filter}
                   selectedLower={selectedToken?.lower}
                   speakingSentenceIndex={speakingSentenceIndex}
+                  clozeBlanksByPos={clozeBlanksByPos}
+                  onSelectBlank={handleSelectBlank}
                   onSelectWord={handleSelectWord}
                 />
               </p>
@@ -1343,6 +1869,13 @@ function ArticleReaderClient() {
                   <Volume2 size={14} aria-hidden />
                   朗读所在句
                 </button>
+                {canDictateInspector && inspectorDictationPrompt && (
+                  <SentenceDictation
+                    compact
+                    onStart={stopSpeech}
+                    sources={() => [inspectorDictationPrompt]}
+                  />
+                )}
                 {selectedWordId && (
                   <FavoriteButton
                     word={{ id: selectedWordId, word: inspectorDisplayWord }}
@@ -1353,16 +1886,29 @@ function ArticleReaderClient() {
                 )}
               </div>
 
-              {selectedWordId && (
+              {(selectedWordId || inspectorContrast) && (
                 <div className={styles.inspectorLinks}>
-                  <Link href={`/words/${selectedWordId}`} className={styles.inspectorLink}>
-                    单词详情
-                    <ArrowRight size={13} aria-hidden />
-                  </Link>
-                  <Link href={`/study/${selectedWordId}`} className={styles.inspectorLink}>
-                    单题练
-                    <ArrowRight size={13} aria-hidden />
-                  </Link>
+                  {selectedWordId && (
+                    <>
+                      <Link href={`/words/${selectedWordId}`} className={styles.inspectorLink}>
+                        单词详情
+                        <ArrowRight size={13} aria-hidden />
+                      </Link>
+                      <Link href={`/study/${selectedWordId}`} className={styles.inspectorLink}>
+                        单题练
+                        <ArrowRight size={13} aria-hidden />
+                      </Link>
+                    </>
+                  )}
+                  {inspectorContrast && (
+                    <Link
+                      href={`/confusables?word=${encodeURIComponent(inspectorDisplayWord)}`}
+                      className={styles.inspectorLink}
+                    >
+                      辨析 {contrastLabel(inspectorContrast)}
+                      <ArrowRight size={13} aria-hidden />
+                    </Link>
+                  )}
                 </div>
               )}
             </>

@@ -1,5 +1,9 @@
 # 词舟项目交接
 
+## M16 · 沉浸阅读语境挖空精读与朗读变速 · 2026-12-19 UTC
+
+在 M15 线上验证提交（`65260ac`）基础上完成 `/read` 主动精读闭环：新增纯函数挖空引擎 `lib/article-cloze.ts`（按 `mistaken → in-book → favorite → new-dict → learned` 选词，优先单次出现词与跨句分散，选项全小写防首字母泄题、排除简单屈折干扰项，支持中文提示、薄弱空定向重测与换一组新空）；升级 `components/article-reader.tsx` 与 `article-reader.module.css` 接入 `0.8× / 1× / 1.15×` 朗读变速、“语境挖空”模式（期间禁用“朗读全文”防漏音，键盘 `1-4 / H / 左右 / Enter / Escape`，`sourceKey` 隔离切换重置）、标点簇绑定行内空位及右侧查词卡易混词辨析与短句听写联动，练习全程不改动 `lexi-study-progress-v2`。`tsc --noEmit`、`npm run lint`（0 错 0 警告）、`386/386` 项单测、`next build`（`54/54` 静态页面）、`test:api`/`test:ai`/`test:pages`、本地 Next `42218` 全部 `14` 套浏览器回归、`build:pages`（`645` 份产物、最大 `1,792,204` 字节 `< 25 MiB`、零符号链接与路径/密钥泄露）、本地 Wrangler `42219` 11 路由 `200` + `13` 套浏览器回归（含深色模式计算背景断言）及 `m16-*.png` 截图目检均已通过。详情见[集成记录](docs/parallel/integration.md#m2-018)。下一步将部署至 Cloudflare Pages `cizhou` 并完成线上回归。
+
 ## M15 · 盲听隐私修正与逐句听写 · 2026-12-18 UTC
 
 在 `6c21459` 基础上完成 M15 收口：修正 `/listen` 盲听仍会泄露词形、音标与 `MediaSession` 元数据的问题（改为“听一听，这是哪个词？”占位、隐藏单词详情、当前词收藏标注、`第 N 词 · 盲听中` 队列标签及“轻触偷看 / 重新遮盖”），并修正 `membership.json` 弱网加载失败时误报空词表的问题（支持重试与“重新加载词书”恢复）；新增每轮 `5` 句纯本机语音逐句听写 `<SentenceDictation />`（支持常速 `1` 与 `0.72` 慢放、逐词 `漏写 / 写错 / 多写` 对照、首字母提示与“只重听这 N 句”针对性重练），并在 `/words/[wordId]` 提供紧凑入口。`tsc --noEmit`、`npm run lint`、`381/381` 项单测、`next build`（`55/55` 路由）、`test:api`/`test:ai`/`test:pages`、本地 Next `42218` 的 `12 + public-launch-pages` 套浏览器回归、`build:pages`（`646` 份产物、最大 `1,792,204` 字节、零路径/密钥泄露）及本地 Wrangler `42219` 11 路由 `200` + `12` 套浏览器回归全部通过；`m15-*.png` 截图目检正常。详情见[集成记录](docs/parallel/integration.md#m2-018)。已部署至 Cloudflare Pages `cizhou`（提交 `b7caac1` / Deployment ID `0ea6304f-8477-422e-9e28-9f544d211a5c`）；`check:public --wait`、`/api/health`（`database: "ok"`）、8 个核心路由 HTTP `200`、线上 `/listen` 与 `build/pages/listen.html` 逐字节一致（`52,937` 字节）及 `m15`/`m14`/`m8` 三套线上只读浏览器回归全部通过。下一步推进 M16 沉浸阅读语境挖空精读。

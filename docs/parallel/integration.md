@@ -3,6 +3,18 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-19 · M16 沉浸阅读语境挖空精读
+
+接续同一集成工作树，基线 `65260ac`。将 `/read` 升级为可读、可练、可听的纯客户端闭环：
+
+- 实现与测试改动：新增纯函数挖空引擎 `lib/article-cloze.ts`、单元测试 `tests/article-cloze.test.ts` 与浏览器回归 `tests/m16-article-cloze-browser.mjs`；更新 `components/article-reader.tsx` 与 `components/article-reader.module.css`，接入 `0.8× / 1× / 1.15×` 朗读变速、零泄露行内挖空精读（每轮最多 `6` 空、`sourceKey` 隔离状态、期间禁用“朗读全文”、中文提示、`只重测这 N 个薄弱空` 与 `换一组新空`、键盘快捷键及 Obsidian-Forest 深色样式）以及右侧查词卡易混词 `/confusables?word=...` 与紧凑版 `SentenceDictation` 联动（仅当 `dictationDeck` 允许 `4..14` 词短句时展示）。
+- 静态、构建与回归验收：
+  - `npx tsc --noEmit --incremental false`、`npm run lint` 0 错 0 警告；`npm test` 通过 `386/386`（4 套测试文件，0 失败 0 跳过）。
+  - `npm run build` 生成 `54/54` 静态页面；`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过。
+  - 本地 Next `127.0.0.1:42218` 通过全部 `14` 套浏览器回归（`m16` 至 `product-foundation` + `public-launch-pages-browser.mjs`），`PORT 42218 FREE`。
+  - `LEXI_SUPPORT_CONTACT="lanmaowyl@163.com" npm run build:pages` 生成 `645` 份静态产物（最大 `1,792,204` 字节 `official-toefl.json` `< 25 MiB`），零符号链接，零 `/Users/` 路径或密钥泄露。
+  - 本地 `wrangler pages dev`（`127.0.0.1:42219`）全部 `11` 个核心路由返回 HTTP `200` 并通过全部 `13` 套核心浏览器回归（含 `m16` `320/390/1280px` 无溢出、`390px` 按钮高度 `>= 44px`、深色按钮计算背景 `rgb < 60` 与 `lexi-study-progress-v2` 未改动断言），`PORT 42219 FREE`；`m16-read-cloze-light.png`、`m16-read-cloze-summary.png`、`m16-read-cloze-dark.png` 视觉复检正常。
+
 ### 2026-12-18 · M15 盲听与逐句听写
 
 接续同一集成工作树，基线 `6c21459`。先修正盲听仍会显示词形、音标、锁屏信息，以及加载失败时误报空词表的问题。再接入仅用本机语音、可慢放和逐词对照的短句听写。参考 [Duolingo 的听力练习说明](https://blog.duolingo.com/covering-all-the-bases-duolingos-approach-to-listening-skills/)。
