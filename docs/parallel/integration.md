@@ -19,6 +19,10 @@
   - `m19-app-{light,dark}.png`、`m19-drawer-light.png`、`m19-wordbooks-light.png`、`m19-study-companion-{light,dark}.png` 视觉复检通过（修正了 KPI caption 换行与迷你 3D 封面底行排版）。
   - `LEXI_SUPPORT_CONTACT="lanmaowyl@163.com" npm run build:pages` 生成 `654` 份静态产物（最大 `1,792,204` 字节 `official-toefl.json` `< 25 MiB`），零符号链接、零 `.ts`/`.tsx`/`.mts`/`.map`、零 `/Users/` 路径泄露。
   - 本地 `wrangler pages dev`（`127.0.0.1:42219`）全部 `13/13` 核心路由返回 HTTP `200`，并通过全部 `16/16` 套浏览器回归（`m19` 至 `product-foundation`），`PORT 42219 FREE`。
+- 正式站部署与线上回归：
+  - 提交 `5cc1274`（`5cc1274637b81d55e4bb027bbdc0c13ec0cc5720`，含 M18 `71ecc76`）部署至 Cloudflare Pages `cizhou`，Production Deployment ID `89acafb4-7b70-438e-95b7-4906c9c2dfc6`（`https://89acafb4.cizhou-ag3.pages.dev` -> `https://cizhou-ag3.pages.dev`；`Uploaded 263 files (388 already uploaded) (28.05 sec)`）。
+  - `npm run check:public -- https://cizhou-ag3.pages.dev --wait` 通过；`/api/health` 返回 `{"status":"ok","database":"ok","timestamp":"2026-12-19T03:06:42.178Z"}`；`13/13` 核心路由均返回 HTTP `200`；线上 `/app`（`52,019` 字节）、`/stats`（`52,320` 字节）、`/wordbooks`（`78,755` 字节）、`/study`（`53,242` 字节）与 `build/pages/*.html` 逐字节一致。
+  - `LEXI_PUBLIC_READONLY=1` 线上只读浏览器回归全部通过：`m19-cling-upgrade-browser.mjs`、`m18-memory-health-browser.mjs`、`m17-notes-export-browser.mjs`、`m5-ui-motion-browser.mjs`、`product-foundation-browser.mjs`。
 
 ### 2026-12-19 · M17 生词本助记笔记、Anki/CSV 导出与可打印默写纸
 
