@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { ArrowRight, Check, Search, X } from "lucide-react";
-import type { BookMembership } from "@/lib/book-coverage";
+import { bookProgressDisplay, type BookMembership } from "@/lib/book-coverage";
 import { isOfficialBookId, officialBookMeta } from "@/lib/official-catalog";
 import { catalogBooks } from "@/lib/study-catalog";
 import { formatCount } from "@/lib/study-data";
@@ -16,6 +16,7 @@ import styles from "./book-switcher-drawer.module.css";
 
 type Props = {
   open: boolean;
+  action?: { href: string; label: string };
   onClose: () => void;
   progress: StudyProgress;
   deckSettings: StudyDeckSettings;
@@ -29,6 +30,7 @@ export function BookSwitcherDrawer(props: Props) {
 
 function DrawerContent({
   onClose,
+  action,
   progress,
   deckSettings,
   membership,
@@ -135,6 +137,7 @@ function DrawerContent({
           const meta = officialBookMeta(book.id);
           const active = progress.activeWordbook === book.id;
           const stats = getBookStats(progress, book.id, membership, deckSettings);
+          const display = bookProgressDisplay(stats.learned, stats.effective);
           return (
             <button
               key={book.id}
@@ -169,10 +172,10 @@ function DrawerContent({
               )}
               <small className={styles.count}>
                 <span>{stats.effective < stats.wordCount ? "精简后 " : ""}{formatCount(stats.effective)} 词</span>
-                <span>{stats.pending ? "进度待载" : `已学 ${stats.percent}%`}</span>
+                <span>{stats.pending ? "进度待载" : `已学 ${display.label}`}</span>
               </small>
               <div className={styles.bar}>
-                <span style={{ width: `${stats.percent}%` }} />
+                <span style={{ width: display.width }} />
               </div>
             </button>
           );
@@ -197,9 +200,11 @@ function DrawerContent({
         <Link href="/wordbooks" className="button button-soft" onClick={onClose}>
           管理与精简全部词书
         </Link>
-        <Link href="/study" className="button button-primary" onClick={onClose}>
-          开始学习 <ArrowRight size={14} aria-hidden />
-        </Link>
+        {action && action.href !== "/wordbooks" && (
+          <Link href={action.href} className="button button-primary" onClick={onClose}>
+            {action.href === "/study" ? "开始学习" : action.label} <ArrowRight size={14} aria-hidden />
+          </Link>
+        )}
       </footer>
     </dialog>
   );

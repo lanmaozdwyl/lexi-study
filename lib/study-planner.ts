@@ -63,6 +63,8 @@ export function newWordAllowance(progress: StudyProgress, day: string) {
   return cap == null ? Infinity : Math.max(0, cap - newWordsOn(progress, day));
 }
 
+export const EXTRA_ROUND_SIZE = 5;
+
 // Only compare eligible words. The bounded boost cannot outrank an item more
 // than 75 minutes older and never changes its actual scheduled time.
 export function reviewPriority(word: WordProgress, now: Date) {
@@ -157,7 +159,7 @@ export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, d
     ? filterAndOrderDeckWords(baseWords, progress.activeWordbook, deck.settings, deck.membership).words
     : baseWords;
   const fresh = words.filter(word => !progress.words[word.id]).slice(0, allowance);
-  if (mode === "extra") return fresh.slice(0, 5);
+  if (mode === "extra") return fresh.slice(0, EXTRA_ROUND_SIZE);
   // The goal limits the mixed round's size, never the number of review rounds.
   if (plan.order === "new-first") {
     return [...fresh.slice(0, remaining), ...due].slice(0, progress.dailyGoal);

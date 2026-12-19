@@ -159,7 +159,8 @@ async function run(reducedMotion) {
       await companion.tap();
       await popover.waitFor();
       await checkPanel(popover);
-      await popover.getByRole("button", { name: /词小灵/ }).tap();
+      await popover.getByText("小舟", { exact: true }).waitFor();
+      assert.equal(await popover.getByRole("group", { name: /选择伴学小人形象/ }).count(), 0);
       await popover.getByRole("button", { name: "关闭问答弹窗" }).tap();
       await popover.waitFor({ state: "hidden" });
       await checkAnimation("lexi-popover-out");
@@ -168,7 +169,7 @@ async function run(reducedMotion) {
 
     await page.goto("/study?mode=extra");
     const studySlot = page.locator('[data-companion-slot="study"]');
-    await studySlot.getByRole("button", { name: /词小灵/ }).waitFor();
+    await studySlot.getByRole("button", { name: /小舟/ }).waitFor();
     assert.equal(await companion.count(), 1);
     assert.equal(await page.locator('[data-companion-slot="mobile"] button').count(), 0);
     await checkAnimation("lexi-card-in");
@@ -216,10 +217,10 @@ async function run(reducedMotion) {
     // hidden DOM. Reuse its study header and move the single trigger back out.
     const mobileNav = page.getByRole("navigation", { name: "移动端导航" });
     await mobileNav.getByRole("link", { name: "学习" }).tap();
-    await studySlot.getByRole("button", { name: /词小灵/ }).waitFor();
+    await studySlot.getByRole("button", { name: /小舟/ }).waitFor();
     assert.equal(await companion.count(), 1);
     await mobileNav.getByRole("link", { name: "首页" }).tap();
-    await mobileNav.getByRole("button", { name: /词小灵/ }).waitFor();
+    await mobileNav.getByRole("button", { name: /小舟/ }).waitFor();
     assert.equal(await companion.count(), 1);
     assert.deepEqual(errors, []);
     console.log("PASS m20-motion-browser", reducedMotion);

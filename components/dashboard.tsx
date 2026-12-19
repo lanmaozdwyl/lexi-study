@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
+import { bookProgressDisplay } from "@/lib/book-coverage";
 import { wordClassLabel } from "@/lib/learner-gloss";
 import { analyzeMemoryHealth, buildForgettingCurve, predictedThresholdDay } from "@/lib/memory-health";
 import { isOfficialBookId, officialBookMeta } from "@/lib/official-catalog";
@@ -88,7 +89,9 @@ function DashboardContent() {
   const activeBook = allBooks.find((book) => book.id === progress.activeWordbook) ?? allBooks[0];
   const activeMeta = officialBookMeta(activeBook.id);
   const bookStats = getBookStats(progress, activeBook.id, membership.index, deckSettings);
+  const bookProgress = bookProgressDisplay(bookStats.learned, bookStats.effective);
   const progressPending = bookStats.pending || (Boolean(activeMeta) && membershipPending);
+  const checkingStart = Boolean(activeMeta) && membershipPending && stats.dailyDone >= progress.dailyGoal;
   const focusWord = action.nextQueue[0];
   const adjustments = [
     bookStats.skippedEasy && `已精简 ${formatCount(bookStats.skippedEasy)} 基础词`,
@@ -224,10 +227,10 @@ function DashboardContent() {
               {activeOrderLabel}
             </div>
             <div className={cling.quietProgressText}>
-              <strong>{progressPending ? "—" : `${bookStats.percent}%`}</strong>
+              <strong>{progressPending ? "—" : bookProgress.label}</strong>
               <span>{progressPending ? "进度待加载" : `${formatCount(bookStats.learned)} / ${formatCount(bookStats.effective)} 词`}</span>
             </div>
-            <div className="progress-track"><span style={{ width: `${bookStats.percent}%` }} /></div>
+            <div className="progress-track"><span style={{ width: bookProgress.width }} /></div>
             {membership.error && activeMeta && (
               <button type="button" className="text-link" onClick={membership.retry}>精简索引暂不可用，重试</button>
             )}
@@ -235,9 +238,13 @@ function DashboardContent() {
           </div>
 
           <div className={cling.bookActions}>
-            <Link href={action.href} className="button button-primary">
-              {action.queue.length ? (stats.dailyDone ? "继续学习" : "开始学习") : action.label}
-            </Link>
+            {checkingStart ? (
+              <button type="button" className="button button-primary" disabled>{action.label}</button>
+            ) : (
+              <Link href={action.href} className="button button-primary">
+                {action.queue.length ? (stats.dailyDone ? "继续学习" : "开始学习") : action.label}
+              </Link>
+            )}
             <button
               type="button"
               className="button button-soft"
@@ -641,6 +648,7 @@ function DashboardContent() {
 
       <BookSwitcherDrawer
         open={drawerOpen}
+        action={checkingStart ? undefined : action}
         onClose={() => setDrawerOpen(false)}
         progress={progress}
         deckSettings={deckSettings}

@@ -1,7 +1,8 @@
-import { dueWords, newWordAllowance, reviewExclusions, type QueueDeckOption } from "./study-planner.ts";
+import { dueWords, EXTRA_ROUND_SIZE, newWordAllowance, reviewExclusions, type QueueDeckOption } from "./study-planner.ts";
+import type { WordItem } from "./study-data.ts";
 import { catalogWords, getLoadedOfficialWords } from "./study-catalog.ts";
 import { isOfficialBookId } from "./official-catalog.ts";
-import { dateKey, getStudyQueue, type StudyProgress } from "./study-engine.ts";
+import { dateKey, getBookStats, getStudyQueue, type StudyProgress } from "./study-engine.ts";
 
 function calendarDay(now: Date, offset: number) {
   // Advance the local calendar instead of adding 24 hours across DST changes.
@@ -42,7 +43,41 @@ export function reviewPlan(progress: StudyProgress, now: Date, deck?: QueueDeckO
   return { due, batch: due.slice(0, progress.studyPlan?.reviewLimit ?? undefined), days, next: future.length ? progress.words[future[0].id].dueAt : null };
 }
 
-export function studyAction(progress: StudyProgress, now: Date, deck?: QueueDeckOption) {
+type AvailableStudy = { planned?: boolean; extra?: number; review?: boolean; capped?: boolean };
+
+function studyLink({ planned, extra, review, capped }: AvailableStudy) {
+  if (planned) return { href: "/study", label: "开始今天的学习" };
+  if (extra) return { href: "/study?mode=extra", label: "再学 " + extra + " 个新词" };
+  if (review) return { href: "/study?mode=review-all", label: "继续跨书复习" };
+  return capped
+    ? { href: "/stats", label: "查看学习安排" }
+    : { href: "/wordbooks", label: "挑选下一本词书" };
+}
+
+// Shelf cards need a destination before the target book has been downloaded.
+// Use its public membership and the same retained counts as its progress bar.
+export function bookStudyLinks(progress: StudyProgress, now: Date, deck: QueueDeckOption) {
+  const day = dateKey(now);
+  const allowance = newWordAllowance(progress, day);
+  const goalMet = new Set(progress.activity[day]).size >= progress.dailyGoal;
+  const excluded = reviewExclusions(progress, deck);
+  const due = new Set(Object.keys(progress.words).filter(id =>
+    !excluded.has(id) && Date.parse(progress.words[id].dueAt) <= now.getTime()));
+
+  return (book: { id: string; wordIds?: readonly string[] }, stats: { effective: number; learned: number }) => {
+    const ids = deck.membership?.byBook.get(book.id) ?? book.wordIds ?? [];
+    // An unindexed official book cannot be declared complete or free of reviews.
+    if (isOfficialBookId(book.id) && !ids.length) return studyLink({ planned: true });
+    const fresh = Math.max(0, Math.min(allowance, stats.effective - stats.learned));
+    // An automatically pruned, previously learned word may still be due.
+    const planned = (!goalMet && fresh > 0) || (due.size > 0 && ids.some(id => due.has(id)));
+    return studyLink({ planned, extra: Math.min(fresh, EXTRA_ROUND_SIZE), review: due.size > 0, capped: !allowance });
+  };
+}
+
+type StudyAction = ReturnType<typeof studyLink> & { pending?: boolean; queue: WordItem[]; nextQueue: WordItem[] };
+
+export function studyAction(progress: StudyProgress, now: Date, deck?: QueueDeckOption): StudyAction {
   // The study room waits for the index. Do not preview a different, unfiltered
   // queue in the meantime. Imports have no dependency on the public index.
   const official = isOfficialBookId(progress.activeWordbook);
@@ -51,19 +86,24 @@ export function studyAction(progress: StudyProgress, now: Date, deck?: QueueDeck
   }
   const queue = getStudyQueue(progress, "learn", now, deck);
   // Keep queue as the planned mixed round. nextQueue always matches the actual CTA.
-  if (queue.length) return { href: "/study", label: "开始今天的学习", queue, nextQueue: queue };
+  if (queue.length) return { ...studyLink({ planned: true }), queue, nextQueue: queue };
   const capped = !newWordAllowance(progress, dateKey(now));
-  if (!capped && official && !getLoadedOfficialWords(progress.activeWordbook)) {
-    return { href: "/study", label: "开始学习", pending: true, queue, nextQueue: queue };
+  if (official && !getLoadedOfficialWords(progress.activeWordbook)) {
+    // After a book switch the membership index can arrive before the full book.
+    // Pick the same link as the shelf while waiting for the actual queue preview.
+    if (deck?.membership) {
+      const id = progress.activeWordbook;
+      const stats = getBookStats(progress, id, deck.membership, deck.settings);
+      const action = bookStudyLinks(progress, now, deck)({ id }, stats);
+      return { ...action, pending: true, queue, nextQueue: queue };
+    }
+    if (!capped) return { href: "/study", label: "开始学习", pending: true, queue, nextQueue: queue };
   }
   // With space left in the daily goal, an empty plan already means there are no fresh words.
   if (!capped && (progress.activity[dateKey(now)]?.length ?? 0) >= progress.dailyGoal) {
     const extra = getStudyQueue(progress, "extra", now, deck);
-    if (extra.length) return { href: "/study?mode=extra", label: "再学 " + extra.length + " 个新词", queue, nextQueue: extra };
+    if (extra.length) return { ...studyLink({ extra: extra.length }), queue, nextQueue: extra };
   }
   const review = getStudyQueue(progress, "review-all", now, deck);
-  if (review.length) return { href: "/study?mode=review-all", label: "继续跨书复习", queue, nextQueue: review };
-  return capped
-    ? { href: "/stats", label: "查看学习安排", queue, nextQueue: queue }
-    : { href: "/wordbooks", label: "挑选下一本词书", queue, nextQueue: queue };
+  return { ...studyLink({ review: review.length > 0, capped }), queue, nextQueue: review };
 }

@@ -1,31 +1,40 @@
 .dock {
   position: fixed;
-  right: 20px;
-  bottom: 22px;
   z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  right: 24px;
+  bottom: 26px;
   touch-action: none;
 }
 
+.dock[data-study] {
+  top: clamp(116px, 22dvh, 228px);
+  bottom: auto;
+  right: max(18px, calc((100vw - 1210px) / 2));
+}
+
 .fab {
+  display: flex;
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 58px;
   padding: 0;
-  border-radius: 999px;
-  border: 1.5px solid var(--line, #dbe3dc);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow:
-    0 12px 28px rgba(18, 36, 26, 0.14),
-    0 2px 8px rgba(18, 36, 26, 0.08);
+  border: 0;
+  background: transparent;
+  border-radius: 38%;
   cursor: pointer;
-  transition: transform 220ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)), box-shadow 220ms ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fab::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 22%;
+  width: 51%;
+  height: 5px;
+  border-radius: 50%;
+  background: #193f3620;
+  filter: blur(2px);
 }
 
 .dock[data-locked="false"] .fab {
@@ -66,15 +75,21 @@
 }
 
 .fab:active .avatar,
+.dock[data-dragging] .avatar,
+.avatar:has([data-mood="focus"]),
 button[aria-expanded="true"] .avatar {
   animation-play-state: paused;
 }
 
+button[aria-expanded="true"] .avatar,
+.fab[aria-expanded="true"]::after {
+  visibility: hidden;
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .fab:hover {
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 16px 34px rgba(28, 107, 77, 0.2);
-  }
+  .fab .avatar { transition: transform 220ms var(--ease-spring); }
+  .fab:hover .avatar { transform: translateY(-3px) rotate(-3deg); }
+  .dock[data-dragging] .fab .avatar { transform: rotate(6deg); }
 }
 
 .fab:focus-visible,
@@ -85,41 +100,26 @@ button[aria-expanded="true"] .avatar {
   outline-offset: 2px;
 }
 
-.fabBadge {
-  position: absolute;
-  right: -1px;
-  top: -1px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--green, #1c6b4d);
-  color: #ffffff;
-  border: 2px solid #ffffff;
-}
-
 .popover::backdrop {
   background: rgba(14, 24, 19, 0.22);
 }
 
 .popover {
   position: fixed;
-  inset: auto 20px 22px auto;
+  inset: auto 20px calc(22px + var(--chat-lift, 0px)) auto;
   margin: 0;
   padding: 0;
   max-width: none;
   width: min(372px, calc(100vw - 24px));
   max-height: min(580px, calc(100vh - 44px));
-  max-height: min(580px, calc(100dvh - 44px));
+  max-height: min(580px, calc(var(--chat-height, 100dvh) - 44px));
   color: var(--ink);
   flex-direction: column;
   border-radius: 18px;
   border: 1px solid var(--line, #dbe3dc);
   background: var(--paper, #ffffff);
   box-shadow: 0 24px 60px rgba(16, 32, 23, 0.18), 0 4px 16px rgba(16, 32, 23, 0.08);
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
 }
 
@@ -191,42 +191,6 @@ button[aria-expanded="true"] .avatar {
   color: var(--ink, #17231c);
 }
 
-.personaBar {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding: 10px 12px 8px;
-  background: var(--surface-subtle, #f7faf7);
-  border-bottom: 1px solid var(--line, #e6ebe6);
-}
-
-.personaBtn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 4px;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted, #53665b);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
-
-.personaBtn:hover {
-  background: rgba(28, 107, 77, 0.06);
-}
-
-.personaBtn[aria-pressed="true"] {
-  background: var(--paper, #ffffff);
-  border-color: rgba(28, 107, 77, 0.42);
-  color: var(--green, #1c6b4d);
-  box-shadow: 0 2px 8px rgba(18, 36, 26, 0.06);
-}
-
 .contextPill {
   display: flex;
   align-items: center;
@@ -283,6 +247,7 @@ button[aria-expanded="true"] .avatar {
   min-height: 94px;
   max-height: 240px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -482,10 +447,10 @@ button[aria-expanded="true"] .avatar {
   }
 
   .popover {
-    inset: auto 12px max(12px, env(safe-area-inset-bottom)) auto;
+    inset: auto 12px calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-lift, 0px)) auto;
     width: calc(100vw - 24px);
     max-height: calc(100vh - 28px);
-    max-height: calc(100dvh - 28px - env(safe-area-inset-bottom));
+    max-height: calc(var(--chat-height, 100dvh) - 28px - env(safe-area-inset-bottom));
   }
 
   .inputRow input {
@@ -493,36 +458,34 @@ button[aria-expanded="true"] .avatar {
   }
 }
 
-@media (max-height: 560px) {
-  .header,
-  .inputRow {
-    position: sticky;
-    z-index: 1;
-    background: inherit;
-  }
+/* Keep the newest reply and the input visible. Only the transcript scrolls. */
+.popover[data-compact] {
+  --chat-bottom: max(6px, env(safe-area-inset-bottom));
+  bottom: calc(var(--chat-bottom) + var(--chat-lift, 0px));
+  max-height: calc(var(--chat-height) - var(--chat-bottom) - max(6px, env(safe-area-inset-top)));
+}
 
-  .header { top: 0; }
-  .inputRow { bottom: 0; }
-
-  .messages {
-    flex: none;
-    max-height: 160px;
-  }
+.popover[data-compact] .header { padding: 3px 8px; }
+.popover[data-compact] .headerTitle { gap: 6px; }
+.popover[data-compact] .headerTitle small { white-space: nowrap; }
+.popover[data-compact] .inputRow { padding: 4px 8px; }
+.popover[data-compact] .inputRow input { font-size: 16px; }
+.popover[data-compact] .contextPill { margin: 4px 8px 0; padding: 3px 8px; }
+.popover[data-compact] .messages { min-height: 0; padding: 6px 8px; }
+.popover[data-compact] .chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 8px;
+}
+.popover[data-compact] .chip { padding: 4px 0; min-height: 36px; }
+.popover[data-compact] .footerHint,
+.popover[data-short] .contextPill,
+.popover[data-tiny] .chips {
+  display: none;
 }
 
 /* Dark theme */
-:global(:root[data-theme="dark"]) .fab {
-  background: #17231c;
-  border-color: #2c4034;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
-}
-
-:global(:root[data-theme="dark"]) .fabBadge {
-  border-color: #17231c;
-  background: #47b383;
-  color: #0e1913;
-}
-
 :global(:root[data-theme="dark"]) .popover {
   background: #131c17;
   border-color: #26382e;
@@ -530,23 +493,15 @@ button[aria-expanded="true"] .avatar {
 }
 
 :global(:root[data-theme="dark"]) .header,
-:global(:root[data-theme="dark"]) .personaBar,
 :global(:root[data-theme="dark"]) .inputRow {
   border-color: #24352b;
 }
 
-:global(:root[data-theme="dark"]) .personaBar,
 :global(:root[data-theme="dark"]) .footerHint,
 :global(:root[data-theme="dark"]) .welcome,
 :global(:root[data-theme="dark"]) .assistantBubble {
   background: #19261f;
   border-color: #26382e;
-}
-
-:global(:root[data-theme="dark"]) .personaBtn[aria-pressed="true"] {
-  background: #203429;
-  border-color: #47b383;
-  color: #84e4b6;
 }
 
 :global(:root[data-theme="dark"]) .contextPill {
@@ -601,7 +556,9 @@ button[aria-expanded="true"] .avatar {
 @media (prefers-reduced-motion: reduce) {
   .avatar,
   .fab,
-  .popover,
+  .popover[open],
+  .chip,
+  .sendBtn,
   .dot {
     animation: none;
     transition: none;

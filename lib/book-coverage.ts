@@ -57,3 +57,15 @@ export function learnedPercent(learned: number, total: number) {
   if (!total) return 0;
   return learned >= total ? 100 : Math.min(99, Math.round(100 * learned / total));
 }
+
+// Keep the numerical percentage available to reports. A small but real start
+// also needs a visible mark on a narrow shelf card.
+export function bookProgressDisplay(learned: number, total: number) {
+  const percent = learnedPercent(learned, total);
+  const started = learned > 0 && total > 0;
+  const width = started && learned * 100 < total ? 100 * learned / total : percent;
+  return {
+    label: started && learned * 100 < total ? "<1%" : percent + "%",
+    width: started ? `max(3px, ${width}%)` : "0%",
+  };
+}

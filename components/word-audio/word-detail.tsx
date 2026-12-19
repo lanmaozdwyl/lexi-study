@@ -26,6 +26,7 @@ import {
 import { isOfficialBookId, isOfficialWordId, TAG_LABELS } from "@/lib/official-catalog";
 import { useDictEntry, useOfficialBook } from "@/lib/official-books-client";
 import type { DictEntry, DictExample } from "@/lib/question-builder";
+import { contextSense, fitsStudyExample, polishReadings } from "@/lib/context-senses";
 import { learnerGuide, posLabel, wordClassLabel } from "@/lib/learner-gloss";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
@@ -259,7 +260,7 @@ function WordCard({
   const item = book ? book.wordIds.indexOf(word.id) + 1 : 0;
   const due = record && Date.parse(record.dueAt) <= now;
   const examples: DictExample[] = dictEntry?.examples?.length
-    ? dictEntry.examples
+    ? dictEntry.examples.filter(ex => fitsStudyExample(word.word, ex.en))
     : word.hasExample !== false
       ? [{ en: word.context, zh: word.contextZh, id: word.tatoebaId }]
       : [];
@@ -270,7 +271,10 @@ function WordCard({
       : 0;
   const showAllExamples = exampleView.wordId === word.id ? exampleView.showAll : false;
   const practicePrompts = [...examples.slice(activeExampleIndex), ...examples.slice(0, activeExampleIndex)]
-    .map(ex => ({ ...ex, target: word.word, meaning: word.meaning }));
+    .map(ex => {
+      const sense = contextSense(word.id, ex.en, ex.id);
+      return { ...ex, target: sense?.word ?? word.word, meaning: sense?.meaning ?? word.meaning };
+    });
   function pauseExample() {
     stopPlaybackRef.current?.();
     setSpeakingKey(null);
@@ -283,16 +287,19 @@ function WordCard({
       : [];
 
   const primarySentence = examples[activeExampleIndex]?.en ?? examples[0]?.en ?? word.context;
+  const activeSense = contextSense(word.id, primarySentence, examples[activeExampleIndex]?.id);
+  const bothReadings = word.id === "dict-polish";
   const guide = learnerGuide(word.id);
   const contrast = word.id.startsWith("dict-") ? findContrast(word.id.slice(5)) : undefined;
   const tagBadges = (dictEntry?.tags ?? word.tags ?? []).map((t) => TAG_LABELS[t] ?? t);
   const forms = dictEntry?.forms ?? word.forms ?? [];
-  const collocations = (dictEntry?.collocations ?? []).filter((phrase) => Boolean(phrase?.trim()));
+  const collocations = (dictEntry?.collocations ?? []).filter(phrase => phrase?.trim() && fitsStudyExample(word.word, phrase));
   const familyMembers = (dictEntry?.family ?? []).filter(
     ([memberId]) => Boolean(memberId) && memberId !== word.id,
   );
-  const zhLines = dictEntry?.zh ? dictEntry.zh.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [];
-  const enLines = dictEntry?.en
+  const zhLines = bothReadings ? Object.values(polishReadings).map(r => `${r.word} ${r.phonetic} · ${r.meaning}`)
+    : dictEntry?.zh ? dictEntry.zh.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [];
+  const enLines = activeSense ? [activeSense.definition] : dictEntry?.en
     ? dictEntry.en.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
     : word.enDef
       ? word.enDef.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
@@ -344,9 +351,9 @@ function WordCard({
     try {
       const generated = await requestByokExamples(
         {
-          word: word.word,
-          meaning: word.meaning,
-          pos: word.partOfSpeech || dictEntry?.pos || undefined,
+          word: activeSense?.word ?? word.word,
+          meaning: activeSense?.meaning ?? word.meaning,
+          pos: activeSense?.pos || word.partOfSpeech || dictEntry?.pos || undefined,
           scene: aiScene,
         },
         controller.signal,
@@ -391,11 +398,11 @@ function WordCard({
                 {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}
               </span>
             </div>
-            <h1 lang="en" className={word.word.length > 18 ? styles.long : undefined}>{word.word}</h1>
-            <p className={styles.phonetic}>{word.phonetic || "暂无音标"}</p>
+            <h1 lang="en" className={word.word.length > 18 ? styles.long : undefined}>{activeSense?.word ?? word.word}</h1>
+            <p className={styles.phonetic}>{activeSense?.phonetic || word.phonetic || "暂无音标"}</p>
             <p className={styles.meaning}>
-              <span className={styles.posBadge}>{wordClassLabel(word) || "核心义"}</span>
-              {word.meaning}
+              <span className={styles.posBadge}>{activeSense ? posLabel(activeSense.pos) : wordClassLabel(word) || "核心义"}</span>
+              {activeSense?.meaning ?? word.meaning}
             </p>
             {guide && <div className={styles.usage}>
               <span>常用搭配</span>
@@ -417,7 +424,7 @@ function WordCard({
 
             {!guide && zhLines.length > 1 && (
               <div className={styles.dictSection}>
-                <h2>完整中文释义</h2>
+                <h2>{bothReadings ? "区分大小写和读音" : "完整中文释义"}</h2>
                 <ul className={styles.zhLines}>
                   {zhLines.map((line, i) => <li key={i}>{line}</li>)}
                 </ul>
@@ -435,7 +442,7 @@ function WordCard({
 
             {forms.length > 0 && (
               <div className={styles.dictSection}>
-                <h2>词形变化</h2>
+                <h2>{bothReadings ? "小写 polish 的词形变化" : "词形变化"}</h2>
                 <div className={styles.formsRow}>
                   {forms.map(([label, form]) => (
                     <span className={styles.formChip} key={`${label}-${form}`}>{label}：{form}</span>
@@ -606,7 +613,9 @@ function WordCard({
             {examples.length > 0 && word.explanation && (
               <>
                 <h2>词典与语境来源</h2>
-                <p className={styles.explanation}>{word.explanation}</p>
+                <p className={styles.explanation}>{activeSense
+                  ? `${posLabel(activeSense.pos)} · ${activeSense.meaning} · ${activeSense.definition}`
+                  : word.explanation}</p>
               </>
             )}
 
@@ -732,7 +741,7 @@ function WordCard({
 
         <aside className={styles.side}>
           <section className={`panel ${styles.sound}`}>
-            <PronunciationControls word={word.word} sentence={primarySentence} settings={settings} />
+            <PronunciationControls word={activeSense?.word ?? word.word} sentence={primarySentence} settings={settings} />
           </section>
           <section className={`panel ${styles.review}`}>
             <h2><CalendarDays size={17} aria-hidden />复习安排</h2>

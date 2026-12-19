@@ -2,45 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
-export type CompanionPersonaId = "owl" | "sprite" | "cat" | "shiba";
-
-export type CompanionPersonaMeta = {
-  readonly id: CompanionPersonaId;
-  readonly name: string;
-  readonly tagline: string;
-  readonly greeting: string;
-};
-
-export const COMPANION_PERSONAS: readonly CompanionPersonaMeta[] = [
-  {
-    id: "owl",
-    name: "舟小鸮",
-    tagline: "森林书房猫头鹰 · 沉稳细心",
-    greeting: "遇到生词、变形或搭配问题，随时点我问问。",
-  },
-  {
-    id: "sprite",
-    name: "词小灵",
-    tagline: "极简黑白小精灵 · 灵动敏锐",
-    greeting: "直接丢给我一个英文词（比如 tore），秒查原形与释义。",
-  },
-  {
-    id: "cat",
-    name: "墨小猫",
-    tagline: "墨绿耳书房猫 · 温柔陪伴",
-    greeting: "今天也按自己的节奏慢慢来，想查什么我都陪着你。",
-  },
-  {
-    id: "shiba",
-    name: "星小柴",
-    tagline: "暖沙元气小柴 · 打卡鼓励",
-    greeting: "冲呀！不懂的词根、例句或易混词尽管问我！",
-  },
-];
+export const COMPANION_NAME = "小舟";
 
 export type CompanionState = {
-  persona: CompanionPersonaId;
-  hidden: boolean;
   locked: boolean;
   position: { x: number; y: number } | null;
 };
@@ -61,29 +25,15 @@ export const COMPANION_EVENT = "lexi-companion-change";
 const CONTEXT_EVENT = "lexi-companion-context-change";
 
 export const DEFAULT_COMPANION_STATE: CompanionState = Object.freeze({
-  persona: "owl",
-  hidden: false,
-  locked: true,
+  locked: false,
   position: null,
-}) as CompanionState;
-
-const VALID_PERSONAS = new Set<CompanionPersonaId>(["owl", "sprite", "cat", "shiba"]);
-
-export function getCompanionMeta(id: CompanionPersonaId): CompanionPersonaMeta {
-  return COMPANION_PERSONAS.find((item) => item.id === id) ?? COMPANION_PERSONAS[0];
-}
+});
 
 export function normalizeCompanionState(raw: unknown): CompanionState {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { ...DEFAULT_COMPANION_STATE };
   }
   const obj = raw as Record<string, unknown>;
-  const persona =
-    typeof obj.persona === "string" && VALID_PERSONAS.has(obj.persona as CompanionPersonaId)
-      ? (obj.persona as CompanionPersonaId)
-      : "owl";
-  const hidden = obj.hidden === true;
-  const locked = typeof obj.locked === "boolean" ? obj.locked : true;
   let position: { x: number; y: number } | null = null;
   if (obj.position && typeof obj.position === "object" && !Array.isArray(obj.position)) {
     const p = obj.position as Record<string, unknown>;
@@ -96,7 +46,10 @@ export function normalizeCompanionState(raw: unknown): CompanionState {
       position = { x: Math.round(p.x), y: Math.round(p.y) };
     }
   }
-  return { persona, hidden, locked, position };
+  // The old picker persisted a default lock just by choosing an avatar.
+  // Retain intentional pins and saved coordinates, and discard the retired avatar setting.
+  const locked = obj.locked === true && (!("persona" in obj) || position !== null);
+  return { locked, position };
 }
 
 let cachedRaw: string | null = null;

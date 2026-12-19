@@ -35,6 +35,11 @@
   width: 44px;
 }
 
+/* Wide screens have room for the companion beside the card. */
+@media (min-width: 1200px) {
+  .room :global(.study-companion-anchor) { display: none; }
+}
+
 .room :global(.study-progress-row) {
   grid-template-columns: minmax(0, max-content) minmax(36px, 1fr) auto;
   color: var(--ink-soft);

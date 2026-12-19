@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { bookPair, type BookPair } from "@/lib/book-difference";
+import { bookProgressDisplay } from "@/lib/book-coverage";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/study-deck";
 import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { getBookStats } from "@/lib/study-engine";
+import { bookStudyLinks } from "@/lib/study-insights";
 import { setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
 import { BookComparison } from "./book-comparison";
 import { BookCover3D } from "./book-cover-3d";
@@ -49,6 +51,7 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
   const deckSettings = useStudyDeckSettings();
   const [compare, setCompare] = useState(Boolean(linkedPair));
   const membership = useBookMembership(true);
+  const studyLink = bookStudyLinks(progress, new Date(), { settings: deckSettings, membership: membership.index });
 
   const filteredBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -93,6 +96,9 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
     const active = !archived && progress.activeWordbook === book.id;
     const meta = officialBookMeta(book.id);
     const stats = getBookStats(progress, book.id, membership.index, deckSettings);
+    const display = bookProgressDisplay(stats.learned, stats.effective);
+    const action = studyLink(book, stats);
+    const checking = meta && !membership.index && !membership.error;
     const detail = `/wordbooks/${book.id}`;
     return (
       <article className={`library-card ${shelf.card} ${active ? "selected" : ""}`} key={book.id}>
@@ -112,9 +118,9 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
           </div>
           <p>
             <b>{formatCount(stats.effective)} 词</b>
-            <span>{stats.pending ? "进度待加载" : `已学 ${formatCount(stats.learned)} · ${stats.percent}%`}</span>
+            <span>{stats.pending ? "进度待加载" : `已学 ${formatCount(stats.learned)} · ${display.label}`}</span>
           </p>
-          <div className="progress-track"><span style={{ width: stats.percent + "%" }} /></div>
+          <div className="progress-track"><span style={{ width: display.width }} /></div>
           {(stats.skippedEasy > 0 || stats.manuallyExcluded > 0) && (
             <small>
               {stats.skippedEasy > 0 && `已自动精简 ${formatCount(stats.skippedEasy)} 词`}
@@ -130,9 +136,11 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
                 <button type="button" disabled={active} onClick={() => setActiveWordbook(book.id)}>
                   {active ? "当前正在学" : "设为当前词书"}
                 </button>
-                <Link href="/study" prefetch={false} onClick={() => setActiveWordbook(book.id)}>
-                  开始学习<ArrowRight size={14} aria-hidden />
-                </Link>
+                {checking ? <button type="button" disabled>核对中…</button>
+                  : action.href === "/wordbooks" ? <Link href={detail}>查看词表</Link>
+                  : <Link href={action.href} prefetch={false} onClick={() => setActiveWordbook(book.id)}>
+                      {action.href === "/study" ? "开始学习" : action.label}<ArrowRight size={14} aria-hidden />
+                    </Link>}
               </>
             )}
           </div>

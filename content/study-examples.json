@@ -1,0 +1,23 @@
+[
+  {"id":"dict-teaching","replaces":414250,"example":{"en":"Mary believes that teaching is the best way to learn.","id":12759738,"zh":"瑪莉認為教學就是最好的學習方式。"}},
+  {"id":"dict-wednesday","replaces":3579632,"example":{"en":"Can you give me a ride to the office on Wednesday?","id":270947,"zh":"周三你可以载我到办公室吗？"}},
+  {"id":"dict-new","replaces":255339,"example":{"en":"The union and the company have agreed upon a new contract.","id":4736911,"zh":"工會和企業一致同意了一份新的合同。"}},
+  {"id":"dict-air","replaces":12137247,"example":{"en":"Since there is no air on the moon, there is no sound at all.","id":238803,"zh":"月球上没有空气，也自然没有声音。"}},
+  {"id":"dict-apple","replaces":12137247,"example":{"en":"At last, John and Sue decided to cut the apple into halves.","id":39909,"zh":"約翰和蘇最後決定把蘋果切成兩半。"}},
+  {"id":"dict-brown","replaces":64801,"example":{"en":"She was a tall, thin girl with long, soft brown hair.","id":316148,"zh":"她是個又高又瘦, 留著一頭又長又軟的褐色頭髮的女孩。"}},
+  {"id":"dict-goat","replaces":4334397,"example":{"en":"The goat's milk that Mark sells is very popular among the locals.","id":11573595,"zh":"馬克賣的羊奶在當地人中很受歡迎。"}},
+  {"id":"dict-switch","replaces":6167622,"example":{"en":"I can't turn it on, because the switch is broken.","id":1590864,"zh":"因為開關壞了，我沒法兒把它打開。"}},
+  {"id":"dict-pop","replaces":13254246,"example":{"en":"I'd like to listen to pop music.","id":255612,"zh":"我想要聽流行音樂。"}},
+  {"id":"dict-grey","replaces":387458,"example":{"en":"All cats are grey in the dark.","id":2350,"zh":"猫在黑暗中都是灰色的。"}},
+  {"id":"dict-cookie","replaces":11558268,"example":{"en":"Is this a chocolate chip cookie?","id":10107379,"zh":"這是巧克力曲奇嗎？"}},
+  {"id":"dict-explorer","replaces":775491,"example":{"en":"The explorer pushed his way through the trackless mountain region.","id":391897}},
+  {"id":"dict-spike","replaces":32916,"example":{"en":"The company saw a spike in sales after the ad campaign.","id":12691985}},
+  {"id":"dict-ram","replaces":10504467,"example":{"en":"Benedito laughed as his billy goat tried to headbutt a ram.","id":11739018}},
+  {"id":"dict-tulip","replaces":12416581,"example":{"en":"She is looking at your beautiful tulip.","id":8953002}},
+  {"id":"dict-pearl","replaces":281728,"example":{"en":"The jeweler mounted a big pearl in the brooch.","id":320987,"zh":"寶石師傅在胸針上鑲了一枚大珍珠。"}},
+  {"id":"dict-rose","replaces":242411,"example":{"en":"The girl brought me a red and a white rose.","id":267871,"zh":"女孩给了我一枝红玫瑰和一枝白玫瑰。"}},
+  {"id":"dict-join","replaces":477529,"example":{"en":"You have only to ask him if he'd like to join us.","id":70277,"zh":"你只要问他想不想加入我们就可以了。"}},
+  {"id":"dict-f","replaces":72213,"example":{"en":"There are 26 letters in French: a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z.","id":7772335,"zh":"法語包含二十六個字母: a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z。"}},
+  {"id":"dict-messenger","replaces":8800762,"example":{"en":"A messenger took the letter to the White House.","id":807580}},
+  {"id":"dict-acme","replaces":328392,"example":{"en":"Actually his work has reached the acme of perfection.","id":1873057}}
+]

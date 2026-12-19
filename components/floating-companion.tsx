@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, Lock, MessageCircle, Sparkles, Unlock, X } from "lucide-react";
+import { ArrowUp, Lock, RotateCcw, Sparkles, Unlock, X } from "lucide-react";
 import { isByokConfigured, readByokConfig, subscribeByokConfig } from "@/lib/byok-ai";
 import { answerCompanionQuestion, type CompanionMessage } from "@/lib/companion-ask";
 import {
-  COMPANION_PERSONAS,
-  getCompanionMeta,
+  COMPANION_NAME,
   saveCompanionState,
   useCompanionContext,
   useCompanionState,
@@ -20,22 +19,29 @@ import styles from "./floating-companion.module.css";
 
 const QUICK_CHIPS = ["怎么记词根", "常用搭配", "看更多例句", "易混词辨析"] as const;
 const MOBILE_QUERY = "(max-width: 820px)";
+const WIDE_QUERY = "(min-width: 1200px)";
+const DOCK_SIZE = 88;
+const INSET = 12;
 
-function subscribeMobile(notify: () => void) {
-  const media = window.matchMedia(MOBILE_QUERY);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
+function subscribeLayout(notify: () => void) {
+  const queries = [window.matchMedia(MOBILE_QUERY), window.matchMedia(WIDE_QUERY)];
+  for (const query of queries) query.addEventListener("change", notify);
+  return () => {
+    for (const query of queries) query.removeEventListener("change", notify);
+  };
 }
 
-const isMobile = () => window.matchMedia(MOBILE_QUERY).matches;
+function readLayout() {
+  if (window.matchMedia(MOBILE_QUERY).matches) return "mobile";
+  return window.matchMedia(WIDE_QUERY).matches ? "wide" : "compact";
+}
 
 function clampPosition(x: number, y: number): { x: number; y: number } {
   if (typeof window === "undefined") return { x, y };
-  const maxX = Math.max(12, window.innerWidth - 76);
-  const maxY = Math.max(12, window.innerHeight - 76);
+  const edge = DOCK_SIZE + INSET;
   return {
-    x: Math.min(maxX, Math.max(12, Math.round(x))),
-    y: Math.min(maxY, Math.max(12, Math.round(y))),
+    x: Math.max(INSET, Math.min(window.innerWidth - edge, Math.round(x))),
+    y: Math.max(INSET, Math.min(window.innerHeight - edge, Math.round(y))),
   };
 }
 
@@ -43,8 +49,9 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
   studySlot: StudySlot | null;
   mobileSlot: HTMLDivElement | null;
 }) {
-  const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => undefined);
-  const slot = studySlot?.element ?? (mobile ? mobileSlot : null);
+  const layout = useSyncExternalStore(subscribeLayout, readLayout, () => undefined);
+  const mobile = layout === "mobile";
+  const slot = studySlot && layout !== "wide" ? studySlot.element : mobile ? mobileSlot : null;
   const mood = studySlot?.mood ?? "idle";
   const state = useCompanionState();
   const context = useCompanionContext();
@@ -65,24 +72,49 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
   const abortRef = useRef<AbortController | null>(null);
   const msgSeqRef = useRef(0);
 
-  useEffect(() => {
-    if (open && window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+  useLayoutEffect(() => {
+    const panel = scrollRef.current?.closest("dialog");
+    if (!open || !panel) return;
+    // Soft keyboards can resize only the visual viewport. Keep both edges of
+    // the dialog above the keyboard even when the browser pans a focused input.
+    const viewport = window.visualViewport;
+    const fit = () => {
+      const height = Math.floor(viewport?.height ?? window.innerHeight);
+      const offset = Math.max(0, window.innerHeight - height - (viewport?.offsetTop ?? 0));
+      panel.style.setProperty("--chat-height", height + "px");
+      panel.style.setProperty("--chat-lift", offset + "px");
+      panel.toggleAttribute("data-compact", height <= 560);
+      panel.toggleAttribute("data-short", height < 300);
+      panel.toggleAttribute("data-tiny", height < 235);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener("resize", fit);
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+    };
   }, [open]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollRef.current;
     const latest = el?.lastElementChild;
-    if (el && latest instanceof HTMLElement) {
-      // A long answer should open at its first line on narrow screens.
-      el.scrollTop = Math.max(0, latest.offsetTop - 8);
-    }
+    if (!open || !el || !(latest instanceof HTMLElement)) return;
+    // Reflow can move the first line of a long answer on rotation.
+    const reveal = () => { el.scrollTop = Math.max(0, latest.offsetTop - 8); };
+    reveal();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(reveal) : null;
+    observer?.observe(el);
+    return () => observer?.disconnect();
   }, [messages, loading, open]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  if (mobile === undefined || (mobile && !slot)) return null;
+  if (layout === undefined || (mobile && !slot)) return null;
 
-  const meta = getCompanionMeta(state.persona);
   const activePos = dragPos ?? state.position;
 
   async function ask(questionText: string) {
@@ -120,7 +152,7 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
     } finally {
       if (!controller.signal.aborted) {
         setLoading(false);
-        if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+        if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
       }
     }
   }
@@ -179,8 +211,8 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
 
   const anchorStyle = activePos
     ? {
-        left: `clamp(12px, ${activePos.x}px, 100vw - 76px)`,
-        top: `clamp(12px, ${activePos.y}px, 100dvh - 76px)`,
+        left: `clamp(${INSET}px, ${activePos.x}px, 100vw - ${DOCK_SIZE + INSET}px)`,
+        top: `clamp(${INSET}px, ${activePos.y}px, 100dvh - ${DOCK_SIZE + INSET}px)`,
         right: "auto",
         bottom: "auto",
       }
@@ -190,13 +222,15 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
     <button
       type="button"
       className={slot ? (inNav ? styles.navFab : styles.inlineFab) : styles.fab}
-      aria-label={`打开伴学小人「${meta.name}」提问`}
+      aria-label={`打开伴学小人「${COMPANION_NAME}」提问`}
+      title={slot || state.locked ? "问问小舟" : "点我提问，按住拖动"}
       aria-expanded={open}
       aria-haspopup="dialog"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={cancelDrag}
+      onLostPointerCapture={cancelDrag}
       onClick={(event) => {
         // Unlocked pointer taps are handled on release, separately from drags.
         if (slot || state.locked || event.detail === 0) setOpen(true);
@@ -210,11 +244,6 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
         />
       </span>
       {inNav && <span>伴学</span>}
-      {!slot && (
-        <span className={styles.fabBadge} aria-hidden="true">
-          <MessageCircle size={11} />
-        </span>
-      )}
     </button>
   );
 
@@ -231,11 +260,22 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
             <div className={styles.headerTitle}>
               <StudyCompanion mood={loading ? "thinking" : "idle"} size="md" />
               <div>
-                <strong>{meta.name}</strong>
+                <strong>{COMPANION_NAME}</strong>
                 <small>{aiReady ? "AI 私教已连接" : "本地词典速答"}</small>
               </div>
             </div>
             <div className={styles.headerActions}>
+              {!slot && state.position && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  aria-label="恢复默认位置"
+                  title="恢复默认位置"
+                  onClick={() => saveCompanionState({ position: null, locked: false })}
+                >
+                  <RotateCcw size={16} aria-hidden />
+                </button>
+              )}
               {!slot && (
                 <button
                   type="button"
@@ -257,22 +297,6 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
               </button>
             </div>
           </header>
-
-          <div className={styles.personaBar} role="group" aria-label="选择伴学小人形象">
-            {COMPANION_PERSONAS.map((persona) => (
-              <button
-                key={persona.id}
-                type="button"
-                className={styles.personaBtn}
-                aria-pressed={state.persona === persona.id}
-                onClick={() => saveCompanionState({ persona: persona.id })}
-                title={persona.tagline}
-              >
-                <StudyCompanion persona={persona.id} mood="idle" size="sm" />
-                <span>{persona.name}</span>
-              </button>
-            ))}
-          </div>
 
           {context.word && (
             <div className={styles.contextPill}>
@@ -301,8 +325,8 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
           <div className={styles.messages} ref={scrollRef} aria-live="polite">
             {messages.length === 0 ? (
               <div className={styles.welcome}>
-                <p>{meta.greeting}</p>
-                <span>输入英文单词（如 tore）、中文词义，或点上方快捷按钮开始提问。</span>
+                <p>{context.word ? `想了解 ${context.word} 的哪一点？` : "想查哪个词？"}</p>
+                <span>输入单词或中文意思，也可以问我例句和搭配。</span>
               </div>
             ) : (
               messages.map((msg) => (
@@ -340,7 +364,7 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
                 <span className={styles.dot} />
                 <span className={styles.dot} />
                 <span className={styles.dot} />
-                <span>{meta.name}正在思考…</span>
+                <span>{COMPANION_NAME}正在思考…</span>
               </div>
             )}
           </div>
@@ -349,7 +373,7 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
             <input
               ref={inputRef}
               aria-label="向伴学小人提问"
-              placeholder={context.word ? `问 ${context.word} 或任意生词（如 tore）…` : "输入生词或问题（如 tore）…"}
+              placeholder={context.word ? `问问 ${context.word}…` : "输入生词或问题…"}
               value={input}
               onChange={(event) => setInput(event.target.value)}
             />
@@ -365,7 +389,7 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
 
           {!aiReady && (
             <div className={styles.footerHint}>
-              <span>接入个人 API Key 可解锁自由追问与语法长难句精讲</span>
+              <span>连接 AI 后还可以自由追问</span>
               <Link href="/ai-coach" prefetch={false} onClick={() => setOpen(false)}>
                 去配置 →
               </Link>
@@ -375,7 +399,13 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
       )}
 
       {slot ? createPortal(trigger, slot) : (
-        <div className={styles.dock} style={anchorStyle} data-locked={state.locked ? "true" : "false"}>
+        <div
+          className={styles.dock}
+          style={anchorStyle}
+          data-study={Boolean(studySlot) || undefined}
+          data-locked={state.locked}
+          data-dragging={Boolean(dragPos) || undefined}
+        >
           {trigger}
         </div>
       )}

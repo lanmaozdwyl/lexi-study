@@ -18,6 +18,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { useAccountSync } from "@/lib/account-sync";
+import { bookProgressDisplay } from "@/lib/book-coverage";
 import { exportWordbookCsv } from "@/lib/book-management";
 import { bookTopics, filterBookWords, wordStates, type BookFilters } from "@/lib/book-topics";
 import { wordClassLabel } from "@/lib/learner-gloss";
@@ -41,6 +42,7 @@ import {
 } from "@/lib/study-deck";
 import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { getBookStats } from "@/lib/study-engine";
+import { bookStudyLinks } from "@/lib/study-insights";
 import { setActiveWordbook, updateWordbook, useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { useBookMembership } from "@/lib/use-book-membership";
 import { BookCover3D } from "./book-cover-3d";
@@ -124,6 +126,9 @@ function Book({ bookId }: { bookId: string }) {
 
   const meta = officialBookMeta(bookId);
   const stats = getBookStats(progress, bookId, membership.index, deckSettings);
+  const display = bookProgressDisplay(stats.learned, stats.effective);
+  const action = bookStudyLinks(progress, new Date(), { settings: deckSettings, membership: membership.index })(book, stats);
+  const checking = meta && !membership.index && !membership.error;
   const totalWords = Math.max(stats.wordCount, bookTotalCount(bookId, progress));
   const topics = bookTopics(deckResult.words);
   const stateFiltered = filterBookWords(deckResult.words, progress.words, now, selection);
@@ -192,7 +197,7 @@ function Book({ bookId }: { bookId: string }) {
               <strong>{stats.pending ? "—" : formatCount(stats.effective)}</strong>{" "}
               当前可学
             </span>
-            <span><strong>{stats.pending ? "—" : stats.percent + "%"}</strong> 学习进度</span>
+            <span><strong>{stats.pending ? "—" : display.label}</strong> 学习进度</span>
             {meta && <span>{formatCount(meta.exampleCount)} 词配例句</span>}
           </div>
           {deckResult.filteredByFloorCount > 0 && (
@@ -200,16 +205,20 @@ function Book({ bookId }: { bookId: string }) {
               已自动精简 {formatCount(deckResult.filteredByFloorCount)} 个{floorShortLabel(deckResult.effectiveFloor)}基础词
             </p>
           )}
-          <div className="progress-track"><span style={{ width: `${stats.percent}%` }} /></div>
+          <div className="progress-track"><span style={{ width: display.width }} /></div>
         </div>
         {(!archived || custom) && (
           <div className="detail-actions">
-            {!archived && stats.effective > 0 && (
-              <Link href="/study" className="button button-primary" onClick={() => setActiveWordbook(bookId)}>
-                {progress.activeWordbook === bookId ? "继续学习" : "设为当前词书并学习"}
+            {!archived && stats.effective > 0 && (checking ? (
+              <button type="button" className="button button-primary" disabled>核对词书中…</button>
+            ) : (
+              <Link href={action.href} className="button button-primary" onClick={() => {
+                if (action.href !== "/wordbooks") setActiveWordbook(bookId);
+              }}>
+                {action.href !== "/study" ? action.label : progress.activeWordbook === bookId ? "继续学习" : "设为当前词书并学习"}
                 <ArrowRight size={15} />
               </Link>
-            )}
+            ))}
             {!archived && (
               <Link href={{ pathname: "/practice", query: { scope: "all", book: bookId } }} className="button button-soft">
                 本书专项练习

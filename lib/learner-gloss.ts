@@ -1,6 +1,7 @@
 import guides from "../content/learner-guides.json" with { type: "json" };
 import type { DictEntry, WordFamilyMember } from "./question-builder.ts";
 import { isOfficialWordId } from "./official-catalog.ts";
+import { polishReadings, studyExamples } from "./context-senses.ts";
 
 type Guide = typeof guides[keyof typeof guides];
 const byId: ReadonlyMap<string, Guide> = new Map(Object.entries(guides));
@@ -53,6 +54,7 @@ export function learnerEntry(raw: DictEntry): DictEntry {
   });
   return {
     ...raw,
+    examples: studyExamples(raw.id, raw.examples),
     pos: guide?.pos ?? officialPos(raw.pos, raw.shortZh || raw.zh),
     ...(guide ? { shortZh: guide.meaning, zh: guide.meaning.split("；").join("\n"), en: guide.definition } : {}),
     ...(family ? { family } : {}),
@@ -62,12 +64,18 @@ export function learnerEntry(raw: DictEntry): DictEntry {
 // Supply corrected Chinese senses even if the original reverse-index bucket
 // does not contain that meaning. No additional network queries are needed.
 export function guidedChineseMatches(query: string) {
-  const matches: { id: string; guide: Guide; score: number }[] = [];
-  for (const [id, guide] of byId) {
-    if (!guide.meaning.includes(query)) continue;
+  type SearchGuide = Pick<Guide, "word" | "phonetic" | "mask" | "rank" | "meaning">;
+  const matches: { id: string; guide: SearchGuide; score: number }[] = [];
+  function add(id: string, guide: SearchGuide, term: string) {
+    if (!guide.meaning.includes(term)) return;
     const senses = guide.meaning.split(/[，；]/).map(s => s.replace(/^[a-z]+\.\s*/, ""));
-    const score = senses.some(s => s === query) ? 1000 : senses.some(s => s.startsWith(query)) ? 750 : 520;
+    const score = senses.some(s => s === term) ? 1000 : senses.some(s => s.startsWith(term)) ? 750 : 520;
     matches.push({ id, guide, score });
+  }
+  for (const [id, guide] of byId) add(id, guide, query);
+  // Mirror the local English shard's metadata, as for the other guides.
+  for (const reading of Object.values(polishReadings)) {
+    add("dict-polish", { ...reading, mask: 510, rank: 4344 }, query.replace("蘭", "兰").replace("語", "语"));
   }
   return matches;
 }

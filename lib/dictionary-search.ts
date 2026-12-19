@@ -1,5 +1,6 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
 import { learnerGuide, guidedChineseMatches } from "./learner-gloss.ts";
+import { polishReadings } from "./context-senses.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
 import type { WordItem } from "./study-data.ts";
 
@@ -172,6 +173,15 @@ function rowToHit(
   };
 }
 
+function withSpelling(hit: DictionaryHit, query: string): DictionaryHit {
+  if (hit.id !== "dict-polish") return hit;
+  const proper = hit.matchType === "zh"
+    ? hit.word === "Polish" || /波[兰蘭]/.test(query)
+    : /^Pol(?:i(?:s(?:h)?)?)?$/.test(query.trim().replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, ""));
+  const reading = proper ? polishReadings.Polish : polishReadings.polish;
+  return { ...hit, word: reading.word, phonetic: reading.phonetic, shortZh: reading.meaning };
+}
+
 export function cleanEnglishQuery(input: string): string {
   return input.trim().toLowerCase().replace(/^[^a-z]+|[^a-z'-]+$/g, "");
 }
@@ -193,7 +203,7 @@ export async function searchDictionary(
   const addHit = (hit: DictionaryHit) => {
     const prev = hits.get(hit.id);
     if (!prev || hit.score > prev.score) {
-      hits.set(hit.id, hit);
+      hits.set(hit.id, withSpelling(hit, trimmed));
     }
   };
 
@@ -373,7 +383,7 @@ export async function lookupExactToken(
   if (!shard) return null;
 
   const exact = shard.w.find((r) => r[0].toLowerCase() === q);
-  if (exact) return rowToHit(exact, "exact", 1000);
+  if (exact) return withSpelling(rowToHit(exact, "exact", 1000), token);
 
   const inflected = shard.x.find((r) => r[0] === q);
   if (inflected) {
@@ -381,10 +391,10 @@ export async function lookupExactToken(
     const targetShard = bl === first ? shard : bl && bl >= "a" && bl <= "z" ? await loader.loadEnShard(bl) : null;
     const baseRow = targetShard?.w.find((r) => r[1] === inflected[2]);
     if (baseRow) {
-      return rowToHit(baseRow, "lemma", 920, {
+      return withSpelling(rowToHit(baseRow, "lemma", 920, {
         matchedForm: q,
         lemmaNote: `${q} → ${baseRow[0]}（${inflected[3]}）`,
-      });
+      }), token);
     }
   }
 
@@ -392,10 +402,10 @@ export async function lookupExactToken(
     if (stem === q) continue;
     const row = shard.w.find((r) => r[0].toLowerCase() === stem);
     if (row) {
-      return rowToHit(row, "lemma", 850, {
+      return withSpelling(rowToHit(row, "lemma", 850, {
         matchedForm: q,
         lemmaNote: `${q} → ${row[0]}（词形还原）`,
-      });
+      }), token);
     }
   }
   return null;

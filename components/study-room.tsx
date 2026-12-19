@@ -11,7 +11,8 @@ import { sentenceFromWord } from "@/lib/sentence-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Maximize2, Minimize2, MinusCircle, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
-import { startStudyRound, studyRoundReducer } from "@/lib/study-round";
+import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer } from "@/lib/study-round";
+import { contextSense, fitsStudyExample } from "@/lib/context-senses";
 import styles from "./study-room.module.css";
 import { clearCompanionContext, setCompanionContext } from "@/lib/companion-personas";
 import {
@@ -45,7 +46,7 @@ import { isOfficialBookId, isOfficialWordId } from "@/lib/official-catalog";
 import { useDictEntry, useEnsureOfficialWords, useHydrateProgressCatalog, useOfficialBook } from "@/lib/official-books-client";
 import { catalogWords, catalogBooks, getLoadedOfficialWord, getLoadedOfficialWords } from "@/lib/study-catalog";
 import { freshWordCount, totalDueCount, type QueueDeckOption } from "@/lib/study-planner";
-import { learnerGuide, wordClassLabel } from "@/lib/learner-gloss";
+import { learnerGuide, posLabel, wordClassLabel } from "@/lib/learner-gloss";
 import { getStudyQueue, type ReviewRating, type StudyMode, type StudyProgress } from "@/lib/study-engine";
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
 import {
@@ -177,10 +178,6 @@ function playStudySentence(sentence: string, accent: Accent, onEnd?: () => void)
     onEnd?.();
     return false;
   }
-}
-
-function countSpellLetters(text: string): number {
-  return (text.match(/[a-zA-Z]/g) ?? []).length || Math.max(1, text.length);
 }
 
 function playStudyWord(text: string, accent: Accent, source: AudioSource = "local") {
@@ -401,11 +398,12 @@ function StudySession({
   onContinueMore?: () => void;
 }) {
   // Freeze this round's queue: saving an answer must not remove the current card.
-  const [{ queue, index, answer, skippedUndo }, dispatch] = useReducer(studyRoundReducer, null, () =>
+  const [round, dispatch] = useReducer(studyRoundReducer, null, () =>
     startStudyRound(difference?.items ?? (initialWordId
       ? catalogWords(initialProgress, false).filter((word) => word.id === initialWordId)
       : getStudyQueue(initialProgress, mode, undefined, deckOption))),
   );
+  const { queue, index, answer, skippedUndo, answers, combo, bestCombo, retriedPassed, retriedAssisted } = round;
   const selected = answer?.selected ?? null;
   const ratingUsed = answer?.rating;
   const dueAt = answer?.dueAt;
@@ -415,7 +413,7 @@ function StudySession({
   const finished = index === queue.length;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { dialogProps, dismiss } = useMotionDialog(settingsOpen, () => setSettingsOpen(false));
-  const [exerciseMode, setExerciseMode] = useState<StudyExerciseMode>(() => {
+  const [preferredMode, setExerciseMode] = useState<StudyExerciseMode>(() => {
     try {
       const saved = window.localStorage.getItem(STUDY_MODE_STORAGE_KEY);
       if (STUDY_EXERCISE_MODES.some((item) => item.id === saved)) {
@@ -426,6 +424,9 @@ function StudySession({
     }
     return "context";
   });
+  // Undo can put a different card before a pending correction. Resume that
+  // correction in spelling mode even if the restored card changed mode.
+  const exerciseMode = currentItem?.firstMiss ? "spell" : preferredMode;
   const [requeueEnabled, setRequeueEnabled] = useState<boolean>(() => {
     try {
       const saved = window.localStorage.getItem(REQUEUE_STORAGE_KEY);
@@ -446,15 +447,10 @@ function StudySession({
     panelRef.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [index, word?.id, finished, recalling]);
-  const [answers, setAnswers] = useState<{ word: WordItem; correct: boolean }[]>([]);
-  const [retriedPassed, setRetriedPassed] = useState(0);
   const [spellInput, setSpellInput] = useState("");
-  const [spellHintsUsed, setSpellHintsUsed] = useState(1);
-  const [spellAttempts, setSpellAttempts] = useState(0);
+  const spellHintsUsed = currentItem?.hints ?? 1;
   const [spellNotice, setSpellNotice] = useState("");
   const [speakingSentence, setSpeakingSentence] = useState(false);
-  const [combo, setCombo] = useState(0);
-  const [bestCombo, setBestCombo] = useState(0);
   const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(AUTO_SPEAK_KEY) === "1";
@@ -501,25 +497,41 @@ function StudySession({
   const [speakingCollocation, setSpeakingCollocation] = useState<string | null>(null);
   const isRetryCard = currentItem?.isRetry === true;
   const resolved = selected !== null;
+  const awaitingCorrection = !resolved && Boolean(currentItem?.firstMiss);
+  const spellMessage = spellNotice || (awaitingCorrection && !spellInput ? "上次拼写有误，可再试一次或看答案。" : "");
   useLayoutEffect(() => {
+    if (awaitingCorrection) locked.current = false;
     if (!resolved) return;
     nextRef.current?.focus({ preventScroll: true });
     feedbackRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
-  }, [resolved]);
+  }, [resolved, awaitingCorrection]);
   const correct = selected === word?.answerIndex;
-  const dictExamples = dictState.entry?.examples ?? [];
-  const canCycleExamples = resolved && dictExamples.length > 1;
+  const outcome = resolved && currentItem ? answerOutcome(currentItem, selected) : null;
+  const assisted = outcome === "hinted" || outcome === "corrected";
+  const otherExamples = resolved && word
+    ? (dictState.entry?.examples ?? []).filter(ex => ex.en !== word.context && fitsStudyExample(word.word, ex.en))
+    : [];
+  const exampleCount = otherExamples.length + 1;
+  const canCycleExamples = otherExamples.length > 0;
   const exampleCycleOffset =
     canCycleExamples && exampleCycle.key === cardKey
-      ? exampleCycle.offset % dictExamples.length
+      ? exampleCycle.offset % exampleCount
       : 0;
-  const activeDictExample =
-    exampleCycleOffset > 0 ? dictExamples[exampleCycleOffset] : undefined;
+  const activeDictExample = otherExamples[exampleCycleOffset - 1];
   const activeContext = activeDictExample?.en || word?.context || "";
   const activeContextZh =
     activeDictExample !== undefined ? activeDictExample.zh : word?.contextZh;
-  const topCollocations = resolved
-    ? (dictState.entry?.collocations ?? []).filter((phrase) => Boolean(phrase?.trim())).slice(0, 3)
+  // A post-answer example may use a different sense. Keep the graded card
+  // untouched while the explanation, sentence practice and tutor follow it.
+  const exampleSense = useMemo(
+    () => word && activeDictExample
+      ? contextSense(word.id, activeDictExample.en, activeDictExample.id)
+      : undefined,
+    [word, activeDictExample],
+  );
+  const examplePhonetic = exampleSense?.phonetic ?? word?.phonetic;
+  const topCollocations = resolved && word
+    ? (dictState.entry?.collocations ?? []).filter(phrase => phrase?.trim() && fitsStudyExample(word.word, phrase)).slice(0, 3)
     : [];
   const topFamily = resolved
     ? (dictState.entry?.family ?? [])
@@ -538,7 +550,7 @@ function StudySession({
   const books = catalogBooks(initialProgress);
   const book = books.find((item) => item.id === (difference?.pair.target ?? initialProgress.activeWordbook)) ?? books[0];
   const canAdjustDeck = !difference && !initialWordId && (mode === "learn" || mode === "extra");
-  const canExclude = !difference && !initialWordId;
+  const canExclude = !difference && !initialWordId && !awaitingCorrection;
   const deckSummary = canAdjustDeck && book
     ? summarizeBookWithDeck(book.id, book.wordCount ?? book.wordIds.length, deckOption.settings, deckOption.membership)
     : null;
@@ -551,14 +563,15 @@ function StudySession({
     setCompanionContext({
       word: word.word,
       wordId: word.id,
-      phonetic: word.phonetic,
-      pos: word.partOfSpeech,
-      meaning: resolved || exerciseMode === "zh-to-en" ? word.meaning : undefined,
+      phonetic: examplePhonetic,
+      pos: exampleSense?.pos ?? word.partOfSpeech,
+      meaning: resolved || exerciseMode === "zh-to-en" || exerciseMode === "spell"
+        ? exampleSense?.meaning ?? word.meaning : undefined,
       context: activeContext,
       bookName: book?.name,
       routeLabel: "背词页",
     });
-  }, [word, finished, resolved, exerciseMode, activeContext, book?.name]);
+  }, [word, finished, resolved, exerciseMode, activeContext, exampleSense, examplePhonetic, book?.name]);
 
   useEffect(() => () => clearCompanionContext(), []);
 
@@ -573,8 +586,6 @@ function StudySession({
     setSpeakingCollocation(null);
     setExampleCycle({ key: "", offset: 0 });
     setSpellInput("");
-    setSpellHintsUsed(1);
-    setSpellAttempts(0);
     setSpellNotice("");
   }, []);
 
@@ -595,16 +606,13 @@ function StudySession({
   const source = word && book && !book.wordIds.includes(word.id)
     ? books.find((item) => item.wordIds.includes(word.id)) ?? null
     : book ?? null;
-  const correctCount = answers.filter((answer) => answer.correct).length;
-  const wrongAnswers = answers.filter((answer) => !answer.correct);
-
   const englishPool = useMemo(() => catalogWords(initialProgress, false), [initialProgress]);
   const englishOptions = useMemo(
     () => (word ? buildEnglishOptions(word, englishPool) : []),
     [word, englishPool],
   );
   const unavailable = !!word && !englishPool.some((item) => item.id === word.id);
-  const staleDifference = Boolean(difference && word && !finished && !resolved && !isRetryCard &&
+  const staleDifference = Boolean(difference && word && !finished && !resolved && !awaitingCorrection && !isRetryCard &&
     !difference.items.some(item => item.id === word.id));
   const maskedSentenceState = word && (exerciseMode === "cloze" || exerciseMode === "spell")
     ? maskWordInSentence(word.context, word.word)
@@ -632,7 +640,7 @@ function StudySession({
   }, [activeContext, accent]);
 
   const handleExerciseModeChange = (nextMode: StudyExerciseMode) => {
-    if (resolved || locked.current) return;
+    if (resolved || awaitingCorrection || locked.current) return;
     setSettingsOpen(false);
     resetCard();
     setExerciseMode(nextMode);
@@ -692,35 +700,14 @@ function StudySession({
     (answerIndex: number, rating?: ReviewRating) => {
       if (locked.current || resolved || !word || finished || unavailable || staleDifference) return;
       locked.current = true;
-      const isCorrect = answerIndex === word.answerIndex;
-      // Retries are practice. Only first answers write progress or affect the streak.
-      const saved = isRetryCard ? undefined : recordAnswer(word.id, answerIndex, rating);
       dispatch({
         type: "answer",
-        answer: {
-          // “不认识” records a miss without marking a distractor as selected.
-          selected: rating === "again" ? -1 : answerIndex,
-          rating: rating ?? (isCorrect ? "good" : "again"),
-          dueAt: saved?.dueAt,
-          stability: saved?.stability,
-        },
+        answer: recordCardAnswer(currentItem, answerIndex, rating, recordAnswer),
         requeue: requeueEnabled && !initialWordId,
       });
-      playSoundEffect(isCorrect ? "correct" : "wrong");
-      if (isRetryCard) {
-        if (isCorrect) setRetriedPassed(count => count + 1);
-        return;
-      }
-      if (isCorrect) {
-        const nextCombo = combo + 1;
-        setCombo(nextCombo);
-        setBestCombo((best) => Math.max(best, nextCombo));
-      } else {
-        setCombo(0);
-      }
-      setAnswers((current) => [...current, { word, correct: isCorrect }]);
+      playSoundEffect(answerIndex === word.answerIndex ? "correct" : "wrong");
     },
-    [word, finished, unavailable, staleDifference, resolved, isRetryCard, requeueEnabled, initialWordId, combo],
+    [word, currentItem, finished, unavailable, staleDifference, resolved, requeueEnabled, initialWordId],
   );
 
   const next = useCallback(() => {
@@ -731,20 +718,20 @@ function StudySession({
   }, [finished, index, queue.length, resetCard, resolved]);
 
   const handleRevealLetter = () => {
-    if (!word || resolved) return;
+    if (!word || resolved || locked.current) return;
     const maxHints = countSpellLetters(word.word);
     if (spellHintsUsed >= maxHints) {
       setSpellNotice("已展示全部字母线索，请直接输入或点击看答案。");
     } else {
-      setSpellHintsUsed((current) => Math.min(maxHints, current + 1));
-      setSpellNotice("");
+      dispatch({ type: "spell-hint" });
+      setSpellNotice("已增加字母提示，答对后单独统计。");
     }
     spellInputRef.current?.focus();
   };
 
   const handleSpellSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!word || resolved || finished || unavailable) return;
+    if (!word || resolved || locked.current || finished || unavailable || staleDifference) return;
     if (!spellInput.trim()) {
       setSpellNotice("请先输入英文单词拼写。");
       spellInputRef.current?.focus();
@@ -752,15 +739,21 @@ function StudySession({
     }
     if (isSpellMatch(spellInput, word.word)) {
       setSpellNotice("");
-      choose(word.answerIndex, spellHintsUsed > 1 || spellAttempts > 0 ? "hard" : "good");
+      choose(word.answerIndex);
       return;
     }
-    if (spellAttempts === 0) {
-      const maxHints = countSpellLetters(word.word);
-      setSpellAttempts(1);
-      setSpellHintsUsed((current) => Math.min(maxHints, current + 1));
+    if (!awaitingCorrection) {
+      // Commit the independent attempt now, even if the user leaves before
+      // correcting it. The second submission only resolves this card.
+      locked.current = true;
+      dispatch({
+        type: "spell-miss",
+        answer: recordCardAnswer(currentItem, (word.answerIndex + 1) % 4, "again", recordAnswer),
+      });
+      setSpellInput("");
       playSoundEffect("wrong");
-      setSpellNotice("拼写还有偏差，已多提示 1 个字母，可再试一次或看答案。");
+      const hint = spellHintsUsed < countSpellLetters(word.word) ? "已多提示 1 个字母，" : "";
+      setSpellNotice(`拼写还有偏差，${hint}可再试一次或看答案。`);
       spellInputRef.current?.focus();
       return;
     }
@@ -945,6 +938,11 @@ function StudySession({
   }
 
   if (finished) {
+    const unassisted = answers.filter(a => a.outcome === "independent");
+    const correctCount = unassisted.length;
+    const wrongAnswers = answers.filter(a => a.outcome !== "independent");
+    const prompted = wrongAnswers.filter(a => a.outcome === "hinted").length;
+    const corrected = wrongAnswers.filter(a => a.outcome === "corrected").length;
     const visible = new Set(catalogWords(initialProgress, false).map((item) => item.id));
     const now = new Date();
     const remaining = totalDueCount(initialProgress, now, deckOption);
@@ -972,7 +970,9 @@ function StudySession({
           <div className="finish-icon"><Check size={28} /></div>
           <span className="section-kicker">这一轮完成</span>
           <h1>{wrongAnswers.length ? `还有 ${wrongAnswers.length} 个词需要巩固` : `这一轮的 ${answers.length} 个词都答对了`}</h1>
-          <p>{wrongAnswers.length ? "已加入错题本，重测结果单独统计。" : "已按本轮作答安排下次复习。"}</p>
+          <p>{prompted + corrected > 0
+            ? "首答只计独立答对。提示或改正后答对的词会安排短时复习。"
+            : wrongAnswers.length ? "已加入错题本，重测结果单独统计。" : "已按本轮作答安排下次复习。"}</p>
           {difference && <p>{pairName(difference.pair)} · {difference.remaining
             ? `还剩 ${difference.remaining} 个独有词未学${difference.items.length ? "。" : "，今日新词额度已用完。"}`
             : "独有词已全部练过。"} 当前词书未切换。</p>}
@@ -991,13 +991,23 @@ function StudySession({
             <span><strong>{correctCount}</strong>首答正确</span>
             <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>首答正确率</span>
           </div>
-          {(bestCombo >= 2 || retriedPassed > 0) && (
+          {(bestCombo >= 2 || retriedPassed > 0 || prompted + corrected > 0 || retriedAssisted > 0) && (
             <div className={modeStyles.finishNotes}>
+              {prompted + corrected > 0 && (
+                <p className={modeStyles.finishRetryNote}>
+                  提示后答对 {prompted + corrected} 词
+                  {prompted > 0 && ` · 主动提示 ${prompted} 词`}
+                  {corrected > 0 && ` · 首次拼错后改对 ${corrected} 词`}
+                </p>
+              )}
               {bestCombo >= 2 && (
                 <p className={modeStyles.finishComboNote}>最高连对 {bestCombo} 词</p>
               )}
               {retriedPassed > 0 && (
                 <p className={modeStyles.finishRetryNote}>本轮重测巩固通过 {retriedPassed} 词</p>
+              )}
+              {retriedAssisted > 0 && (
+                <p className={modeStyles.finishRetryNote}>重测提示后答对 {retriedAssisted} 词</p>
               )}
             </div>
           )}
@@ -1008,7 +1018,7 @@ function StudySession({
                 <Link prefetch={false} href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>
               ))}
               {errors.length < items.length && <button type="button" className={modeStyles.onlyMissed} onClick={() => setRecalling("wrong")}>
-                只练本轮错词 <ArrowRight size={13} aria-hidden />
+                {prompted + corrected ? "只练本轮待巩固词" : "只练本轮错词"} <ArrowRight size={13} aria-hidden />
               </button>}
             </div>
           )}
@@ -1032,7 +1042,7 @@ function StudySession({
                 语境填空自测<ArrowRight size={15} />
               </button>
             )}
-            <SentencePractice accent={accent} label="本轮拼句" sources={[...wrongAnswers, ...answers.filter(a => a.correct)]
+            <SentencePractice accent={accent} label="本轮拼句" sources={[...wrongAnswers, ...unassisted]
               .filter(a => visible.has(a.word.id)).map(a => sentenceFromWord(a.word))} />
             {items.length > 0 && <p className={modeStyles.practiceHint}>填空与拼句只做练习，不改首答成绩和复习时间。</p>}
             <nav aria-label="其他练习和学习记录" className={modeStyles.resultLinks}>
@@ -1120,12 +1130,13 @@ function StudySession({
           <section>
             <h3>练习题型</h3>
             {resolved && <p>本题已作答，进入下一题后可以更换题型。</p>}
+            {awaitingCorrection && <p>请先改正拼写或查看答案，下一题可更换题型。</p>}
             <StudyModeBar
               mode={exerciseMode}
               onModeChange={handleExerciseModeChange}
               requeueEnabled={requeueEnabled}
               onRequeueChange={handleRequeueChange}
-              disabled={resolved}
+              disabled={resolved || awaitingCorrection}
             />
           </section>
           <section>
@@ -1240,10 +1251,12 @@ function StudySession({
             )}
           </div>
           {!resolved && exerciseMode === "spell" && <p className={modeStyles.meaningSub}>{word.meaning}</p>}
-          {(word.partOfSpeech || (showWord && word.phonetic)) && (
+          {(exampleSense || word.partOfSpeech || (showWord && examplePhonetic)) && (
             <div className="word-meta">
-              {(showWord || exerciseMode === "spell") && word.phonetic && <span>{word.phonetic}</span>}
-              {word.partOfSpeech && <span>{wordClassLabel(word)}</span>}
+              {(showWord || exerciseMode === "spell") && examplePhonetic && <span>{examplePhonetic}</span>}
+              {exampleSense
+                ? <span>{posLabel(exampleSense.pos)} · {exampleSense.meaning}</span>
+                : word.partOfSpeech && <span>{wordClassLabel(word)}</span>}
             </div>
           )}
         </div>
@@ -1327,9 +1340,9 @@ function StudySession({
                     if (spellNotice) setSpellNotice("");
                   }}
                 />
-                {spellNotice && (
+                {spellMessage && (
                   <p className={modeStyles.spellNotice} role="status">
-                    {spellNotice}
+                    {spellMessage}
                   </p>
                 )}
                 <div className={modeStyles.spellActions}>
@@ -1365,6 +1378,7 @@ function StudySession({
                     ? "听读音，选择最匹配的中文释义："
                     : word.prompt}
             </h2>
+            {exampleSense && <h2 className="question-title">原题作答</h2>}
             <div className="answer-list">
               {exerciseMode === "cloze" || exerciseMode === "zh-to-en"
                 ? englishOptions.map((option, position) => {
@@ -1440,16 +1454,18 @@ function StudySession({
               <span className="feedback-icon">{correct ? <Check size={17} /> : <RotateCcw size={16} />}</span>
               <div>
                 <strong>
-                  {isRetryCard ? (correct ? "本轮重测通过！" : "还没记牢，已保留在错题本。")
+                  {assisted ? (outcome === "corrected" ? "已改对拼写" : "提示后答对")
+                    : isRetryCard ? (correct ? "本轮重测通过！" : "还没记牢，已保留在错题本。")
                     : ratingUsed === "easy" ? "已标记为“太简单”，已为你大幅拉长复习间隔。"
                     : correct ? "回答正确" : "再记一次"}
                 </strong>
                 {(exerciseMode !== "context" && exerciseMode !== "listen") && (
-                  <p className={styles.meaning}>{word.meaning}</p>
+                  <p className={styles.meaning}>{exampleSense && "原题释义 · "}{word.meaning}</p>
                 )}
                 <p>
                   <span>{isRetryCard ? "重测已完成" : "本题已记录"}</span>
                   {isRetryCard ? " · 不改变原复习时间"
+                    : assisted ? " · 稍后再巩固，首答成绩保留"
                     : !correct ? " · 10 分钟后再复习"
                     : dueAt ? ` · 下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}`
                     : null}
@@ -1468,8 +1484,10 @@ function StudySession({
               <summary><span>深入学习</span><ChevronDown size={16} aria-hidden /></summary>
               <div className={styles.moreBody}>
                 <div className={styles.explanation}>
-                  <p>{word.explanation}</p>
-                  {guide && <p>
+                  <p>{exampleSense
+                    ? `${posLabel(exampleSense.pos)} · ${exampleSense.meaning} · ${exampleSense.definition}`
+                    : word.explanation}</p>
+                  {guide && !exampleSense && <p>
                     <strong lang="en">{guide.collocation}</strong> · {guide.translation}
                   </p>}
                   {stability ? <p>记忆稳定度 {stability} 天</p> : null}
@@ -1478,7 +1496,7 @@ function StudySession({
                   <SentencePractice compact label="练习拼句" accent={accent} key={cardKey}
                     onStart={() => { stopStudySentence(false); setSpeakingSentence(false); }}
                     sources={[activeDictExample
-                      ? { ...activeDictExample, target: word.word, meaning: word.meaning }
+                      ? { ...activeDictExample, target: word.word, meaning: exampleSense?.meaning ?? word.meaning }
                       : sentenceFromWord(word)]} />
                   {canCycleExamples && (
                     <button
@@ -1489,12 +1507,12 @@ function StudySession({
                         setSpeakingSentence(false);
                         setExampleCycle({
                           key: cardKey,
-                          offset: (exampleCycleOffset + 1) % dictExamples.length,
+                          offset: (exampleCycleOffset + 1) % exampleCount,
                         });
                       }}
                     >
                       <RotateCcw size={13} aria-hidden />
-                      换一条例句 ({exampleCycleOffset + 1}/{dictExamples.length})
+                      换一条例句 ({exampleCycleOffset + 1}/{exampleCount})
                     </button>
                   )}
                 </div>

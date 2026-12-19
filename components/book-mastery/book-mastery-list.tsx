@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from "lucide-react";
 import type { BookMasteryEntry } from "@/lib/book-mastery";
+import { bookProgressDisplay } from "@/lib/book-coverage";
 import { useOfficialBook } from "@/lib/official-books-client";
 import type { WordItem } from "@/lib/study-data";
 import { familiarityLabels, type Familiarity } from "@/lib/word-collection";
@@ -68,7 +69,7 @@ function BookMasteryItem({
             已学 {book.learnedIds.length} / {book.total}
           </span>
           <div className="progress-track">
-            <span style={{ width: book.percent + "%" }} />
+            <span style={{ width: bookProgressDisplay(book.learnedIds.length, book.total).width }} />
           </div>
           <span>到期 {book.dueIds.length} 词</span>
           <ChevronRight size={15} aria-hidden />

@@ -6,6 +6,7 @@ import {
 } from "./official-catalog.ts";
 import type { WordItem, Wordbook } from "./study-data.ts";
 import { learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
+import { contextSense, studyExample } from "./context-senses.ts";
 
 /** Compact row stored in /catalog/books/<bookId>.json:
  * [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh?]
@@ -56,29 +57,70 @@ const GENERIC_FALLBACKS = [
   "转换；改变；调整",
 ];
 
-function cleanMeaningKey(text: string): string {
-  return text.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+// A different gloss can still contain the correct answer as one of its
+// secondary senses. Compare whole sense units, not arbitrary substrings.
+export function meaningKeys(text: string): string[] {
+  return text.normalize("NFKC").toLowerCase().split(/[,;、\n]/)
+    .map(part => part.trim().replace(/^[a-z.]+\.\s*/, "").replace(/\s+/g, ""))
+    .filter(Boolean);
+}
+
+function distractorFilter(meaning: string) {
+  const seen = new Set(meaningKeys(meaning));
+  return (candidate: string) => {
+    const keys = meaningKeys(candidate);
+    if (!keys.length || keys.some(key => seen.has(key))) return false;
+    for (const key of keys) seen.add(key);
+    return true;
+  };
+}
+
+// Use complete meanings and a comparable amount of text in each option.
+// Long dictionary entries often contain several unrelated parts of speech.
+function shortDistractor(gloss: string, targetLength: number) {
+  const [first, second] = gloss.split(/[;；]/, 1)[0].split(/[，,、]/, 2).map(s => s.trim());
+  const pair = second && second.length > 1 ? first + "，" + second : first;
+  return pair.length <= Math.min(10, targetLength + 2) ? pair : first;
+}
+
+// Keep the question identical when a dictionary lookup and a book download
+// complete in either order. The dictionary itself retains its wider meanings.
+function questionSense(id: string, headword: string, ipa: string, rawPos: string, zh: string,
+  en: string, source: DictExample) {
+  const example = studyExample(id, source);
+  const reviewed = contextSense(id, example.en, example.id);
+  const guide = learnerGuide(id);
+  return {
+    word: reviewed?.word ?? headword,
+    phonetic: reviewed?.phonetic ?? ipa,
+    pos: reviewed?.pos ?? guide?.pos ?? officialPos(rawPos, zh),
+    meaning: reviewed?.meaning ?? guide?.meaning ?? quizGloss(zh),
+    enDef: reviewed?.definition ?? guide?.definition ?? en,
+    distractors: reviewed?.distractors,
+    example,
+  };
 }
 
 export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWordItem[] {
   const rows = payload.words;
   const byPos = new Map<string, number[]>();
-  const meanings = rows.map((row, index) => {
-    const guide = learnerGuide(row[0]);
-    const pos = guide?.pos ?? officialPos(row[3], row[4]);
+  const meanings = rows.map(([id, word, phonetic, rawPos, zh, en, exampleId, , definition, translation], index) => {
+    const sense = questionSense(id, word, phonetic, rawPos, zh, definition, { en, id: exampleId, zh: translation });
+    const pos = sense.pos;
     const bucket = byPos.get(pos) ?? [];
     bucket.push(index);
     byPos.set(pos, bucket);
-    return { pos, meaning: guide?.meaning ?? quizGloss(row[4]), enDef: guide?.definition ?? row[8] };
+    return sense;
   });
 
   const result: OfficialWordItem[] = new Array(rows.length);
   for (let i = 0; i < rows.length; i++) {
-    const [id, word, phonetic, , , contextEn, tatoebaId, unitIndex, , contextZh] = rows[i];
-    const { pos, meaning, enDef } = meanings[i];
+    const [id, , , , , , , unitIndex] = rows[i];
+    const { word, phonetic, pos, meaning, enDef, example } = meanings[i];
+    const { en: contextEn, id: tatoebaId, zh: contextZh } = example;
     const cleanContextZh = typeof contextZh === "string" ? contextZh.trim() : "";
-    const seen = new Set<string>([cleanMeaningKey(meaning)]);
-    const distractors: string[] = [];
+    const accept = distractorFilter(meaning);
+    const distractors = meanings[i].distractors?.filter(accept).slice(0, 3) ?? [];
     const samePos = byPos.get(pos) ?? [];
     const seed = fnv1a32(id);
 
@@ -89,11 +131,9 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
       for (let step = 1; step <= n && distractors.length < 3; step++) {
         const idx = isAll ? (start + step * 37) % n : indices[(start + step * 17) % n];
         if (idx === i) continue;
-        const cand = meanings[idx].meaning;
-        const key = cleanMeaningKey(cand);
-        if (!cand || seen.has(key)) continue;
-        seen.add(key);
-        distractors.push(cand);
+        const cand = shortDistractor(meanings[idx].meaning, meaning.length);
+        if (cand.length > Math.min(12, meaning.length + 4) || /[（(][^）)]*$|^[^（(]*[）)]/.test(cand)) continue;
+        if (accept(cand)) distractors.push(cand);
       }
     };
 
@@ -101,11 +141,7 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
     if (distractors.length < 3) pickFrom([], true);
     for (let f = 0; distractors.length < 3 && f < GENERIC_FALLBACKS.length; f++) {
       const cand = GENERIC_FALLBACKS[(seed + f) % GENERIC_FALLBACKS.length];
-      const key = cleanMeaningKey(cand);
-      if (!seen.has(key)) {
-        seen.add(key);
-        distractors.push(cand);
-      }
+      if (accept(cand)) distractors.push(cand);
     }
 
     const answerIndex = officialAnswerIndex(id);
@@ -148,40 +184,35 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
 }
 
 export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
-  const guide = learnerGuide(entry.id);
-  const meaning = guide?.meaning ?? quizGloss(entry.shortZh || entry.zh);
-  const enDef = guide?.definition ?? entry.en;
-  const seen = new Set<string>([cleanMeaningKey(meaning)]);
+  const { word, phonetic, pos, meaning, enDef, example: ex, distractors: reviewed } = questionSense(
+    entry.id, entry.word, entry.phonetic, entry.pos, entry.shortZh || entry.zh, entry.en, entry.examples[0] ?? { en: "" },
+  );
+  const accept = distractorFilter(meaning);
   const seed = fnv1a32(entry.id);
-  const distractors: string[] = [];
+  const distractors = reviewed?.filter(accept).slice(0, 3) ?? [];
   for (let i = 0; distractors.length < 3 && i < GENERIC_FALLBACKS.length; i++) {
     const cand = GENERIC_FALLBACKS[(seed + i) % GENERIC_FALLBACKS.length];
-    const key = cleanMeaningKey(cand);
-    if (!seen.has(key)) {
-      seen.add(key);
-      distractors.push(cand);
-    }
+    if (accept(cand)) distractors.push(cand);
   }
   const answerIndex = officialAnswerIndex(entry.id);
   const choices = [...distractors];
   choices.splice(answerIndex, 0, meaning);
-  const ex = entry.examples[0];
   const hasExample = Boolean(ex?.en);
   const cleanContextZh = typeof ex?.zh === "string" ? ex.zh.trim() : "";
   const context = hasExample
     ? ex.en
     : enDef
-      ? `English definition of ${entry.word}: ${enDef.split("\n")[0]}`
-      : `Word: ${entry.word}`;
+      ? `English definition of ${word}: ${enDef.split("\n")[0]}`
+      : `Word: ${word}`;
   return {
     id: entry.id,
-    word: entry.word,
-    phonetic: entry.phonetic,
-    partOfSpeech: guide?.pos ?? officialPos(entry.pos, entry.shortZh || entry.zh),
+    word,
+    phonetic,
+    partOfSpeech: pos,
     meaning,
     context,
     ...(cleanContextZh ? { contextZh: cleanContextZh } : {}),
-    prompt: hasExample ? `结合例句语境，${entry.word} 最接近哪项释义？` : `选择 ${entry.word} 的准确中文释义：`,
+    prompt: hasExample ? `结合例句语境，${word} 最接近哪项释义？` : `选择 ${word} 的准确中文释义：`,
     choices,
     answerIndex,
     explanation: `${meaning}${enDef ? " · " + enDef.split("\n")[0] : ""}`,

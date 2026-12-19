@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import reviews from "../content/context-senses.json" with { type: "json" };
+import replacements from "../content/study-examples.json" with { type: "json" };
+import { parseBookMembership } from "../lib/book-coverage.ts";
+import { contextSense, fitsStudyExample } from "../lib/context-senses.ts";
+import { learnerEntry, posLabel } from "../lib/learner-gloss.ts";
+import { OFFICIAL_BOOKS, entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
+import {
+  buildOfficialBookWords, dictEntryToWordItem, meaningKeys,
+  type DictEntry, type OfficialBookPayload, type OfficialWordItem,
+} from "../lib/question-builder.ts";
+import { DEFAULT_STUDY_DECK_SETTINGS, filterAndOrderDeckWords } from "../lib/study-deck.ts";
+
+function load<T>(file: string): T {
+  return JSON.parse(readFileSync(new URL("../public/" + file, import.meta.url), "utf8"));
+}
+
+function checkChoices(card: OfficialWordItem) {
+  assert.equal(card.choices.length, 4, card.id);
+  assert.equal(card.answerIndex, officialAnswerIndex(card.id), card.id);
+  assert.equal(card.choices[card.answerIndex], card.meaning, card.id);
+  const seen = new Set<string>();
+  for (const option of card.choices) {
+    const keys = new Set(meaningKeys(option));
+    assert.ok(keys.size, card.id);
+    for (const key of keys) {
+      assert.ok(!seen.has(key), card.id + " 重复义项 " + key);
+      seen.add(key);
+    }
+  }
+}
+
+// Case differences can be legitimate (names, quotations, sentence starts).
+// Keep these as review suggestions, never silently change the word or grade.
+function caseCandidate(card: OfficialWordItem) {
+  if (!/^[a-z]+$/.test(card.word)) return false;
+  for (const match of card.context.matchAll(/[A-Za-z]+/g)) {
+    if (match[0] !== card.word && match[0].toLowerCase() === card.word &&
+      /[A-Za-z]/.test(card.context.slice(0, match.index))) return true;
+  }
+  return false;
+}
+
+export function auditContextSenses() {
+  const membership = parseBookMembership(load("catalog/membership.json"));
+  const entries = new Map<string, DictEntry>();
+  function entry(id: string) {
+    if (!entries.has(id)) {
+      const data = load<Record<string, DictEntry>>("dict/entries/" + entryShardOf(id) + ".json");
+      for (const [key, value] of Object.entries(data)) entries.set(key, value);
+    }
+    const raw = entries.get(id);
+    assert.ok(raw, id);
+    return raw;
+  }
+  const ids = new Set<string>();
+  const annotations = new Set<string>();
+  for (const row of reviews) {
+    const id = "dict-" + row.word.toLowerCase();
+    ids.add(id);
+    const key = id + "/" + row.exampleId;
+    assert.ok(!annotations.has(key), key);
+    annotations.add(key);
+    const example = entry(id).examples.find(item => item.id === row.exampleId);
+    assert.ok(example, key);
+    assert.deepEqual(contextSense(id, example.en, example.id), row, key);
+    assert.ok(row.cue.toLowerCase().includes(row.word.toLowerCase()), key);
+    assert.ok(row.definition && row.meaning && posLabel(row.pos) !== row.pos, key);
+    if (row.distractors) assert.equal(row.distractors.length, 3, key);
+  }
+  assert.equal(new Set(replacements.map(r => r.id)).size, replacements.length);
+  for (const { id, replaces, example } of replacements) {
+    const raw = entry(id);
+    assert.equal(raw.examples[0].id, replaces, id);
+    assert.deepEqual(raw.examples.find(ex => ex.id === example.id), example, id);
+    assert.ok(contextSense(id, example.en, example.id), id);
+  }
+
+  const direct = new Map<string, OfficialWordItem>();
+  const annotated = new Set<string>();
+  const noExample = new Set<string>();
+  const candidates = new Map<string, string>();
+  const books = OFFICIAL_BOOKS.map(({ id, wordCount }) => {
+    const raw = load<OfficialBookPayload>("catalog/books/" + id + ".json");
+    const cards = buildOfficialBookWords(raw);
+    assert.equal(cards.length, wordCount, id);
+    let annotatedSlots = 0;
+    for (const card of cards) {
+      checkChoices(card);
+      const key = card.id;
+      let detail = direct.get(key);
+      if (!detail) {
+        detail = dictEntryToWordItem(learnerEntry(entry(key)));
+        checkChoices(detail);
+        direct.set(key, detail);
+      }
+      for (const field of ["word", "partOfSpeech", "phonetic", "meaning", "tatoebaId", "hasExample", "contextZh"] as const) {
+        assert.equal(card[field], detail[field], key + "/" + field);
+      }
+      // Catalog definitions may be abbreviated when there is no sentence.
+      if (!card.hasExample) {
+        noExample.add(key);
+        continue;
+      }
+      assert.equal(card.context, detail.context, key);
+      assert.ok(fitsStudyExample(card.word, card.context), key);
+      const sense = contextSense(key, card.context, card.tatoebaId);
+      if (sense) {
+        annotated.add(key);
+        annotatedSlots++;
+        assert.equal(card.word, sense.word, key);
+        assert.equal(card.meaning, sense.meaning, key);
+        assert.equal(card.partOfSpeech, sense.pos, key);
+        assert.equal(card.enDef, sense.definition, key);
+        if (sense.phonetic) assert.equal(card.phonetic, sense.phonetic, key);
+        if (sense.distractors) assert.deepEqual(card.choices.filter((_, i) => i !== card.answerIndex), sense.distractors, key);
+      } else if (caseCandidate(card)) {
+        candidates.set(key, card.context);
+      }
+    }
+    const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
+    for (const card of ordered.slice(0, 15)) {
+      assert.ok(contextSense(card.id, card.context, card.tatoebaId), id + " 首轮缺少语境标注 " + card.id);
+    }
+    const polish = (words: OfficialWordItem[]) => words.findIndex(card => card.id === "dict-polish") + 1 || null;
+    return { id, slots: cards.length, annotatedSlots, retained: ordered.length,
+      polishRaw: polish(cards), polishRetained: polish(ordered) };
+  });
+
+  return { books, slots: books.reduce((total, row) => total + row.slots, 0),
+    uniqueWords: direct.size, annotations: reviews.length, annotatedWords: ids.size,
+    annotatedBookWords: annotated.size, annotatedSlots: books.reduce((total, row) => total + row.annotatedSlots, 0),
+    replacementCount: replacements.length, wordsWithoutExamples: noExample.size,
+    caseCandidates: candidates.size, candidates };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { candidates, ...report } = auditContextSenses();
+  console.log(JSON.stringify(report, null, 2));
+  if (process.argv.includes("--pending")) for (const [id, en] of candidates) console.log(id + "\t" + en);
+}

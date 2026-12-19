@@ -186,12 +186,13 @@ try {
     return h1 && h1.textContent.trim().toLowerCase() === w;
   }, freshWord);
 
-  // Test Floating Companion persona switching + persistence + instant local lookup for "tore"
-  await page.getByRole("button", { name: /打开伴学小人「舟小鸮」提问/ }).click();
+  // A retired persona preference must never restore a second character.
+  await page.evaluate(() => localStorage.setItem("lexi-companion-v1", JSON.stringify({ persona: "sprite", locked: true })));
+  await page.getByRole("button", { name: /打开伴学小人「小舟」提问/ }).click();
   const companionDialog = page.getByRole("dialog", { name: "词舟伴学小人问答" });
   await companionDialog.waitFor();
-  await companionDialog.getByRole("button", { name: /词小灵/ }).click();
-  assert.equal(await companionDialog.getByRole("button", { name: /词小灵/ }).getAttribute("aria-pressed"), "true");
+  await companionDialog.getByText("小舟", { exact: true }).waitFor();
+  assert.equal(await companionDialog.getByRole("button", { name: /切换伴学形象|换形象|词小灵/ }).count(), 0);
 
   await companionDialog.getByRole("textbox", { name: "向伴学小人提问" }).fill("tore");
   await companionDialog.getByRole("button", { name: "发送提问" }).click();
@@ -203,16 +204,16 @@ try {
   await page.keyboard.press("Escape");
   await companionDialog.waitFor({ state: "hidden" });
   await switchTheme(page, "dark");
-  await page.getByRole("button", { name: /打开伴学小人「词小灵」提问/ }).click();
+  await page.getByRole("button", { name: /打开伴学小人「小舟」提问/ }).click();
   await companionDialog.waitFor();
   await shot(page, "m19-study-companion-dark");
   await companionDialog.getByRole("button", { name: "关闭问答弹窗" }).click();
   await companionDialog.waitFor({ state: "hidden" });
   await switchTheme(page, "light");
 
-  // Reload and confirm selected persona persisted as 词小灵
+  // A reload also keeps a single 小舟.
   await page.reload({ waitUntil: waitMode });
-  await page.getByRole("button", { name: /打开伴学小人「词小灵」提问/ }).waitFor();
+  await page.getByRole("button", { name: /打开伴学小人「小舟」提问/ }).waitFor();
 
   assert.deepEqual(errors, [], `Unexpected page errors: ${errors.join("; ")}`);
   assert.deepEqual(failedRequests, [], `Unexpected 5xx responses: ${failedRequests.join("; ")}`);

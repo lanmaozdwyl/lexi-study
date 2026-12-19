@@ -1,6 +1,7 @@
 "use client";
 
 import { isByokConfigured, readByokConfig, requestByokCompanionAnswer } from "./byok-ai.ts";
+import { companionEntry } from "./companion-dictionary.ts";
 import type { CompanionContext } from "./companion-personas.ts";
 import { contrastLabel, findContrast } from "./confusables.ts";
 import {
@@ -60,15 +61,15 @@ const STOP_WORDS = new Set([
 function extractEnglishToken(question: string): string | null {
   const trimmed = question.trim();
   if (/^[a-zA-Z][a-zA-Z'-]{0,40}$/.test(trimmed)) {
-    return trimmed.toLowerCase();
+    return trimmed;
   }
-  const matches = trimmed.match(/[a-zA-Z][a-zA-Z'-]{1,40}/g);
+  const matches = trimmed.match(/[a-zA-Z][a-zA-Z'-]{0,39}[a-zA-Z]/g);
   if (!matches) return null;
   for (const token of matches) {
     const lower = token.toLowerCase();
-    if (!STOP_WORDS.has(lower)) return lower;
+    if (!STOP_WORDS.has(lower)) return token;
   }
-  return matches[0]?.toLowerCase() ?? null;
+  return null;
 }
 
 function isMorphologyIntent(q: string): boolean {
@@ -93,134 +94,95 @@ async function answerWithLocalBrain(
 ): Promise<CompanionAnswer> {
   const trimmed = question.trim();
   const qLower = trimmed.toLowerCase();
-  const currentWord = context.word?.trim().toLowerCase() ?? "";
+  const currentWord = context.word?.trim() ?? "";
+  const explicit = extractEnglishToken(trimmed);
+  const meaning = /什么意思|什么含义|怎么理解|怎么翻译|怎么读|词义|释义|\bmean(?:ing)?\b/i.test(trimmed);
+  const refersToCurrent = /这(?:个词|里|句)/.test(trimmed);
+  const examples = !meaning && isExampleIntent(trimmed);
+  const phrases = isCollocationIntent(trimmed);
+  const target = explicit ?? currentWord;
+  const active = target === currentWord ? context : undefined;
 
-  // Context-intent shortcuts for the active word
-  if (currentWord && (isMorphologyIntent(trimmed) || isCollocationIntent(trimmed) || isExampleIntent(trimmed) || isConfusableIntent(trimmed))) {
-    const explicitToken = extractEnglishToken(trimmed);
-    const targetWord = explicitToken && explicitToken !== currentWord && !/^[a-z]+$/.test(trimmed)
-      ? explicitToken
-      : currentWord;
-
-    if (isMorphologyIntent(trimmed)) {
-      const morph = analyzeWordMorphology(targetWord);
-      const links: CompanionReplyLink[] = context.wordId
-        ? [{ href: `/words/${context.wordId}`, label: `查看 ${targetWord} 完整词条` }]
-        : [];
-      if (morph && morph.segments.length > 0) {
-        const parts = morph.segments.map((seg) => `${seg.part}（${seg.meaning}）`).join(" + ");
-        return {
-          mode: "local",
-          reply: `${targetWord} 拆解：${parts}。\n${morph.summary}`,
-          links,
-        };
-      }
-      const entry = context.wordId && targetWord === currentWord
-        ? await readDictEntry(context.wordId).catch(() => null)
-        : null;
-      if (entry?.family?.length) {
-        const fam = entry.family
-          .slice(0, 4)
-          .map(([, w, , zh]) => `${w}（${zh}）`)
-          .join("、");
-        return {
-          mode: "local",
-          reply: `${targetWord} 暂无显式前后缀拆分，建议用同族词串联记忆：${fam}。`,
-          links,
-        };
-      }
-      return {
-        mode: "local",
-        reply: `${targetWord} 属于整体基础词，建议结合例句画面记忆：${context.context || context.meaning || "点开详情查看搭配与变形。"}`,
-        links,
-      };
+  if (target && isMorphologyIntent(trimmed)) {
+    const morph = analyzeWordMorphology(target);
+    const links = active?.wordId ? [{ href: `/words/${active.wordId}`, label: `查看 ${target} 完整词条` }] : [];
+    if (morph && morph.segments.length > 0) {
+      const parts = morph.segments.map((seg) => `${seg.part}（${seg.meaning}）`).join(" + ");
+      return { mode: "local", reply: `${target} 拆解：${parts}。\n${morph.summary}`, links };
     }
-
-    if (isConfusableIntent(trimmed)) {
-      const pair = findContrast(targetWord);
-      if (pair) {
-        const lines = pair.words.map((item) => `• ${item.word}：${item.cue}`).join("\n");
-        return {
-          mode: "local",
-          reply: `易混词组「${contrastLabel(pair)}」辨析：\n${lines}`,
-          links: [{ href: "/confusables", label: "前往易混词辨析专项练" }],
-        };
-      }
-      return {
-        mode: "local",
-        reply: `内置易混词库暂未收录 ${targetWord} 的对比组，你可以先结合词义「${context.meaning || "—"}」记忆，或前往易混词辨析页练习高频词组。`,
-        links: [{ href: "/confusables", label: "浏览易混词辨析" }],
-      };
+    const entry = active?.wordId ? await readDictEntry(active.wordId).catch(() => null) : null;
+    if (entry?.family?.length) {
+      const family = entry.family.slice(0, 4).map(([, w, , zh]) => `${w}（${zh}）`).join("、");
+      return { mode: "local", reply: `${target} 暂无显式前后缀拆分，建议用同族词串联记忆：${family}。`, links };
     }
-
-    if (isCollocationIntent(trimmed) || isExampleIntent(trimmed)) {
-      const entry = context.wordId && targetWord === currentWord
-        ? await readDictEntry(context.wordId).catch(() => null)
-        : null;
-      if (entry) {
-        if (isCollocationIntent(trimmed) && entry.collocations?.length) {
-          const tips = entry.collocations.slice(0, 5).join(" / ");
-          return {
-            mode: "local",
-            reply: `${entry.word} 高频搭配：${tips}。`,
-            links: [{ href: `/words/${entry.id}`, label: `查看 ${entry.word} 详情` }],
-          };
-        }
-        if (entry.examples.length > 0) {
-          const picks = entry.examples
-            .slice(0, 2)
-            .map((ex, idx) => `${idx + 1}. ${ex.en}${ex.zh ? `\n   ${ex.zh}` : ""}`)
-            .join("\n");
-          return {
-            mode: "local",
-            reply: `${entry.word} 例句精选：\n${picks}`,
-            links: [{ href: `/words/${entry.id}`, label: `查看全部例句` }],
-          };
-        }
-      }
-    }
+    return {
+      mode: "local",
+      reply: `${target} 暂无可靠拆分，建议结合例句记忆。${active?.context || active?.meaning || ""}`,
+      links,
+    };
   }
 
-  // Standalone English word / inflected lemma lookup (e.g. "tore", "tore 是什么意思")
-  const token = extractEnglishToken(trimmed);
-  if (token) {
-    const hits = await searchDictionary(token, browserDictionaryLoader, { limit: 3 }).catch(
-      () => [],
-    );
-    const best = hits[0];
-    if (best) {
-      const entry = await readDictEntry(best.id).catch(() => null);
-      const isLemmaDiff =
-        best.matchType === "lemma" || best.word.toLowerCase() !== token.toLowerCase();
-      const head = isLemmaDiff
-        ? `${token} 是 ${best.word} 的${best.lemmaNote ? `常见变形（${best.lemmaNote}）` : "相关词形/近形词"}`
-        : best.word;
-      const lines = [
-        `${head}${best.phonetic ? ` ${best.phonetic}` : ""}`,
-        `释义：${best.shortZh}`,
-      ];
-      if (entry?.en) {
-        lines.push(`英解：${entry.en.split("\n")[0]}`);
-      }
-      if (entry?.collocations?.length) {
-        lines.push(`常用搭配：${entry.collocations.slice(0, 3).join(" · ")}`);
-      }
-      if (entry?.examples[0]?.en) {
-        lines.push(
-          `例句：${entry.examples[0].en}${entry.examples[0].zh ? `（${entry.examples[0].zh}）` : ""}`,
-        );
-      }
-      const morph = analyzeWordMorphology(best.word);
-      if (morph && morph.segments.length >= 2) {
-        lines.push(
-          `构词：${morph.segments.map((s) => `${s.part}(${s.meaning})`).join(" + ")}`,
-        );
-      }
+  if (target && isConfusableIntent(trimmed)) {
+    const pair = findContrast(target);
+    if (pair) {
+      const lines = pair.words.map((item) => `• ${item.word}：${item.cue}`).join("\n");
       return {
         mode: "local",
-        reply: lines.join("\n"),
-        links: [{ href: `/words/${best.id}`, label: `打开 ${best.word} 详情页` }],
+        reply: `易混词组「${contrastLabel(pair)}」辨析：\n${lines}`,
+        links: [{ href: "/confusables", label: "前往易混词辨析专项练" }],
       };
+    }
+    return {
+      mode: "local",
+      reply: `内置易混词库暂未收录 ${target} 的对比组，可前往易混词辨析页练习高频词组。`,
+      links: [{ href: "/confusables", label: "浏览易混词辨析" }],
+    };
+  }
+
+  // Direct questions and quick prompts share the same sense, examples and link.
+  // Keep explicit English casing until after the dictionary resolves the lemma.
+  if (target && (explicit || refersToCurrent || meaning || examples || phrases)) {
+    let entry = active?.wordId ? await readDictEntry(active.wordId).catch(() => null) : null;
+    const best = entry ? undefined
+      : (await searchDictionary(target, browserDictionaryLoader, { limit: 1 }).catch(() => []))[0];
+    if (best) entry = await readDictEntry(best.id).catch(() => null);
+    if (entry) {
+      const view = companionEntry(entry, target, active);
+      const links = [{ href: `/words/${entry.id}`, label: `查看 ${view.word} 详情` }];
+      if (phrases && view.phrases.length) {
+        return { mode: "local", reply: `${view.word} 高频搭配：${view.phrases.slice(0, 5).join(" / ")}。`, links };
+      }
+      if (phrases && view.fragment) {
+        return { mode: "local", reply: `${view.word} 在原句中用作「${view.fragment}」，这里表示「${view.meaning}」。`, links };
+      }
+      if ((examples || phrases) && view.examples.length) {
+        const picks = view.examples.slice(0, 2).map((ex, idx) =>
+          `${idx + 1}. ${ex.en}${ex.zh ? `\n   ${ex.zh}` : ""}`).join("\n");
+        return { mode: "local", reply: `${view.word} 例句精选：\n${picks}`, links };
+      }
+      const lemma = best?.matchType === "lemma" && best.matchedForm === target.toLowerCase();
+      const head = lemma && best.lemmaNote ? best.lemmaNote
+        : view.word.toLowerCase() !== target.toLowerCase() ? `相关词 · ${view.word}` : view.word;
+      const lines = [`${head}${view.phonetic ? " " + view.phonetic : ""}`, `释义：${view.meaning}`];
+      if (view.definition) lines.push(`英解：${view.definition}`);
+      if (view.phrases.length) lines.push(`常用搭配：${view.phrases.slice(0, 3).join(" · ")}`);
+      const example = view.examples[0];
+      if (example) lines.push(`例句：${example.en}${example.zh ? `（${example.zh}）` : ""}`);
+      const morph = analyzeWordMorphology(view.word);
+      if (morph && morph.segments.length >= 2) {
+        lines.push(`构词：${morph.segments.map((s) => `${s.part}(${s.meaning})`).join(" + ")}`);
+      }
+      return { mode: "local", reply: lines.join("\n"), links };
+    }
+    if (best) {
+      return {
+        mode: "local",
+        reply: `${best.lemmaNote ?? best.word}\n释义：${best.shortZh}`,
+        links: [{ href: `/words/${best.id}`, label: `查看 ${best.word} 详情` }],
+      };
+    }
+    if (active?.context || active?.meaning) {
+      return { mode: "local", reply: [target, active.meaning, active.context].filter(Boolean).join("\n") };
     }
   }
 
