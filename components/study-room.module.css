@@ -1,5 +1,7 @@
 .room {
   --action-offset: env(safe-area-inset-bottom, 0px);
+  --head-size: clamp(40px, 7vw, 58px);
+  --meta-height: 48px;
   max-width: 760px;
   margin-inline: auto;
 }
@@ -125,7 +127,7 @@
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -.032em;
-  font-size: clamp(40px, 7vw, 58px);
+  font-size: var(--head-size);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -167,20 +169,32 @@
   color: var(--green);
 }
 .room :global(.study-audio-btn):hover { background: var(--green-soft); }
-.room [data-listening] :global(.study-audio-btn) {
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  padding-bottom: 5px;
-  margin: 0;
-  background: transparent;
-  font-size: 13px;
+/* Let the revealed word replace its cue without reflowing the choices. */
+.room [data-quiz] :global(.word-display) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: calc(var(--head-size) * 1.12 + var(--meta-height));
 }
-.room [data-listening] :global(.word-meta) { font-size: 13px; }
+.room [data-quiz]:not([data-quiz="cloze"]) :global(.word-display) { margin-bottom: 0; }
+.room [data-quiz] :global(.answer-list) + .example { margin-top: 16px; }
+.room [data-listening] :global(.study-audio-btn) {
+  gap: 14px;
+  margin: 0;
+  padding-right: 6px;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 15px;
+}
+.room [data-listening] :global(.word-meta) { margin-top: 0; }
+.listenCopy { display: grid; gap: 4px; text-align: left; color: var(--green-dark); }
+.listenCopy small { color: var(--ink-soft); font-size: 13px; font-weight: 500; }
+.listenCopy kbd { vertical-align: middle; font-size: 12px; color: var(--ink-soft); }
+@media (pointer: coarse) { .listenCopy kbd { display: none; } }
 .listenSymbol {
   display: grid;
   place-items: center;
-  width: 64px;
+  width: 58px;
   aspect-ratio: 1;
   margin: 8px;
   border-radius: 50%;
@@ -217,11 +231,12 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
-.room .english button { border-color: transparent; }
+.room .english button { border: 0; }
 .room .english button:hover, .room .english button:focus-visible {
   color: var(--green-dark);
   background: var(--paper);
-  border-color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .room .english mark {
   padding: 0 2px;
@@ -239,6 +254,15 @@
   border-radius: 6px 6px 0 0;
   line-height: 1.15;
   vertical-align: baseline;
+}
+.clozePrompt {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 .sentenceTools, .sentenceTools button, .sentenceTools > span {
   display: flex;
@@ -378,11 +402,7 @@
   color: var(--ink-soft);
   line-height: 1.5;
 }
-.room :global(.feedback-box) .meaning {
-  color: var(--ink);
-  font-size: 14px;
-}
-
+.meaning,
 .correction {
   margin-inline-start: 9px;
   color: var(--ink);
@@ -646,6 +666,7 @@
   .room :global(.study-top-controls) { gap: 2px; }
 }
 @media (max-width: 660px) {
+  .room { --meta-height: 46px; }
   .more { scroll-margin-top: 0; }
   .room .sentenceExtras button { flex: 1 1 auto; }
   .room :global(.question-card) { padding: 24px 16px 12px; border-radius: 20px; }
@@ -702,11 +723,11 @@
 
 /* Preserve a full finger target, even when the viewport is short. */
 @media (max-width: 660px) and (max-height: 804px) {
+  .room { --head-size: 35px; --meta-height: 44px; }
   .room :global(.study-top) { margin-bottom: 4px; }
   .room :global(.study-progress-row) { margin-bottom: 6px; }
   .room :global(.question-card) { padding: 12px; }
   .room :global(.word-display) { margin-bottom: 6px; }
-  .room .headword { font-size: 35px; }
   .room :global(.word-meta) { margin-top: 0; }
   .room :global(.sentence-box) { padding: 9px 12px; }
   .room .example:global(.sentence-box) { padding-bottom: 0; }
@@ -714,13 +735,64 @@
   .room :global(.answer-option) { min-height: 44px; padding-block: 6px; font-size: 15px; }
   .room :global(.quick-rating-row) { margin-top: 8px; padding-top: 4px; }
   .room :global(.feedback-box) { padding: 7px 9px; margin-top: 8px; scroll-margin-bottom: 52px; }
-  .room :global(.feedback-box) p:not(.meaning) { font-size: 12px; }
+  .room :global(.feedback-box) p { font-size: 12px; }
+  .room [data-quiz] :global(.answer-list) + .example { margin-top: 8px; }
+  .meaning, .correction { font-size: 13px; margin-inline-start: 6px; }
   .room :global(.question-footer) { padding-top: 6px; }
-
 }
 
-/* Longer answers still wrap at full width, without clipping on reveal. */
 @media (max-width: 660px) and (max-height: 720px) {
+  /* Leave enough height for four full-width options and the feedback. */
+  .room [data-compact-heading] :global(.word-display) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    position: relative;
+    min-height: 55px;
+  }
+  .room [data-compact-heading="audio"] :global(.word-display) {
+    padding-left: 46px;
+  }
+  .room [data-compact-heading] :global(.study-audio-btn) {
+    position: absolute;
+    left: 0;
+    top: calc(50% - 22px);
+    margin: 0;
+  }
+  .room [data-compact-heading] .headword:not([data-length]) { font-size: 30px; }
+  .room [data-compact-heading] .headword[data-length="medium"] { font-size: clamp(22px, 8vw, 30px); }
+  .room [data-compact-heading]:not([data-quiz="zh-to-en"]) :global(.word-display) { margin-bottom: 4px; }
+  .room [data-compact-heading] :global(.answer-list):not([data-short]) { margin-top: 8px; }
+  .room [data-compact-heading] :global(.answer-text) { text-wrap: balance; }
+  .room [data-compact-heading] :global(.feedback-box) { scroll-margin-bottom: 49px; }
+  .room [data-compact-heading] .example:global(.sentence-box) { padding-top: 7px; }
+
+  /* Pair the word with its review time, leaving the full row for the definition. */
+  .room [data-correction] {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    padding-block: 6px;
+    overflow-wrap: anywhere;
+  }
+  .room [data-correction] > div, .room [data-correction] .correction { display: contents; }
+  .room [data-correction] :global(.feedback-icon) { flex-basis: 20px; height: 20px; }
+  .room [data-correction] .correction [lang="en"] {
+    max-width: calc(100% - 26px);
+    font: 650 14px/1.5 system-ui, sans-serif;
+  }
+  .room [data-correction] p { margin: 0 0 0 auto; }
+  .room [data-correction] .definition { flex-basis: 100%; order: 1; line-height: 1.4; }
+  .room [data-correction] strong, .room [data-correction] p span, .room [data-correction] .correction [aria-hidden] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  /* Longer answers still wrap at full width, without clipping on reveal. */
   .room :global(.answer-list)[data-short] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;

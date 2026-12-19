@@ -272,7 +272,8 @@
 }
 
 .feedback-box {
-  animation: lexi-fade-up 240ms var(--ease-out-expo) backwards;
+  /* The room scrolls to this box on the first frame. Keep its bounds fixed. */
+  animation: lexi-answer-in 185ms var(--ease-out-expo) backwards;
 }
 
 .study-progress-track span,

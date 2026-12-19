@@ -177,7 +177,7 @@
 }
 .closeTools { margin-right: auto; }
 .toolRow > :is(button, a) { min-width: 44px; min-height: 44px; }
-.tools :global(.search-wrap) { position: static; }
+.tools :global(.search-wrap) { position: static; width: 100%; max-width: none; }
 .tools :global(.search-box) { min-height: 46px; width: 100%; }
 .tools :global(.search-box):focus-within { outline: 2px solid var(--green); outline-offset: -2px; }
 .tools :global(.search-box) input:focus { outline: none; }

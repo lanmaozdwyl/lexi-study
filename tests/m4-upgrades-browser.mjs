@@ -166,7 +166,10 @@ try {
   await page.getByRole("button", { name: "学习设置", exact: true }).click();
   await modeGroup.getByRole("radio", { name: "听音辨义" }).click();
   await page.getByRole("heading", { name: "听读音，选择最匹配的中文释义：" }).waitFor();
-  assert.match(await page.locator(".study-audio-btn").innerText(), /朗读发音.*听音辨义/);
+  const listenButton = page.getByRole("button", { name: "朗读当前单词", exact: true });
+  assert.match(await listenButton.innerText(), /朗读发音/);
+  assert.equal(await listenButton.getAttribute("aria-keyshortcuts"), "R");
+  assert.match(await page.getByRole("button", { name: "学习设置", exact: true }).innerText(), /听音辨义/);
 
   // Switch to Flash mode & answer wrong ("不认识") to trigger same-session re-queue + reveal enrichment
   await page.getByRole("button", { name: "学习设置", exact: true }).click();

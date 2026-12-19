@@ -37,6 +37,114 @@ async function checkTarget(control) {
   assert.ok(visible, "full-sized unobstructed target " + control);
 }
 
+async function checkLookup(page) {
+  await page.locator(".sentence-box").getByRole("button", { name: "student", exact: true }).tap();
+  const lookup = page.getByRole("region", { name: "句内查词结果" });
+  await lookup.waitFor();
+  await lookup.evaluate(panel => Promise.allSettled(panel.getAnimations().map(animation => animation.finished)));
+  await checkTarget(lookup.getByRole("button", { name: "关闭查词浮层" }));
+  await checkTarget(lookup.getByRole("link", { name: "完整释义" }));
+  const ratios = await lookup.evaluate(panel => {
+    // The headword, pronunciation and full-entry link share the card's opaque background.
+    const luminance = rgb => {
+      const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
+        const c = value / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return r * 0.2126 + g * 0.7152 + b * 0.0722;
+    };
+    const background = luminance(getComputedStyle(panel).backgroundColor);
+    return ["strong", "strong + span", "a"].map(selector => {
+      const text = luminance(getComputedStyle(panel.querySelector(selector)).color);
+      return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+    });
+  });
+  assert.ok(ratios.every(ratio => ratio >= 4.5), "lookup contrast " + ratios.join(", "));
+  console.log("lookup contrast", await page.evaluate(() => document.documentElement.dataset.theme ?? "system"), ratios.map(n => n.toFixed(2)));
+  await page.keyboard.press("Escape");
+  await lookup.waitFor({ state: "hidden" });
+}
+
+async function checkLongCorrection(page, word, meaning) {
+  await page.setViewportSize({ width: 320, height: 660 });
+  await page.goto("/study/dict-" + word);
+  const options = page.locator(".answer-list");
+  await options.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const before = await options.boundingBox();
+  await options.getByRole("button").filter({ hasNotText: meaning }).first().tap();
+  const review = page.locator(".feedback-review");
+  await review.waitFor();
+  const correct = options.locator(".answer-correct .answer-text");
+  const definition = await correct.innerText();
+  assert.match(definition, meaning);
+  const headword = review.getByText(word, { exact: true });
+  assert.ok(await headword.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))),
+    "the correction split " + word);
+  assert.ok((await review.innerText()).includes(definition));
+  assert.match(await review.innerText(), /10 分钟后再复习/);
+  assert.deepEqual(await options.boundingBox(), before, "long correction moved the answer list");
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+  await checkTarget(page.getByRole("button", { name: "查看本轮结果" }));
+}
+
+async function checkLongSpelling(page, word, expectedHints, height) {
+  await page.setViewportSize({ width: 320, height });
+  await page.evaluate(() => localStorage.setItem("lexi-study-exercise-mode-v1", "spell"));
+  await page.goto("/study/dict-" + word);
+  const input = page.getByRole("textbox", { name: "输入目标英文单词" });
+  await input.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const mask = page.locator(".word-display h1");
+  const lines = () => mask.evaluate(el => {
+    const letter = el.querySelector("[data-revealed]");
+    return new Set(Array.from(letter.parentElement.children, slot => slot.offsetTop)).size;
+  });
+  assert.equal(await lines(), 1);
+  assert.ok(!(await mask.textContent()).includes(word));
+  const typed = word.slice(0, 4);
+  await input.fill(typed);
+  const count = word.replaceAll("-", "").length;
+  assert.ok((await page.locator(".question-card form").innerText()).includes("4 / " + count));
+  await page.getByRole("button", { name: "提示一个字母" }).tap();
+  assert.deepEqual(await mask.locator("[data-revealed]").allTextContents(), expectedHints);
+  assert.equal(await lines(), 1);
+  assert.equal(await input.inputValue(), typed);
+  await checkTarget(page.getByRole("button", { name: "检查拼写" }));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
+async function checkReveal(page, width, height) {
+  await page.setViewportSize({ width, height });
+  for (const mode of ["cloze", "listen", "zh-to-en"]) {
+    await page.evaluate(value => localStorage.setItem("lexi-study-exercise-mode-v1", value), mode);
+    await page.goto("/study/dict-international");
+    const choices = page.locator(".answer-option");
+    await choices.first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const positions = () => choices.evaluateAll(buttons => buttons.map(button => {
+      const box = button.getBoundingClientRect();
+      return [Math.round(box.left), Math.round(box.top)];
+    }));
+    const before = await positions();
+    assert.equal(before.length, 4);
+    assert.doesNotMatch(await page.locator(".word-display h1").innerText(), /international/i);
+    if (mode !== "cloze") assert.equal(await page.locator(".sentence-box").count(), 0);
+    if (mode === "listen") {
+      const play = page.getByRole("button", { name: "朗读当前单词", exact: true });
+      const description = await play.evaluate(button => document.getElementById(button.getAttribute("aria-describedby"))?.textContent);
+      assert.equal(description, "形容词");
+    }
+    await page.getByRole("button", { name: "不认识", exact: true }).tap();
+    await page.locator(".feedback-review").waitFor();
+    assert.equal(await page.locator(".answer-correct").count(), 1);
+    assert.equal(await page.locator(".answer-wrong").count(), 0, "unrated choices must not be marked wrong");
+    assert.match(await page.locator(".sentence-box").innerText(), /international/i);
+    assert.deepEqual(await positions(), before, mode + " answer positions at " + width);
+    await checkTarget(page.getByRole("button", { name: "查看本轮结果" }));
+  }
+}
+
 async function checkTools(page) {
   const trigger = page.getByRole("button", { name: /更多工具/ });
   const dialog = page.getByRole("dialog", { name: "更多工具", exact: true });
@@ -161,7 +269,11 @@ try {
   for (const [width, height] of [[320, 660], [375, 667], [390, 844], [768, 960], [1280, 720]]) {
     const page = await openRound(width, height);
     const choices = page.locator(".answer-option");
-    if (width === 320 || width === 390) await checkTools(page);
+    if (width === 320 || width === 390) {
+      await checkLookup(page);
+      await checkTools(page);
+      await checkLookup(page);
+    }
     const positions = () => choices.evaluateAll(nodes => nodes.map(node => {
       const rect = node.getBoundingClientRect();
       return [rect.x, rect.y, rect.width, rect.height];
@@ -206,6 +318,21 @@ try {
   await longWord.waitFor();
   assert.ok(await longWord.evaluate(node => node.scrollWidth <= node.clientWidth));
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await checkLongCorrection(phone, "millennium", /千年/);
+  await checkLongCorrection(phone, "incomprehensible", /不能理解/);
+  await phone.goto("/study/dict-acknowledgement");
+  const compactWord = phone.getByRole("heading", { name: "acknowledgement", exact: true });
+  await compactWord.waitFor();
+  await phone.evaluate(() => document.fonts.ready);
+  assert.ok(await compactWord.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))),
+    "compact heading left the last letter on a separate line");
+  await checkLongSpelling(phone, "international", ["i", "n"], 660);
+  await checkLongSpelling(phone, "counterproductive", ["c", "o"], 660);
+  await checkLongSpelling(phone, "three-dimensional", ["t", "h", "-"], 844);
+  await checkReveal(phone, 320, 660);
+  await phone.emulateMedia({ reducedMotion: "reduce" });
+  await checkReveal(phone, 320, 660);
+  await checkReveal(phone, 390, 844);
   await phone.close();
   assert.deepEqual(errors, []);
   console.log("PASS study layout, modal isolation, shortcuts, rotation, long words, reading, notes and results");

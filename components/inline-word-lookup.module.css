@@ -1,5 +1,7 @@
 .sentenceWrap {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -24,86 +26,92 @@
 
 .token:hover,
 .token:focus-visible {
-  background: #e6f2ea;
-  color: #164e36;
-  outline: none;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border-color: var(--green);
 }
 
 .tokenSelected {
-  background: #dff0e5;
-  color: #164e36;
-  border-bottom: 1.5px solid #1c6b4d;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border-bottom: 1.5px solid var(--green);
 }
 
 .hint {
   margin: 0;
   font-size: 11px;
-  color: #7c8980;
+  color: var(--ink-soft);
 }
 
 .card {
-  padding: 12px 14px;
-  border: 1px solid #d5e2d8;
+  padding: 9px 12px 12px;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fbfdfb;
-  box-shadow: var(--shadow-md, 0 8px 20px rgba(24, 52, 36, 0.08));
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+  font: 400 14px/1.5 var(--font-sans, system-ui, sans-serif);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   animation: var(--motion-popover-in) 180ms var(--ease-out-expo) backwards;
 }
 
 .cardTop {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
 .cardTitle {
   display: flex;
+  min-width: 0;
   align-items: baseline;
-  gap: 8px;
+  gap: 2px 8px;
   flex-wrap: wrap;
 }
 
 .cardTitle strong {
   font-family: Georgia, serif;
-  font-size: 18px;
-  color: #1f3c2d;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .cardTitle span {
-  font-size: 12px;
-  color: #5c6f63;
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
 .lemmaBadge {
   padding: 2px 7px;
   border-radius: 999px;
-  background: #ebf4ed;
-  color: #1c6b4d;
+  background: var(--green-soft);
+  color: var(--green-dark);
   font-size: 11px;
   font-weight: 600;
 }
 
 .closeBtn {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  margin: -5px -7px -5px 0;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1px solid #e1e8e2;
-  border-radius: 8px;
-  background: #fff;
-  color: #5b6b61;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
   cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out-expo);
+  transition: color 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out-expo);
 }
 
 .closeBtn:hover {
-  border-color: #1c6b4d;
-  background: #f1f7f3;
-  color: #1c6b4d;
+  background: var(--green-soft);
+  color: var(--green-dark);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -112,11 +120,10 @@
   }
 }
 
-.meaning {
+.card .meaning {
   margin: 0;
-  font-size: 14px;
-  color: #293b30;
-  line-height: 1.5;
+  font: inherit;
+  color: var(--ink);
 }
 
 .tags {
@@ -128,8 +135,8 @@
 .tag {
   padding: 2px 7px;
   border-radius: 6px;
-  background: #eef3ef;
-  color: #4b6154;
+  background: var(--paper-2);
+  color: var(--ink-soft);
   font-size: 11px;
   font-weight: 600;
 }
@@ -137,20 +144,25 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
+}
+.actions > :is(button, a) { min-height: 44px; }
+.actions > button { padding-inline: 9px; }
+.actions > button[aria-pressed="false"] {
+  background: var(--paper-2);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 .speakBtn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 34px;
-  padding: 0 11px;
-  border: 1px solid #dce5de;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
-  color: #1c6b4d;
+  background: var(--paper-2);
+  color: var(--green-dark);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -158,8 +170,8 @@
 }
 
 .speakBtn:hover {
-  border-color: #1c6b4d;
-  background: #f1f7f3;
+  border-color: var(--green);
+  background: var(--green-soft);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -175,7 +187,7 @@
   gap: 4px;
   font-size: 12px;
   font-weight: 650;
-  color: #1c6b4d;
+  color: var(--green-dark);
   text-decoration: none;
 }
 
