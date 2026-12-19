@@ -91,7 +91,8 @@ try {
   await fit(390,844);
   await answer("studio",/画室|工作室/);
   await action("下一题").click();
-  await card("environmental").locator(".retry-badge").waitFor();
+  await card("environmental").waitFor();
+  await page.locator(".study-progress-row").getByText("本轮重测", { exact: true }).waitFor();
   await answer("environmental",/环境/);
   await page.getByText("重测已完成",{exact:true}).waitFor();
   await action("下一题").click();

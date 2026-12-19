@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BookOpen, ChartNoAxesColumn, House, LayoutGrid, Sparkles, UserRound } from "lucide-react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useMotionDialog } from "./use-motion-dialog";
+import { BookOpen, ChartNoAxesColumn, Ellipsis, House, LayoutGrid, Sparkles, UserRound, X } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { ThemeToggle } from "./theme-toggle";
 import { StudySlotContext, type StudySlot } from "./companion-slot";
@@ -34,11 +36,61 @@ function subscribeNetwork(update: () => void) {
   };
 }
 
+const MOBILE_QUERY = "(max-width: 820px)";
+const WIDE_QUERY = "(min-width: 1200px)";
+
+function subscribeLayout(notify: () => void) {
+  const queries = [window.matchMedia(MOBILE_QUERY), window.matchMedia(WIDE_QUERY)];
+  for (const query of queries) query.addEventListener("change", notify);
+  return () => {
+    for (const query of queries) query.removeEventListener("change", notify);
+  };
+}
+
+function readLayout(): "mobile" | "compact" | "wide" {
+  if (window.matchMedia(MOBILE_QUERY).matches) return "mobile";
+  return window.matchMedia(WIDE_QUERY).matches ? "wide" : "compact";
+}
+
 const noSubscription = () => () => {};
 
+// Keep the answer buttons inert while the search and account panel is open.
+function StudyTools({ words, children }: { words: ReturnType<typeof catalogWords>; children: ReactNode }) {
+  const [target, setTarget] = useState<"menu" | "search" | null>(null);
+  const { dialogProps, dismiss } = useMotionDialog(Boolean(target), () => setTarget(null));
+  const dialog = dialogProps.ref;
+  useLayoutEffect(() => {
+    if (target !== "search") return;
+    const input = dialog.current?.querySelector("input");
+    input?.focus({ preventScroll: true });
+    input?.select();
+  }, [target, dialog]);
+  return (
+    <>
+      <button type="button" className={styles.openTools} aria-label="更多工具，查词、主题和账号"
+        aria-haspopup="dialog" aria-expanded={Boolean(target)} onClick={() => setTarget("menu")}>
+        <Ellipsis size={20} aria-hidden />
+      </button>
+      <dialog {...dialogProps} className={styles.tools} aria-label="更多工具">
+        <div className={styles.toolRow}>
+          <button className={styles.closeTools} type="button" aria-label="关闭更多工具" onClick={dismiss}>
+            <X size={19} aria-hidden />
+          </button>
+          {children}
+        </div>
+        <VocabularySearch words={words} onShortcut={() => setTarget("search")} />
+      </dialog>
+    </>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const layout = useSyncExternalStore(subscribeLayout, readLayout, () => undefined);
   const [studySlot, setStudySlot] = useState<StudySlot | null>(null);
   const [mobileSlot, setMobileSlot] = useState<HTMLDivElement | null>(null);
+  // Keep a single search box and theme control when the study toolbar folds up.
+  const compactTools = studySlot && layout === "mobile" &&
+    typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function";
   const sync = useAccountSync();
   useEffect(startAccountSync, []);
   const progress = useStoredProgress();
@@ -75,6 +127,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               ? "已同步"
               : "查看同步";
 
+  const accountTools = (
+    <>
+      <ThemeToggle />
+      <Link href="/account" className="sync-badge" title="账号、离线准备与导出管理"><UserRound size={14} />{badge}</Link>
+    </>
+  );
+  const searchKey = pathname + ":" + (sync.account?.id ?? "guest");
   return (
     <div className={`app-frame ${styles.mobileShell}`}>
       <aside className="sidebar">
@@ -117,19 +176,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
       </aside>
 
-      <div className="main-column">
-        <header className="topbar">
-          <Link className="mobile-brand" href="/app">
-            <span className="brand-mark"><Sparkles size={17} /></span>
-            <strong>词舟</strong>
-          </Link>
-          <div className="breadcrumb"><strong>{title}</strong></div>
-          <div className="topbar-actions">
-            <VocabularySearch key={pathname + ":" + (sync.account?.id ?? "guest")} words={words} />
-            <ThemeToggle />
-            <Link href="/account" className="sync-badge" title="账号、离线准备与导出管理"><UserRound size={14} />{badge}</Link>
-          </div>
-        </header>
+      <div className="main-column" data-studying={studySlot ? "" : undefined}>
+        {compactTools ? createPortal(
+          <StudyTools key={searchKey} words={words}>{accountTools}</StudyTools>, studySlot.tools,
+        ) : (
+          <header className="topbar">
+            <Link className="mobile-brand" href="/app">
+              <span className="brand-mark"><Sparkles size={17} /></span>
+              <strong>词舟</strong>
+            </Link>
+            <div className="breadcrumb"><strong>{title}</strong></div>
+            <div className="topbar-actions">
+              <VocabularySearch key={searchKey} words={words} />
+              {accountTools}
+            </div>
+          </header>
+        )}
         <main className="page-content">
           {sync.message && (
             <div className="storage-warning" role="status">
@@ -159,7 +221,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
         <div ref={setMobileSlot} data-companion-slot="mobile" />
       </nav>
-      <FloatingCompanion key={sync.account?.id ?? "guest"} studySlot={studySlot} mobileSlot={mobileSlot} />
+      <FloatingCompanion key={sync.account?.id ?? "guest"} layout={layout} studySlot={studySlot} mobileSlot={mobileSlot} />
     </div>
   );
 }

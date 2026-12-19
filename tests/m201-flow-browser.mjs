@@ -161,7 +161,11 @@ try {
   await tutor.waitFor({ state: "hidden" });
   assert.deepEqual(await read(), graded);
 
+  await button("更多工具，查词、主题和账号").tap();
   const search = page.getByRole("searchbox", { name: "搜索词汇" });
+  await search.waitFor();
+  await button("切换深浅色主题").waitFor();
+  await link(page, "登录 / 注册").waitFor();
   for (const [query, word, ipa, meaning] of [
     ["polish", "polish", "pɒlɪʃ", "擦亮"],
     ["Polish", "Polish", "pəʊlɪʃ", "波兰语"],

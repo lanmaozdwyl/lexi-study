@@ -23,23 +23,8 @@ import styles from "./floating-companion.module.css";
 const QUICK_CHIPS = [
   ["词根", "怎么记词根"], ["搭配", "常用搭配"], ["例句", "看更多例句"], ["辨析", "易混词辨析"],
 ] as const;
-const MOBILE_QUERY = "(max-width: 820px)";
-const WIDE_QUERY = "(min-width: 1200px)";
-
-function subscribeLayout(notify: () => void) {
-  const queries = [window.matchMedia(MOBILE_QUERY), window.matchMedia(WIDE_QUERY)];
-  for (const query of queries) query.addEventListener("change", notify);
-  return () => {
-    for (const query of queries) query.removeEventListener("change", notify);
-  };
-}
-
-function readLayout() {
-  if (window.matchMedia(MOBILE_QUERY).matches) return "mobile";
-  return window.matchMedia(WIDE_QUERY).matches ? "wide" : "compact";
-}
-
 type CompanionProps = {
+  layout: "mobile" | "compact" | "wide" | undefined;
   studySlot: StudySlot | null;
   mobileSlot: HTMLDivElement | null;
 };
@@ -52,8 +37,7 @@ export function FloatingCompanion(props: CompanionProps) {
   return <CompanionSession key={scope} {...props} context={context} />;
 }
 
-function CompanionSession({ studySlot, mobileSlot, context }: CompanionProps & { context: CompanionContext }) {
-  const layout = useSyncExternalStore(subscribeLayout, readLayout, () => undefined);
+function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionProps & { context: CompanionContext }) {
   const mobile = layout === "mobile";
   const slot = studySlot && layout !== "wide" ? studySlot.element : mobile ? mobileSlot : null;
   const studyAnchor = studySlot?.element;
@@ -91,7 +75,7 @@ function CompanionSession({ studySlot, mobileSlot, context }: CompanionProps & {
       panel.toggleAttribute("data-short", height < 300);
       panel.toggleAttribute("data-tiny", height < 235);
       const trigger = triggerRef.current?.getBoundingClientRect();
-      const anchored = trigger && !window.matchMedia(MOBILE_QUERY).matches && height > 560;
+      const anchored = trigger && layout !== "mobile" && height > 560;
       panel.toggleAttribute("data-anchored", Boolean(anchored));
       if (anchored) {
         const anchor = dialogueAnchor(

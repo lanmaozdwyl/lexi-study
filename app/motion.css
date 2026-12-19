@@ -37,14 +37,8 @@
 }
 
 @keyframes lexi-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.992);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: .3; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @keyframes lexi-pop-in {
@@ -59,21 +53,9 @@
 }
 
 @keyframes lexi-shake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-5px);
-  }
-  40% {
-    transform: translateX(5px);
-  }
-  60% {
-    transform: translateX(-3px);
-  }
-  80% {
-    transform: translateX(2px);
-  }
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  65% { transform: translateX(2px); }
 }
 
 @keyframes lexi-float {
@@ -220,7 +202,7 @@
     box-shadow: 0 0 0 0 rgba(28, 107, 77, 0.34);
   }
   100% {
-    box-shadow: 0 0 0 12px rgba(28, 107, 77, 0);
+    box-shadow: 0 0 0 7px rgba(28, 107, 77, 0);
   }
 }
 
@@ -255,18 +237,26 @@
   }
 }
 
-.question-card {
-  animation: lexi-card-in 210ms var(--ease-out-expo) backwards;
+/* Leave the paper, hit targets and controls in place when the word changes. */
+.question-card .word-display {
+  animation: lexi-card-in 245ms var(--ease-out-expo) backwards;
+}
+
+@keyframes lexi-answer-in {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+.question-card .sentence-box {
+  animation: lexi-answer-in 210ms 30ms var(--ease-out-expo) backwards;
+}
+
+.question-card :is(.answer-list, .flash-actions) {
+  animation: lexi-answer-in 210ms 55ms var(--ease-out-expo) backwards;
 }
 
 .answer-option {
   transition: transform 180ms var(--ease-spring-snappy), border-color 160ms ease, background-color 160ms ease, box-shadow 180ms ease;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .answer-option:hover:not(:disabled) {
-    transform: translateX(2px);
-  }
 }
 
 .question-card:has(.feedback-good) .answer-option.answer-correct {
@@ -277,7 +267,7 @@
   animation: lexi-pop-in 260ms var(--ease-spring) both;
 }
 
-.answer-option.answer-wrong {
+.answer-option.answer-wrong .answer-letter {
   animation: lexi-shake 230ms ease backwards;
 }
 

@@ -220,7 +220,7 @@ try {
 
   // Adaptive "太简单" rating
   await page.getByRole("button", { name: /太简单/ }).click();
-  await page.getByText("已标记为“太简单”，已为你大幅拉长复习间隔。").waitFor();
+  await page.locator(".feedback-good").getByText("太简单，已延长复习间隔", { exact: true }).waitFor();
   await page.getByText(/下次复习：/).waitFor();
   await page.getByRole("button", { name: /下一题|完成这一轮/ }).click();
 

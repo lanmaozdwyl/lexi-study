@@ -28,7 +28,7 @@ function speakWordOnce(word: string) {
   }
 }
 
-export function VocabularySearch({ words }: { words: WordItem[] }) {
+export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onShortcut?: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -44,7 +44,12 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        if (document.querySelector("dialog[open]") || document.documentElement.dataset.focusMode === "true") return;
         event.preventDefault();
+        if (onShortcut) {
+          onShortcut();
+          return;
+        }
         input.current?.focus();
         input.current?.select();
         setOpen(true);
@@ -52,7 +57,7 @@ export function VocabularySearch({ words }: { words: WordItem[] }) {
     }
     window.addEventListener("keydown", focusSearch);
     return () => window.removeEventListener("keydown", focusSearch);
-  }, []);
+  }, [onShortcut]);
 
   useEffect(() => {
     if (!open || !trimmed) return;

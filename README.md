@@ -1,5 +1,7 @@
 # 词舟（LEXI STUDY）
 
+**本地开发进度 · 背词题卡** 例句支持点词和整句朗读。选项数字对应键盘 1–4，判题后原位标记对错，译文替换点词提示。手机学习时通过右上角「…」查词、切换主题或进入账号。按「学习设置」可更换题型和查看快捷键。参见[背词页面验收](docs/parallel/integration.md#study-ui)。
+
 **本地开发进度 · M20.1** 伴学只保留原创角色「小舟」。宽屏拖动松手后会让开题卡。点击可查句中词义，同一题收起后仍保留草稿和回复，换词或换例句时清空。打开问答后可锁定或复位。手机上学习时在题卡上方，其他页面在底栏。学习室将首次独立拼对和提示后答对分开统计，达标后可从词书直接加练。八册默认首轮的例句和选项已按语境校对，后续复核可运行 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending`。详见 [M20.1 集成验收](docs/parallel/integration.md#m201) 和[小舟交互细化](docs/parallel/integration.md#boat-followup)。尚未发布。
 
 **本地开发进度 · M20** 已修正移出和撤销计分、精简进度及出题预览。首页可直接开始本轮或加练，扩展功能集中到[工具箱](app/%28workspace%29/tools/page.tsx)，答题后可按需展开「深入学习」。书本、图表、抽屉和伴学动效已完成本地浏览器验证。下方线上版本信息仍指 M19。详见 [M20 验收记录](docs/parallel/integration.md#m20)。

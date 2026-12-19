@@ -10,7 +10,7 @@ import { SentencePractice } from "./sentence-practice";
 import { sentenceFromWord } from "@/lib/sentence-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Maximize2, Minimize2, MinusCircle, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, Maximize2, Minimize2, MinusCircle, MousePointerClick, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
 import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer } from "@/lib/study-round";
 import { contextSense, fitsStudyExample } from "@/lib/context-senses";
 import styles from "./study-room.module.css";
@@ -1077,6 +1077,17 @@ function StudySession({
     : mode === "mistakes" || mode === "review-all" ? "全部词书"
     : initialWordId ? word.unit || "总词库" : book?.name;
   const modeLabel = STUDY_EXERCISE_MODES.find((item) => item.id === exerciseMode)?.label;
+  const englishChoices = exerciseMode === "cloze" || exerciseMode === "zh-to-en";
+  const options = englishChoices
+    ? englishOptions
+    : choiceOrder(word.id).map(choiceIndex => ({ choiceIndex, label: word.choices[choiceIndex] }));
+  // On short phones a half-row fits about five Han characters per line.
+  // Leave long English words and extended definitions the full width.
+  const shortOptions = options.every(({ label }) => label.length <= (englishChoices ? 10 : 15));
+  // The mode selector already names the default task. Keep custom prompts visible.
+  const standardPrompt = word.prompt === `结合例句语境，${word.word} 最接近哪项释义？`
+    || word.prompt === `结合上下文，${word.word} 在句中最接近什么意思？`;
+  const completed = index + Number(resolved);
   const excludeButton = canExclude && (
     <button
       type="button"
@@ -1092,7 +1103,7 @@ function StudySession({
     <div className={`study-page ${styles.room}`}>
       <div className="study-top">
         <Link className="back-link" href={difference ? comparisonHref(difference.pair) : "/app"}>
-          <ArrowLeft size={17} />{difference ? "返回词书对比" : "退出本轮"}
+          <ArrowLeft size={18} aria-hidden /><span>{difference ? "返回词书对比" : "退出本轮"}</span>
         </Link>
         <div className="study-top-controls">
           <button
@@ -1197,18 +1208,41 @@ function StudySession({
             <h3>练习提示</h3>
             <p>1–4 选择答案，5 不认识，E 太简单，R 朗读单词，S 朗读例句，F 切换专注模式，Enter 检查拼写或进入下一题。</p>
             <p>{signedIn ? "进度自动同步到账号。" : "进度保存在当前浏览器。"}每日目标只统计当天练过的不同单词。</p>
+            <Link className={styles.privacy} href="/privacy" prefetch={false}>隐私与许可说明</Link>
           </section>
         </dialog>
       )}
 
       <div className="study-progress-row">
-        <span className="session-label" title={progressLabel}>
-          {difference ? "独有新词" : initialWordId ? "单词练习" : modeLabels[mode]} · {progressLabel}
-        </span>
-        <div className="study-progress-track">
-          <span style={{ width: ((index + Number(resolved)) / queue.length) * 100 + "%" }} />
+        <div className={styles.progressLabel}>
+          <span className="session-label" title={progressLabel}>
+            {difference ? "独有新词" : initialWordId ? "单词练习" : modeLabels[mode]} · {progressLabel}
+          </span>
+          <div className={styles.badges} aria-live="polite">
+            {isRetryCard && <span className="retry-badge">本轮重测</span>}
+            {combo >= 2 && (!isRetryCard || !resolved) && (
+              <span className={modeStyles.comboBadge}>连对 {combo}</span>
+            )}
+          </div>
         </div>
-        <span>{index + 1} / {queue.length}</span>
+        <div
+          className="study-progress-track"
+          role="progressbar"
+          aria-label="本轮已作答"
+          aria-valuenow={completed}
+          aria-valuemin={0}
+          aria-valuemax={queue.length}
+          aria-valuetext={`已答 ${completed} 题，共 ${queue.length} 题`}
+        >
+          <span style={{ width: (completed / queue.length) * 100 + "%" }}>
+            <svg className={styles.boat} viewBox="0 0 24 18" fill="none" aria-hidden>
+              <path d="m6 10 5-8 6 8" fill="#ffcf70" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="m2 7 10 3 10-3-5 8H7Z" fill="var(--paper)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="m7 15 15-8-5 8Z" fill="currentColor" />
+            </svg>
+          </span>
+        </div>
+        <span className={styles.counter}>{index + 1} / {queue.length}</span>
       </div>
       {undoBanner}
 
@@ -1217,68 +1251,77 @@ function StudySession({
         ref={panelRef}
         tabIndex={-1}
         className={`question-card ${modeStyles.step}`}
+        data-split={exerciseMode === "context" && standardPrompt && !exampleSense || undefined}
         aria-label={showWord ? `练习 ${word.word}` : "词汇练习题目"}
       >
-        {(isRetryCard || combo >= 2) && (
-          <div className={styles.badges} aria-live="polite">
-            {isRetryCard && <span className="retry-badge">本轮重测</span>}
-            {combo >= 2 && (!isRetryCard || !resolved) && (
-              <span className={modeStyles.comboBadge}>连对 {combo}</span>
-            )}
-          </div>
-        )}
-        <div className="word-display">
-          <div className={styles.wordLine}>
-            <h1 className={showWord ? undefined : styles.prompt}>
-              {showWord ? word.word
-                : exerciseMode === "cloze" ? "______"
-                : exerciseMode === "zh-to-en" ? word.meaning
-                : exerciseMode === "spell" ? (
-                  <span className={modeStyles.spellMask} aria-live="polite">
-                    {buildSpellHint(word.word, Math.min(spellHintsUsed, Math.max(1, word.word.length)))}
-                  </span>
-                ) : "请听发音辨词"}
-            </h1>
+        <div className="word-display" data-listening={listening || undefined}>
+          <h1
+            className={showWord ? styles.headword : listening ? styles.srOnly : styles.prompt}
+            lang={showWord ? "en" : undefined}
+            data-length={showWord && word.word.length > 11 ? (word.word.length > 17 ? "long" : "medium") : undefined}
+          >
+            {showWord ? word.word
+              : exerciseMode === "cloze" ? "补全例句"
+              : exerciseMode === "zh-to-en" ? word.meaning
+              : exerciseMode === "spell" ? (
+                <span className={modeStyles.spellMask} aria-live="polite" lang="en">
+                  {buildSpellHint(word.word, Math.min(spellHintsUsed, Math.max(1, word.word.length)))}
+                </span>
+              ) : "请听发音辨词"}
+          </h1>
+          {!resolved && exerciseMode === "spell" && <p className={modeStyles.meaningSub}>{word.meaning}</p>}
+          <div className="word-meta">
             {(exerciseMode !== "zh-to-en" || resolved) && (
               <button
                 type="button"
-                className={listening ? `study-audio-btn ${modeStyles.listenHeroBtn}` : "study-audio-btn"}
+                className="study-audio-btn"
                 onClick={() => playStudyWord(word.word, accent, audioSource)}
                 aria-label={showWord ? `朗读 ${word.word}` : "朗读当前单词"}
                 title="朗读发音 (R)"
+                aria-keyshortcuts="R"
               >
-                <Volume2 size={19} aria-hidden />
-                {listening ? "朗读发音 (R) · 听音辨义" : <span className={styles.srOnly}>朗读发音 (R)</span>}
+                {listening ? (
+                  <>
+                    <span className={styles.listenSymbol} aria-hidden><Volume2 size={28} /></span>
+                    <span>朗读发音 (R) · 听音辨义</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 size={18} aria-hidden />
+                    <span className={styles.srOnly}>朗读发音 (R)</span>
+                  </>
+                )}
               </button>
             )}
+            {(showWord || exerciseMode === "spell") && examplePhonetic && <span>{examplePhonetic}</span>}
+            {exampleSense
+              ? <span>{posLabel(exampleSense.pos)} · {exampleSense.meaning}</span>
+              : word.partOfSpeech && <span>{wordClassLabel(word)}</span>}
           </div>
-          {!resolved && exerciseMode === "spell" && <p className={modeStyles.meaningSub}>{word.meaning}</p>}
-          {(exampleSense || word.partOfSpeech || (showWord && examplePhonetic)) && (
-            <div className="word-meta">
-              {(showWord || exerciseMode === "spell") && examplePhonetic && <span>{examplePhonetic}</span>}
-              {exampleSense
-                ? <span>{posLabel(exampleSense.pos)} · {exampleSense.meaning}</span>
-                : word.partOfSpeech && <span>{wordClassLabel(word)}</span>}
-            </div>
-          )}
         </div>
 
         {showWord && (
-          <div className="sentence-box">
-            <div className={styles.sentenceHead}>
-              <span>点词查义</span>
-              <button type="button" aria-label="朗读例句" title="朗读例句 (S)" onClick={speakCurrentSentence}>
-                <Volume2 size={15} aria-hidden />{speakingSentence ? "朗读中…" : "朗读例句"}
+          <div className={`sentence-box ${styles.example}`}>
+            <InteractiveSentence text={activeContext} targetWord={word.word} className={styles.english} />
+            <div className={styles.sentenceTools}>
+              {resolved && activeContextZh
+                ? <p className={styles.translation}>{activeContextZh}</p>
+                : <span><MousePointerClick size={14} aria-hidden />点词查义</span>}
+              <button type="button" aria-label="朗读例句" aria-keyshortcuts="S" title="朗读例句 (S)" onClick={speakCurrentSentence}>
+                <Volume2 size={16} aria-hidden /><span>{speakingSentence ? "朗读中…" : "朗读例句"}</span>
               </button>
             </div>
-            <InteractiveSentence text={activeContext} targetWord={word.word} />
-            {resolved && activeContextZh && <p className={styles.translation}>{activeContextZh}</p>}
           </div>
         )}
         {!resolved && maskedSentenceState && (
           <div className="sentence-box">
             {maskedSentenceState.matched
-              ? <p lang="en" className="cloze-sentence">{maskedSentenceState.masked}</p>
+              ? <p lang="en" className="cloze-sentence">
+                  {maskedSentenceState.masked.split(/(______)/).map((part, index) =>
+                    part === "______"
+                      ? <span key={index} className={styles.blank} role="img" aria-label="填空处">{part}</span>
+                      : part)}
+                </p>
               : <p className={modeStyles.clozeFallback}>中文提示：{word.meaning}</p>}
           </div>
         )}
@@ -1294,28 +1337,28 @@ function StudySession({
                     className={`${modeStyles.flashBtn} ${modeStyles.flashBtnAgain}`}
                     onClick={() => choose((word.answerIndex + 1) % 4, "again")}
                   >
-                    不认识 (1 / 5)
+                    不认识 <kbd>(1 / 5)</kbd>
                   </button>
                   <button
                     type="button"
                     className={modeStyles.flashBtn}
                     onClick={() => choose(word.answerIndex, "hard")}
                   >
-                    模糊 (2)
+                    模糊 <kbd>(2)</kbd>
                   </button>
                   <button
                     type="button"
                     className={`${modeStyles.flashBtn} ${modeStyles.flashBtnGood}`}
                     onClick={() => choose(word.answerIndex, "good")}
                   >
-                    认识 (3)
+                    认识 <kbd>(3)</kbd>
                   </button>
                   <button
                     type="button"
                     className={`${modeStyles.flashBtn} ${modeStyles.flashBtnEasy}`}
                     onClick={() => choose(word.answerIndex, "easy")}
                   >
-                    太简单 (E)
+                    太简单 <kbd>(E)</kbd>
                   </button>
                 </div>
               </div>
@@ -1371,7 +1414,7 @@ function StudySession({
           )
         ) : (
           <>
-            <h2 className={exerciseMode === "context" ? `question-title ${styles.contextPrompt}` : "question-title"} hidden={resolved}>
+            <h2 className={exerciseMode === "context" && standardPrompt ? styles.srOnly : "question-title"} hidden={resolved}>
               {exerciseMode === "cloze"
                 ? "选择填入空缺处的英文单词："
                 : exerciseMode === "zh-to-en"
@@ -1381,45 +1424,28 @@ function StudySession({
                     : word.prompt}
             </h2>
             {exampleSense && <h2 className="question-title">原题作答</h2>}
-            <div className="answer-list">
-              {exerciseMode === "cloze" || exerciseMode === "zh-to-en"
-                ? englishOptions.map((option, position) => {
-                    let state = "";
-                    if (resolved && option.choiceIndex === word.answerIndex) state = " answer-correct";
-                    else if (resolved && option.choiceIndex === selected) state = " answer-wrong";
-                    return (
-                      <button
-                        className={"answer-option" + state}
-                        type="button"
-                        key={`${option.choiceIndex}-${option.label}`}
-                        onClick={() => choose(option.choiceIndex)}
-                        disabled={resolved}
-                      >
-                        <span className="answer-letter">{String.fromCharCode(65 + position)}</span>
-                        <span className="answer-text" title={option.label}>{option.label}</span>
-                        {resolved && option.choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}
-                      </button>
-                    );
-                  })
-                : choiceOrder(word.id).map((choiceIndex, position) => {
-                    const choice = word.choices[choiceIndex];
-                    let state = "";
-                    if (resolved && choiceIndex === word.answerIndex) state = " answer-correct";
-                    else if (resolved && choiceIndex === selected) state = " answer-wrong";
-                    return (
-                      <button
-                        className={"answer-option" + state}
-                        type="button"
-                        key={choice}
-                        onClick={() => choose(choiceIndex)}
-                        disabled={resolved}
-                      >
-                        <span className="answer-letter">{String.fromCharCode(65 + position)}</span>
-                        <span className="answer-text" title={choice}>{choice}</span>
-                        {resolved && choiceIndex === word.answerIndex && <Check size={17} className="answer-check" />}
-                      </button>
-                    );
-                  })}
+            <div className="answer-list" data-short={shortOptions || undefined}>
+              {options.map(({ choiceIndex, label }, position) => {
+                const right = resolved && choiceIndex === word.answerIndex;
+                const wrong = resolved && !right && choiceIndex === selected;
+                return (
+                  <button
+                    className={`answer-option${right ? " answer-correct" : wrong ? " answer-wrong" : ""}`}
+                    type="button"
+                    key={choiceIndex}
+                    aria-keyshortcuts={String(position + 1)}
+                    onClick={() => choose(choiceIndex)}
+                    disabled={resolved}
+                  >
+                    <span className="answer-letter">
+                      {right ? <Check size={17} className="answer-check" aria-hidden />
+                        : wrong ? <X size={17} aria-hidden /> : position + 1}
+                      {(right || wrong) && <span className={styles.srOnly}>{right ? "正确答案" : "错选"}</span>}
+                    </span>
+                    <span className="answer-text" lang={englishChoices ? "en" : undefined} title={label}>{label}</span>
+                  </button>
+                );
+              })}
             </div>
           </>
         )}
@@ -1434,7 +1460,7 @@ function StudySession({
                   title="看解析并加入复习 (5)"
                   onClick={() => choose((word.answerIndex + 1) % 4, "again")}
                 >
-                  不认识
+                  <CircleHelp size={16} aria-hidden />不认识
                 </button>
                 <button
                   type="button"
@@ -1442,7 +1468,7 @@ function StudySession({
                   title="拉长复习间隔 (E)"
                   onClick={() => choose(word.answerIndex, "easy")}
                 >
-                  太简单
+                  <ChevronsRight size={17} aria-hidden />太简单
                 </button>
               </>
             )}
@@ -1458,9 +1484,12 @@ function StudySession({
                 <strong>
                   {assisted ? (outcome === "corrected" ? "已改对拼写" : "提示后答对")
                     : isRetryCard ? (correct ? "本轮重测通过！" : "还没记牢，已保留在错题本。")
-                    : ratingUsed === "easy" ? "已标记为“太简单”，已为你大幅拉长复习间隔。"
+                    : ratingUsed === "easy" ? "太简单，已延长复习间隔"
                     : correct ? "回答正确" : "再记一次"}
                 </strong>
+                {!correct && (exerciseMode === "context" || exerciseMode === "listen") && (
+                  <span className={styles.correction}><span lang="en">{word.word}</span> · {word.choices[word.answerIndex]}</span>
+                )}
                 {(exerciseMode !== "context" && exerciseMode !== "listen") && (
                   <p className={styles.meaning}>{exampleSense && "原题释义 · "}{word.meaning}</p>
                 )}
@@ -1469,7 +1498,7 @@ function StudySession({
                   {isRetryCard ? " · 不改变原复习时间"
                     : assisted ? " · 稍后再巩固，首答成绩保留"
                     : !correct ? " · 10 分钟后再复习"
-                    : dueAt ? ` · 下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}`
+                    : dueAt ? ` · 下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}`
                     : null}
                 </p>
               </div>
