@@ -47,13 +47,19 @@ async function configure(page, { goal, fresh, review, order, strategy }, inspect
   await form.waitFor({ state: "hidden" });
   if (inspect) await page.setViewportSize({ width: 390, height: 844 });
 }
+async function revealPlan(page) {
+  const summary = page.locator("main details > summary").filter({ hasText: "下一轮计划与" });
+  await summary.waitFor();
+  if (!(await summary.evaluate(el => el.parentElement.open))) await summary.tap();
+}
 async function checkQueue(page, expected) {
+  await revealPlan(page);
   const plan = page.getByLabel("下一轮计划");
   const summary = plan.getByText(/按出题顺序查看/);
   await summary.waitFor();
   if (!(await summary.evaluate(el => el.parentElement.open))) await summary.tap();
   assert.deepEqual(await plan.locator("ol").first().locator("li").evaluateAll(rows => rows.map(row => row.firstChild.textContent.trim())), expected);
-  await link(page, "开始今天的学习").tap();
+  await link(page, "按计划开始").tap();
   await page.locator(".word-display:visible h1").waitFor();
   assert.equal(await page.locator(".word-display:visible h1").innerText(), expected[0]);
   assert.equal(await page.locator(".study-progress-row:visible span").last().innerText(), "1 / " + expected.length);
@@ -83,37 +89,39 @@ try {
       dueAt: date(min), lastAnsweredAt: date(min + 1440),
     });
     localStorage.setItem("lexi-study-progress-v2", JSON.stringify({
-      version: 2, activeWordbook: "daily", dailyGoal: 6, activity: { "2025-11-01": ["allocate", "resilient", "retain"] },
-      words: { allocate: record(35, false), resilient: record(10, true), retain: record(5, false) },
+      version: 2, activeWordbook: "official-cet4", dailyGoal: 6, activity: { "2025-11-01": ["dict-wave", "dict-adult", "dict-sailor"] },
+      words: { "dict-wave": record(35, false), "dict-adult": record(10, true), "dict-sailor": record(5, false) },
     }));
   });
   await page.reload();
   await configure(page, options, true);
-  await checkQueue(page, ["allocate", "glimpse"]);
+  await checkQueue(page, ["wave", "movement"]);
   await link(page, "退出本轮").tap();
   await configure(page, { ...options, strategy: "priority" });
-  await checkQueue(page, ["resilient", "glimpse"]);
+  await checkQueue(page, ["adult", "movement"]);
   await link(page, "退出本轮").click();
   await configure(page, { ...options, order: "new-first", strategy: "priority" });
+  await revealPlan(page);
   await page.getByText(/比较跨书复习顺序/).click();
   await checkLayout(page, "plan");
-  await checkQueue(page, ["glimpse", "resilient"]);
-  await page.keyboard.press("1");
+  await checkQueue(page, ["movement", "adult"]);
+  await page.getByRole("button", {name: /太简单/}).tap();
   await button(page, "下一题").click();
-  await page.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "adult", exact: true }).waitFor();
   await link(page, "退出本轮").tap();
+  await revealPlan(page);
   await page.getByText(/全部词书已到期 3 词，本轮未排入 2 词/).waitFor();
   await page.goto("/study?mode=review-all");
-  await page.getByRole("heading", { name: "resilient", exact: true }).waitFor();
-  await page.locator(".answer-option:visible").first().click();
+  await page.getByRole("heading", { name: "adult", exact: true }).waitFor();
+  await page.getByRole("button", {name: /太简单/}).tap();
   await button(page, "查看本轮结果").click();
   await button(page, "跨书下一轮 1 词 →").click();
-  await page.getByRole("heading", { name: "allocate", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "wave", exact: true }).waitFor();
   await page.goto("/app");
   await page.locator(".goal-control summary").tap();
   await button(page, "恢复默认").tap();
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem("lexi-study-progress-v2")));
-  assert.equal(restored.dailyGoal, 6);
+  assert.equal(restored.dailyGoal, 15);
   assert.equal(restored.studyPlan.reviewLimit, null);
   assert.equal(restored.studyPlan.newLimit, null);
   assert.equal(restored.studyPlan.strategy, "due");
@@ -122,13 +130,14 @@ try {
   await page.evaluate(() => {
     const key = "lexi-study-progress-v2";
     const p = JSON.parse(localStorage.getItem(key));
-    p.activeWordbook = "cet6";
+    p.activeWordbook = "official-zk";
     localStorage.setItem(key, JSON.stringify(p));
   });
   await page.reload();
+  await revealPlan(page);
   await page.getByLabel("下一轮计划").getByText("跨书复习", { exact: true }).waitFor();
   await link(page, "开始跨书复习").click();
-  await page.getByRole("heading", { name: "allocate", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "wave", exact: true }).waitFor();
   await guest.close();
   console.log("Guest actual queues, priority, mixed order, backlog, next batch and default restore passed.");
 
@@ -155,9 +164,9 @@ try {
   const saved = await payload(two);
   assert.equal(saved.progress.studyPlan.newLimit, 3);
   assert.equal(saved.progress.dailyGoal, 3);
-  await checkQueue(a, ["allocate", "resilient", "glimpse"]);
+  await checkQueue(a, ["movement", "wave", "adult"]);
   for (let i = 0; i < 3; i++) {
-    await a.locator(".answer-option:visible").first().click();
+    await a.getByRole("button", {name: /太简单/}).tap();
     await button(a, i === 2 ? "查看本轮结果" : "下一题").click();
   }
   await button(a, "语境填空自测").click();
@@ -172,19 +181,19 @@ try {
   const input = a.getByLabel("填写目标词");
   await input.fill(secret);
   await input.press("Enter");
-  await a.getByText(/首字母是 a/).waitFor();
+  await a.getByText(/首字母是 m/).waitFor();
   await input.press("Enter");
-  await input.fill("Allocate");
+  await input.fill("Movement");
   await input.press("Enter");
   await button(a, "下一个词").tap();
   await button(a, "显示答案").tap();
   await button(a, "下一个词").tap();
-  await input.fill("glimpse");
+  await input.fill("adult");
   await input.press("Enter");
   await button(a, "查看自测结果").click();
   await a.getByText("独立拼对 1 词 · 提示后拼对 1 词 · 揭晓 1 词").waitFor();
   await button(a, "重练未拼对的词").tap();
-  await input.fill("allocate");
+  await input.fill("movement");
   await input.press("Enter");
   await button(a, "下一个词").click();
   await button(a, "显示答案").tap();
@@ -199,12 +208,12 @@ try {
   const after = (await payload(two)).progress;
   const { spelling, ...rest } = after;
   assert.deepEqual(rest, baseline);
-  assert.equal(spelling.words.allocate.first.wrong, 1);
-  assert.equal(spelling.words.allocate.first.corrected, 1);
-  assert.equal(spelling.words.resilient.first.shown, 1);
-  assert.equal(spelling.words.glimpse.first.correct, 1);
-  assert.equal(spelling.words.allocate.retry.correct, 1);
-  assert.equal(spelling.words.resilient.retry.shown, 1);
+  assert.equal(spelling.words["dict-movement"].first.wrong, 1);
+  assert.equal(spelling.words["dict-movement"].first.corrected, 1);
+  assert.equal(spelling.words["dict-wave"].first.shown, 1);
+  assert.equal(spelling.words["dict-adult"].first.correct, 1);
+  assert.equal(spelling.words["dict-movement"].retry.correct, 1);
+  assert.equal(spelling.words["dict-wave"].retry.shown, 1);
   assert.ok(transmitted.every(body => !body.includes(secret)));
   await b.goto("/stats#spelling");
   await b.getByText("累计首答正确率", { exact: false }).filter({ hasText: "50%" }).first().waitFor();
@@ -213,13 +222,13 @@ try {
   await checkLayout(b, "stats");
   await button(b, "重练未独立拼对的 1 个词").tap();
   const again = b.getByLabel("填写目标词");
-  await again.fill("resilient");
+  await again.fill("wave");
   await again.press("Enter");
   await button(b, "查看自测结果").click();
   await button(b, "返回拼写记录").click();
   await synced(b);
   const corrected = (await payload(one)).progress;
-  assert.equal(corrected.spelling.words.resilient.retry.correct, 1);
+  assert.equal(corrected.spelling.words["dict-wave"].retry.correct, 1);
   assert.deepEqual(corrected.words, baseline.words);
   assert.equal(await b.getByRole("button", { name: /重练未独立/ }).count(), 0);
   await b.getByRole("switch", { name: "记录拼写结果" }).tap();

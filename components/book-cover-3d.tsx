@@ -1,7 +1,8 @@
 "use client";
 
-import { formatCount } from "@/lib/study-data";
+import { useRef, useState, type PointerEvent } from "react";
 import { officialBookMeta } from "@/lib/official-catalog";
+import { formatCount } from "@/lib/study-data";
 import styles from "./book-cover-3d.module.css";
 
 function BookEmblem({ tag }: { tag?: string }) {
@@ -70,6 +71,7 @@ export function BookCover3D({
   mark,
   size = "md",
   floating = false,
+  interactive = false,
   showLevel = true,
 }: {
   bookId: string;
@@ -79,20 +81,58 @@ export function BookCover3D({
   mark?: string;
   size?: "sm" | "md" | "lg";
   floating?: boolean;
+  interactive?: boolean;
   showLevel?: boolean;
 }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [tilting, setTilting] = useState(false);
+
   const meta = officialBookMeta(bookId);
   const tintClass = styles[`tint_${tint}`] ?? styles.tint_mint;
   const sizeClass = size === "lg" ? styles.sizeLg : size === "sm" ? styles.sizeSm : styles.sizeMd;
-  const displayTitle = meta ? name.replace(/词汇$/, "") : name;
+  const displayTitle = meta ? name.replace(/词汇?$/, "") : name;
   const count = wordCount ?? meta?.wordCount ?? 0;
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (!interactive || event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const node = stageRef.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width)));
+    const py = Math.min(1, Math.max(0, (event.clientY - rect.top) / Math.max(1, rect.height)));
+    const rx = (0.5 - py) * 16;
+    const ry = -16 + px * 20;
+    node.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+    node.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+    node.style.setProperty("--glare-x", `${Math.round(px * 100)}%`);
+    node.style.setProperty("--glare-y", `${Math.round(py * 100)}%`);
+    if (!tilting) setTilting(true);
+  }
+
+  function handlePointerLeave() {
+    if (!interactive) return;
+    const node = stageRef.current;
+    if (node) {
+      node.style.removeProperty("--rx");
+      node.style.removeProperty("--ry");
+      node.style.removeProperty("--glare-x");
+      node.style.removeProperty("--glare-y");
+    }
+    setTilting(false);
+  }
 
   return (
     <div
-      className={`${styles.stage} ${sizeClass} ${floating ? styles.floating : ""}`}
+      ref={stageRef}
+      className={`${styles.stage} ${sizeClass} ${floating ? styles.floating : ""} ${interactive ? styles.interactive : ""} ${tilting ? styles.tilting : ""}`}
+      data-book-id={bookId}
+      data-tilting={tilting ? "true" : "false"}
+      onPointerMove={interactive ? handlePointerMove : undefined}
+      onPointerCancel={interactive ? handlePointerLeave : undefined}
+      onPointerLeave={interactive ? handlePointerLeave : undefined}
       aria-hidden="true"
     >
-      <div className={`${styles.book} ${tintClass}`}>
+      <div key={bookId} className={`${styles.book} ${tintClass} ${interactive ? styles.bookSwap : ""}`}>
         <div className={styles.pages} />
         <div className={styles.spine} />
         <div className={styles.front}>

@@ -18,6 +18,9 @@ import { MAX_ROUND_SIZE, type PracticeMode } from "@/lib/focus-practice";
 import { filterMistakes, type MistakeFilters } from "@/lib/mistake-filter";
 import { previewMistakes, startMistakeRound } from "@/lib/mistake-practice";
 import { readProgress, useStoredProgress } from "@/lib/study-progress";
+import { readStudyDeckSettings } from "@/lib/study-deck";
+import { useStudyDeckSettings } from "@/lib/use-study-deck";
+import { useBookMembership } from "@/lib/use-book-membership";
 import { familiarityLabels } from "@/lib/word-collection";
 import { EMPTY_WORD_NOTES, readAllWordNotes, subscribeWordNotes } from "@/lib/word-notes";
 import { buildExportRows } from "@/lib/wordlist-export";
@@ -52,7 +55,11 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
   );
   const [filters, setFilters] = useState(initial);
   const { bookId, rating, limit } = filters;
-  const { books, total, matches, missingBook } = filterMistakes(progress, filters);
+  const settings = useStudyDeckSettings();
+  const { index: membership } = useBookMembership(true);
+  const deck = { settings, membership };
+  const { books, total, matches, missingBook } = filterMistakes(progress, { ...filters, deck });
+  const hasExcludedMistakes = settings.excludedWordIds.some(id => progress.words[id]?.mistaken);
   const shown = matches.slice(0, limit);
   const remaining = matches.length - shown.length;
   const filtered = !!(bookId || rating);
@@ -106,7 +113,8 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
 
   // The deal stays fixed across ratings and favorites. Discard it before paint
   // when formal study clears a target or any book supplying options disappears.
-  if (session.invalidated || session.initial?.questions.some(q => !progress.words[q.word.id]?.mistaken)) {
+  if (session.invalidated || session.initial?.questions.some(q =>
+    !progress.words[q.word.id]?.mistaken || settings.excludedWordIds.includes(q.word.id))) {
     session.end();
     setNotice(session.invalidated ? "词书已归档或移除，本轮已结束。" : "本轮有词条已移出错题本，请重新选词。");
     return null;
@@ -126,7 +134,8 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
 
   function begin() {
     if (!count || readableOwner() !== (ownerId ?? "guest") || (currentAccount()?.id ?? null) !== ownerId) return;
-    const round = startMistakeRound(readProgress(), filters, matches, mode);
+    const current = { settings: readStudyDeckSettings(), membership };
+    const round = startMistakeRound(readProgress(), { ...filters, deck: current }, matches, mode);
     if (!round || round.questions.length !== count) {
       setNotice("筛选结果已变化，请确认可练词条后再试。");
       return;
@@ -143,6 +152,7 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
           <span className="section-kicker">错误驱动复习</span>
           <h1>错题本</h1>
           <p className="page-lede">正式练习答对后，词条就会移出错题本。专项练习保留错题。</p>
+          {hasExcludedMistakes && <p>手动移出的错词已暂停练习，可在<Link href="/wordbooks">词书详情</Link>恢复。</p>}
         </div>
         <div className="mistake-count">
           <span className="mistake-count-icon"><RotateCcw size={17} /></span>
@@ -225,7 +235,7 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
                 </div>
                 <span className={styles.rating} data-rating={current}>{familiarityLabels[current]}</span>
               </div>
-              <p className={styles.books}>{books.filter(book => book.wordIds.includes(word.id)).map(book => book.name).join(" · ")}</p>
+              <p className={styles.books}>{books.filter(book => (membership?.byBook.get(book.id) ?? book.wordIds).includes(word.id)).map(book => book.name).join(" · ")}</p>
               <div className="mistake-card-meaning"><span>核心含义</span><strong>{word.meaning}</strong></div>
               <div className="mistake-card-context"><span>例句</span><p lang="en">{word.context}</p></div>
               {notes[word.id] && (

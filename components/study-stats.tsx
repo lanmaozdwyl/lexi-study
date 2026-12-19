@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, CalendarClock, ChartNoAxesColumn, ChevronDown
 import { useAccountSync } from "@/lib/account-sync";
 import { bookMastery } from "@/lib/book-mastery";
 import { useBookMembership } from "@/lib/use-book-membership";
+import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { isOfficialBookId } from "@/lib/official-catalog";
 import { dueBreakdown, nextReviewChange } from "@/lib/due-breakdown";
 import { catalogWords } from "@/lib/study-catalog";
@@ -43,9 +44,15 @@ function Report({ progress }: { progress: StudyProgress }) {
   const [expanded, setExpanded] = useState(false);
   const [, refresh] = useReducer(count => count + 1, 0);
   const now = new Date();
-  const stats = getProgressStats(progress, now);
+  const membership = useBookMembership(true);
+  const deck = {
+    settings: useStudyDeckSettings(),
+    membership: membership.index,
+    membershipPending: !membership.index && !membership.error,
+  };
+  const stats = getProgressStats(progress, now, deck);
   const history = studyHistory(progress, range, now);
-  const plan = reviewPlan(progress, now);
+  const plan = reviewPlan(progress, now, deck);
   const { current, later } = dueBreakdown(plan);
   const changeAt = nextReviewChange(now, plan.next);
 
@@ -68,16 +75,16 @@ function Report({ progress }: { progress: StudyProgress }) {
     };
   });
 
-  const action = studyAction(progress, now);
+  const nextRound = studyAction(progress, now, deck);
+  const action = nextRound.href === "/stats" ? { href: "#review", label: "查看复习日历" } : nextRound;
   const currentDay = history.series.find(day => day.key === selected) ?? history.series[range - 1];
   const scheduled = plan.days.find(day => day.key === reviewDay) ?? plan.days.find(day => day.ids.length) ?? plan.days[0];
   const max = Math.max(1, ...history.series.map(day => day.ids.length));
   const words = new Map(catalogWords(progress, false).map(word => [word.id, word]));
   const known = new Set(catalogWords(progress).map(word => word.id));
   const due = new Set([...current, ...later]);
-  const membership = useBookMembership(true);
-  const mastery = bookMastery(progress, now, membership.index)
-    .filter(book => membership.index || !isOfficialBookId(book.id) || book.total > 0);
+  const mastery = bookMastery(progress, now, membership.index, deck.settings)
+    .filter(book => membership.index || !isOfficialBookId(book.id) || (membership.error && book.total > 0));
   const nextTime = plan.next && new Intl.DateTimeFormat("zh-CN", {
     month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
   }).format(new Date(plan.next));
@@ -189,9 +196,9 @@ function Report({ progress }: { progress: StudyProgress }) {
         </section>
       </div>
 
-      <MemoryHealthPanel progress={progress} now={now} words={words} />
+      <MemoryHealthPanel progress={progress} now={now} words={words} deck={deck} action={action} />
 
-      <StudyHeatmap progress={progress} />
+      <StudyHeatmap progress={progress} now={now} />
 
       <SpellingRecords progress={progress} />
 
@@ -200,7 +207,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           <h2 id="books-heading">各词书进度</h2>
           <Link href="/wordbooks" className="text-link">管理词书<ArrowRight size={14} /></Link>
         </div>
-        <p className={styles.hint}>同一词条在收录它的每本词书里都计入进度，跨书复习时只出现一次。</p>
+        <p className={styles.hint}>进度按每本书保留的词计算。自动精简的已学词仍按期复习，跨书只出一次。手动移出的词暂停练习，历史记录保留。</p>
         {!membership.index && (membership.error
           ? <div role="status">部分词书的进度暂时无法显示。 <button type="button" className="button button-quiet" onClick={membership.retry}>重新加载跨书进度</button></div>
           : <p role="status">正在核对各词书进度…</p>)}

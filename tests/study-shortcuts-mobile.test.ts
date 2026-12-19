@@ -1,81 +1,45 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  MOBILE_BREAKPOINTS,
-  PRIMARY_SHORTCUT_COUNT,
-  STUDY_SHORTCUTS,
-  TARGET_TOUCH_MIN_HEIGHT_PX,
-  getShortcutsToggleState,
-  getVisibleShortcuts,
-  isSecondaryShortcutCollapsed,
-  partitionStudyShortcuts,
-  toggleShortcutsCollapsed,
-} from "../lib/study-shortcuts-mobile.ts";
+import { primaryNavItems, workspaceNavigation } from "../lib/study-shortcuts-mobile.ts";
 
-test("STUDY_SHORTCUTS preserves focused dashboard shortcut routes and touch contract", () => {
-  assert.equal(STUDY_SHORTCUTS.length, 6);
-  assert.deepEqual(
-    STUDY_SHORTCUTS.map((item) => item.href),
-    [
-      "/vocab-test",
-      "/wordbooks",
-      "/collection",
-      "/mistakes",
-      "/practice?scope=all",
-      "/reports",
-    ],
-  );
-  assert.deepEqual(
-    STUDY_SHORTCUTS.filter((item) => item.prefetch === false).map((item) => item.href),
-    ["/mistakes"],
-  );
+test("desktop and mobile share exactly five primary destinations", () => {
+  assert.deepEqual(primaryNavItems.map(item => item.href), ["/app", "/study", "/wordbooks", "/stats", "/tools"]);
+  assert.deepEqual(primaryNavItems.map(item => item.shortLabel), ["首页", "学习", "词书", "统计", "工具"]);
+  for (const item of primaryNavItems) {
+    assert.deepEqual(workspaceNavigation(item.href), { current: item, title: item.label });
+  }
 });
 
-test("partitionStudyShortcuts keeps core and secondary entries distinct and exhaustive", () => {
-  const groups = partitionStudyShortcuts();
-  assert.equal(groups.core.length, PRIMARY_SHORTCUT_COUNT);
-  assert.equal(groups.secondary.length, 2);
-  assert.equal(groups.all.length, 6);
-  assert.deepEqual(
-    groups.core.map((item) => item.href),
-    ["/vocab-test", "/wordbooks", "/collection", "/mistakes"],
-  );
-  assert.ok(groups.secondary.some((item) => item.href === "/reports"));
+test("advanced practice and reporting stay in Tools with their own page titles", () => {
+  for (const path of ["/read", "/listen", "/vocab-test", "/mistakes", "/confusables", "/reports",
+    "/practice", "/collection", "/ai-practice", "/ai-coach"]) {
+    const { current, title } = workspaceNavigation(path);
+    assert.equal(current?.href, "/tools", path);
+    assert.ok(title && title !== current?.label);
+  }
 });
 
-test("getVisibleShortcuts keeps all 6 entries expanded by default and on desktop even when collapsed", () => {
-  assert.equal(getVisibleShortcuts(false, true).length, 6);
-  assert.equal(getVisibleShortcuts(false, false).length, 6);
-  assert.equal(getVisibleShortcuts(true, false).length, 6);
-
-  const collapsedNarrow = getVisibleShortcuts(true, true);
-  assert.equal(collapsedNarrow.length, PRIMARY_SHORTCUT_COUNT);
-  assert.deepEqual(
-    collapsedNarrow.map((item) => item.href),
-    ["/vocab-test", "/wordbooks", "/collection", "/mistakes"],
-  );
+test("one-word practice keeps the study destination active", () => {
+  const { current, title } = workspaceNavigation("/study/dict-wave");
+  assert.equal(current?.href, "/study");
+  assert.equal(title, "单词练习");
 });
 
-test("isSecondaryShortcutCollapsed only collapses secondary items on narrow viewports", () => {
-  assert.equal(isSecondaryShortcutCollapsed("secondary", true, true), true);
-  assert.equal(isSecondaryShortcutCollapsed("core", true, true), false);
-  assert.equal(isSecondaryShortcutCollapsed("secondary", false, true), false);
-  assert.equal(isSecondaryShortcutCollapsed("secondary", true, false), false);
+test("book, word, editing, import and listening details share the book section", () => {
+  for (const [path, label] of [
+    ["/wordbooks/official-cet4", "词书详情"], ["/wordbooks/custom-test/edit", "编辑词书"],
+    ["/wordbooks/import", "导入自建词表"], ["/words/dict-wave", "单词详情"],
+    ["/words/listen/official-cet4", "听音默写"], ["/wordbooks/starter/daily", "词书已升级"],
+  ]) {
+    const { current, title } = workspaceNavigation(path);
+    assert.equal(current?.href, "/wordbooks");
+    assert.equal(title, label);
+  }
 });
 
-test("toggle and breakpoint helpers maintain predictable labels and dimensions", () => {
-  assert.equal(TARGET_TOUCH_MIN_HEIGHT_PX, 46);
-  assert.deepEqual(MOBILE_BREAKPOINTS, { tablet: 820, compact: 640, narrow: 480 });
-  assert.deepEqual(getShortcutsToggleState(false), {
-    expanded: true,
-    label: "收起次要入口",
-    hiddenCount: 0,
-  });
-  assert.deepEqual(getShortcutsToggleState(true), {
-    expanded: false,
-    label: "展开更多入口",
-    hiddenCount: 2,
-  });
-  assert.equal(toggleShortcutsCollapsed(false), true);
-  assert.equal(toggleShortcutsCollapsed(true), false);
+test("account pages remain separate and route prefixes end at a path boundary", () => {
+  assert.equal(workspaceNavigation("/account").current, undefined);
+  assert.equal(workspaceNavigation("/account/check-export").title, "检查导出文件");
+  assert.equal(workspaceNavigation("/study-notes").current, undefined);
+  assert.equal(workspaceNavigation("/cloud-item").title, "学习内容");
 });

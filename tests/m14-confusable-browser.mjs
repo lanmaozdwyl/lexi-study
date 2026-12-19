@@ -132,8 +132,9 @@ try {
   await action("下一批 · 4 组").click();
   assert.ok(!seen.has((await pick()).word));
   await action("返回词组").click();
-  await action("更多").click();
-  await page.getByRole("dialog").getByRole("link",{name:"易混词辨析"}).click();
+  await page.getByRole("navigation",{name:"移动端导航"}).getByRole("link",{name:"工具"}).click();
+  await main.getByRole("link",{name:"易混词辨析"}).click();
+  await page.waitForURL("**/confusables");
   assert.deepEqual(books,[]);
   await go("/confusables?word=__proto__");
   await main.getByText(/还没有辨析题/).waitFor();

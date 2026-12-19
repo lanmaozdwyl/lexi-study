@@ -1,0 +1,465 @@
+.room {
+  --action-offset: env(safe-area-inset-bottom, 0px);
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.room :global(.study-top) {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.room :global(.back-link) {
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.room :global(.study-top-controls) { flex-wrap: nowrap; }
+.room :global(.study-tool-pill) {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding-inline: 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.room :global(.study-companion-anchor) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  height: 44px;
+  width: 44px;
+}
+
+.room :global(.study-progress-row) {
+  grid-template-columns: minmax(0, max-content) minmax(36px, 1fr) auto;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.room :global(.session-label) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.room :global(.question-card) {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: 20px;
+  padding: 22px clamp(18px, 3vw, 30px) 16px;
+}
+
+.room :global(.question-card) > * { min-width: 0; grid-column: 1 / -1; }
+
+.badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.room :global(.word-display) { margin: 0 0 16px; }
+.wordLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.room .wordLine h1 {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  font-size: clamp(34px, 5.5vw, 46px);
+  line-height: 1.13;
+  letter-spacing: -.035em;
+}
+.room .wordLine .prompt {
+  font-size: clamp(20px, 3.3vw, 26px);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.room :global(.study-audio-btn) {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  border: 0;
+  padding-inline: 12px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+.room :global(.word-meta) {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.room :global(.word-meta) span:only-child { border: 0; padding: 0; }
+
+.room :global(.sentence-box) {
+  border: none;
+  padding: 8px 16px 12px;
+  background: var(--paper-2);
+}
+.sentenceHead,
+.sentenceHead button {
+  display: flex;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.sentenceHead { justify-content: space-between; }
+.sentenceHead button {
+  gap: 5px;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+}
+.room :global(.sentence-box) p[lang="en"] {
+  color: var(--ink);
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.room :global(.sentence-box) .translation {
+  margin-top: 5px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.room :global(.question-title) {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.room :global(.answer-list) { margin-top: 9px; }
+.room :global(.answer-option) {
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.room :global(.answer-option) :global(.answer-text) {
+  display: block;
+  overflow: visible;
+}
+.room :global(.answer-check) { flex-shrink: 0; }
+.room :global(.quick-rating-row) {
+  gap: 6px;
+  margin-top: 12px;
+}
+.room :global(.quick-rating-row):empty { display: none; }
+.room :global(.quick-rating-btn),
+.exclude {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 5px;
+  padding-inline: 16px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.exclude {
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  margin-inline-start: auto;
+}
+.exclude:hover { color: var(--green); background: var(--green-soft); }
+
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 8px 0;
+  padding-inline: 12px;
+  border-radius: 12px;
+  color: var(--ink-soft);
+  background: var(--green-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.undo button {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.room :global(.feedback-box) {
+  gap: 8px;
+  margin-top: 10px;
+  scroll-margin-bottom: 64px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.room :global(.feedback-box) p {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.room :global(.feedback-box) .meaning {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.more { scroll-margin-top: 70px; }
+.room .more:not([open]) { grid-column: 1; align-self: center; }
+.room .more:not([open]) + :global(.question-footer) { grid-column: 2; }
+.more summary {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 2px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  color: var(--green);
+  list-style: none;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more[open] summary svg { transform: rotate(180deg); }
+.moreBody { display: grid; gap: 12px; min-width: 0; }
+.moreBody > * { min-width: 0; }
+.explanation {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.explanation p { margin: 0; }
+.explanation p + p { margin-top: 5px; }
+.explanation strong { color: var(--ink); }
+.sentenceExtras,
+.vocabulary > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sentenceExtras button { min-height: 40px; }
+.vocabulary {
+  display: grid;
+  gap: 9px;
+  background: var(--paper-2);
+  border-radius: 12px;
+  padding: 14px;
+}
+.vocabulary h3 { margin: 0; font-size: 13px; color: var(--green-dark); }
+.vocabulary a,
+.vocabulary button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 6px 11px;
+  font-size: 13px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: start;
+}
+.vocabulary a { flex-wrap: wrap; }
+.vocabulary svg { flex-shrink: 0; color: var(--green); }
+.vocabulary button[aria-pressed="true"],
+.vocabulary a:hover {
+  background: var(--green-soft);
+  border-color: var(--green);
+}
+
+/* This remains reachable even when a translation or the notes are long. */
+.room :global(.question-footer) {
+  position: sticky;
+  z-index: 3;
+  bottom: var(--action-offset);
+  justify-content: flex-end;
+  margin-top: 0;
+  padding-block: 6px;
+  border: none;
+  background: var(--paper);
+}
+.room :global(.question-footer) :global(.button) {
+  min-height: 46px;
+  width: min(100%, 188px);
+  font-size: 15px;
+}
+
+.settings {
+  width: min(500px, calc(100% - 24px));
+  max-width: none;
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0 20px 16px;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.settings::backdrop { background: rgb(10 36 24 / 36%); }
+.settings[open] { animation: var(--motion-popover-in) 200ms ease-out backwards; }
+.settings[data-closing] { animation: var(--motion-popover-out) 130ms ease-in forwards; pointer-events: none; }
+.settings header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: 8px 0;
+  background: var(--paper);
+}
+.settings header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-2);
+  cursor: pointer;
+}
+.settings section + section {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.settings h2 { font-size: 19px; margin: 0; }
+.settings h3 { margin: 0 0 8px; font-size: 14px; }
+.settings p { margin: 6px 0; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+.settings [role="radiogroup"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+.settings [role="radio"] { padding: 0 3px; font-size: 13px; min-height: 42px; }
+.settings [role="radiogroup"] + div { width: 100%; justify-content: space-between; }
+.settings [role="radiogroup"] + div > * { min-height: 40px; }
+.audioSettings,
+.deckSettings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.deckSettings { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+.audioSettings > *,
+.deckSettings > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 0;
+  gap: 4px;
+  padding-inline: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-2);
+  color: var(--ink);
+  accent-color: var(--green);
+  font-size: 13px;
+  cursor: pointer;
+}
+.audioSettings > button[aria-pressed="true"] {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+.deckSettings select { width: 100%; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 820px) {
+  .room { --action-offset: calc(53px + max(9px, env(safe-area-inset-bottom))); }
+  :global(:root[data-focus-mode="true"]) .room { --action-offset: env(safe-area-inset-bottom, 0px); }
+}
+@media (max-width: 660px) {
+  .more { scroll-margin-top: 12px; }
+  .room :global(.question-card) { padding: 14px 13px 10px; border-radius: 16px; }
+  .room :global(.study-progress-row) { margin-bottom: 9px; }
+  .room :global(.word-display) { margin-bottom: 10px; }
+  .room :global(.word-meta) { margin-top: 1px; font-size: 13px; }
+  .room :global(.study-tool-pill) { padding-inline: 9px; }
+  .room :global(.sentence-box) { padding: 2px 12px 9px; }
+  .room :global(.sentence-box) p[lang="en"] { font-size: 16px; line-height: 1.5; }
+  .room :global(.question-title) { margin: 10px 0 0; }
+  .room :global(.answer-list) { gap: 6px; }
+  .room :global(.answer-option) {
+    min-height: 45px;
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+  .room :global(.quick-rating-row) { margin-top: 9px; }
+  .room :global(.quick-rating-btn), .exclude { padding-inline: 10px; }
+  .room :global(.feedback-box) { padding: 9px 10px; }
+  .room :global(.question-footer) { padding-block: 8px 0; }
+}
+@media (max-width: 500px) {
+  .focusLabel { display: none; }
+  .audioSettings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings { padding-inline: 14px; }
+}
+@media (max-width: 370px) {
+  .room :global(.back-link) { font-size: 12px; gap: 3px; }
+  .room :global(.study-top-controls) { gap: 3px; }
+  .room :global(.study-tool-pill) svg:last-child:not(:first-child) { display: none; }
+  .room :global(.study-tool-pill) { gap: 3px; padding-inline: 5px; font-size: 12px; }
+  .room :global(.quick-rating-btn), .exclude { padding-inline: 7px; }
+  .deckSettings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deckSettings button { grid-column: 1 / -1; }
+}
+
+/* The mode picker already says 看句选义 on very short displays. Keep the
+   full prompt available to screen readers and leave room for choice D. */
+@media (max-width: 660px) and (max-height: 720px) {
+  .room:global(.study-page) { margin-top: -8px; }
+  .room :global(.study-top) { margin-bottom: 2px; }
+  .room :global(.study-progress-row) { margin-bottom: 5px; }
+  .room :global(.question-card) { padding: 9px 11px; }
+  .room :global(.word-display) { margin-bottom: 6px; }
+  .room .contextPrompt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .room :global(.answer-list) { gap: 5px; margin-top: 6px; }
+  .room :global(.answer-option) { min-height: 44px; padding-block: 6px; }
+  .room :global(.quick-rating-row) { margin-top: 5px; }
+}

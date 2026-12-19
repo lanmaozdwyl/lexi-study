@@ -1,6 +1,7 @@
 import { catalogBooks, catalogWords } from "./study-catalog.ts";
 import type { WordItem } from "./study-data.ts";
 import type { StudyProgress } from "./study-engine.ts";
+import { reviewExclusions, type QueueDeckOption } from "./study-planner.ts";
 
 export const scopeLabels = {
   favorite: "已收藏",
@@ -13,7 +14,8 @@ export type PracticeScope = keyof typeof scopeLabels;
 export type PracticeMode = "text" | "listen" | "mixed";
 export const MAX_ROUND_SIZE = 100;
 
-export function practiceCatalog(progress: StudyProgress, bookId: string) {
+export function practiceCatalog(progress: StudyProgress, bookId: string, deck?: QueueDeckOption) {
+  const excluded = reviewExclusions(progress, deck);
   const books = catalogBooks(progress);
   const visible = catalogWords(progress, false);
   // A stale book selection must never expand the scope to the entire account.
@@ -26,7 +28,7 @@ export function practiceCatalog(progress: StudyProgress, bookId: string) {
       favorite: all.filter(word => entries?.[word.id]?.favorite?.value),
       unsure: all.filter(word => entries?.[word.id]?.familiarity?.value === "unsure"),
       unknown: all.filter(word => entries?.[word.id]?.familiarity?.value === "unknown"),
-      mistaken: all.filter(word => progress.words[word.id]?.mistaken),
+      mistaken: all.filter(word => progress.words[word.id]?.mistaken && !excluded.has(word.id)),
       all,
     },
   };

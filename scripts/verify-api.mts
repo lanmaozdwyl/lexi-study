@@ -168,12 +168,17 @@ try {
   assert.equal((await deviceOne("/api/account/export")).status, 401);
   assert.equal((await deviceTwo("/api/progress")).status, 200);
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
-  for (const path of ["/account", "/app", "/stats", "/collection", "/vocab-test", "/words/dict-allocate", "/study?mode=extra", "/study?mode=review-all", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/official-cet4", "/mistakes", "/ai-practice"]) {
+  for (const path of ["/account", "/app", "/tools", "/stats", "/collection", "/vocab-test", "/words/dict-allocate", "/study?mode=extra", "/study?mode=review-all", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/official-cet4", "/mistakes", "/ai-practice"]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
     assert.ok(html.includes(`版本 ${version}`), path);
-    assert.ok(html.includes('href="/ai-practice"'), path);
+    assert.ok(html.includes('href="/tools"'), path);
+    if (path === "/tools") {
+      for (const item of ["/read", "/listen", "/vocab-test", "/ai-practice", "/wordbooks/import"]) {
+        assert.ok(html.includes(`href="${item}"`), "missing tool link " + item);
+      }
+    }
     assert.ok(html.includes('href="/stats"'), path);
   }
   for (const book of OFFICIAL_BOOKS) {

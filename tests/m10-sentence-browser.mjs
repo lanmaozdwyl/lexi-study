@@ -111,6 +111,7 @@ try {
   await wrong.click();
   await page.locator(".feedback-review").waitFor();
   const after=await snapshot();
+  await page.getByText("深入学习", { exact: true }).click();
   await action("练习拼句").click();
   await dialog.waitFor();
   for (const t of expected) await tile(t).click();

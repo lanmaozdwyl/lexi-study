@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: lexi-popover-in 180ms var(--ease-out-expo) both;
+  animation: var(--motion-popover-in) 180ms var(--ease-out-expo) backwards;
 }
 
 .resultsList {
@@ -152,8 +152,10 @@
   background: var(--green-soft, #eef5f0);
 }
 
-.audioBtn:active {
-  transform: scale(0.96);
+@media (prefers-reduced-motion: no-preference) {
+  .audioBtn:active {
+    transform: scale(0.96);
+  }
 }
 
 .practiceBtn {
@@ -177,8 +179,10 @@
   color: #fff;
 }
 
-.practiceBtn:active {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  .practiceBtn:active {
+    transform: scale(0.97);
+  }
 }
 
 .footerHint {

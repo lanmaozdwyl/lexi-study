@@ -4,22 +4,20 @@ import { useRef, useState } from "react";
 import { CalendarDays, Download, Image as ImageIcon } from "lucide-react";
 import { officialBookMeta } from "@/lib/official-catalog";
 import { catalogBooks } from "@/lib/study-catalog";
-import { dateKey, getProgressStats, type StudyProgress } from "@/lib/study-engine";
+import { dateKey, type StudyProgress } from "@/lib/study-engine";
 import { buildActivityHeatmap, type HeatmapCell } from "@/lib/study-heatmap";
 import { downloadCanvasPng, renderCheckinPosterCanvas } from "@/lib/vocab-poster";
 import styles from "./study-heatmap.module.css";
 
 const WEEKDAY_LABELS = ["日", "一", "二", "三", "四", "五", "六"];
 
-export function StudyHeatmap({ progress }: { progress: StudyProgress }) {
+export function StudyHeatmap({ progress, now = new Date() }: { progress: StudyProgress; now?: Date }) {
   const [selectedDate, setSelectedDate] = useState("");
   const [cardUrl, setCardUrl] = useState("");
   const cardCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const now = new Date();
   const todayKey = dateKey(now);
   const heatmap = buildActivityHeatmap(progress.activity, now, 52);
-  const stats = getProgressStats(progress, now);
 
   const allCells: HeatmapCell[] = heatmap.weeks.flatMap((week) => week.cells);
   let todayCell = allCells[0];
@@ -41,10 +39,10 @@ export function StudyHeatmap({ progress }: { progress: StudyProgress }) {
 
   function buildPosterPayload() {
     return {
-      dailyDone: stats.dailyDone,
+      dailyDone: progress.activity[todayKey]?.length ?? 0,
       dailyGoal: progress.dailyGoal,
       streak: heatmap.currentStreak,
-      learnedTotal: stats.learnedIds.length,
+      learnedTotal: Object.keys(progress.words).length,
       activeDays: heatmap.totalActiveDays,
       dateLabel: todayKey,
       bookName: activeBook?.name,

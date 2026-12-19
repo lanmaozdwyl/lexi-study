@@ -1,4 +1,5 @@
 import type { StudyProgress, WordProgress } from "./study-engine.ts";
+import { reviewExclusions, type QueueDeckOption } from "./study-planner.ts";
 
 export const MEMORY_TIERS = ["fragile", "learning", "consolidating", "mastered"] as const;
 
@@ -102,8 +103,10 @@ function median(values: number[]): number {
 export function analyzeMemoryHealth(
   progress: StudyProgress,
   now: Date = new Date(),
+  deck?: QueueDeckOption,
 ): MemoryHealthReport {
-  const entries = Object.entries(progress.words);
+  const excluded = reviewExclusions(progress, deck);
+  const entries = Object.entries(progress.words).filter(([id]) => !excluded.has(id));
   const nowMs = now.getTime();
   const words: MemoryWordSnapshot[] = [];
   const buckets: Record<MemoryTierId, MemoryWordSnapshot[]> = {

@@ -142,6 +142,7 @@ try {
 
   // 3. Study Room: 5 Exercise Modes + Same-Session Wrong Re-queue + Study Enrichment
   await page.goto("/study", { waitUntil: waitMode });
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   const modeGroup = page.getByRole("radiogroup", { name: "练习题型" });
   await modeGroup.waitFor();
   for (const label of ["看句选义", "例句填空", "看中选英", "听音辨义", "极速刷词"]) {
@@ -156,16 +157,19 @@ try {
   await page.locator(".answer-option:visible").nth(3).waitFor();
 
   // Preview Zh-to-En mode
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   await modeGroup.getByRole("radio", { name: "看中选英" }).click();
   await page.getByRole("heading", { name: "选择最匹配的英文单词：" }).waitFor();
   await page.locator(".answer-option:visible").nth(3).waitFor();
 
   // Preview Listen mode
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   await modeGroup.getByRole("radio", { name: "听音辨义" }).click();
   await page.getByRole("heading", { name: "听读音，选择最匹配的中文释义：" }).waitFor();
   assert.match(await page.locator(".study-audio-btn").innerText(), /朗读发音.*听音辨义/);
 
   // Switch to Flash mode & answer wrong ("不认识") to trigger same-session re-queue + reveal enrichment
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   await modeGroup.getByRole("radio", { name: "极速刷词" }).click();
   await page.getByRole("heading", { name: "回忆这个词的含义，快速评估掌握度：" }).waitFor();
   const card1Word = (await page.locator("main h1").first().innerText()).trim();
@@ -173,6 +177,7 @@ try {
   const initialTotal = Number(initialProgressCounter.split("/")[1]?.trim() || 0);
   await page.getByRole("button", { name: /不认识/ }).click();
   await page.getByText(/10 分钟后再复习/).waitFor();
+  await page.getByText("深入学习", { exact: true }).click();
   await page.getByRole("region", { name: "词根助记与学习笔记" }).waitFor();
 
   const updatedCounter = await page.locator(".study-progress-row span").last().innerText();
@@ -182,6 +187,7 @@ try {
 
   // Switch back to context mode and advance until we hit the re-queued retry card
   await page.getByRole("button", { name: "下一题" }).click();
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   await modeGroup.getByRole("radio", { name: "看句选义" }).click();
 
   let sawRetryCard = false;

@@ -2,6 +2,7 @@ import { DEFAULT_OFFICIAL_BOOK } from "./official-catalog.ts";
 import { learnedPercent, type BookMembership } from "./book-coverage.ts";
 import { catalogBooks, catalogWords } from "./study-catalog.ts";
 import type { StudyProgress } from "./study-engine.ts";
+import { selectDeckIds, type StudyDeckSettings } from "./study-deck.ts";
 import { isFamiliarity, type Familiarity } from "./word-collection.ts";
 
 export type FamiliarityCounts = Record<Familiarity, number>;
@@ -29,7 +30,13 @@ export type BookMasteryEntry = {
  * Every metric is keyed strictly by real `word.id` so homographs stay independent
  * while shared IDs across active books are counted in each book that includes them.
  */
-export function bookMastery(progress: StudyProgress, now = new Date(), index?: BookMembership): BookMasteryEntry[] {
+export function bookMastery(
+  progress: StudyProgress,
+  now = new Date(),
+  index?: BookMembership,
+  settings?: StudyDeckSettings,
+): BookMasteryEntry[] {
+  const excluded = new Set(settings?.excludedWordIds);
   const visibleIds = new Set(catalogWords(progress, false).map((word) => word.id));
   const rawBooks = catalogBooks(progress, false);
   const activeId = rawBooks.some((b) => b.id === progress.activeWordbook)
@@ -44,11 +51,12 @@ export function bookMastery(progress: StudyProgress, now = new Date(), index?: B
     for (const id of ids) {
       membershipCount.set(id, (membershipCount.get(id) ?? 0) + 1);
     }
-    return { book, ids };
+    const { kept } = selectDeckIds(ids, book.id, settings, index);
+    return { book, ids: kept, rawIds: ids };
   });
 
   const dueCutoff = now.getTime();
-  return uniqueBookWords.map(({ book, ids }) => {
+  return uniqueBookWords.map(({ book, ids, rawIds }) => {
     const learnedIds: string[] = [];
     const unseenIds: string[] = [];
     const mistakenIds: string[] = [];
@@ -57,15 +65,16 @@ export function bookMastery(progress: StudyProgress, now = new Date(), index?: B
     const sharedIds: string[] = [];
     const familiarity: FamiliarityCounts = { known: 0, unsure: 0, unknown: 0, unmarked: 0 };
 
-    for (const id of ids) {
+    // A lower-tier word can still be scheduled even when absent from the new-word deck.
+    for (const id of rawIds) {
       const record = progress.words[id];
-      if (record) {
-        learnedIds.push(id);
-        if (record.mistaken) mistakenIds.push(id);
-        if (Date.parse(record.dueAt) <= dueCutoff) dueIds.push(id);
-      } else {
-        unseenIds.push(id);
-      }
+      if (!record || excluded.has(id)) continue;
+      if (record.mistaken) mistakenIds.push(id);
+      if (Date.parse(record.dueAt) <= dueCutoff) dueIds.push(id);
+    }
+    for (const id of ids) {
+      if (progress.words[id]) learnedIds.push(id);
+      else unseenIds.push(id);
 
       const collection = progress.wordCollection?.[id];
       if (collection?.favorite?.value) favoriteIds.push(id);

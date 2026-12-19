@@ -26,8 +26,8 @@ try {
     await route.continue();
   });
   await page.goto("/app", {waitUntil:"domcontentloaded"});
-  await page.locator(".welcome-actions a").waitFor();
-  assert.equal(await page.locator(".welcome-actions a").getAttribute("href"), "/study");
+  await page.locator(".dashboard-page a.button-primary").waitFor();
+  assert.equal(await page.locator(".dashboard-page a.button-primary").getAttribute("href"), "/study");
   unblock();
 
   let lookupAttempts = 0, disconnected = true;

@@ -5,6 +5,9 @@ import { useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ChartColumn, ChevronLeft, ChevronRight } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import type { StudyProgress } from "@/lib/study-engine";
+import { isOfficialBookId } from "@/lib/official-catalog";
+import { useBookMembership } from "@/lib/use-book-membership";
+import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { useStoredProgress } from "@/lib/study-progress";
 import { currentStudyReport, reportHistory } from "@/lib/study-reports";
 import { WeeklyBooks } from "./weekly-books";
@@ -66,6 +69,12 @@ function DateInput({ history: { key, today }, select }: Selection) {
 
 function Report({ signedIn, pending }: { signedIn: boolean; pending: number }) {
   const progress = useStoredProgress();
+  const membership = useBookMembership(isOfficialBookId(progress.activeWordbook));
+  const deck = {
+    settings: useStudyDeckSettings(),
+    membership: membership.index,
+    membershipPending: !membership.index && !membership.error,
+  };
   const [selected, setSelected] = useState("");
   const now = new Date();
   const history = reportHistory(progress, now, selected);
@@ -93,11 +102,11 @@ function Report({ signedIn, pending }: { signedIn: boolean; pending: number }) {
         <details className={styles.source}>
           <summary>日期与统计说明</summary>
           <p>今天按本机时区（{Intl.DateTimeFormat().resolvedOptions().timeZone}）确定。历史沿用答题设备当时的本地日期，换时区后不重新分配。</p>
-          <p>日、周报告汇总选择题的练习记录，含归档词。多本词书共用一条记录时只计一次，同形不同语境的独立词条分开计。跨日再练指在这一周至少两天练过的词。</p>
+          <p>日、周报告汇总选择题的练习记录，含归档和手动移出的词。多本词书共用一条记录时只计一次，同形不同语境的独立词条分开计。跨日再练指在这一周至少两天练过的词。</p>
           <p>每日只保存练过哪些词，无法据此还原当天的答题次数、正确率、时长、过去的自评或目标完成率。首次有记录指在现有日期中最早出现，实际学习可能更早。</p>
         </details>
       </div>
-      <ReviewAdvice report={currentStudyReport(progress, now)} signedIn={signedIn} />
+      <ReviewAdvice report={currentStudyReport(progress, now, deck)} signedIn={signedIn} />
     </div>
   </div>;
 }

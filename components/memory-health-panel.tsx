@@ -17,6 +17,7 @@ import {
 } from "@/lib/retention-target";
 import type { WordItem } from "@/lib/study-data";
 import type { StudyProgress } from "@/lib/study-engine";
+import type { QueueDeckOption } from "@/lib/study-planner";
 import styles from "./memory-health-panel.module.css";
 
 const MAX_WORD_CHIPS = 24;
@@ -44,9 +45,11 @@ type Props = {
   progress: StudyProgress;
   now: Date;
   words: ReadonlyMap<string, WordItem>;
+  deck: QueueDeckOption;
+  action: { href: string; label: string };
 };
 
-export function MemoryHealthPanel({ progress, now, words }: Props) {
+export function MemoryHealthPanel({ progress, now, words, deck, action }: Props) {
   const retentionTarget = useSyncExternalStore(
     subscribeRetentionTarget,
     readRetentionTarget,
@@ -54,7 +57,7 @@ export function MemoryHealthPanel({ progress, now, words }: Props) {
   );
   const [selectedTier, setSelectedTier] = useState<MemoryTierId | null>(null);
 
-  const report = analyzeMemoryHealth(progress, now);
+  const report = analyzeMemoryHealth(progress, now, deck);
   const byId = new Map(report.words.map((item) => [item.id, item]));
   const preset =
     RETENTION_PRESETS.find((item) => item.id === retentionTarget) ?? RETENTION_PRESETS[1];
@@ -84,13 +87,13 @@ export function MemoryHealthPanel({ progress, now, words }: Props) {
       ? "/study?mode=mistakes"
       : report.overdueCount > 0
         ? "/study?mode=review-all"
-        : "/study";
+        : action.href;
   const rescueLabel =
     report.mistakenCount > 0
       ? "去巩固错词"
       : report.overdueCount > 0
         ? "去复习到期词"
-        : "开始学习";
+        : action.label;
 
   return (
     <section

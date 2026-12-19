@@ -73,7 +73,9 @@ try {
   assert.equal(await question.getByText(/natural light/).count(),0);
   assert.equal(await page.evaluate(()=>localStorage.getItem("lexi-study-progress-v2")),original);
   await question.locator(".answer-option").filter({hasText:"天然的"}).click();
-  await question.locator(".feedback-good").getByText("natural light",{exact:true}).waitFor();
+  await question.locator(".feedback-good").waitFor();
+  await question.getByText("深入学习",{exact:true}).click();
+  await question.getByText("natural light",{exact:true}).first().waitFor();
   await fit(320,670);
   assert.deepEqual(faults,[]);
   console.log("PASS corrected bilingual search and word details, spoken collocation, post-answer hint, dark phone and guest isolation");

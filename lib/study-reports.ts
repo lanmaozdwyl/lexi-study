@@ -2,7 +2,7 @@ import { spellingTotals } from "./spelling-progress.ts";
 import { catalogWords } from "./study-catalog.ts";
 import { dateKey, type StudyProgress } from "./study-engine.ts";
 import { reviewPlan, studyAction, studyHistory } from "./study-insights.ts";
-import { newWordsOn } from "./study-planner.ts";
+import { newWordsOn, reviewExclusions, type QueueDeckOption } from "./study-planner.ts";
 
 // Activity keys already belong to the answering device's calendar. Parsing them
 // as UTC or moving by elapsed hours would shift some days across midnight.
@@ -79,8 +79,9 @@ export function reportHistory(progress: StudyProgress, now: Date, selected = "")
   };
 }
 
-export function currentStudyReport(progress: StudyProgress, now: Date) {
-  const plan = reviewPlan(progress, now);
+export function currentStudyReport(progress: StudyProgress, now: Date, deck?: QueueDeckOption) {
+  const plan = reviewPlan(progress, now, deck);
+  const excluded = reviewExclusions(progress, deck);
   const visible = catalogWords(progress, false);
   const ratings = { known: 0, unsure: 0, unknown: 0, unmarked: 0 };
   let favorites = 0;
@@ -90,7 +91,7 @@ export function currentStudyReport(progress: StudyProgress, now: Date) {
     const entry = progress.wordCollection?.[id];
     if (entry?.favorite?.value) favorites++;
     ratings[entry?.familiarity?.value ?? "unmarked"]++;
-    if (progress.words[id]?.mistaken) mistakes++;
+    if (progress.words[id]?.mistaken && !excluded.has(id)) mistakes++;
     const spelling = progress.spelling?.words[id];
     if (spelling && spelling.lastOutcome !== "correct") missed++;
   }
@@ -126,7 +127,15 @@ export function currentStudyReport(progress: StudyProgress, now: Date) {
       title: "回顾收藏", reason: "你收藏了 " + favorites + " 个词。打开生词本，挑一个词重练，更新熟悉程度。",
       href: "/collection", label: "打开生词本",
     };
-    const action = studyAction(progress, now);
+    const action = studyAction(progress, now, deck);
+    if (action.pending) return {
+      title: "准备学习计划", reason: "打开学习室后会按当前词书和学习设置出题。",
+      href: action.href, label: "打开学习室",
+    };
+    if (action.href === "/study?mode=extra") return {
+      title: "加练新词", reason: "今天的目标已完成，还可以加练 " + action.nextQueue.length + " 个新词。",
+      href: action.href, label: action.label,
+    };
     if (action.queue.length) return {
       title: "做一组语境练习", reason: "现在没有到期词。按今天的计划，还可以练 " + action.queue.length + " 个新词。",
       href: action.href, label: action.label,

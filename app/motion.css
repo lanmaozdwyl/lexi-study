@@ -1,9 +1,27 @@
 :root {
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring-snappy: cubic-bezier(0.22, 1.22, 0.36, 1);
+  --ease-spring-gentle: cubic-bezier(0.22, 1.12, 0.36, 1);
   --shadow-sm: 0 2px 8px rgba(18, 36, 26, 0.05);
   --shadow-md: 0 10px 28px rgba(18, 36, 26, 0.07);
   --shadow-lg: 0 20px 50px rgba(18, 36, 26, 0.11);
+
+  /* Keep shared animation names in this global stylesheet. Literal names in
+     *.module.css are scoped to the module, unlike the keyframes below. */
+  --motion-fade-up: lexi-fade-up;
+  --motion-card-in: lexi-card-spring;
+  --motion-popover-in: lexi-popover-in;
+  --motion-popover-out: lexi-popover-out;
+  --motion-book-float: lexi-book-float;
+  --motion-book-swap: lexi-book-swap;
+  --motion-drawer-in: lexi-drawer-in;
+  --motion-drawer-out: lexi-drawer-out;
+  --motion-companion-bob: lexi-companion-bob;
+  --motion-float: lexi-float;
+  --motion-bar-rise: lexi-bar-rise;
+  --motion-line-reveal: lexi-line-reveal;
+  --motion-curve-draw: lexi-curve-draw;
 }
 
 /* GPU-composited keyframes */
@@ -70,12 +88,18 @@
 @keyframes lexi-popover-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.97);
+    translate: 0 5px;
+    scale: 0.98;
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    translate: 0 0;
+    scale: 1;
   }
+}
+
+@keyframes lexi-popover-out {
+  to { opacity: 0; translate: 0 5px; scale: 0.98; }
 }
 
 @keyframes lexi-sheen {
@@ -89,10 +113,10 @@
 
 @keyframes lexi-book-float {
   0%, 100% {
-    transform: rotateY(-11deg) rotateX(2deg) translateY(0);
+    translate: 0 0;
   }
   50% {
-    transform: rotateY(-7deg) rotateX(3deg) translateY(-6px);
+    translate: 0 -4px;
   }
 }
 
@@ -107,13 +131,22 @@
   }
 }
 
+@keyframes lexi-drawer-out {
+  to { opacity: 0; transform: translateX(-24px); }
+}
+
 @keyframes lexi-companion-bob {
   0%, 100% {
-    transform: translateY(0);
+    translate: 0 0;
   }
   50% {
-    transform: translateY(-4px);
+    translate: 0 -2px;
   }
+}
+
+@keyframes lexi-line-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
 @keyframes lexi-curve-draw {
@@ -147,6 +180,50 @@
   }
 }
 
+@keyframes lexi-book-swap {
+  0% {
+    opacity: 0.4;
+    rotate: y -16deg;
+    scale: 0.93;
+  }
+  100% {
+    opacity: 1;
+    rotate: y 0deg;
+    scale: 1;
+  }
+}
+
+@keyframes lexi-card-spring {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lexi-spring-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes lexi-ring-bloom {
+  0% {
+    box-shadow: 0 0 0 0 rgba(28, 107, 77, 0.34);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(28, 107, 77, 0);
+  }
+}
+
 /* Staggered entrance helpers */
 .lexi-enter {
   animation: lexi-fade-up 420ms var(--ease-out-expo) both;
@@ -169,19 +246,31 @@
 }
 
 /* Interactive polish */
-.button:active:not(:disabled),
-.answer-option:active:not(:disabled),
-.quick-rating-btn:active:not(:disabled),
-.study-tool-pill:active:not(:disabled) {
-  transform: scale(0.985);
+@media (prefers-reduced-motion: no-preference) {
+  .button:active:not(:disabled),
+  .answer-option:active:not(:disabled),
+  .quick-rating-btn:active:not(:disabled),
+  .study-tool-pill:active:not(:disabled) {
+    transform: scale(0.985);
+  }
 }
 
 .question-card {
-  animation: lexi-card-in 300ms var(--ease-out-expo) both;
+  animation: lexi-card-in 210ms var(--ease-out-expo) backwards;
 }
 
-.answer-option.answer-correct {
-  animation: lexi-pop-in 240ms var(--ease-spring) both;
+.answer-option {
+  transition: transform 180ms var(--ease-spring-snappy), border-color 160ms ease, background-color 160ms ease, box-shadow 180ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .answer-option:hover:not(:disabled) {
+    transform: translateX(2px);
+  }
+}
+
+.question-card:has(.feedback-good) .answer-option.answer-correct {
+  animation: lexi-ring-bloom 300ms var(--ease-out-expo) backwards;
 }
 
 .answer-option.answer-correct .answer-check {
@@ -189,11 +278,11 @@
 }
 
 .answer-option.answer-wrong {
-  animation: lexi-shake 280ms ease both;
+  animation: lexi-shake 230ms ease backwards;
 }
 
 .feedback-box {
-  animation: lexi-fade-up 240ms var(--ease-out-expo) both;
+  animation: lexi-fade-up 240ms var(--ease-out-expo) backwards;
 }
 
 .study-progress-track span,
@@ -211,7 +300,7 @@
   transition: transform 220ms var(--ease-out-expo), box-shadow 220ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .library-card:hover,
   .mini-book-card:hover,
   .stat-card:hover,
@@ -234,7 +323,7 @@
   transition: transform 420ms var(--ease-out-expo), opacity 420ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .book-feature:hover .book-shine {
     transform: translate(-8px, 8px) scale(1.12);
     opacity: 0.95;
@@ -274,7 +363,8 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  dialog::backdrop {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;

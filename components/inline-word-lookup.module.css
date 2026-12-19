@@ -49,7 +49,7 @@
   box-shadow: var(--shadow-md, 0 8px 20px rgba(24, 52, 36, 0.08));
   display: grid;
   gap: 8px;
-  animation: lexi-popover-in 180ms var(--ease-out-expo) both;
+  animation: var(--motion-popover-in) 180ms var(--ease-out-expo) backwards;
 }
 
 .cardTop {
@@ -106,8 +106,10 @@
   color: #1c6b4d;
 }
 
-.closeBtn:active {
-  transform: scale(0.96);
+@media (prefers-reduced-motion: no-preference) {
+  .closeBtn:active {
+    transform: scale(0.96);
+  }
 }
 
 .meaning {
@@ -160,8 +162,10 @@
   background: #f1f7f3;
 }
 
-.speakBtn:active {
-  transform: scale(0.98);
+@media (prefers-reduced-motion: no-preference) {
+  .speakBtn:active {
+    transform: scale(0.98);
+  }
 }
 
 .detailLink {

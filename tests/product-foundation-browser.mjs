@@ -186,16 +186,18 @@ try {
   const audioBtn = page.locator(".study-audio-btn");
   await audioBtn.waitFor();
   assert.match(await audioBtn.innerText(), /朗读发音/);
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   const accentBtn = page.getByRole("button", { name: "切换英美发音" });
   const initialAccent = await accentBtn.innerText();
   await accentBtn.click();
   const toggledAccent = await accentBtn.innerText();
   assert.notEqual(toggledAccent, initialAccent, "accent button should toggle 美式/英式");
   await page.getByRole("checkbox", { name: /自动发音/ }).waitFor();
+  await page.getByRole("button", { name: "关闭学习设置" }).click();
   await audioBtn.click();
 
   // Inline sentence word lookup + Escape dismiss
-  await page.getByText("点击句中任意英文单词可即时查释义与发音").waitFor();
+  await page.getByText("点词查义").waitFor();
   const currentWord = (await heading.innerText()).trim().toLowerCase();
   const clickedToken = await page.locator('.question-card p[lang="en"] button').evaluateAll((buttons, target) => {
     for (const btn of buttons) {

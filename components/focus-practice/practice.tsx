@@ -8,6 +8,7 @@ import { useAccountSync } from "@/lib/account-sync";
 import { isOfficialBookId } from "@/lib/official-catalog";
 import { useOfficialBook } from "@/lib/official-books-client";
 import { useStoredProgress } from "@/lib/study-progress";
+import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import {
   MAX_ROUND_SIZE, practiceCatalog, prepareCards, roundSize, scopeLabels, startRound,
   type PracticeMode, type PracticeScope,
@@ -51,8 +52,9 @@ function Practice({ ownerId, initialScope, initialBook }: {
   const [scope, setScope] = useState<PracticeScope>(initialScope);
   const [mode, setMode] = useState<PracticeMode>("text");
   const [count, setCount] = useState("10");
-  const [archived, setArchived] = useState(false);
-  const catalog = practiceCatalog(progress, bookId);
+  const [notice, setNotice] = useState("");
+  const settings = useStudyDeckSettings();
+  const catalog = practiceCatalog(progress, bookId, { settings });
   const bookIds = catalog.books.map(book => book.id);
   const session = usePracticeSession(bookIds);
 
@@ -62,9 +64,10 @@ function Practice({ ownerId, initialScope, initialBook }: {
 
   // Reset during render so neither options nor revealed results can flash
   // after an archive. Changing a favorite or rating does not change the round.
-  if (session.invalidated) {
+  if (session.invalidated || (scope === "mistaken" &&
+    session.initial?.questions.some(q => settings.excludedWordIds.includes(q.word.id)))) {
     session.end();
-    setArchived(true);
+    setNotice(session.invalidated ? "词书已归档或移除，本轮已结束。请重新选词。" : "本轮有错词被手动移出，请重新选词。");
     if (!bookIds.includes(bookId)) setBookId("");
     return null;
   }
@@ -83,7 +86,7 @@ function Practice({ ownerId, initialScope, initialBook }: {
   function begin() {
     if (!actual) return;
     const cards = prepareCards(catalog.visible, targets, Math.random);
-    setArchived(false);
+    setNotice("");
     session.start(startRound(cards, mode, actual));
   }
 
@@ -95,7 +98,7 @@ function Practice({ ownerId, initialScope, initialBook }: {
       </div>
       <Link href="/collection"><ArrowLeft size={16} aria-hidden />生词本</Link>
     </div>
-    {archived && <p role="status" className={styles.notice}>词书已归档或移除，本轮已结束。请重新选词。</p>}
+    {notice && <p role="status" className={styles.notice}>{notice}</p>}
     <div className={styles.setup}>
       <section className={styles.settings} aria-label="练习设置">
         <label className={styles.field}>词书

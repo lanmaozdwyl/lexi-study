@@ -238,50 +238,63 @@ export function classifyWordDifficultyBand(
   return pos < 0.34 ? 1 : pos < 0.68 ? 2 : 3;
 }
 
+/** Use the same selection for the ordered queue and for ID-only book statistics. */
+function selectDeck<T>(
+  entries: readonly T[],
+  idOf: (entry: T) => string,
+  bookId: string,
+  settings?: StudyDeckSettings,
+  membership?: BookMembership,
+) {
+  const excluded = new Set(settings?.excludedWordIds);
+  let effectiveFloor = settings && membership ? resolveEffectiveSkipFloor(bookId, settings.skipFloor) : null;
+  const mask = effectiveFloor ? lowerTierMaskFor(effectiveFloor) : 0;
+  let manuallyExcluded = 0;
+  let hasAdvancedWords = false;
+  const kept: T[] = [];
+  for (const entry of entries) {
+    const id = idOf(entry);
+    const easy = mask !== 0 && ((membership?.words.get(id)?.mask ?? 0) & mask) !== 0;
+    if (!easy) hasAdvancedWords = true;
+    if (excluded.has(id)) manuallyExcluded++;
+    else if (!easy) kept.push(entry);
+  }
+  // Fall back only when the floor alone would empty the book. Manually removing
+  // the last advanced word must not silently reintroduce all the easy words.
+  if (effectiveFloor && !hasAdvancedWords) {
+    effectiveFloor = null;
+    for (const entry of entries) if (!excluded.has(idOf(entry))) kept.push(entry);
+  }
+  const summary: BookDeckSummary = {
+    total: entries.length,
+    effective: kept.length,
+    skippedEasy: entries.length - manuallyExcluded - kept.length,
+    manuallyExcluded,
+    effectiveFloor,
+  };
+  return { kept, summary };
+}
+
+export function selectDeckIds(
+  ids: readonly string[],
+  bookId: string,
+  settings?: StudyDeckSettings,
+  membership?: BookMembership,
+) {
+  return selectDeck(ids, id => id, bookId, settings, membership);
+}
+
 export function filterAndOrderDeckWords<T extends WordItem>(
   words: readonly T[],
   bookId: string,
   settings: StudyDeckSettings,
   membership?: BookMembership,
 ): DeckFilterResult<T> {
-  const excludedSet = new Set(settings.excludedWordIds);
-  let excludedCount = 0;
-  const nonExcluded: { word: T; originalIndex: number }[] = [];
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i];
-    if (excludedSet.has(word.id)) {
-      excludedCount++;
-    } else {
-      nonExcluded.push({ word, originalIndex: i });
-    }
-  }
-
-  let effectiveFloor = resolveEffectiveSkipFloor(bookId, settings.skipFloor);
-  let filteredByFloorCount = 0;
-  let kept = nonExcluded;
-
-  if (effectiveFloor && membership) {
-    const floorMask = lowerTierMaskFor(effectiveFloor);
-    if (floorMask > 0) {
-      const nextKept: { word: T; originalIndex: number }[] = [];
-      let skipped = 0;
-      for (const entry of nonExcluded) {
-        const mask = membership.words.get(entry.word.id)?.mask ?? 0;
-        if ((mask & floorMask) !== 0) {
-          skipped++;
-        } else {
-          nextKept.push(entry);
-        }
-      }
-      if (nextKept.length > 0) {
-        kept = nextKept;
-        filteredByFloorCount = skipped;
-      } else {
-        filteredByFloorCount = 0;
-        effectiveFloor = null;
-      }
-    }
-  }
+  const { kept, summary } = selectDeck(
+    words.map((word, originalIndex) => ({ word, originalIndex })),
+    entry => entry.word.id, bookId, settings, membership,
+  );
+  const { manuallyExcluded: excludedCount, skippedEasy: filteredByFloorCount, effectiveFloor } = summary;
 
   const total = Math.max(1, words.length);
   const bandByWordId = new Map<string, DifficultyBand>();
@@ -347,49 +360,10 @@ export function summarizeBookWithDeck(
   settings: StudyDeckSettings,
   membership?: BookMembership,
 ): BookDeckSummary {
-  const effectiveFloor = resolveEffectiveSkipFloor(bookId, settings.skipFloor);
-  const ids = isOfficialBookId(bookId) ? membership?.byBook.get(bookId) : undefined;
-  if (!ids) {
-    return {
-      total: totalWords,
-      effective: totalWords,
-      skippedEasy: 0,
-      manuallyExcluded: 0,
-      effectiveFloor,
-    };
-  }
-  const excludedSet = new Set(settings.excludedWordIds);
-  const floorMask = effectiveFloor ? lowerTierMaskFor(effectiveFloor) : 0;
-  let manuallyExcluded = 0;
-  let skippedEasy = 0;
-  let kept = 0;
-  for (const id of ids) {
-    if (excludedSet.has(id)) {
-      manuallyExcluded++;
-      continue;
-    }
-    if (floorMask > 0 && ((membership?.words.get(id)?.mask ?? 0) & floorMask) !== 0) {
-      skippedEasy++;
-      continue;
-    }
-    kept++;
-  }
-  if (kept === 0 && ids.length > manuallyExcluded) {
-    return {
-      total: ids.length,
-      effective: ids.length - manuallyExcluded,
-      skippedEasy: 0,
-      manuallyExcluded,
-      effectiveFloor: null,
-    };
-  }
-  return {
-    total: ids.length,
-    effective: kept,
-    skippedEasy,
-    manuallyExcluded,
-    effectiveFloor,
-  };
+  const ids = membership?.byBook.get(bookId);
+  return ids
+    ? selectDeckIds(ids, bookId, settings, membership).summary
+    : { total: totalWords, effective: totalWords, skippedEasy: 0, manuallyExcluded: 0, effectiveFloor: null };
 }
 
 /* Cached client persistence for useSyncExternalStore referential stability */
@@ -473,10 +447,13 @@ export function restoreExcludedWord(wordId: string): StudyDeckSettings {
   });
 }
 
-export function restoreAllExcludedWords(): StudyDeckSettings {
+/** With a book scope restore only its IDs. Shared IDs resume in every book. */
+export function restoreAllExcludedWords(bookExcludedIds?: readonly string[]): StudyDeckSettings {
   const current = readStudyDeckSettings();
-  if (!current.excludedWordIds.length) return current;
-  return writeStudyDeckSettings({ ...current, excludedWordIds: [] });
+  const scope = bookExcludedIds && new Set(bookExcludedIds);
+  const excludedWordIds = scope ? current.excludedWordIds.filter(id => !scope.has(id)) : [];
+  if (excludedWordIds.length === current.excludedWordIds.length) return current;
+  return writeStudyDeckSettings({ ...current, excludedWordIds });
 }
 
 export function subscribeStudyDeck(listener: () => void): () => void {

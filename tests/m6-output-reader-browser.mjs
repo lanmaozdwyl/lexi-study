@@ -91,6 +91,7 @@ try {
   // PART 1 (P1): Study Room Output Loop (/study)
   // ==========================================================
   await page.goto("/study", { waitUntil: waitMode });
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   const modeGroup = page.getByRole("radiogroup", { name: "练习题型" });
   await modeGroup.waitFor();
   for (const label of ["看句选义", "例句填空", "看中选英", "听音辨义", "极速刷词", "拼写填空"]) {
@@ -109,6 +110,8 @@ try {
   await retentionBtn.click();
   assert.match(await retentionBtn.innerText(), /90%/);
 
+  await page.getByRole("button", { name: "关闭学习设置" }).click();
+
   // Test one-click example sentence speech synthesis
   const sentenceSpeakBtn = page.getByRole("button", { name: "朗读例句" });
   await sentenceSpeakBtn.waitFor();
@@ -117,6 +120,7 @@ try {
   assert.ok(spokenCount >= 1, "Expected sentence speech synthesis to be invoked");
 
   // Switch to 6th mode: 拼写填空
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   await modeGroup.getByRole("radio", { name: "拼写填空" }).click();
   const spellInput = page.getByLabel("输入目标英文单词");
   await spellInput.waitFor();
@@ -137,6 +141,7 @@ try {
     await page.getByRole("button", { name: "下一题" }).click();
 
     // Test combo counter (>= 2 consecutive right answers using "太简单")
+    await page.getByRole("button", { name: "学习设置", exact: true }).click();
     await modeGroup.getByRole("radio", { name: "看句选义" }).click();
     await page.getByRole("button", { name: /太简单/ }).click();
     await page.getByRole("button", { name: "下一题" }).click();

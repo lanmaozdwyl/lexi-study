@@ -123,7 +123,7 @@ function Book({ bookId }: { bookId: string }) {
   }
 
   const meta = officialBookMeta(bookId);
-  const stats = getBookStats(progress, bookId, membership.index);
+  const stats = getBookStats(progress, bookId, membership.index, deckSettings);
   const totalWords = Math.max(stats.wordCount, bookTotalCount(bookId, progress));
   const topics = bookTopics(deckResult.words);
   const stateFiltered = filterBookWords(deckResult.words, progress.words, now, selection);
@@ -163,15 +163,15 @@ function Book({ bookId }: { bookId: string }) {
   return (
     <div className="book-detail-page">
       <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回分阶段词书</Link>
-      <section className="panel detail-hero">
-        <div className={deckStyles.coverSlot} style={{ borderRadius: "14px", minWidth: "160px" }}>
+      <section className={`panel detail-hero ${deckStyles.hero}`} aria-label="词书概况">
+        <div className={deckStyles.coverSlot}>
           <BookCover3D
             bookId={book.id}
             name={book.name}
             tint={book.tint}
             wordCount={totalWords}
             mark={book.mark}
-            size="lg"
+            size="md"
             floating
           />
         </div>
@@ -183,27 +183,28 @@ function Book({ bookId }: { bookId: string }) {
               </span>
             </div>
           )}
-          <span className="section-kicker">
-            {archived ? "已归档 · 进度保留" : custom ? "我的自定义词书" : meta?.subtitle ?? "官方阶段词书"}
-          </span>
+          {custom && <span className="section-kicker">{archived ? "已归档 · 进度保留" : "我的自建词书"}</span>}
           <h1>{book.name}</h1>
-          <p>{book.subtitle}</p>
+          {custom && <p>{book.subtitle}</p>}
           <div className="detail-summary">
             <span><strong>{formatCount(totalWords)}</strong> 全量词条</span>
             <span>
-              <strong>{words.length ? formatCount(deckResult.words.length) : "—"}</strong>{" "}
-              精简后可学
+              <strong>{stats.pending ? "—" : formatCount(stats.effective)}</strong>{" "}
+              当前可学
             </span>
             <span><strong>{stats.pending ? "—" : stats.percent + "%"}</strong> 学习进度</span>
+            {meta && <span>{formatCount(meta.exampleCount)} 词配例句</span>}
           </div>
           {deckResult.filteredByFloorCount > 0 && (
             <p className={deckStyles.prunedHint}>
-              已自动精简 {formatCount(deckResult.filteredByFloorCount)} 个{floorShortLabel(deckResult.effectiveFloor)}简单基础词，直接专注核心新词。
+              已自动精简 {formatCount(deckResult.filteredByFloorCount)} 个{floorShortLabel(deckResult.effectiveFloor)}基础词
             </p>
           )}
           <div className="progress-track"><span style={{ width: `${stats.percent}%` }} /></div>
+        </div>
+        {(!archived || custom) && (
           <div className="detail-actions">
-            {!archived && (
+            {!archived && stats.effective > 0 && (
               <Link href="/study" className="button button-primary" onClick={() => setActiveWordbook(bookId)}>
                 {progress.activeWordbook === bookId ? "继续学习" : "设为当前词书并学习"}
                 <ArrowRight size={15} />
@@ -225,7 +226,7 @@ function Book({ bookId }: { bookId: string }) {
               </button>
             )}
           </div>
-        </div>
+        )}
       </section>
 
       {custom && (
@@ -272,7 +273,6 @@ function Book({ bookId }: { bookId: string }) {
       <section className="panel detail-vocabulary" aria-label="词条与例句">
         <div className={`panel-heading ${filters.heading}`}>
           <div>
-            <span className="section-kicker">分级乱序 · 过滤简单词</span>
             <h2>词条与例句</h2>
           </div>
           <span role="status" className="soft-chip">
@@ -285,7 +285,15 @@ function Book({ bookId }: { bookId: string }) {
         </div>
 
         <div className={deckStyles.panel} style={{ marginBottom: "12px" }}>
-          <div className={deckStyles.row}>
+          {membership.error && (
+            <div role="status">
+              词书索引暂不可用，暂按未精简的词表显示。
+              <button type="button" className="button button-soft" onClick={membership.retry}>重新加载索引</button>
+            </div>
+          )}
+          <details className={deckStyles.preferences}>
+            <summary>背诵设置 · {ORDER_MODE_OPTIONS.find(opt => opt.id === deckSettings.orderMode)?.shortLabel}</summary>
+            <p className={deckStyles.hint}>背诵顺序和自动精简设置对全部词书生效。</p>
             <div className={deckStyles.controls}>
               <div className={deckStyles.segmented} role="group" aria-label="词书排序模式">
                 {ORDER_MODE_OPTIONS.map((opt) => (
@@ -321,6 +329,8 @@ function Book({ bookId }: { bookId: string }) {
                 <Shuffle size={14} aria-hidden />重新洗牌
               </button>
             </div>
+          </details>
+          <div className={deckStyles.row}>
             <div className={deckStyles.segmented} role="group" aria-label="按难度分层筛选">
               <button
                 type="button"
@@ -346,7 +356,8 @@ function Book({ bookId }: { bookId: string }) {
 
           {bookExcludedIds.length > 0 && (
             <details className={deckStyles.excludedBox}>
-              <summary>已手动移出 {bookExcludedIds.length} 个简单词（点击查看或恢复）</summary>
+              <summary>本书已移出 {bookExcludedIds.length} 词，查看或恢复</summary>
+              <p>恢复后，其他词书中共用的同一词条也会恢复。自动精简规则仍然有效。</p>
               <div className={deckStyles.excludedChips}>
                 {bookExcludedIds.map((id) => {
                   const w = wordsById.get(id);
@@ -365,9 +376,9 @@ function Book({ bookId }: { bookId: string }) {
                 <button
                   type="button"
                   className={deckStyles.restoreChip}
-                  onClick={() => restoreAllExcludedWords()}
+                  onClick={() => restoreAllExcludedWords(bookExcludedIds)}
                 >
-                  全部恢复
+                  恢复本书全部移出词
                 </button>
               </div>
             </details>
@@ -432,7 +443,7 @@ function Book({ bookId }: { bookId: string }) {
             {topic !== null && <strong>当前单元：{topic || "（未分组）"}。 </strong>}
             {custom
               ? "导出词表仍包含全书词条。"
-              : "点击任意词条右上角「太简单·移出」即可跳过该词，不再出现在后续新词队列中。"}
+              : "选择「太简单 · 移出」可暂停这个词的学习和复习，记录会保留。"}
           </p>
         </div>
 
@@ -517,8 +528,11 @@ function Book({ bookId }: { bookId: string }) {
             {!visible.length && (
               <div className="empty-search">
                 <Search size={20} />
-                <strong>没有找到匹配词条</strong>
-                <span>请调整关键词、难度分层或学习状态，也可以清除筛选。</span>
+                {stats.effective ? (
+                  <><strong>没有找到匹配词条</strong><span>请调整关键词、难度分层或学习状态，也可以清除筛选。</span></>
+                ) : (
+                  <><strong>本书暂无可学词条</strong><span>可以在上方恢复移出词，或调整自动精简设置。</span></>
+                )}
               </div>
             )}
             {visible.length > limit && (

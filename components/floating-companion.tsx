@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUp, Lock, MessageCircle, Sparkles, Unlock, X } from "lucide-react";
 import { isByokConfigured, readByokConfig, subscribeByokConfig } from "@/lib/byok-ai";
 import { answerCompanionQuestion, type CompanionMessage } from "@/lib/companion-ask";
@@ -12,24 +13,39 @@ import {
   useCompanionContext,
   useCompanionState,
 } from "@/lib/companion-personas";
+import type { StudySlot } from "./companion-slot";
 import { StudyCompanion } from "./study-companion";
+import { useMotionDialog } from "./use-motion-dialog";
 import styles from "./floating-companion.module.css";
 
 const QUICK_CHIPS = ["怎么记词根", "常用搭配", "看更多例句", "易混词辨析"] as const;
-const subscribe = () => () => {};
+const MOBILE_QUERY = "(max-width: 820px)";
+
+function subscribeMobile(notify: () => void) {
+  const media = window.matchMedia(MOBILE_QUERY);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
+const isMobile = () => window.matchMedia(MOBILE_QUERY).matches;
 
 function clampPosition(x: number, y: number): { x: number; y: number } {
   if (typeof window === "undefined") return { x, y };
   const maxX = Math.max(12, window.innerWidth - 76);
-  const maxY = Math.max(12, window.innerHeight - 104);
+  const maxY = Math.max(12, window.innerHeight - 76);
   return {
     x: Math.min(maxX, Math.max(12, Math.round(x))),
     y: Math.min(maxY, Math.max(12, Math.round(y))),
   };
 }
 
-export function FloatingCompanion() {
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+export function FloatingCompanion({ studySlot, mobileSlot }: {
+  studySlot: StudySlot | null;
+  mobileSlot: HTMLDivElement | null;
+}) {
+  const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => undefined);
+  const slot = studySlot?.element ?? (mobile ? mobileSlot : null);
+  const mood = studySlot?.mood ?? "idle";
   const state = useCompanionState();
   const context = useCompanionContext();
   const aiReady = useSyncExternalStore(
@@ -38,6 +54,7 @@ export function FloatingCompanion() {
     () => false,
   );
   const [open, setOpen] = useState(false);
+  const { dialogProps, dismiss } = useMotionDialog(open, () => setOpen(false));
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<CompanionMessage[]>([]);
@@ -49,30 +66,21 @@ export function FloatingCompanion() {
   const msgSeqRef = useRef(0);
 
   useEffect(() => {
-    if (open) {
-      window.setTimeout(() => inputRef.current?.focus(), 60);
-    }
+    if (open && window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
   }, [open]);
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, loading]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+    const latest = el?.lastElementChild;
+    if (el && latest instanceof HTMLElement) {
+      // A long answer should open at its first line on narrow screens.
+      el.scrollTop = Math.max(0, latest.offsetTop - 8);
+    }
+  }, [messages, loading, open]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  if (!ready) return null;
+  if (mobile === undefined || (mobile && !slot)) return null;
 
   const meta = getCompanionMeta(state.persona);
   const activePos = dragPos ?? state.position;
@@ -112,7 +120,7 @@ export function FloatingCompanion() {
     } finally {
       if (!controller.signal.aborted) {
         setLoading(false);
-        inputRef.current?.focus();
+        if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
       }
     }
   }
@@ -123,7 +131,7 @@ export function FloatingCompanion() {
   }
 
   function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
-    if (state.locked || event.button !== 0) return;
+    if (slot || state.locked || event.button !== 0 || !event.isPrimary) return;
     const rect = event.currentTarget.getBoundingClientRect();
     dragRef.current = {
       startX: event.clientX,
@@ -152,27 +160,71 @@ export function FloatingCompanion() {
     const drag = dragRef.current;
     if (!drag) return;
     dragRef.current = null;
-    if (drag.moved && dragPos) {
-      saveCompanionState({ position: clampPosition(dragPos.x, dragPos.y) });
+    if (drag.moved) {
+      saveCompanionState({
+        position: clampPosition(drag.origX + event.clientX - drag.startX, drag.origY + event.clientY - drag.startY),
+      });
       setDragPos(null);
       event.preventDefault();
     } else {
       setDragPos(null);
-      setOpen((prev) => !prev);
+      setOpen(true);
     }
   }
 
+  function cancelDrag() {
+    dragRef.current = null;
+    setDragPos(null);
+  }
+
   const anchorStyle = activePos
-    ? { left: `${activePos.x}px`, top: `${activePos.y}px`, right: "auto", bottom: "auto" }
+    ? {
+        left: `clamp(12px, ${activePos.x}px, 100vw - 76px)`,
+        top: `clamp(12px, ${activePos.y}px, 100dvh - 76px)`,
+        right: "auto",
+        bottom: "auto",
+      }
     : undefined;
+  const inNav = mobile && !studySlot;
+  const trigger = (
+    <button
+      type="button"
+      className={slot ? (inNav ? styles.navFab : styles.inlineFab) : styles.fab}
+      aria-label={`打开伴学小人「${meta.name}」提问`}
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={cancelDrag}
+      onClick={(event) => {
+        // Unlocked pointer taps are handled on release, separately from drags.
+        if (slot || state.locked || event.detail === 0) setOpen(true);
+      }}
+    >
+      <span className={styles.avatar}>
+        <StudyCompanion
+          mood={open ? "focus" : loading ? "thinking" : mood}
+          combo={studySlot?.combo ?? 0}
+          size={inNav ? "sm" : slot ? "md" : "lg"}
+        />
+      </span>
+      {inNav && <span>伴学</span>}
+      {!slot && (
+        <span className={styles.fabBadge} aria-hidden="true">
+          <MessageCircle size={11} />
+        </span>
+      )}
+    </button>
+  );
 
   return (
     <>
       {open && (
-        <section
+        <dialog
+          {...dialogProps}
           className={styles.popover}
-          role="dialog"
-          aria-modal="false"
+          aria-modal="true"
           aria-label="词舟伴学小人问答"
         >
           <header className={styles.header}>
@@ -184,22 +236,24 @@ export function FloatingCompanion() {
               </div>
             </div>
             <div className={styles.headerActions}>
-              <button
-                type="button"
-                className={styles.iconBtn}
-                aria-label={state.locked ? "解锁拖动小人" : "锁定小人位置"}
-                title={state.locked ? "解锁拖动小人" : "锁定小人位置"}
-                onClick={() => saveCompanionState({ locked: !state.locked })}
-              >
-                {state.locked ? <Lock size={14} aria-hidden /> : <Unlock size={14} aria-hidden />}
-              </button>
+              {!slot && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  aria-label={state.locked ? "解锁拖动小人" : "锁定小人位置"}
+                  title={state.locked ? "解锁拖动小人" : "锁定小人位置"}
+                  onClick={() => saveCompanionState({ locked: !state.locked })}
+                >
+                  {state.locked ? <Lock size={16} aria-hidden /> : <Unlock size={16} aria-hidden />}
+                </button>
+              )}
               <button
                 type="button"
                 className={styles.iconBtn}
                 aria-label="关闭问答弹窗"
-                onClick={() => setOpen(false)}
+                onClick={dismiss}
               >
-                <X size={15} aria-hidden />
+                <X size={18} aria-hidden />
               </button>
             </div>
           </header>
@@ -317,39 +371,14 @@ export function FloatingCompanion() {
               </Link>
             </div>
           )}
-        </section>
+        </dialog>
       )}
 
-      <div className={styles.dock} style={anchorStyle} data-locked={state.locked ? "true" : "false"}>
-        <button
-          type="button"
-          className={`${styles.fab} ${open ? styles.fabOpen : ""}`}
-          aria-label={`打开伴学小人「${meta.name}」提问`}
-          aria-expanded={open}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onClick={(event) => {
-            // PointerUp handles unlocked drags; handle keyboard activation cleanly.
-            if (event.detail === 0) setOpen((prev) => !prev);
-            else if (state.locked) setOpen((prev) => !prev);
-          }}
-        >
-          <StudyCompanion mood={open ? "focus" : loading ? "thinking" : "idle"} size="lg" />
-          <span className={styles.fabBadge} aria-hidden="true">
-            {open ? <X size={11} /> : <MessageCircle size={11} />}
-          </span>
-        </button>
-        <button
-          type="button"
-          className={styles.lockPill}
-          aria-label={state.locked ? "解锁小人拖动" : "锁定小人位置"}
-          title={state.locked ? "已锁定位置（点击解锁拖动）" : "可拖动位置（点击锁定）"}
-          onClick={() => saveCompanionState({ locked: !state.locked })}
-        >
-          {state.locked ? <Lock size={10} aria-hidden /> : <Unlock size={10} aria-hidden />}
-        </button>
-      </div>
+      {slot ? createPortal(trigger, slot) : (
+        <div className={styles.dock} style={anchorStyle} data-locked={state.locked ? "true" : "false"}>
+          {trigger}
+        </div>
+      )}
     </>
   );
 }

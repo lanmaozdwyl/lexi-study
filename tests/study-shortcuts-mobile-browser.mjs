@@ -1,5 +1,5 @@
 // Isolated loopback production browser verification for mobile study shortcuts,
-// welcome primary CTA visibility, touch targets, enlarged 24px font, and #study-tools dialog.
+// the learning CTA, touch targets, enlarged 24px font, and the dedicated tools page.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -30,8 +30,8 @@ const browser = await chromium.launch({
 const errors = [];
 
 async function waitForDashboard(page) {
-  await page.locator(".welcome-actions a.button-primary").waitFor();
-  await page.locator(".study-shortcuts a").first().waitFor();
+  await page.locator(".dashboard-page a.button-primary").waitFor();
+  await page.locator('[data-companion-slot="mobile"] button').waitFor();
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
@@ -66,6 +66,11 @@ async function inspectViewport(page, width, height, fontPx) {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   });
 
+  // The card enters with a slight scale. Measure its final hit area.
+  await page.locator(".dashboard-page a.button-primary").evaluate(async el => {
+    const card = el.closest("article");
+    await Promise.allSettled(card.getAnimations().map(animation => animation.finished));
+  });
   const data = await page.evaluate(({ expectedWidth, expectedHeight }) => {
     const rectOf = (el) => {
       const r = el.getBoundingClientRect();
@@ -92,37 +97,16 @@ async function inspectViewport(page, width, height, fontPx) {
     };
     const overlaps = (a, b) => !(a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5);
 
-    const primaryBtn = document.querySelector(".welcome-actions a.button-primary");
+    const primaryBtn = document.querySelector(".dashboard-page a.button-primary");
     const planBtn = document.querySelector(".goal-control > summary");
     const topbar = document.querySelector(".topbar");
     const mobileBrand = document.querySelector(".mobile-brand");
     const searchBox = document.querySelector(".search-box");
     const syncBadge = document.querySelector(".topbar .sync-badge");
     const mobileNav = document.querySelector(".mobile-nav");
-    const mobileLinks = [...document.querySelectorAll(".mobile-nav-link")];
-    const shortcutsGrid = document.querySelector(".study-shortcuts");
-    const shortcutLinks = [...document.querySelectorAll(".study-shortcuts a")];
-    const importShortcut = document.querySelector(".study-shortcuts .import-shortcut");
-    const toggleBtn = document.querySelector('[aria-controls="study-shortcuts-grid"]');
+    const mobileLinks = [...document.querySelectorAll(".mobile-nav-link, .mobile-nav button")];
     const sidebar = document.querySelector(".sidebar");
     const breadcrumb = document.querySelector(".breadcrumb");
-
-    const visibleShortcutRects = shortcutLinks.filter(isVisible).map((el) => ({
-      href: el.getAttribute("href"),
-      rect: rectOf(el),
-      padTop: parseFloat(getComputedStyle(el).paddingTop),
-      padBottom: parseFloat(getComputedStyle(el).paddingBottom),
-      overflowX: el.scrollWidth > el.clientWidth + 1,
-    }));
-
-    let shortcutOverlap = false;
-    for (let i = 0; i < visibleShortcutRects.length; i++) {
-      for (let j = i + 1; j < visibleShortcutRects.length; j++) {
-        if (overlaps(visibleShortcutRects[i].rect, visibleShortcutRects[j].rect)) {
-          shortcutOverlap = true;
-        }
-      }
-    }
 
     const visibleMobileLinks = mobileLinks.filter(isVisible).map((el) => ({
       text: el.textContent?.trim(),
@@ -171,16 +155,6 @@ async function inspectViewport(page, width, height, fontPx) {
       mobileNavTop: mobileNav && isVisible(mobileNav) ? rectOf(mobileNav).top : null,
       visibleMobileLinks,
       navOverlap,
-      shortcutsGridWidth: shortcutsGrid ? rectOf(shortcutsGrid).width : 0,
-      visibleShortcuts: visibleShortcutRects,
-      shortcutOverlap,
-      importShortcutWidth: importShortcut && isVisible(importShortcut) ? rectOf(importShortcut).width : 0,
-      toggleBtn: toggleBtn ? {
-        visible: isVisible(toggleBtn),
-        rect: rectOf(toggleBtn),
-        expanded: toggleBtn.getAttribute("aria-expanded"),
-        text: toggleBtn.textContent?.trim(),
-      } : null,
       sidebarVisible: Boolean(sidebar && isVisible(sidebar)),
       breadcrumbVisible: Boolean(breadcrumb && isVisible(breadcrumb)),
     };
@@ -188,21 +162,9 @@ async function inspectViewport(page, width, height, fontPx) {
 
   assert.equal(data.innerWidth, width);
   assert.equal(data.scrollWidth, width, `Horizontal overflow at ${width}px / ${fontPx}px font: ${data.scrollWidth} !== ${width}`);
-  assert.equal(data.shortcutOverlap, false, `Shortcuts overlap at ${width}px / ${fontPx}px font`);
-  assert.equal(data.visibleShortcuts.length, 9, `All 9 shortcuts must be visible by default at ${width}px`);
-  for (const card of data.visibleShortcuts) {
-    assert.ok(card.rect.height >= 44, `Shortcut ${card.href} height ${card.rect.height} < 44 at ${width}px`);
-    assert.equal(card.overflowX, false, `Shortcut ${card.href} inner overflow at ${width}px / ${fontPx}px`);
-    assert.ok(card.rect.left >= -0.5 && card.rect.right <= width + 0.5, `Shortcut ${card.href} clipped horizontally at ${width}px`);
-  }
-  assert.ok(
-    Math.abs(data.importShortcutWidth - data.shortcutsGridWidth) <= 2,
-    `.import-shortcut must span full grid width (${data.importShortcutWidth} vs ${data.shortcutsGridWidth}) at ${width}px`,
-  );
-
   if (width <= 820) {
     assert.equal(data.mobileNavVisible, true, `Mobile nav must be visible at ${width}px`);
-    assert.equal(data.visibleMobileLinks.length, 6, `Must keep 6 visible .mobile-nav-link at ${width}px`);
+    assert.equal(data.visibleMobileLinks.length, 6, `Must keep five primary links and the companion button at ${width}px`);
     assert.equal(data.navOverlap, false, `Mobile nav links overlap at ${width}px / ${fontPx}px`);
     for (const item of data.visibleMobileLinks) {
       assert.ok(item.rect.height >= 44, `Mobile nav "${item.text}" height ${item.rect.height} < 44 at ${width}px`);
@@ -221,20 +183,12 @@ async function inspectViewport(page, width, height, fontPx) {
     assert.equal(data.primaryBtn.hit, true, `Primary button obscured at ${width}px`);
     assert.equal(data.planBtn.hit, true, `Plan button obscured at ${width}px`);
 
-    if (width <= 480) {
-      assert.ok(data.toggleBtn && data.toggleBtn.visible, `Collapse toggle must be visible at ${width}px`);
-      assert.equal(data.toggleBtn.expanded, "true");
-      assert.equal(data.toggleBtn.text, "收起次要入口");
-      assert.ok(data.toggleBtn.rect.height >= 44, `Toggle button height ${data.toggleBtn.rect.height} < 44`);
-      for (const card of data.visibleShortcuts) {
-        assert.ok(card.padTop >= 6 && card.padBottom >= 6, `Shortcut ${card.href} padding too tight at ${width}px`);
-      }
-    }
+    assert.deepEqual(data.visibleMobileLinks.map(item => item.text), ["首页", "学习", "词书", "统计", "工具", "伴学"]);
   } else {
     assert.equal(data.sidebarVisible, true, `Desktop sidebar must be visible at ${width}px`);
     assert.equal(data.breadcrumbVisible, true, `Desktop breadcrumb must be visible at ${width}px`);
     assert.equal(data.mobileNavVisible, false, `Mobile nav must stay hidden at ${width}px`);
-    assert.equal(data.toggleBtn?.visible, false, `Collapse toggle must stay hidden on desktop ${width}px`);
+    assert.equal(await page.getByRole("navigation", { name: "主导航" }).getByRole("link").count(), 5);
   }
 
   return data;
@@ -307,132 +261,62 @@ try {
   );
   await capture(page, "app-390-install");
 
-  // Dismiss install banner for subsequent collapse & dialog screenshots
   await banner.getByRole("button", { name: "暂不安装", exact: true }).tap();
   await banner.waitFor({ state: "detached" });
 
-  // 3. Verify compatibility selectors & interactive collapse/expand on narrow screen (390px & 320px)
-  await page.locator(".study-shortcuts a[href='/reports']").waitFor({ state: "visible" });
-  await page.locator(".study-shortcuts a[href='/stats#review']").waitFor({ state: "visible" });
-  await page.locator(".study-shortcuts a[href='/wordbooks/import']").waitFor({ state: "visible" });
-  await page.locator(".study-shortcuts").getByRole("link", { name: "专项练习", exact: true }).waitFor({ state: "visible" });
-
-  const toggleBtn = page.getByRole("button", { name: "收起次要入口", exact: true });
-  await toggleBtn.scrollIntoViewIfNeeded();
-  await capture(page, "app-390-shortcuts-expanded");
-  await page.setViewportSize({ width: 320, height: 740 });
-  await toggleBtn.scrollIntoViewIfNeeded();
-  await capture(page, "app-320-shortcuts-expanded");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await toggleBtn.scrollIntoViewIfNeeded();
-  await toggleBtn.tap();
-  await page.getByRole("button", { name: "展开次要入口", exact: true }).waitFor();
-  assert.equal(await page.getByRole("button", { name: "展开次要入口", exact: true }).getAttribute("aria-expanded"), "false");
-  assert.equal(await page.locator(".study-shortcuts a:visible").count(), 4);
-  assert.equal(await page.locator(".study-shortcuts a[href='/reports']:visible").count(), 0);
-  await capture(page, "app-390-collapsed");
-
-  // Desktop width must always show all 9 shortcuts even if mobile collapse state was toggled
-  await inspectViewport(page, 1280, 900, 16);
-
-  // Return to 390px and expand back to all 9 shortcuts
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "展开次要入口", exact: true }).tap();
-  await page.getByRole("button", { name: "收起次要入口", exact: true }).waitFor();
-  assert.equal(await page.locator(".study-shortcuts a:visible").count(), 9);
-  await page.evaluate(() => window.scrollTo(0, 0));
-
-  // 4. Verify keyboard Tab/Enter/Escape on #study-tools at 320px & 24px enlarged font
-  await page.setViewportSize({ width: 320, height: 740 });
-  await page.evaluate(() => { document.documentElement.style.fontSize = "24px"; });
-  const moreBtn = page.locator(".mobile-nav").getByRole("button", { name: "更多", exact: true });
-  await tabToFocusCheck(page, moreBtn, "mobile-nav 更多");
+  // Advanced commands moved to a separate page. Test keyboard access,
+  // touch sizes, overlap and the highlighted destination after navigation.
+  const nav = page.getByRole("navigation", { name: "移动端导航" });
+  const tools = nav.getByRole("link", { name: "工具" });
+  await nav.getByRole("link", { name: "统计" }).focus();
+  await tabToFocusCheck(page, tools, "工具");
   await page.keyboard.press("Enter");
+  await page.waitForURL("**/tools");
+  const main = page.getByRole("main");
+  await main.getByRole("heading", { name: "工具箱" }).waitFor();
+  assert.equal(await tools.getAttribute("aria-current"), "page");
 
-  const dialog = page.locator("#study-tools");
-  await dialog.waitFor({ state: "visible" });
-  const closeBtn = dialog.getByRole("button", { name: "关闭工具", exact: true });
-  await closeBtn.waitFor({ state: "visible" });
-
-  const dialogMetrics = await page.evaluate(() => {
-    const dlg = document.querySelector("#study-tools");
-    const title = document.querySelector("#tools-title");
-    const close = dlg.querySelector("header button");
-    const links = [...dlg.querySelectorAll("a")];
-    const dlgRect = dlg.getBoundingClientRect();
-    const titleRect = title.getBoundingClientRect();
-    const closeRect = close.getBoundingClientRect();
-    const closeHit = document.elementFromPoint(
-      closeRect.left + closeRect.width / 2,
-      closeRect.top + closeRect.height / 2,
-    );
-    const overlapsTitle = !(titleRect.right <= closeRect.left + 0.5 || closeRect.right <= titleRect.left + 0.5 ||
-      titleRect.bottom <= closeRect.top + 0.5 || closeRect.bottom <= titleRect.top + 0.5);
-
-    return {
-      innerWidth: window.innerWidth,
-      docScrollWidth: document.documentElement.scrollWidth,
-      dlgScrollWidth: dlg.scrollWidth,
-      dlgClientWidth: dlg.clientWidth,
-      dlgLeft: dlgRect.left,
-      dlgRight: dlgRect.right,
-      overlapsTitle,
-      closeWidth: closeRect.width,
-      closeHeight: closeRect.height,
-      closeHit: Boolean(closeHit && (close === closeHit || close.contains(closeHit))),
-      links: links.map((a) => ({
-        href: a.getAttribute("href"),
-        height: a.getBoundingClientRect().height,
-        overflowX: a.scrollWidth > a.clientWidth + 1,
-      })),
-    };
-  });
-
-  assert.equal(dialogMetrics.docScrollWidth, 320, "Page overflow with #study-tools at 320px/24px");
-  assert.ok(dialogMetrics.dlgScrollWidth <= dialogMetrics.dlgClientWidth + 1, "#study-tools inner horizontal overflow");
-  assert.ok(dialogMetrics.dlgLeft >= 0 && dialogMetrics.dlgRight <= 320.5, "#study-tools clipped horizontally");
-  assert.equal(dialogMetrics.overlapsTitle, false, "#tools-title overlaps close button");
-  assert.ok(dialogMetrics.closeWidth >= 44 && dialogMetrics.closeHeight >= 44, "Close button touch target < 44px");
-  assert.equal(dialogMetrics.closeHit, true, "Close button is obscured");
-  for (const item of dialogMetrics.links) {
-    assert.ok(item.height >= 44, `#study-tools link ${item.href} height ${item.height} < 44px`);
-    assert.equal(item.overflowX, false, `#study-tools link ${item.href} inner overflow`);
+  const destinations = ["/read", "/listen", "/confusables", "/practice?scope=all", "/vocab-test",
+    "/collection", "/mistakes", "/reports", "/ai-coach", "/wordbooks/import", "/account"];
+  for (const [width, font] of [[320, 24], [390, 16], [1280, 16]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(px => { document.documentElement.style.fontSize = px + "px"; }, font);
+    const metrics = await main.evaluate(async el => {
+      await document.fonts.ready;
+      await Promise.allSettled(el.getAnimations({ subtree: true })
+        .filter(a => Number.isFinite(a.effect?.getTiming().iterations)).map(a => a.finished));
+      const links = [...el.querySelectorAll("a[href]")].filter(a => a.getClientRects().length);
+      const rects = links.map(a => a.getBoundingClientRect());
+      return {
+        width: document.documentElement.scrollWidth,
+        links: links.map((a, i) => ({
+          href: a.getAttribute("href"), height: rects[i].height,
+          fits: a.scrollWidth <= a.clientWidth + 1 && rects[i].left >= 0 && rects[i].right <= innerWidth + 1,
+          overlaps: rects.some((b, j) => i !== j && rects[i].right > b.left && rects[i].left < b.right &&
+            rects[i].top < b.bottom && rects[i].bottom > b.top),
+        })),
+      };
+    });
+    assert.equal(metrics.width, width);
+    for (const href of destinations) assert.ok(metrics.links.some(a => a.href === href), href);
+    for (const a of metrics.links) {
+      assert.ok(a.height >= 44 && a.fits && !a.overlaps, width + " " + JSON.stringify(a));
+    }
+    await capture(page, "tools-" + width);
   }
-  await capture(page, "study-tools-320-24px");
 
-  // Verify Tab focus ring inside #study-tools and Escape close
-  await tabToFocusCheck(page, dialog.locator("a").first(), "#study-tools first link");
-  await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
-
-  // Re-open with Enter and close via Enter on close button
-  await moreBtn.focus();
-  await page.keyboard.press("Enter");
-  await dialog.waitFor({ state: "visible" });
-  await closeBtn.focus();
-  await page.keyboard.press("Enter");
-  await dialog.waitFor({ state: "hidden" });
-
-  // 5. Verify keyboard navigation on a shortcut card at 390px
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => { document.documentElement.style.fontSize = "16px"; });
-  const reportsShortcut = page.locator(".study-shortcuts a[href='/reports']");
-  await reportsShortcut.scrollIntoViewIfNeeded();
-  await reportsShortcut.focus();
-  const focusRing = await reportsShortcut.evaluate((el) => {
-    const style = getComputedStyle(el);
-    return { focusVisible: el.matches(":focus-visible"), outlineWidth: parseFloat(style.outlineWidth), outlineStyle: style.outlineStyle };
-  });
-  assert.equal(focusRing.focusVisible, true, "Focused shortcut must match :focus-visible");
-  assert.notEqual(focusRing.outlineStyle, "none");
-  assert.ok(focusRing.outlineWidth >= 2);
+  const reports = main.getByRole("link", { name: "每周学习报告" });
+  await main.getByRole("link", { name: "错题复习" }).focus();
+  await tabToFocusCheck(page, reports, "每周学习报告");
   await page.keyboard.press("Enter");
   await page.waitForURL("**/reports");
   await page.getByRole("heading", { name: "学习报告" }).waitFor();
+  assert.equal(await tools.getAttribute("aria-current"), "page");
 
   assert.deepEqual(errors, []);
   await context.close();
-  console.log("PASS study-shortcuts-mobile 320/390/1280px, 24px font, install banner fold, collapse/expand, and #study-tools keyboard flow");
+  console.log("PASS study-shortcuts-mobile 320/390/1280px, 24px font, install banner fold, navigation, tools and report keyboard flow");
 } finally {
   await browser.close();
 }

@@ -1,0 +1,119 @@
+.head, .head > div, .head a, .toolbar, .search, .toolbar button,
+.stageHead, .title, .actions, .actions > *, .copy > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.head {
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.head > div { flex: 1; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; }
+.head h1 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+.head span, .stageHead p, .copy > p, .copy small { color: var(--muted); font-size: 12px; }
+.head a { min-height: 42px; font-weight: 600; font-size: 14px; color: var(--green); }
+.head a:hover, .title a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.toolbar { margin-bottom: 10px; }
+
+.search, .toolbar select, .toolbar button {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.toolbar button, .actions button, .toolbar select { cursor: pointer; }
+.toolbar button[aria-expanded="true"], .toolbar button:hover { border-color: var(--green); color: var(--green); }
+.search { flex: 1; min-width: 0; color: var(--muted); }
+.search svg { flex-shrink: 0; }
+.search:focus-within { outline: 2px solid var(--green); outline-offset: 1px; }
+.search input { min-width: 0; width: 100%; background: none; border: 0; color: var(--ink); outline: none; }
+
+.stage { margin: 22px 0; }
+.stageHead { gap: 12px; margin-bottom: 10px; }
+.stageHead h2 { margin: 0; font-size: 16px; }
+.stageHead p { margin: 0; }
+
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 364px), 1fr));
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 14px 16px;
+}
+
+.cover {
+  display: grid;
+  place-content: center;
+  border-radius: 10px;
+  align-self: stretch;
+  padding: 10px 0;
+  background: color-mix(in srgb, var(--green) 5%, transparent);
+}
+
+.copy { min-width: 0; }
+.title { flex-wrap: wrap; gap: 4px 10px; }
+.title h3 { margin: 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.title span { color: var(--green); font-weight: 650; font-size: 12px; white-space: nowrap; }
+.copy > p { margin: 9px 0 7px; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.copy > p b { color: var(--ink-soft); font-weight: 550; }
+.copy small { display: block; font-size: 11px; margin-top: 6px; }
+.copy :global(.progress-track) { height: 4px; }
+
+.actions { margin-top: 10px; gap: 5px; }
+.actions > * {
+  min-height: 42px;
+  border-radius: 10px;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--green);
+  gap: 3px;
+  padding: 0 6px;
+  font-weight: 630;
+  font-size: 13px;
+}
+
+.actions button { margin-right: auto; padding-left: 0; }
+.actions button:disabled { cursor: default; color: var(--muted); }
+.actions button:enabled:hover { text-decoration: underline; }
+.actions a { background: color-mix(in srgb, var(--green) 9%, var(--paper)); padding: 0 12px; }
+.actions a:hover { background: color-mix(in srgb, var(--green) 16%, var(--paper)); }
+
+@media (max-width: 600px) {
+  .head { margin-bottom: 10px; }
+  .head h1 { font-size: 19px; }
+  .head > div { display: grid; }
+  .head a { gap: 4px; }
+  .stageHead p { display: none; }
+  .toolbar { gap: 6px; }
+  .toolbar button, .toolbar select, .search { gap: 4px; font-size: 13px; padding: 0 8px; }
+  .toolbar select { padding-right: 2px; }
+  .search input { padding: 0; }
+  .stage { margin: 16px 0; }
+  .grid { gap: 10px; }
+  .card { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 12px; }
+  .cover { background: transparent; padding: 0; }
+  .actions a { padding: 0 8px; }
+  .actions > * { min-height: 44px; }
+}
+
+@media (max-width: 370px) {
+  .toolbar button svg, .actions svg { display: none; }
+  .toolbar button, .toolbar select { padding-inline: 4px; }
+  .card { grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .cover [data-book-id] { scale: .78; }
+  .actions > * { font-size: 12px; }
+  .title h3 { font-size: 15px; }
+}

@@ -8,15 +8,15 @@ import {
   subscribeRetentionTarget,
   type RetentionTarget,
 } from "@/lib/retention-target";
-import { dateKey, getStudyQueue, type StudyProgress } from "@/lib/study-engine";
+import { createProgress, dateKey, getStudyQueue, type StudyProgress } from "@/lib/study-engine";
 import { reviewPlan, studyAction } from "@/lib/study-insights";
-import { defaultPlan, dueWords, newWordsOn, reviewPriority, type PlanSettings } from "@/lib/study-planner";
+import { defaultPlan, dueWords, newWordsOn, reviewPriority, type PlanSettings, type QueueDeckOption } from "@/lib/study-planner";
 import { saveStudyPlan } from "@/lib/study-progress";
 import styles from "./study-plan.module.css";
 
-type Props = { progress: StudyProgress; now: Date };
+type Props = { progress: StudyProgress; now: Date; deck?: QueueDeckOption };
 
-export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: string }) {
+export function PlanSettingsForm({ progress, owner, now, deck }: Props & { owner?: string }) {
   const plan = progress.studyPlan ?? defaultPlan;
   const [goal, setGoal] = useState(String(progress.dailyGoal));
   const [fresh, setFresh] = useState(String(plan.newLimit ?? ""));
@@ -37,12 +37,16 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
   const selectedRetention = RETENTION_PRESETS.find((preset) => preset.id === retention) ?? RETENTION_PRESETS[1];
   const [error, setError] = useState("");
   const draft = { newLimit: fresh ? Number(fresh) : null, reviewLimit: review ? Number(review) : null, order, strategy };
-  const preview = getStudyQueue({ ...progress, dailyGoal: Number(goal), studyPlan: { ...draft, updatedAt: now.toISOString() } }, "learn", now);
+  const { nextQueue: preview, href, pending } = studyAction(
+    { ...progress, dailyGoal: Number(goal), studyPlan: { ...draft, updatedAt: now.toISOString() } },
+    now, deck,
+  );
+  const previewTitle = href === "/study?mode=extra" ? "额外加练" : href === "/study?mode=review-all" ? "跨书复习" : "下一轮";
   const count = preview.filter(word => !progress.words[word.id]).length;
 
   function save(form: HTMLFormElement, restore = false) {
     try {
-      saveStudyPlan(restore ? defaultPlan : draft, restore ? 6 : Number(goal), owner, restore);
+      saveStudyPlan(restore ? defaultPlan : draft, restore ? createProgress().dailyGoal : Number(goal), owner, restore);
       const nextRetention: RetentionTarget = restore ? "standard" : retention;
       saveRetentionTarget(nextRetention);
       setRetention(nextRetention);
@@ -78,7 +82,7 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
         ))}
       </select></label>
       <p>{selectedRetention.hint}</p>
-      <output aria-live="polite">{preview.length ? "下一轮 · 复习 " + (preview.length - count) + " 词，新学 " + count + " 词" : "当前词书暂无计划内题目"}</output>
+      <output aria-live="polite">{pending ? "正在核对词书…" : preview.length ? previewTitle + " · 复习 " + (preview.length - count) + " 词，新学 " + count + " 词" : "当前词书暂无计划内题目"}</output>
       {error && <p role="alert">{error}</p>}
       <div>
         <button type="button" className="button button-soft" onClick={event => save(event.currentTarget.form!, true)}>恢复默认</button>
@@ -88,13 +92,15 @@ export function PlanSettingsForm({ progress, owner, now }: Props & { owner?: str
   </details>;
 }
 
-export function PlanSummary({ progress, now }: Props) {
+export function PlanSummary({ progress, now, deck }: Props) {
   const plan = progress.studyPlan ?? defaultPlan;
-  const { queue, href } = studyAction(progress, now);
-  const calendar = reviewPlan(progress, now);
-  const due = getStudyQueue(progress, "review", now);
+  const { queue, nextQueue: next, href, label, pending } = studyAction(progress, now, deck);
+  if (pending) return <article className={"panel " + styles.summary} aria-label="下一轮计划">
+    <p role="status">正在核对词书…</p>
+  </article>;
+  const calendar = reviewPlan(progress, now, deck);
+  const due = getStudyQueue(progress, "review", now, deck);
   const across = href === "/study?mode=review-all";
-  const next = across ? calendar.batch : href === "/study?mode=extra" ? getStudyQueue(progress, "extra", now) : queue;
   const today = newWordsOn(progress, dateKey(now));
   const fresh = next.filter(word => !progress.words[word.id]).length;
   const remaining = calendar.due.length - (next.length - fresh);
@@ -135,7 +141,7 @@ export function PlanSummary({ progress, now }: Props) {
       {(["due", "priority"] as const).map(strategy =>
         <div key={strategy}>
           <strong>{strategy === "priority" ? "重点优先" : "到期先后"} · 本轮</strong>
-          <ol>{dueWords(progress, now, true, strategy).slice(0, calendar.batch.length).map(word => {
+          <ol>{dueWords(progress, now, true, strategy, deck).slice(0, calendar.batch.length).map(word => {
             const record = progress.words[word.id];
             const rank = reviewPriority(record, now);
             return <li key={word.id}>{word.word} <small>逾期 {Math.floor(rank.overdue)} 分钟{record.mistaken && " · 错题"} · 已练 {record.attempts} 次{strategy === "priority" && " · " + Math.floor(rank.score) + " 分"}</small></li>;
@@ -143,8 +149,8 @@ export function PlanSummary({ progress, now }: Props) {
         </div>)}
     </details>}
     {due.length > 0 && <Link href="/study?mode=review" className="text-link">仅复习当前词书 · {due.length} 词</Link>}
-    <Link href={next.length ? href : "/stats"} className="plan-cta">
-      {across ? "开始跨书复习" : queue.length ? "按计划开始" : next.length ? "开始额外加练" : "打开复习日历"}<ArrowRight size={15} />
+    <Link href={href} className="plan-cta">
+      {across ? "开始跨书复习" : queue.length ? "按计划开始" : next.length ? "开始额外加练" : label}<ArrowRight size={15} />
     </Link>
   </article>;
 }

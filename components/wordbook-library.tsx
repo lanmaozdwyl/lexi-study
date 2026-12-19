@@ -6,12 +6,8 @@ import { bookPair, type BookPair } from "@/lib/book-difference";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
-  Bookmark,
   BookOpen,
-  Check,
   Compass,
-  FileText,
-  Filter,
   Search,
   Shuffle,
   SlidersHorizontal,
@@ -23,11 +19,9 @@ import { formatCount, type Wordbook } from "@/lib/study-data";
 import { bookTotalCount, catalogBooks } from "@/lib/study-catalog";
 import {
   EASY_FLOOR_OPTIONS,
-  floorShortLabel,
   ORDER_MODE_OPTIONS,
   reshuffleStudyDeck,
   saveStudyDeckSettings,
-  summarizeBookWithDeck,
   type EasyWordFloor,
 } from "@/lib/study-deck";
 import { useStudyDeckSettings } from "@/lib/use-study-deck";
@@ -35,15 +29,10 @@ import { getBookStats } from "@/lib/study-engine";
 import { setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
 import { BookComparison } from "./book-comparison";
 import { BookCover3D } from "./book-cover-3d";
+import shelf from "./wordbook-shelf.module.css";
 import deckStyles from "./study-deck-controls.module.css";
 
 const filters = ["全部", "中学筑基", "大学考级", "考研深造", "出国留学", "我的自建", "已归档"] as const;
-
-function libraryGridClass(count: number) {
-  if (count === 1) return "library-grid library-grid-single";
-  if (count === 2) return "library-grid library-grid-two";
-  return "library-grid";
-}
 
 export function LinkedWordbookLibrary() {
   const params = useSearchParams();
@@ -54,6 +43,7 @@ export function LinkedWordbookLibrary() {
 export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("全部");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [shuffleNotice, setShuffleNotice] = useState("");
   const progress = useStoredProgress();
   const deckSettings = useStudyDeckSettings();
@@ -98,92 +88,52 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
     [filteredBooks],
   );
 
-  function chooseBook(id: string) {
-    setActiveWordbook(id);
-  }
-
-  function renderCard(book: Wordbook, featured = false) {
+  function renderCard(book: Wordbook) {
     const archived = progress.bookMetadata?.[book.id]?.archived === true;
     const active = !archived && progress.activeWordbook === book.id;
     const meta = officialBookMeta(book.id);
-    const { percent, learned, wordCount, pending } = getBookStats(progress, book.id, membership.index);
-    const total = Math.max(wordCount, bookTotalCount(book.id, progress));
-    const deckSummary = summarizeBookWithDeck(book.id, total, deckSettings, membership.index);
-    const cardClass = [
-      "library-card",
-      active ? "selected" : "",
-      featured ? "library-card-featured" : "",
-    ].filter(Boolean).join(" ");
+    const stats = getBookStats(progress, book.id, membership.index, deckSettings);
+    const detail = `/wordbooks/${book.id}`;
     return (
-      <article className={cardClass} key={book.id}>
-        <div className={deckStyles.coverSlot}>
-          <BookCover3D
-            bookId={book.id}
-            name={book.name}
-            tint={book.tint}
-            wordCount={total}
-            mark={book.mark}
-            size="md"
-          />
-        </div>
-        <div className="library-card-body">
-          <div className="library-card-head">
-            <div>
-              {meta && (
-                <div className={deckStyles.diffBadgeRow}>
-                  <span className={deckStyles.diffBadge}>
-                    Lv.{meta.level} · {meta.cefr} · {"★".repeat(meta.stars)}
-                  </span>
-                </div>
-              )}
-              <span className="category-label">{book.category}</span>
-              <h2><Link prefetch={false} href={`/wordbooks/${book.id}`}>{book.name}</Link></h2>
-            </div>
-            {active && <span className="selected-check" aria-label="当前词书"><Check size={14} /></span>}
+      <article className={`library-card ${shelf.card} ${active ? "selected" : ""}`} key={book.id}>
+        <Link
+          href={detail}
+          className={shelf.cover}
+          prefetch={false}
+          aria-label={archived ? "查看与恢复" : `查看词表与单元 · ${book.name}`}
+        >
+          <BookCover3D bookId={book.id} name={book.name} tint={book.tint}
+            wordCount={stats.wordCount} mark={book.mark} size="sm" />
+        </Link>
+        <div className={shelf.copy}>
+          <div className={shelf.title}>
+            <h3><Link prefetch={false} href={detail}>{book.name}</Link></h3>
+            {meta && <span>Lv.{meta.level} · {meta.cefr}</span>}
           </div>
-          <p className="library-count">
-            {deckSummary.skippedEasy > 0 ? (
-              <>
-                <strong>{formatCount(deckSummary.effective)}</strong> 进阶词（原 {formatCount(total)}）
-              </>
-            ) : (
-              <>{formatCount(total)} 词</>
-            )}{" "}
-            <span>·</span> {pending ? "进度待加载" : "已学 " + formatCount(learned)}
-            {meta ? <><span>·</span> {formatCount(meta.exampleCount)} 词配例句</> : null}
+          <p>
+            <b>{formatCount(stats.effective)} 词</b>
+            <span>{stats.pending ? "进度待加载" : `已学 ${formatCount(stats.learned)} · ${stats.percent}%`}</span>
           </p>
-          {deckSummary.skippedEasy > 0 && (
-            <p className={deckStyles.prunedHint}>
-              已自动精简 {formatCount(deckSummary.skippedEasy)} 个{floorShortLabel(deckSummary.effectiveFloor)}基础词
-            </p>
+          <div className="progress-track"><span style={{ width: stats.percent + "%" }} /></div>
+          {(stats.skippedEasy > 0 || stats.manuallyExcluded > 0) && (
+            <small>
+              {stats.skippedEasy > 0 && `已自动精简 ${formatCount(stats.skippedEasy)} 词`}
+              {stats.skippedEasy > 0 && stats.manuallyExcluded > 0 && " · "}
+              {stats.manuallyExcluded > 0 && `已移出 ${formatCount(stats.manuallyExcluded)} 词`}
+            </small>
           )}
-          <div className="progress-track"><span style={{ width: percent + "%" }} /></div>
-          <div className="library-card-foot">
-            <span>{archived ? "进度已保留" : pending ? "—" : `${percent}% 已学`}</span>
-            {!archived && (
-              <button
-                className={active ? "book-select active" : "book-select"}
-                type="button"
-                disabled={!total}
-                onClick={() => chooseBook(book.id)}
-              >
-                {active ? "当前正在学" : "设为当前词书"}
-              </button>
-            )}
-          </div>
-          <div className="library-card-links">
-            <Link prefetch={false} href={`/wordbooks/${book.id}`} className="library-start">
-              {archived ? "查看与恢复 →" : "查看词表与单元 →"}
-            </Link>
-            {!archived && (
-              <Link
-                href="/study"
-                prefetch={false}
-                className="library-study-go"
-                onClick={() => chooseBook(book.id)}
-              >
-                开始学习<ArrowRight size={13} aria-hidden />
-              </Link>
+          <div className={shelf.actions}>
+            {archived || !stats.effective ? (
+              <Link href={detail}>{archived ? "查看与恢复" : "查看词表与设置"} <ArrowRight size={14} /></Link>
+            ) : (
+              <>
+                <button type="button" disabled={active} onClick={() => setActiveWordbook(book.id)}>
+                  {active ? "当前正在学" : "设为当前词书"}
+                </button>
+                <Link href="/study" prefetch={false} onClick={() => setActiveWordbook(book.id)}>
+                  开始学习<ArrowRight size={14} aria-hidden />
+                </Link>
+              </>
             )}
           </div>
         </div>
@@ -195,30 +145,32 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
 
   return (
     <div className="library-page">
-      <section className="page-intro-row">
+      <header className={shelf.head}>
         <div>
-          <span className="section-kicker">分级乱序词库</span>
           <h1>精选阶段词书</h1>
-          <p className="page-lede">覆盖 Lv.1 中考至 Lv.8 GRE 全阶段，支持自动精简低阶简单词与分层乱序背诵。</p>
+          <span>{totalBooksCount} 本可用词书</span>
         </div>
-        <div className="library-head-actions">
-          <Link href="/vocab-test" className="button button-soft"><Compass size={16} />2 分钟测词汇量</Link>
-          <Link href="/collection" className="button button-quiet"><Bookmark size={16} />生词本</Link>
-          <Link href="/wordbooks/import?mode=text" className="button button-soft"><FileText size={16} />文章/词单建书</Link>
-          <Link href="/wordbooks/import" className="button button-quiet"><Upload size={16} />导入自建词表</Link>
-          <div className="library-total">
-            <BookOpen size={18} />
-            <span><strong>{totalBooksCount}</strong> 本可用词书</span>
-          </div>
-        </div>
+        <Link href="/vocab-test" aria-label="2 分钟测词汇量"><Compass size={16} />测词</Link>
+        <Link href="/wordbooks/import" aria-label="导入自建词表"><Upload size={16} />导入</Link>
+      </header>
+
+      <section className={shelf.toolbar} aria-label="查找词书">
+        <label className={shelf.search}>
+          <Search size={16} aria-hidden />
+          <input aria-label="搜索词书" value={query} onChange={(event) => setQuery(event.target.value)}
+            type="search" placeholder="搜索词书或等级" />
+        </label>
+        <select aria-label="词书阶段分类" value={filter} onChange={(event) => setFilter(event.target.value)}>
+          {filters.map((item) => <option key={item} value={item}>{item === "全部" ? "全部阶段" : item}</option>)}
+        </select>
+        <button type="button" aria-expanded={settingsOpen} aria-controls="deck-settings"
+          onClick={() => setSettingsOpen(value => !value)}>
+          <SlidersHorizontal size={15} aria-hidden />背诵设置
+        </button>
       </section>
 
-      <section className={deckStyles.panel} aria-label="全局基础词精简与乱序设置">
-        <div className={deckStyles.row}>
-          <div className={deckStyles.titleGroup}>
-            <Filter size={15} aria-hidden />
-            <span>基础词精简与乱序背诵策略</span>
-          </div>
+      <div hidden={!settingsOpen} id="deck-settings">
+        <section className={deckStyles.panel} aria-label="全局基础词精简与乱序设置">
           <div className={deckStyles.controls}>
             <div className={deckStyles.segmented} role="group" aria-label="全局背诵顺序">
               {ORDER_MODE_OPTIONS.map((opt) => (
@@ -248,69 +200,42 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
               className="button button-soft"
               onClick={() => {
                 reshuffleStudyDeck();
-                setShuffleNotice("已重新生成全书乱序种子，进入学习页即按新顺序出题。");
+                setShuffleNotice("已重新洗牌，下轮按新顺序出题。");
               }}
             >
               <Shuffle size={14} aria-hidden />
               重新洗牌
             </button>
           </div>
-        </div>
-        <p className={deckStyles.hint}>
-          默认开启「分级乱序 + 自动精简简单词」：进阶词书自动滤除明显偏低阶的基础词（如雅思去中高考、GRE 去四级及以下），同时按「基础 → 进阶 → 高阶」分层打乱背诵。已学到期复习词永不被自动隐藏。
-          {shuffleNotice ? ` · ${shuffleNotice}` : ""}
-        </p>
-      </section>
+          <p className={deckStyles.hint}>
+            设置对全部词书生效。自动精简会跳过低等级新词，已经学过的词仍会按时复习。
+            {shuffleNotice && <span role="status"> {shuffleNotice}</span>}
+          </p>
+        </section>
+      </div>
 
       <BookComparison open={compare} onToggle={() => setCompare(value => !value)} membership={membership} progress={progress} linkedPair={linkedPair} />
 
-      <section className="library-toolbar">
-        <label className="library-search">
-          <Search size={17} />
-          <input
-            aria-label="搜索词书"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索阶段、考试或难度等级（如 四级、雅思、Lv.6、C1）"
-          />
-        </label>
-        <div className="filter-label"><SlidersHorizontal size={15} />阶段</div>
-        <div className="filter-tabs" role="tablist" aria-label="词书阶段分类">
-          {filters.map((item) => (
-            <button
-              className={filter === item ? "filter-tab selected" : "filter-tab"}
-              type="button"
-              role="tab"
-              aria-selected={filter === item}
-              onClick={() => setFilter(item)}
-              key={item}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      </section>
-
       {officialByStage.map((stage) => (
-        <section className="stage-section" key={stage.id} aria-labelledby={`stage-${stage.id}`}>
-          <div className="stage-head">
+        <section className={shelf.stage} key={stage.id} aria-labelledby={`stage-${stage.id}`}>
+          <div className={shelf.stageHead}>
             <h2 id={`stage-${stage.id}`}>{stage.label}</h2>
             <p>{stage.description}</p>
           </div>
-          <div className={libraryGridClass(stage.books.length)}>
-            {stage.books.map((book) => renderCard(book, stage.books.length === 1))}
+          <div className={shelf.grid}>
+            {stage.books.map(renderCard)}
           </div>
         </section>
       ))}
 
       {customBooks.length > 0 && (
-        <section className="stage-section" aria-labelledby="stage-custom">
-          <div className="stage-head">
+        <section className={shelf.stage} aria-labelledby="stage-custom">
+          <div className={shelf.stageHead}>
             <h2 id="stage-custom">{filter === "已归档" ? "已归档的自建词书" : "我的自建词书"}</h2>
             <p>导入的专属词表，可随时编辑、导出或归档</p>
           </div>
-          <div className={libraryGridClass(customBooks.length)}>
-            {customBooks.map((book) => renderCard(book, customBooks.length === 1))}
+          <div className={shelf.grid}>
+            {customBooks.map(renderCard)}
           </div>
         </section>
       )}
@@ -328,8 +253,8 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
             </strong>
             <span>
               {filter === "我的自建"
-                ? "点击右上角“导入自建词表”可上传 CSV 或 TSV 词表。"
-                : "试试更短的关键词，或切换上方阶段标签。"}
+                ? "点击右上角“导入”可上传 CSV 或 TSV 词表。"
+                : "试试更短的关键词，或切换上方阶段分类。"}
             </span>
           </div>
         </div>
@@ -338,9 +263,9 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
       <div className="local-note">
         <BookOpen size={15} />
         <span>
-          官方分阶段词库基于开源 ECDICT (MIT) 与 Tatoeba (CC0) 公开例句语料汇编；需在弱网环境下离线练习，可前往
-          <Link href="/account#offline" className="text-link"> 账号页离线包管理 </Link>
-          提前缓存。
+          官方词书来自 ECDICT 与 Tatoeba。
+          <a className="text-link" href="/wordbooks/credits.txt">来源与许可</a>
+          {" · "}<Link href="/account#offline" className="text-link">离线包管理</Link>
         </span>
       </div>
     </div>

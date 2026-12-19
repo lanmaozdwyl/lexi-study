@@ -1,6 +1,7 @@
 import { DEFAULT_OFFICIAL_BOOK, isOfficialBookId, isOfficialWordId, migrateLegacyBookId } from "./official-catalog.ts";
 import { learnedPercent, type BookMembership } from "./book-coverage.ts";
-import { dueWords, normalizePlan, planQueue, type QueueDeckOption, type StudyPlan } from "./study-planner.ts";
+import { selectDeckIds, type StudyDeckSettings } from "./study-deck.ts";
+import { dueWords, normalizePlan, planQueue, reviewExclusions, type QueueDeckOption, type StudyPlan } from "./study-planner.ts";
 import { normalizeSpelling, type SpellingProgress } from "./spelling-progress.ts";
 import type { BookMetadata } from "./book-management.ts";
 import { parseWordCollection, type WordCollection } from "./word-collection.ts";
@@ -303,10 +304,11 @@ export function getStudyQueue(progress: StudyProgress, mode: StudyMode, now = ne
   return planQueue(progress, mode, now, dateKey(now), deck);
 }
 
-export function getProgressStats(progress: StudyProgress, now = new Date()) {
+export function getProgressStats(progress: StudyProgress, now = new Date(), deck?: QueueDeckOption) {
   const today = dateKey(now);
   const learnedIds = Object.keys(progress.words);
-  const mistakeIds = learnedIds.filter((id) => progress.words[id].mistaken);
+  const excluded = reviewExclusions(progress, deck);
+  const mistakeIds = learnedIds.filter((id) => progress.words[id].mistaken && !excluded.has(id));
   let streak = 0;
   const cursor = new Date(now);
   if (!progress.activity[today]?.length) cursor.setDate(cursor.getDate() - 1);
@@ -319,13 +321,21 @@ export function getProgressStats(progress: StudyProgress, now = new Date()) {
     day.setDate(day.getDate() - (6 - index));
     return { date: dateKey(day), day: index === 6 ? "今天" : new Intl.DateTimeFormat("zh-CN", { weekday: "short" }).format(day), value: progress.activity[dateKey(day)]?.length ?? 0 };
   });
-  return { dailyDone: progress.activity[today]?.length ?? 0, dueToday: dueWords(progress, now).length, streak, learnedIds, mistakeIds, week };
+  return { dailyDone: progress.activity[today]?.length ?? 0, dueToday: dueWords(progress, now, false, undefined, deck).length, streak, learnedIds, mistakeIds, week };
 }
 
-export function getBookStats(progress: StudyProgress, bookId: string, index?: BookMembership) {
+export function getBookStats(
+  progress: StudyProgress,
+  bookId: string,
+  index?: BookMembership,
+  settings?: StudyDeckSettings,
+) {
   const ids = index?.byBook.get(bookId) ?? catalogBookWords(bookId, progress, true).map(word => word.id);
   const wordCount = Math.max(ids.length, bookTotalCount(bookId, progress));
-  const learned = ids.reduce((count, id) => count + Number(Boolean(progress.words[id])), 0);
+  const { kept, summary } = selectDeckIds(ids, bookId, settings, index);
+  const { skippedEasy, manuallyExcluded, effectiveFloor } = summary;
+  const effective = wordCount - skippedEasy - manuallyExcluded;
+  const learned = kept.reduce((count, id) => count + Number(Boolean(progress.words[id])), 0);
   const pending = ids.length < wordCount && Object.keys(progress.words).some(isOfficialWordId);
-  return { wordCount, learned, pending, percent: learnedPercent(learned, wordCount) };
+  return { wordCount, effective, skippedEasy, manuallyExcluded, effectiveFloor, learned, pending, percent: learnedPercent(learned, effective) };
 }

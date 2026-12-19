@@ -155,6 +155,7 @@ try {
 
   // 2. /wordbooks: difficulty badges & pruned counts + live floor toggle
   await page.goto("/wordbooks", { waitUntil: waitMode });
+  await page.getByRole("button", { name: "背诵设置" }).click();
   await page.getByRole("region", { name: "全局基础词精简与乱序设置" }).waitFor();
   await page.getByText(/3,309/).first().waitFor();
   await assertNoOverflow(page, "/wordbooks");
@@ -168,7 +169,9 @@ try {
   // 3. /study?mode=extra on official-ielts: verify fresh words are tiered-shuffled & auto-pruned
   await page.goto("/study?mode=extra", { waitUntil: waitMode });
   await page.locator(".question-card").waitFor();
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   await page.getByLabel("乱序与精简设置").waitFor();
+  await page.getByRole("button", { name: "关闭学习设置" }).click();
   const freshWord = (await page.locator("main h1").first().innerText()).trim().toLowerCase();
   for (const basic of ["on", "say", "as", "go", "all", "get", "one", "time"]) {
     assert.notEqual(freshWord, basic, `IELTS tiered-shuffled extra study should skip basic word "${basic}"`);
@@ -196,8 +199,15 @@ try {
 
   await assertNoOverflow(page, "/study (companion open)");
   await shot(page, "m19-study-companion-light");
+  // The native modal makes the theme control outside it inert.
+  await page.keyboard.press("Escape");
+  await companionDialog.waitFor({ state: "hidden" });
   await switchTheme(page, "dark");
+  await page.getByRole("button", { name: /打开伴学小人「词小灵」提问/ }).click();
+  await companionDialog.waitFor();
   await shot(page, "m19-study-companion-dark");
+  await companionDialog.getByRole("button", { name: "关闭问答弹窗" }).click();
+  await companionDialog.waitFor({ state: "hidden" });
   await switchTheme(page, "light");
 
   // Reload and confirm selected persona persisted as 词小灵

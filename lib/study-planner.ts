@@ -1,12 +1,14 @@
 import type { BookMembership } from "./book-coverage.ts";
 import { officialBookMeta } from "./official-catalog.ts";
 import { catalogBookWords, catalogWords } from "./study-catalog.ts";
-import { filterAndOrderDeckWords, type StudyDeckSettings } from "./study-deck.ts";
+import { filterAndOrderDeckWords, selectDeckIds, type StudyDeckSettings } from "./study-deck.ts";
 import type { StudyMode, StudyProgress, WordProgress } from "./study-engine.ts";
 
 export type QueueDeckOption = {
   settings: StudyDeckSettings;
   membership?: BookMembership;
+  /** Waiting for the official membership index, before a fallback is needed. */
+  membershipPending?: boolean;
 };
 
 export type PlanSettings = {
@@ -70,11 +72,38 @@ export function reviewPriority(word: WordProgress, now: Date) {
   return { overdue, mistakeBonus, practiceBonus, score: overdue + mistakeBonus + practiceBonus };
 }
 
-export function dueWords(progress: StudyProgress, now: Date, acrossBooks = false, strategy = progress.studyPlan?.strategy ?? "due") {
+// The difficulty floor controls new words only. A learned word can still be due even
+// when it overlaps a lower tier. An explicit exclusion pauses it across all books.
+export function reviewExclusions(progress: StudyProgress, deck?: QueueDeckOption) {
+  const books = progress.customBooks ?? [];
+  const excluded = new Set(books.filter(book => progress.bookMetadata?.[book.id]?.archived)
+    .flatMap(book => book.wordIds));
+  if (excluded.size) {
+    for (const book of books) {
+      if (!progress.bookMetadata?.[book.id]?.archived) for (const id of book.wordIds) excluded.delete(id);
+    }
+  }
+  for (const id of deck?.settings.excludedWordIds ?? []) excluded.add(id);
+  return excluded;
+}
+
+export function mistakeWords(progress: StudyProgress, deck?: QueueDeckOption) {
+  const excluded = reviewExclusions(progress, deck);
+  return catalogWords(progress, false).filter(word => progress.words[word.id]?.mistaken && !excluded.has(word.id));
+}
+
+export function dueWords(
+  progress: StudyProgress,
+  now: Date,
+  acrossBooks = false,
+  strategy = progress.studyPlan?.strategy ?? "due",
+  deck?: QueueDeckOption,
+) {
+  const excluded = reviewExclusions(progress, deck);
   const words = acrossBooks
     ? catalogWords(progress, false)
     : catalogBookWords(progress.activeWordbook, progress);
-  return words.filter(word => Date.parse(progress.words[word.id]?.dueAt) <= now.getTime())
+  return words.filter(word => !excluded.has(word.id) && Date.parse(progress.words[word.id]?.dueAt) <= now.getTime())
     .sort((a, b) => {
       const left = progress.words[a.id], right = progress.words[b.id];
       if (strategy === "priority") {
@@ -86,15 +115,11 @@ export function dueWords(progress: StudyProgress, now: Date, acrossBooks = false
 }
 
 /** Count all due words in progress even before a remote official catalog JSON is fetched. */
-export function totalDueCount(progress: StudyProgress, now: Date) {
-  const loaded = new Map(catalogWords(progress, false).map((w) => [w.id, w]));
-  const archived = new Set(Object.entries(progress.bookMetadata ?? {}).filter(([, m]) => m.archived).map(([id]) => id));
-  const archivedWordIds = new Set(
-    (progress.customBooks ?? []).filter((b) => archived.has(b.id)).flatMap((b) => b.wordIds),
-  );
+export function totalDueCount(progress: StudyProgress, now: Date, deck?: QueueDeckOption) {
+  const excluded = reviewExclusions(progress, deck);
   let count = 0;
   for (const [id, record] of Object.entries(progress.words)) {
-    if (archivedWordIds.has(id) && !loaded.has(id)) continue;
+    if (excluded.has(id)) continue;
     if (Date.parse(record.dueAt) <= now.getTime()) count++;
   }
   return count;
@@ -106,24 +131,33 @@ export function activeBookWordCount(progress: StudyProgress) {
   return catalogBookWords(progress.activeWordbook, progress).length;
 }
 
+/** Unseen retained words, independent of today's goal and new-word allowance. */
+export function freshWordCount(progress: StudyProgress, deck?: QueueDeckOption) {
+  const bookId = progress.activeWordbook;
+  const ids = deck?.membership?.byBook.get(bookId) ?? catalogBookWords(bookId, progress).map(word => word.id);
+  const { kept } = selectDeckIds(ids, bookId, deck?.settings, deck?.membership);
+  return kept.reduce((count, id) => count + Number(!progress.words[id]), 0);
+}
+
 export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string, deck?: QueueDeckOption) {
   const plan = progress.studyPlan ?? defaultPlan;
-  if (mode === "mistakes") return catalogWords(progress, false).filter(word => progress.words[word.id]?.mistaken);
-  const excludedSet = deck?.settings.excludedWordIds.length ? new Set(deck.settings.excludedWordIds) : null;
-  const rawDue = dueWords(progress, now, mode === "review-all");
-  const due = (excludedSet ? rawDue.filter(word => !excludedSet.has(word.id)) : rawDue).slice(0, plan.reviewLimit ?? undefined);
+  if (mode === "mistakes") return mistakeWords(progress, deck);
+  const due = mode === "extra" ? [] : dueWords(progress, now, mode === "review-all", plan.strategy, deck)
+    .slice(0, plan.reviewLimit ?? undefined);
   if (mode === "review" || mode === "review-all") return due;
 
+  const today = new Set(progress.activity[day]);
+  const remaining = Math.max(0, progress.dailyGoal - today.size);
+  const allowance = newWordAllowance(progress, day);
+  if (!allowance || (mode === "learn" && !remaining)) {
+    return mode === "extra" ? [] : due.slice(0, progress.dailyGoal);
+  }
   const baseWords = catalogBookWords(progress.activeWordbook, progress);
   const words = deck
     ? filterAndOrderDeckWords(baseWords, progress.activeWordbook, deck.settings, deck.membership).words
     : baseWords;
-  const allowance = newWordAllowance(progress, day);
   const fresh = words.filter(word => !progress.words[word.id]).slice(0, allowance);
   if (mode === "extra") return fresh.slice(0, 5);
-
-  const today = new Set(progress.activity[day]);
-  const remaining = Math.max(0, progress.dailyGoal - today.size);
   // The goal limits the mixed round's size, never the number of review rounds.
   if (plan.order === "new-first") {
     return [...fresh.slice(0, remaining), ...due].slice(0, progress.dailyGoal);

@@ -166,6 +166,7 @@ try {
   assert.equal(sidebarVisibleAfterExit, true, "Sidebar must reappear on desktop when Focus Mode exits");
 
   // Test Sound FX toggle persistence
+  await page.getByRole("button", { name: "学习设置", exact: true }).click();
   const soundBtn = page.getByRole("button", { name: "切换答题音效" });
   await soundBtn.waitFor();
   assert.equal(await soundBtn.getAttribute("aria-pressed"), "true");
@@ -178,6 +179,8 @@ try {
   );
   await soundBtn.click();
   assert.equal(await soundBtn.getAttribute("aria-pressed"), "true");
+
+  await page.getByRole("button", { name: "关闭学习设置" }).click();
 
   // Activate Focus Mode via F shortcut, then navigate away to /app and confirm cleanup
   await page.locator(".question-card h1").click();
