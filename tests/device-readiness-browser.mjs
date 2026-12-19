@@ -165,7 +165,7 @@ async function readOnly(tab, action, label, expected, signedIn = true) {
 async function desktop() {
   const context = await device();
   const tab = await context.newPage();
-  await tab.goto("/wordbooks");
+  await tab.goto("/account");
   await toggle(tab).waitFor();
   assert.equal(await toggle(tab).getAttribute("aria-expanded"), "false");
   await until(() => tab.evaluate(() => !!navigator.serviceWorker.controller), "worker did not claim page");
@@ -180,8 +180,8 @@ async function desktop() {
   assert.equal(await display(tab).isVisible(), false);
 
   await signup(context);
-  await tab.goto("/wordbooks");
-  await tab.getByLabel("离线词书", { exact: true }).selectOption("daily");
+  await tab.goto("/account");
+  await tab.getByLabel("离线词书", { exact: true }).selectOption("official-cet4");
   await button(tab, "准备离线学习").click();
   await button(tab, "移除离线副本").waitFor();
   await readOnly(tab, () => toggle(tab).press("Enter"), "prepared", "已就绪");
@@ -229,7 +229,7 @@ async function unsupported() {
   await context.addInitScript(() => { delete Navigator.prototype.serviceWorker; });
   await signup(context);
   const tab = await context.newPage();
-  await tab.goto("/wordbooks");
+  await tab.goto("/account");
   await toggle(tab).waitFor();
   await readOnly(tab, () => toggle(tab).tap(), "no service worker API", "不支持离线功能");
   assert.deepEqual((await values(tab)).slice(1, 5), ["未知", "本机已确认", "0 本", "0 条"]);
@@ -259,7 +259,7 @@ async function mobile() {
   await button(tab, "生成词书并设为当前").tap();
   await tab.getByText("已加入我的词书").waitFor();
   await until(async () => !(await state(tab)).count, "import still pending");
-  await tab.goto("/wordbooks");
+  await tab.goto("/account");
   await button(tab, "准备离线学习").tap();
   await button(tab, "移除离线副本").waitFor();
   await readOnly(tab, () => toggle(tab).tap(), "mobile long book", "已就绪");
@@ -336,7 +336,7 @@ async function mobile() {
   // Simulate the other tab locking the original account during a late SW
   // reply. Stay offline so background account refresh cannot undo the lock.
   const peer = await context.newPage();
-  await peer.goto("/wordbooks");
+  await peer.goto("/account");
   await button(peer, "移除离线副本").waitFor();
   await context.setOffline(true);
   await tab.evaluate(() => {
@@ -364,7 +364,7 @@ async function mobile() {
   await shot(tab, "expired", 390, 844);
 
   await signup(context);
-  await tab.goto("/wordbooks");
+  await tab.goto("/account");
   await button(tab, "准备离线学习").waitFor();
   await readOnly(tab, () => toggle(tab).tap(), "second account, previous copy untouched", "已就绪");
   assert.deepEqual((await values(tab)).slice(2, 5), ["本机已确认", "0 本", "0 条"]);
