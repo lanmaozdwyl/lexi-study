@@ -118,6 +118,33 @@
   align-items: center;
   gap: 10px;
 }
+.noteStrip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 7px 10px;
+  border: 1px solid #dce8de;
+  border-radius: 9px;
+  background: #f4f8f4;
+  color: #3b5946;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.noteStrip svg { flex: 0 0 auto; margin-top: 2px; color: var(--green); }
+:global(:root[data-theme="dark"]) .noteStrip {
+  background: #14221b;
+  border-color: rgba(71, 179, 131, 0.28);
+  color: #b7edd3;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .noteStrip {
+    background: #14221b;
+    border-color: rgba(71, 179, 131, 0.28);
+    color: #b7edd3;
+  }
+}
 .round {
   flex-basis: 100%;
   padding: 12px;

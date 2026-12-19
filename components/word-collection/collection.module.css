@@ -71,7 +71,22 @@
 .top h2 { margin: 0; font: 600 26px/1.18 Georgia, serif; color: var(--green-dark); }
 .top p { margin: 5px 0 0; color: #6b766f; font-size: 12px; }
 .meaning { margin: 16px 0 5px; font-size: 15px; font-weight: 650; }
-.context { margin: 0 0 17px; color: #48584e; font-size: 14px; line-height: 1.65; }
+.context { margin: 0 0 12px; color: #48584e; font-size: 14px; line-height: 1.65; }
+.noteStrip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 7px 10px;
+  border: 1px solid #dce8de;
+  border-radius: 9px;
+  background: #f4f8f4;
+  color: #3b5946;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.noteStrip svg { flex: 0 0 auto; margin-top: 2px; color: var(--green); }
 .source { display: flex; gap: 5px 10px; flex-wrap: wrap; margin-top: auto; color: #65766c; font-size: 11px; }
 .source a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #cfd9d0; }
 .source a:hover { color: var(--green); }
@@ -101,7 +116,9 @@
   .search { grid-column: 1 / -1; }
   .search input { font-size: 16px; }
   .card { padding: 16px; }
-  .tabs { gap: 18px; }
+  .tabs { gap: 10px; overflow-x: auto; }
+  .tabs button { flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; }
+  .tabs span { padding: 2px 6px; }
   .empty { padding: 32px 18px; }
 }
 
@@ -122,11 +139,11 @@
 .forecast strong { color: var(--green); font-size: 17px; font-variant-numeric: tabular-nums; }
 .forecast a { text-decoration: underline; text-underline-offset: 3px; }
 .notice { color: #79430e; font-weight: 650; }
-.launch { display: flex; gap: 10px; min-width: 0; }
-.launch select, .launch button { min-height: 44px; font-size: 14px; }
+.launch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.launch select, .launch button { min-height: 44px; min-width: 44px; font-size: 14px; }
 .launch select {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 132px;
   padding-inline: 10px;
   background: var(--paper);
   color: var(--green-dark);
@@ -138,6 +155,18 @@
 @media (max-width: 700px) {
   .round { padding: 12px; gap: 10px; }
   .launch { width: 100%; gap: 8px; }
-  .launch select { padding-inline: 4px; }
-  .launch button { gap: 5px; padding-inline: 10px; }
+  .launch select { flex: 1 1 100%; padding-inline: 8px; }
+  .launch button { flex: 1 1 auto; gap: 5px; padding-inline: 10px; font-size: 13px; }
+}
+:global(:root[data-theme="dark"]) .noteStrip {
+  background: #14221b;
+  border-color: rgba(71, 179, 131, 0.28);
+  color: #b7edd3;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .noteStrip {
+    background: #14221b;
+    border-color: rgba(71, 179, 131, 0.28);
+    color: #b7edd3;
+  }
 }

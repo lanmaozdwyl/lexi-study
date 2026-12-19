@@ -3,6 +3,18 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-19 · M17 生词本助记笔记、Anki/CSV 导出与可打印默写纸
+
+接续同一集成工作树，基线 `230e0d6`。打通助记笔记汇聚、Anki/CSV 词表导出、纸质默写纸与生词/错题听写联动：
+
+- 实现与测试改动：升级 `lib/word-notes.ts`（`EMPTY_WORD_NOTES` + 引用稳定缓存 `readAllWordNotes`）、`lib/collection-filter.ts`（向后兼容扩展 `notesOnly`/`notedCount`/`notes` 检索）；新增 `lib/wordlist-export.ts`、`components/wordlist-export.tsx`、`components/wordlist-export.module.css`、`tests/wordlist-export.test.ts` 与 `tests/m17-notes-export-browser.mjs`；更新 `components/word-collection/collection-page.tsx`、`collection.module.css`、`components/mistake-book.tsx`、`components/mistake-filter/list.module.css`。
+- 静态、构建与回归验收：
+  - `npx tsc --noEmit --incremental false`、`npm run lint` 0 错 0 警告；`npm test` 通过 `391/391`（4 套测试文件，0 失败 0 跳过）。
+  - `npm run build` 生成 `54/54` 静态页面；`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过。
+  - 本地 Next `127.0.0.1:42218` 通过全部 `15` 套浏览器回归（`m17` 至 `product-foundation` + `public-launch-pages-browser.mjs`），`PORT 42218 FREE`；`m17-collection-notes-light.png`、`m17-export-sheet-light.png`、`m17-export-sheet-dark.png` 视觉抽检正常。注：历史遗留 `tests/collection-filter-browser.mjs` 在 `profile()` 中仍提交已下线的演示词 ID `"allocate"` 到 `/api/progress` 返回 HTTP `400`（未修改该旧脚本）；M17 新脚本已单独覆盖 `筛选结果练习` 内全部控件 `>= 44×44px` 与 `320/390/1280px` 无溢出契约。
+  - `LEXI_SUPPORT_CONTACT="lanmaowyl@163.com" npm run build:pages` 生成 `647` 份静态产物（最大 `1,792,204` 字节 `official-toefl.json` `< 25 MiB`），零符号链接，零 `/Users/` 路径或密钥泄露。
+  - 本地 `wrangler pages dev`（`127.0.0.1:42219`）全部 `11` 个核心路由返回 HTTP `200` 并通过全部 `14` 套核心浏览器回归（含 `m17` 笔记筛选/搜索、Anki `.tsv` 与 CSV `.csv` 下载内容、三模式遮盖、复制/打印调用、深色计算背景 `rgb < 60`、`320/390/1280px` 无溢出及 `/mistakes` 笔记/导出验证），`PORT 42219 FREE`。
+
 ### 2026-12-19 · M16 沉浸阅读语境挖空精读
 
 接续同一集成工作树，基线 `65260ac`。将 `/read` 升级为可读、可练、可听的纯客户端闭环：

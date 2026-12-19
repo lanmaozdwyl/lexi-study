@@ -2,17 +2,24 @@
 
 import { wordClassLabel } from "@/lib/learner-gloss";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, Bookmark, BookOpen, RotateCcw, Search, Undo2 } from "lucide-react";
+import { ArrowRight, Bookmark, BookOpen, NotebookPen, RotateCcw, Search, Undo2 } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { readProgress, useStoredProgress } from "@/lib/study-progress";
 import { filterCollection, previewCollection, startCollectionRound } from "@/lib/collection-filter";
 import { MAX_ROUND_SIZE, type PracticeMode } from "@/lib/focus-practice";
+import { dictationDeck } from "@/lib/sentence-dictation";
+import { sentenceFromWord } from "@/lib/sentence-practice";
 import { familiarityLabels } from "@/lib/word-collection";
 import { updateCollection } from "@/lib/word-collection-client";
+import { EMPTY_WORD_NOTES, readAllWordNotes, subscribeWordNotes } from "@/lib/word-notes";
+import { buildExportRows } from "@/lib/wordlist-export";
 import { readableOwner, usePracticeOwner, usePracticeSession } from "../focus-practice/session";
 import { Training } from "../focus-practice/training";
+import { SentenceDictation } from "../sentence-dictation";
+import { SentencePractice } from "../sentence-practice";
+import { WordlistExport } from "../wordlist-export";
 import { FamiliarityPicker, FavoriteButton, ratings } from "./controls";
 import styles from "./collection.module.css";
 
@@ -33,7 +40,12 @@ export function CollectionPage() {
 
 function Collection({ ownerId }: { ownerId: string | null }) {
   const progress = useStoredProgress();
-  const [favoritesOnly, setFavoritesOnly] = useState(true);
+  const notes = useSyncExternalStore(
+    subscribeWordNotes,
+    () => readAllWordNotes(ownerId ?? "guest"),
+    () => EMPTY_WORD_NOTES,
+  );
+  const [scope, setScope] = useState<"favorites" | "notes" | "all">("favorites");
   const [query, setQuery] = useState("");
   const [bookId, setBookId] = useState("");
   const [rating, setRating] = useState("");
@@ -45,9 +57,11 @@ function Collection({ ownerId }: { ownerId: string | null }) {
   const filterPanel = useRef<HTMLElement>(null);
   const returning = useRef(false);
 
-  const filters = { favoritesOnly, query, bookId, rating };
+  const favoritesOnly = scope === "favorites";
+  const notesOnly = scope === "notes";
+  const filters = { favoritesOnly, notesOnly, query, bookId, rating, notes };
   const collection = filterCollection(progress, filters);
-  const { books, visible: words, savedCount, matches } = collection;
+  const { books, visible: words, savedCount, notedCount, matches } = collection;
   const currentBook = books.find(book => book.id === bookId);
   const missingBook = !!bookId && !currentBook;
   const session = usePracticeSession(books.map(book => book.id));
@@ -75,8 +89,13 @@ function Collection({ ownerId }: { ownerId: string | null }) {
   const { available, count } = previewCollection(collection);
   const skipped = matches.length - available;
   const removed = words.find(word => word.id === removedId && !entries[word.id]?.favorite?.value);
-  const empty = !missingBook && favoritesOnly && !savedCount;
+  const emptyFav = !missingBook && scope === "favorites" && !savedCount;
+  const emptyNotes = !missingBook && scope === "notes" && !notedCount;
+  const empty = emptyFav || emptyNotes;
   const filtered = !!(query || bookId || rating);
+  const collectionPrompts = matches.map(word => sentenceFromWord(word));
+  const canDictate = dictationDeck(collectionPrompts, 1).length > 0;
+  const exportRows = buildExportRows(matches, { notes, collection: entries, books });
 
   function begin() {
     if (!count || readableOwner() !== (ownerId ?? "guest") || (currentAccount()?.id ?? null) !== ownerId) return;
@@ -112,17 +131,20 @@ function Collection({ ownerId }: { ownerId: string | null }) {
       </section>
       <section ref={filterPanel} tabIndex={-1} aria-label="生词本筛选" onChange={() => setNotice("")}>
         <div className={styles.tabs} role="group" aria-label="浏览范围">
-          <button type="button" aria-pressed={favoritesOnly} onClick={() => { setNotice(""); setFavoritesOnly(true); setLimit(24); }}>
+          <button type="button" aria-pressed={scope === "favorites"} onClick={() => { setNotice(""); setScope("favorites"); setLimit(24); }}>
             <Bookmark size={16} aria-hidden />我的收藏<span>{savedCount}</span>
           </button>
-          <button type="button" aria-pressed={!favoritesOnly} onClick={() => { setNotice(""); setFavoritesOnly(false); setLimit(24); }}>
+          <button type="button" aria-pressed={scope === "notes"} onClick={() => { setNotice(""); setScope("notes"); setLimit(24); }}>
+            <NotebookPen size={16} aria-hidden />我的笔记<span>{notedCount}</span>
+          </button>
+          <button type="button" aria-pressed={scope === "all"} onClick={() => { setNotice(""); setScope("all"); setLimit(24); }}>
             全部词条<span>{words.length}</span>
           </button>
         </div>
         <div className={styles.filters}>
           <label className={styles.search}>
             <Search size={17} aria-hidden />
-            <input type="search" autoComplete="off" placeholder="搜索单词、释义或例句" aria-label="搜索生词本" value={query}
+            <input type="search" autoComplete="off" placeholder="搜索单词、释义、例句或笔记" aria-label="搜索生词本" value={query}
               onChange={event => { setQuery(event.target.value); setLimit(24); }} />
           </label>
           <select aria-label="按词书筛选" value={bookId}
@@ -156,7 +178,7 @@ function Collection({ ownerId }: { ownerId: string | null }) {
           {skipped > 0 && <p>有 {skipped} 个词条缺少合适的中文提示或干扰项，已跳过。可调整筛选或补充在用词书。</p>}
           {count > 0 && <p>成绩仅本轮可见，不影响学习进度。</p>}
           {missingBook && <p><span className={styles.notice}>{notice}</span>所选词书已归档或移除，请更换词书或到<Link href="/wordbooks">我的词书</Link>恢复。</p>}
-          {!matches.length && !missingBook && <p>{empty ? "先收藏想练的词，或切换到全部词条。" : "请更换关键词或清除筛选。"}</p>}
+          {!matches.length && !missingBook && <p>{emptyNotes ? "先在单词详情或 AI 教练里写下助记笔记，或切换到全部词条。" : emptyFav ? "先收藏想练的词，或切换到全部词条。" : "请更换关键词或清除筛选。"}</p>}
           {!missingBook && notice && <p className={styles.notice}>{notice}</p>}
         </div>
         <div className={styles.launch}>
@@ -168,6 +190,9 @@ function Collection({ ownerId }: { ownerId: string | null }) {
           <button type="button" className="button button-primary" onClick={begin} disabled={!count}>
             练习筛选结果<ArrowRight size={16} aria-hidden />
           </button>
+          <SentencePractice label="生词拼句" sources={collectionPrompts} />
+          {canDictate && <SentenceDictation sources={() => collectionPrompts} />}
+          <WordlistExport title="导出筛选生词与默写纸" filenamePrefix="cizhou-collection" rows={exportRows} />
         </div>
       </section>
       {matches.length ? (
@@ -185,6 +210,12 @@ function Collection({ ownerId }: { ownerId: string | null }) {
                 </div>
                 <p className={styles.meaning}>{word.meaning}</p>
                 <p className={styles.context} lang="en">{word.context}</p>
+                {notes[word.id] && (
+                  <p className={styles.noteStrip}>
+                    <NotebookPen size={13} aria-hidden />
+                    <span>{notes[word.id]}</span>
+                  </p>
+                )}
                 <div className={styles.source}>
                   {books.filter(book => book.wordIds.includes(word.id)).map(book => (
                     <Link key={book.id} href={"/wordbooks/" + book.id}>{book.name}</Link>
@@ -203,13 +234,14 @@ function Collection({ ownerId }: { ownerId: string | null }) {
         </div>
       ) : (
         <section className={styles.empty}>
-          <div className={styles.icon}>{empty ? <Bookmark size={25} /> : <Search size={25} />}</div>
-          <h2>{empty ? "还没有收藏的词" : "没有符合条件的词"}</h2>
-          <p>{missingBook ? "清除筛选后可查看其他在用词书。" : empty
-            ? "从全部词条里挑一个想记住的词，点一下「收藏」。" : "试试其他关键词，或清除筛选条件。"}</p>
+          <div className={styles.icon}>{emptyNotes ? <NotebookPen size={25} /> : emptyFav ? <Bookmark size={25} /> : <Search size={25} />}</div>
+          <h2>{emptyNotes ? "还没有写过助记笔记" : emptyFav ? "还没有收藏的词" : "没有符合条件的词"}</h2>
+          <p>{missingBook ? "清除筛选后可查看其他在用词书。" : emptyNotes
+            ? "在单词详情页或 AI 教练里写下联想法，就会汇总在这里。" : emptyFav
+              ? "从全部词条里挑一个想记住的词，点一下「收藏」。" : "试试其他关键词，或清除筛选条件。"}</p>
           <button type="button" className="button button-primary" onClick={() => {
             clearFilters();
-            if (empty) setFavoritesOnly(false);
+            if (empty) setScope("all");
           }}>{empty ? "浏览全部词条" : "查看全部结果"}<ArrowRight size={15} /></button>
         </section>
       )}

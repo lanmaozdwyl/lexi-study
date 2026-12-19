@@ -3,11 +3,14 @@
 import { wordClassLabel } from "@/lib/learner-gloss";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, Bookmark, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, Bookmark, ChevronDown, NotebookPen, RotateCcw, Sparkles } from "lucide-react";
 import { readableOwner, usePracticeOwner, usePracticeSession } from "./focus-practice/session";
 import { Training } from "./focus-practice/training";
+import { SentenceDictation } from "./sentence-dictation";
 import { SentencePractice } from "./sentence-practice";
+import { WordlistExport } from "./wordlist-export";
+import { dictationDeck } from "@/lib/sentence-dictation";
 import { sentenceFromWord } from "@/lib/sentence-practice";
 import { FavoriteButton, ratings } from "./word-collection/controls";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
@@ -16,6 +19,8 @@ import { filterMistakes, type MistakeFilters } from "@/lib/mistake-filter";
 import { previewMistakes, startMistakeRound } from "@/lib/mistake-practice";
 import { readProgress, useStoredProgress } from "@/lib/study-progress";
 import { familiarityLabels } from "@/lib/word-collection";
+import { EMPTY_WORD_NOTES, readAllWordNotes, subscribeWordNotes } from "@/lib/word-notes";
+import { buildExportRows } from "@/lib/wordlist-export";
 import styles from "./mistake-filter/list.module.css";
 
 const batch = 12;
@@ -40,6 +45,11 @@ export function MistakeBook() {
 
 function Mistakes({ ownerId }: { ownerId: string | null }) {
   const progress = useStoredProgress();
+  const notes = useSyncExternalStore(
+    subscribeWordNotes,
+    () => readAllWordNotes(ownerId ?? "guest"),
+    () => EMPTY_WORD_NOTES,
+  );
   const [filters, setFilters] = useState(initial);
   const { bookId, rating, limit } = filters;
   const { books, total, matches, missingBook } = filterMistakes(progress, filters);
@@ -106,6 +116,13 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
 
   const { available, count } = previewMistakes(progress, matches);
   const skipped = matches.length - available;
+  const mistakePrompts = matches.map(({ word }) => sentenceFromWord(word));
+  const canDictate = dictationDeck(mistakePrompts, 1).length > 0;
+  const exportRows = buildExportRows(matches.map(({ word }) => word), {
+    notes,
+    collection: progress.wordCollection,
+    books,
+  });
 
   function begin() {
     if (!count || readableOwner() !== (ownerId ?? "guest") || (currentAccount()?.id ?? null) !== ownerId) return;
@@ -187,7 +204,9 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
               <button type="button" className="button button-primary" disabled={!count} onClick={begin}>
                 练习筛选结果<ArrowRight size={15} aria-hidden />
               </button>
-              <SentencePractice label="用错词拼句" sources={matches.map(({ word }) => sentenceFromWord(word))} />
+              <SentencePractice label="用错词拼句" sources={mistakePrompts} />
+              {canDictate && <SentenceDictation sources={() => mistakePrompts} />}
+              <WordlistExport title="导出待巩固错词与默写纸" filenamePrefix="cizhou-mistakes" rows={exportRows} />
             </div>
           </section>
         )}
@@ -209,6 +228,12 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
               <p className={styles.books}>{books.filter(book => book.wordIds.includes(word.id)).map(book => book.name).join(" · ")}</p>
               <div className="mistake-card-meaning"><span>核心含义</span><strong>{word.meaning}</strong></div>
               <div className="mistake-card-context"><span>例句</span><p lang="en">{word.context}</p></div>
+              {notes[word.id] && (
+                <p className={styles.noteStrip}>
+                  <NotebookPen size={13} aria-hidden />
+                  <span>{notes[word.id]}</span>
+                </p>
+              )}
               <div className="mistake-card-actions flex-wrap">
                 <FavoriteButton word={word} entry={progress.wordCollection?.[word.id]} ownerId={ownerId} />
                 <Link className="button button-primary" href={`/study/${word.id}`} prefetch={false}>
