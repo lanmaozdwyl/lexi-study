@@ -13,7 +13,7 @@ import styles from "./word-tools.module.css";
 
 type Props = { word: WordItem; progress: StudyProgress };
 
-export function WordMarks({ word, progress }: Props) {
+export function WordMarks({ word, progress, study, stability }: Props & { study?: boolean; stability?: number }) {
   const sync = useAccountSync();
   const props = {
     word,
@@ -23,6 +23,11 @@ export function WordMarks({ word, progress }: Props) {
   };
   return (
     <div className={styles.marks} data-word-tools="">
+      {study && (
+        <span className={styles.markLabel}>
+          熟悉程度{stability ? <small>记忆稳定度 {stability} 天</small> : null}
+        </span>
+      )}
       <FavoriteButton {...props} />
       <FamiliarityPicker {...props} />
     </div>
@@ -35,7 +40,8 @@ export function StudyWordTools({
   progress,
   resolved,
   sentence,
-}: Props & { book?: Wordbook | null; resolved: boolean; sentence?: string }) {
+  stability,
+}: Props & { book?: Wordbook | null; resolved: boolean; sentence?: string; stability?: number }) {
   const [open, setOpen] = useState(false);
   const settings = useVoiceSettings();
   const byokReady = useSyncExternalStore(subscribeByokConfig, isByokConfigured, () => false);
@@ -47,10 +53,11 @@ export function StudyWordTools({
           type="button"
           className={styles.pill}
           aria-expanded={open}
+          aria-label={open ? "收起朗读设置" : "朗读设置与例句发音"}
           onClick={() => setOpen(!open)}
         >
           <Volume2 size={15} aria-hidden />
-          <span>{open ? "收起朗读设置" : "朗读设置与例句发音"}</span>
+          <span>朗读设置</span>
         </button>
         {resolved && (
           <>
@@ -83,7 +90,7 @@ export function StudyWordTools({
           <PronunciationControls key={word.id} word={word.word} sentence={sentence ?? word.context} settings={settings} />
         </div>
       )}
-      {resolved && <WordMarks word={word} progress={progress} />}
+      {resolved && <WordMarks study word={word} progress={progress} stability={stability} />}
     </div>
   );
 }

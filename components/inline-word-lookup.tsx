@@ -58,13 +58,14 @@ export function InteractiveSentence({
   useEffect(() => {
     if (lookup.status === "idle") return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        seqRef.current++;
-        setStoredLookup({ text, state: { status: "idle" } });
-      }
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || document.querySelector("dialog[open]")) return;
+      // Consume Escape before the study-room shortcuts at window level.
+      e.preventDefault();
+      seqRef.current++;
+      setStoredLookup({ text, state: { status: "idle" } });
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [lookup.status, text]);
 
   async function inspect(token: string) {

@@ -388,7 +388,7 @@
   color: var(--ink);
   font-size: 14px;
 }
-.more { scroll-margin-top: 70px; }
+.more { scroll-margin-top: 70px; overflow-anchor: none; }
 .room .more:not([open]) { grid-column: 1; align-self: center; }
 .room .more:not([open]) + :global(.question-footer) { grid-column: 2; }
 .more summary {
@@ -405,8 +405,23 @@
   list-style: none;
 }
 .more summary::-webkit-details-marker { display: none; }
+.more[open] summary { width: 100%; padding-block: 10px; }
+.readingWord,
+.collapseLabel,
+.more[open] .expandLabel { display: none; }
+.more[open] .readingWord {
+  display: block;
+  min-width: 0;
+  margin-right: auto;
+  font: 400 32px/1.2 Georgia, "Times New Roman", serif;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  color: var(--green-dark);
+}
+.more[open] .collapseLabel { display: block; flex-shrink: 0; }
+.more summary svg { flex-shrink: 0; }
 .more[open] summary svg { transform: rotate(180deg); }
-.moreBody { display: grid; gap: 12px; min-width: 0; }
+.moreBody { display: grid; gap: 14px; min-width: 0; }
 .moreBody > * { min-width: 0; }
 .explanation {
   color: var(--ink-soft);
@@ -416,6 +431,18 @@
 .explanation p { margin: 0; }
 .explanation p + p { margin-top: 5px; }
 .explanation strong { color: var(--ink); }
+.readingExample {
+  border-left: 3px solid var(--green);
+  padding: 4px 0 4px 14px;
+  color: var(--ink-soft);
+}
+.readingExample > p { margin: 5px 0 0; font-size: 14px; line-height: 1.55; }
+.readingExample small { display: block; margin-top: 6px; font-size: 11px; }
+.room .readingExample .english {
+  color: var(--ink);
+  margin: 0;
+  font: 400 18px/1.5 Georgia, "Times New Roman", serif;
+}
 .sentenceExtras,
 .vocabulary > div {
   display: flex;
@@ -423,7 +450,22 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.sentenceExtras button { min-height: 40px; }
+.room .sentenceExtras button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.room .sentenceExtras button:hover { border-color: var(--green); }
 .vocabulary {
   display: grid;
   gap: 9px;
@@ -439,7 +481,7 @@
   justify-content: flex-start;
   gap: 6px;
   max-width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   border-radius: 12px;
   padding: 6px 11px;
   font-size: 13px;
@@ -473,6 +515,29 @@
   width: min(100%, 188px);
   font-size: 15px;
 }
+.backToCard { display: none; }
+.more[open] + :global(.question-footer) {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.more[open] + :global(.question-footer) .backToCard {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin-right: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.moreBody :is(button, a, textarea) { scroll-margin-bottom: 64px; }
 
 .settings {
   width: min(500px, calc(100% - 24px));
@@ -581,7 +646,8 @@
   .room :global(.study-top-controls) { gap: 2px; }
 }
 @media (max-width: 660px) {
-  .more { scroll-margin-top: 12px; }
+  .more { scroll-margin-top: 0; }
+  .room .sentenceExtras button { flex: 1 1 auto; }
   .room :global(.question-card) { padding: 24px 16px 12px; border-radius: 20px; }
   .room :global(.study-progress-row) { gap: 12px; margin-bottom: 12px; }
   .room :global(.study-tool-pill) { padding-inline: 8px; }
@@ -651,7 +717,10 @@
   .room :global(.feedback-box) p:not(.meaning) { font-size: 12px; }
   .room :global(.question-footer) { padding-top: 6px; }
 
-  /* Longer answers still wrap at full width, without clipping on reveal. */
+}
+
+/* Longer answers still wrap at full width, without clipping on reveal. */
+@media (max-width: 660px) and (max-height: 720px) {
   .room :global(.answer-list)[data-short] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;

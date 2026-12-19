@@ -8,13 +8,20 @@ const { chromium } = createRequire(import.meta.url)(process.env.LEXI_PWA_PLAYWRI
 const browser = await chromium.launch({ executablePath: process.env.LEXI_PWA_CHROME, headless: true });
 const errors = [];
 
-async function openRound(width, height) {
+async function openRound(width, height, dailyGoal) {
   const page = await browser.newPage({
     baseURL: origin.origin, viewport: { width, height }, hasTouch: true, isMobile: width <= 820,
     serviceWorkers: "block", reducedMotion: width === 390 ? "reduce" : "no-preference",
   });
   page.setDefaultTimeout(8000);
   page.on("pageerror", error => errors.push(error.message));
+  if (dailyGoal) {
+    await page.addInitScript(goal => {
+      localStorage.setItem("lexi-study-progress-v2", JSON.stringify({
+        version: 2, activeWordbook: "official-cet4", words: {}, activity: {}, dailyGoal: goal,
+      }));
+    }, dailyGoal);
+  }
   await page.goto("/study");
   await page.getByRole("heading", { name: "movement", exact: true }).waitFor();
   await page.locator(".answer-option").first().waitFor();
@@ -61,7 +68,96 @@ async function checkTools(page) {
   assert.equal(await page.evaluate(() => document.documentElement.style.overflow), "");
 }
 
+async function checkReading() {
+  const page = await openRound(390, 844);
+  const button = name => page.getByRole("button", { name, exact: typeof name === "string" });
+  const read = () => page.evaluate(() => localStorage.getItem("lexi-study-progress-v2"));
+  await button("太简单").tap();
+  await page.locator(".feedback-good").waitFor();
+  const graded = await read();
+  const expand = page.getByText("深入学习", { exact: true });
+  const example = page.getByRole("group", { name: "当前例句" });
+  await expand.tap();
+  await example.getByRole("button", { name: "student", exact: true }).tap();
+  const lookup = example.getByRole("region", { name: "句内查词结果" });
+  await lookup.waitFor();
+  await page.keyboard.press("Escape");
+  await lookup.waitFor({ state: "hidden" });
+  assert.equal(await example.isVisible(), true);
+  const sentence = example.locator('p[lang="en"]');
+  const text = await sentence.innerText();
+  await button(/换一条例句/).tap();
+  assert.notEqual(await sentence.innerText(), text);
+  assert.equal(await sentence.innerText(), await page.locator('.sentence-box p[lang="en"]').innerText());
+  assert.ok(await example.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.top >= 0 && box.bottom < document.querySelector(".question-footer").getBoundingClientRect().top;
+  }), "the new sentence should be visible at the reading position");
+  const draft = page.getByLabel("我的助记笔记");
+  await draft.fill("test draft");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await checkTarget(button("回到题卡"));
+  await button("回到题卡").tap();
+  await expand.waitFor();
+  await page.waitForFunction(() => scrollY === 0);
+  await expand.tap();
+  await example.waitFor();
+  assert.equal(await draft.inputValue(), "test draft");
+  await page.keyboard.press("Escape");
+  await expand.waitFor();
+  assert.equal(await read(), graded);
+  await button("下一题").tap();
+  await page.getByRole("heading", { name: "wave", exact: true }).waitFor();
+  assert.ok(await example.isHidden());
+  await page.close();
+}
+
+async function checkResults(misses) {
+  const page = await openRound(320, 660, 5);
+  const button = name => page.getByRole("button", { name, exact: true });
+  const result = page.getByRole("region", { name: "本轮结果" });
+  let firstAttempts = 0;
+  for (let i = 0; i < 5 + misses; i++) {
+    await page.locator(".answer-option:enabled").first().waitFor();
+    // Retries can be interleaved before the last new word.
+    const retry = await page.locator(".study-progress-row .retry-badge").isVisible();
+    await button(!retry && firstAttempts < misses ? "不认识" : "太简单").tap();
+    if (!retry) firstAttempts++;
+    await button(i === 4 + misses ? "查看本轮结果" : "下一题").tap();
+  }
+  assert.equal(firstAttempts, 5);
+  await result.waitFor();
+  const read = () => page.evaluate(() => localStorage.getItem("lexi-study-progress-v2"));
+  const graded = await read();
+  assert.deepEqual(await result.locator(".finish-stats strong").allTextContents(),
+    ["5", String(5 - misses), (100 - misses * 20) + "%"]);
+  if (misses > 3) {
+    const more = result.locator(".session-mistakes summary");
+    await more.tap();
+    assert.equal(await result.locator(".session-mistakes a:visible").count(), misses);
+  } else {
+    await checkTarget(button("语境填空自测"));
+    await checkTarget(result.getByRole("button", { name: /本轮拼句/ }));
+  }
+  const menu = result.getByRole("navigation", { name: "其他练习和学习记录" });
+  assert.ok(await menu.isHidden());
+  await result.getByText("更多练习与记录", { exact: true }).tap();
+  await menu.waitFor();
+  const routes = await menu.locator("a").evaluateAll(nodes => nodes.map(link => link.getAttribute("href")));
+  assert.deepEqual(routes, [
+    ...(misses ? ["/study?mode=mistakes", "/mistakes", "/practice?scope=mistaken"] : ["/practice?scope=all"]),
+    "/collection", "/stats#spelling", "/stats#review", "/reports", "/stats", "/app",
+  ]);
+  assert.equal(await read(), graded);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.close();
+}
+
 try {
+  await checkReading();
+  await checkResults(0);
+  await checkResults(1);
+  await checkResults(4);
   for (const [width, height] of [[320, 660], [375, 667], [390, 844], [768, 960], [1280, 720]]) {
     const page = await openRound(width, height);
     const choices = page.locator(".answer-option");
@@ -112,7 +208,7 @@ try {
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await phone.close();
   assert.deepEqual(errors, []);
-  console.log("PASS study visual stability, hit areas, modal isolation, accelerators, rotation and long words");
+  console.log("PASS study layout, modal isolation, shortcuts, rotation, long words, reading, notes and results");
 } finally {
   await browser.close();
 }

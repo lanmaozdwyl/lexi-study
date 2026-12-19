@@ -440,6 +440,7 @@ function StudySession({
   const [recalling, setRecalling] = useState<"all" | "wrong" | null>(null);
   const panelRef = useRef<HTMLElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDetailsElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   // A previous answer or its extended notes may have scrolled far down.
   useLayoutEffect(() => {
@@ -490,6 +491,7 @@ function StudySession({
   const spellInputRef = useRef<HTMLInputElement>(null);
   const dictState = useDictEntry(isOfficialWordId(word?.id) ? word.id : undefined);
   const cardKey = word ? `${index}-${word.id}` : "";
+  const [readingCard, setReadingCard] = useState<string | null>(null);
   const [exampleCycle, setExampleCycle] = useState<{ key: string; offset: number }>({
     key: "",
     offset: 0,
@@ -522,6 +524,12 @@ function StudySession({
   const activeContext = activeDictExample?.en || word?.context || "";
   const activeContextZh =
     activeDictExample !== undefined ? activeDictExample.zh : word?.contextZh;
+  // A new example can also resize the already graded question above the reader.
+  useLayoutEffect(() => {
+    if (readingCard === cardKey && moreRef.current?.open) {
+      moreRef.current.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [cardKey, readingCard, exampleCycleOffset]);
   // A post-answer example may use a different sense. Keep the graded card
   // untouched while the explanation, sentence practice and tutor follow it.
   const exampleSense = useMemo(
@@ -781,6 +789,11 @@ function StudySession({
         return;
       }
       if (event.key === "Enter" && target?.closest?.("button, a, summary")) return;
+      if (event.key === "Escape" && moreRef.current?.open) {
+        event.preventDefault();
+        moreRef.current.open = false;
+        return;
+      }
       if (event.key.toLowerCase() === "f") {
         event.preventDefault();
         toggleFocusMode();
@@ -960,19 +973,21 @@ function StudySession({
     const canContinueMore = extraBatch > 0 && Boolean(onContinueMore);
     const items = answers.map((answer) => answer.word).filter((item) => visible.has(item.id));
     const errors = wrongAnswers.map(answer => answer.word).filter(item => visible.has(item.id));
+    const reviewLink = (item: WordItem) => (
+      <Link prefetch={false} href={`/study/${item.id}`} key={item.id}>{item.word}<ArrowRight size={12} aria-hidden /></Link>
+    );
     const recallItems = recalling === "wrong" ? errors : items;
     if (recalling && recallItems.length) return <RecallPractice key={recalling + recallItems.length} words={recallItems} onExit={() => setRecalling(null)} />;
     return (
-      <div className="study-page">
+      <div className={`study-page ${modeStyles.resultPage}`}>
         <ConfettiBurst active={answers.length > 0 && correctCount / answers.length >= 0.6} />
         <Link className="back-link" href={difference ? comparisonHref(difference.pair) : "/app"}>
           <ArrowLeft size={15} />{difference ? "返回词书对比" : "返回学习首页"}
         </Link>
         {undoBanner}
         <section ref={panelRef} tabIndex={-1} aria-label="本轮结果" className={`finish-card ${modeStyles.results} ${modeStyles.step}`}>
-          <div className="finish-icon"><Check size={28} /></div>
-          <span className="section-kicker">这一轮完成</span>
-          <h1>{wrongAnswers.length ? `还有 ${wrongAnswers.length} 个词需要巩固` : `这一轮的 ${answers.length} 个词都答对了`}</h1>
+          <div className={modeStyles.completed}><Check size={17} aria-hidden />这一轮完成</div>
+          <h1>{wrongAnswers.length ? `还有 ${wrongAnswers.length} 个词需要巩固` : `这 ${answers.length} 个词都答对了`}</h1>
           <p>{prompted + corrected > 0
             ? "首答只计独立答对。提示或改正后答对的词会安排短时复习。"
             : wrongAnswers.length ? "已加入错题本，重测结果单独统计。" : "已按本轮作答安排下次复习。"}</p>
@@ -1017,9 +1032,13 @@ function StudySession({
           {errors.length > 0 && (
             <div className="session-mistakes">
               <span>待巩固</span>
-              {errors.map(word => (
-                <Link prefetch={false} href={`/study/${word.id}`} key={word.id}>{word.word}<ArrowRight size={12} /></Link>
-              ))}
+              {errors.slice(0, 3).map(reviewLink)}
+              {errors.length > 3 && (
+                <details className={modeStyles.moreMistakes}>
+                  <summary>其余 {errors.length - 3} 词 <ChevronDown size={15} aria-hidden /></summary>
+                  <div>{errors.slice(3).map(reviewLink)}</div>
+                </details>
+              )}
               {errors.length < items.length && <button type="button" className={modeStyles.onlyMissed} onClick={() => setRecalling("wrong")}>
                 {prompted + corrected ? "只练本轮待巩固词" : "只练本轮错词"} <ArrowRight size={13} aria-hidden />
               </button>}
@@ -1027,13 +1046,13 @@ function StudySession({
           )}
           <div className="finish-actions">
             {difference && difference.items.length > 0 && (
-              <button type="button" className="button button-primary" onClick={onNextRound}>
+              <button type="button" className={`button button-primary ${modeStyles.continueRound}`} onClick={onNextRound}>
                 继续练 {difference.items.length} 个独有词 <ArrowRight size={15} />
               </button>
             )}
             {canContinueMore && onContinueMore && (
-              <button type="button" className="button button-primary" onClick={onContinueMore}>
-                继续加练新词 →
+              <button type="button" className={`button button-primary ${modeStyles.continueRound}`} onClick={onContinueMore}>
+                继续加练新词 <ArrowRight size={15} aria-hidden />
               </button>
             )}
             {items.length > 0 && (
@@ -1047,24 +1066,29 @@ function StudySession({
             )}
             <SentencePractice accent={accent} label="本轮拼句" sources={[...wrongAnswers, ...unassisted]
               .filter(a => visible.has(a.word.id)).map(a => sentenceFromWord(a.word))} />
-            {items.length > 0 && <p className={modeStyles.practiceHint}>填空与拼句只做练习，不改首答成绩和复习时间。</p>}
-            <nav aria-label="其他练习和学习记录" className={modeStyles.resultLinks}>
-              <div>
-                {errors.length > 0 && <Link href="/study?mode=mistakes" prefetch={false}>巩固错题</Link>}
-                {errors.length > 0 && <Link href="/mistakes" prefetch={false}>筛选错题</Link>}
-                <Link href={errors.length ? "/practice?scope=mistaken" : "/practice?scope=all"} prefetch={false}>
-                  {errors.length ? "待巩固词专项" : "换个题型练习"}
-                </Link>
-                <Link href="/collection" prefetch={false}>筛选生词练习</Link>
-              </div>
-              <div>
-                <Link href="/stats#spelling" prefetch={false}>查看拼写分组</Link>
-                <Link href="/stats#review" prefetch={false}>查看到期明细</Link>
-                <Link href="/reports" prefetch={false}>每日回顾</Link>
-                <Link href="/stats" prefetch={false}>学习统计</Link>
-                <Link href="/app">回到首页</Link>
-              </div>
-            </nav>
+            {items.length > 0 && <p className={modeStyles.practiceHint}>填空和拼句不影响首答成绩与复习时间</p>}
+            <details className={modeStyles.resultMenu} onToggle={event => {
+              if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "nearest", behavior: "instant" });
+            }}>
+              <summary>更多练习与记录 <ChevronDown size={16} aria-hidden /></summary>
+              <nav aria-label="其他练习和学习记录" className={modeStyles.resultLinks}>
+                <div>
+                  {errors.length > 0 && <Link href="/study?mode=mistakes" prefetch={false}>巩固错题</Link>}
+                  {errors.length > 0 && <Link href="/mistakes" prefetch={false}>筛选错题</Link>}
+                  <Link href={errors.length ? "/practice?scope=mistaken" : "/practice?scope=all"} prefetch={false}>
+                    {errors.length ? "待巩固词专项" : "换个题型练习"}
+                  </Link>
+                  <Link href="/collection" prefetch={false}>筛选生词练习</Link>
+                </div>
+                <div>
+                  <Link href="/stats#spelling" prefetch={false}>查看拼写分组</Link>
+                  <Link href="/stats#review" prefetch={false}>查看到期明细</Link>
+                  <Link href="/reports" prefetch={false}>每日回顾</Link>
+                  <Link href="/stats" prefetch={false}>学习统计</Link>
+                  <Link href="/app">回到首页</Link>
+                </div>
+              </nav>
+            </details>
           </div>
         </section>
       </div>
@@ -1072,6 +1096,8 @@ function StudySession({
   }
 
   const guide = learnerGuide(word.id);
+  const readingDefinition = exampleSense?.definition ?? word.enDef?.split("\n")[0];
+  const sourceId = activeDictExample ? activeDictExample.id : word.tatoebaId;
   const listening = !resolved && exerciseMode === "listen";
   const progressLabel = difference ? pairName(difference.pair)
     : mode === "mistakes" || mode === "review-all" ? "全部词书"
@@ -1505,24 +1531,45 @@ function StudySession({
             </div>
 
             <details
+              ref={moreRef}
               className={styles.more}
               onToggle={(event) => {
-                if (event.currentTarget.open) {
-                  event.currentTarget.scrollIntoView({ block: "start", behavior: "instant" });
+                setReadingCard(event.currentTarget.open ? cardKey : null);
+                if (!event.currentTarget.open) {
+                  event.currentTarget.querySelector("summary")?.focus({ preventScroll: true });
+                  window.scrollTo({ top: 0, behavior: "instant" });
                 }
               }}
             >
-              <summary><span>深入学习</span><ChevronDown size={16} aria-hidden /></summary>
+              <summary>
+                <span className={styles.expandLabel}>深入学习</span>
+                <span className={styles.readingWord} lang="en">{word.word}</span>
+                <span className={styles.collapseLabel}>收起</span>
+                <ChevronDown size={16} aria-hidden />
+              </summary>
               <div className={styles.moreBody}>
                 <div className={styles.explanation}>
-                  <p>{exampleSense
-                    ? `${posLabel(exampleSense.pos)} · ${exampleSense.meaning} · ${exampleSense.definition}`
-                    : word.explanation}</p>
+                  {isOfficialWordId(word.id) && word.hasExample ? (
+                    <>
+                      <p>
+                        {activeDictExample && !exampleSense && "原题释义 · "}
+                        {exampleSense ? posLabel(exampleSense.pos) : wordClassLabel(word)}
+                        <strong> {exampleSense?.meaning ?? word.meaning}</strong>
+                      </p>
+                      {readingDefinition && <p lang="en">{readingDefinition}</p>}
+                    </>
+                  ) : <p>{word.explanation}</p>}
                   {guide && !exampleSense && <p>
                     <strong lang="en">{guide.collocation}</strong> · {guide.translation}
                   </p>}
-                  {stability ? <p>记忆稳定度 {stability} 天</p> : null}
                 </div>
+                {readingCard === cardKey && (word.hasExample || canCycleExamples) && (
+                  <div className={styles.readingExample} role="group" aria-label="当前例句">
+                    <InteractiveSentence text={activeContext} targetWord={word.word} className={styles.english} />
+                    {activeContextZh && <p>{activeContextZh}</p>}
+                    {sourceId ? <small>例句来自 Tatoeba · #{sourceId}</small> : null}
+                  </div>
+                )}
                 <div className={styles.sentenceExtras}>
                   <SentencePractice compact label="练习拼句" accent={accent} key={cardKey}
                     onStart={() => { stopStudySentence(false); setSpeakingSentence(false); }}
@@ -1532,7 +1579,6 @@ function StudySession({
                   {canCycleExamples && (
                     <button
                       type="button"
-                      className={modeStyles.sentenceAudioBtn}
                       onClick={() => {
                         stopStudySentence(false);
                         setSpeakingSentence(false);
@@ -1553,6 +1599,7 @@ function StudySession({
                   progress={initialProgress}
                   resolved={resolved}
                   sentence={activeContext}
+                  stability={stability}
                 />
                 {(topCollocations.length > 0 || topFamily.length > 0) && (
                   <section aria-label="搭配与词族拓展" className={styles.vocabulary}>
@@ -1601,6 +1648,11 @@ function StudySession({
               </div>
             </details>
             <div className="question-footer">
+              <button className={styles.backToCard} type="button" onClick={() => {
+                if (moreRef.current) moreRef.current.open = false;
+              }}>
+                <ArrowLeft size={16} aria-hidden />回到题卡
+              </button>
               <button ref={nextRef} className="button button-primary" type="button" onClick={next}>
                 {index + 1 === queue.length ? "查看本轮结果" : "下一题"}
                 <ArrowRight size={17} />
