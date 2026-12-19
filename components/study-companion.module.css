@@ -41,16 +41,24 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   button:hover .companion[data-mood="idle"] .fin { animation: hello 520ms ease-in-out 2; }
-  button:hover .companion[data-mood="idle"] .face { transform: translate(0, -1.5px); }
-  .face { transition: transform 200ms ease-out; }
+  .companion[data-mood="idle"] .face {
+    transform: translate(var(--look-x, var(--rest-x, 0px)), var(--look-y, 0px));
+  }
+  .face { transition: transform 150ms ease-out; }
 }
 
 @keyframes blink {
   0%, 28%, 31%, 85%, 88%, 100% { transform: scaleY(1); }
   29.5%, 86.5% { transform: scaleY(.09); }
 }
-@keyframes swim { 50% { transform: rotate(10deg); } }
-@keyframes balance { 50% { transform: rotate(5deg) translateY(-1px); } }
+@keyframes swim {
+  25% { transform: rotate(-7deg); }
+  60% { transform: rotate(8deg); }
+}
+@keyframes balance {
+  40% { transform: rotate(4deg) translateY(-1.2px); }
+  72% { transform: rotate(-1.5deg); }
+}
 @keyframes listen { from { transform: rotate(5deg); } to { transform: rotate(-6deg); } }
 @keyframes tilt { from { transform: rotate(0); } 70% { transform: rotate(-10deg); } }
 @keyframes hop { 25% { transform: translateY(2px) scale(1.03,.96); } 55% { transform: translateY(-6px) rotate(4deg); } }

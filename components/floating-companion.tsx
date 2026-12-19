@@ -1,27 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, Lock, RotateCcw, Sparkles, Unlock, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Lock, RotateCcw, Unlock, X } from "lucide-react";
+import { dialogueAnchor } from "@/lib/companion-layout";
 import { isByokConfigured, readByokConfig, subscribeByokConfig } from "@/lib/byok-ai";
 import { answerCompanionQuestion, type CompanionMessage } from "@/lib/companion-ask";
 import {
   COMPANION_NAME,
+  type CompanionContext,
   saveCompanionState,
   useCompanionContext,
   useCompanionState,
 } from "@/lib/companion-personas";
 import type { StudySlot } from "./companion-slot";
 import { StudyCompanion } from "./study-companion";
+import { useCompanionDock } from "./use-companion-dock";
 import { useMotionDialog } from "./use-motion-dialog";
 import styles from "./floating-companion.module.css";
 
-const QUICK_CHIPS = ["怎么记词根", "常用搭配", "看更多例句", "易混词辨析"] as const;
+const QUICK_CHIPS = [
+  ["词根", "怎么记词根"], ["搭配", "常用搭配"], ["例句", "看更多例句"], ["辨析", "易混词辨析"],
+] as const;
 const MOBILE_QUERY = "(max-width: 820px)";
 const WIDE_QUERY = "(min-width: 1200px)";
-const DOCK_SIZE = 88;
-const INSET = 12;
 
 function subscribeLayout(notify: () => void) {
   const queries = [window.matchMedia(MOBILE_QUERY), window.matchMedia(WIDE_QUERY)];
@@ -36,25 +39,27 @@ function readLayout() {
   return window.matchMedia(WIDE_QUERY).matches ? "wide" : "compact";
 }
 
-function clampPosition(x: number, y: number): { x: number; y: number } {
-  if (typeof window === "undefined") return { x, y };
-  const edge = DOCK_SIZE + INSET;
-  return {
-    x: Math.max(INSET, Math.min(window.innerWidth - edge, Math.round(x))),
-    y: Math.max(INSET, Math.min(window.innerHeight - edge, Math.round(y))),
-  };
-}
-
-export function FloatingCompanion({ studySlot, mobileSlot }: {
+type CompanionProps = {
   studySlot: StudySlot | null;
   mobileSlot: HTMLDivElement | null;
-}) {
+};
+
+export function FloatingCompanion(props: CompanionProps) {
+  const context = useCompanionContext();
+  // The same question keeps its draft and replies across close/reopen. A
+  // different word or sentence also drops old model history and pending work.
+  const scope = JSON.stringify([context.wordId, context.word, context.context, context.exerciseMode]);
+  return <CompanionSession key={scope} {...props} context={context} />;
+}
+
+function CompanionSession({ studySlot, mobileSlot, context }: CompanionProps & { context: CompanionContext }) {
   const layout = useSyncExternalStore(subscribeLayout, readLayout, () => undefined);
   const mobile = layout === "mobile";
   const slot = studySlot && layout !== "wide" ? studySlot.element : mobile ? mobileSlot : null;
+  const studyAnchor = studySlot?.element;
   const mood = studySlot?.mood ?? "idle";
   const state = useCompanionState();
-  const context = useCompanionContext();
+  const { dockRef, moved, handlers } = useCompanionDock(state, layout === undefined || Boolean(slot), studyAnchor);
   const aiReady = useSyncExternalStore(
     subscribeByokConfig,
     () => isByokConfigured(readByokConfig()),
@@ -65,8 +70,7 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<CompanionMessage[]>([]);
-  const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
-  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number; moved: boolean } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -86,18 +90,35 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
       panel.toggleAttribute("data-compact", height <= 560);
       panel.toggleAttribute("data-short", height < 300);
       panel.toggleAttribute("data-tiny", height < 235);
+      const trigger = triggerRef.current?.getBoundingClientRect();
+      const anchored = trigger && !window.matchMedia(MOBILE_QUERY).matches && height > 560;
+      panel.toggleAttribute("data-anchored", Boolean(anchored));
+      if (anchored) {
+        const anchor = dialogueAnchor(
+          { x: trigger.left + trigger.width / 2, y: trigger.top + trigger.height / 2 - (viewport?.offsetTop ?? 0) },
+          { width: document.documentElement.clientWidth, height },
+          { width: panel.offsetWidth, height: panel.offsetHeight },
+          layout === "wide" ? studyAnchor?.closest(".study-page")?.getBoundingClientRect() : undefined,
+        );
+        panel.style.setProperty("--chat-left", anchor.left + "px");
+        panel.style.setProperty("--chat-top", anchor.top + (viewport?.offsetTop ?? 0) + "px");
+        panel.style.setProperty("--chat-origin", anchor.origin);
+      }
     };
     fit();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    observer?.observe(panel);
     window.addEventListener("resize", fit);
     viewport?.addEventListener("resize", fit);
     viewport?.addEventListener("scroll", fit);
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
     return () => {
+      observer?.disconnect();
       window.removeEventListener("resize", fit);
       viewport?.removeEventListener("resize", fit);
       viewport?.removeEventListener("scroll", fit);
     };
-  }, [open]);
+  }, [open, slot, layout, studyAnchor]);
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -115,8 +136,6 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
 
   if (layout === undefined || (mobile && !slot)) return null;
 
-  const activePos = dragPos ?? state.position;
-
   async function ask(questionText: string) {
     const q = questionText.trim();
     if (!q || loading) return;
@@ -132,7 +151,6 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
     };
     const history = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
     setMessages((prev) => [...prev, userMsg]);
-    setInput("");
     setLoading(true);
     try {
       const result = await answerCompanionQuestion(q, context, history, controller.signal);
@@ -159,81 +177,24 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (loading || !input.trim()) return;
     void ask(input);
+    setInput("");
   }
 
-  function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
-    if (slot || state.locked || event.button !== 0 || !event.isPrimary) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    dragRef.current = {
-      startX: event.clientX,
-      startY: event.clientY,
-      origX: rect.left,
-      origY: rect.top,
-      moved: false,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLButtonElement>) {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-      drag.moved = true;
-    }
-    if (drag.moved) {
-      setDragPos(clampPosition(drag.origX + dx, drag.origY + dy));
-    }
-  }
-
-  function onPointerUp(event: PointerEvent<HTMLButtonElement>) {
-    const drag = dragRef.current;
-    if (!drag) return;
-    dragRef.current = null;
-    if (drag.moved) {
-      saveCompanionState({
-        position: clampPosition(drag.origX + event.clientX - drag.startX, drag.origY + event.clientY - drag.startY),
-      });
-      setDragPos(null);
-      event.preventDefault();
-    } else {
-      setDragPos(null);
-      setOpen(true);
-    }
-  }
-
-  function cancelDrag() {
-    dragRef.current = null;
-    setDragPos(null);
-  }
-
-  const anchorStyle = activePos
-    ? {
-        left: `clamp(${INSET}px, ${activePos.x}px, 100vw - ${DOCK_SIZE + INSET}px)`,
-        top: `clamp(${INSET}px, ${activePos.y}px, 100dvh - ${DOCK_SIZE + INSET}px)`,
-        right: "auto",
-        bottom: "auto",
-      }
-    : undefined;
   const inNav = mobile && !studySlot;
   const trigger = (
     <button
       type="button"
+      ref={triggerRef}
       className={slot ? (inNav ? styles.navFab : styles.inlineFab) : styles.fab}
       aria-label={`打开伴学小人「${COMPANION_NAME}」提问`}
       title={slot || state.locked ? "问问小舟" : "点我提问，按住拖动"}
       aria-expanded={open}
       aria-haspopup="dialog"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={cancelDrag}
-      onLostPointerCapture={cancelDrag}
-      onClick={(event) => {
-        // Unlocked pointer taps are handled on release, separately from drags.
-        if (slot || state.locked || event.detail === 0) setOpen(true);
+      {...handlers}
+      onClick={event => {
+        if (slot || event.detail === 0 || !moved.current) setOpen(true);
       }}
     >
       <span className={styles.avatar}>
@@ -261,7 +222,12 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
               <StudyCompanion mood={loading ? "thinking" : "idle"} size="md" />
               <div>
                 <strong>{COMPANION_NAME}</strong>
-                <small>{aiReady ? "AI 私教已连接" : "本地词典速答"}</small>
+                {aiReady
+                  ? <small>AI 私教</small>
+                  : <Link className={styles.modeLink} href="/ai-coach" prefetch={false}
+                      aria-label="本地词典速答，去配置 AI 私教" onClick={() => setOpen(false)}>
+                      本地词典速答 <ArrowUpRight size={12} aria-hidden />
+                    </Link>}
               </div>
             </div>
             <div className={styles.headerActions}>
@@ -299,66 +265,78 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
           </header>
 
           {context.word && (
-            <div className={styles.contextPill}>
-              <Sparkles size={13} aria-hidden />
-              <span>
-                当前词汇：<strong lang="en">{context.word}</strong>
-                {context.meaning ? ` · ${context.meaning}` : ""}
-              </span>
-            </div>
+            <>
+              <div className={styles.contextPill}>
+                <span>
+                  {context.wordHidden ? <b>本题单词</b> : (
+                    <>
+                      <span className={styles.srOnly}>当前词汇</span>
+                      <strong lang="en">{context.word}</strong>
+                    </>
+                  )}
+                  {context.meaning && <span className={styles.gloss}> · {context.meaning}</span>}
+                </span>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void ask(context.context ? "请用一句话解释这里的词义" : "这个词是什么意思？")}
+                >
+                  {context.context ? "句中词义" : "查词义"}
+                </button>
+              </div>
+              <div className={styles.chips} role="group" aria-label="快捷提问">
+                {QUICK_CHIPS.map(([label, prompt]) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    className={styles.chip}
+                    aria-label={prompt}
+                    disabled={loading}
+                    onClick={() => void ask(prompt)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
 
-          <div className={styles.chips} role="group" aria-label="快捷提问">
-            {QUICK_CHIPS.map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                className={styles.chip}
-                disabled={loading}
-                onClick={() => void ask(chip)}
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
-
           <div className={styles.messages} ref={scrollRef} aria-live="polite">
-            {messages.length === 0 ? (
+            {messages.length === 0 && !context.word && (
               <div className={styles.welcome}>
-                <p>{context.word ? `想了解 ${context.word} 的哪一点？` : "想查哪个词？"}</p>
-                <span>输入单词或中文意思，也可以问我例句和搭配。</span>
+                <p>想查哪个词？</p>
+                <span>输入英文单词或中文意思，比如 tore 或「撕开」。</span>
               </div>
-            ) : (
-              messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={msg.role === "user" ? styles.userBubble : styles.assistantBubble}
-                >
-                  {msg.role === "assistant" && (
-                    <div className={styles.replyBadge}>
-                      {msg.mode === "ai" ? "AI 解答" : "词典速答"}
-                    </div>
-                  )}
-                  <p className={styles.msgText}>{msg.text}</p>
-                  {msg.note && <small className={styles.msgNote}>{msg.note}</small>}
-                  {msg.links && msg.links.length > 0 && (
-                    <div className={styles.replyLinks}>
-                      {msg.links.map((link) => (
-                        <Link
-                          key={link.href + link.label}
-                          href={link.href}
-                          prefetch={false}
-                          className={styles.replyLink}
-                          onClick={() => setOpen(false)}
-                        >
-                          {link.label} →
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))
             )}
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={msg.role === "user" ? styles.userBubble : styles.assistantBubble}
+              >
+                {msg.role === "assistant" && (
+                  <div className={styles.replyBadge}>
+                    {msg.mode === "ai" ? "AI 解答" : "词典速答"}
+                  </div>
+                )}
+                <p className={styles.msgText}>{msg.text}</p>
+                {msg.note && <small className={styles.msgNote}>{msg.note}</small>}
+                {msg.links && msg.links.length > 0 && (
+                  <div className={styles.replyLinks}>
+                    {msg.links.map((link) => (
+                      <Link
+                        key={link.href + link.label}
+                        href={link.href}
+                        prefetch={false}
+                        className={styles.replyLink}
+                        onClick={() => setOpen(false)}
+                      >
+                        {link.label} →
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
             {loading && (
               <div className={styles.thinkingRow}>
                 <span className={styles.dot} />
@@ -373,7 +351,7 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
             <input
               ref={inputRef}
               aria-label="向伴学小人提问"
-              placeholder={context.word ? `问问 ${context.word}…` : "输入生词或问题…"}
+              placeholder={context.word ? "输入其他单词或问题…" : "输入生词或问题…"}
               value={input}
               onChange={(event) => setInput(event.target.value)}
             />
@@ -386,25 +364,15 @@ export function FloatingCompanion({ studySlot, mobileSlot }: {
               <ArrowUp size={16} aria-hidden />
             </button>
           </form>
-
-          {!aiReady && (
-            <div className={styles.footerHint}>
-              <span>连接 AI 后还可以自由追问</span>
-              <Link href="/ai-coach" prefetch={false} onClick={() => setOpen(false)}>
-                去配置 →
-              </Link>
-            </div>
-          )}
         </dialog>
       )}
 
       {slot ? createPortal(trigger, slot) : (
         <div
           className={styles.dock}
-          style={anchorStyle}
+          ref={dockRef}
           data-study={Boolean(studySlot) || undefined}
           data-locked={state.locked}
-          data-dragging={Boolean(dragPos) || undefined}
         >
           {trigger}
         </div>

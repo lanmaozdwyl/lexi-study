@@ -20,6 +20,7 @@ export function StudyCompanion({ mood, combo = 0, size = "sm" }: Props) {
             d="M66 60C75 68 88 77 91 61C86 57 85 49 87 45C89 42 96 48 96 54C100 49 106 49 106 52C106 58 103 63 98 65C96 86 78 96 61 96Z" />
           <path fill="var(--ink-sea)"
             d="M8 60C8 36 24 21 48 21C70 21 84 38 84 60C84 86 74 99 48 99C25 99 8 85 8 60Z" />
+          <path d="M14 43Q17 35 25 31" stroke="#64b59d" strokeWidth="3.5" opacity=".63" />
           <path fill="#fefdf5"
             d="M14 58C14 42 28 32 44 35C52 36 54 32 64 36C74 39 79 48 79 58C79 73 66 80 47 80C29 80 14 73 14 58Z" />
           <path className={styles.fin} fill="var(--flipper)"
@@ -27,6 +28,7 @@ export function StudyCompanion({ mood, combo = 0, size = "sm" }: Props) {
           <path className={styles.paddle} fill="var(--flipper)"
             d="M66 79C73 72 82 75 85 85C86 92 70 91 66 79Z" />
           <path d="M30 85L46 88L62 85L47 94Z" fill="#95e6c6" />
+          <path d="M46 88L62 85L47 94Z" fill="#58b899" />
           <g className={styles.face}>
             <g fill="#ffa592" opacity={happy ? .98 : .68}>
               <ellipse cx="25" cy="64" rx="4.7" ry="2.6" />
@@ -36,8 +38,10 @@ export function StudyCompanion({ mood, combo = 0, size = "sm" }: Props) {
               <path d="M28 57Q32 48 36 57M58 57Q62 48 66 57" stroke="#102825" strokeWidth="4.1" />
             ) : (
               <g className={styles.eyes} fill="#102825">
-                <rect x="28.6" y="50" width="7" height={mood === "focus" ? 9 : 11} rx="3.5" />
-                <rect x="58.4" y="50" width="7" height={mood === "focus" ? 9 : 11} rx="3.5" />
+                <rect x="28" y="49.5" width="8" height={mood === "focus" ? 9 : 11.5} rx="4" />
+                <rect x="58" y="49.5" width="8" height={mood === "focus" ? 9 : 11.5} rx="4" />
+                <circle cx="31" cy="52.6" r="1.35" fill="#fff" />
+                <circle cx="61" cy="52.6" r="1.35" fill="#fff" />
               </g>
             )}
             {mood === "thinking" ? (
@@ -45,7 +49,7 @@ export function StudyCompanion({ mood, combo = 0, size = "sm" }: Props) {
             ) : happy ? (
               <path d="M41 62Q47 64 53 62C52 71 42 71 41 62Z" fill="#13342f" />
             ) : (
-              <path d={mood === "wrong" ? "M43 65Q47 62 51 65" : "M43 63Q47 67 51 63"} stroke="#10332d" strokeWidth="2.8" />
+              <path d={mood === "wrong" ? "M44 64Q47 65 50 63" : "M43 63Q47 67 51 63"} stroke="#10332d" strokeWidth="2.8" />
             )}
           </g>
           <g className={styles.boat}>
@@ -59,7 +63,10 @@ export function StudyCompanion({ mood, combo = 0, size = "sm" }: Props) {
           </g>
         </g>
         {mood === "streak" && combo >= 3 && (
-          <path className={styles.spark} fill="#ffb83e" d="M88 16Q89 26 99 28Q89 30 88 40Q86 30 77 28Q86 26 88 16Z" />
+          <g className={styles.spark}>
+            <path fill="#ffb83e" d="M88 16Q89 26 99 28Q89 30 88 40Q86 30 77 28Q86 26 88 16Z" />
+            <path fill="#74cdae" d="M99 8Q100 13 105 14Q100 15 99 21Q98 15 93 14Q98 13 99 8Z" />
+          </g>
         )}
       </svg>
     </span>

@@ -1,5 +1,7 @@
 # M20.1-C 伴学弹窗与本地词典速答
 
+**后续验收** 从 `be43f38` 继续细化了停靠位置、目光和摇摆、问答位置、草稿隔离和拼写遮词。新增的 `tests/companion-layout.test.ts`、`tests/m201-dock-browser.mjs` 和词义回归见 [小舟交互细化](integration.md#boat-followup)。下文保留首轮实现记录。
+
 2026-12-19，集成工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`，基线 `3852120`。与本次会话其他任务按文件分工，主任务负责集成验证及 Git 保存。
 
 ## 单个角色「小舟」

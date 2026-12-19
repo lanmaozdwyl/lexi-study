@@ -497,6 +497,7 @@ function StudySession({
   const [speakingCollocation, setSpeakingCollocation] = useState<string | null>(null);
   const isRetryCard = currentItem?.isRetry === true;
   const resolved = selected !== null;
+  const showWord = resolved || exerciseMode === "context" || exerciseMode === "flash";
   const awaitingCorrection = !resolved && Boolean(currentItem?.firstMiss);
   const spellMessage = spellNotice || (awaitingCorrection && !spellInput ? "上次拼写有误，可再试一次或看答案。" : "");
   useLayoutEffect(() => {
@@ -563,6 +564,8 @@ function StudySession({
     setCompanionContext({
       word: word.word,
       wordId: word.id,
+      wordHidden: !showWord,
+      exerciseMode,
       phonetic: examplePhonetic,
       pos: exampleSense?.pos ?? word.partOfSpeech,
       meaning: resolved || exerciseMode === "zh-to-en" || exerciseMode === "spell"
@@ -571,7 +574,7 @@ function StudySession({
       bookName: book?.name,
       routeLabel: "背词页",
     });
-  }, [word, finished, resolved, exerciseMode, activeContext, exampleSense, examplePhonetic, book?.name]);
+  }, [word, finished, resolved, showWord, exerciseMode, activeContext, exampleSense, examplePhonetic, book?.name]);
 
   useEffect(() => () => clearCompanionContext(), []);
 
@@ -1069,7 +1072,6 @@ function StudySession({
   }
 
   const guide = learnerGuide(word.id);
-  const showWord = resolved || exerciseMode === "context" || exerciseMode === "flash";
   const listening = !resolved && exerciseMode === "listen";
   const progressLabel = difference ? pairName(difference.pair)
     : mode === "mistakes" || mode === "review-all" ? "全部词书"

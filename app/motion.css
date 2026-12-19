@@ -140,7 +140,7 @@
     translate: 0 0;
   }
   50% {
-    translate: 0 -2px;
+    translate: 0 var(--lift, -2px);
   }
 }
 

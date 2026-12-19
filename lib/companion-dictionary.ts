@@ -97,6 +97,7 @@ export function companionEntry(entry: DictEntry, token: string, context?: Compan
   if (active) phrases.sort((a, b) => Number(active.includes(b)) - Number(active.includes(a)));
   return {
     word,
+    cue: reviewed?.cue,
     meaning: reviewed?.meaning ?? form?.meaning ?? entry.shortZh,
     definition: reviewed?.definition ?? (form ? form.definition : entry.en?.split("\n")[0]),
     phonetic: reviewed?.phonetic ?? form?.phonetic ?? entry.phonetic,

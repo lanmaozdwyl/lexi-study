@@ -3,6 +3,21 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="boat-followup"></a>
+### 2026-12-19 · 小舟交互细化
+
+从 `be43f38` 接续，工作树为 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`。原版实测可把小舟留在答案正中挡住点击，停在左侧时问答仍跑到右下角，切到 wave 后还保留 movement 的回复。
+
+- 学习页保留同一个纸船帽形象。宽屏拖动时倾身，松手后避开整个题卡栏、侧栏和顶栏。调整窗口或进入专注模式只改变显示位置，恢复布局时仍用原位置。轻浮、眼神、帽子和尾巴有各自的动作，减少动态效果时停用动画。窄屏保留单个固定入口。
+- 问答靠近入口，尽量给原句留空间。窄屏快捷提问排成一行。点击快捷问题不清掉手写草稿。同题收起再打开保留内容，换词、例句、题型或账号时清空对话和待处理请求。拼写、听力、填空和看义选词在揭晓前隐藏目标英文。主动提问仍能查词，本轮未调整计分。
+- 本地「句中词义」优先引用已核对的原句片段。未命中时标注常见义。普通查词保留完整内容。词库和模型设置均未变更。
+
+**本地验证** 使用独立副本、临时数据和 Chromium。新脚本 `tests/m201-dock-browser.mjs` 覆盖两侧遮挡、缩放、专注、键盘、草稿、Polish 换义、320 像素触屏和拼写遮词。首次测试在入场动画未结束时量到缩放中的按钮，改为等待动画结束后再测。两套最终构建均通过，包括竖屏四个快捷提问实际尺寸均至少 44 × 44 像素。
+
+- `next typegen`、`tsc --noEmit --incremental false`、`npm run lint`、`npm test` 440/440、`npm run test:ai` 本地模拟、`npm run test:pages` 本地 Worker 与 PostgreSQL 检查均通过。Next.js 构建 55/55，Pages 预览构建 45/45。
+- 共同通过 8 组浏览器脚本，覆盖 M20.1 的 dock、character、companion、flow、spelling，M20 的 motion、learning 和 M19 的 cling-upgrade。Next.js 另通过 study-shortcuts-mobile、m8-depth-listen-byok、m5-ui-motion、m4-upgrades、product-foundation、mobile-offline，共 14 组。另在同一账号页验证临时访客注册和退出时旧草稿、旧回复不再显示。
+- 截图、简化交互演示和检查摘要在本地忽略目录 `data/m201/boat-5h4C2gkV/`，包括 `next/baseline-*.png`、两套 `dock-*.png`、`xiaozhou.html` 和 `checks/`。服务 42611、42612 已关闭。未使用真实账号或模型，未改用户数据，未合并、推送或部署。下一步可以在手机真机上复核弹出键盘、旋转和收起后的焦点。
+
 <a id="m201"></a>
 ### 2026-12-19 · M20.1 验收整改
 

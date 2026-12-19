@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { StudyExerciseMode } from "./study-modes.ts";
 
 export const COMPANION_NAME = "小舟";
 
@@ -12,6 +13,8 @@ export type CompanionState = {
 export type CompanionContext = {
   word?: string;
   wordId?: string;
+  wordHidden?: boolean;
+  exerciseMode?: StudyExerciseMode;
   phonetic?: string;
   pos?: string;
   meaning?: string;
@@ -131,6 +134,8 @@ export function setCompanionContext(next: CompanionContext): void {
   const same =
     currentContext.word === next.word &&
     currentContext.wordId === next.wordId &&
+    currentContext.wordHidden === next.wordHidden &&
+    currentContext.exerciseMode === next.exerciseMode &&
     currentContext.meaning === next.meaning &&
     currentContext.context === next.context &&
     currentContext.bookName === next.bookName &&

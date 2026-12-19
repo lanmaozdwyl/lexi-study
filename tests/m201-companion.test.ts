@@ -100,6 +100,18 @@ test("Polish uses the reviewed language sense while explicit polish keeps the ve
   assert.doesNotMatch(explicit.reply, /波兰|Polish/);
 });
 
+test("brief explanations quote a reviewed cue and avoid guessing a sentence sense", async () => {
+  const question = "请用一句话解释这里的词义";
+  const language = await ask(question, polish);
+  assert.equal(language.reply, "在「speak a little Polish」中，Polish 指「波兰语」。");
+  assert.equal(language.links?.[0].href, "/words/dict-polish");
+  const adjective = await ask(question, { ...polish, context: "She spoke to the Polish ambassador." });
+  assert.equal(adjective.reply, "在「Polish ambassador」中，Polish 指「波兰的」。");
+  const unseen = await ask(question, { ...polish, context: "This is Polish." });
+  assert.match(unseen.reply, /常见意思/);
+  assert.doesNotMatch(unseen.reply, /ambassador|speak a little|例句：|构词：/);
+});
+
 test("the active sentence selects the reviewed adjective, even before a meaning is available", async () => {
   const context = {
     wordId: "dict-adult", word: "adult",

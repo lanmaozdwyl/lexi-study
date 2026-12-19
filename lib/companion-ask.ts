@@ -149,6 +149,13 @@ async function answerWithLocalBrain(
     if (entry) {
       const view = companionEntry(entry, target, active);
       const links = [{ href: `/words/${entry.id}`, label: `查看 ${view.word} 详情` }];
+      if (active?.context && meaning && /一句话|简短|简要/.test(trimmed)) {
+        // Only claim a sentence-specific sense when it has been reviewed.
+        const reply = view.cue
+          ? `在「${view.cue}」中，${view.word} 指「${view.meaning}」。`
+          : `${view.word} 的常见意思是「${view.meaning}」。`;
+        return { mode: "local", reply, links };
+      }
       if (phrases && view.phrases.length) {
         return { mode: "local", reply: `${view.word} 高频搭配：${view.phrases.slice(0, 5).join(" / ")}。`, links };
       }

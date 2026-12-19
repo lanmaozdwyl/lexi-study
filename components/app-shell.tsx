@@ -159,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
         <div ref={setMobileSlot} data-companion-slot="mobile" />
       </nav>
-      <FloatingCompanion studySlot={studySlot} mobileSlot={mobileSlot} />
+      <FloatingCompanion key={sync.account?.id ?? "guest"} studySlot={studySlot} mobileSlot={mobileSlot} />
     </div>
   );
 }
