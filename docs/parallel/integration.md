@@ -13,6 +13,10 @@
   - `npm run build` 构建 `55/55` 路由；`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过。
   - 本地 Next `127.0.0.1:42218` 通过全部 `12` 套核心浏览器回归（`m15-sentence-dictation-browser` 至 `product-foundation-browser`）及 `tests/public-launch-pages-browser.mjs`，`320/390/1280px` 无横向溢出且移动端按钮高度 `>= 44px`；`m15-listen-blind.png`、`m15-dictation-diff.png`、`m15-dictation-dark.png` 视觉抽检正常。
   - `npm run build:pages` 生成 `646` 份静态产物（最大单文件 `1,792,204` 字节 `< 25 MiB`），零符号链接，零本机路径或密钥泄露；本地 `wrangler pages dev`（`127.0.0.1:42219`）全部 `11` 个核心路由返回 HTTP `200` 并通过全部 `12` 套核心浏览器回归。
+- 正式站部署与线上回归：
+  - 提交 `b7caac1`（`b7caac1e1510135665d48be68c1d96d3111adb4e`）部署至 Cloudflare Pages `cizhou`，Production Deployment ID `0ea6304f-8477-422e-9e28-9f544d211a5c`（`https://0ea6304f.cizhou-ag3.pages.dev` -> `https://cizhou-ag3.pages.dev`）。
+  - `npm run check:public -- https://cizhou-ag3.pages.dev --wait` 通过；`/api/health` 返回 `{"status":"ok","database":"ok",...}`；`/listen`、`/confusables`、`/ai-coach`、`/read`、`/study`、`/wordbooks`、`/app`、`/privacy` 均返回 HTTP `200`；线上 `/listen` 与 `build/pages/listen.html` 逐字节一致（`52,937` 字节）。
+  - `LEXI_PUBLIC_READONLY=1` 线上只读浏览器回归全部通过：`m15-sentence-dictation-browser.mjs`、`m14-confusable-browser.mjs`、`m8-depth-listen-byok-browser.mjs`。
 
 ### 2026-12-18 · M14 易混词辨析
 

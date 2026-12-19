@@ -2,7 +2,7 @@
 
 ## M15 · 盲听隐私修正与逐句听写 · 2026-12-18 UTC
 
-在 `6c21459` 基础上完成 M15 收口：修正 `/listen` 盲听仍会泄露词形、音标与 `MediaSession` 元数据的问题（改为“听一听，这是哪个词？”占位、隐藏单词详情、当前词收藏标注、`第 N 词 · 盲听中` 队列标签及“轻触偷看 / 重新遮盖”），并修正 `membership.json` 弱网加载失败时误报空词表的问题（支持重试与“重新加载词书”恢复）；新增每轮 `5` 句纯本机语音逐句听写 `<SentenceDictation />`（支持常速 `1` 与 `0.72` 慢放、逐词 `漏写 / 写错 / 多写` 对照、首字母提示与“只重听这 N 句”针对性重练），并在 `/words/[wordId]` 提供紧凑入口。`tsc --noEmit`、`npm run lint`、`381/381` 项单测、`next build`（`55/55` 路由）、`test:api`/`test:ai`/`test:pages`、本地 Next `42218` 的 `12 + public-launch-pages` 套浏览器回归、`build:pages`（`646` 份产物、最大 `1,792,204` 字节、零路径/密钥泄露）及本地 Wrangler `42219` 11 路由 `200` + `12` 套浏览器回归全部通过；`m15-*.png` 截图目检正常。详情见[集成记录](docs/parallel/integration.md#m2-018)。下一步将部署至 Cloudflare Pages `cizhou` 并完成线上回归与 M16 交接。
+在 `6c21459` 基础上完成 M15 收口：修正 `/listen` 盲听仍会泄露词形、音标与 `MediaSession` 元数据的问题（改为“听一听，这是哪个词？”占位、隐藏单词详情、当前词收藏标注、`第 N 词 · 盲听中` 队列标签及“轻触偷看 / 重新遮盖”），并修正 `membership.json` 弱网加载失败时误报空词表的问题（支持重试与“重新加载词书”恢复）；新增每轮 `5` 句纯本机语音逐句听写 `<SentenceDictation />`（支持常速 `1` 与 `0.72` 慢放、逐词 `漏写 / 写错 / 多写` 对照、首字母提示与“只重听这 N 句”针对性重练），并在 `/words/[wordId]` 提供紧凑入口。`tsc --noEmit`、`npm run lint`、`381/381` 项单测、`next build`（`55/55` 路由）、`test:api`/`test:ai`/`test:pages`、本地 Next `42218` 的 `12 + public-launch-pages` 套浏览器回归、`build:pages`（`646` 份产物、最大 `1,792,204` 字节、零路径/密钥泄露）及本地 Wrangler `42219` 11 路由 `200` + `12` 套浏览器回归全部通过；`m15-*.png` 截图目检正常。详情见[集成记录](docs/parallel/integration.md#m2-018)。已部署至 Cloudflare Pages `cizhou`（提交 `b7caac1` / Deployment ID `0ea6304f-8477-422e-9e28-9f544d211a5c`）；`check:public --wait`、`/api/health`（`database: "ok"`）、8 个核心路由 HTTP `200`、线上 `/listen` 与 `build/pages/listen.html` 逐字节一致（`52,937` 字节）及 `m15`/`m14`/`m8` 三套线上只读浏览器回归全部通过。下一步推进 M16 沉浸阅读语境挖空精读。
 
 ## M14 · 易混词语境辨析 · 2026-12-18 UTC
 
