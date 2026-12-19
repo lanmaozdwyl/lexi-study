@@ -3,8 +3,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-subtle, #f4f7f3);
@@ -18,19 +16,62 @@
     box-shadow 220ms ease;
 }
 
-.svg {
+.sizeSm {
+  width: 28px;
+  height: 28px;
+}
+
+.sizeSm .svg {
   width: 20px;
   height: 20px;
+}
+
+.sizeMd {
+  width: 38px;
+  height: 38px;
+}
+
+.sizeMd .svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sizeLg {
+  width: 52px;
+  height: 52px;
+}
+
+.sizeLg .svg {
+  width: 40px;
+  height: 40px;
+}
+
+.svg {
   overflow: visible;
 }
 
-.owlBody {
+.characterBody {
   transform-origin: 12px 13px;
   transition: transform 240ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
+.eyeBlink {
+  transform-origin: 12px 11.4px;
+  animation: lexi-blink 5.2s ease-in-out infinite;
+}
+
+@keyframes lexi-blink {
+  0%, 44%, 48%, 92%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  46%, 94% {
+    transform: scaleY(0.14);
+  }
+}
+
+/* Owl persona */
 .contour {
-  fill: rgba(255, 255, 255, 0.72);
+  fill: rgba(255, 255, 255, 0.85);
   stroke: currentColor;
   stroke-width: 1.55;
   stroke-linejoin: round;
@@ -59,7 +100,7 @@
 
 .beak {
   fill: currentColor;
-  opacity: 0.85;
+  opacity: 0.88;
 }
 
 .chest {
@@ -67,6 +108,92 @@
   stroke-width: 1.2;
   stroke-linecap: round;
   opacity: 0.45;
+}
+
+/* Sprite persona (minimalist monochrome mascot inspired by study sprites) */
+.spriteCloak {
+  fill: #17211b;
+  stroke: #17211b;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.spriteButton {
+  fill: #d7e4dc;
+}
+
+.spriteHood,
+.spriteEar {
+  fill: #17211b;
+}
+
+.spriteFace {
+  fill: #ffffff;
+}
+
+.spritePupil {
+  fill: #17211b;
+}
+
+.spriteEyeArc {
+  stroke: #17211b;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.spriteSmile {
+  stroke: #4c6255;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  fill: none;
+}
+
+/* Cat persona */
+.catContour {
+  fill: #f6f9f6;
+  stroke: #244033;
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+}
+
+.catEarInner {
+  fill: #b9d7c5;
+}
+
+.catCheek {
+  fill: #f2c8bc;
+  opacity: 0.72;
+}
+
+/* Shiba persona */
+.shibaFur {
+  fill: #e3a764;
+  stroke: #7a4c21;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.shibaCream {
+  fill: #fdf5e7;
+}
+
+.shibaPupil {
+  fill: #4c2d12;
+}
+
+.shibaEye {
+  stroke: #4c2d12;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.thinkMark {
+  fill: currentColor;
+  font-size: 5.5px;
+  font-weight: 800;
+  animation: lexi-float 1.2s ease-in-out infinite;
 }
 
 .spark {
@@ -81,7 +208,7 @@
 .moodIdle {
   background: var(--surface-subtle, #f4f7f3);
   border-color: var(--line);
-  color: #586f60;
+  color: #4f6758;
 }
 
 .moodFocus {
@@ -89,6 +216,13 @@
   border-color: rgba(28, 107, 77, 0.46);
   color: #1c6b4d;
   box-shadow: 0 0 0 3px rgba(28, 107, 77, 0.12);
+}
+
+.moodThinking {
+  background: #eef4f8;
+  border-color: rgba(48, 102, 130, 0.48);
+  color: #265a73;
+  box-shadow: 0 0 0 3px rgba(48, 102, 130, 0.14);
 }
 
 .moodCorrect {
@@ -102,7 +236,7 @@
 }
 
 .moodCorrect .contour {
-  fill: rgba(255, 255, 255, 0.9);
+  fill: rgba(255, 255, 255, 0.94);
 }
 
 .moodWrong {
@@ -113,7 +247,7 @@
   animation: companionSympathy 420ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
-.moodWrong .owlBody {
+.moodWrong .characterBody {
   transform: rotate(-6deg);
 }
 
@@ -137,93 +271,102 @@
 }
 
 @keyframes companionPop {
-  0% {
-    transform: scale(0.86);
-  }
-  65% {
-    transform: scale(1.08);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(0.86); }
+  65% { transform: scale(1.08); }
+  100% { transform: scale(1); }
 }
 
 @keyframes companionSympathy {
-  0% {
-    transform: rotate(0deg);
-  }
-  45% {
-    transform: rotate(-8deg) translateY(0.5px);
-  }
-  100% {
-    transform: rotate(-3deg);
-  }
+  0% { transform: rotate(0deg); }
+  45% { transform: rotate(-8deg) translateY(0.5px); }
+  100% { transform: rotate(-3deg); }
 }
 
 @keyframes companionSpark {
-  0% {
-    opacity: 0;
-    transform: scale(0.55) rotate(-18deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
+  0% { opacity: 0; transform: scale(0.55) rotate(-18deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
 /* Explicit dark mode (Obsidian-Forest) */
 :global(:root[data-theme="dark"]) .companion {
-  background: var(--surface-subtle, #151e19);
-  border-color: var(--line, #233329);
-  color: var(--muted, #9bb0a3);
+  background: #17231c;
+  border-color: #293c31;
+  color: #a9c0b2;
 }
 
 :global(:root[data-theme="dark"]) .contour {
-  fill: rgba(18, 26, 22, 0.84);
+  fill: rgba(18, 28, 23, 0.9);
 }
 
 :global(:root[data-theme="dark"]) .eyeDisc {
-  fill: var(--paper, #121a16);
+  fill: #121c17;
 }
 
 :global(:root[data-theme="dark"]) .eyeGlint {
-  fill: var(--ink, #edf3ef);
+  fill: #edf3ef;
+}
+
+:global(:root[data-theme="dark"]) .spriteCloak,
+:global(:root[data-theme="dark"]) .spriteHood,
+:global(:root[data-theme="dark"]) .spriteEar {
+  fill: #edf3ef;
+  stroke: #edf3ef;
+}
+
+:global(:root[data-theme="dark"]) .spriteButton {
+  fill: #18231d;
+}
+
+:global(:root[data-theme="dark"]) .spriteFace {
+  fill: #151f19;
+}
+
+:global(:root[data-theme="dark"]) .spritePupil {
+  fill: #edf3ef;
+}
+
+:global(:root[data-theme="dark"]) .spriteEyeArc,
+:global(:root[data-theme="dark"]) .spriteSmile {
+  stroke: #edf3ef;
+}
+
+:global(:root[data-theme="dark"]) .catContour {
+  fill: #203128;
+  stroke: #8fd6b1;
+}
+
+:global(:root[data-theme="dark"]) .catEarInner {
+  fill: #35684e;
 }
 
 :global(:root[data-theme="dark"]) .moodFocus {
   background: #183025;
   border-color: #47b383;
   color: #7ee0b1;
-  box-shadow: 0 0 0 3px rgba(71, 179, 131, 0.2);
+}
+
+:global(:root[data-theme="dark"]) .moodThinking {
+  background: #182a34;
+  border-color: #5ca2c2;
+  color: #93d0ec;
 }
 
 :global(:root[data-theme="dark"]) .moodCorrect {
   background: #193829;
   border-color: #50c28e;
   color: #90efc0;
-  box-shadow:
-    0 0 0 3px rgba(71, 179, 131, 0.24),
-    0 4px 14px rgba(71, 179, 131, 0.22);
 }
 
 :global(:root[data-theme="dark"]) .moodWrong {
   background: #332617;
   border-color: #c28e43;
   color: #f4ce8c;
-  box-shadow: 0 0 0 3px rgba(194, 142, 67, 0.18);
-}
-
-:global(:root[data-theme="dark"]) .moodWrong .beak {
-  fill: #f0bc68;
 }
 
 :global(:root[data-theme="dark"]) .moodStreak {
   background: linear-gradient(145deg, #19392a 0%, #233c29 100%);
   border-color: #56cf97;
   color: #a9f4cd;
-  box-shadow:
-    0 0 0 3px rgba(86, 207, 151, 0.26),
-    0 0 14px rgba(86, 207, 151, 0.26);
 }
 
 :global(:root[data-theme="dark"]) .spark {
@@ -236,71 +379,49 @@
 
 @media (prefers-color-scheme: dark) {
   :global(:root:not([data-theme="light"])) .companion {
-    background: var(--surface-subtle, #151e19);
-    border-color: var(--line, #233329);
-    color: var(--muted, #9bb0a3);
+    background: #17231c;
+    border-color: #293c31;
+    color: #a9c0b2;
   }
-
   :global(:root:not([data-theme="light"])) .contour {
-    fill: rgba(18, 26, 22, 0.84);
+    fill: rgba(18, 28, 23, 0.9);
   }
-
   :global(:root:not([data-theme="light"])) .eyeDisc {
-    fill: var(--paper, #121a16);
+    fill: #121c17;
   }
-
-  :global(:root:not([data-theme="light"])) .eyeGlint {
-    fill: var(--ink, #edf3ef);
+  :global(:root:not([data-theme="light"])) .spriteCloak,
+  :global(:root:not([data-theme="light"])) .spriteHood,
+  :global(:root:not([data-theme="light"])) .spriteEar {
+    fill: #edf3ef;
+    stroke: #edf3ef;
   }
-
-  :global(:root:not([data-theme="light"])) .moodFocus {
-    background: #183025;
-    border-color: #47b383;
-    color: #7ee0b1;
-    box-shadow: 0 0 0 3px rgba(71, 179, 131, 0.2);
+  :global(:root:not([data-theme="light"])) .spriteButton {
+    fill: #18231d;
   }
-
-  :global(:root:not([data-theme="light"])) .moodCorrect {
-    background: #193829;
-    border-color: #50c28e;
-    color: #90efc0;
-    box-shadow:
-      0 0 0 3px rgba(71, 179, 131, 0.24),
-      0 4px 14px rgba(71, 179, 131, 0.22);
+  :global(:root:not([data-theme="light"])) .spriteFace {
+    fill: #151f19;
   }
-
-  :global(:root:not([data-theme="light"])) .moodWrong {
-    background: #332617;
-    border-color: #c28e43;
-    color: #f4ce8c;
-    box-shadow: 0 0 0 3px rgba(194, 142, 67, 0.18);
+  :global(:root:not([data-theme="light"])) .spritePupil {
+    fill: #edf3ef;
   }
-
-  :global(:root:not([data-theme="light"])) .moodWrong .beak {
-    fill: #f0bc68;
+  :global(:root:not([data-theme="light"])) .spriteEyeArc,
+  :global(:root:not([data-theme="light"])) .spriteSmile {
+    stroke: #edf3ef;
   }
-
-  :global(:root:not([data-theme="light"])) .moodStreak {
-    background: linear-gradient(145deg, #19392a 0%, #233c29 100%);
-    border-color: #56cf97;
-    color: #a9f4cd;
-    box-shadow:
-      0 0 0 3px rgba(86, 207, 151, 0.26),
-      0 0 14px rgba(86, 207, 151, 0.26);
+  :global(:root:not([data-theme="light"])) .catContour {
+    fill: #203128;
+    stroke: #8fd6b1;
   }
-
-  :global(:root:not([data-theme="light"])) .spark {
-    fill: #f4cf7a;
-  }
-
-  :global(:root:not([data-theme="light"])) .sparkDot {
-    fill: #69dca4;
+  :global(:root:not([data-theme="light"])) .catEarInner {
+    fill: #35684e;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .companion,
-  .owlBody,
+  .characterBody,
+  .eyeBlink,
+  .thinkMark,
   .moodCorrect,
   .moodWrong,
   .moodStreak,

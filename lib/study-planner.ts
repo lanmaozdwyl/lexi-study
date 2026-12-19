@@ -1,6 +1,13 @@
+import type { BookMembership } from "./book-coverage.ts";
 import { officialBookMeta } from "./official-catalog.ts";
 import { catalogBookWords, catalogWords } from "./study-catalog.ts";
+import { filterAndOrderDeckWords, type StudyDeckSettings } from "./study-deck.ts";
 import type { StudyMode, StudyProgress, WordProgress } from "./study-engine.ts";
+
+export type QueueDeckOption = {
+  settings: StudyDeckSettings;
+  membership?: BookMembership;
+};
 
 export type PlanSettings = {
   newLimit: number | null;
@@ -99,13 +106,18 @@ export function activeBookWordCount(progress: StudyProgress) {
   return catalogBookWords(progress.activeWordbook, progress).length;
 }
 
-export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string) {
+export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string, deck?: QueueDeckOption) {
   const plan = progress.studyPlan ?? defaultPlan;
   if (mode === "mistakes") return catalogWords(progress, false).filter(word => progress.words[word.id]?.mistaken);
-  const due = dueWords(progress, now, mode === "review-all").slice(0, plan.reviewLimit ?? undefined);
+  const excludedSet = deck?.settings.excludedWordIds.length ? new Set(deck.settings.excludedWordIds) : null;
+  const rawDue = dueWords(progress, now, mode === "review-all");
+  const due = (excludedSet ? rawDue.filter(word => !excludedSet.has(word.id)) : rawDue).slice(0, plan.reviewLimit ?? undefined);
   if (mode === "review" || mode === "review-all") return due;
 
-  const words = catalogBookWords(progress.activeWordbook, progress);
+  const baseWords = catalogBookWords(progress.activeWordbook, progress);
+  const words = deck
+    ? filterAndOrderDeckWords(baseWords, progress.activeWordbook, deck.settings, deck.membership).words
+    : baseWords;
   const allowance = newWordAllowance(progress, day);
   const fresh = words.filter(word => !progress.words[word.id]).slice(0, allowance);
   if (mode === "extra") return fresh.slice(0, 5);

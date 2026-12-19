@@ -1,4 +1,4 @@
-import { dueWords, newWordsOn } from "./study-planner.ts";
+import { dueWords, newWordsOn, type QueueDeckOption } from "./study-planner.ts";
 import { catalogWords, getLoadedOfficialWords } from "./study-catalog.ts";
 import { isOfficialBookId } from "./official-catalog.ts";
 import { dateKey, getStudyQueue, type StudyProgress } from "./study-engine.ts";
@@ -41,10 +41,10 @@ export function reviewPlan(progress: StudyProgress, now: Date) {
   return { due, batch: due.slice(0, progress.studyPlan?.reviewLimit ?? undefined), days, next: future.length ? progress.words[future[0].id].dueAt : null };
 }
 
-export function studyAction(progress: StudyProgress, now: Date) {
-  const queue = getStudyQueue(progress, "learn", now);
+export function studyAction(progress: StudyProgress, now: Date, deck?: QueueDeckOption) {
+  const queue = getStudyQueue(progress, "learn", now, deck);
   if (queue.length) return { href: "/study", label: "开始今天的学习", queue };
-  const extra = getStudyQueue(progress, "extra", now);
+  const extra = getStudyQueue(progress, "extra", now, deck);
   if (extra.length) return { href: "/study?mode=extra", label: "再学 " + extra.length + " 个新词", queue };
   if (progress.studyPlan?.newLimit != null && newWordsOn(progress, dateKey(now)) >= progress.studyPlan.newLimit) {
     return dueWords(progress, now, true).length

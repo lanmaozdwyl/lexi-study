@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { ThemeToggle } from "./theme-toggle";
+import { FloatingCompanion } from "./floating-companion";
 import { version } from "@/package.json";
 import { useHydrateProgressCatalog } from "@/lib/official-books-client";
 import { catalogWords } from "@/lib/study-catalog";
@@ -304,6 +305,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
         <MoreTools key={pathname} current={current?.href} items={visibleTools} />
       </nav>
+      <FloatingCompanion />
     </div>
   );
 }

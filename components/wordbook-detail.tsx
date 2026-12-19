@@ -1,22 +1,53 @@
 "use client";
 
-import { wordClassLabel } from "@/lib/learner-gloss";
-
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, BookOpen, Check, Download, Pencil, RotateCcw, Search, Volume2 } from "lucide-react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  Download,
+  MinusCircle,
+  Pencil,
+  RotateCcw,
+  Search,
+  Shuffle,
+  Volume2,
+} from "lucide-react";
+import { useAccountSync } from "@/lib/account-sync";
+import { exportWordbookCsv } from "@/lib/book-management";
+import { bookTopics, filterBookWords, wordStates, type BookFilters } from "@/lib/book-topics";
+import { wordClassLabel } from "@/lib/learner-gloss";
 import { isOfficialBookId, officialBookMeta } from "@/lib/official-catalog";
 import { useOfficialBook } from "@/lib/official-books-client";
 import { bookTotalCount, catalogBooks, catalogBookWords } from "@/lib/study-catalog";
 import { formatCount } from "@/lib/study-data";
-import { setActiveWordbook, updateWordbook, useStudyTime, useStoredProgress } from "@/lib/study-progress";
-import { useAccountSync } from "@/lib/account-sync";
+import {
+  DIFFICULTY_BAND_META,
+  EASY_FLOOR_OPTIONS,
+  excludeEasyWord,
+  filterAndOrderDeckWords,
+  floorShortLabel,
+  ORDER_MODE_OPTIONS,
+  reshuffleStudyDeck,
+  restoreAllExcludedWords,
+  restoreExcludedWord,
+  saveStudyDeckSettings,
+  type DifficultyBand,
+  type EasyWordFloor,
+} from "@/lib/study-deck";
+import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { getBookStats } from "@/lib/study-engine";
-import { exportWordbookCsv } from "@/lib/book-management";
-import { bookTopics, filterBookWords, wordStates, type BookFilters } from "@/lib/book-topics";
-import { InteractiveSentence } from "./inline-word-lookup";
-import { usePracticeOwner } from "./focus-practice/session";
+import { setActiveWordbook, updateWordbook, useStoredProgress, useStudyTime } from "@/lib/study-progress";
+import { useBookMembership } from "@/lib/use-book-membership";
+import { BookCover3D } from "./book-cover-3d";
 import filters from "./book-topics/filters.module.css";
+import { usePracticeOwner } from "./focus-practice/session";
+import { InteractiveSentence } from "./inline-word-lookup";
+import deckStyles from "./study-deck-controls.module.css";
 import styles from "./word-audio/word-detail.module.css";
 
 const batch = 30;
@@ -41,14 +72,19 @@ export function WordbookDetail({ bookId }: { bookId: string }) {
 function Book({ bookId }: { bookId: string }) {
   const progress = useStoredProgress();
   const now = useStudyTime();
+  const deckSettings = useStudyDeckSettings();
+  const membership = useBookMembership(isOfficialBookId(bookId));
   const bookState = useOfficialBook(isOfficialBookId(bookId) ? bookId : undefined);
   const [selection, setSelection] = useState(initial);
+  const [bandFilter, setBandFilter] = useState<DifficultyBand | 0>(0);
   const { query, state, topic, limit } = selection;
   const search = useRef<HTMLInputElement>(null);
-  const filtered = !!query || state !== "全部" || topic !== null;
+  const filtered = !!query || state !== "全部" || topic !== null || bandFilter !== 0;
+
   function change(update: Partial<BookFilters>) {
     setSelection((current) => ({ ...current, ...update, limit: batch }));
   }
+
   useLayoutEffect(() => {
     const clear = () => setSelection(initial);
     window.addEventListener("pagehide", clear);
@@ -63,6 +99,18 @@ function Book({ bookId }: { bookId: string }) {
   const book = catalogBooks(progress, true).find((item) => item.id === bookId);
   const custom = progress.customBooks?.find((item) => item.id === bookId);
   const archived = progress.bookMetadata?.[bookId]?.archived === true;
+
+  const words = useMemo(() => catalogBookWords(bookId, progress, true), [bookId, progress]);
+  const deckResult = useMemo(
+    () => filterAndOrderDeckWords(words, bookId, deckSettings, membership.index),
+    [words, bookId, deckSettings, membership.index],
+  );
+  const wordsById = useMemo(() => new Map(words.map((w) => [w.id, w])), [words]);
+  const bookExcludedIds = useMemo(
+    () => deckSettings.excludedWordIds.filter((id) => wordsById.has(id)),
+    [deckSettings.excludedWordIds, wordsById],
+  );
+
   if (!book) {
     return (
       <section className="empty-state">
@@ -75,11 +123,14 @@ function Book({ bookId }: { bookId: string }) {
   }
 
   const meta = officialBookMeta(bookId);
-  const stats = getBookStats(progress, bookId);
+  const stats = getBookStats(progress, bookId, membership.index);
   const totalWords = Math.max(stats.wordCount, bookTotalCount(bookId, progress));
-  const words = catalogBookWords(bookId, progress, true);
-  const topics = bookTopics(words);
-  const visible = filterBookWords(words, progress.words, now, selection);
+  const topics = bookTopics(deckResult.words);
+  const stateFiltered = filterBookWords(deckResult.words, progress.words, now, selection);
+  const visible =
+    bandFilter === 0
+      ? stateFiltered
+      : stateFiltered.filter((w) => deckResult.bandByWordId.get(w.id) === bandFilter);
 
   function edit(update: { name?: string; archived?: boolean }) {
     setError("");
@@ -113,22 +164,43 @@ function Book({ bookId }: { bookId: string }) {
     <div className="book-detail-page">
       <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回分阶段词书</Link>
       <section className="panel detail-hero">
-        <div className={`detail-cover ${book.tint}`}>
-          <span>{meta ? `${meta.stageLabel} · ${meta.unitCount} 单元` : "词舟 · 词汇学习"}</span>
-          <strong>{book.mark}</strong>
-          <small>{book.category}</small>
+        <div className={deckStyles.coverSlot} style={{ borderRadius: "14px", minWidth: "160px" }}>
+          <BookCover3D
+            bookId={book.id}
+            name={book.name}
+            tint={book.tint}
+            wordCount={totalWords}
+            mark={book.mark}
+            size="lg"
+            floating
+          />
         </div>
         <div className="detail-heading">
+          {meta && (
+            <div className={deckStyles.diffBadgeRow}>
+              <span className={deckStyles.diffBadge}>
+                {meta.difficultyLabel} · {meta.cefr} · {"★".repeat(meta.stars)}
+              </span>
+            </div>
+          )}
           <span className="section-kicker">
             {archived ? "已归档 · 进度保留" : custom ? "我的自定义词书" : meta?.subtitle ?? "官方阶段词书"}
           </span>
           <h1>{book.name}</h1>
           <p>{book.subtitle}</p>
           <div className="detail-summary">
-            <span><strong>{formatCount(totalWords)}</strong> 收录词条</span>
-            <span><strong>{stats.pending ? "—" : formatCount(stats.learned)}</strong> 已经学过</span>
+            <span><strong>{formatCount(totalWords)}</strong> 全量词条</span>
+            <span>
+              <strong>{words.length ? formatCount(deckResult.words.length) : "—"}</strong>{" "}
+              精简后可学
+            </span>
             <span><strong>{stats.pending ? "—" : stats.percent + "%"}</strong> 学习进度</span>
           </div>
+          {deckResult.filteredByFloorCount > 0 && (
+            <p className={deckStyles.prunedHint}>
+              已自动精简 {formatCount(deckResult.filteredByFloorCount)} 个{floorShortLabel(deckResult.effectiveFloor)}简单基础词，直接专注核心新词。
+            </p>
+          )}
           <div className="progress-track"><span style={{ width: `${stats.percent}%` }} /></div>
           <div className="detail-actions">
             {!archived && (
@@ -200,13 +272,106 @@ function Book({ bookId }: { bookId: string }) {
       <section className="panel detail-vocabulary" aria-label="词条与例句">
         <div className={`panel-heading ${filters.heading}`}>
           <div>
-            <span className="section-kicker">按单元循序积累</span>
+            <span className="section-kicker">分级乱序 · 过滤简单词</span>
             <h2>词条与例句</h2>
           </div>
           <span role="status" className="soft-chip">
-            {!words.length && bookState.error ? `全书 ${formatCount(totalWords)} 词` :
-              bookState.loading && !words.length ? `正在加载全书 ${formatCount(totalWords)} 词…` : `匹配 ${formatCount(visible.length)} / 全书 ${formatCount(words.length)} 词`}
+            {!words.length && bookState.error
+              ? `全书 ${formatCount(totalWords)} 词`
+              : bookState.loading && !words.length
+                ? `正在加载全书 ${formatCount(totalWords)} 词…`
+                : `匹配 ${formatCount(visible.length)} / 精简后 ${formatCount(deckResult.words.length)} 词`}
           </span>
+        </div>
+
+        <div className={deckStyles.panel} style={{ marginBottom: "12px" }}>
+          <div className={deckStyles.row}>
+            <div className={deckStyles.controls}>
+              <div className={deckStyles.segmented} role="group" aria-label="词书排序模式">
+                {ORDER_MODE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={deckStyles.segBtn}
+                    aria-pressed={deckSettings.orderMode === opt.id}
+                    onClick={() => saveStudyDeckSettings({ orderMode: opt.id })}
+                  >
+                    {opt.shortLabel}
+                  </button>
+                ))}
+              </div>
+              <select
+                aria-label="屏蔽简单词等级"
+                className={deckStyles.select}
+                value={deckSettings.skipFloor}
+                onChange={(event) => saveStudyDeckSettings({ skipFloor: event.target.value as EasyWordFloor })}
+              >
+                {EASY_FLOOR_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>{opt.label}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="button button-soft"
+                onClick={() => {
+                  reshuffleStudyDeck();
+                  setNotice("已重新洗牌，学习与列表顺序已同步更新。");
+                }}
+              >
+                <Shuffle size={14} aria-hidden />重新洗牌
+              </button>
+            </div>
+            <div className={deckStyles.segmented} role="group" aria-label="按难度分层筛选">
+              <button
+                type="button"
+                className={deckStyles.segBtn}
+                aria-pressed={bandFilter === 0}
+                onClick={() => setBandFilter(0)}
+              >
+                全部难度
+              </button>
+              {([1, 2, 3] as DifficultyBand[]).map((band) => (
+                <button
+                  key={band}
+                  type="button"
+                  className={deckStyles.segBtn}
+                  aria-pressed={bandFilter === band}
+                  onClick={() => setBandFilter(band)}
+                >
+                  {DIFFICULTY_BAND_META[band].label} ({deckResult.bandCounts[band - 1]})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {bookExcludedIds.length > 0 && (
+            <details className={deckStyles.excludedBox}>
+              <summary>已手动移出 {bookExcludedIds.length} 个简单词（点击查看或恢复）</summary>
+              <div className={deckStyles.excludedChips}>
+                {bookExcludedIds.map((id) => {
+                  const w = wordsById.get(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={deckStyles.restoreChip}
+                      onClick={() => restoreExcludedWord(id)}
+                      title="点击恢复到词书中"
+                    >
+                      <span lang="en">{w?.word ?? id}</span> · 恢复
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  className={deckStyles.restoreChip}
+                  onClick={() => restoreAllExcludedWords()}
+                >
+                  全部恢复
+                </button>
+              </div>
+            </details>
+          )}
         </div>
 
         <div className={filters.toolbar}>
@@ -253,7 +418,11 @@ function Book({ bookId }: { bookId: string }) {
               <button
                 type="button"
                 className={filters.reset}
-                onClick={() => { setSelection(initial); search.current?.focus(); }}
+                onClick={() => {
+                  setSelection(initial);
+                  setBandFilter(0);
+                  search.current?.focus();
+                }}
               >
                 <RotateCcw size={14} aria-hidden />清除筛选
               </button>
@@ -261,7 +430,9 @@ function Book({ bookId }: { bookId: string }) {
           </div>
           <p className={filters.note}>
             {topic !== null && <strong>当前单元：{topic || "（未分组）"}。 </strong>}
-            筛选只影响下方浏览列表。{custom ? "导出词表仍包含全书词条。" : "今日学习按词书顺序或到期复习推送。"}
+            {custom
+              ? "导出词表仍包含全书词条。"
+              : "点击任意词条右上角「太简单·移出」即可跳过该词，不再出现在后续新词队列中。"}
           </p>
         </div>
 
@@ -281,6 +452,7 @@ function Book({ bookId }: { bookId: string }) {
             <div className="detail-word-list">
               {visible.slice(0, limit).map((word) => {
                 const record = progress.words[word.id];
+                const band = deckResult.bandByWordId.get(word.id) ?? 2;
                 return (
                   <article className="detail-word" key={word.id}>
                     <div className="detail-word-top">
@@ -288,9 +460,14 @@ function Book({ bookId }: { bookId: string }) {
                         <h3>{word.word}</h3>
                         <span>{[word.phonetic, wordClassLabel(word), word.unit].filter(Boolean).join(" · ")}</span>
                       </div>
-                      <span className={`word-state ${record?.mistaken ? "needs-review" : record ? "seen" : ""}`}>
-                        {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}
-                      </span>
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                        <span className={`${deckStyles.bandPill} ${deckStyles[`band${band}`]}`}>
+                          {DIFFICULTY_BAND_META[band].shortLabel}
+                        </span>
+                        <span className={`word-state ${record?.mistaken ? "needs-review" : record ? "seen" : ""}`}>
+                          {record?.mistaken ? "待巩固" : record ? "已学" : "未学"}
+                        </span>
+                      </div>
                     </div>
                     <strong className="detail-meaning">{word.meaning}</strong>
                     <div className="detail-context">
@@ -311,6 +488,18 @@ function Book({ bookId }: { bookId: string }) {
                     <div className="detail-word-footer">
                       <span>{record ? `练习 ${record.attempts} 次 · 答对 ${record.correct} 次` : "还没有练习记录"}</span>
                       {!archived && (
+                        <button
+                          type="button"
+                          className={deckStyles.excludeBtn}
+                          onClick={() => {
+                            excludeEasyWord(word.id);
+                            setNotice(`已将「${word.word}」移出后续背诵队列，可在上方展开恢复。`);
+                          }}
+                        >
+                          <MinusCircle size={13} aria-hidden />太简单 · 移出
+                        </button>
+                      )}
+                      {!archived && (
                         <Link className={styles.entryLink} href={`/words/${word.id}?from=${book.id}`} prefetch={false}>
                           <Volume2 size={15} aria-hidden />单词详情
                         </Link>
@@ -329,7 +518,7 @@ function Book({ bookId }: { bookId: string }) {
               <div className="empty-search">
                 <Search size={20} />
                 <strong>没有找到匹配词条</strong>
-                <span>请调整关键词、单元或学习状态，也可以清除筛选。</span>
+                <span>请调整关键词、难度分层或学习状态，也可以清除筛选。</span>
               </div>
             )}
             {visible.length > limit && (

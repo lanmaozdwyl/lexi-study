@@ -9,7 +9,23 @@ import { SentencePractice } from "./sentence-practice";
 import { sentenceFromWord } from "@/lib/sentence-practice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleHelp, Maximize2, Minimize2, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleHelp, Maximize2, Minimize2, MinusCircle, RotateCcw, Shuffle, Sparkles, Volume2, VolumeX } from "lucide-react";
+import type { BookMembership } from "@/lib/book-coverage";
+import { clearCompanionContext, setCompanionContext } from "@/lib/companion-personas";
+import {
+  EASY_FLOOR_OPTIONS,
+  excludeEasyWord,
+  floorShortLabel,
+  ORDER_MODE_OPTIONS,
+  reshuffleStudyDeck,
+  restoreExcludedWord,
+  saveStudyDeckSettings,
+  summarizeBookWithDeck,
+  type EasyWordFloor,
+  type StudyDeckSettings,
+} from "@/lib/study-deck";
+import { useStudyDeckSettings } from "@/lib/use-study-deck";
+import deckStyles from "./study-deck-controls.module.css";
 import { StudyModeBar } from "./study-mode-bar";
 import modeStyles from "./study-mode-bar.module.css";
 import {
@@ -295,6 +311,8 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
 
   const bookToLoad = !initialWordId && isOfficialBookId(progress.activeWordbook) ? progress.activeWordbook : undefined;
   const bookState = useOfficialBook(bookToLoad);
+  const deckSettings = useStudyDeckSettings();
+  const membership = useBookMembership(Boolean(bookToLoad));
   const now = new Date().getTime();
   const idsToEnsure = initialWordId
     ? [initialWordId]
@@ -329,7 +347,8 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
     }
   } else {
     const activeNeedsLoad = isOfficialBookId(progress.activeWordbook) && !getLoadedOfficialWords(progress.activeWordbook) && bookState.loading;
-    if (activeNeedsLoad || wordsLoading) {
+    const membershipNeedsLoad = Boolean(bookToLoad) && (activeMode === "learn" || activeMode === "extra") && !membership.index && !membership.error;
+    if (activeNeedsLoad || wordsLoading || membershipNeedsLoad) {
       return <div className="empty-state" role="status">正在加载词书词汇…</div>;
     }
     if (wordState.missing && !getStudyQueue(progress, activeMode).length) {
@@ -356,9 +375,10 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
 
   return (
     <StudySession
-      key={`${round}-${bfcacheId}-${sync.account?.id ?? "guest"}-${activeMode}-${initialWordId ?? progress.activeWordbook}`}
+      key={`${round}-${bfcacheId}-${sync.account?.id ?? "guest"}-${activeMode}-${initialWordId ?? progress.activeWordbook}-${deckSettings.orderMode}-${deckSettings.skipFloor}-${deckSettings.shuffleSeed}`}
       initialProgress={progress}
       initialWordId={initialWordId}
+      deckOption={!initialWordId ? { settings: deckSettings, membership: membership.index } : undefined}
       mode={activeMode}
       signedIn={Boolean(sync.account)}
       onNextRound={() => setRound((value) => value + 1)}
@@ -371,6 +391,7 @@ function StudySession({
   initialProgress,
   initialWordId,
   difference,
+  deckOption,
   mode,
   signedIn,
   onNextRound,
@@ -379,6 +400,7 @@ function StudySession({
   initialProgress: StudyProgress;
   initialWordId?: string;
   difference?: DifferenceRound;
+  deckOption?: { settings: StudyDeckSettings; membership?: BookMembership };
   mode: StudyMode;
   signedIn: boolean;
   onNextRound: () => void;
@@ -388,9 +410,10 @@ function StudySession({
   const [queue, setQueue] = useState<QueueEntry[]>(() =>
     (difference?.items ?? (initialWordId
       ? catalogWords(initialProgress, false).filter((word) => word.id === initialWordId)
-      : getStudyQueue(initialProgress, mode)
+      : getStudyQueue(initialProgress, mode, undefined, deckOption)
     )).map((word) => ({ word })),
   );
+  const [skippedUndo, setSkippedUndo] = useState<{ word: WordItem; index: number; entry: QueueEntry } | null>(null);
   const [exerciseMode, setExerciseMode] = useState<StudyExerciseMode>(() => {
     try {
       const saved = window.localStorage.getItem(STUDY_MODE_STORAGE_KEY);
@@ -520,6 +543,63 @@ function StudySession({
       : "idle";
   const books = catalogBooks(initialProgress);
   const book = books.find((item) => item.id === (difference?.pair.target ?? initialProgress.activeWordbook)) ?? books[0];
+  const deckSummary = deckOption && book
+    ? summarizeBookWithDeck(book.id, book.wordCount ?? book.wordIds.length, deckOption.settings, deckOption.membership)
+    : null;
+
+  useEffect(() => {
+    if (!word || finished) {
+      clearCompanionContext();
+      return;
+    }
+    setCompanionContext({
+      word: word.word,
+      wordId: word.id,
+      phonetic: word.phonetic,
+      pos: word.partOfSpeech,
+      meaning: resolved || exerciseMode === "zh-to-en" ? word.meaning : undefined,
+      context: activeContext,
+      bookName: book?.name,
+      routeLabel: "背词页",
+    });
+  }, [word, finished, resolved, exerciseMode, activeContext, book?.name]);
+
+  useEffect(() => () => clearCompanionContext(), []);
+
+  function handleExcludeEasyWord() {
+    if (!word || resolved || initialWordId) return;
+    const removedEntry = queue[index];
+    excludeEasyWord(word.id);
+    setSkippedUndo({ word, index, entry: removedEntry });
+    stopStudySentence(false);
+    setSpeakingSentence(false);
+    setSpellInput("");
+    setSpellHintsUsed(1);
+    setSpellAttempts(0);
+    setSpellNotice("");
+    const nextQueue = queue.filter((_, i) => i !== index);
+    if (nextQueue.length === 0) {
+      setQueue([]);
+      setFinished(true);
+      return;
+    }
+    setQueue(nextQueue);
+    if (index >= nextQueue.length) {
+      setIndex(Math.max(0, nextQueue.length - 1));
+    }
+  }
+
+  function handleUndoExcludeEasyWord() {
+    if (!skippedUndo) return;
+    restoreExcludedWord(skippedUndo.word.id);
+    const insertAt = Math.min(skippedUndo.index, queue.length);
+    const nextQueue = [...queue];
+    nextQueue.splice(insertAt, 0, skippedUndo.entry);
+    setQueue(nextQueue);
+    setIndex(insertAt);
+    setFinished(false);
+    setSkippedUndo(null);
+  }
   const source = word && book && !book.wordIds.includes(word.id)
     ? books.find((item) => item.wordIds.includes(word.id)) ?? null
     : book ?? null;
@@ -1088,6 +1168,59 @@ function StudySession({
         <span>{index + 1} / {queue.length}</span>
       </div>
 
+      {skippedUndo && (
+        <div className={deckStyles.undoBanner} role="status">
+          <span>已将「{skippedUndo.word.word}」移出后续背诵队列，不再重复出现。</span>
+          <button type="button" className="button button-soft" onClick={handleUndoExcludeEasyWord}>
+            撤销移出
+          </button>
+        </div>
+      )}
+
+      {deckOption && !difference && (
+        <div className={deckStyles.studyStrip} aria-label="乱序与精简设置">
+          <div className={deckStyles.studyStripMeta}>
+            <span className={deckStyles.bandPill + " " + deckStyles.band1}>
+              <Shuffle size={11} aria-hidden />{" "}
+              {ORDER_MODE_OPTIONS.find((item) => item.id === deckOption.settings.orderMode)?.shortLabel ?? "分级乱序"}
+            </span>
+            {deckSummary && deckSummary.skippedEasy > 0 && (
+              <span>已滤除 {deckSummary.skippedEasy.toLocaleString("zh-CN")} 个{floorShortLabel(deckSummary.effectiveFloor)}基础词</span>
+            )}
+          </div>
+          <div className={deckStyles.studyStripActions}>
+            <select
+              aria-label="切换背诵顺序"
+              className={deckStyles.select}
+              value={deckOption.settings.orderMode}
+              onChange={(event) => saveStudyDeckSettings({ orderMode: event.target.value as StudyDeckSettings["orderMode"] })}
+            >
+              {ORDER_MODE_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>{opt.label}</option>
+              ))}
+            </select>
+            <select
+              aria-label="切换简单词过滤"
+              className={deckStyles.select}
+              value={deckOption.settings.skipFloor}
+              onChange={(event) => saveStudyDeckSettings({ skipFloor: event.target.value as EasyWordFloor })}
+            >
+              {EASY_FLOOR_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>{opt.shortLabel}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className={deckStyles.excludeBtn}
+              onClick={() => reshuffleStudyDeck()}
+              title="重新生成乱序序列"
+            >
+              <Shuffle size={12} aria-hidden />重排
+            </button>
+          </div>
+        </div>
+      )}
+
       <section
         key={`${index}-${word.id}`}
         ref={panelRef}
@@ -1278,6 +1411,15 @@ function StudySession({
                     >
                       太简单 (E)
                     </button>
+                    {!initialWordId && (
+                      <button
+                        type="button"
+                        className={deckStyles.excludeBtn}
+                        onClick={handleExcludeEasyWord}
+                      >
+                        <MinusCircle size={13} aria-hidden />移出简单词
+                      </button>
+                    )}
                   </div>
                 </div>
               </>
@@ -1406,6 +1548,15 @@ function StudySession({
             >
               太简单（拉长间隔 · E）
             </button>
+            {!initialWordId && (
+              <button
+                type="button"
+                className={deckStyles.excludeBtn}
+                onClick={handleExcludeEasyWord}
+              >
+                <MinusCircle size={13} aria-hidden />移出简单词
+              </button>
+            )}
           </div>
         )}
 

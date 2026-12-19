@@ -1,6 +1,6 @@
 import { DEFAULT_OFFICIAL_BOOK, isOfficialBookId, isOfficialWordId, migrateLegacyBookId } from "./official-catalog.ts";
 import { learnedPercent, type BookMembership } from "./book-coverage.ts";
-import { dueWords, normalizePlan, planQueue, type StudyPlan } from "./study-planner.ts";
+import { dueWords, normalizePlan, planQueue, type QueueDeckOption, type StudyPlan } from "./study-planner.ts";
 import { normalizeSpelling, type SpellingProgress } from "./spelling-progress.ts";
 import type { BookMetadata } from "./book-management.ts";
 import { parseWordCollection, type WordCollection } from "./word-collection.ts";
@@ -299,8 +299,8 @@ export function applyAnswer(
   };
 }
 
-export function getStudyQueue(progress: StudyProgress, mode: StudyMode, now = new Date()): WordItem[] {
-  return planQueue(progress, mode, now, dateKey(now));
+export function getStudyQueue(progress: StudyProgress, mode: StudyMode, now = new Date(), deck?: QueueDeckOption): WordItem[] {
+  return planQueue(progress, mode, now, dateKey(now), deck);
 }
 
 export function getProgressStats(progress: StudyProgress, now = new Date()) {

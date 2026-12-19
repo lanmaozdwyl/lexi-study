@@ -3,6 +3,23 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+### 2026-12-19 · M18 + M19 记忆健康曲线、ClingWord 风格主页、3D 词书分级乱序与可选择伴学小人
+
+接续同一集成工作树，基线 `2da48d0`（M18 提交 `71ecc76`，随后完成 M19）：
+
+- M18 实现：新增 `lib/memory-health.ts`、`components/memory-health-panel.tsx`、`components/memory-health-panel.module.css`、`tests/memory-health.test.ts` 与 `tests/m18-memory-health-browser.mjs`，更新 `components/study-stats.tsx`。
+- M19 实现：
+  - 分级乱序与基础词精简：`lib/official-catalog.ts`、`lib/study-deck.ts`、`lib/use-study-deck.ts`、`lib/study-planner.ts`、`lib/study-engine.ts`、`lib/study-insights.ts`、`tests/study-deck.test.ts`。
+  - 可选择伴学小人问答：`lib/companion-personas.ts`、`lib/companion-ask.ts`、`lib/byok-ai.ts`、`components/study-companion.tsx`、`components/study-companion.module.css`、`components/floating-companion.tsx`、`components/floating-companion.module.css`、`components/app-shell.tsx`。
+  - 3D 词书与工作台：`components/book-cover-3d.tsx`、`components/book-cover-3d.module.css`、`components/book-switcher-drawer.tsx`、`components/book-switcher-drawer.module.css`、`components/dashboard.tsx`、`components/dashboard-cling.module.css`、`components/study-deck-controls.module.css`、`components/wordbook-library.tsx`、`components/wordbook-detail.tsx`、`components/study-room.tsx`、`app/motion.css`、`tests/m19-cling-upgrade-browser.mjs`。
+- 静态、构建与回归验收：
+  - `npx tsc --noEmit --incremental false`、`npm run lint` 0 错 0 警告；`npm test` 通过 `399/399`（4 套测试文件，0 失败 0 跳过）。
+  - `npm run build` 生成 `54/54` 静态页面；`npm run test:api`、`npm run test:ai`、`npm run test:pages` 全部通过。
+  - 本地 Next `127.0.0.1:42218` 通过全部 `16/16` 套浏览器回归（`m19` 至 `product-foundation`），`PORT 42218 FREE`；隔离端口 `42220` 通过 `public-launch-pages-browser.mjs`（`/privacy` 及 `/ai-practice` coming-soon/hidden）。
+  - `m19-app-{light,dark}.png`、`m19-drawer-light.png`、`m19-wordbooks-light.png`、`m19-study-companion-{light,dark}.png` 视觉复检通过（修正了 KPI caption 换行与迷你 3D 封面底行排版）。
+  - `LEXI_SUPPORT_CONTACT="lanmaowyl@163.com" npm run build:pages` 生成 `654` 份静态产物（最大 `1,792,204` 字节 `official-toefl.json` `< 25 MiB`），零符号链接、零 `.ts`/`.tsx`/`.mts`/`.map`、零 `/Users/` 路径泄露。
+  - 本地 `wrangler pages dev`（`127.0.0.1:42219`）全部 `13/13` 核心路由返回 HTTP `200`，并通过全部 `16/16` 套浏览器回归（`m19` 至 `product-foundation`），`PORT 42219 FREE`。
+
 ### 2026-12-19 · M17 生词本助记笔记、Anki/CSV 导出与可打印默写纸
 
 接续同一集成工作树，基线 `230e0d6`。打通助记笔记汇聚、Anki/CSV 词表导出、纸质默写纸与生词/错题听写联动：

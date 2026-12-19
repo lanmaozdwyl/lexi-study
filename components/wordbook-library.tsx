@@ -4,14 +4,38 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { bookPair, type BookPair } from "@/lib/book-difference";
 import { useMemo, useState } from "react";
-import { ArrowRight, Bookmark, BookOpen, Check, Compass, FileText, Search, SlidersHorizontal, Upload } from "lucide-react";
-import { OFFICIAL_STAGES, isOfficialBookId, isOfficialWordId, officialBookMeta } from "@/lib/official-catalog";
+import {
+  ArrowRight,
+  Bookmark,
+  BookOpen,
+  Check,
+  Compass,
+  FileText,
+  Filter,
+  Search,
+  Shuffle,
+  SlidersHorizontal,
+  Upload,
+} from "lucide-react";
+import { OFFICIAL_STAGES, isOfficialBookId, officialBookMeta } from "@/lib/official-catalog";
 import { useBookMembership } from "@/lib/use-book-membership";
-import { BookComparison } from "./book-comparison";
 import { formatCount, type Wordbook } from "@/lib/study-data";
 import { bookTotalCount, catalogBooks } from "@/lib/study-catalog";
+import {
+  EASY_FLOOR_OPTIONS,
+  floorShortLabel,
+  ORDER_MODE_OPTIONS,
+  reshuffleStudyDeck,
+  saveStudyDeckSettings,
+  summarizeBookWithDeck,
+  type EasyWordFloor,
+} from "@/lib/study-deck";
+import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { getBookStats } from "@/lib/study-engine";
 import { setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
+import { BookComparison } from "./book-comparison";
+import { BookCover3D } from "./book-cover-3d";
+import deckStyles from "./study-deck-controls.module.css";
 
 const filters = ["全部", "中学筑基", "大学考级", "考研深造", "出国留学", "我的自建", "已归档"] as const;
 
@@ -30,16 +54,30 @@ export function LinkedWordbookLibrary() {
 export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("全部");
+  const [shuffleNotice, setShuffleNotice] = useState("");
   const progress = useStoredProgress();
+  const deckSettings = useStudyDeckSettings();
   const [compare, setCompare] = useState(Boolean(linkedPair));
-  const membership = useBookMembership(compare || Object.keys(progress.words).some(isOfficialWordId));
+  const membership = useBookMembership(true);
 
   const filteredBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return catalogBooks(progress, true).filter((book) => {
       const archived = progress.bookMetadata?.[book.id]?.archived === true;
       if ((filter === "已归档") !== archived) return false;
-      const matchesQuery = !q || (book.name + " " + book.subtitle + " " + book.category).toLowerCase().includes(q);
+      const meta = officialBookMeta(book.id);
+      const matchesQuery =
+        !q ||
+        (
+          book.name +
+          " " +
+          book.subtitle +
+          " " +
+          book.category +
+          (meta ? ` lv.${meta.level} ${meta.cefr} ${meta.difficultyLabel}` : "")
+        )
+          .toLowerCase()
+          .includes(q);
       const matchesFilter =
         filter === "全部" ||
         filter === "已归档" ||
@@ -70,6 +108,7 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
     const meta = officialBookMeta(book.id);
     const { percent, learned, wordCount, pending } = getBookStats(progress, book.id, membership.index);
     const total = Math.max(wordCount, bookTotalCount(book.id, progress));
+    const deckSummary = summarizeBookWithDeck(book.id, total, deckSettings, membership.index);
     const cardClass = [
       "library-card",
       active ? "selected" : "",
@@ -77,24 +116,47 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
     ].filter(Boolean).join(" ");
     return (
       <article className={cardClass} key={book.id}>
-        <div className={"library-cover " + book.tint}>
-          <span>{meta ? `${meta.stageLabel} · ${meta.unitCount} 单元` : "词舟 · 自建词书"}</span>
-          <strong className={book.mark.length > 1 ? "cover-mark-wide" : undefined}>{book.mark}</strong>
-          <small>{book.subtitle}</small>
-          <i />
+        <div className={deckStyles.coverSlot}>
+          <BookCover3D
+            bookId={book.id}
+            name={book.name}
+            tint={book.tint}
+            wordCount={total}
+            mark={book.mark}
+            size="md"
+          />
         </div>
         <div className="library-card-body">
           <div className="library-card-head">
             <div>
+              {meta && (
+                <div className={deckStyles.diffBadgeRow}>
+                  <span className={deckStyles.diffBadge}>
+                    Lv.{meta.level} · {meta.cefr} · {"★".repeat(meta.stars)}
+                  </span>
+                </div>
+              )}
               <span className="category-label">{book.category}</span>
               <h2><Link prefetch={false} href={`/wordbooks/${book.id}`}>{book.name}</Link></h2>
             </div>
             {active && <span className="selected-check" aria-label="当前词书"><Check size={14} /></span>}
           </div>
           <p className="library-count">
-            {formatCount(total)} 词 <span>·</span> {pending ? "进度待加载" : "已学 " + formatCount(learned)}
+            {deckSummary.skippedEasy > 0 ? (
+              <>
+                <strong>{formatCount(deckSummary.effective)}</strong> 进阶词（原 {formatCount(total)}）
+              </>
+            ) : (
+              <>{formatCount(total)} 词</>
+            )}{" "}
+            <span>·</span> {pending ? "进度待加载" : "已学 " + formatCount(learned)}
             {meta ? <><span>·</span> {formatCount(meta.exampleCount)} 词配例句</> : null}
           </p>
+          {deckSummary.skippedEasy > 0 && (
+            <p className={deckStyles.prunedHint}>
+              已自动精简 {formatCount(deckSummary.skippedEasy)} 个{floorShortLabel(deckSummary.effectiveFloor)}基础词
+            </p>
+          )}
           <div className="progress-track"><span style={{ width: percent + "%" }} /></div>
           <div className="library-card-foot">
             <span>{archived ? "进度已保留" : pending ? "—" : `${percent}% 已学`}</span>
@@ -135,9 +197,9 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
     <div className="library-page">
       <section className="page-intro-row">
         <div>
-          <span className="section-kicker">分阶段词库</span>
+          <span className="section-kicker">分级乱序词库</span>
           <h1>精选阶段词书</h1>
-          <p className="page-lede">覆盖中学、大学四六级、考研与留学四大阶段，全量千词词表按单元循序推进。</p>
+          <p className="page-lede">覆盖 Lv.1 中考至 Lv.8 GRE 全阶段，支持自动精简低阶简单词与分层乱序背诵。</p>
         </div>
         <div className="library-head-actions">
           <Link href="/vocab-test" className="button button-soft"><Compass size={16} />2 分钟测词汇量</Link>
@@ -151,6 +213,55 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
         </div>
       </section>
 
+      <section className={deckStyles.panel} aria-label="全局基础词精简与乱序设置">
+        <div className={deckStyles.row}>
+          <div className={deckStyles.titleGroup}>
+            <Filter size={15} aria-hidden />
+            <span>基础词精简与乱序背诵策略</span>
+          </div>
+          <div className={deckStyles.controls}>
+            <div className={deckStyles.segmented} role="group" aria-label="全局背诵顺序">
+              {ORDER_MODE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={deckStyles.segBtn}
+                  aria-pressed={deckSettings.orderMode === opt.id}
+                  onClick={() => saveStudyDeckSettings({ orderMode: opt.id })}
+                >
+                  {opt.shortLabel}
+                </button>
+              ))}
+            </div>
+            <select
+              aria-label="跳过简单词等级"
+              className={deckStyles.select}
+              value={deckSettings.skipFloor}
+              onChange={(event) => saveStudyDeckSettings({ skipFloor: event.target.value as EasyWordFloor })}
+            >
+              {EASY_FLOOR_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>{opt.label}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="button button-soft"
+              onClick={() => {
+                reshuffleStudyDeck();
+                setShuffleNotice("已重新生成全书乱序种子，进入学习页即按新顺序出题。");
+              }}
+            >
+              <Shuffle size={14} aria-hidden />
+              重新洗牌
+            </button>
+          </div>
+        </div>
+        <p className={deckStyles.hint}>
+          默认开启「分级乱序 + 自动精简简单词」：进阶词书自动滤除明显偏低阶的基础词（如雅思去中高考、GRE 去四级及以下），同时按「基础 → 进阶 → 高阶」分层打乱背诵。已学到期复习词永不被自动隐藏。
+          {shuffleNotice ? ` · ${shuffleNotice}` : ""}
+        </p>
+      </section>
+
       <BookComparison open={compare} onToggle={() => setCompare(value => !value)} membership={membership} progress={progress} linkedPair={linkedPair} />
 
       <section className="library-toolbar">
@@ -160,7 +271,7 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
             aria-label="搜索词书"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索阶段或考试名称（如 四级、雅思、GRE）"
+            placeholder="搜索阶段、考试或难度等级（如 四级、雅思、Lv.6、C1）"
           />
         </label>
         <div className="filter-label"><SlidersHorizontal size={15} />阶段</div>
