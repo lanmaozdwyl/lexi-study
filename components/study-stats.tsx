@@ -15,6 +15,7 @@ import { useStoredProgress } from "@/lib/study-progress";
 import { BookMasteryList } from "./book-mastery/book-mastery-list";
 import { DueGroup } from "./due-breakdown/due-group";
 import { usePracticeOwner } from "./focus-practice/session";
+import { MemoryHealthPanel } from "./memory-health-panel";
 import { SpellingRecords } from "./spelling-records";
 import { StudyHeatmap } from "./study-heatmap";
 import styles from "./study-stats.module.css";
@@ -98,6 +99,7 @@ function Report({ progress }: { progress: StudyProgress }) {
           <h1>学习统计</h1>
           <p className="page-lede">今天已练 {stats.dailyDone} / {progress.dailyGoal} 词，连续学习 {stats.streak} 天。</p>
           <nav className="stats-links" aria-label="学习记录快捷入口">
+            <a href="#memory">记忆健康度与遗忘曲线 ↓</a>
             <a href="#review">复习日历与到期明细 ↓</a>
             <a href="#spelling">拼写记录与分组重练 ↓</a>
             <Link href="/reports">学习报告 · 每日回顾与两周对照 <ArrowUpRight size={14} /></Link>
@@ -186,6 +188,8 @@ function Report({ progress }: { progress: StudyProgress }) {
           </div>
         </section>
       </div>
+
+      <MemoryHealthPanel progress={progress} now={now} words={words} />
 
       <StudyHeatmap progress={progress} />
 
