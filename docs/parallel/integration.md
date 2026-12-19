@@ -14,6 +14,10 @@
   - 本地 Next `127.0.0.1:42218` 通过全部 `15` 套浏览器回归（`m17` 至 `product-foundation` + `public-launch-pages-browser.mjs`），`PORT 42218 FREE`；`m17-collection-notes-light.png`、`m17-export-sheet-light.png`、`m17-export-sheet-dark.png` 视觉抽检正常。注：历史遗留 `tests/collection-filter-browser.mjs` 在 `profile()` 中仍提交已下线的演示词 ID `"allocate"` 到 `/api/progress` 返回 HTTP `400`（未修改该旧脚本）；M17 新脚本已单独覆盖 `筛选结果练习` 内全部控件 `>= 44×44px` 与 `320/390/1280px` 无溢出契约。
   - `LEXI_SUPPORT_CONTACT="lanmaowyl@163.com" npm run build:pages` 生成 `647` 份静态产物（最大 `1,792,204` 字节 `official-toefl.json` `< 25 MiB`），零符号链接，零 `/Users/` 路径或密钥泄露。
   - 本地 `wrangler pages dev`（`127.0.0.1:42219`）全部 `11` 个核心路由返回 HTTP `200` 并通过全部 `14` 套核心浏览器回归（含 `m17` 笔记筛选/搜索、Anki `.tsv` 与 CSV `.csv` 下载内容、三模式遮盖、复制/打印调用、深色计算背景 `rgb < 60`、`320/390/1280px` 无溢出及 `/mistakes` 笔记/导出验证），`PORT 42219 FREE`。
+- 正式站部署与线上回归：
+  - 提交 `52be102`（`52be102b4e66cf986b1cb776202d4c0ad26f4037`）部署至 Cloudflare Pages `cizhou`，Production Deployment ID `20d5fe84-49c9-47d4-bb49-c93fa0608f49`（`https://20d5fe84.cizhou-ag3.pages.dev` -> `https://cizhou-ag3.pages.dev`；`Uploaded 253 files (391 already uploaded) (7.47 sec)`）。
+  - `npm run check:public -- https://cizhou-ag3.pages.dev --wait` 通过；`/api/health` 返回 `{"status":"ok","database":"ok",...}`；`/collection`、`/mistakes`、`/read`、`/listen`、`/confusables`、`/ai-coach`、`/study`、`/wordbooks`、`/app`、`/privacy` 均返回 HTTP `200`；线上 `/collection`（`51,786` 字节）与 `/mistakes`（`51,492` 字节）均与 `build/pages/` 对应 HTML 逐字节一致。
+  - `LEXI_PUBLIC_READONLY=1` 线上只读浏览器回归全部通过：`m17-notes-export-browser.mjs`、`m16-article-cloze-browser.mjs`、`m15-sentence-dictation-browser.mjs`。
 
 ### 2026-12-19 · M16 沉浸阅读语境挖空精读
 
