@@ -221,13 +221,6 @@
   line-height: 1.65;
 }
 
-.meaningSub {
-  margin: 6px 0 0;
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
-}
-
 .spellMask {
   display: block;
   width: 100%;
@@ -262,6 +255,9 @@
 @container (max-width: 284px) {
   .letter { margin-inline: .08em; }
 }
+@container (max-width: 261px) {
+  .letter { width: .81em; margin-inline: .05em; }
+}
 .letter[data-revealed] {
   border-color: var(--green);
   color: var(--green-dark);
@@ -274,8 +270,9 @@
 
 .spellForm {
   display: grid;
+  container-type: inline-size;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 .spellField { position: relative; min-width: 0; }
 .letterCount {
@@ -301,7 +298,7 @@
   background: var(--paper);
   color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-  font-size: 16px;
+  font-size: max(16px, 1rem);
   font-weight: 600;
   letter-spacing: 0.03em;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -315,6 +312,12 @@
   color: var(--ink-soft);
 }
 
+/* Leave room to read all 17 typed characters beside the counter. */
+@container (max-width: 271px) {
+  .spellInput { padding-inline: 10px 54px; letter-spacing: normal; }
+  .letterCount { right: 8px; }
+}
+
 .spellInput:focus {
   outline: none;
   border-color: var(--green);
@@ -323,12 +326,12 @@
 
 .spellNotice {
   margin: 0;
-  padding: 8px 12px;
+  padding: 6px 10px;
   border: 1px solid #ecd4b4;
   border-radius: 9px;
   background: #fdf6ea;
   color: #8a5b24;
-  font-size: 12.5px;
+  font-size: max(12.5px, .78rem);
   font-weight: 600;
   line-height: 1.5;
 }
@@ -342,6 +345,9 @@
 
 .spellActions :global(.button) {
   min-height: 44px;
+  min-width: 0;
+  font-size: max(13px, .81rem);
+  text-wrap: balance;
 }
 
 .flashWrap :global(.flash-actions) {
@@ -682,7 +688,9 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
 
+@container (max-width: 365px) {
   .spellActions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -691,6 +699,18 @@
   .spellActions :global(.button-primary) {
     grid-column: 1 / -1;
   }
+  .spellActions :global(.button) { padding-inline: 5px; }
+}
+
+/* In landscape the keyboard may leave as little as 160px for the entire form. */
+@media (min-width: 540px) and (max-height: 500px) {
+  [data-writing="short"] .spellActions {
+    display: grid;
+    grid-template-columns: 1.2fr 1.6fr 1fr;
+    gap: 6px;
+  }
+  [data-writing="short"] .spellActions :global(.button) { grid-column: auto; padding-inline: 2px; }
+  [data-writing="short"] .skipPrefix { display: none; }
 }
 
 @media (max-width: 520px) {

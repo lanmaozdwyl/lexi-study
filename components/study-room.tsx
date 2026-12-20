@@ -5,6 +5,7 @@ import { choiceOrder } from "@/public/offline-store.js";
 import { StudyCompanionAnchor } from "./companion-slot";
 import { InteractiveSentence } from "./inline-word-lookup";
 import { StudyWordTools } from "./word-tools";
+import { keepStudyEditorVisible } from "./study-editor";
 import { RecallPractice } from "./recall-practice";
 import { SentencePractice } from "./sentence-practice";
 import { sentenceFromWord } from "@/lib/sentence-practice";
@@ -214,11 +215,11 @@ type DifferenceRound = {
 
 // Build the visual slots from the masked hint only. The real spelling must
 // stay out of the rendered question until the learner asks for it.
-function SpellingHint({ hint }: { hint: string }) {
+function SpellingHint({ id, hint }: { id: string; hint: string }) {
   const groups = hint.split("   ").map(group => group.split(" "));
   const columns = groups.reduce((total, group) => total + group.length, groups.length - 1);
   return (
-    <span className={modeStyles.spellMask} aria-live="polite" aria-atomic="true" lang="en">
+    <span id={id} className={`${modeStyles.spellMask} ${styles.letterHint}`} aria-live="polite" aria-atomic="true" lang="en">
       <span className={styles.srOnly}>{hint}</span>
       <span className={modeStyles.slots} aria-hidden style={{ "--letters": Math.max(1, columns) } as CSSProperties}>
         {groups.map((letters, index) => (
@@ -466,6 +467,7 @@ function StudySession({
   const moreRef = useRef<HTMLDetailsElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const listeningPosId = useId();
+  const spellingHintId = useId();
   // A previous answer or its extended notes may have scrolled far down.
   useLayoutEffect(() => {
     if (recalling) return;
@@ -525,7 +527,7 @@ function StudySession({
   const resolved = selected !== null;
   const showWord = resolved || exerciseMode === "context" || exerciseMode === "flash";
   const awaitingCorrection = !resolved && Boolean(currentItem?.firstMiss);
-  const spellMessage = spellNotice || (awaitingCorrection && !spellInput ? "上次拼写有误，可再试一次或看答案。" : "");
+  const spellMessage = spellNotice || (awaitingCorrection ? "上次拼写有误，请再试一次。" : "");
   useLayoutEffect(() => {
     if (awaitingCorrection) locked.current = false;
     if (!resolved) return;
@@ -787,8 +789,8 @@ function StudySession({
       });
       setSpellInput("");
       playSoundEffect("wrong");
-      const hint = spellHintsUsed < countSpellLetters(word.word) ? "已多提示 1 个字母，" : "";
-      setSpellNotice(`拼写还有偏差，${hint}可再试一次或看答案。`);
+      const hint = spellHintsUsed < countSpellLetters(word.word) ? "已多提示 1 个字母" : "请再试一次";
+      setSpellNotice(`拼写还有偏差，${hint}。`);
       spellInputRef.current?.focus();
       return;
     }
@@ -1321,6 +1323,7 @@ function StudySession({
         tabIndex={-1}
         className={`question-card ${modeStyles.step}`}
         data-quiz={exampleAfterOptions || exerciseMode === "cloze" ? exerciseMode : undefined}
+        data-spelling={(exerciseMode === "spell" && !resolved) || undefined}
         data-compact-heading={compactHeading ? (showAudio ? "audio" : "text") : undefined}
         data-split={(exerciseMode === "context" && standardPrompt && !exampleSense) || undefined}
         aria-label={showWord ? `练习 ${word.word}` : "词汇练习题目"}
@@ -1333,12 +1336,9 @@ function StudySession({
           >
             {showWord ? word.word
               : exerciseMode === "cloze" ? "补全例句"
-              : exerciseMode === "zh-to-en" ? word.meaning
-              : exerciseMode === "spell" ? (
-                <SpellingHint hint={buildSpellHint(word.word, spellHintsUsed)} />
-              ) : "请听发音辨词"}
+              : exerciseMode === "zh-to-en" || exerciseMode === "spell" ? word.meaning
+              : "请听发音辨词"}
           </h1>
-          {!resolved && exerciseMode === "spell" && <p className={modeStyles.meaningSub}>{word.meaning}</p>}
           <div className="word-meta">
             {showAudio && (
               <button
@@ -1432,13 +1432,15 @@ function StudySession({
           !resolved && (
             <>
               <h2 className={styles.srOnly}>根据释义与语境提示，拼写英文单词</h2>
-              <form className={modeStyles.spellForm} onSubmit={handleSpellSubmit}>
+              <SpellingHint id={spellingHintId} hint={buildSpellHint(word.word, spellHintsUsed)} />
+              <form className={modeStyles.spellForm} onSubmit={handleSpellSubmit} ref={keepStudyEditorVisible}>
                 <div className={modeStyles.spellField}>
                   <input
                     ref={spellInputRef}
                     type="text"
                     className={modeStyles.spellInput}
                     aria-label="输入目标英文单词"
+                    aria-describedby={spellingHintId}
                     autoComplete="off"
                     autoCapitalize="off"
                     autoCorrect="off"
@@ -1475,9 +1477,10 @@ function StudySession({
                   <button
                     type="button"
                     className="button button-quiet"
+                    aria-label="不会，看答案"
                     onClick={() => choose((word.answerIndex + 1) % 4, "again")}
                   >
-                    不会，看答案
+                    <span><span className={modeStyles.skipPrefix}>不会，</span>看答案</span>
                   </button>
                 </div>
               </form>

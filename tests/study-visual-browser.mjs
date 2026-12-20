@@ -95,7 +95,9 @@ async function checkLongSpelling(page, word, expectedHints, height) {
   const input = page.getByRole("textbox", { name: "输入目标英文单词" });
   await input.waitFor();
   await page.evaluate(() => document.fonts.ready);
-  const mask = page.locator(".word-display h1");
+  const mask = page.locator(".question-card [lang=en][aria-live=polite]");
+  assert.equal(await input.getAttribute("aria-describedby"), await mask.getAttribute("id"));
+  assert.ok(!(await page.locator(".word-display h1").innerText()).includes(word));
   const lines = () => mask.evaluate(el => {
     const letter = el.querySelector("[data-revealed]");
     return new Set(Array.from(letter.parentElement.children, slot => slot.offsetTop)).size;

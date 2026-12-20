@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { keepStudyEditorVisible } from "../study-editor";
 import { NotebookPen, Puzzle } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { analyzeWordMorphology } from "@/lib/word-morphology";
@@ -76,7 +77,8 @@ export function WordEnrichment({ word, wordId, compact = false }: WordEnrichment
         </div>
       )}
 
-      <div className={`${styles.block} ${morphology ? styles.notesSeparated : ""}`}>
+      <div className={`${styles.block} ${morphology ? styles.notesSeparated : ""}`}
+        ref={compact ? keepStudyEditorVisible : undefined}>
         <div className={styles.header}>
           <label htmlFor={`note-${wordId}`} className={styles.noteTitle}>
             <NotebookPen size={16} aria-hidden />我的助记笔记

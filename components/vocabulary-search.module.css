@@ -25,6 +25,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
 }
 
@@ -73,6 +74,7 @@
 
 .head {
   display: flex;
+  overflow-wrap: anywhere;
   align-items: baseline;
   gap: 7px;
   flex-wrap: wrap;
@@ -209,6 +211,12 @@
 
 .footerDot {
   opacity: 0.6;
+}
+
+@media (max-width: 820px) {
+  .audioBtn, .practiceBtn { min-height: 44px; min-width: 44px; }
+  .resultsList { padding: 0; }
+  .footerHint { display: none; }
 }
 
 @media (max-width: 640px) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, Volume2 } from "lucide-react";
@@ -30,6 +30,8 @@ function speakWordOnce(word: string) {
 
 export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onShortcut?: () => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<{ query: string; hits: DictionaryHit[]; failed?: boolean }>({ query: "", hits: [] });
@@ -40,6 +42,23 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
   const hits = open && trimmed && result.query === trimmed ? result.hits : [];
   const loading = open && Boolean(trimmed) && result.query !== trimmed;
   const active = hits.length ? Math.min(activeIndex, hits.length - 1) : 0;
+
+  // Scroll just the results, never the study card behind the dialog.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector('[aria-selected="true"]');
+    if (!list || !row) return;
+    const reveal = () => {
+      const view = list.getBoundingClientRect();
+      const item = row.getBoundingClientRect();
+      if (item.top < view.top || item.height > view.height) list.scrollTop += item.top - view.top;
+      else if (item.bottom > view.bottom) list.scrollTop += item.bottom - view.bottom;
+    };
+    reveal();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
+    observer?.observe(list);
+    return () => observer?.disconnect();
+  }, [active, hits.length, trimmed]);
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -114,6 +133,8 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
           type="search"
           ref={input}
           aria-label="搜索词汇"
+          aria-controls={open && trimmed ? listId : undefined}
+          aria-activedescendant={hits.length ? listId + "-" + active : undefined}
           placeholder="查单词"
           title="输入英文、中文或单词的变形"
           value={query}
@@ -124,13 +145,14 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
             setActiveIndex(0);
           }}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
             if (event.key === "ArrowDown" && hits.length > 0) {
               event.preventDefault();
               setActiveIndex((active + 1) % hits.length);
             } else if (event.key === "ArrowUp" && hits.length > 0) {
               event.preventDefault();
               setActiveIndex((active - 1 + hits.length) % hits.length);
-            } else if (event.key === "Enter" && !event.nativeEvent.isComposing && hits[active]) {
+            } else if (event.key === "Enter" && hits[active]) {
               event.preventDefault();
               const target = hits[active];
               router.push("/words/" + target.id);
@@ -142,13 +164,14 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
       </label>
 
       {open && trimmed && (
-        <div className={`search-results ${styles.panel}`} role="listbox" aria-label="词汇搜索结果">
-          <div className={styles.resultsList}>
+        <div className={`search-results ${styles.panel}`} role="listbox" id={listId} aria-label="词汇搜索结果">
+          <div className={styles.resultsList} ref={listRef}>
             {fuzzyOnly && <div className={styles.hint}>拼写相近推荐 · 未找到完全匹配词</div>}
             {hits.map((hit, idx) => (
               <div
                 className={`${styles.row} ${idx === active ? styles.rowActive : ""}`}
                 key={hit.id}
+                id={listId + "-" + idx}
                 role="option"
                 aria-selected={idx === active}
               >

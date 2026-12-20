@@ -60,6 +60,24 @@ function StudyTools({ words, children }: { words: ReturnType<typeof catalogWords
   const { dialogProps, dismiss } = useMotionDialog(Boolean(target), () => setTarget(null));
   const dialog = dialogProps.ref;
   useLayoutEffect(() => {
+    const panel = dialog.current;
+    const viewport = window.visualViewport;
+    if (!target || !panel || !viewport) return;
+    const fit = () => {
+      if (Math.abs(viewport.scale - 1) > 0.02) return;
+      panel.style.setProperty("--visible-height", Math.floor(viewport.height) + "px");
+      panel.style.setProperty("--visible-top", Math.round(viewport.offsetTop) + "px");
+      panel.toggleAttribute("data-tight", viewport.height < 290);
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, [target, dialog]);
+  useLayoutEffect(() => {
     if (target !== "search") return;
     const input = dialog.current?.querySelector("input");
     input?.focus({ preventScroll: true });
