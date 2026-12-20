@@ -110,6 +110,20 @@ test("a new example must match the active sense and not repeat the sentence or r
   assert.doesNotMatch((await ask("再举个例子", {})).reply, /movement|本句词义/);
 });
 
+test("second-round hints and follow-ups use the right sense, even for familiar words", async () => {
+  const next = conversation({
+    word: "paper", wordId: "dict-paper", exerciseMode: "context", resolved: false,
+    context: "According to today's paper, there was a fire in the city.",
+  });
+  const hint = await next("给我一点提示");
+  assert.match(hint.reply, /today's/);
+  assert.doesNotMatch(hint.reply, /报纸/);
+  const example = await next("再举个例子");
+  assert.match(example.reply, /local paper.*\n.*报纸/);
+  assert.doesNotMatch(example.reply, /fire in the city/);
+  assert.match((await next("还有呢")).reply, /暂时没有更多/);
+});
+
 test("a secondary dictionary example can use a reviewed sibling, never a different reading", async () => {
   const next = conversation({
     word: "lead", wordId: "dict-lead", resolved: true,

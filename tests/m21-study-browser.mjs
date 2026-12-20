@@ -1,5 +1,6 @@
 // Fresh local guests only. No real model, account or external service.
 import assert from "node:assert/strict";
+import { cet4, formattedCount } from "./fixtures/deck-counts.mjs";
 import { createRequire } from "node:module";
 
 const origin = new URL(process.env.LEXI_APP_ORIGIN);
@@ -103,8 +104,32 @@ try {
   assert.deepEqual(Object.keys(record), ["dict-address"]);
   assert.equal(record["dict-address"].correct, 2);
   await page.goto("/app");
-  await page.getByRole("region", { name: "学习主看板" }).getByText("1 / 3,157 词", { exact: true }).waitFor();
+  await page.getByRole("region", { name: "学习主看板" }).getByText(`1 / ${formattedCount(cet4)} 词`, { exact: true }).waitFor();
   assert.deepEqual((await progress()).words, record);
+
+  // Check the higher-level verb, its clue and its extra example against
+  // the same sentence the learner actually sees in the review queue.
+  await page.evaluate(() => {
+    const key = "lexi-study-progress-v2";
+    const snapshot = JSON.parse(localStorage.getItem(key));
+    snapshot.activeWordbook = "official-ielts";
+    snapshot.words = { "dict-present": {
+      ...snapshot.words["dict-address"], dueAt: new Date(Date.now() - 60000).toISOString(),
+    } };
+    localStorage.setItem(key, JSON.stringify(snapshot));
+  });
+  await page.goto("/study?mode=review");
+  await card.getByRole("heading", { name: "present", exact: true }).waitFor();
+  assert.match(await card.innerText(), /present their findings/);
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /will/), /汇报|目前的/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "展示，汇报" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /present its design/);
+  await ask("把整句话翻译成中文", /学生们将在会议上汇报研究结果/);
+  await close();
   assert.deepEqual(errors, []);
   console.log("PASS M21 hints, translation, follow-ups, spelling concealment, book-specific practice and shared progress");
 } finally {

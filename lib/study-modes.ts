@@ -186,12 +186,13 @@ export function insertRequeueItem<T extends { word: WordItem; isRetry?: boolean 
   currentIndex: number,
   word: WordItem,
   maxTotalRetriesForWord = 1,
+  interveningCards: 2 | 4 = 2,
 ): T[] {
   const existingRetries = queue.filter((item) => item.word.id === word.id && item.isRetry === true).length;
   if (existingRetries >= maxTotalRetriesForWord) {
     return [...queue];
   }
-  const insertAt = Math.max(0, Math.min(queue.length, currentIndex + 3));
+  const insertAt = Math.max(0, Math.min(queue.length, currentIndex + 1 + interveningCards));
   return [...queue.slice(0, insertAt), { word, isRetry: true } as T, ...queue.slice(insertAt)];
 }
 

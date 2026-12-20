@@ -1429,5 +1429,15 @@
   {"word":"tempo","exampleId":8993202,"cue":"The tempo","pos":"noun","meaning":"速度，节拍","definition":"the speed at which music is played"},
   {"word":"prolific","exampleId":8551873,"cue":"most prolific writers","pos":"adjective","meaning":"多产的，创作丰富的","definition":"producing a large number of works"},
   {"word":"slant","exampleId":11118218,"cue":"a conservative slant","pos":"noun","meaning":"倾向，立场","definition":"a particular way of presenting or seeing things"},
-  {"word":"banish","exampleId":9446282,"cue":"banish him from the room","pos":"verb","meaning":"赶走，驱逐","definition":"to order someone to leave a place"}
+  {"word":"banish","exampleId":9446282,"cue":"banish him from the room","pos":"verb","meaning":"赶走，驱逐","definition":"to order someone to leave a place"},
+  {"word":"bank","exampleId":947381,"cue":"go to the bank","pos":"noun","meaning":"银行","definition":"an organization that holds and lends money","phonetic":"/bæŋk/"},
+  {"word":"capital","exampleId":320024,"cue":"A capital letter","pos":"adjective","meaning":"大写的","definition":"written in the larger form of a letter","phonetic":"/ˈkæpɪtl/"},
+  {"word":"coach","exampleId":7501748,"cue":"basketball coach","pos":"noun","meaning":"教练","definition":"a person who trains a sports team","phonetic":"/kəʊtʃ/"},
+  {"word":"bridge","exampleId":244689,"cue":"on a bridge","pos":"noun","meaning":"桥，桥梁","definition":"a structure carrying a path or road over an obstacle","phonetic":"/brɪdʒ/"},
+  {"word":"table","exampleId":756989,"cue":"dinner table","pos":"noun","meaning":"餐桌","definition":"a piece of furniture at which people eat","phonetic":"/ˈteɪbl/"},
+  {"word":"present","exampleId":280773,"cue":"my present job","pos":"adjective","meaning":"目前的，现任的","definition":"existing or happening now","phonetic":"/ˈpreznt/"},
+  {"word":"match","exampleId":717285,"cue":"win this match","pos":"noun","meaning":"比赛","definition":"a sporting contest between two people or teams","phonetic":"/mætʃ/"},
+  {"word":"date","exampleId":64481,"cue":"date of the festival","pos":"noun","meaning":"日期","definition":"a particular day of a month or year","phonetic":"/deɪt/"},
+  {"word":"board","exampleId":1615223,"cue":"7-by-7 board","pos":"noun","meaning":"棋盘","definition":"a flat surface marked out for playing a game","phonetic":"/bɔːd/"},
+  {"word":"exercise","exampleId":259482,"cue":"taking some exercise","pos":"noun","meaning":"锻炼，运动","definition":"physical activity that helps someone stay fit","phonetic":"/ˈeksəsaɪz/"}
 ]

@@ -97,6 +97,18 @@ test("进阶例句只作用于当前练习，查词、答题位置、词书缓�
   }
 });
 
+test("present 在雅思换为动词读音和用法，词典和基础书仍保留原题", () => {
+  const base = book("official-ielts").find(card => card.word === "present")!;
+  const card = practiceCard(base, "official-ielts");
+  assert.deepEqual([base.partOfSpeech, base.phonetic, base.meaning], ["adjective", "/ˈpreznt/", "目前的，现任的"]);
+  assert.deepEqual([card.partOfSpeech, card.phonetic, card.meaning], ["verb", "/prɪˈzent/", "展示，汇报"]);
+  assert.equal(card.answerIndex, base.answerIndex);
+  assert.equal(practiceCard(base, "official-gk"), base);
+  assert.equal(learnerEntry(entry(base.id)).examples[0].en, base.context);
+  assert.match(companionClue(card.id, card.context)!, /will/);
+  assert.match(companionSupplements(card.id, card.context)[0].en, /present its design/);
+});
+
 test("已学词按到期时间在新书里考进阶义，跨书复习不会改掉书外词的原题", t => {
   t.after(clearLoadedOfficialCache);
   const lower = "official-zk", upper = "official-gre";

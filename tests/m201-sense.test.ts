@@ -23,6 +23,10 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.wordsWithoutExamples, 0);
   assert.equal(report.firstHundredWords, 760);
   assert.equal(report.firstTwoHundredWords, 1428);
+  assert.equal(report.openingWords, 238);
+  assert.equal(report.advancedCards, 20);
+  assert.equal(report.companionClues, report.openingWords + report.advancedCards);
+  assert.ok(report.companionExamples >= report.companionClues);
   assert.ok(report.annotatedBookWords >= report.firstTwoHundredWords);
   assert.ok(report.translatedWords >= 8577);
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);

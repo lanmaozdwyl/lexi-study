@@ -165,7 +165,7 @@ export function auditContextSenses() {
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
       firstTwoHundred.add(card.id);
       if (index < 100) firstHundred.add(card.id);
-      if (index < 15) opening.add(card.id);
+      if (index < 30) opening.add(card.id);
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
     for (const card of ordered) {
@@ -196,6 +196,10 @@ export function auditContextSenses() {
     assert.equal(direct.get(row.id)?.context, row.en, row.id);
     assert.equal(direct.get(row.id)?.contextZh, row.zh, row.id);
     assert.ok(studyCue({ word: row.word, context: row.en }).cloze, row.id);
+    if (row.cue) {
+      assert.ok(row.en.includes(row.cue) && row.cue.toLowerCase().includes(row.word.toLowerCase()), row.id);
+      assert.ok(row.definition, row.id);
+    }
   }
   const bySource = new Map([...direct.values()].map(card => [card.tatoebaId, card]));
   assert.equal(new Set(translations.map(row => row.id)).size, translations.length);
@@ -210,13 +214,16 @@ export function auditContextSenses() {
     const card = advancedCards.get(row.wordId) ?? direct.get(row.wordId);
     assert.ok(card && expected.delete(row.wordId) && card.context === row.context, row.wordId);
     assert.ok(row.hint && !row.hint.includes(card.meaning), row.wordId);
+    const prior = entry(row.wordId).examples;
     const seen = new Set([card.context]);
     assert.ok(row.examples.length, row.wordId);
     for (const { en, zh } of row.examples) {
       assert.ok(!seen.has(en) && zh && studyCue({ word: card.word, context: en }).cloze, row.wordId);
+      assert.ok(!prior.some(example => example.en === en), row.wordId + " 追加例句重复词典原句");
       seen.add(en);
     }
   }
+  assert.equal(expected.size, 0, "仍有首两轮或进阶题缺小舟素材");
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
     firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,

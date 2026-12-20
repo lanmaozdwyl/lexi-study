@@ -1,5 +1,6 @@
 // Local production preview only. Exercise the original M20 acceptance sequence.
 import assert from "node:assert/strict";
+import { cet4 as cet4Count, formattedCount } from "./fixtures/deck-counts.mjs";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -65,7 +66,7 @@ async function checkPolish() {
 
 try {
   await go("/app");
-  await studio.getByText("0 / 3,157 词", { exact: true }).waitFor();
+  await studio.getByText(`0 / ${formattedCount(cet4Count)} 词`, { exact: true }).waitFor();
   await link(studio, "开始学习").tap();
   const expected = ["movement", "wave", "adult", "sailor", "figure", "emerge", "Polish", "commit",
     "ministry", "instrument", "angle", "admire", "calm", "option", "indeed"];
@@ -87,7 +88,7 @@ try {
   assert.equal(Object.keys(original.words).length, 15);
   assert.equal(original.words["dict-polish"].attempts, 1);
   await link(page, "返回学习首页").tap();
-  await studio.getByText("15 / 3,157 词", { exact: true }).waitFor();
+  await studio.getByText(`15 / ${formattedCount(cet4Count)} 词`, { exact: true }).waitFor();
   await studio.getByText("<1%", { exact: true }).waitFor();
   await page.waitForFunction(() => {
     const el = document.querySelector(".dashboard-page article .progress-track > span");
@@ -108,7 +109,7 @@ try {
   await page.route(bookUrl, async route => { await hold; await route.continue(); });
   try {
     await go("/app");
-    await studio.getByText("15 / 3,157 词", { exact: true }).waitFor();
+    await studio.getByText(`15 / ${formattedCount(cet4Count)} 词`, { exact: true }).waitFor();
     assert.equal(await link(studio, "再学 5 个新词").getAttribute("href"), "/study?mode=extra");
   } finally {
     release();

@@ -93,8 +93,20 @@ try {
     await next();
     await submit("sailr"); await submit("sailor"); await next();
     await submit("figure");
+    const beforeRetry = await snapshot();
+    await next();
+    await page.getByText("本轮重测", { exact: true }).waitFor();
+    await submit("adult");
+    await feedback.getByText("本轮重测通过！").waitFor();
+    await next();
+    await b("提示一个字母").tap();
+    await submit("sailor");
+    await feedback.getByText("提示后答对").waitFor();
     await page.setViewportSize({ width: 320, height: 660 });
     await finish(["5", "3", "60%"]);
+    await page.getByText("本轮重测巩固通过 1 词").waitFor();
+    await page.getByText("重测提示后答对 1 词").waitFor();
+    assert.deepEqual(await snapshot(), beforeRetry);
     await page.getByText(/提示后答对 2 词.*主动提示 1 词.*首次拼错后改对 1 词/).waitFor();
     await page.getByText("最高连对 2 词").waitFor();
     await shot("m201-five-words");
@@ -141,7 +153,21 @@ try {
     assert.deepEqual(await snapshot(), saved);
   });
 
-  console.log("PASS M20.1 independent spelling, corrected/hinted answers, early persistence, undo, retry and streaks");
+  await exercise(3, "/study", async ({ page, b, snapshot, submit, next, finish }) => {
+    await b("学习设置").tap();
+    const toggle = page.getByRole("checkbox", { name: "错词本轮重测" });
+    await toggle.uncheck();
+    await b("关闭学习设置").tap();
+    await b("提示一个字母").tap();
+    await submit("movement"); await next();
+    await submit("wave"); await next();
+    await submit("adult");
+    await finish(["3", "2", "67%"]);
+    const first = (await snapshot()).words["dict-movement"];
+    assert.deepEqual([first.attempts, first.correct, first.rating], [1, 0, "again"]);
+  });
+
+  console.log("PASS independent spelling, corrections, spaced retries, opt-out, persistence, undo and streaks");
 } finally {
   await browser.close();
 }

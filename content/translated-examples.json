@@ -719,5 +719,7 @@
   {"id":8993202,"en":"The tempo changed gradually toward the end of the symphony.","zh":"交响曲接近尾声时，演奏速度逐渐发生了变化。"},
   {"id":8551873,"en":"Mammeri was one of Algeria's most prolific writers.","zh":"马梅里是阿尔及利亚最多产的作家之一。"},
   {"id":11118218,"en":"The paper's editorial staff traditionally has had a conservative slant.","zh":"这家报纸的编辑团队一向持保守立场。"},
-  {"id":9446282,"en":"Tom was so rude that they had to banish him from the room.","zh":"汤姆太无礼了，他们只好把他赶出房间。"}
+  {"id":9446282,"en":"Tom was so rude that they had to banish him from the room.","zh":"汤姆太无礼了，他们只好把他赶出房间。"},
+  {"id":320024,"en":"A capital letter is used at the beginning of a sentence.","zh":"句子开头要用大写字母。","replacesZh":"一個句子以一個大寫字母開始。"},
+  {"id":259482,"en":"I am in the habit of taking some exercise before breakfast.","zh":"我习惯在早餐前锻炼一下。","replacesZh":"我在吃早餐前有運動的習慣。"}
 ]

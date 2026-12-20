@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { retained } from "./fixtures/deck-counts.mjs";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parseBookMembership } from "../lib/book-coverage.ts";
@@ -18,7 +19,7 @@ const deck = { settings, membership };
 const load = (book: string) => buildOfficialBookWords(read("books/" + book));
 const ids = (cards: readonly { id: string }[]) => cards.map(card => card.id);
 
-test("八册的自动精简、原书顺序、首百题、分级乱序与书架计数一致", () => {
+test("八册的自动精简、原书顺序、前两百题、分级乱序与书架计数一致", () => {
   for (const { id, defaultSkipFloor } of OFFICIAL_BOOKS) {
     const cards = load(id);
     const originalIds = ids(cards);
@@ -28,6 +29,7 @@ test("八册的自动精简、原书顺序、首百题、分级乱序与书架�
     const { words, bandByWordId: bands } = ordered;
     assert.equal(summary.effectiveFloor, defaultSkipFloor, id);
     assert.equal(summary.effective, words.length, id);
+    assert.equal(summary.effective, retained[id], id);
     assert.equal(summary.skippedEasy, ordered.filteredByFloorCount, id);
     assert.deepEqual(new Set(ids(words)), onShelf, id);
     const sequential = filterAndOrderDeckWords(cards, id, { ...settings, orderMode: "sequential" }, membership);
@@ -35,14 +37,14 @@ test("八册的自动精简、原书顺序、首百题、分级乱序与书架�
     assert.deepEqual(ids(filterAndOrderDeckWords(cards, id, settings, membership).words), ids(words), id);
     const reseeded = filterAndOrderDeckWords(cards, id, { ...settings, shuffleSeed: 42 }, membership);
     assert.deepEqual(new Set(ids(reseeded.words)), onShelf, id);
-    assert.notDeepEqual(ids(reseeded.words.slice(0, 100)), ids(words.slice(0, 100)), id);
+    assert.notDeepEqual(ids(reseeded.words.slice(0, 200)), ids(words.slice(0, 200)), id);
     assert.deepEqual(ids(cards), originalIds, id);
 
     const floor = lowerTierMaskFor(defaultSkipFloor);
     const exceptions = words.filter(word => (membership.words.get(word.id)!.mask & floor) !== 0);
     assert.equal(exceptions.length > 0, Boolean(floor), id);
     assert.ok(exceptions.every(word => bands.get(word.id) === 2), id);
-    assert.ok(words.length >= 100 && words.slice(0, 100).every(word => bands.get(word.id) === 1), id);
+    assert.ok(words.length >= 200 && words.slice(0, 200).every(word => bands.get(word.id) === 1), id);
     for (let i = 1; i < words.length; i++) {
       const before = words[i - 1], current = words[i];
       const label = id + " " + before.id + " / " + current.id;

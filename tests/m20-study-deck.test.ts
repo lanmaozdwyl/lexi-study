@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { cet4, gre, ielts } from "./fixtures/deck-counts.mjs";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parseBookMembership } from "../lib/book-coverage.ts";
@@ -41,7 +42,7 @@ function load(id: string) {
 
 test.afterEach(clearLoadedOfficialCache);
 
-for (const [book, effective] of [["official-cet4", 3157], ["official-ielts", 3334], ["official-gre", 6368]] as const) {
+for (const [book, effective] of [["official-cet4", cet4], ["official-ielts", ielts], ["official-gre", gre]] as const) {
   test(book + " finishes at 100% with no extra words when every retained ID has been learned", () => {
     const words = load(book);
     const ordered = filterAndOrderDeckWords(words, book, settings, membership);

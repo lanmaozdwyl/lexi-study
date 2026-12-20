@@ -91,12 +91,17 @@ export function studyRoundReducer(round: Round, action: Action): Round {
       // The first miss already broke the streak. An undo may have inserted
       // an independently answered card before this correction.
       const combo = card.firstMiss ? round.combo : outcome === "independent" ? round.combo + 1 : 0;
+      // Spelling with help earns a fresh recall attempt, with no hints carried
+      // over. Near the end, keep the scheduled review instead of immediately
+      // showing the same word again. An outright miss always gets its retry.
+      const assisted = outcome === "corrected" || outcome === "hinted";
+      const retry = action.requeue && (outcome === "missed" || (assisted && queue.length - index - 1 >= 2));
       return {
         ...round,
         answer: action.answer,
         answers: [...round.answers, { word: card.word, outcome }],
         combo, bestCombo: Math.max(round.bestCombo, combo),
-        queue: action.requeue && outcome === "missed" ? insertRequeueItem(queue, index, card.word) : queue,
+        queue: retry ? insertRequeueItem(queue, index, card.word, 1, outcome === "hinted" ? 4 : 2) : queue,
       };
     }
     case "next":

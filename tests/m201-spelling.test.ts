@@ -160,6 +160,54 @@ test("a pending miss breaks the streak once, even when an undo inserts a new ind
   }
 });
 
+test("extra letters and a corrected miss schedule one fresh retry at different distances without recording twice", () => {
+  for (const assisted of ["hinted", "corrected"] as const) {
+    const initial = [a, b, c, d, word("figure"), word("emerge")];
+    const { submit, progress } = exercise();
+    const start = startStudyRound(initial);
+    const pending = assisted === "hinted" ? update(start, hint) : submit(start, "miss");
+    let round = submit(pending, "right");
+    const first = progress(1)[a.id];
+    assert.equal(first.rating, "again");
+    const retryAt = assisted === "hinted" ? 5 : 3;
+    assert.deepEqual(round.queue[retryAt], { word: a, isRetry: true });
+    assert.deepEqual(round.queue.filter(item => !item.isRetry).map(item => item.word), initial);
+    for (let index = 1; index < retryAt; index++) round = submit(update(round, next), "right");
+    const snapshot = structuredClone(progress(retryAt));
+    assert.deepEqual(snapshot[a.id], first);
+    round = submit(update(round, next), "right");
+    assert.equal(round.retriedPassed, 1);
+    assert.equal(round.answers[0].outcome, assisted);
+    assert.equal(round.answers.length, retryAt);
+    assert.equal(round.combo, retryAt - 1);
+    assert.equal(round.queue.length, initial.length + 1);
+    assert.deepEqual(progress(retryAt), snapshot);
+  }
+});
+
+test("assisted retries need two intervening cards, respect opt-out, and cannot start a retry loop", () => {
+  for (const words of [[a], [a, b], [a, b, c], [a, b, c, d]]) {
+    for (const requeue of [false, true]) {
+      const { submit, progress } = exercise();
+      const start = update(startStudyRound(words), hint);
+      const answered = submit(start, "right");
+      const result = update(start, { type: "answer", requeue, answer: answered.answer! });
+      const hasRetry = requeue && words.length >= 3;
+      assert.equal(result.queue.length, words.length + Number(hasRetry));
+      const saved = progress(1)[a.id];
+      assert.equal(Date.parse(saved.dueAt) - now.getTime(), 600_000);
+      if (!hasRetry) continue;
+      assert.deepEqual(result.queue.at(-1), { word: a, isRetry: true });
+      let round = update(result, next);
+      while (!round.queue[round.index].isRetry) round = update(submit(round, "right"), next);
+      round = submit(update(round, hint), "right");
+      assert.equal(round.retriedAssisted, 1);
+      assert.equal(round.queue.length, words.length + 1);
+      assert.deepEqual(progress(words.length)[a.id], saved);
+    }
+  }
+});
+
 test("a single-letter target cannot spend an extra hint", () => {
   const { submit } = exercise();
   const round = submit(update(startStudyRound([word("a")]), hint), "right");
