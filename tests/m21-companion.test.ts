@@ -57,6 +57,22 @@ test("a reviewed sentence and its active translation work even before the first 
   assert.doesNotMatch(unknown.reply, /student movement|社会运动/);
 });
 
+test("run 谈到特卖会时提示时长，连续追问不跳到跑步或经营的用法", async () => {
+  const context: CompanionContext = {
+    word: "run", wordId: "dict-run", pos: "verb", exerciseMode: "context", resolved: false,
+    context: "The bargain sale will run for three days, beginning today.",
+    contextZh: "这场特卖会从今天开始，为期三天。",
+  };
+  const next = conversation(context);
+  const hint = await next("给我一点提示");
+  assert.match(hint.reply, /sale.*for three days/);
+  assert.doesNotMatch(hint.reply, /持续|延续/);
+  context.resolved = true;
+  assert.match((await next("再举个例子")).reply, /exhibition will run for six weeks/);
+  assert.match((await next("还有呢？")).reply, /courses run until the end of August/);
+  assert.match((await next("把整句话翻译成中文")).reply, /这场特卖会从今天开始，为期三天/);
+});
+
 test("pre-answer clues progress from sentence evidence to a gap without giving the correct option", async () => {
   const next = conversation(movement);
   const hint = await next("给我一点提示");

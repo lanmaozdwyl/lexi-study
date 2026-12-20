@@ -1,6 +1,7 @@
 import senses from "../content/context-senses.json" with { type: "json" };
 import originals from "../content/original-examples.json" with { type: "json" };
 import corrected from "../content/corrected-examples.json" with { type: "json" };
+import contrasts from "../content/contrast-examples.json" with { type: "json" };
 import translations from "../content/translated-examples.json" with { type: "json" };
 import replacements from "../content/study-examples.json" with { type: "json" };
 import { advancedExample } from "./advanced-senses.ts";
@@ -31,9 +32,12 @@ for (const review of senses) {
 // so the gloss never follows a headword into a different example.
 const authored = new Map(originals.map(row => [row.id, row]));
 const corrections = new Map(corrected.map(row => [row.id, row]));
+const contrastById = new Map(contrasts.map(row => [row.id, row]));
 function writtenExample(id: string, en: string) {
   const row = authored.get(id) ?? corrections.get(id);
-  return row?.en === en ? row : advancedExample(id, en);
+  if (row?.en === en) return row;
+  const contrast = contrastById.get(id);
+  return contrast?.en === en ? contrast : advancedExample(id, en);
 }
 
 export function isOriginalExample(id: string, en: string) {
@@ -100,13 +104,17 @@ export function studyExamples(id: string, examples: DictExample[]): DictExample[
   if (!id.startsWith("dict-")) return examples;
   const best = studyExample(id, first);
   const result = [best];
+  // Keep the scheduled card intact. Replace a secondary example only if
+  // both the source number and the original sentence still match.
+  const contrast = contrastById.get(id);
   let changed = best !== first;
   for (const ex of examples.slice(1)) {
     if (best.id ? ex.id === best.id : ex.en === best.en) {
       changed = true;
       continue;
     }
-    const next = translate(ex);
+    const next = contrast && ex.id === contrast.replaces && ex.en === contrast.replacesEn
+      ? { en: contrast.en, zh: contrast.zh } : translate(ex);
     if (next !== ex) changed = true;
     result.push(next);
   }

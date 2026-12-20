@@ -147,6 +147,13 @@ try {
   await pick();
   await action("返回词组").click();
   await heading("易混词辨析").waitFor();
+  await go("/words/dict-breath");
+  await main.getByRole("link",{name:"辨析 breath / breathe"}).click();
+  await main.getByRole("region",{name:"语境选词"}).waitFor();
+  const firstBreath = await pick();
+  await action("下一题").click();
+  const secondBreath = await pick();
+  assert.deepEqual(new Set([firstBreath.word, secondBreath.word]), new Set(["breath", "breathe"]));
   assert.equal(await read(),original);
   assert.deepEqual(faults,[]);
   console.log("PASS pair from dictionary, personal filter, 8 + next batch, new context for mistakes, bilingual feedback, local audio, sentence practice, 320/390/1280, unchanged progress");

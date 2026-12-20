@@ -1,6 +1,7 @@
 import type { CompanionContext } from "./companion-personas.ts";
+import verbSenses from "../content/companion-verb-senses.json" with { type: "json" };
 import { contextSense, fitsStudyExample, polishReadings } from "./context-senses.ts";
-import type { DictEntry } from "./question-builder.ts";
+import type { DictEntry, DictExample } from "./question-builder.ts";
 
 type Sense = {
   meaning: string;
@@ -8,7 +9,10 @@ type Sense = {
   phonetic?: string;
   phrases?: string[];
   example?: (text: string) => boolean;
+  extraExamples?: DictExample[];
 };
+
+const reviewedVerbs = new Map(verbSenses.map(sense => [sense.id, sense]));
 
 // Constrain known homographs only. A plural that is also a verb (e.g. tears)
 // is not reliable evidence for either reading.
@@ -50,6 +54,15 @@ function formSense(entry: DictEntry, token: string): Sense | undefined {
       example: text => /\b(?:tore|torn|tear (?:down|up|apart)|doesn't tear)\b/i.test(text),
     };
   }
+  // A lemma can have two readings even as a verb (row a boat / row over
+  // money). Use the reviewed verb entry, never the first dictionary IPA.
+  const reviewed = reviewedVerbs.get(entry.id);
+  if (reviewed) {
+    return {
+      ...reviewed,
+      example: text => contextSense(entry.id, text)?.pos === "verb",
+    };
+  }
   const verbs = entry.zh.split("\n").filter(line => /^v[ti]?\.\s/.test(line));
   if (!verbs.length) return;
   return {
@@ -79,6 +92,8 @@ export function companionEntry(entry: DictEntry, token: string, context?: Compan
     return true;
   };
   const examples = entry.examples.filter(example => matches(example.en));
+  // Some entries (e.g. row) have only noun examples in the dictionary.
+  if (!examples.length && form?.extraExamples) examples.push(...form.extraExamples);
   if (word === "tear" && form) {
     // "tear down" is also a verb, but the envelope example shows ripping.
     examples.sort((a, b) => Number(b.en.includes("doesn't tear")) - Number(a.en.includes("doesn't tear")));

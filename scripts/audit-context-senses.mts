@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import reviews from "../content/context-senses.json" with { type: "json" };
 import originals from "../content/original-examples.json" with { type: "json" };
 import corrections from "../content/corrected-examples.json" with { type: "json" };
+import contrasts from "../content/contrast-examples.json" with { type: "json" };
 import translations from "../content/translated-examples.json" with { type: "json" };
 import variants from "../content/advanced-examples.json" with { type: "json" };
 import prompts from "../content/companion-supplements.json" with { type: "json" };
@@ -69,7 +70,7 @@ export function auditContextSenses() {
   const secondaryExamples = new Map<number, { en: string; zh?: string }>();
   // A truncated usage note such as “推迟（与” is nonempty and can still
   // produce a valid quiz. Check the full text, including secondary senses.
-  for (const { word, meaning } of [...reviews, ...originals, ...corrections, ...variants]) {
+  for (const { word, meaning } of [...reviews, ...originals, ...corrections, ...variants, ...contrasts]) {
     assert.match(meaning, /^(?:[^（）]|（[^（）]+）)+$/u, word + " 的释义或搭配说明不完整");
   }
   for (const row of reviews) {
@@ -99,11 +100,25 @@ export function auditContextSenses() {
     assert.ok(contextSense(id, example.en, example.id), id);
   }
 
+  assert.equal(new Set(contrasts.map(row => row.id)).size, contrasts.length, "词条重复配置对照句");
+  for (const row of contrasts) {
+    const raw = entry(row.id);
+    const slot = raw.examples.findIndex(ex => ex.id === row.replaces && ex.en === row.replacesEn);
+    assert.ok(slot > 0, row.id + " 对照句须对应已有的次例句");
+    const detail = learnerEntry(raw);
+    assert.deepEqual(detail.examples[slot], { en: row.en, zh: row.zh }, row.id);
+    assert.deepEqual(contextSense(row.id, row.en), row, row.id);
+    assert.equal(contextSense(row.id, row.en, row.replaces), undefined, row.id);
+    assert.ok(studyCue({ word: row.word, context: row.en }).cloze && row.zh.trim(), row.id);
+    assert.ok(detail.phonetic.split(" 或 ").includes(row.phonetic), row.id);
+  }
+
   const direct = new Map<string, OfficialWordItem>();
   const firstHundred = new Set<string>();
   const firstTwoHundred = new Set<string>();
   const firstThreeHundred = new Set<string>();
   const firstFourHundred = new Set<string>();
+  const firstFiveHundred = new Set<string>();
   const opening = new Set<string>();
   const doubleExampleWords = new Set<string>();
   const missingPhonetics = new Set<string>();
@@ -174,8 +189,8 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 400, id);
-    for (const [index, base] of ordered.slice(0, 400).entries()) {
+    assert.ok(ordered.length >= 500, id);
+    for (const [index, base] of ordered.slice(0, 500).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
@@ -186,12 +201,13 @@ export function auditContextSenses() {
       assert.equal(sense.meaning, card.meaning, label);
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
-      firstFourHundred.add(card.id);
+      firstFiveHundred.add(card.id);
+      if (index < 400) firstFourHundred.add(card.id);
       if (index < 300) firstThreeHundred.add(card.id);
       if (index < 200) firstTwoHundred.add(card.id);
       if (index < 100) firstHundred.add(card.id);
-      if (index < 60) opening.add(card.id);
-      if (index >= 30 && index < 60) doubleExampleWords.add(card.id);
+      if (index < 75) opening.add(card.id);
+      if (index >= 30 && index < 75) doubleExampleWords.add(card.id);
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
     for (const card of ordered) {
@@ -258,11 +274,12 @@ export function auditContextSenses() {
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 60 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 75 词或进阶题缺小舟素材");
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
     firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,
     firstThreeHundredWords: firstThreeHundred.size, firstFourHundredWords: firstFourHundred.size,
+    firstFiveHundredWords: firstFiveHundred.size, contrastExamples: contrasts.length,
     openingWords: opening.size, missingPhonetics: [...missingPhonetics].sort(),
     missingLookupPhonetics: [...missingLookupPhonetics].sort(),
     correctedExamples: corrections.length,

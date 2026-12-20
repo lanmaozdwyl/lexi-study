@@ -126,5 +126,37 @@
   {"group": "近义辨析", "words": [
     {"word":"imply","cue":"信息发出者没有明说，但话里含有某种意思。","examples":[{"gap":"Did you mean to ___ that I was lying?","zh":"你的意思是暗示我在撒谎吗？"},{"gap":"His words seem to ___ that the plan has changed.","zh":"他的话似乎暗示计划有变。"}]},
     {"word":"infer","cue":"信息接收者根据线索推断，常用 infer sth from sth。","examples":[{"gap":"What can we ___ from the footprints?","zh":"根据这些脚印我们能推断出什么？"},{"gap":"Readers can ___ her age from the dates in the diary.","zh":"读者可以从日记里的日期推断出她的年龄。"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"bring","cue":"朝说话人或约定的地点带来，注意 here 和 to me。","examples":[{"gap":"Please ___ your notes here so I can read them.","zh":"请把你的笔记带到这儿来，让我看看。"},{"gap":"Could you ___ the parcel to me upstairs?","zh":"能把包裹给我带到楼上来吗？"}]},
+    {"word":"take","cue":"从现在的位置带走，送往别处，常与 away 连用。","examples":[{"gap":"Please ___ these empty plates away from our table.","zh":"请把我们桌上的这些空盘子拿走。"},{"gap":"Do not ___ any books out of this room.","zh":"不要把任何书带出这个房间。"}]}
+  ]},
+  {"group": "日常用法", "words": [
+    {"word":"cloth","cue":"指布料，常用 a piece of 表示一块布。","examples":[{"gap":"We need a piece of ___ to cover the bowl.","zh":"我们需要一块布把碗盖起来。"},{"gap":"The tailor cut a metre of blue ___ for the skirt.","zh":"裁缝剪了一米蓝布做裙子。"}]},
+    {"word":"clothes","cue":"指穿在身上的衣服，用复数形式，后接复数动词。","examples":[{"gap":"My wet ___ are still hanging outside.","zh":"我的湿衣服还晾在外面。"},{"gap":"Pack some warm ___ for the mountain trip.","zh":"收拾几件保暖的衣服带去山里。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"breath","cue":"名词，呼吸或一口气。结尾读 /θ/，常用 take a breath。","examples":[{"gap":"Take a deep ___ before you begin to sing.","zh":"开口唱歌之前先深吸一口气。"},{"gap":"I held my ___ as the curtain rose.","zh":"幕布升起时，我屏住了呼吸。"}]},
+    {"word":"breathe","cue":"动词，呼吸。元音较长，结尾读 /ð/。","examples":[{"gap":"The fresh air helped me ___ more easily.","zh":"新鲜空气让我呼吸更顺畅。"},{"gap":"Fish use their gills to ___ underwater.","zh":"鱼用鳃在水下呼吸。"}]}
+  ]},
+  {"group": "形近音近", "words": [
+    {"word":"site","cue":"地点、场地或网站，关注某件事发生在哪里。","examples":[{"gap":"Workers put a fence around the construction ___.","zh":"工人们在建筑工地四周架起了围栏。"},{"gap":"We chose a quiet ___ for our new school.","zh":"我们为新学校选了一处安静的校址。"}]},
+    {"word":"sight","cue":"视力、景象或视野，关注眼睛能看到什么。","examples":[{"gap":"The boat disappeared from ___ in the fog.","zh":"小船在雾中消失在视野里。"},{"gap":"The first ___ of snow delighted the children.","zh":"孩子们初见雪景，欣喜不已。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"choice","cue":"名词，选择或选择权，前面可用 a 或 no。","examples":[{"gap":"It was a difficult ___ for the whole family.","zh":"这对全家人来说是个艰难的选择。"},{"gap":"We had no ___ but to wait outside.","zh":"我们别无选择，只好在外面等。"}]},
+    {"word":"choose","cue":"动词，作出选择，常用 choose between。","examples":[{"gap":"You may ___ between tea and coffee.","zh":"茶和咖啡你可以任选一种。"},{"gap":"Let the children ___ their own books.","zh":"让孩子们自己选书。"}]}
+  ]},
+  {"group": "词性搭配", "words": [
+    {"word":"conscience","cue":"名词，判断对错的良心。常说 a clear conscience。","examples":[{"gap":"My ___ told me to return the wallet.","zh":"我的良心告诉我应该归还钱包。"},{"gap":"She could face the team with a clear ___.","zh":"她可以问心无愧地面对队友。"}]},
+    {"word":"conscious","cue":"形容词，指有意识的、清醒的，或意识到某事。","examples":[{"gap":"The patient was still ___ and able to speak.","zh":"病人仍然清醒，能够说话。"},{"gap":"He became ___ of a mistake in his report.","zh":"他意识到自己的报告里有个错误。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"continuous","cue":"强调从头到尾没有中断，常用于一段完整的时间或不间断的线条。","examples":[{"gap":"Draw a ___ line without lifting your pen.","zh":"笔不要离开纸面，画一条连续的线。"},{"gap":"The machine ran for twelve ___ hours without stopping.","zh":"机器连续运转十二小时，一刻也没停。"}]},
+    {"word":"continual","cue":"强调同一件事反复发生，中间可以有停顿，常带有不耐烦的语气。","examples":[{"gap":"The ___ interruptions made it hard to finish the call.","zh":"一次又一次的打断让这通电话很难讲完。"},{"gap":"We grew tired of his ___ requests for more time.","zh":"他反复要求再给些时间，让我们感到厌烦。"}]}
+  ]},
+  {"group": "近义辨析", "words": [
+    {"word":"classic","cue":"作形容词表示典型的、经典的，作名词指经典之作。","examples":[{"gap":"This puzzle is a ___ example of teamwork in action.","zh":"这道谜题是团队合作发挥作用的典型例子。"},{"gap":"The film has become a ___ of British comedy.","zh":"这部电影已成为英国喜剧的经典之作。"}]},
+    {"word":"classical","cue":"与古典音乐、古典艺术或古希腊罗马文化有关。","examples":[{"gap":"She plays both jazz and ___ music on the piano.","zh":"她用钢琴演奏爵士乐和古典音乐。"},{"gap":"He studies the languages of ___ antiquity at university.","zh":"他在大学研究古希腊罗马时期的语言。"}]}
   ]}
 ]

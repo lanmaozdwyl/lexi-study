@@ -3,6 +3,29 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-fifth"></a>
+### 2026-12-20 · 第 401–500 词、小舟第 61–75 词和多音词、易混词
+
+在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 从 `e8882a8` 继续。开工时按八册新用户默认顺序统计，前 500 词共 3,046 个不同词条，444 个缺本句义，111 个缺首选例句译文。每册前 75 词去重共 580 个，需要新增 113 组小舟素材。多音词先从 39 个常见词的 156 条实际例句开始。三路分别写独立编辑稿，主任务处理其余词条、易混词、交叉核对和集成。基线、编辑稿及验收记录放在本机忽略目录 `data/m21-fifth/`。沿用前端分工，不改视觉设计。
+
+#### 合并结果
+
+- **第 401–500 词**　800 个位置涉及 758 个不同词条，补齐了 444 个本句义和 111 个首选例句的译文缺口。444 个词条中，304 个沿用原文，另有 140 个换成词舟编写的双语例句。八册默认前 500 词共 4,000 个位置，均有按原句匹配的释义、中文译文、音标和挖空练习。与基线对比，自动精简后保留的 28,032 个位置的词条编号和顺序全部一致，相邻同句及前三个字母相同的均为 0 对。中考从第 449 词、高考从第 231 词进入第二难度段。重新洗牌、手动移出或插入复习后，实际顺序会变化。
+- **小舟第 61–75 词**　新增 113 组提示和 226 条双语例句。另有 7 个词已在其他词书配过提示，其中 `resolution`、`sustain`、`scandal` 各补第二条例句，合计新增 229 条。为 18 个词替换难以判断词义的主例句，并同步改写提示。现在各册前 75 词去重后有 580 个词，加上 20 个熟词进阶用法，共 600 组提示、963 条补充例句。三路编辑任务曾因额度中断，已从保存的稿件恢复，补写余下的 218 个语境和 13 个查词说明，统一合并、校验。
+- **多音词与多义词**　复核 48 个词的 192 条例句，其中 45 个词在查词页列出两种读音。新增 30 条用于展示另一种用法的次例句，见 `content/contrast-examples.json`。次例句须同时匹配词条编号、原句编号和英文原文，自编句不沿用语料库编号。复核时发现 `row` 和 `subject` 各有两句用相同的短语作线索，现已区分。统一 `discard` 的动词重音，名词表示弃牌时使用另一读音。可对照 [Cambridge 的 discard 读音](https://dictionary.cambridge.org/pronunciation/english/discard)和 [bow 的读音](https://dictionary.cambridge.org/pronunciation/english/bow)。
+- **动词变形与反查**　小舟新增 46 个词的动词说明、77 条搭配及 4 条补充例句，见 `content/companion-verb-senses.json`。按词典给出的变形关系检查了 100 种明确的动词形式。只有查词落到原形且词形只对应动词时才使用这一组，保留独立词条和复数等歧义。问 `conducted`，小舟只展示原形 `conduct` 的动词用法。问 `rowed`，划船和争吵都保留。中文搜「争吵」时，读音注释不影响完整命中。抽查参考 [conduct](https://dictionary.cambridge.org/pronunciation/english/conduct)、[row](https://dictionary.cambridge.org/pronunciation/english/row)、[content](https://dictionary.cambridge.org/pronunciation/english/content) 和 [invalid someone out](https://dictionary.cambridge.org/dictionary/english/invalid-out)。
+- **易混词**　四类各增加两组，现有 40 组、80 个词、160 道双语题。新收录 `bring / take`、`cloth / clothes`、`breath / breathe`、`site / sight`、`choice / choose`、`conscience / conscious`、`continuous / continual` 和 `classic / classical`。从词典可直接进入对应练习。
+- **整库变化**　有专门本句义的词条从 4,548 个增至 5,018 个。三路合计新增 166 条自编主例句，新增 74 个查词说明、更新 7 个。按来源编号统计，新增 88 条补译，修订 262 条原译，更新 1 条旧补译，移除 10 条不再引用的译文补丁。八册首选例句有译文的词条从 9,054 个增至 9,170 个，无已译词条退回缺译。余下 5,766 个词条涉及 5,632 个不同英文原句。原词典和词书分片均未改动。
+
+#### 验收与复测
+
+- `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 检查了 38,846 个词书位置、14,936 个不同词条，另核对默认前 500 词、前 75 词提示、第 31–75 词双例句及新编对照句。八册仍只有姓氏 `Cance` 的查词和练习音标待核。无待复核的句中大小写冲突。
+- 禁用网络，逐题向小舟索取提示、补充例句和原句译文。八册 600 个位置共 2,160 次本地回答，网络请求为 0。第 31–75 词的 360 个位置均能连问两条不同的补充例句。中考第 64 词 `run` 先提示特卖会的时长，接着举展览和暑期课程的例子。六级第 74 词 `pitch` 提示地点与帐篷，两次追问分别得到湖边和草地上的例句，索取翻译时回到题目原句。
+- 联调时可从 `bow` 的第二句切到第四句，看「鞠躬」与「琴弓」的译文和音标切换。再从 `close` 的第四句回到第一句，看「关门」变为「快到十点」。在 `breath` 词条点「辨析 breath / breathe」，两题应各考一个词，作答后显示译文且不改动背词进度。
+- `npm test` 通过 485 项，类型检查通过，隔离源码 ESLint 零警告。临时目录中的 Next 生产构建生成 55 页，Pages 预览构建生成 45 页。API、本地注入响应的 AI、Pages Worker 和本地 PostgreSQL 集成检查通过。
+- 两套构建的隔离 Chrome 访客都通过 `m21-study`、`m14-confusable`、`m201-spelling`、`m201-flow`、`m201-companion`、`m201-dock`、`m20-learning`、`m11-book-comparison`、`m15-sentence-dictation`、`study-cues`。Next 另通过 `m20-motion`、`m19-cling-upgrade`、`study-expressions`、`study-input`，合计 14 + 10 组。临时服务均已退出。未接触个人学习数据、调用真实模型、修改视觉设计、合并主分支、推送或发布。
+- **后续候选**　按当前默认顺序，各册前 600 词去重共 3,463 个词条。第 501–600 词还缺 389 个本句义和 119 个首选例句译文。小舟第 76–90 词尚需 105 组提示。独立词典里的同形变体如 `bowed` 仍按其自身条目查询，未逐一校正。专业教学审校、实际语音核听、真机和新前端联调待另行安排。
+
 <a id="m21-fourth"></a>
 ### 2026-12-20 · 第 301–400 词、小舟第 46–60 词和缺失音标
 

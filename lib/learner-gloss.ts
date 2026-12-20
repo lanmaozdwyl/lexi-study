@@ -39,7 +39,7 @@ for (const word of [
   "Byzantine", "CD", "Cambridge", "Canada", "Canadian", "Catholic", "Celsius", "Chinese",
   "Christ", "Christmas", "Cuban", "DVD", "December", "Easter", "Egyptian", "England", "English",
   "Englishman", "Europe", "European", "Fahrenheit", "February", "France", "French", "Frenchman",
-  "Friday", "German", "Germany", "Greek", "Hispanic", "I", "India", "Indian", "Islam", "Italian",
+  "Friday", "German", "Germany", "Greek", "Hispanic", "Holocaust", "I", "India", "Indian", "Islam", "Italian",
   "Italy", "January", "Japan", "Jewish", "July", "June", "Latin", "London", "Malaysia", "Mars",
   "Marxism", "Marxist", "Mediterranean", "Melbourne", "Mesozoic", "Mexican", "Mexico", "Monday",
   "Moscow", "November", "Oceania", "October", "Olympic", "Ottawa", "Oxford", "Pacific",
@@ -114,7 +114,10 @@ export function guidedChineseMatches(query: string) {
   const matches: { id: string; guide: SearchGuide; score: number }[] = [];
   function add(id: string, guide: SearchGuide, term: string) {
     if (!guide.meaning.includes(term)) return;
-    const senses = guide.meaning.split(/[，；]/).map(s => s.replace(/^[a-z]+\.\s*/, ""));
+    // A reading note is not part of the gloss. 争吵（读 /raʊ/） should
+    // rank as an exact match for 争吵 without changing the displayed note.
+    const senses = guide.meaning.split(/[，；]/).map(s =>
+      s.replace(/^[a-z]+\.\s*/, "").replace(/（读\s*\/[^/]+\/）$/u, ""));
     const score = senses.some(s => s === term) ? 1000 : senses.some(s => s.startsWith(term)) ? 750 : 520;
     matches.push({ id, guide, score });
   }

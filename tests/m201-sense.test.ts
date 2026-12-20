@@ -26,23 +26,78 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstTwoHundredWords, 1428);
   assert.equal(report.firstThreeHundredWords, 2035);
   assert.equal(report.firstFourHundredWords, 2580);
-  assert.equal(report.openingWords, 467);
+  assert.equal(report.firstFiveHundredWords, 3046);
+  assert.equal(report.openingWords, 580);
+  assert.equal(report.contrastExamples, 30);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 734);
-  assert.ok(report.annotatedBookWords >= report.firstFourHundredWords);
-  assert.ok(report.translatedWords >= 9054);
+  assert.ok(report.companionExamples >= 963);
+  assert.ok(report.annotatedBookWords >= report.firstFiveHundredWords);
+  assert.ok(report.translatedWords >= 9170);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
     [["official-gk", 1097], ["official-cet4", 7]]);
 });
 
+test("重点词的四条例句各有本句义和单一读音，小舟、题卡和查词保持一致", async () => {
+  const words = [
+    "lead live close wind tear minute bow row desert content refuse produce",
+    "subject project record object present conduct increase decrease export import permit conflict",
+    "contest suspect contract address rebel progress contrast perfect alternate estimate associate separate",
+    "use house excuse abuse intimate transfer deliberate subordinate discard invalid pitch run",
+  ].join(" ").split(" ");
+  for (const word of words) {
+    const id = "dict-" + word;
+    const detail = learnerEntry(entry(id));
+    assert.equal((await lookupExactToken(word, loader))?.phonetic, detail.phonetic, word);
+    assert.equal(detail.examples.length, 4, word);
+    const readings = new Set<string>();
+    for (const ex of detail.examples) {
+      const sense = contextSense(id, ex.en, ex.id);
+      assert.ok(ex.zh?.trim() && sense?.meaning && sense.pos && sense.phonetic, ex.en);
+      assert.deepEqual(contextSense(id, ex.en), sense, ex.en);
+      const card = dictEntryToWordItem({ ...detail, examples: [ex] });
+      assert.equal(card.phonetic, sense.phonetic, ex.en);
+      assert.equal(card.meaning, sense.meaning, ex.en);
+      readings.add(sense.phonetic);
+    }
+    assert.deepEqual(readings, new Set(detail.phonetic.split(" 或 ")), word);
+  }
+});
+
+test("对照句只替换匹配的次例句，原句更新、编号变化、自建词条均不受影响", () => {
+  const raw = entry("dict-close");
+  const detail = learnerEntry(raw);
+  const source = raw.examples[3];
+  const replacement = detail.examples[3];
+  assert.deepEqual(replacement, { en: "Please close the gate after you leave.", zh: "离开后请把门关上。" });
+  assert.equal(contextSense(raw.id, replacement.en, source.id), undefined);
+  assert.equal(contextSense(raw.id, replacement.en)?.phonetic, "/kləʊz/");
+  assert.equal(contextSense(raw.id, detail.examples[0].en)?.phonetic, "/kləʊs/");
+  assert.deepEqual(learnerEntry(detail).examples, detail.examples);
+  for (const changed of [{ ...source, en: "Please close the window." }, { ...source, id: -1 }]) {
+    assert.deepEqual(studyExamples(raw.id, [raw.examples[0], changed])[1], changed);
+  }
+  assert.equal(studyExamples("custom-close", raw.examples), raw.examples);
+  assert.equal(studyExamples(raw.id, [source])[0].en, source.en);
+});
+
+test("动词和名词的重音、鞠躬与琴弓的读音随句子切换", () => {
+  function readings(word: string) {
+    const detail = learnerEntry(entry("dict-" + word));
+    return detail.examples.map(ex => contextSense(detail.id, ex.en, ex.id)?.phonetic);
+  }
+  assert.deepEqual(readings("discard"), ["/dɪsˈkɑːd/", "/dɪsˈkɑːd/", "/ˈdɪskɑːd/", "/dɪsˈkɑːd/"]);
+  assert.deepEqual(readings("bow"), ["/baʊ/", "/baʊ/", "/baʊ/", "/bəʊ/"]);
+  assert.deepEqual(readings("wind"), ["/wɪnd/", "/wɪnd/", "/wɪnd/", "/waɪnd/"]);
+});
+
 test("专名和缩写在搜词、点词、词条及练习中共用显示拼写，保留原词条编号", async () => {
-  for (const name of ["Africa", "Bible", "Sydney", "PhD", "Westerner", "English", "Monday"]) {
+  for (const name of ["Africa", "Bible", "Sydney", "PhD", "Westerner", "English", "Monday", "Holocaust"]) {
     const query = name.toLowerCase();
     const id = "dict-" + query;
     const raw = entry(id);

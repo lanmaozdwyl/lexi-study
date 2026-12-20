@@ -12,9 +12,9 @@ test("辨析两套语境全部落在真实词书内，每句有且仅有一个�
   const words = new Set(index.words.map(([word]: string[]) => word));
   const used = new Set<string>();
   const sentences = new Set<string>();
-  assert.equal(contrasts.length, 32);
+  assert.equal(contrasts.length, 40);
   assert.equal(contrastGroups.length, 4);
-  for (const group of contrastGroups) assert.equal(contrasts.filter(pair => pair.group === group).length, 8);
+  for (const group of contrastGroups) assert.equal(contrasts.filter(pair => pair.group === group).length, 10);
   for (const pair of contrasts) {
     assert.equal(pair.words.length, 2);
     for (const answer of pair.words) {
@@ -37,12 +37,14 @@ test("辨析两套语境全部落在真实词书内，每句有且仅有一个�
       }
     }
   }
-  assert.equal(sentences.size, 128);
+  assert.equal(sentences.size, 160);
 });
 
 test("筛选支持英文及中文释义，直达入口只接受完整词形", () => {
   const pair = findContrast("  AFFECT ")!;
   assert.equal(contrastLabel(pair), "affect / effect");
+  assert.equal(contrastLabel(findContrast("breathe")!), "breath / breathe");
+  assert.equal(contrastLabel(findContrast("site")!), "site / sight");
   assert.deepEqual(filterContrasts(contrasts, "AfFEC"), [pair]);
   assert.deepEqual(filterContrasts(contrasts, "噪声"), [pair]);
   assert.equal(filterContrasts(contrasts, "xyzzy").length, 0);
@@ -67,7 +69,7 @@ test("按词对抽样，组内两个词分开出题，换批不重不漏", () =>
       }
       remaining = batch.remaining;
     }
-    assert.equal(seen.size, 64);
+    assert.equal(seen.size, 80);
   }
   assert.equal(contrastBatch([]).cards.length, 0);
   assert.equal(contrastBatch(contrasts.slice(0,2)).cards.length, 4);

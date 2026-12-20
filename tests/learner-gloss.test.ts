@@ -73,3 +73,18 @@ test("双语搭配与底层检索元数据一致，中文搜新义不会继续�
   }
   assert.ok(!(await searchDictionary("白痴",loader)).some(hit=>hit.id==="dict-natural"));
 });
+
+test("中文反查按词义排序，保留读音注释并显示查词页的读音", async () => {
+  for (const [zh, word] of [
+    ["争吵", "row"], ["琴弓", "bow"], ["铅", "lead"], ["垃圾", "refuse"],
+    ["呼吸", "breath"], ["呼吸", "breathe"], ["良心", "conscience"],
+  ]) {
+    const reverse = (await searchDictionary(zh, loader)).find(hit => hit.id === "dict-" + word);
+    assert.ok(reverse, zh + " / " + word);
+    assert.equal(reverse.phonetic, (await lookupExactToken(word, loader))?.phonetic, word);
+    if (word === "row") {
+      assert.ok(reverse.score >= 1000);
+      assert.ok(reverse.shortZh.includes("争吵（读 /raʊ/）"));
+    }
+  }
+});

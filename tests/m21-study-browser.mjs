@@ -161,6 +161,22 @@ try {
   await ask("把整句话翻译成中文", /狐狸静静地等着猎物出现/);
   await close();
 
+  await page.goto("/study/dict-pitch");
+  await card.getByRole("heading", { name: "pitch", exact: true }).waitFor();
+  assert.match(await card.innerText(), /pitch the tent/);
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /a place.*the tent/), /搭起|支起/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "搭起" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /pitch our tent beside the lake/);
+  await ask("还有呢？", /pitch a tent on this patch of grass/);
+  await ask("把整句话翻译成中文", /他们在找一个可以搭帐篷的地方/);
+  assert.doesNotMatch(await ask("conducted", /conducted → conduct.*kənˈdʌkt/), /ˈkɒndʌkt|行为/);
+  await ask("rowed 的例句", /row across the lake[\s\S]*row about parking/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
     ["reservior", "reservoir", "/ˈrezəvwɑː/"],
@@ -179,6 +195,18 @@ try {
   await page.getByRole("button", { name: "第 1 条例句" }).click();
   await page.getByText("/ˈriːfʌnd/", { exact: true }).first().waitFor();
   await page.getByText("这张火车票能退款吗？", { exact: true }).first().waitFor();
+  for (const [word, index, reading, zh] of [
+    ["bow", 2, "/baʊ/", "那女孩笨拙地鞠了一躬。"],
+    ["bow", 4, "/bəʊ/", "汤姆正在找人给他的小提琴弓换弓毛。"],
+    ["close", 4, "/kləʊz/", "离开后请把门关上。"],
+    ["close", 1, "/kləʊs/", "快十点了，我们也该睡觉了。"],
+  ]) {
+    if (!page.url().endsWith("/words/dict-" + word)) await page.goto("/words/dict-" + word);
+    await page.getByRole("heading", { name: word, exact: true, level: 1 }).waitFor();
+    await page.getByRole("button", { name: "第 " + index + " 条例句" }).click();
+    await page.getByText(reading, { exact: true }).first().waitFor();
+    await page.getByText(zh, { exact: true }).first().waitFor();
+  }
   assert.deepEqual(errors, []);
   console.log("PASS M21 hints, translation, two follow-ups, hidden spelling, shared progress, names and pronunciation");
 } finally {

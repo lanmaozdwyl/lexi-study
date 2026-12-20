@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { answerCompanionQuestion as ask } from "../lib/companion-ask.ts";
+import verbs from "../content/companion-verb-senses.json" with { type: "json" };
+import { companionEntry } from "../lib/companion-dictionary.ts";
+import { contextSense } from "../lib/context-senses.ts";
+import { entryShardOf } from "../lib/official-catalog.ts";
+import { learnerEntry } from "../lib/question-builder.ts";
 
 // Resolve only the real, bundled dictionary shards. No model or user service.
 const originalFetch = globalThis.fetch;
@@ -61,6 +66,63 @@ test("past verbs favor verb examples but unchanged headwords retain noun senses"
   const base = await ask("run", {});
   assert.match(base.reply, /n\. 跑/);
   assert.match(base.reply, /vi\. 跑/);
+});
+
+test("查明确的动词变形时只保留对应读音、搭配与动词例句", async () => {
+  const { reply } = await ask("conducted", {});
+  assert.match(reply, /conducted → conduct.*kənˈdʌkt/);
+  assert.match(reply, /进行，指挥/);
+  assert.doesNotMatch(reply, /ˈkɒndʌkt|行为|n\. /);
+  assert.match((await ask("conducted 的搭配", {})).reply, /conduct a survey/);
+  const refused = await ask("refused 的例句", {});
+  assert.match(refused.reply, /refuse to answer/);
+  assert.doesNotMatch(refused.reply, /household refuse|垃圾/);
+  assert.match((await ask("closes", {})).reply, /kləʊz/);
+  assert.match((await ask("housed", {})).reply, /haʊz/);
+  assert.match((await ask("invalided", {})).reply, /退役/);
+});
+
+test("保留词形歧义和动词本身有两种读音的情况", async () => {
+  const houses = await ask("houses", {});
+  assert.match(houses.reply, /复数.*第三人称单数/);
+  assert.match(houses.reply, /房屋.*容纳/);
+  const rowed = await ask("rowed", {});
+  assert.match(rowed.reply, /划船.*rəʊ.*争吵.*raʊ/);
+  const examples = await ask("rowed 的例句", {});
+  assert.match(examples.reply, /row across the lake/);
+  assert.match(examples.reply, /row about parking/);
+  assert.doesNotMatch(examples.reply, /in a row|a row about/);
+});
+
+test("动词原形的读音来自查词词条，动词变形不会取用其他词性的例句", () => {
+  assert.equal(new Set(verbs.map(row => row.id)).size, verbs.length);
+  for (const row of verbs) {
+    const path = "../public/dict/entries/" + entryShardOf(row.id) + ".json";
+    const entry = learnerEntry(JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"))[row.id]);
+    const readings = row.phonetic.split(" 或 ");
+    assert.ok(readings.every(ipa => entry.phonetic.split(" 或 ").includes(ipa)), row.id);
+    assert.ok(row.meaning && row.definition && row.phrases.length, row.id);
+    const examples = entry.examples.filter(ex => {
+      const sense = contextSense(row.id, ex.en, ex.id);
+      if (sense?.pos !== "verb") return false;
+      assert.ok(sense.phonetic && readings.includes(sense.phonetic), ex.en);
+      return true;
+    });
+    assert.equal(!examples.length, Boolean(row.extraExamples?.length), row.id);
+    const forms = new Set(entry.forms.map(([, form]) => form));
+    let checked = 0;
+    for (const form of forms) {
+      if (form === entry.word || entry.forms.some(([label, value]) =>
+        value === form && !["过去式", "过去分词", "第三人称单数", "现在分词"].includes(label))) continue;
+      const view = companionEntry(entry, form);
+      assert.equal(view.phonetic, row.phonetic, form);
+      assert.equal(view.meaning, row.meaning, form);
+      assert.deepEqual(view.examples, row.extraExamples ?? examples, form);
+      assert.ok(view.examples.every(ex => ex.en.trim() && ex.zh?.trim()), form);
+      checked++;
+    }
+    assert.ok(checked, row.id);
+  }
 });
 
 test("raid examples exclude storage acronyms even if an old card supplies one", async () => {
