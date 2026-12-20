@@ -21,7 +21,10 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.uniqueWords, 14_936);
   assert.equal(report.originalExamples, 1_451);
   assert.equal(report.wordsWithoutExamples, 0);
-  assert.ok(report.annotatedBookWords >= 205);
+  assert.equal(report.firstHundredWords, 760);
+  assert.equal(report.firstTwoHundredWords, 1428);
+  assert.ok(report.annotatedBookWords >= report.firstTwoHundredWords);
+  assert.ok(report.translatedWords >= 8577);
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
     [["official-gk", 1097], ["official-cet4", 7]]);

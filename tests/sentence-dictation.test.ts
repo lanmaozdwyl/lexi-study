@@ -75,6 +75,7 @@ test("八册首选例句可从播放光标开始，每批最多五句，绕回�
     }
   }
   assert.ok(all.size >= 10000);
+  for (const row of authored.values()) assert.ok(selected.has(row.id), row.id + " 未进入听写队列");
   assert.equal(selected.size, originals.length + corrected.length);
 });
 

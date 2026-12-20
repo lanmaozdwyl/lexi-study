@@ -88,6 +88,7 @@ export function auditContextSenses() {
 
   const direct = new Map<string, OfficialWordItem>();
   const firstHundred = new Set<string>();
+  const firstTwoHundred = new Set<string>();
   const opening = new Set<string>();
   const translated = new Set<string>();
   const advancedCards = new Map<string, WordItem>();
@@ -151,11 +152,19 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    for (const [index, card] of ordered.slice(0, 100).entries()) {
-      assert.ok(card.contextZh?.trim(), id + " 前百词缺少译文 " + card.id);
-      assert.ok(studyCue(card).cloze, id + " 前百词无法挖空 " + card.id);
-      assert.ok(contextSense(card.id, card.context, card.tatoebaId), id + " 前百词缺少语境标注 " + card.id);
-      firstHundred.add(card.id);
+    assert.ok(ordered.length >= 200, id);
+    for (const [index, base] of ordered.slice(0, 200).entries()) {
+      const card = practiceCard(base, id);
+      const label = id + " 第 " + (index + 1) + " 词 " + card.id;
+      assert.ok(card.contextZh?.trim(), label + " 缺少译文");
+      assert.ok(studyCue(card).cloze?.includes("______"), label + " 无法挖空");
+      const sense = contextSense(card.id, card.context, card.tatoebaId);
+      assert.ok(sense, label + " 缺少语境标注");
+      assert.equal(sense.meaning, card.meaning, label);
+      // The companion only has the sentence, not an upstream sentence ID.
+      assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
+      firstTwoHundred.add(card.id);
+      if (index < 100) firstHundred.add(card.id);
       if (index < 15) opening.add(card.id);
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
@@ -210,7 +219,8 @@ export function auditContextSenses() {
   }
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
-    firstHundredWords: firstHundred.size, openingWords: opening.size, correctedExamples: corrections.length,
+    firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,
+    openingWords: opening.size, correctedExamples: corrections.length,
     advancedCards: advancedCards.size, companionClues: prompts.length,
     companionExamples: prompts.reduce((n, row) => n + row.examples.length, 0),
     originalExamples: used.size, originalSlots: books.reduce((total, row) => total + row.originalSlots, 0),
