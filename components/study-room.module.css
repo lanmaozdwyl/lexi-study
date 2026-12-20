@@ -838,38 +838,87 @@
   .room[data-writing] :global(.question-footer) { position: static; }
 }
 
-/* Landscape phones have room for the sentence beside the choices. */
-@media (min-width: 620px) and (max-height: 500px) {
+/* Keep all four targets beside the prompt, including before audio and cloze reveals. */
+@media (min-width: 540px) and (max-height: 500px) {
+  .room :global(.study-top) { margin-bottom: 2px; }
+  .room :global(.study-progress-row) { margin-bottom: 6px; }
   .room :global(.question-card)[data-split] {
+    --head-size: 32px;
+    --meta-height: 44px;
     grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    grid-template-rows: auto auto 1fr;
     column-gap: 14px;
     padding: 12px;
     border-radius: 18px;
   }
   .room [data-split] :global(.word-display) { grid-area: 1 / 1; margin-bottom: 4px; }
-  .room [data-split] .headword { font-size: 32px; }
+  .room :is([data-split], [data-spelling]) :global(.word-display):not([data-listening]) {
+    position: relative;
+    min-height: 55px;
+  }
+  .room :is([data-split], [data-spelling]) :global(.word-display):not([data-listening]):has(button) {
+    padding-left: 44px;
+  }
+  .room :is([data-split], [data-spelling]) :global(.word-display):not([data-listening]) :global(.study-audio-btn) {
+    position: absolute;
+    left: 0;
+    top: calc(50% - 22px);
+    margin: 0;
+  }
+  .room [data-split]:not(:has(.example)) :global(.word-display) {
+    grid-row: 1 / 4;
+    align-self: center;
+  }
+  .room [data-split] .headword { font-size: clamp(24px, 4vw, 32px); }
+  .room [data-split] .headword[data-length] { font-size: clamp(22px, 3.6vw, 30px); }
+  .room [data-split] .prompt { font-size: 21px; }
   .room [data-split] :global(.word-meta) { margin: 0; font-size: 14px; }
+  .room [data-quiz][data-split] :global(.answer-list) + .example { margin-top: 0; }
   .room [data-split] .example:global(.sentence-box) {
     grid-area: 2 / 1 / 4 / 2;
     align-self: start;
     padding: 8px 12px 0;
   }
   .room [data-split] :global(.sentence-box) p[lang="en"] { font-size: 17px; line-height: 1.4; }
-  .room [data-split] :global(.answer-list) {
+  .room [data-split] .flashChoices,
+  .room :global(.question-card)[data-split] :global(.answer-list) {
     grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin: 0;
   }
-  .room [data-split] :global(.answer-option) {
+  .room .flashChoices :global(.question-title) { margin: 0; }
+  .room .flashChoices :global(.flash-actions) { gap: 6px; margin-top: 6px; }
+  .room .flashChoices :global(.flash-actions) button { min-height: 44px; padding-block: 6px; }
+  .room :global(.question-card)[data-split] :global(.answer-option) {
     min-height: 46px;
     padding: 6px 8px;
     gap: 7px;
     font-size: 15px;
   }
   .room [data-split] :global(.quick-rating-row),
-  .room [data-split] :global(.feedback-box) { grid-area: 3 / 2; margin-top: 8px; padding-block: 6px; }
+  .room [data-split] :global(.feedback-box) { grid-area: 3 / 2; align-self: start; margin-top: 4px; padding-block: 4px; }
+  .room [data-split="flash"] :global(.feedback-box) { grid-area: 1 / 2 / 4 / 3; align-self: center; }
   .room [data-split] :global(.quick-rating-row) { gap: 0; }
   .room [data-split] :global(.quick-rating-btn),
   .room [data-split] .exclude { padding-inline: 6px; font-size: 13px; }
+}
+@media (min-width: 540px) and (max-width: 820px) and (max-height: 500px) {
+  .room { --action-offset: calc(47px + max(4px, env(safe-area-inset-bottom))); }
+  .room [data-split] :global(.feedback-box) { scroll-margin-bottom: 40px; }
+}
+@media (min-width: 540px) and (max-width: 700px) and (max-height: 500px) {
+  .room :global(.question-card)[data-split] :global(.answer-option) {
+    padding: 5px 6px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .room [data-split] :global(.answer-option) :global(.answer-letter) { flex-basis: 22px; height: 24px; }
+  .room [data-split] :global(.answer-text)[lang="en"] { font-size: 14px; }
+  .room [data-split] :global(.quick-rating-btn) svg { display: none; }
+  .room :is([data-split], [data-spelling]) :global(.sentence-box) p[lang="en"] { font-size: 16px; line-height: 1.35; }
+  .room [data-split] .clozePrompt { min-height: 32px; }
+  .room [data-spelling] :global(.sentence-box) { padding: 5px 8px; }
+  .room .flashChoices :global(.question-title) { position: absolute; clip-path: inset(50%); }
 }

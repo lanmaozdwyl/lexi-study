@@ -46,6 +46,7 @@ export function StudyWordTools({
   const settings = useVoiceSettings();
   const byokReady = useSyncExternalStore(subscribeByokConfig, isByokConfigured, () => false);
   const item = book ? book.wordIds.indexOf(word.id) + 1 : 0;
+  const example = sentence ?? (word.hasExample === false ? "" : word.context);
   return (
     <div className={styles.tools} data-word-tools="">
       <div className={styles.row}>
@@ -53,7 +54,7 @@ export function StudyWordTools({
           type="button"
           className={styles.pill}
           aria-expanded={open}
-          aria-label={open ? "收起朗读设置" : "朗读设置与例句发音"}
+          aria-label={open ? "收起朗读设置" : example ? "朗读设置与例句发音" : "朗读设置"}
           onClick={() => setOpen(!open)}
         >
           <Volume2 size={15} aria-hidden />
@@ -87,7 +88,7 @@ export function StudyWordTools({
       </div>
       {open && (
         <div className={styles.panel}>
-          <PronunciationControls key={word.id} word={word.word} sentence={sentence ?? word.context} settings={settings} />
+          <PronunciationControls key={word.id} word={word.word} sentence={example} settings={settings} />
         </div>
       )}
       {resolved && <WordMarks study word={word} progress={progress} stability={stability} />}

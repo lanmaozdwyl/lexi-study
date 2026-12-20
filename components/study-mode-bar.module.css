@@ -213,14 +213,6 @@
   line-height: 1.65;
 }
 
-.clozeFallback {
-  margin: 8px 0 0;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.65;
-}
-
 .spellMask {
   display: block;
   width: 100%;
@@ -680,7 +672,9 @@
   .flashWrap :global(.flash-actions) {
     gap: 8px;
   }
+}
 
+@media (max-width: 620px), (pointer: coarse) {
   .flashBtn kbd {
     position: absolute;
     width: 1px;
@@ -704,13 +698,13 @@
 
 /* In landscape the keyboard may leave as little as 160px for the entire form. */
 @media (min-width: 540px) and (max-height: 500px) {
-  [data-writing="short"] .spellActions {
+  .spellActions {
     display: grid;
     grid-template-columns: 1.2fr 1.6fr 1fr;
     gap: 6px;
   }
-  [data-writing="short"] .spellActions :global(.button) { grid-column: auto; padding-inline: 2px; }
-  [data-writing="short"] .skipPrefix { display: none; }
+  .spellActions :global(.button) { grid-column: auto; padding-inline: 2px; }
+  .skipPrefix { display: none; }
 }
 
 @media (max-width: 520px) {

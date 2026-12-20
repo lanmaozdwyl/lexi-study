@@ -64,6 +64,24 @@ export function maskWordInSentence(sentence: string, targetWord: string): { mask
   return matched ? { masked, matched: true } : { masked: sentence, matched: false };
 }
 
+// The catalog also stores legacy "Word: ..." and "English definition of ..."
+// strings in context. Only a real example can be used as a gap sentence.
+export function studyCue(word?: Pick<WordItem, "word" | "context" | "hasExample" | "enDef">) {
+  const sentence = word && word.hasExample !== false ? word.context.trim() : "";
+  const gap = sentence && word ? maskWordInSentence(sentence, word.word) : null;
+  // Keep an unpunctuated "a" as it may be the article, not a POS label.
+  const definition = sentence ? "" : word?.enDef?.split(/\r?\n/, 1)[0].trim()
+    .replace(/^(?:[anrsv]\.|[nrsv])\s+/, "") ?? "";
+  const revealsWord = definition && word && (definition.toLowerCase().includes(word.word.toLowerCase())
+    || maskWordInSentence(definition, word.word).matched);
+  return {
+    sentence,
+    definition,
+    cloze: gap?.matched ? gap.masked : "",
+    spellingDefinition: revealsWord ? "" : definition,
+  };
+}
+
 function nextXorShift32(state: number): number {
   let x = state || 0x811c9dc5;
   x ^= x << 13;

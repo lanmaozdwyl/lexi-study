@@ -147,6 +147,34 @@ async function checkReveal(page, width, height) {
   }
 }
 
+async function checkLandscape(page, width, height) {
+  await page.setViewportSize({ width, height });
+  for (const mode of ["cloze", "listen", "zh-to-en", "flash"]) {
+    await page.evaluate(value => localStorage.setItem("lexi-study-exercise-mode-v1", value), mode);
+    await page.goto("/study/dict-international");
+    const targets = page.locator(mode === "flash" ? ".flash-actions button" : ".answer-option");
+    await targets.nth(3).waitFor();
+    if (mode === "flash") {
+      assert.equal(await page.getByRole("button", { name: "认识 (3)", exact: true }).count(), 1);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const buttons = await targets.evaluateAll(nodes => nodes.map(node => {
+      const b = node.getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      const bottom = document.querySelector(".mobile-nav").getBoundingClientRect().top || innerHeight;
+      return { x, y, visible: b.top >= 0 && b.bottom <= bottom && b.height >= 44
+        && node.contains(document.elementFromPoint(x, y)) };
+    }));
+    assert.equal(buttons.length, 4);
+    assert.ok(buttons.every(b => b.visible), mode + " choices under the navigation at " + width);
+    const { x, y } = buttons[3];
+    await page.touchscreen.tap(x, y);
+    await page.locator(".feedback-box").waitFor();
+    await checkTarget(page.getByRole("button", { name: "查看本轮结果" }));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+}
+
 async function checkTools(page) {
   const trigger = page.getByRole("button", { name: /更多工具/ });
   const dialog = page.getByRole("dialog", { name: "更多工具", exact: true });
@@ -335,6 +363,8 @@ try {
   await phone.emulateMedia({ reducedMotion: "reduce" });
   await checkReveal(phone, 320, 660);
   await checkReveal(phone, 390, 844);
+  await checkLandscape(phone, 568, 320);
+  await checkLandscape(phone, 812, 375);
   await phone.close();
   assert.deepEqual(errors, []);
   console.log("PASS study layout, modal isolation, shortcuts, rotation, long words, reading, notes and results");

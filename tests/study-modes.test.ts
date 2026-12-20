@@ -9,6 +9,7 @@ import {
   maskWordInSentence,
   normalizeSpellInput,
   REQUEUE_STORAGE_KEY,
+  studyCue,
   STUDY_EXERCISE_MODES,
   STUDY_MODE_STORAGE_KEY,
 } from "../lib/study-modes.ts";
@@ -50,6 +51,39 @@ test("study mode constants expose expected keys and 6 exercise modes", () => {
   );
   for (const item of STUDY_EXERCISE_MODES) {
     assert.ok(item.hint.length > 0);
+  }
+});
+
+test("study cues keep real examples and leave unmatched sentences for review", () => {
+  const example = makeWord("demo", "allocate");
+  assert.deepEqual(studyCue(example), {
+    sentence: example.context, cloze: "We should ______ carefully in daily practice.",
+    definition: "", spellingDefinition: "",
+  });
+  const unit = studyCue({ word: "mm", context: "Use a 10mm lens.", hasExample: true });
+  assert.equal(unit.cloze, "");
+  assert.equal(unit.sentence, "Use a 10mm lens.");
+  assert.equal(studyCue().sentence, "");
+});
+
+test("catalog placeholders never become a sentence, cloze or audio cue", () => {
+  const bare = { word: "sitting-room", context: "Word: sitting-room", hasExample: false };
+  assert.deepEqual(studyCue(bare), { sentence: "", definition: "", cloze: "", spellingDefinition: "" });
+  const entry = { word: "so-called", context: "English definition of so-called: s doubtful or suspect", hasExample: false };
+  for (const prefix of ["s. ", "s ", "a. ", ""]) {
+    assert.deepEqual(studyCue({ ...entry, enDef: prefix + "doubtful or suspect\nmore" }), {
+      sentence: "", definition: "doubtful or suspect", cloze: "", spellingDefinition: "doubtful or suspect",
+    });
+  }
+  assert.equal(studyCue({ ...entry, enDef: "a less common spelling" }).definition, "a less common spelling");
+});
+
+test("the spelling cue withholds a definition containing the answer or an inflected form", () => {
+  for (const [word, enDef] of [["x-ray", "examine by taking X-rays"], ["carry", "a person who carries something"],
+    ["interconnect", "cause to be interconnected"], ["capillary", "a tube used for capillary action"]]) {
+    const cue = studyCue({ word, enDef, context: "English definition of " + word, hasExample: false });
+    assert.equal(cue.definition, enDef);
+    assert.equal(cue.spellingDefinition, "");
   }
 });
 
