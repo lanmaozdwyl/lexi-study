@@ -57,6 +57,8 @@ export function contextSense(id: string, context: string, exampleId?: number): C
 // different senses or acronyms, including the same conflict in collocations.
 export function fitsStudyExample(word: string, example: string): boolean {
   if (word.toLowerCase() === "raid" && word !== "RAID") return !/\bRAID\b/.test(example);
+  // Two corpus lines use diffuse where the intended verb is defuse.
+  if (word === "diffuse" && /\bdiffuse the (?:conflict|situation)\b/i.test(example)) return false;
   if (word.toLowerCase() !== "polish") return true;
   const verb = /\bpolish(?:ing|es|ed)?\b/.test(example)
     || /^\s*Polish\s+(?:the|a|an|my|your|his|her|its|our|their|it|them)\b/.test(example);

@@ -147,14 +147,38 @@ try {
   await ask("把整句话翻译成中文", /横穿沙漠/);
   await close();
 
+  await page.goto("/study/dict-prey");
+  await card.getByRole("heading", { name: "prey", exact: true }).waitFor();
+  assert.match(await card.innerText(), /fox waited quietly/);
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /waited quietly/), /猎物/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "猎物" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /owl watched its prey/);
+  await ask("还有呢？", /rabbit can become prey/);
+  await ask("把整句话翻译成中文", /狐狸静静地等着猎物出现/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
     ["reservior", "reservoir", "/ˈrezəvwɑː/"],
+    ["theatre", "theatre", "/ˈθɪətə/"], ["attribute", "attribute", "/əˈtrɪbjuːt/"],
+    ["elaborate", "elaborate", "/ɪˈlæbərət/"], ["refund", "refund", "/ˈriːfʌnd/"],
   ]) {
     await page.goto("/words/dict-" + slug);
     await page.getByRole("heading", { name: label, exact: true, level: 1 }).waitFor();
     await page.getByText(reading, { exact: true }).first().waitFor();
   }
+  // The second example uses refund as a verb. Returning to the first
+  // example must restore the noun and its first-syllable stress.
+  await page.getByRole("button", { name: "第 2 条例句" }).click();
+  await page.getByText("/rɪˈfʌnd/", { exact: true }).first().waitFor();
+  await page.getByText("我想知道你们是否会退还全部货款。", { exact: true }).first().waitFor();
+  await page.getByRole("button", { name: "第 1 条例句" }).click();
+  await page.getByText("/ˈriːfʌnd/", { exact: true }).first().waitFor();
+  await page.getByText("这张火车票能退款吗？", { exact: true }).first().waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS M21 hints, translation, two follow-ups, hidden spelling, shared progress, names and pronunciation");
 } finally {

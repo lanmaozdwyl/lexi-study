@@ -1,4 +1,5 @@
 import guides from "../content/learner-guides.json" with { type: "json" };
+import phoneticFallbacks from "../content/phonetic-fallbacks.json" with { type: "json" };
 import { isOfficialWordId } from "./official-catalog.ts";
 
 // The public dictionary groups these spellings under one ID. Keep both
@@ -14,6 +15,7 @@ const headwords = new Map(Object.entries({
   "dict-cance": "Cance",
   "dict-cd-rom": "CD-ROM",
   "dict-christian": "Christian",
+  "dict-dr": "Dr",
   "dict-forbes": "Forbes",
   "dict-jesus": "Jesus",
   "dict-moslem": "Moslem",
@@ -52,20 +54,13 @@ export function displayHeadword(id: string, fallback: string) {
 }
 
 // Fill gaps only. A sentence-specific reading still takes priority.
-const missingReadings = new Map(Object.entries({
-  "dict-cd": "/ˌsiːˈdiː/",
-  "dict-dvd": "/ˌdiːviːˈdiː/",
-  "dict-ohp": "/ˌəʊ eɪtʃ ˈpiː/",
-  "dict-phd": "/ˌpiː eɪtʃ ˈdiː/",
-  "dict-reservior": "/ˈrezəvwɑː/",
-  "dict-vcd": "/ˌviː siː ˈdiː/",
-  "dict-westerner": "/ˈwestənə/",
-}));
+const missingReadings = new Map(Object.entries(phoneticFallbacks));
 
 export function displayPhonetic(id: string, source: string) {
-  // The legacy entry only gave the adjective. The study card supplies
-  // the single reading for its sentence, while lookup can refer to either.
-  if (id === "dict-aged" && source === "/'eidʒid/") return "/eɪdʒd/ 或 /ˈeɪdʒɪd/";
+  // Only expand a known legacy reading. A future dictionary correction
+  // should pass through, and questionSense selects the active reading.
+  const guide = learnerGuide(id);
+  if (guide && "lookupPhonetic" in guide && source === guide.phonetic) return guide.lookupPhonetic;
   return source || missingReadings.get(id) || "";
 }
 

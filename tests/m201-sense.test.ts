@@ -7,6 +7,7 @@ import { lookupExactToken, searchDictionary, type DictionaryShardLoader } from "
 import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
 import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry, type DictEntry } from "../lib/question-builder.ts";
 import { maskWordInSentence } from "../lib/study-modes.ts";
+import { displayPhonetic } from "../lib/learner-gloss.ts";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL("../public/" + path, import.meta.url), "utf8"));
 const entry = (id: string): DictEntry => read("dict/entries/" + entryShardOf(id) + ".json")[id];
@@ -24,12 +25,16 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstHundredWords, 760);
   assert.equal(report.firstTwoHundredWords, 1428);
   assert.equal(report.firstThreeHundredWords, 2035);
-  assert.equal(report.openingWords, 352);
+  assert.equal(report.firstFourHundredWords, 2580);
+  assert.equal(report.openingWords, 467);
+  // The only unresolved headword is a family name with no verified pronunciation.
+  assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
+  assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= report.companionClues);
-  assert.ok(report.annotatedBookWords >= report.firstThreeHundredWords);
-  assert.ok(report.translatedWords >= 8864);
+  assert.ok(report.companionExamples >= 734);
+  assert.ok(report.annotatedBookWords >= report.firstFourHundredWords);
+  assert.ok(report.translatedWords >= 9054);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
@@ -168,12 +173,72 @@ test("多音词、词性和词书首轮常见搭配按当前例句判义", () =>
     ["raid", "noun", "突袭，抢劫", "/reɪd/"],
     ["may", "auxiliary verb", "可能，也许", "/meɪ/"],
     ["read", "verb", "读过（过去分词）", "/red/"],
+    ["attribute", "verb", "把……归因于", "/əˈtrɪbjuːt/"],
+    ["refund", "noun", "退款，退还的款项", "/ˈriːfʌnd/"],
+    ["elaborate", "adjective", "精心安排的，周密的", "/ɪˈlæbərət/"],
+    ["discharge", "noun", "履行，执行", "/ˈdɪstʃɑːdʒ/"],
+    ["furnished", "verb", "提供，供应", "/ˈfɜːnɪʃt/"],
+    ["bored", "adjective", "感到无聊的", "/bɔːd/"],
+    ["records", "noun", "唱片", "/ˈrekɔːdz/"],
+    ["rows", "noun", "排，行", "/rəʊz/"],
     ["lead", "noun", "铅笔芯", "/led/"],
   ]) {
     const card = dictEntryToWordItem(entry("dict-" + id));
     assert.deepEqual([card.partOfSpeech, card.meaning, card.phonetic], [pos, zh, ipa], id);
   }
   assert.equal(contextSense("dict-lead", "This could lead to an accident.")?.phonetic, "/liːd/");
+});
+
+test("缺失音标补录同时用于搜词、点词和详情，保留更新后的上游读音", async () => {
+  for (const [key, ipa] of [
+    ["theatre", "/ˈθɪətə/"], ["dr", "/ˈdɒktə/"], ["mm", "/ˈmɪlɪmiːtə/"],
+    ["states", "/steɪts/"], ["surprisingly", "/səˈpraɪzɪŋli/"],
+    ["remaining", "/rɪˈmeɪnɪŋ/"], ["turnpike", "/ˈtɜːnpaɪk/"],
+  ]) {
+    const id = "dict-" + key;
+    const raw = entry(id);
+    const detail = learnerEntry(raw);
+    const search = (await searchDictionary(key, loader)).find(hit => hit.id === id);
+    const token = await lookupExactToken(key === "dr" ? "Dr." : key, loader);
+    for (const item of [search, token, detail, dictEntryToWordItem(detail)]) {
+      assert.equal(item?.id, id);
+      assert.equal(item?.phonetic, ipa, key);
+    }
+    assert.equal(raw.phonetic, "");
+    assert.equal(displayPhonetic(id, "/updated/"), "/updated/");
+  }
+  assert.equal(displayPhonetic("custom-theatre", ""), "");
+  assert.equal(displayPhonetic("dict-cance", ""), "");
+  assert.equal(displayPhonetic("dict-refund", "/updated/"), "/updated/");
+  for (const [query, id] of [["帽子", "dict-hats"], ["想法", "dict-ideas"], ["提供", "dict-furnished"]]) {
+    const hit = (await searchDictionary(query, loader)).find(item => item.id === id);
+    assert.ok(hit?.shortZh.includes(query) && hit.phonetic, query);
+  }
+});
+
+test("通用查词列出两种读法，切换例句时只用对应的音标、翻译和释义", async () => {
+  for (const [word, index, first, second, translation] of [
+    ["read", 1, "/red/", "/riːd/", "法语"],
+    ["refund", 1, "/ˈriːfʌnd/", "/rɪˈfʌnd/", "退还全部货款"],
+    ["elaborate", 2, "/ɪˈlæbərət/", "/ɪˈlæbəreɪt/", "详细说说"],
+    ["discharge", 2, "/ˈdɪstʃɑːdʒ/", "/dɪsˈtʃɑːdʒ/", "废水"],
+    ["imports", 1, "/ˈɪmpɔːts/", "/ɪmˈpɔːts/", "进口各种原材料"],
+    ["graduate", 1, "/ˈɡrædʒueɪt/", "/ˈɡrædʒuət/", "研究生"],
+  ] as const) {
+    const detail = learnerEntry(entry("dict-" + word));
+    const lookup = await lookupExactToken(word, loader);
+    assert.equal(lookup?.phonetic, detail.phonetic);
+    assert.ok(detail.phonetic.includes(first) && detail.phonetic.includes(second), word);
+    const card = dictEntryToWordItem(detail);
+    assert.equal(card.phonetic, first);
+    const other = detail.examples[index];
+    assert.ok(other.zh?.includes(translation), word);
+    assert.equal(contextSense(card.id, other.en, other.id)?.phonetic, second);
+    assert.equal(contextSense(card.id, other.en)?.phonetic, second);
+    assert.equal(contextSense(card.id, other.en, card.tatoebaId), undefined);
+  }
+  assert.equal(fitsStudyExample("diffuse", "How can we diffuse the conflict?"), false);
+  assert.equal(fitsStudyExample("diffuse", "The lamp gives off diffuse light."), true);
 });
 
 test("替换错配专名例句时保留来源，不改原词库或覆盖上游新例句", () => {

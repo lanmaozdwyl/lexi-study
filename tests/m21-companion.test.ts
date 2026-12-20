@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
+import prompts from "../content/companion-supplements.json" with { type: "json" };
 import { BYOK_STORAGE_KEY } from "../lib/byok-ai.ts";
 import { answerCompanionQuestion as ask } from "../lib/companion-ask.ts";
 import type { CompanionContext } from "../lib/companion-personas.ts";
 import type { TutorTurn } from "../lib/companion-tutor.ts";
+import { contextSense } from "../lib/context-senses.ts";
 
 const movement: CompanionContext = {
   word: "movement", wordId: "dict-movement", pos: "noun",
@@ -139,6 +141,37 @@ test("the third batch supports two distinct follow-ups and keeps the original se
   assert.match(second.reply, /embark on a new project.*\n.*项目/);
   assert.match((await next("还有呢？")).reply, /暂时没有更多/);
   assert.match((await next("把整句话翻译成中文")).reply, /横穿沙漠/);
+});
+
+test("每组专门提示和后续例句均可按顺序离线使用", async () => {
+  const start = localRequests.length;
+  for (const { wordId, context, hint, examples } of prompts) {
+    const sense = contextSense(wordId, context);
+    assert.ok(sense, wordId);
+    const next = conversation({ word: sense.word, wordId, context, exerciseMode: "context", resolved: false });
+    assert.equal((await next("给我一点提示")).reply, hint, wordId);
+    for (const [i, { en, zh }] of examples.entries()) {
+      const response = await next(i === 0 ? "再举个例子" : "还有呢？");
+      assert.equal(response.mode, "local", wordId);
+      assert.ok(response.reply.includes(en) && response.reply.includes(zh), wordId + " 第 " + (i + 1) + " 条");
+    }
+  }
+  assert.equal(localRequests.length, start);
+});
+
+test("第四批小舟提示、两次追问与原句翻译都保持 read 的过去分词用法", async () => {
+  const next = conversation({
+    word: "read", wordId: "dict-read", exerciseMode: "context", resolved: false,
+    context: "This was the most interesting book that she had ever read.",
+    contextZh: "这是她读过的最有趣的书。",
+  });
+  const hint = await next("给我一点提示");
+  assert.match(hint.reply, /had ever.*red/);
+  assert.doesNotMatch(hint.reply, /读过/);
+  assert.match((await next("再举个例子")).reply, /have read that story.*\n.*两遍/);
+  assert.match((await next("还有呢？")).reply, /had read the letter.*\n.*信/);
+  assert.match((await next("还有呢？")).reply, /暂时没有更多/);
+  assert.match((await next("把整句话翻译成中文")).reply, /读过的最有趣的书/);
 });
 
 test("a secondary dictionary example can use a reviewed sibling, never a different reading", async () => {
