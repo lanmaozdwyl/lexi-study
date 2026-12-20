@@ -5,7 +5,7 @@ import {
   officialBookMeta,
 } from "./official-catalog.ts";
 import type { WordItem } from "./study-data.ts";
-import { displayHeadword, learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
+import { displayHeadword, displayPhonetic, learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
 import { contextSense, isOriginalExample, studyExample, studyExamples } from "./context-senses.ts";
 
 /** Compact row stored in /catalog/books/<bookId>.json:
@@ -91,8 +91,8 @@ function questionSense(id: string, headword: string, ipa: string, rawPos: string
   const reviewed = contextSense(id, example.en, example.id);
   const guide = learnerGuide(id);
   return {
-    word: reviewed?.word ?? headword,
-    phonetic: reviewed?.phonetic ?? ipa,
+    word: reviewed?.word ?? displayHeadword(id, headword),
+    phonetic: reviewed?.phonetic ?? displayPhonetic(id, ipa),
     pos: reviewed?.pos ?? guide?.pos ?? officialPos(rawPos, zh),
     meaning: reviewed?.meaning ?? guide?.meaning ?? quizGloss(zh),
     // A general dictionary definition can be a different sense entirely.
@@ -195,6 +195,7 @@ export function learnerEntry(raw: DictEntry): DictEntry {
   return {
     ...raw,
     word: displayHeadword(raw.id, raw.word),
+    phonetic: displayPhonetic(raw.id, raw.phonetic),
     examples: studyExamples(raw.id, raw.examples),
     pos: guide?.pos ?? officialPos(raw.pos, raw.shortZh || raw.zh),
     ...(guide ? { shortZh: guide.meaning, zh: guide.meaning.split("；").join("\n"), en: guide.definition } : {}),

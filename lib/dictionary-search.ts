@@ -1,5 +1,5 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
-import { displayHeadword, learnerGuide, guidedChineseMatches, polishReadings } from "./learner-gloss.ts";
+import { displayHeadword, displayPhonetic, learnerGuide, guidedChineseMatches, polishReadings } from "./learner-gloss.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
 import type { WordItem } from "./study-data.ts";
 
@@ -173,7 +173,9 @@ function rowToHit(
 }
 
 function withSpelling(hit: DictionaryHit, query: string): DictionaryHit {
-  if (hit.id !== "dict-polish") return { ...hit, word: displayHeadword(hit.id, hit.word) };
+  if (hit.id !== "dict-polish") return {
+    ...hit, word: displayHeadword(hit.id, hit.word), phonetic: displayPhonetic(hit.id, hit.phonetic),
+  };
   const proper = hit.matchType === "zh"
     ? hit.word === "Polish" || /波[兰蘭]/.test(query)
     : /^Pol(?:i(?:s(?:h)?)?)?$/.test(query.trim().replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, ""));
@@ -286,7 +288,7 @@ export async function searchDictionary(
             addHit(
               rowToHit(baseRow, "lemma", score, {
                 matchedForm: ref[0],
-                lemmaNote: `${ref[0]} → ${baseRow[0]}（${ref[3]}）`,
+                lemmaNote: `${ref[0]} → ${displayHeadword(baseRow[1], baseRow[0])}（${ref[3]}）`,
               }),
             );
           }
@@ -315,7 +317,7 @@ export async function searchDictionary(
               addHit(
                 rowToHit(row, "lemma", 820 + examImportance(row[4], row[5]), {
                   matchedForm: q,
-                  lemmaNote: `${q} → ${row[0]}（词形还原）`,
+                  lemmaNote: `${q} → ${displayHeadword(row[1], row[0])}（词形还原）`,
                 }),
               );
             }
@@ -392,7 +394,7 @@ export async function lookupExactToken(
     if (baseRow) {
       return withSpelling(rowToHit(baseRow, "lemma", 920, {
         matchedForm: q,
-        lemmaNote: `${q} → ${baseRow[0]}（${inflected[3]}）`,
+        lemmaNote: `${q} → ${displayHeadword(baseRow[1], baseRow[0])}（${inflected[3]}）`,
       }), token);
     }
   }
@@ -403,7 +405,7 @@ export async function lookupExactToken(
     if (row) {
       return withSpelling(rowToHit(row, "lemma", 850, {
         matchedForm: q,
-        lemmaNote: `${q} → ${row[0]}（词形还原）`,
+        lemmaNote: `${q} → ${displayHeadword(row[1], row[0])}（词形还原）`,
       }), token);
     }
   }

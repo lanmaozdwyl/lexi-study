@@ -27,8 +27,46 @@ const headwords = new Map(Object.entries({
   "dict-x-ray": "X-ray",
 }));
 
+// The search shards store lowercase keys. Restore reviewed spellings in
+// search and word details without loading the full study sentence catalog.
+// Leave case-sensitive pairs like March/march and Polish/polish to context.
+for (const word of [
+  "Africa", "African", "Alaska", "America", "American", "Antarctic", "Antarctica", "April",
+  "Arab", "Arabian", "Arabic", "Arctic", "Asia", "Asian", "Athens", "Atlantic", "Australia",
+  "Australian", "Belgium", "Bible", "Birmingham", "Bristol", "Britain", "Buddhism", "Buddhist",
+  "Byzantine", "CD", "Cambridge", "Canada", "Canadian", "Catholic", "Celsius", "Chinese",
+  "Christ", "Christmas", "Cuban", "DVD", "December", "Easter", "Egyptian", "England", "English",
+  "Englishman", "Europe", "European", "Fahrenheit", "February", "France", "French", "Frenchman",
+  "Friday", "German", "Germany", "Greek", "Hispanic", "I", "India", "Indian", "Islam", "Italian",
+  "Italy", "January", "Japan", "Jewish", "July", "June", "Latin", "London", "Malaysia", "Mars",
+  "Marxism", "Marxist", "Mediterranean", "Melbourne", "Mesozoic", "Mexican", "Mexico", "Monday",
+  "Moscow", "November", "Oceania", "October", "Olympic", "Ottawa", "Oxford", "Pacific",
+  "Paleolithic", "Paris", "PhD", "Portuguese", "Procrustean", "Roman", "Russia", "Russian",
+  "Saturday", "Scotsman", "Scottish", "September", "Shanghai", "Soviet", "Spain", "Spanish",
+  "Sunday", "Swiss", "Switzerland", "Sydney", "TV", "Thanksgiving", "Thursday", "Tibet", "Tokyo",
+  "Tuesday", "Wednesday", "Welsh", "Westerner", "York",
+]) headwords.set("dict-" + word.toLowerCase(), word);
+
 export function displayHeadword(id: string, fallback: string) {
   return headwords.get(id) ?? fallback;
+}
+
+// Fill gaps only. A sentence-specific reading still takes priority.
+const missingReadings = new Map(Object.entries({
+  "dict-cd": "/ˌsiːˈdiː/",
+  "dict-dvd": "/ˌdiːviːˈdiː/",
+  "dict-ohp": "/ˌəʊ eɪtʃ ˈpiː/",
+  "dict-phd": "/ˌpiː eɪtʃ ˈdiː/",
+  "dict-reservior": "/ˈrezəvwɑː/",
+  "dict-vcd": "/ˌviː siː ˈdiː/",
+  "dict-westerner": "/ˈwestənə/",
+}));
+
+export function displayPhonetic(id: string, source: string) {
+  // The legacy entry only gave the adjective. The study card supplies
+  // the single reading for its sentence, while lookup can refer to either.
+  if (id === "dict-aged" && source === "/'eidʒid/") return "/eɪdʒd/ 或 /ˈeɪdʒɪd/";
+  return source || missingReadings.get(id) || "";
 }
 
 type Guide = typeof guides[keyof typeof guides];

@@ -2099,5 +2099,49 @@
     "phonetic": "/θri:'dimenʃәnәl/",
     "mask": 64,
     "rank": 99999
+  },
+  "dict-aged": {
+    "word": "aged",
+    "pos": "verb",
+    "meaning": "变老，显老（age 的过去式或过去分词，读 /eɪdʒd/）；……岁的，陈年的（读 /eɪdʒd/）；年迈的（读 /ˈeɪdʒɪd/）",
+    "definition": "grew older or appeared older, also used to describe age in years or old age",
+    "collocation": "aged visibly",
+    "translation": "明显老了",
+    "phonetic": "/'eidʒid/",
+    "mask": 320,
+    "rank": 2890
+  },
+  "dict-hardy": {
+    "word": "hardy",
+    "pos": "adjective",
+    "meaning": "耐寒的，能适应恶劣环境的；强健的，吃苦耐劳的",
+    "definition": "strong enough to live through difficult conditions or cold weather",
+    "collocation": "hardy plants",
+    "translation": "耐寒植物",
+    "phonetic": "/'hɑ:di/",
+    "mask": 232,
+    "rank": 7183
+  },
+  "dict-foster": {
+    "word": "foster",
+    "pos": "verb",
+    "meaning": "培养，促进；寄养，代养；adj. 寄养的",
+    "definition": "to encourage development or look after a child as part of a family",
+    "collocation": "foster cooperation",
+    "translation": "促进合作",
+    "phonetic": "/'fɒstә/",
+    "mask": 248,
+    "rank": 4359
+  },
+  "dict-crest": {
+    "word": "crest",
+    "pos": "noun",
+    "meaning": "山顶，山脊；浪尖；鸟冠，饰冠；纹章；v. 到达顶点",
+    "definition": "the highest part of a hill or wave, or a tuft of feathers on a bird's head",
+    "collocation": "the crest of a hill",
+    "translation": "山丘顶部",
+    "phonetic": "/krest/",
+    "mask": 128,
+    "rank": 6978
   }
 }

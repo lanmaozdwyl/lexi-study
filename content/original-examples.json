@@ -178,7 +178,7 @@
   {"id":"dict-coagulation","word":"coagulation","pos":"noun","meaning":"凝固","en":"The coagulation of milk produces soft curds.","zh":"牛奶凝固后会形成柔软的凝乳块。"},
   {"id":"dict-coalescence","word":"coalescence","pos":"noun","meaning":"合并","en":"The coalescence of three villages created a small town.","zh":"三个村庄合并，形成了一座小镇。"},
   {"id":"dict-coarsen","word":"coarsen","pos":"verb","meaning":"使粗糙","en":"Years of outdoor work can coarsen the skin.","zh":"多年在户外劳作会让皮肤变得粗糙。"},
-  {"id":"dict-cocaine","word":"cocaine","pos":"noun","meaning":"可卡因","en":"The documentary examines the social costs of cocaine addiction.","zh":"这部纪录片探讨了可卡因成瘾带来的社会代价。"},
+  {"id":"dict-cocaine","word":"cocaine","pos":"noun","meaning":"可卡因","en":"The documentary examines the social costs of cocaine addiction.","zh":"这部纪录片探讨了可卡因成瘾带来的社会代价。","phonetic":"/kəʊˈkeɪn/"},
   {"id":"dict-codify","word":"codify","pos":"verb","meaning":"编纂成文","en":"The guild hired a lawyer to codify its unwritten rules.","zh":"行会请来一位律师，把不成文的规矩编纂成文。"},
   {"id":"dict-coeducation","word":"coeducation","pos":"noun","meaning":"男女同校","en":"The college admitted its first female students after adopting coeducation.","zh":"这所学院实行男女同校后招收了第一批女生。"},
   {"id":"dict-coeval","word":"coeval","pos":"adjective","meaning":"同时代的","en":"The two tombs appear to be coeval with the nearby temple.","zh":"这两座墓葬似乎与附近的神庙建于同一时期。"},

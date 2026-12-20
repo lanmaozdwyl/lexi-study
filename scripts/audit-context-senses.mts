@@ -65,6 +65,11 @@ export function auditContextSenses() {
   }
   const ids = new Set<string>();
   const annotations = new Set<string>();
+  // A truncated usage note such as “推迟（与” is nonempty and can still
+  // produce a valid quiz. Check the full text, including secondary senses.
+  for (const { word, meaning } of [...reviews, ...originals, ...corrections, ...variants]) {
+    assert.match(meaning, /^(?:[^（）]|（[^（）]+）)+$/u, word + " 的释义或搭配说明不完整");
+  }
   for (const row of reviews) {
     const id = "dict-" + row.word.toLowerCase();
     ids.add(id);
@@ -89,7 +94,9 @@ export function auditContextSenses() {
   const direct = new Map<string, OfficialWordItem>();
   const firstHundred = new Set<string>();
   const firstTwoHundred = new Set<string>();
+  const firstThreeHundred = new Set<string>();
   const opening = new Set<string>();
+  const thirdBatch = new Set<string>();
   const translated = new Set<string>();
   const advancedCards = new Map<string, WordItem>();
   const byId = new Map(originals.map(row => [row.id, row]));
@@ -152,8 +159,8 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 200, id);
-    for (const [index, base] of ordered.slice(0, 200).entries()) {
+    assert.ok(ordered.length >= 300, id);
+    for (const [index, base] of ordered.slice(0, 300).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
@@ -163,9 +170,11 @@ export function auditContextSenses() {
       assert.equal(sense.meaning, card.meaning, label);
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
-      firstTwoHundred.add(card.id);
+      firstThreeHundred.add(card.id);
+      if (index < 200) firstTwoHundred.add(card.id);
       if (index < 100) firstHundred.add(card.id);
-      if (index < 30) opening.add(card.id);
+      if (index < 45) opening.add(card.id);
+      if (index >= 30 && index < 45) thirdBatch.add(card.id);
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
     for (const card of ordered) {
@@ -216,18 +225,20 @@ export function auditContextSenses() {
     assert.ok(row.hint && !row.hint.includes(card.meaning), row.wordId);
     const prior = entry(row.wordId).examples;
     const seen = new Set([card.context]);
-    assert.ok(row.examples.length, row.wordId);
+    assert.ok(row.examples.length >= (thirdBatch.has(card.id) ? 2 : 1), row.wordId + " 补充例句不足");
     for (const { en, zh } of row.examples) {
-      assert.ok(!seen.has(en) && zh && studyCue({ word: card.word, context: en }).cloze, row.wordId);
+      assert.ok(!seen.has(en) && zh.trim() && studyCue({ word: card.word, context: en }).cloze, row.wordId);
+      assert.equal(zh, zh.trim(), row.wordId + " 追加例句译文含多余空白");
       assert.ok(!prior.some(example => example.en === en), row.wordId + " 追加例句重复词典原句");
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有首两轮或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 45 词或进阶题缺小舟素材");
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
     firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,
-    openingWords: opening.size, correctedExamples: corrections.length,
+    firstThreeHundredWords: firstThreeHundred.size, openingWords: opening.size,
+    correctedExamples: corrections.length,
     advancedCards: advancedCards.size, companionClues: prompts.length,
     companionExamples: prompts.reduce((n, row) => n + row.examples.length, 0),
     originalExamples: used.size, originalSlots: books.reduce((total, row) => total + row.originalSlots, 0),

@@ -130,8 +130,33 @@ try {
   await ask("再举个例子", /present its design/);
   await ask("把整句话翻译成中文", /学生们将在会议上汇报研究结果/);
   await close();
+
+  // Speak to the companion on a third-batch sentence with two follow-ups.
+  // A previous answer or a second example must not change the translation.
+  await page.goto("/study/dict-embark");
+  await card.getByRole("heading", { name: "embark", exact: true }).waitFor();
+  assert.match(await card.innerText(), /journey across the desert/);
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /on a journey/), /踏上|复仇/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "踏上" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /embark on a walking tour/);
+  await ask("还有呢？", /embark on a new project/);
+  await ask("把整句话翻译成中文", /横穿沙漠/);
+  await close();
+
+  for (const [slug, label, reading] of [
+    ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
+    ["reservior", "reservoir", "/ˈrezəvwɑː/"],
+  ]) {
+    await page.goto("/words/dict-" + slug);
+    await page.getByRole("heading", { name: label, exact: true, level: 1 }).waitFor();
+    await page.getByText(reading, { exact: true }).first().waitFor();
+  }
   assert.deepEqual(errors, []);
-  console.log("PASS M21 hints, translation, follow-ups, spelling concealment, book-specific practice and shared progress");
+  console.log("PASS M21 hints, translation, two follow-ups, hidden spelling, shared progress, names and pronunciation");
 } finally {
   await ctx.close();
   await browser.close();

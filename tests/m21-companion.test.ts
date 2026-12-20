@@ -124,6 +124,23 @@ test("second-round hints and follow-ups use the right sense, even for familiar w
   assert.match((await next("还有呢")).reply, /暂时没有更多/);
 });
 
+test("the third batch supports two distinct follow-ups and keeps the original sentence for translation", async () => {
+  const next = conversation({
+    word: "embark", wordId: "dict-embark", exerciseMode: "context", resolved: false,
+    context: "The team will embark on a journey across the desert.",
+    contextZh: "这支队伍将踏上横穿沙漠的旅程。",
+  });
+  const hint = await next("给我一点提示");
+  assert.match(hint.reply, /on a journey/);
+  assert.doesNotMatch(hint.reply, /踏上|复仇/);
+  const first = await next("再举个例子");
+  const second = await next("还有呢？");
+  assert.match(first.reply, /embark on a walking tour.*\n.*徒步/);
+  assert.match(second.reply, /embark on a new project.*\n.*项目/);
+  assert.match((await next("还有呢？")).reply, /暂时没有更多/);
+  assert.match((await next("把整句话翻译成中文")).reply, /横穿沙漠/);
+});
+
 test("a secondary dictionary example can use a reviewed sibling, never a different reading", async () => {
   const next = conversation({
     word: "lead", wordId: "dict-lead", resolved: true,

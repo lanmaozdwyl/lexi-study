@@ -23,15 +23,88 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.wordsWithoutExamples, 0);
   assert.equal(report.firstHundredWords, 760);
   assert.equal(report.firstTwoHundredWords, 1428);
-  assert.equal(report.openingWords, 238);
+  assert.equal(report.firstThreeHundredWords, 2035);
+  assert.equal(report.openingWords, 352);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
   assert.ok(report.companionExamples >= report.companionClues);
-  assert.ok(report.annotatedBookWords >= report.firstTwoHundredWords);
-  assert.ok(report.translatedWords >= 8577);
+  assert.ok(report.annotatedBookWords >= report.firstThreeHundredWords);
+  assert.ok(report.translatedWords >= 8864);
+  assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
     [["official-gk", 1097], ["official-cet4", 7]]);
+});
+
+test("专名和缩写在搜词、点词、词条及练习中共用显示拼写，保留原词条编号", async () => {
+  for (const name of ["Africa", "Bible", "Sydney", "PhD", "Westerner", "English", "Monday"]) {
+    const query = name.toLowerCase();
+    const id = "dict-" + query;
+    const raw = entry(id);
+    const lookup = await lookupExactToken(query, loader);
+    const search = (await searchDictionary(query, loader))[0];
+    const detail = learnerEntry(raw);
+    const card = dictEntryToWordItem(detail);
+    for (const item of [lookup, search, detail, card]) {
+      assert.equal(item?.id, id);
+      assert.equal(item?.word, name);
+      assert.ok(item?.phonetic, name);
+    }
+    assert.equal(card.answerIndex, officialAnswerIndex(id));
+    assert.equal(raw.word, query);
+  }
+  const custom = { ...entry("dict-phd"), id: "custom-phd", word: "phd" };
+  assert.equal(learnerEntry(custom).word, "phd");
+  assert.equal(learnerEntry(custom).phonetic, custom.phonetic);
+  const newer = { ...entry("dict-phd"), phonetic: "/updated/" };
+  assert.equal(learnerEntry(newer).phonetic, newer.phonetic);
+});
+
+test("保留旧拼法对应的学习记录，两种来源显示正确的 reservoir 和对应例句", async () => {
+  for (const spelling of ["reservior", "reservoir"]) {
+    const id = "dict-" + spelling;
+    const hit = await lookupExactToken(spelling, loader);
+    assert.equal(hit?.id, id);
+    assert.equal(hit.word, "reservoir");
+    assert.ok(hit.phonetic);
+    const card = dictEntryToWordItem(learnerEntry(entry(id)));
+    assert.equal(card.id, id);
+    assert.equal(card.word, "reservoir");
+    assert.equal(card.phonetic, "/ˈrezəvwɑː/");
+    assert.match(card.context, /\breservoir\b/);
+    assert.match(card.contextZh!, /水库/);
+  }
+});
+
+test("人名不会替代常用义，aged 的动词题与通用词典的读音分开", async () => {
+  for (const [key, target, meaning] of [
+    ["hardy", "hardy plants", "耐寒的"], ["foster", "foster a love", "培养"],
+    ["hamlet", "quiet hamlet", "小村庄"], ["ford", "shallow ford", "浅滩"],
+  ]) {
+    const raw = entry("dict-" + key);
+    const card = dictEntryToWordItem(learnerEntry(raw));
+    assert.equal(card.word, key);
+    assert.ok(card.context.includes(target), key);
+    assert.ok(card.meaning.includes(meaning), key);
+    assert.equal(contextSense(raw.id, raw.examples[0].en), undefined);
+  }
+  const hit = await lookupExactToken("aged", loader);
+  assert.match(hit!.phonetic, /eɪdʒd.*ˈeɪdʒɪd/);
+  const card = dictEntryToWordItem(learnerEntry(entry("dict-aged")));
+  assert.deepEqual([card.phonetic, card.partOfSpeech, card.meaning], ["/eɪdʒd/", "verb", "变老，显老"]);
+  assert.match(card.context, /father aged/);
+  assert.ok((await searchDictionary("耐寒", loader)).some(item => item.id === "dict-hardy"));
+  assert.ok((await searchDictionary("山脊", loader)).some(item => item.id === "dict-crest"));
+});
+
+test("短语释义保留搭配说明，拼写提示不出现目标词", () => {
+  for (const [key, particle] of [
+    ["off", "put"], ["about", "bring"], ["log", "in"], ["orient", "oneself"], ["lighten", "up"],
+  ]) {
+    const card = dictEntryToWordItem(learnerEntry(entry("dict-" + key)));
+    assert.ok(card.meaning.endsWith(`（与 ${particle} 连用）`), key);
+    assert.equal(maskWordInSentence(card.meaning, key).matched, false);
+  }
 });
 
 test("看句选义、挖空与单词练习都保留 Polish 的语言义、重音和计分位置", () => {
