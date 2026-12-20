@@ -1,6 +1,40 @@
 export type Accent = "en-US" | "en-GB";
 export type PlaybackState = "starting" | "speaking" | "ended" | "stopped" | "error";
 export type AudioSource = "local" | "online";
+export type WordReading = { id: string; phonetic?: string };
+
+// SpeechSynthesisUtterance takes text. An isolated homograph gives the
+// synthesizer no context. Use a homophone only for an exact, reviewed IPA.
+// The printed word, dictation target and any online request keep the spelling.
+const homophones = new Map(Object.entries({
+  "read/red/": "red", "read/riːd/": "reed",
+  "reading/ˈriːdɪŋ/": "reeding", "reading/ˈredɪŋ/": "Redding",
+  "lead/led/": "led", "bow/baʊ/": "bough", "bow/bəʊ/": "beau",
+  "bowed/bəʊd/": "bode", "bowing/ˈbəʊɪŋ/": "Boeing",
+  "wind/waɪnd/": "wined", "rows/raʊz/": "rouse", "rows/rəʊz/": "rose",
+  "tear/teə(r)/": "tare", "tear/tɪə(r)/": "tier", "tearing/ˈtɪərɪŋ/": "tiering",
+  "does/dəʊz/": "doze", "mm/ˈmɪlɪmiːtə/": "millimetre",
+  "led/ˌeliːˈdiː/": "L E D",
+}));
+
+// These spellings were checked with the two named local voices. Other
+// engines can interpret them as individual letters, so leave those alone.
+const testedSpellings = new Map(Object.entries({
+  "lead/liːd/": "leed", "leading/ˈledɪŋ/": "ledding",
+  "live/laɪv/": "lyve", "close/kləʊs/": "kloce", "closer/ˈkləʊzə/": "clozer",
+  "bowed/baʊd/": "boughed", "bowing/ˈbaʊɪŋ/": "boughing",
+  "row/raʊ/": "rhow", "rowing/ˈraʊɪŋ/": "rouwing", "wound/waʊnd/": "wownd",
+  "used/juːst/": "yewst",
+}));
+
+export function localWordText(text: string, reading?: WordReading, voice?: SpeechSynthesisVoice) {
+  const word = text.toLowerCase();
+  if (!reading?.phonetic || reading.id !== "dict-" + word) return text;
+  const key = word + reading.phonetic;
+  const tested = voice?.localService && (voice.name === "Daniel" && matchesAccent(voice, "en-GB")
+    || voice.name === "Samantha" && matchesAccent(voice, "en-US"));
+  return homophones.get(key) ?? (tested ? testedSpellings.get(key) : undefined) ?? text;
+}
 
 export const AUDIO_SOURCE_KEY = "lexi-audio-source-v1";
 const AUDIO_SOURCE_EVENT = "lexi-audio-source-change";
@@ -179,8 +213,10 @@ export function playWordWithFallback(
   voice: SpeechSynthesisVoice | undefined,
   source: AudioSource,
   update: (state: PlaybackState) => void,
+  reading?: WordReading,
 ): () => void {
   const trimmed = text.trim();
+  const localText = localWordText(text, reading, voice);
   const canTryOnline =
     source === "online" &&
     typeof Audio === "function" &&
@@ -191,7 +227,7 @@ export function playWordWithFallback(
     !/[.!?]/.test(trimmed);
 
   if (!canTryOnline) {
-    if (voice) return speakLocal(text, voice, rate, update);
+    if (voice) return speakLocal(localText, voice, rate, update);
     stopActive?.();
     update("error");
     return () => {};
@@ -236,8 +272,8 @@ export function playWordWithFallback(
     stopActive = undefined;
     cleanupAudio();
     delegateStop = voice
-      ? speakLocal(text, voice, rate, update)
-      : speakGenericFallback(text, accent, rate, update);
+      ? speakLocal(localText, voice, rate, update)
+      : speakGenericFallback(localText, accent, rate, update);
   }
 
   stopActive = stop;
@@ -271,4 +307,23 @@ export function playWordWithFallback(
   }
 
   return stop;
+}
+
+export function speakLookupWord(hit: WordReading & { word: string }) {
+  try {
+    const engine = window.speechSynthesis;
+    if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
+    const voice = selectVoice(localEnglish(engine.getVoices()), "en-US");
+    const word = localWordText(hit.word, hit, voice);
+    if (voice) {
+      speakLocal(word, voice, 1, () => {});
+    } else {
+      engine.cancel();
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-US";
+      engine.speak(utterance);
+    }
+  } catch {
+    // Ignore unsupported synthesis contexts cleanly
+  }
 }

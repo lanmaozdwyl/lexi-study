@@ -6,7 +6,9 @@ import corrected from "../content/corrected-examples.json" with { type: "json" }
 import {
   alignTranscript, dictationDeck, dictationSummary, listeningExamples, MAX_TRANSCRIPT, transcriptWords,
 } from "../lib/sentence-dictation.ts";
-import { buildOfficialBookWords } from "../lib/question-builder.ts";
+import guides from "../content/learner-guides.json" with { type: "json" };
+import { entryShardOf } from "../lib/official-catalog.ts";
+import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry } from "../lib/question-builder.ts";
 
 const prompt = (en: string) => ({ en, target:"study", meaning:"学习" });
 
@@ -75,6 +77,19 @@ test("八册首选例句可从播放光标开始，每批最多五句，绕回�
     }
   }
   assert.ok(all.size >= 10000);
+  // Some inflected headwords are accessible only by direct lookup.
+  for (const [id, guide] of Object.entries(guides)) {
+    if (!("dictionaryOnly" in guide && guide.dictionaryOnly)) continue;
+    const raw = JSON.parse(readFileSync("public/dict/entries/" + entryShardOf(id) + ".json", "utf8"))[id];
+    const card = dictEntryToWordItem(learnerEntry(raw));
+    if (!authored.has(card.context)) continue;
+    assert.ok(!selected.has(id));
+    const [item] = dictationDeck([...listeningExamples([card], 0)]);
+    assert.equal(item.en, card.context, id);
+    assert.equal(item.id, undefined);
+    assert.equal(item.zh, authored.get(card.context)?.zh);
+    selected.add(id);
+  }
   for (const row of authored.values()) assert.ok(selected.has(row.id), row.id + " 未进入听写队列");
   assert.equal(selected.size, originals.length + corrected.length);
 });

@@ -97,12 +97,11 @@ export async function visibleHint(context: CompanionContext, history: TutorTurn[
 async function reviewedExamples(wordId: string, sentence: string) {
   const senses = await import("./context-senses.ts").catch(() => null);
   const active = senses?.contextSense(wordId, sentence);
-  if (!active) return [];
+  if (!senses || !active) return [];
   const entry = await readDictEntry(wordId).catch(() => null);
   return entry?.examples.filter(example => {
     if (!example.zh?.trim() || example.en === sentence) return false;
-    const other = senses?.contextSense(wordId, example.en, example.id);
-    return other?.word === active.word && other.pos === active.pos && other.meaning === active.meaning;
+    return senses.sameReading(active, senses.contextSense(wordId, example.en, example.id));
   }) ?? [];
 }
 

@@ -49,13 +49,13 @@ test("新编例句在原始查词、学习词条和小舟的本句义相同，�
       assert.deepEqual(card, dictEntryToWordItem(raw), id);
       assert.equal(card.word, word, id);
       assert.equal(card.partOfSpeech, pos, id);
-      assert.equal(card.enDef, undefined, id);
+      assert.equal(card.enDef, "definition" in row ? row.definition : undefined, id);
       assert.deepEqual(sentenceFromWord(card), { id: undefined, en, zh, target: word, meaning }, id);
       const view = companionEntry(entry, word, { wordId: id, context: en });
       assert.ok(view.inContext, id);
       assert.equal(view.meaning, meaning, id);
-      assert.equal(view.definition, undefined, id);
-      assert.equal(view.fragment, undefined, id);
+      assert.equal(view.definition, "definition" in row ? row.definition : undefined, id);
+      assert.equal(view.fragment, "cue" in row ? row.cue : undefined, id);
       assert.deepEqual(view.examples, [{ en, zh }], id);
       checked++;
     }

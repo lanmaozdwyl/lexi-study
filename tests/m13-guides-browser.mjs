@@ -47,7 +47,10 @@ try {
   await page.getByRole("heading",{name:"natural",exact:true}).waitFor();
   await page.getByText("形容词",{exact:true}).first().waitFor();
   await page.getByText("自然光",{exact:true}).waitFor();
-  await page.getByText(/existing in nature/).first().waitFor();
+  await page.getByText("这片天然湖泊是许多水鸟的家园。",{exact:true}).waitFor();
+  const definition = page.getByText(/existing in nature/).first();
+  await page.getByText("查阅词典释义",{exact:true}).click();
+  await definition.waitFor();
   assert.ok(!(await page.locator("main").innerText()).includes("白痴"));
   const original = await page.evaluate(()=>localStorage.getItem("lexi-study-progress-v2"));
   await action("朗读搭配 natural light").click();

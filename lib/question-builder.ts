@@ -5,8 +5,8 @@ import {
   officialBookMeta,
 } from "./official-catalog.ts";
 import type { WordItem } from "./study-data.ts";
-import { displayHeadword, displayPhonetic, learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
-import { contextSense, isOriginalExample, studyExample, studyExamples } from "./context-senses.ts";
+import { caseExample, displayHeadword, displayPhonetic, learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
+import { contextSense, fitsStudyExample, isOriginalExample, studyExample, studyExamples } from "./context-senses.ts";
 
 /** Compact row stored in /catalog/books/<bookId>.json:
  * [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh?]
@@ -243,6 +243,19 @@ export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
     tags: entry.tags,
     forms: entry.forms,
   };
+}
+
+// Direct practice and dictation share the same ordered list as word detail.
+// Keep only reviewed readings. Never register this temporary card as the
+// default for the ID or use arbitrary text from the URL as a pronunciation.
+export function practiceExample(entry: DictEntry | null, form: string | null, number: string | null) {
+  if (!entry || (!form && !number)) return;
+  const examples = entry.examples.filter(ex => fitsStudyExample(entry.word, ex.en));
+  const variant = caseExample(entry.id, form);
+  const ex = variant ? examples.find(item => item.en === variant.en)
+    : number && /^[1-9]\d*$/.test(number) ? examples[Number(number) - 1] : undefined;
+  if (!ex?.zh || !contextSense(entry.id, ex.en, ex.id)?.phonetic) return;
+  return dictEntryToWordItem({ ...entry, examples: [ex] });
 }
 
 export function officialBookReadyMessage(bookId: string): string {

@@ -5,9 +5,9 @@ import { auditContextSenses } from "../scripts/audit-context-senses.mts";
 import { contextSense, fitsStudyExample, studyExamples } from "../lib/context-senses.ts";
 import { lookupExactToken, searchDictionary, type DictionaryShardLoader } from "../lib/dictionary-search.ts";
 import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
-import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry, type DictEntry } from "../lib/question-builder.ts";
+import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry, practiceExample, type DictEntry } from "../lib/question-builder.ts";
 import { maskWordInSentence } from "../lib/study-modes.ts";
-import { displayPhonetic } from "../lib/learner-gloss.ts";
+import { displayPhonetic, wordHref } from "../lib/learner-gloss.ts";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL("../public/" + path, import.meta.url), "utf8"));
 const entry = (id: string): DictEntry => read("dict/entries/" + entryShardOf(id) + ".json")[id];
@@ -16,27 +16,93 @@ const loader: DictionaryShardLoader = {
   loadZhBucket: async bucket => read("dict/zh/" + bucket + ".json"),
 };
 
+test("独立变形词的四条例句各自选音，查词保留所有读音，默认练习使用首例", () => {
+  for (const word of [
+    "leading", "closer", "wound", "bowed", "bowing", "rows", "rowing", "contents", "subjects",
+    "records", "imports", "contracts", "contracting", "used", "tearing", "does", "could", "led", "reading",
+  ]) {
+    const id = "dict-" + word;
+    const detail = learnerEntry(entry(id));
+    const card = dictEntryToWordItem(detail);
+    assert.equal(detail.examples.length, 4, id);
+    const readings = detail.examples.map(({ en, zh, id: source }, i) => {
+      const sense = contextSense(id, en, source);
+      assert.ok(sense?.phonetic && zh, en);
+      assert.deepEqual(contextSense(id, en), sense, en);
+      const selected = practiceExample(detail, null, String(i + 1));
+      assert.equal(selected?.context, en);
+      assert.equal(selected?.contextZh, zh);
+      assert.equal(selected?.tatoebaId, source);
+      assert.equal(selected?.phonetic, sense.phonetic);
+      assert.equal(selected?.choices[selected.answerIndex], sense.meaning);
+      if (i === 0) {
+        assert.equal(card.phonetic, sense.phonetic);
+        assert.equal(card.meaning, sense.meaning);
+        assert.equal(card.context, en);
+      }
+      return sense.phonetic;
+    });
+    assert.deepEqual(new Set(readings), new Set(detail.phonetic.split(" 或 ")), id);
+    assert.ok(new Set(readings).size > 1);
+  }
+});
+
+test("大小写不同的独立释义可从查词进入练习，同时沿用原有词条和答题位置", async () => {
+  for (const [spelling, query, phonetic, index] of [
+    ["LED", "发光二极管", "/ˌeliːˈdiː/", 2], ["Reading", "雷丁", "/ˈredɪŋ/", 3],
+  ] as const) {
+    const id = "dict-" + spelling.toLowerCase();
+    const detail = learnerEntry(entry(id));
+    const card = dictEntryToWordItem(detail);
+    const alt = practiceExample(detail, spelling, null)!;
+    assert.equal(alt.id, id);
+    assert.equal(alt.answerIndex, card.answerIndex);
+    assert.equal(alt.choices[alt.answerIndex], alt.meaning);
+    assert.equal(new Set(alt.choices).size, 4);
+    assert.equal(alt.context, detail.examples[index].en);
+    assert.equal(alt.tatoebaId, undefined);
+    assert.equal(alt.phonetic, phonetic);
+    assert.equal(alt.word, spelling);
+    assert.equal(practiceExample(detail, "arbitrary", null), undefined);
+    assert.equal(practiceExample(detail, null, "99"), undefined);
+    assert.deepEqual(practiceExample(detail, null, String(index + 1)), alt);
+    assert.equal(wordHref("study", id, alt.word), "/study/" + id + "?form=" + spelling);
+    assert.equal(wordHref("words", id, card.word), "/words/" + id);
+    for (const hit of [await lookupExactToken(spelling, loader), (await searchDictionary(query, loader)).find(h => h.id === id)]) {
+      assert.equal(hit?.word, spelling);
+      assert.equal(hit?.phonetic, phonetic);
+      assert.equal(hit?.shortZh, alt.meaning);
+    }
+  }
+  const lower = await lookupExactToken("led", loader);
+  assert.equal(lower?.phonetic, "/led/");
+  assert.doesNotMatch(lower!.shortZh, /二极管/);
+});
+
 test("八册题面、首轮语境、语料出处和词典练习逐项对照，精简后 Polish 仍在高考和四级", () => {
   const report = auditContextSenses();
   assert.equal(report.slots, 38_846);
   assert.equal(report.uniqueWords, 14_936);
-  assert.equal(report.originalExamples, 1_451);
+  assert.equal(report.originalExamples, 1_452);
   assert.equal(report.wordsWithoutExamples, 0);
   assert.equal(report.firstHundredWords, 760);
   assert.equal(report.firstTwoHundredWords, 1428);
   assert.equal(report.firstThreeHundredWords, 2035);
   assert.equal(report.firstFourHundredWords, 2580);
   assert.equal(report.firstFiveHundredWords, 3046);
-  assert.equal(report.openingWords, 580);
-  assert.equal(report.contrastExamples, 30);
+  assert.equal(report.firstSixHundredWords, 3463);
+  assert.equal(report.openingWords, 685);
+  assert.equal(report.contrastExamples, 49);
+  assert.equal(report.dictionaryOnlyWords, 65);
+  assert.ok(report.practiceAlternatives >= 234);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 963);
-  assert.ok(report.annotatedBookWords >= report.firstFiveHundredWords);
-  assert.ok(report.translatedWords >= 9170);
+  assert.ok(report.companionExamples >= 1177);
+  assert.ok(report.annotatedBookWords >= report.firstSixHundredWords);
+  assert.ok(report.translatedWords >= 9296);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),

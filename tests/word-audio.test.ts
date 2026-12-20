@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { localEnglish, matchesAccent, selectVoice, speakLocal, type PlaybackState } from "../lib/word-audio.ts";
+import { localEnglish, localWordText, matchesAccent, playWordWithFallback, selectVoice, speakLocal, type PlaybackState } from "../lib/word-audio.ts";
 
 function voice(name: string, lang: string, localService = true, preferred = false): SpeechSynthesisVoice {
   return { name, lang, voiceURI: name, localService, default: preferred };
@@ -39,6 +39,46 @@ function fakeEngine() {
   Object.assign(globalThis, { window: { speechSynthesis: engine }, SpeechSynthesisUtterance: Utterance });
   return { engine, spoken };
 }
+
+test("local homophones require a reviewed dictionary word and its exact current IPA", () => {
+  const past = { id: "dict-read", phonetic: "/red/" };
+  const wound = { id: "dict-wound", phonetic: "/waʊnd/" };
+  assert.equal(localWordText("read", past), "red");
+  assert.equal(localWordText("read", { ...past, phonetic: "/riːd/" }), "reed");
+  assert.equal(localWordText("read", { ...past, phonetic: "/red/ 或 /riːd/" }), "read");
+  assert.equal(localWordText("read", { ...past, id: "custom-read" }), "read");
+  assert.equal(localWordText("Read a book.", past), "Read a book.");
+  assert.equal(localWordText("reading", past), "reading");
+  assert.equal(localWordText("LED", { id: "dict-led", phonetic: "/ˌeliːˈdiː/" }), "L E D");
+  for (const v of [us, uk]) assert.equal(localWordText("wound", wound, v), "wownd");
+  for (const v of [undefined, remote, voice("Daniel", "en-US"), voice("Samantha", "en-US", false), voice("Other", "en-GB")]) {
+    assert.equal(localWordText("wound", wound, v), "wound");
+  }
+});
+
+test("online playback sends the original spelling and a failed request falls back to the local reading", () => {
+  const { spoken } = fakeEngine();
+  let url = "";
+  class FakeAudio {
+    constructor(src: string) { url = src; }
+    onerror?: () => void;
+    play() { this.onerror?.(); }
+    pause() {}
+    load() {}
+    removeAttribute() {}
+  }
+  const original = Object.getOwnPropertyDescriptor(globalThis, "Audio");
+  Object.assign(globalThis, { Audio: FakeAudio });
+  try {
+    const stop = playWordWithFallback("read", "en-GB", 1, uk, "online", () => {}, { id: "dict-read", phonetic: "/red/" });
+    assert.equal(new URL(url).searchParams.get("audio"), "read");
+    assert.equal(spoken[0].text, "red");
+    stop();
+  } finally {
+    if (original) Object.defineProperty(globalThis, "Audio", original);
+    else Reflect.deleteProperty(globalThis, "Audio");
+  }
+});
 
 test("new playback cancels the last request once and ignores stale events and cleanup", () => {
   const { engine, spoken } = fakeEngine();

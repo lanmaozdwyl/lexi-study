@@ -80,7 +80,7 @@ try {
     localStorage.setItem("lexi-study-exercise-mode-v1", "cloze");
     localStorage.setItem("lexi-auto-speak-v1", "1");
   });
-  for (const word of ["self-image", "mm", "medium-sized"]) {
+  for (const word of ["self-image", "medium-sized"]) {
     await open(word);
     await options.nth(3).waitFor();
     assert.equal(await button("学习设置").innerText(), "看中选英");
@@ -95,15 +95,22 @@ try {
     await page.locator("dialog[open]").waitFor({ state: "hidden" });
     await options.filter({ hasText: word }).first().tap();
     await page.locator(".feedback-good").waitFor();
-    if (word === "mm") assert.match(await page.locator(".sentence-box").innerText(), /10mm/);
     assert.equal(await savedMode(), "cloze");
   }
-  for (const word of ["international", "sitting-room", "three-dimensional", "uptodate"]) {
+  // mm now appears as a stand-alone unit symbol in the reviewed sentence.
+  for (const word of ["international", "sitting-room", "three-dimensional", "uptodate", "mm"]) {
     await open(word);
     await page.getByRole("img", { name: "填空处" }).first().waitFor();
     assert.equal(await button("学习设置").innerText(), "例句填空");
     const target = word === "uptodate" ? "up to date" : word;
-    assert.ok(!(await page.locator(".cloze-sentence").innerText()).toLowerCase().includes(target));
+    const prompt = await page.locator(".cloze-sentence").innerText();
+    assert.ok(!prompt.toLowerCase().includes(target));
+    if (word === "mm") {
+      assert.match(prompt, /the symbol/);
+      await options.getByText("mm", { exact: true }).tap();
+      await page.locator(".feedback-good").waitFor();
+      assert.match(await page.locator(".sentence-box").innerText(), /the symbol mm stands for millimetre/);
+    }
   }
 
   await page.evaluate(() => {

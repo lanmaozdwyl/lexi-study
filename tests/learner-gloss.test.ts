@@ -53,7 +53,10 @@ test("词书和详情共用释义。全部词条有词性，选择题选项唯�
     }
   }
   assert.equal(ids.size,14936);
-  for (const id of Object.keys(guides)) assert.ok(ids.has(id),id);
+  for (const [id, guide] of Object.entries(guides)) {
+    assert.ok(entries[id], id);
+    assert.equal(ids.has(id), !("dictionaryOnly" in guide && guide.dictionaryOnly), id);
+  }
 });
 
 test("双语搭配与底层检索元数据一致，中文搜新义不会继续召回已纠正的旧义",async () => {

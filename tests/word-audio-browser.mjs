@@ -45,12 +45,15 @@ async function fit(page, name, widths = [320, 390, 1280]) {
 async function nativeSpeech(browser) {
   const context = await isolated(browser);
   const page = await context.newPage();
-  await page.goto("/wordbooks/cet4");
+  // The former built-in cet4/allocate demo is now a dictionary entry in
+  // the official high-school book. Search it by name regardless of order.
+  await page.goto("/wordbooks/official-gk");
+  await page.getByLabel("搜索本书词条").fill("allocate");
   await link(page, "单词详情").first().tap();
-  await page.waitForURL("**/words/allocate?from=cet4");
+  await page.waitForURL("**/words/dict-allocate?from=official-gk");
   await heading(page, "allocate").waitFor();
-  assert.equal(new URL(page.url()).pathname, "/words/allocate");
-  assert.equal(await link(page, "返回《大学英语四级》").getAttribute("href"), "/wordbooks/cet4");
+  assert.equal(new URL(page.url()).pathname, "/words/dict-allocate");
+  assert.equal(await link(page, "返回《高考核心词》").getAttribute("href"), "/wordbooks/official-gk");
   const local = await page.evaluate(async () => {
     if (!window.speechSynthesis) return [];
     for (let attempt = 0; attempt < 15; attempt++) {
@@ -91,19 +94,22 @@ async function nativeSpeech(browser) {
     await page.getByText("拼写正确", { exact: true }).waitFor();
     assert.equal(await guestProgress(page), before);
     await button(page, "返回单词详情").click();
-    await link(page, "返回《大学英语四级》").waitFor();
+    await link(page, "返回《高考核心词》").waitFor();
     assert.equal(await speed(page).inputValue(), "1.2");
     console.log("Native sentence, stop, dictation and unchanged guest progress passed.");
   }
   await link(page, "单词练习").click();
-  await page.waitForURL("**/study/allocate");
-  await page.locator(".answer-option:visible").first().click();
-  await page.goto("/words/allocate?from=cet4");
+  await page.waitForURL("**/study/dict-allocate");
+  await page.locator(".answer-option:visible").filter({ hasNotText: /分配/ }).first().click();
+  await page.locator(".answer-wrong").waitFor();
+  await page.goto("/words/dict-allocate?from=official-gk");
   await page.getByText(/已练习 1 次，答对 0 次/).waitFor();
   await page.getByText("待巩固", { exact: true }).waitFor();
-  await link(page, "返回《大学英语四级》").click();
-  await heading(page, "大学英语四级").waitFor();
+  await link(page, "返回《高考核心词》").click();
+  await heading(page, "高考核心词").waitFor();
   await page.goto("/words/unknown");
+  await heading(page, "这一页暂时找不到了。").waitFor();
+  await page.goto("/words/custom-" + "0".repeat(64) + "-w1");
   await heading(page, "这个词条暂时不可用").waitFor();
   await context.close();
 }
@@ -113,7 +119,7 @@ async function disabledSpeech() {
   try {
     const context = await isolated(browser);
     const page = await context.newPage();
-    await page.goto("/words/allocate");
+    await page.goto("/words/dict-allocate?from=official-gk");
     assert.equal(await page.evaluate(() => typeof speechSynthesis), "undefined");
     await page.getByText(/浏览器不支持语音朗读/).waitFor();
     assert.ok(await button(page, "朗读单词").isDisabled());
@@ -160,7 +166,7 @@ const finish = page => page.evaluate(() => speechSynthesis.current.onend());
 async function controlledSpeech(browser) {
   const context = await isolated(browser, true);
   const page = await context.newPage();
-  await page.goto("/words/allocate");
+  await page.goto("/words/dict-allocate?from=official-gk");
   await page.getByText(/未找到本机英语语音/).waitFor();
   await languages(page, "zh-CN", "en-US-remote");
   await button(page, "重新检测").click();
@@ -181,7 +187,7 @@ async function controlledSpeech(browser) {
   const calls = await played(page);
   assert.equal(calls.length, 3);
   assert.deepEqual(calls[0], ["allocate", "en-GB", 0.8]);
-  assert.equal(calls[1][0], await page.locator("blockquote:visible").innerText());
+  assert.equal(calls[1][0], await page.locator("blockquote:visible p[lang=en]").innerText());
   assert.deepEqual(calls[2], calls[1]);
   assert.equal(await page.evaluate(() => speechSynthesis.cancels), 2);
   await button(page, "停止").tap();
@@ -191,11 +197,11 @@ async function controlledSpeech(browser) {
   await page.evaluate(() => speechSynthesis.current.onerror());
   await page.getByText(/朗读失败/).waitFor();
   await button(page, "朗读单词").tap();
-  await link(page, "返回《日常核心》").tap();
-  await heading(page, "日常核心").waitFor();
+  await link(page, "返回《高考核心词》").tap();
+  await heading(page, "高考核心词").waitFor();
   assert.equal(await page.evaluate(() => speechSynthesis.current), null);
   await page.goBack();
-  await page.waitForURL("**/words/allocate");
+  await page.waitForURL("**/words/dict-allocate?from=official-gk");
   await link(page, "听音默写").waitFor();
   assert.equal((await played(page)).length, 5);
   await fit(page, "detail");
@@ -203,7 +209,7 @@ async function controlledSpeech(browser) {
   await heading(page, "听音默写").waitFor();
   assert.ok(await input(page).isDisabled());
   assert.doesNotMatch(page.url(), /allocate/);
-  assert.doesNotMatch(await page.locator("main").innerText(), /allocate|图书馆/);
+  assert.doesNotMatch(await page.locator("main").innerText(), /allocate|分配|committee of experts/);
   assert.equal(await button(page, "朗读例句").count(), 0);
   await button(page, "朗读单词").tap();
   await button(page, "停止").tap();
@@ -224,7 +230,7 @@ async function controlledSpeech(browser) {
   assert.equal(await page.evaluate(() => speechSynthesis.current), null);
   assert.equal(await input(page).inputValue(), "");
   assert.ok(await input(page).isDisabled());
-  assert.doesNotMatch(await page.locator("main").innerText(), /allocate|图书馆/);
+  assert.doesNotMatch(await page.locator("main").innerText(), /allocate|分配|committee of experts/);
   await button(page, "朗读单词").press("Space");
   await finish(page);
   await input(page).fill("Allocate");
@@ -235,8 +241,8 @@ async function controlledSpeech(browser) {
   await heading(page, "听音默写").waitFor();
   assert.equal(await input(page).inputValue(), "");
   assert.ok(await input(page).isDisabled());
-  assert.doesNotMatch(await page.locator("main").innerText(), /allocate|图书馆/);
-  await page.goto("/words/listen/cet4?item=999");
+  assert.doesNotMatch(await page.locator("main").innerText(), /allocate|分配|committee of experts/);
+  await page.goto("/words/listen/official-gk?item=99999");
   await heading(page, "这个词条暂时不可用").waitFor();
   await context.close();
   console.log("Simulated late/local/missing voices, rapid replay, stale events, errors, exit, touch and keyboard passed.");

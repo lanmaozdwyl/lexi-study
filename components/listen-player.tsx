@@ -54,6 +54,7 @@ import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import {
   localEnglish,
   playWordWithFallback,
+  type WordReading,
   readAudioSource,
   saveAudioSource,
   selectVoice,
@@ -382,6 +383,7 @@ function ListenPlayerClient() {
       curSettings: ListenSettings,
       isWord: boolean,
       token: number,
+      reading?: WordReading,
     ): Promise<"ok" | "stopped" | "no-voice" | "error"> => {
       if (playbackTokenRef.current !== token) return Promise.resolve("stopped");
       const clean = text.trim();
@@ -438,6 +440,7 @@ function ListenPlayerClient() {
               }
             }
           },
+          reading,
         );
 
         cancel = () => {
@@ -617,7 +620,7 @@ function ListenPlayerClient() {
             setActiveStep(step);
 
             if (step === "word") {
-              const res = await playEnglishStep(word.word, settingsRef.current, true, token);
+              const res = await playEnglishStep(word.word, settingsRef.current, true, token, word);
               if (playbackTokenRef.current !== token || res === "stopped") return;
               if (res === "no-voice") {
                 setPlaybackNotice("未检测到本机英语语音，可切换为「在线人声」或安装系统语音后重试。");

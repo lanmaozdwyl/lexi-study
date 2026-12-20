@@ -1,5 +1,5 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
-import { displayHeadword, displayPhonetic, learnerGuide, guidedChineseMatches, polishReadings } from "./learner-gloss.ts";
+import { caseExample, displayHeadword, displayPhonetic, learnerGuide, guidedChineseMatches, ledVerb, polishReadings } from "./learner-gloss.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
 import type { WordItem } from "./study-data.ts";
 
@@ -173,6 +173,14 @@ function rowToHit(
 }
 
 function withSpelling(hit: DictionaryHit, query: string): DictionaryHit {
+  if (hit.id === "dict-led" || hit.id === "dict-reading") {
+    const spelling = hit.matchType === "zh"
+      ? (/二极管/.test(query) ? "LED" : /雷丁/.test(query) ? "Reading" : "")
+      : query.trim().replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, "");
+    const variant = caseExample(hit.id, spelling);
+    if (variant) return { ...hit, word: variant.word, phonetic: variant.phonetic, shortZh: variant.meaning };
+    if (hit.id === "dict-led") return { ...hit, shortZh: ledVerb.meaning, phonetic: ledVerb.phonetic };
+  }
   if (hit.id !== "dict-polish") return {
     ...hit, word: displayHeadword(hit.id, hit.word), phonetic: displayPhonetic(hit.id, hit.phonetic),
   };

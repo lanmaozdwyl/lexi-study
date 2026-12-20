@@ -1,7 +1,8 @@
 import type { CompanionContext } from "./companion-personas.ts";
 import verbSenses from "../content/companion-verb-senses.json" with { type: "json" };
-import { contextSense, fitsStudyExample, polishReadings } from "./context-senses.ts";
+import { contextSense, fitsStudyExample, polishReadings, sameReading } from "./context-senses.ts";
 import type { DictEntry, DictExample } from "./question-builder.ts";
+import { caseExample, ledVerb } from "./learner-gloss.ts";
 
 type Sense = {
   meaning: string;
@@ -18,6 +19,9 @@ const reviewedVerbs = new Map(verbSenses.map(sense => [sense.id, sense]));
 // is not reliable evidence for either reading.
 function formSense(entry: DictEntry, token: string): Sense | undefined {
   const form = token.toLowerCase();
+  if (entry.id === "dict-led" && token !== "LED") return {
+    ...ledVerb, phrases: [ledVerb.collocation], example: text => /\bled\b/.test(text),
+  };
   const forms = entry.forms.filter(([, word]) => word.toLowerCase() === form);
   const verb = form !== entry.word.toLowerCase() && forms.length > 0 &&
     forms.every(([kind]) => /^(过去式|过去分词|第三人称单数|现在分词)$/.test(kind));
@@ -80,14 +84,15 @@ function formSense(entry: DictEntry, token: string): Sense | undefined {
 }
 
 export function companionEntry(entry: DictEntry, token: string, context?: CompanionContext) {
-  const active = context?.wordId === entry.id ? context.context?.trim() : undefined;
+  const sentence = context?.wordId === entry.id ? context.context?.trim() : undefined;
+  const active = sentence || caseExample(entry.id, token)?.en;
   const reviewed = active ? contextSense(entry.id, active) : undefined;
   const form = formSense(entry, reviewed?.word ?? token);
   const word = reviewed?.word ?? (token === "Polish" || token === "RAID" ? token : entry.word);
   const matches = (en: string) => {
     if (!fitsStudyExample(word, en)) return false;
     if (word === "RAID") return /\bRAID\b/.test(en);
-    if (reviewed) return contextSense(entry.id, en)?.meaning === reviewed.meaning;
+    if (reviewed) return sameReading(reviewed, contextSense(entry.id, en));
     if (form?.example) return form.example(en);
     return true;
   };
