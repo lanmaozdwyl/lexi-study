@@ -62,8 +62,8 @@ test("auto easy-word pruning removes lower-tier elementary words on IELTS and GR
 
   const ieltsResult = filterAndOrderDeckWords(ielts, "official-ielts", DEFAULT_STUDY_DECK_SETTINGS, membership);
   assert.equal(ieltsResult.effectiveFloor, "official-gk");
-  assert.equal(ieltsResult.words.length, 3309);
-  assert.equal(ieltsResult.filteredByFloorCount, 5040 - 3309);
+  assert.equal(ieltsResult.words.length, 3334);
+  assert.equal(ieltsResult.filteredByFloorCount, 5040 - 3334);
   const ieltsWordSet = new Set(ieltsResult.words.map((w) => w.word));
   for (const basic of ["on", "say", "go", "all", "get", "one", "time"]) {
     assert.equal(ieltsWordSet.has(basic), false, `expected basic word "${basic}" stripped from IELTS`);
@@ -71,7 +71,7 @@ test("auto easy-word pruning removes lower-tier elementary words on IELTS and GR
 
   const greResult = filterAndOrderDeckWords(gre, "official-gre", DEFAULT_STUDY_DECK_SETTINGS, membership);
   assert.equal(greResult.effectiveFloor, "official-cet4");
-  assert.equal(greResult.words.length, 6356);
+  assert.equal(greResult.words.length, 6368);
   const greWordSet = new Set(greResult.words.map((w) => w.word));
   for (const basic of ["want", "school", "group", "issue", "meet", "low"]) {
     assert.equal(greWordSet.has(basic), false, `expected basic word "${basic}" stripped from GRE`);
@@ -93,8 +93,8 @@ test("auto easy-word pruning removes lower-tier elementary words on IELTS and GR
 
   const summary = summarizeBookWithDeck("official-ielts", ielts.length, DEFAULT_STUDY_DECK_SETTINGS, membership);
   assert.equal(summary.total, 5040);
-  assert.equal(summary.effective, 3309);
-  assert.equal(summary.skippedEasy, 1731);
+  assert.equal(summary.effective, 3334);
+  assert.equal(summary.skippedEasy, 1706);
   assert.equal(summary.manuallyExcluded, 0);
 });
 

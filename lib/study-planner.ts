@@ -1,4 +1,5 @@
 import type { BookMembership } from "./book-coverage.ts";
+import { practiceCard } from "./advanced-senses.ts";
 import { officialBookMeta } from "./official-catalog.ts";
 import { catalogBookWords, catalogWords } from "./study-catalog.ts";
 import { filterAndOrderDeckWords, selectDeckIds, type StudyDeckSettings } from "./study-deck.ts";
@@ -142,6 +143,16 @@ export function freshWordCount(progress: StudyProgress, deck?: QueueDeckOption) 
 }
 
 export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string, deck?: QueueDeckOption) {
+  const queue = selectQueue(progress, mode, now, day, deck);
+  // A cross-book review can contain words outside the selected syllabus.
+  const active = mode === "review-all" || mode === "mistakes"
+    ? new Set(deck?.membership?.byBook.get(progress.activeWordbook)
+      ?? catalogBookWords(progress.activeWordbook, progress).map(word => word.id))
+    : undefined;
+  return queue.map(word => active && !active.has(word.id) ? word : practiceCard(word, progress.activeWordbook));
+}
+
+function selectQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string, deck?: QueueDeckOption) {
   const plan = progress.studyPlan ?? defaultPlan;
   if (mode === "mistakes") return mistakeWords(progress, deck);
   const due = mode === "extra" ? [] : dueWords(progress, now, mode === "review-all", plan.strategy, deck)

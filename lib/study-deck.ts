@@ -1,3 +1,4 @@
+import { hasAdvancedSense } from "./advanced-senses.ts";
 import type { BookMembership } from "./book-coverage.ts";
 import {
   OFFICIAL_TIER_ORDER,
@@ -231,6 +232,12 @@ export function classifyWordDifficultyBand(
     const bookBit = (OFFICIAL_TIER_ORDER as readonly string[]).indexOf(bookId);
     const minBit = lowestTierIndex(mask);
     if (minBit >= 0 && minBit < bookBit) {
+      // Promote only cards that would normally disappear below this book's
+      // automatic floor. Keep the reviewed opening sequence for all others.
+      if (hasAdvancedSense(wordId, bookId)) {
+        const floor = officialBookMeta(bookId)?.defaultSkipFloor ?? null;
+        if (mask & lowerTierMaskFor(floor)) return 2;
+      }
       return pos < 0.55 ? 1 : 2;
     }
     return pos < 0.28 ? 1 : pos < 0.68 ? 2 : 3;
@@ -250,19 +257,21 @@ function selectDeck<T>(
   let effectiveFloor = settings && membership ? resolveEffectiveSkipFloor(bookId, settings.skipFloor) : null;
   const mask = effectiveFloor ? lowerTierMaskFor(effectiveFloor) : 0;
   let manuallyExcluded = 0;
-  let hasAdvancedWords = false;
+  let hasWordsAboveFloor = false;
   const kept: T[] = [];
   for (const entry of entries) {
     const id = idOf(entry);
     const easy = mask !== 0 && ((membership?.words.get(id)?.mask ?? 0) & mask) !== 0;
-    if (!easy) hasAdvancedWords = true;
+    if (!easy) hasWordsAboveFloor = true;
     if (excluded.has(id)) manuallyExcluded++;
-    else if (!easy) kept.push(entry);
+    else if (!easy || (settings?.skipFloor === "auto" && hasAdvancedSense(id, bookId))) kept.push(entry);
   }
   // Fall back only when the floor alone would empty the book. Manually removing
   // the last advanced word must not silently reintroduce all the easy words.
-  if (effectiveFloor && !hasAdvancedWords) {
+  if (effectiveFloor && !hasWordsAboveFloor) {
     effectiveFloor = null;
+    // A reviewed exception alone must not disable the all-basic-book fallback.
+    kept.length = 0;
     for (const entry of entries) if (!excluded.has(idOf(entry))) kept.push(entry);
   }
   const summary: BookDeckSummary = {
@@ -282,6 +291,40 @@ export function selectDeckIds(
   membership?: BookMembership,
 ) {
   return selectDeck(ids, id => id, bookId, settings, membership);
+}
+
+type ShuffledCard<T extends WordItem> = { word: T; hash: number };
+
+function compareShuffled(a: ShuffledCard<WordItem>, b: ShuffledCard<WordItem>) {
+  // Locale-specific collation must not break ties differently on another device.
+  return a.hash - b.hash || (a.word.id < b.word.id ? -1 : a.word.id > b.word.id ? 1 : 0);
+}
+
+function tooSimilar(a: WordItem, b: WordItem) {
+  if (a.context && a.hasExample !== false && b.hasExample !== false && a.context === b.context) return true;
+  return a.word.length >= 3 && a.word.slice(0, 3).toLowerCase() === b.word.slice(0, 3).toLowerCase();
+}
+
+// A repeated sentence gives away the next question. Shared prefixes can also
+// cluster after hash sorting (e.g. contrast / contract). Only move a nearby
+// card from the same band, keeping the seed order intact elsewhere.
+function spaceSimilarCards<T extends WordItem>(ordered: T[], bands: ReadonlyMap<string, DifficultyBand>) {
+  for (let i = 1; i < ordered.length; i++) {
+    if (!tooSimilar(ordered[i - 1], ordered[i])) continue;
+    const band = bands.get(ordered[i].id);
+    for (let j = i + 1; j < ordered.length && j <= i + 8; j++) {
+      if (bands.get(ordered[j].id) !== band) break;
+      if (tooSimilar(ordered[i - 1], ordered[j])) continue;
+      [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+      break;
+    }
+    // The last two cards of a band may share a sentence. Insert their
+    // predecessor between them only when this creates no other collision.
+    if (i >= 2 && tooSimilar(ordered[i - 1], ordered[i]) && bands.get(ordered[i - 2].id) === band &&
+        !tooSimilar(ordered[i - 2], ordered[i]) && (i < 3 || !tooSimilar(ordered[i - 3], ordered[i - 1]))) {
+      [ordered[i - 2], ordered[i - 1]] = [ordered[i - 1], ordered[i - 2]];
+    }
+  }
 }
 
 export function filterAndOrderDeckWords<T extends WordItem>(
@@ -320,12 +363,12 @@ export function filterAndOrderDeckWords<T extends WordItem>(
         word: entry.word,
         hash: fnv1a32(`${settings.shuffleSeed}:${bookId}:${entry.word.id}`),
       }))
-      .sort((a, b) => a.hash - b.hash || a.word.id.localeCompare(b.word.id))
+      .sort(compareShuffled)
       .map((item) => item.word);
   } else {
-    const b1: { word: T; hash: number }[] = [];
-    const b2: { word: T; hash: number }[] = [];
-    const b3: { word: T; hash: number }[] = [];
+    const b1: ShuffledCard<T>[] = [];
+    const b2: ShuffledCard<T>[] = [];
+    const b3: ShuffledCard<T>[] = [];
     for (const entry of kept) {
       const band = bandByWordId.get(entry.word.id) ?? 2;
       const item = {
@@ -336,12 +379,11 @@ export function filterAndOrderDeckWords<T extends WordItem>(
       else if (band === 2) b2.push(item);
       else b3.push(item);
     }
-    const cmp = (a: { word: T; hash: number }, b: { word: T; hash: number }) =>
-      a.hash - b.hash || a.word.id.localeCompare(b.word.id);
-    b1.sort(cmp);
-    b2.sort(cmp);
-    b3.sort(cmp);
+    b1.sort(compareShuffled);
+    b2.sort(compareShuffled);
+    b3.sort(compareShuffled);
     ordered = [...b1, ...b2, ...b3].map((item) => item.word);
+    spaceSimilarCards(ordered, bandByWordId);
   }
 
   return {

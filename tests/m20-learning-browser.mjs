@@ -75,7 +75,7 @@ try {
   await reset(2, "/app");
   const studio = main.getByRole("region", { name: "学习主看板" });
   const start = studio.locator("a.button-primary");
-  await studio.getByText("0 / 3,151 词", { exact: true }).waitFor();
+  await studio.getByText("0 / 3,157 词", { exact: true }).waitFor();
   await main.locator(".focus-word").waitFor({ state: "attached" });
   const mobile = page.getByRole("navigation", { name: "移动端导航" });
   assert.equal(await mobile.getByRole("link").count(), 5);
@@ -133,7 +133,9 @@ try {
   await go("/app");
   await button("切换词书").tap();
   await button(/雅思核心词汇/).tap();
-  await studio.getByText("0 / 3,309 词", { exact: true }).waitFor();
+  // The reviewed figurative sense of wave is retained in IELTS. Its record
+  // follows the learner across books, while movement is not on this syllabus.
+  await studio.getByText("1 / 3,334 词", { exact: true }).waitFor();
   await start.filter({ hasText: "再学 5 个新词" }).waitFor();
   assert.equal(await start.getAttribute("href"), "/study?mode=extra");
   const next = await preview(5);
@@ -176,7 +178,7 @@ try {
   }, [progressKey, deckKey]);
   const original = await read(progressKey);
   await go("/app");
-  await studio.getByText("0 / 3,150 词", { exact: true }).waitFor();
+  await studio.getByText("0 / 3,156 词", { exact: true }).waitFor();
   const due = studio.locator(".stat-card").filter({ hasText: "待复习" });
   await due.getByText("查看日历 →").waitFor();
   await go("/wordbooks");

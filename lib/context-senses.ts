@@ -1,6 +1,9 @@
 import senses from "../content/context-senses.json" with { type: "json" };
 import originals from "../content/original-examples.json" with { type: "json" };
+import corrected from "../content/corrected-examples.json" with { type: "json" };
+import translations from "../content/translated-examples.json" with { type: "json" };
 import replacements from "../content/study-examples.json" with { type: "json" };
+import { advancedExample } from "./advanced-senses.ts";
 import type { DictExample } from "./question-builder.ts";
 
 export type ContextSense = {
@@ -27,16 +30,22 @@ for (const review of senses) {
 // Authored sentences have no upstream sentence ID. Match the complete text
 // so the gloss never follows a headword into a different example.
 const authored = new Map(originals.map(row => [row.id, row]));
+const corrections = new Map(corrected.map(row => [row.id, row]));
+function writtenExample(id: string, en: string) {
+  const row = authored.get(id) ?? corrections.get(id);
+  return row?.en === en ? row : advancedExample(id, en);
+}
+
 export function isOriginalExample(id: string, en: string) {
-  return authored.get(id)?.en === en;
+  return Boolean(writtenExample(id, en));
 }
 
 // A note belongs to an example, never to every use of the dictionary headword.
 // Callers with plain text (for example the companion) still need the exact,
 // case-sensitive phrase on word boundaries.
 export function contextSense(id: string, context: string, exampleId?: number): ContextSense | undefined {
-  const original = !exampleId && authored.get(id);
-  if (original && original.en === context) return original;
+  const original = writtenExample(id, context);
+  if (original) return exampleId ? undefined : original;
   return byId.get(id)?.find(({ cue, exampleId: source }) => {
     if (exampleId && source !== exampleId) return false;
     const start = context.indexOf(cue);
@@ -58,13 +67,26 @@ export function fitsStudyExample(word: string, example: string): boolean {
 // The small replacement set reuses another attributed example already in
 // this word's local dictionary. Never override a later upstream correction.
 const preferred = new Map(replacements.map(row => [row.id, row]));
+const translated = new Map(translations.map(row => [row.id, row]));
+
+// Keep the original source and never attach a translation to changed English
+// or overwrite a future upstream correction.
+function translate(example: DictExample): DictExample {
+  const match = example.id && translated.get(example.id);
+  if (!match || example.en !== match.en || (example.zh?.trim() && example.zh !== match.replacesZh)) return example;
+  return { ...example, zh: match.zh };
+}
+
 export function studyExample(id: string, example: DictExample): DictExample {
+  if (!id.startsWith("dict-")) return example;
   if (!example.id && !example.en.trim()) {
     const original = authored.get(id);
     if (original) return { en: original.en, zh: original.zh };
   }
+  const fix = corrections.get(id);
+  if (fix && example.id === fix.replaces && example.en === fix.replacesEn) return { en: fix.en, zh: fix.zh };
   const row = preferred.get(id);
-  return row && row.replaces === example.id ? row.example : example;
+  return translate(row && row.replaces === example.id ? row.example : example);
 }
 
 export function studyExamples(id: string, examples: DictExample[]): DictExample[] {
@@ -73,7 +95,18 @@ export function studyExamples(id: string, examples: DictExample[]): DictExample[
     const original = studyExample(id, { en: "" });
     return original.en ? [original] : examples;
   }
+  if (!id.startsWith("dict-")) return examples;
   const best = studyExample(id, first);
-  if (best === first) return examples;
-  return [best, ...examples.slice(1).filter(ex => best.id ? ex.id !== best.id : ex.en !== best.en)];
+  const result = [best];
+  let changed = best !== first;
+  for (const ex of examples.slice(1)) {
+    if (best.id ? ex.id === best.id : ex.en === best.en) {
+      changed = true;
+      continue;
+    }
+    const next = translate(ex);
+    if (next !== ex) changed = true;
+    result.push(next);
+  }
+  return changed ? result : examples;
 }

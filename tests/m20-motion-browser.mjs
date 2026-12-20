@@ -137,7 +137,7 @@ async function run(reducedMotion) {
     await switcher.click();
     assert.equal(await drawer.getByRole("textbox").inputValue(), "");
     const ielts = drawer.getByRole("button", { name: /雅思核心词汇/ });
-    await ielts.getByText(/精简后 3,309 词/).waitFor();
+    await ielts.getByText(/精简后 3,334 词/).waitFor();
     await page.evaluate(() => { window.motionStarts = []; });
     await ielts.click();
     await drawer.waitFor({ state: "hidden" });

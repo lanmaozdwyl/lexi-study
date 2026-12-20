@@ -3,9 +3,15 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import reviews from "../content/context-senses.json" with { type: "json" };
 import originals from "../content/original-examples.json" with { type: "json" };
+import corrections from "../content/corrected-examples.json" with { type: "json" };
+import translations from "../content/translated-examples.json" with { type: "json" };
+import variants from "../content/advanced-examples.json" with { type: "json" };
+import prompts from "../content/companion-supplements.json" with { type: "json" };
 import replacements from "../content/study-examples.json" with { type: "json" };
+import { practiceCard, reviewedAdvancedExamples } from "../lib/advanced-senses.ts";
+import { maskWordInSentence, studyCue } from "../lib/study-modes.ts";
 import { parseBookMembership } from "../lib/book-coverage.ts";
-import { contextSense, fitsStudyExample } from "../lib/context-senses.ts";
+import { contextSense, fitsStudyExample, isOriginalExample } from "../lib/context-senses.ts";
 import { posLabel } from "../lib/learner-gloss.ts";
 import { OFFICIAL_BOOKS, entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
 import {
@@ -13,12 +19,13 @@ import {
   type DictEntry, type OfficialBookPayload, type OfficialWordItem,
 } from "../lib/question-builder.ts";
 import { DEFAULT_STUDY_DECK_SETTINGS, filterAndOrderDeckWords } from "../lib/study-deck.ts";
+import type { WordItem } from "../lib/study-data.ts";
 
 function load<T>(file: string): T {
   return JSON.parse(readFileSync(new URL("../public/" + file, import.meta.url), "utf8"));
 }
 
-function checkChoices(card: OfficialWordItem) {
+function checkChoices(card: WordItem) {
   assert.equal(card.choices.length, 4, card.id);
   assert.equal(card.answerIndex, officialAnswerIndex(card.id), card.id);
   assert.equal(card.choices[card.answerIndex], card.meaning, card.id);
@@ -80,6 +87,10 @@ export function auditContextSenses() {
   }
 
   const direct = new Map<string, OfficialWordItem>();
+  const firstHundred = new Set<string>();
+  const opening = new Set<string>();
+  const translated = new Set<string>();
+  const advancedCards = new Map<string, WordItem>();
   const byId = new Map(originals.map(row => [row.id, row]));
   const used = new Set<string>();
   assert.equal(byId.size, originals.length, "重复的词舟例句词条");
@@ -111,6 +122,7 @@ export function auditContextSenses() {
       if (!detail) {
         detail = dictEntryToWordItem(learnerEntry(entry(key)));
         checkChoices(detail);
+        assert.ok(!maskWordInSentence(detail.meaning, detail.word).matched, key + " 拼写提示包含答案");
         direct.set(key, detail);
       }
       for (const field of ["word", "partOfSpeech", "phonetic", "meaning", "tatoebaId", "hasExample", "contextZh"] as const) {
@@ -122,6 +134,7 @@ export function auditContextSenses() {
         continue;
       }
       assert.equal(card.context, detail.context, key);
+      if (card.contextZh?.trim()) translated.add(key);
       assert.ok(fitsStudyExample(card.word, card.context), key);
       const sense = contextSense(key, card.context, card.tatoebaId);
       if (sense) {
@@ -138,8 +151,23 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    for (const card of ordered.slice(0, 15)) {
-      assert.ok(contextSense(card.id, card.context, card.tatoebaId), id + " 首轮缺少语境标注 " + card.id);
+    for (const [index, card] of ordered.slice(0, 100).entries()) {
+      assert.ok(card.contextZh?.trim(), id + " 前百词缺少译文 " + card.id);
+      assert.ok(studyCue(card).cloze, id + " 前百词无法挖空 " + card.id);
+      assert.ok(contextSense(card.id, card.context, card.tatoebaId), id + " 前百词缺少语境标注 " + card.id);
+      firstHundred.add(card.id);
+      if (index < 15) opening.add(card.id);
+    }
+    if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
+    for (const card of ordered) {
+      const task = practiceCard(card, id);
+      if (task === card) continue;
+      checkChoices(task);
+      assert.equal(task.id, card.id);
+      assert.ok(!task.tatoebaId && isOriginalExample(task.id, task.context), task.id);
+      assert.ok(studyCue(task).cloze && task.contextZh, task.id);
+      assert.equal(contextSense(task.id, task.context)?.meaning, task.meaning);
+      advancedCards.set(task.id, task);
     }
     const polish = (words: OfficialWordItem[]) => words.findIndex(card => card.id === "dict-polish") + 1 || null;
     return { id, slots: cards.length, originalSlots, annotatedSlots, retained: ordered.length,
@@ -147,7 +175,44 @@ export function auditContextSenses() {
   });
 
   assert.equal(used.size, byId.size, "有词舟例句未被词书使用");
+  assert.equal(advancedCards.size, variants.length);
+  for (const [id, source] of reviewedAdvancedExamples) {
+    const card = direct.get(id);
+    assert.ok(card && card.tatoebaId === source && contextSense(id, card.context, source), "复核自动过滤特例 " + id);
+  }
+  for (const row of corrections) {
+    const first = entry(row.id).examples[0];
+    assert.equal(first?.id, row.replaces, row.id);
+    assert.equal(first?.en, row.replacesEn, row.id);
+    assert.equal(direct.get(row.id)?.context, row.en, row.id);
+    assert.equal(direct.get(row.id)?.contextZh, row.zh, row.id);
+    assert.ok(studyCue({ word: row.word, context: row.en }).cloze, row.id);
+  }
+  const bySource = new Map([...direct.values()].map(card => [card.tatoebaId, card]));
+  assert.equal(new Set(translations.map(row => row.id)).size, translations.length);
+  for (const row of translations) {
+    const card = bySource.get(row.id);
+    assert.equal(card?.context, row.en, String(row.id));
+    assert.equal(card?.contextZh, row.zh, String(row.id));
+  }
+  const expected = new Set([...opening, ...advancedCards.keys()]);
+  assert.equal(prompts.length, expected.size);
+  for (const row of prompts) {
+    const card = advancedCards.get(row.wordId) ?? direct.get(row.wordId);
+    assert.ok(card && expected.delete(row.wordId) && card.context === row.context, row.wordId);
+    assert.ok(row.hint && !row.hint.includes(card.meaning), row.wordId);
+    const seen = new Set([card.context]);
+    assert.ok(row.examples.length, row.wordId);
+    for (const { en, zh } of row.examples) {
+      assert.ok(!seen.has(en) && zh && studyCue({ word: card.word, context: en }).cloze, row.wordId);
+      seen.add(en);
+    }
+  }
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
+    translatedWords: translated.size, missingTranslations: direct.size - translated.size,
+    firstHundredWords: firstHundred.size, openingWords: opening.size, correctedExamples: corrections.length,
+    advancedCards: advancedCards.size, companionClues: prompts.length,
+    companionExamples: prompts.reduce((n, row) => n + row.examples.length, 0),
     originalExamples: used.size, originalSlots: books.reduce((total, row) => total + row.originalSlots, 0),
     uniqueWords: direct.size, annotations: reviews.length, annotatedWords: ids.size,
     annotatedBookWords: annotated.size, annotatedSlots: books.reduce((total, row) => total + row.annotatedSlots, 0),

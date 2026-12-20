@@ -87,7 +87,7 @@ export function companionEntry(entry: DictEntry, token: string, context?: Compan
   if (active && matches(active)) {
     const index = examples.findIndex(example => example.en === active);
     if (index > 0) examples.unshift(...examples.splice(index, 1));
-    if (index < 0) examples.unshift({ en: active });
+    if (index < 0) examples.unshift({ en: active, ...(context?.contextZh ? { zh: context.contextZh } : {}) });
   }
   const candidates = form?.phrases ?? entry.collocations ?? [];
   const phrases = candidates.filter(phrase => fitsStudyExample(word, phrase) &&

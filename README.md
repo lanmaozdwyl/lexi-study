@@ -1,5 +1,7 @@
 # 词舟（LEXI STUDY）
 
+**本地开发进度 · M21.1–M21.3**　无需配置模型即可向小舟要提示，答后可追问「为什么」「再简单一点」或「再举个例子」。八册默认各前 100 个词均配有本句释义、双语例句和挖空练习。切换词书时保留学习进度，部分熟词会在进阶词书里练习新义项，如 `address` 从「地址」变为「着手处理」。详见[本地验收与联调样题](docs/parallel/integration.md#m21)。尚未发布。
+
 **本地开发进度 · 背词题卡** 例句支持点词查义和整句朗读，查词卡跟随深浅色主题。选项数字对应键盘 1–4，判题后原位标记对错，译文替换点词提示。拼写格按词长调整间距，输入框显示已输入的字母数。手机右上角「…」可查词、切换主题或进入账号，点当前题型可更换练习或查看快捷键。「深入学习」可原地换例句并保留本题未保存的笔记草稿。本轮结束后，其他专项和统计位于「更多练习与记录」。参见[题卡验收](docs/parallel/integration.md#study-ui)、[阅读与结算验收](docs/parallel/integration.md#study-review-ui)和[长词与夜间阅读验收](docs/parallel/integration.md#study-modes-ui)。
 
 **本地开发进度 · M20.1** 伴学只保留原创角色「小舟」。宽屏拖动松手后会让开题卡。点击可查句中词义，同一题收起后仍保留草稿和回复，换词或换例句时清空。打开问答后可锁定或复位。手机上学习时在题卡上方，其他页面在底栏。学习室将首次独立拼对和提示后答对分开统计，达标后可从词书直接加练。八册默认首轮的例句和选项已按语境校对，后续复核可运行 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending`。详见 [M20.1 集成验收](docs/parallel/integration.md#m201) 和[小舟交互细化](docs/parallel/integration.md#boat-followup)。尚未发布。

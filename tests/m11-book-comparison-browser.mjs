@@ -68,7 +68,7 @@ try {
   await action("重新加载跨书进度").click();
   // environmental remains in CET-6, available is automatically skipped.
   await card.getByText(/已学 1 ·/).waitFor();
-  await card.getByText("3,291 词", {exact:true}).waitFor();
+  await card.getByText("3,308 词", {exact:true}).waitFor();
   await page.locator(".library-card").filter({hasText:"中考核心词"}).getByText(/已学 1 ·/).waitFor();
   assert.equal(membershipCalls,beforeRetry+1);
   await action(/^对比词书/).click();
@@ -107,16 +107,16 @@ try {
   assert.equal(await read(), original);
   assert.deepEqual([...books],[], "the comparison and shelf must not load any full books");
   await go("/app");
-  await page.getByText("0 / 3,151 词",{exact:true}).waitFor();
+  await page.getByText("0 / 3,157 词",{exact:true}).waitFor();
   await go("/stats");
   const six = page.getByRole("region", {name:"大学英语六级",exact:true});
-  await six.getByText(/已学 1 \/ 3291/).waitFor();
+  await six.getByText(/已学 1 \/ 3308/).waitFor();
   await six.getByRole("button",{name:/掌握度明细/}).click();
-  await six.getByRole("tab",{name:/未学.*3290/}).click();
+  await six.getByRole("tab",{name:/未学.*3307/}).click();
   await six.getByRole("tabpanel").getByRole("link").first().waitFor();
   await fit(1280,880);
   await go("/wordbooks/official-cet6");
-  await page.getByText("5,348 词配例句",{exact:true}).waitFor();
+  await page.getByText("5,406 词配例句",{exact:true}).waitFor();
   await page.route("**/catalog/books/official-ky.json", r=>r.fulfill({status:503,body:""}),{times:1});
   await go("/wordbooks/official-ky");
   await action("重试加载词书").click();

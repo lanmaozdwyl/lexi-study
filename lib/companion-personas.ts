@@ -14,11 +14,14 @@ export type CompanionContext = {
   word?: string;
   wordId?: string;
   wordHidden?: boolean;
+  /** Absent outside a study round. Some exercises show a gloss before grading. */
+  resolved?: boolean;
   exerciseMode?: StudyExerciseMode;
   phonetic?: string;
   pos?: string;
   meaning?: string;
   context?: string;
+  contextZh?: string;
   bookName?: string;
   routeLabel?: string;
 };
@@ -135,9 +138,13 @@ export function setCompanionContext(next: CompanionContext): void {
     currentContext.word === next.word &&
     currentContext.wordId === next.wordId &&
     currentContext.wordHidden === next.wordHidden &&
+    currentContext.resolved === next.resolved &&
     currentContext.exerciseMode === next.exerciseMode &&
+    currentContext.phonetic === next.phonetic &&
+    currentContext.pos === next.pos &&
     currentContext.meaning === next.meaning &&
     currentContext.context === next.context &&
+    currentContext.contextZh === next.contextZh &&
     currentContext.bookName === next.bookName &&
     currentContext.routeLabel === next.routeLabel;
   if (same) return;

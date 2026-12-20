@@ -151,20 +151,20 @@ try {
   await drawer.getByRole("button", { name: /雅思核心词汇/ }).click();
   await drawer.waitFor({ state: "hidden" });
   await page.getByRole("heading", { name: "雅思核心词汇" }).waitFor();
-  await page.getByText(/已精简 1,731 基础词/).waitFor();
+  await page.getByText(/已精简 1,706 基础词/).waitFor();
 
   // 2. /wordbooks: difficulty badges & pruned counts + live floor toggle
   await page.goto("/wordbooks", { waitUntil: waitMode });
   await page.getByRole("button", { name: "背诵设置" }).click();
   await page.getByRole("region", { name: "全局基础词精简与乱序设置" }).waitFor();
-  await page.getByText(/3,309/).first().waitFor();
+  await page.getByText(/3,334/).first().waitFor();
   await assertNoOverflow(page, "/wordbooks");
   await shot(page, "m19-wordbooks-light");
 
   await page.getByRole("combobox", { name: "跳过简单词等级" }).selectOption("none");
   await page.getByText("5,040 词").first().waitFor();
   await page.getByRole("combobox", { name: "跳过简单词等级" }).selectOption("auto");
-  await page.getByText(/已自动精简 1,731/).first().waitFor();
+  await page.getByText(/已自动精简 1,706/).first().waitFor();
 
   // 3. /study?mode=extra on official-ielts: verify fresh words are tiered-shuffled & auto-pruned
   await page.goto("/study?mode=extra", { waitUntil: waitMode });

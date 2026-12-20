@@ -24,7 +24,7 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.ok(report.annotatedBookWords >= 205);
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
-    [["official-gk", 1087], ["official-cet4", 7]]);
+    [["official-gk", 1097], ["official-cet4", 7]]);
 });
 
 test("看句选义、挖空与单词练习都保留 Polish 的语言义、重音和计分位置", () => {

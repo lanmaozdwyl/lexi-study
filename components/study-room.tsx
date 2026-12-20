@@ -604,16 +604,18 @@ function StudySession({
       word: word.word,
       wordId: word.id,
       wordHidden: !showWord,
+      resolved,
       exerciseMode,
       phonetic: examplePhonetic,
       pos: exampleSense?.pos ?? word.partOfSpeech,
       meaning: resolved || exerciseMode === "zh-to-en" || exerciseMode === "spell"
         ? exampleSense?.meaning ?? word.meaning : undefined,
       context: activeContext || undefined,
+      contextZh: activeContext ? activeContextZh : undefined,
       bookName: book?.name,
       routeLabel: "背词页",
     });
-  }, [word, finished, resolved, showWord, exerciseMode, activeContext, exampleSense, examplePhonetic, book?.name]);
+  }, [word, finished, resolved, showWord, exerciseMode, activeContext, activeContextZh, exampleSense, examplePhonetic, book?.name]);
 
   useEffect(() => () => clearCompanionContext(), []);
 

@@ -2,6 +2,17 @@
 
 import { isByokConfigured, readByokConfig, requestByokCompanionAnswer } from "./byok-ai.ts";
 import type { CompanionContext } from "./companion-personas.ts";
+import {
+  clarifyWord,
+  concealedHint,
+  extraExample,
+  isConcealed,
+  noMoreExamples,
+  sentenceClue,
+  tutorIntent,
+  type TutorTurn,
+  visibleHint,
+} from "./companion-tutor.ts";
 import { contrastLabel, findContrast } from "./confusables.ts";
 import {
   browserDictionaryLoader,
@@ -9,6 +20,7 @@ import {
   searchDictionary,
 } from "./dictionary-search.ts";
 import { readDictEntry } from "./official-books-client.ts";
+import { maskWordInSentence } from "./study-modes.ts";
 import { analyzeWordMorphology } from "./word-morphology.ts";
 
 export type CompanionReplyLink = {
@@ -90,24 +102,82 @@ function isConfusableIntent(q: string): boolean {
 async function answerWithLocalBrain(
   question: string,
   context: CompanionContext,
+  history: TutorTurn[],
+  intent: ReturnType<typeof tutorIntent>,
 ): Promise<CompanionAnswer> {
   const trimmed = question.trim();
   const qLower = trimmed.toLowerCase();
   const currentWord = context.word?.trim() ?? "";
   const explicit = extractEnglishToken(trimmed);
-  const meaning = /什么意思|什么含义|怎么理解|怎么翻译|怎么读|词义|释义|\bmean(?:ing)?\b/i.test(trimmed);
+  const meaning = intent === "simpler" || intent === "why"
+    || /什么意思|什么含义|怎么理解|怎么翻译|怎么读|词义|释义|\bmean(?:ing)?\b/i.test(trimmed);
   const refersToCurrent = /这(?:个词|里|句)/.test(trimmed);
-  const examples = !meaning && isExampleIntent(trimmed);
+  const examples = intent === "another" || (!meaning && isExampleIntent(trimmed));
   const phrases = isCollocationIntent(trimmed);
   const target = explicit ?? currentWord;
   const active = target === currentWord ? context : undefined;
 
+  if (intent === "hint" || intent === "next-hint") {
+    return { mode: "local", reply: await visibleHint(context, history) };
+  }
+
+  if (intent === "translate") {
+    const sentence = context.context?.trim();
+    if (!sentence) return { mode: "local", reply: "这道题没有可翻译的例句。" };
+    let zh = context.contextZh?.trim();
+    if (!zh && context.wordId) {
+      const entry = await readDictEntry(context.wordId).catch(() => null);
+      zh = entry?.examples.find(ex => ex.en === sentence)?.zh?.trim();
+    }
+    return { mode: "local", reply: zh ? `整句译文：${zh}` : "这句话暂时没有收录中文译文，可以先查句中的生词。" };
+  }
+
+  if (intent === "clarify" || (intent && !target)) {
+    return { mode: "local", reply: clarifyWord };
+  }
+
+  if (examples && active?.context) {
+    const extra = await extraExample(active, history);
+    if (extra) {
+      return { mode: "local", reply: `${target} 例句精选：\n${extra.en}\n${extra.zh}` };
+    }
+    if (intent === "another" || extra === null) {
+      return { mode: "local", reply: noMoreExamples };
+    }
+  }
+
+  // The study bundle already has the reviewed sense. A short explanation
+  // should still work when the learner has not cached the dictionary shard.
+  const brief = active?.context && meaning && (intent || /一句话|简短|简要|怎么理解/.test(trimmed));
+  if (brief && active?.wordId && active.context) {
+    const senses = await import("./context-senses.ts").catch(() => null);
+    const sense = senses?.contextSense(active.wordId, active.context.trim());
+    if (sense) {
+      const links = [{ href: `/words/${active.wordId}`, label: `查看 ${sense.word} 详情` }];
+      const cue = sense.cue ? `「${sense.cue}」` : "这句话";
+      const explanation = intent === "simpler"
+        ? `${sense.word} 这里指「${sense.meaning}」。`
+        : `在${cue}中，${sense.word} 指「${sense.meaning}」。`;
+      const clue = intent === "why" ? await sentenceClue(active) : undefined;
+      return { mode: "local", reply: clue ? `${clue}\n${explanation}` : explanation, links };
+    }
+  }
+
   if (target && isMorphologyIntent(trimmed)) {
     const morph = analyzeWordMorphology(target);
     const links = active?.wordId ? [{ href: `/words/${active.wordId}`, label: `查看 ${target} 完整词条` }] : [];
+    const senses = active?.wordId && active.context ? await import("./context-senses.ts").catch(() => null) : undefined;
+    const sense = active?.wordId && active.context ? senses?.contextSense(active.wordId, active.context.trim()) : undefined;
+    const recall = sense?.cue
+      ? `把「${sense.cue}」连起来读，记住这里的意思是「${sense.meaning}」。遮住 ${target}，试着把短语补完整。`
+      : "";
     if (morph && morph.segments.length > 0) {
       const parts = morph.segments.map((seg) => `${seg.part}（${seg.meaning}）`).join(" + ");
-      return { mode: "local", reply: `${target} 拆解：${parts}。\n${morph.summary}`, links };
+      const tip = recall || (active?.context ? "把这几部分连起来读一遍，再放回原句里回想它的意思。" : "先分段读，再合起来默写一遍。");
+      return { mode: "local", reply: `${target} 拆解：${parts}。\n${tip}`, links };
+    }
+    if (recall && /怎么记|记忆/.test(trimmed) && !/词根|词缀/.test(trimmed)) {
+      return { mode: "local", reply: recall, links };
     }
     const entry = active?.wordId ? await readDictEntry(active.wordId).catch(() => null) : null;
     if (entry?.family?.length) {
@@ -116,7 +186,7 @@ async function answerWithLocalBrain(
     }
     return {
       mode: "local",
-      reply: `${target} 暂无可靠拆分，建议结合例句记忆。${active?.context || active?.meaning || ""}`,
+      reply: recall || `${target} 暂无可靠拆分，建议结合例句记忆。${active?.context || active?.meaning || ""}`,
       links,
     };
   }
@@ -149,12 +219,10 @@ async function answerWithLocalBrain(
       const { companionEntry } = await import("./companion-dictionary.ts");
       const view = companionEntry(entry, target, active);
       const links = [{ href: `/words/${entry.id}`, label: `查看 ${view.word} 详情` }];
-      if (active?.context && meaning && /一句话|简短|简要/.test(trimmed)) {
-        // Only claim a sentence-specific sense when it has been reviewed.
-        const reply = view.cue
-          ? `在「${view.cue}」中，${view.word} 指「${view.meaning}」。`
-          : view.inContext ? `在这句话中，${view.word} 指「${view.meaning}」。`
-            : `${view.word} 的常见意思是「${view.meaning}」。`;
+      if (brief) {
+        const reply = intent === "simpler"
+          ? `${view.word} 常指「${view.meaning}」。`
+          : `${view.word} 的常见意思是「${view.meaning}」。`;
         return { mode: "local", reply, links };
       }
       if (phrases && view.phrases.length) {
@@ -164,6 +232,11 @@ async function answerWithLocalBrain(
         return { mode: "local", reply: `${view.word} 在原句中用作「${view.fragment}」，这里表示「${view.meaning}」。`, links };
       }
       if ((examples || phrases) && view.examples.length) {
+        const original = active?.context && view.examples.find(ex => ex.en === active.context);
+        if (examples && original) {
+          const zh = active?.contextZh || original.zh;
+          return { mode: "local", reply: `${view.word} 例句精选：\n目前只有这条原句可供参考。\n${original.en}${zh ? "\n" + zh : ""}`, links };
+        }
         const picks = view.examples.slice(0, 2).map((ex, idx) =>
           `${idx + 1}. ${ex.en}${ex.zh ? `\n   ${ex.zh}` : ""}`).join("\n");
         return { mode: "local", reply: `${view.word} 例句精选：\n${picks}`, links };
@@ -188,6 +261,9 @@ async function answerWithLocalBrain(
         reply: `${best.lemmaNote ?? best.word}\n释义：${best.shortZh}`,
         links: [{ href: `/words/${best.id}`, label: `查看 ${best.word} 详情` }],
       };
+    }
+    if (brief && !active?.meaning) {
+      return { mode: "local", reply: "暂时查不到本句词义。你可以先试着根据上下文判断，稍后再查。" };
     }
     if (active?.context || active?.meaning) {
       return { mode: "local", reply: [target, active.meaning, active.context].filter(Boolean).join("\n") };
@@ -234,19 +310,37 @@ async function answerWithLocalBrain(
 export async function answerCompanionQuestion(
   question: string,
   context: CompanionContext,
-  history: { role: "user" | "assistant"; text: string }[] = [],
+  history: TutorTurn[] = [],
   signal?: AbortSignal,
 ): Promise<CompanionAnswer> {
   const trimmed = question.trim();
   if (!trimmed) {
     return {
       mode: "local",
-      reply: "输入一个英文单词（如 tore）、中文词义，或点下方快捷问题开始提问吧。",
+      reply: "输入一个英文单词、中文词义，或点下方快捷问题开始提问吧。",
     };
   }
 
+  const intent = tutorIntent(trimmed, context, history, extractEnglishToken);
+  // A hidden answer must not escape via the model prompt, a dictionary
+  // example, a related word or a detail URL. Other explicit words still work.
+  if (isConcealed(context)) {
+    const explicit = extractEnglishToken(trimmed);
+    const hidden = context.word?.trim().toLowerCase();
+    if (explicit && hidden && !intent && explicit.toLowerCase() !== hidden) {
+      const answer = await answerWithLocalBrain(trimmed, {}, [], undefined);
+      const visible = [answer.reply, answer.note, ...(answer.links ?? []).flatMap(link => [link.href, link.label])];
+      const linksToAnswer = answer.links?.some(link => link.href === `/words/${context.wordId}`);
+      if (!linksToAnswer && !maskWordInSentence(visible.join(" "), hidden).matched) return answer;
+    }
+    return { mode: "local", reply: concealedHint(context) };
+  }
+
+  // Keep pre-answer hints local. An explicit request for the word's meaning
+  // remains a separate operation, as does an open-ended online question.
+  const safeHint = !context.resolved && (intent === "hint" || intent === "next-hint");
   const config = readByokConfig();
-  if (config && isByokConfigured(config)) {
+  if (!safeHint && config && isByokConfigured(config)) {
     try {
       const reply = await requestByokCompanionAnswer(
         {
@@ -263,7 +357,7 @@ export async function answerCompanionQuestion(
         : [];
       return { mode: "ai", reply, links };
     } catch {
-      const fallback = await answerWithLocalBrain(trimmed, context);
+      const fallback = await answerWithLocalBrain(trimmed, context, history, intent);
       return {
         ...fallback,
         note: "AI 接口暂时不可达，已为你切换至本地词典速答。",
@@ -271,5 +365,5 @@ export async function answerCompanionQuestion(
     }
   }
 
-  return answerWithLocalBrain(trimmed, context);
+  return answerWithLocalBrain(trimmed, context, history, intent);
 }

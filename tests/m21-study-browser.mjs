@@ -1,0 +1,113 @@
+// Fresh local guests only. No real model, account or external service.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const origin = new URL(process.env.LEXI_APP_ORIGIN);
+assert.equal(origin.hostname, "127.0.0.1");
+const { chromium } = createRequire(import.meta.url)(process.env.LEXI_PWA_PLAYWRIGHT || "playwright");
+const browser = await chromium.launch({ executablePath: process.env.LEXI_PWA_CHROME, headless: true });
+const ctx = await browser.newContext({
+  baseURL: origin.origin, serviceWorkers: "block", viewport: { width: 390, height: 844 },
+});
+const errors = [];
+try {
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(10000);
+  page.on("pageerror", e => errors.push(e.message));
+  await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin
+    ? route.continue() : route.abort());
+  const dialog = page.getByRole("dialog", { name: "词舟伴学小人问答" });
+  const field = dialog.getByRole("textbox", { name: "向伴学小人提问" });
+  const open = page.getByRole("button", { name: /打开伴学小人/ });
+  const card = page.locator(".question-card:visible");
+  const close = () => dialog.getByRole("button", { name: "关闭问答弹窗" }).click();
+  async function ask(question, expected) {
+    const answers = dialog.locator("[aria-live=polite] > div").filter({ hasText: "词典速答" }).locator("p");
+    const index = await answers.count();
+    await field.fill(question);
+    await field.press("Enter");
+    const reply = await answers.nth(index).innerText();
+    assert.match(reply, expected);
+    return reply;
+  }
+
+  await page.goto("/study");
+  await card.getByRole("heading", { name: "movement", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /student/), /社会运动/);
+  assert.doesNotMatch(await ask("为什么？", /______/), /社会运动/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "社会运动" }).click();
+  await card.getByText("听说你儿子参加了学生运动。", { exact: true }).waitFor();
+  await open.click();
+  await ask("这里的 movement 怎么理解？", /student movement.*社会运动/);
+  await ask("为什么？", /took part in/);
+  await ask("再简单一点", /社会运动/);
+  const first = await ask("再举个例子", /movement.*\n.*运动/);
+  assert.notEqual(first, await ask("还有呢？", /movement.*\n.*运动/));
+  await ask("把整句话翻译成中文", /听说你儿子参加了学生运动/);
+  await close();
+  await page.getByRole("button", { name: "下一题", exact: true }).click();
+  await card.getByRole("heading", { name: "wave", exact: true }).waitFor();
+  await open.click();
+  await ask("给点提示", /of fear/);
+  assert.doesNotMatch(await dialog.innerText(), /movement|学生运动/);
+  await close();
+
+  // A hidden spelling card gets a clue without a headword, example or link.
+  await page.evaluate(() => localStorage.setItem("lexi-study-exercise-mode-v1", "spell"));
+  await page.goto("/study");
+  await page.getByRole("textbox", { name: "输入目标英文单词" }).waitFor();
+  await open.click();
+  await ask("给我一点提示", /拼写/);
+  assert.doesNotMatch(await dialog.innerText(), /\bwave\b|of fear/i);
+  assert.equal(await dialog.locator('a[href*="dict-wave"]').count(), 0);
+  await close();
+
+  // Seed one due record. Exit the unanswered card and switch through the
+  // dashboard, so a second fixture cannot mask lost progress on a book change.
+  await page.evaluate(() => {
+    const now = Date.now();
+    localStorage.setItem("lexi-study-exercise-mode-v1", "context");
+    localStorage.setItem("lexi-study-progress-v2", JSON.stringify({
+      version: 2, dailyGoal: 1, activeWordbook: "official-zk", activity: {}, words: {
+        "dict-address": { attempts: 1, correct: 1, stage: 1, mistaken: false,
+          dueAt: new Date(now - 60000).toISOString(), lastAnsweredAt: new Date(now - 86400000).toISOString() },
+      },
+    }));
+  });
+  const progress = () => page.evaluate(() => JSON.parse(localStorage.getItem("lexi-study-progress-v2")));
+  const review = async () => {
+    await page.goto("/study?mode=review");
+    await card.getByRole("heading", { name: "address", exact: true }).waitFor();
+  };
+  await review();
+  assert.match(await card.innerText(), /name and address/);
+  const before = await progress();
+  await page.getByRole("link", { name: "退出本轮", exact: true }).click();
+  await page.getByRole("button", { name: "切换词书", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "切换词书" });
+  await drawer.getByRole("button", { name: /大学英语四级/ }).click();
+  await drawer.waitFor({ state: "hidden" });
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("lexi-study-progress-v2")).activeWordbook === "official-cet4");
+  await review();
+  assert.deepEqual((await progress()).words, before.words);
+  assert.match(await card.innerText(), /address the delay/);
+  await open.click();
+  await ask("这里的 address 怎么理解？", /着手处理/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "着手处理" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("lexi-study-progress-v2")).words["dict-address"].attempts === 2);
+  const record = (await progress()).words;
+  assert.deepEqual(Object.keys(record), ["dict-address"]);
+  assert.equal(record["dict-address"].correct, 2);
+  await page.goto("/app");
+  await page.getByRole("region", { name: "学习主看板" }).getByText("1 / 3,157 词", { exact: true }).waitFor();
+  assert.deepEqual((await progress()).words, record);
+  assert.deepEqual(errors, []);
+  console.log("PASS M21 hints, translation, follow-ups, spelling concealment, book-specific practice and shared progress");
+} finally {
+  await ctx.close();
+  await browser.close();
+}

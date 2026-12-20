@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import variants from "../content/advanced-examples.json" with { type: "json" };
+import corrected from "../content/corrected-examples.json" with { type: "json" };
+import translations from "../content/translated-examples.json" with { type: "json" };
+import { practiceCard } from "../lib/advanced-senses.ts";
+import { parseBookMembership } from "../lib/book-coverage.ts";
+import { companionEntry } from "../lib/companion-dictionary.ts";
+import { companionClue, companionSupplements } from "../lib/companion-supplements.ts";
+import { contextSense, isOriginalExample, studyExample, studyExamples } from "../lib/context-senses.ts";
+import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
+import { buildOfficialBookWords, learnerEntry, type DictEntry } from "../lib/question-builder.ts";
+import { clearLoadedOfficialCache, registerLoadedOfficialBook } from "../lib/study-catalog.ts";
+import { DEFAULT_STUDY_DECK_SETTINGS as settings } from "../lib/study-deck.ts";
+import { applyAnswer, createProgress, getStudyQueue } from "../lib/study-engine.ts";
+import { studyCue } from "../lib/study-modes.ts";
+
+const load = (name: string) => JSON.parse(readFileSync(new URL("../public/" + name + ".json", import.meta.url), "utf8"));
+const entry = (id: string): DictEntry => load("dict/entries/" + entryShardOf(id))[id];
+const book = (id: string) => buildOfficialBookWords(load("catalog/books/" + id));
+const deck = { settings, membership: parseBookMembership(load("catalog/membership")) };
+
+test("补译按来源和原文匹配，保留自建词、上游修订和次例句顺序", () => {
+  const missing = translations.find(t => !t.replacesZh)!;
+  const { id, en } = missing;
+  const sample = { id, en };
+  const original = { id: 1, en: "An unrelated first example." };
+  const examples = [original, sample];
+  const translated = studyExamples("dict-sample", examples);
+  assert.deepEqual(translated, [original, { ...sample, zh: missing.zh }]);
+  assert.deepEqual(examples, [original, { id, en }]);
+  assert.equal(studyExamples("dict-sample", translated), translated);
+  assert.equal(studyExamples("custom-123", examples), examples);
+  for (const newer of [{ id, en: en + " New." }, { id: -1, en }, { ...sample, zh: "已有译文" }]) {
+    assert.equal(studyExample("dict-sample", newer), newer);
+  }
+  const movement = entry("dict-movement").examples[0];
+  const revised = studyExample("dict-movement", movement);
+  assert.equal(revised.id, movement.id);
+  assert.equal(revised.zh, "听说你儿子参加了学生运动。");
+  const updated = { ...movement, zh: "后来更新的译文" };
+  assert.equal(studyExample("dict-movement", updated), updated);
+});
+
+test("误取专名和病句的词条换用真实备选或独立编写的例句，保留语料来源", () => {
+  for (const fix of corrected) {
+    const raw = entry(fix.id);
+    const previous = structuredClone(raw);
+    const edited = learnerEntry(raw);
+    const [first] = edited.examples;
+    assert.deepEqual(first, { en: fix.en, zh: fix.zh });
+    assert.ok(isOriginalExample(fix.id, first.en));
+    assert.equal(contextSense(fix.id, first.en)?.meaning, fix.meaning);
+    assert.equal(contextSense(fix.id, first.en, fix.replaces), undefined);
+    const changed = { ...raw.examples[0], en: "Different English, same source number." };
+    assert.equal(studyExample(fix.id, changed), changed);
+    assert.deepEqual(learnerEntry(edited), edited);
+    assert.deepEqual(raw, previous);
+  }
+  for (const [id, cue] of [["dict-resident", "Boston resident"], ["dict-sever", "sever ties"], ["dict-sprout", "to sprout"]]) {
+    const raw = entry(id);
+    const edited = learnerEntry(raw);
+    const [first] = edited.examples;
+    assert.ok(first.id && first.en.includes(cue) && first.zh);
+    assert.equal(raw.examples.find(ex => ex.en === first.en)?.id, first.id);
+    assert.equal(edited.examples.filter(ex => ex.id === first.id).length, 1);
+  }
+});
+
+test("进阶例句只作用于当前练习，查词、答题位置、词书缓存和小舟按语境一致", () => {
+  const loaded = new Map(["official-gre", "official-cet4", "official-ielts"].map(id => [id, book(id)]));
+  for (const row of variants) {
+    const [id, words] = [...loaded].find(([, cards]) => cards.some(c => c.id === row.id))!;
+    const base = words.find(c => c.id === row.id)!;
+    const before = structuredClone(base);
+    const card = practiceCard(base, id);
+    assert.equal(practiceCard(base, "official-zk"), base);
+    assert.equal(practiceCard(base, "custom-1"), base);
+    assert.equal(practiceCard({ ...base, tatoebaId: 0 }, id).context, base.context);
+    assert.equal(card.context, row.en);
+    assert.equal(card.contextZh, row.zh);
+    assert.equal(card.choices[officialAnswerIndex(card.id)], row.meaning);
+    assert.equal(card.answerIndex, base.answerIndex);
+    assert.equal(card.tatoebaId, undefined);
+    assert.ok(studyCue(card).cloze.includes("______"));
+    assert.notEqual(card.meaning, base.meaning);
+    assert.ok(companionClue(card.id, card.context));
+    assert.equal(companionClue(base.id, base.context), undefined);
+    assert.deepEqual(companionSupplements(base.id, base.context), []);
+    const view = companionEntry(learnerEntry(entry(row.id)), row.word,
+      { wordId: row.id, context: card.context, contextZh: card.contextZh });
+    assert.equal(view.meaning, card.meaning);
+    assert.equal(view.phonetic, card.phonetic);
+    assert.deepEqual(view.examples[0], { en: row.en, zh: row.zh });
+    assert.deepEqual(base, before);
+  }
+});
+
+test("已学词按到期时间在新书里考进阶义，跨书复习不会改掉书外词的原题", t => {
+  t.after(clearLoadedOfficialCache);
+  const lower = "official-zk", upper = "official-gre";
+  for (const id of [lower, upper]) registerLoadedOfficialBook(id, book(id));
+  const now = new Date(2026, 11, 19, 12);
+  const learned = applyAnswer(applyAnswer({ ...createProgress(), activeWordbook: lower },
+    "dict-address", true, now), "dict-book", true, now);
+  const next = { ...learned, activeWordbook: upper };
+  const later = new Date(2027, 0, 1);
+  const snapshot = structuredClone(next);
+  assert.deepEqual(getStudyQueue(next, "review", now, deck), []);
+  assert.equal(getStudyQueue(learned, "review", later, deck).find(w => w.id === "dict-address")?.meaning, "地址，住址");
+  const mixed = getStudyQueue(next, "review-all", later, deck);
+  assert.equal(mixed.length, 2);
+  assert.equal(mixed.find(w => w.id === "dict-book")?.meaning, "书，书籍");
+  assert.equal(mixed.find(w => w.id === "dict-address")?.meaning, "着手处理");
+  assert.equal(getStudyQueue(next, "review", later, deck).length, 1);
+  assert.deepEqual(next, snapshot);
+});
