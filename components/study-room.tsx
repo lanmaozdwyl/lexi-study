@@ -578,9 +578,9 @@ function StudySession({
         .filter(([memberId]) => Boolean(memberId) && memberId !== word?.id)
         .slice(0, 4)
     : [];
-  const companionMood = resolved
-    ? correct
-      ? combo >= 3
+  const companionMood = resolved || awaitingCorrection
+    ? resolved && correct
+      ? !isRetryCard && !currentItem?.firstMiss && combo > 0 && combo % 3 === 0
         ? "streak"
         : "correct"
       : "wrong"

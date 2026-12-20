@@ -181,9 +181,10 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
         if (slot || event.detail === 0 || !moved.current) setOpen(true);
       }}
     >
+      {/* Preserve the hidden answer pose so closing chat doesn't replay it. */}
       <span className={styles.avatar}>
         <StudyCompanion
-          mood={open ? "focus" : loading ? "thinking" : mood}
+          mood={loading && !open && mood === "idle" ? "thinking" : mood}
           combo={studySlot?.combo ?? 0}
           size={inNav ? "sm" : slot ? "md" : "lg"}
         />

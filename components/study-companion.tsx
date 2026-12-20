@@ -8,8 +8,53 @@ type Props = {
   size?: "sm" | "md" | "lg";
 };
 
-// A paper boat and a little sea spirit. Keep the face legible even in the
-// bottom navigation. The hat, flippers and gaze can move independently.
+// Keep each expression readable at rest, including the 44px study button.
+const closedEyes = {
+  correct: "M25 57Q31 45 37 57M57 57Q63 45 69 57",
+  streak: "M26 49L36 55L26 59M68 49L58 55L68 59",
+  focus: "M25 55Q31 59 37 56M57 56Q63 59 69 55",
+};
+
+function Eyes({ mood }: { mood: StudyCompanionMood }) {
+  if (mood === "correct" || mood === "streak" || mood === "focus") {
+    return <path d={closedEyes[mood]} fill="none" stroke="currentColor" strokeWidth="5" />;
+  }
+  return (
+    <g transform={mood === "thinking" ? "translate(-4 -4)" : undefined}>
+      {mood === "wrong" ? (
+        <path d="M25 56Q31 47 37 56" fill="none" stroke="currentColor" strokeWidth="5" />
+      ) : (
+        <>
+          <rect x="27" y="49" width="9" height="13" rx="4.5" />
+          <circle cx="30" cy="52.5" r="1.5" fill="#fff" />
+        </>
+      )}
+      <rect x="58" y="49" width="9" height="13" rx="4.5" />
+      <circle cx="61" cy="52.5" r="1.5" fill="#fff" />
+    </g>
+  );
+}
+
+function Mouth({ mood }: { mood: StudyCompanionMood }) {
+  if (mood === "thinking") return <circle cx="44" cy="62" r="3.8" />;
+  if (mood === "streak") {
+    return (
+      <g>
+        <path d="M37 61Q47 64 57 61C56 79 38 79 37 61Z" />
+        <path d="M41 71Q47 66 53 71Q47 77 41 71Z" fill="#ff977e" />
+      </g>
+    );
+  }
+  return (
+    <path
+      d={mood === "correct" ? "M38 62Q47 75 56 62" : mood === "wrong" ? "M40 63Q47 71 54 62" : "M42 63Q47 68 52 63"}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.6"
+    />
+  );
+}
+
 export function StudyCompanion({ mood, combo = 0, size = "sm" }: Props) {
   const happy = mood === "correct" || mood === "streak";
   return (
@@ -29,28 +74,13 @@ export function StudyCompanion({ mood, combo = 0, size = "sm" }: Props) {
             d="M66 79C73 72 82 75 85 85C86 92 70 91 66 79Z" />
           <path d="M30 85L46 88L62 85L47 94Z" fill="#95e6c6" />
           <path d="M46 88L62 85L47 94Z" fill="#58b899" />
-          <g className={styles.face}>
+          <g className={styles.face} color="#102825" fill="currentColor">
             <g fill="#ffa592" opacity={happy ? .98 : .68}>
               <ellipse cx="25" cy="64" rx="4.7" ry="2.6" />
               <ellipse cx="69" cy="64" rx="4.7" ry="2.6" />
             </g>
-            {happy ? (
-              <path d="M28 57Q32 48 36 57M58 57Q62 48 66 57" stroke="#102825" strokeWidth="4.1" />
-            ) : (
-              <g className={styles.eyes} fill="#102825">
-                <rect x="28" y="49.5" width="8" height={mood === "focus" ? 9 : 11.5} rx="4" />
-                <rect x="58" y="49.5" width="8" height={mood === "focus" ? 9 : 11.5} rx="4" />
-                <circle cx="31" cy="52.6" r="1.35" fill="#fff" />
-                <circle cx="61" cy="52.6" r="1.35" fill="#fff" />
-              </g>
-            )}
-            {mood === "thinking" ? (
-              <circle cx="47" cy="64" r="2.8" fill="#102825" />
-            ) : happy ? (
-              <path d="M41 62Q47 64 53 62C52 71 42 71 41 62Z" fill="#13342f" />
-            ) : (
-              <path d={mood === "wrong" ? "M44 64Q47 65 50 63" : "M43 63Q47 67 51 63"} stroke="#10332d" strokeWidth="2.8" />
-            )}
+            <Eyes mood={mood} />
+            <Mouth mood={mood} />
           </g>
           <g className={styles.boat}>
             <g transform="rotate(-9 45 21)" stroke="var(--ink-sea)" strokeWidth="2.8">

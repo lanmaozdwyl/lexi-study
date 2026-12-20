@@ -41,7 +41,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dock:not([data-dragging]) .fab:not(:has([data-mood="focus"]))::after {
+  /* Reserve ambient motion for the floating entry outside study. */
+  .dock:not([data-study]) .avatar {
+    animation: var(--motion-companion-bob) 4.2s ease-in-out infinite;
+  }
+  .dock:not([data-study], [data-dragging]) .fab[aria-expanded="false"]::after {
     animation: breathe 4.2s ease-in-out infinite;
   }
 }
@@ -85,15 +89,13 @@
 
 .avatar {
   display: inline-flex;
-  animation: var(--motion-companion-bob) 4.2s ease-in-out infinite;
 }
 
 .dock .avatar { --lift: -4px; }
 
 .fab:active .avatar,
 .dock[data-dragging] .avatar,
-.avatar:has([data-mood="focus"]),
-button[aria-expanded="true"] .avatar {
+.dock .fab[aria-expanded="true"] .avatar {
   animation-play-state: paused;
 }
 
@@ -106,6 +108,11 @@ button[aria-expanded="true"] .avatar,
   .fab .avatar { transition: transform 220ms var(--ease-spring); }
   .fab:hover .avatar { transform: translateY(-3px) rotate(-3deg); }
   .dock[data-dragging] .fab .avatar { transform: translateY(-4px) rotate(var(--bank, 0deg)); }
+}
+
+:global(:root[data-focus-mode="true"]) .fab .avatar {
+  transform: none;
+  transition: none;
 }
 
 .fab:focus-visible,
