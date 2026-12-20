@@ -98,8 +98,9 @@ export function companionEntry(entry: DictEntry, token: string, context?: Compan
   return {
     word,
     cue: reviewed?.cue,
+    inContext: Boolean(reviewed),
     meaning: reviewed?.meaning ?? form?.meaning ?? entry.shortZh,
-    definition: reviewed?.definition ?? (form ? form.definition : entry.en?.split("\n")[0]),
+    definition: reviewed ? reviewed.definition : form ? form.definition : entry.en?.split("\n")[0],
     phonetic: reviewed?.phonetic ?? form?.phonetic ?? entry.phonetic,
     examples,
     phrases,

@@ -49,6 +49,9 @@ button.back { cursor: pointer; }
 .metaTag { padding: 3px 10px; border-radius: 999px; border: 1px solid #e1ebe2; background: #eff5f0; color: #2d5940; font-size: 12px; font-weight: 600; }
 .dictSection { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; min-width: 0; }
 .dictSection h2 { margin: 0; font-size: 13px; color: #4e6357; }
+.dictionaryLookup { margin-top: 12px; border-block-start: 1px solid var(--line); }
+.dictionaryLookup summary { padding-block: 12px; cursor: pointer; color: var(--green-dark); font-size: 14px; font-weight: 600; }
+.dictionaryLookup ul + ul { margin-top: 6px; }
 .zhLines { margin: 0; padding-left: 16px; color: #364a3f; font-size: 14px; line-height: 1.75; }
 .enLines { margin: 0; padding-left: 16px; color: #54665c; font-size: 13px; line-height: 1.65; }
 .formsRow { display: flex; flex-wrap: wrap; gap: 8px; }

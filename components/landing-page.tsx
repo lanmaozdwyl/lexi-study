@@ -29,7 +29,7 @@ export function LandingPage() {
             <h1 className="lexi-enter lexi-delay-1">让单词，<br /><em>在语境里留下来。</em></h1>
             <p className="lexi-enter lexi-delay-2">从一句英文里学会一个词。遇到生词随手查，学过的词按记忆情况安排复习。</p>
             <div className="hero-actions lexi-enter lexi-delay-3">
-              <Link href="/study" className="button button-primary button-large">直接开始学习<ArrowRight size={17} /></Link>
+              <Link href="/study" prefetch={false} className="button button-primary button-large">直接开始学习<ArrowRight size={17} /></Link>
               <Link href="/vocab-test" className="hero-secondary">2 分钟测词汇量 <ArrowRight size={15} /></Link>
             </div>
           </div>
@@ -65,7 +65,7 @@ export function LandingPage() {
           <span className="brand-mark"><Sparkles size={17} /></span>
           <span className="brand-copy"><strong>词舟</strong><small>LEXI STUDY</small></span>
         </Link>
-        <span>词舟英语词汇学习 · 基于开源 ECDICT (MIT) 与 Tatoeba (CC0) · <Link href="/privacy" prefetch={false}>隐私与许可说明</Link></span>
+        <span>词舟英语词汇学习 · ECDICT、Tatoeba 与词舟编写的例句 · <Link href="/privacy" prefetch={false}>隐私与许可说明</Link></span>
         <span>© 2026 词舟</span>
       </footer>
     </div>

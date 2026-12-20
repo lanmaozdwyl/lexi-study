@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, Maximize2, Minimize2, MinusCircle, MousePointerClick, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
 import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer } from "@/lib/study-round";
-import { contextSense, fitsStudyExample } from "@/lib/context-senses";
+import { contextSense, fitsStudyExample, isOriginalExample } from "@/lib/context-senses";
 import styles from "./study-room.module.css";
 import { clearCompanionContext, setCompanionContext } from "@/lib/companion-personas";
 import {
@@ -1123,7 +1123,7 @@ function StudySession({
   }
 
   const guide = learnerGuide(word.id);
-  const readingDefinition = exampleSense?.definition ?? (cue.definition || word.enDef?.split("\n")[0]);
+  const readingDefinition = exampleSense ? exampleSense.definition : cue.definition || word.enDef?.split("\n")[0];
   const sourceId = activeDictExample ? activeDictExample.id : word.tatoebaId;
   const listening = !resolved && exerciseMode === "listen";
   const progressLabel = difference ? pairName(difference.pair)
@@ -1631,7 +1631,8 @@ function StudySession({
                   <div className={styles.readingExample} role="group" aria-label="当前例句">
                     <InteractiveSentence text={activeContext} targetWord={word.word} className={styles.english} />
                     {activeContextZh && <p>{activeContextZh}</p>}
-                    {sourceId ? <small>例句来自 Tatoeba · #{sourceId}</small> : null}
+                    {sourceId ? <small>例句来自 Tatoeba · #{sourceId}</small>
+                      : isOriginalExample(word.id, activeContext) && <small>词舟编写 · 学习例句</small>}
                   </div>
                 )}
                 <div className={styles.sentenceExtras}>

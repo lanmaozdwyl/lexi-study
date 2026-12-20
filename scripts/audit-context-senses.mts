@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import reviews from "../content/context-senses.json" with { type: "json" };
+import originals from "../content/original-examples.json" with { type: "json" };
 import replacements from "../content/study-examples.json" with { type: "json" };
 import { parseBookMembership } from "../lib/book-coverage.ts";
 import { contextSense, fitsStudyExample } from "../lib/context-senses.ts";
-import { learnerEntry, posLabel } from "../lib/learner-gloss.ts";
+import { posLabel } from "../lib/learner-gloss.ts";
 import { OFFICIAL_BOOKS, entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
 import {
-  buildOfficialBookWords, dictEntryToWordItem, meaningKeys,
+  buildOfficialBookWords, dictEntryToWordItem, learnerEntry, meaningKeys,
   type DictEntry, type OfficialBookPayload, type OfficialWordItem,
 } from "../lib/question-builder.ts";
 import { DEFAULT_STUDY_DECK_SETTINGS, filterAndOrderDeckWords } from "../lib/study-deck.ts";
@@ -79,6 +80,9 @@ export function auditContextSenses() {
   }
 
   const direct = new Map<string, OfficialWordItem>();
+  const byId = new Map(originals.map(row => [row.id, row]));
+  const used = new Set<string>();
+  assert.equal(byId.size, originals.length, "重复的词舟例句词条");
   const annotated = new Set<string>();
   const noExample = new Set<string>();
   const candidates = new Map<string, string>();
@@ -87,9 +91,22 @@ export function auditContextSenses() {
     const cards = buildOfficialBookWords(raw);
     assert.equal(cards.length, wordCount, id);
     let annotatedSlots = 0;
-    for (const card of cards) {
+    let originalSlots = 0;
+    for (const [index, card] of cards.entries()) {
       checkChoices(card);
       const key = card.id;
+      const original = byId.get(key);
+      if (original) {
+        const [, , , , , en, sourceId] = raw.words[index];
+        assert.ok(!en && !sourceId && entry(key).examples.length === 0, key + " 需复核上游新增例句");
+        assert.equal(card.context, original.en, key);
+        assert.equal(card.contextZh, original.zh, key);
+        assert.equal(card.tatoebaId, undefined, key);
+        assert.ok(card.hasExample, key);
+        assert.doesNotMatch(card.explanation, /Tatoeba|undefined/, key);
+        used.add(key);
+        originalSlots++;
+      }
       let detail = direct.get(key);
       if (!detail) {
         detail = dictEntryToWordItem(learnerEntry(entry(key)));
@@ -125,11 +142,13 @@ export function auditContextSenses() {
       assert.ok(contextSense(card.id, card.context, card.tatoebaId), id + " 首轮缺少语境标注 " + card.id);
     }
     const polish = (words: OfficialWordItem[]) => words.findIndex(card => card.id === "dict-polish") + 1 || null;
-    return { id, slots: cards.length, annotatedSlots, retained: ordered.length,
+    return { id, slots: cards.length, originalSlots, annotatedSlots, retained: ordered.length,
       polishRaw: polish(cards), polishRetained: polish(ordered) };
   });
 
+  assert.equal(used.size, byId.size, "有词舟例句未被词书使用");
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
+    originalExamples: used.size, originalSlots: books.reduce((total, row) => total + row.originalSlots, 0),
     uniqueWords: direct.size, annotations: reviews.length, annotatedWords: ids.size,
     annotatedBookWords: annotated.size, annotatedSlots: books.reduce((total, row) => total + row.annotatedSlots, 0),
     replacementCount: replacements.length, wordsWithoutExamples: noExample.size,

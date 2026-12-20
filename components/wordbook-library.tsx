@@ -271,7 +271,7 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
       <div className="local-note">
         <BookOpen size={15} />
         <span>
-          官方词书来自 ECDICT 与 Tatoeba。
+          官方词书采用 ECDICT、Tatoeba 语料和词舟编写的双语例句。
           <a className="text-link" href="/wordbooks/credits.txt">来源与许可</a>
           {" · "}<Link href="/account#offline" className="text-link">离线包管理</Link>
         </span>

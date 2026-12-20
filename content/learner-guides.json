@@ -2022,5 +2022,82 @@
     "phonetic": "/ʌnθ'retnɪŋ/",
     "mask": 128,
     "rank": 99999
+  },
+  "dict-fagot": {
+    "word": "fagot",
+    "pos": "noun",
+    "meaning": "一捆柴（旧用法），用于称呼人时有侮辱性",
+    "definition": "an old word for a bundle of sticks, offensive when used to refer to a person",
+    "collocation": "a fagot of sticks",
+    "translation": "一捆柴",
+    "phonetic": "/'fægәt/",
+    "mask": 64,
+    "rank": 99999
+  },
+  "dict-ohp": {
+    "word": "ohp",
+    "pos": "abbreviation",
+    "meaning": "高架投影仪（overhead projector 的缩写）",
+    "definition": "a device that projects an image from a transparent sheet onto a screen",
+    "collocation": "an OHP transparency",
+    "translation": "投影仪用的透明胶片",
+    "phonetic": "",
+    "mask": 32,
+    "rank": 99999
+  },
+  "dict-subduct": {
+    "word": "subduct",
+    "pos": "verb",
+    "meaning": "潜没，俯冲到另一板块之下",
+    "definition": "to move down beneath another tectonic plate",
+    "collocation": "subduct beneath a continent",
+    "translation": "俯冲到大陆之下",
+    "phonetic": "",
+    "mask": 64,
+    "rank": 99999
+  },
+  "dict-well-being": {
+    "word": "well-being",
+    "pos": "noun",
+    "meaning": "身心健康，幸福安康",
+    "definition": "the state of feeling healthy, safe and content",
+    "collocation": "emotional well-being",
+    "translation": "情绪健康",
+    "phonetic": "/'welbiiŋ/",
+    "mask": 64,
+    "rank": 99999
+  },
+  "dict-x-ray": {
+    "word": "x-ray",
+    "pos": "noun",
+    "meaning": "X 射线，X 光片；用 X 射线检查",
+    "definition": "a ray used to see inside objects, or a picture made using such rays",
+    "collocation": "a chest X-ray",
+    "translation": "一张胸部 X 光片",
+    "phonetic": "/'eks'rei/",
+    "mask": 37,
+    "rank": 99999
+  },
+  "dict-sitting-room": {
+    "word": "sitting-room",
+    "pos": "noun",
+    "meaning": "起居室，客厅（也写作 sitting room）",
+    "definition": "a room in a home where people sit, relax and talk",
+    "collocation": "the sitting-room window",
+    "translation": "客厅的窗户",
+    "phonetic": "",
+    "mask": 8,
+    "rank": 99999
+  },
+  "dict-three-dimensional": {
+    "word": "three-dimensional",
+    "pos": "adjective",
+    "meaning": "三维的，立体的",
+    "definition": "having length, width and depth",
+    "collocation": "a three-dimensional model",
+    "translation": "一个立体模型",
+    "phonetic": "/θri:'dimenʃәnәl/",
+    "mask": 64,
+    "rank": 99999
   }
 }

@@ -1,5 +1,4 @@
 import { OFFICIAL_BOOKS, isOfficialBookId, officialBookMeta, type OfficialBookMeta } from "./official-catalog.ts";
-import { officialWordbookDescriptor } from "./question-builder.ts";
 import type { WordItem, Wordbook } from "./study-data.ts";
 import type { BookMetadata } from "./book-management.ts";
 import type { ImportedBook } from "./wordbook-import.ts";
@@ -75,6 +74,24 @@ export function catalogWords(owner: CatalogOwner = {}, includeArchived = true): 
     if (!customIds.has(word.id)) official.push(word);
   }
   return [...official, ...custom];
+}
+
+export function officialWordbookDescriptor(bookId: string): Wordbook | undefined {
+  const meta = officialBookMeta(bookId);
+  if (!meta) return undefined;
+  return {
+    id: meta.id,
+    name: meta.name,
+    subtitle: meta.subtitle,
+    wordIds: [],
+    category: meta.category,
+    tint: meta.tint,
+    mark: meta.mark,
+    wordCount: meta.wordCount,
+    unitCount: meta.unitCount,
+    stage: meta.stage,
+    official: true,
+  };
 }
 
 export function catalogBooks(owner: CatalogOwner = {}, includeArchived = false): Wordbook[] {

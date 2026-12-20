@@ -1,6 +1,5 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
-import { learnerGuide, guidedChineseMatches } from "./learner-gloss.ts";
-import { polishReadings } from "./context-senses.ts";
+import { displayHeadword, learnerGuide, guidedChineseMatches, polishReadings } from "./learner-gloss.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
 import type { WordItem } from "./study-data.ts";
 
@@ -174,7 +173,7 @@ function rowToHit(
 }
 
 function withSpelling(hit: DictionaryHit, query: string): DictionaryHit {
-  if (hit.id !== "dict-polish") return hit;
+  if (hit.id !== "dict-polish") return { ...hit, word: displayHeadword(hit.id, hit.word) };
   const proper = hit.matchType === "zh"
     ? hit.word === "Polish" || /波[兰蘭]/.test(query)
     : /^Pol(?:i(?:s(?:h)?)?)?$/.test(query.trim().replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, ""));

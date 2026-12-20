@@ -3,14 +3,7 @@
 import { useEffect, useState } from "react";
 import { entryShardOf, isOfficialBookId, isOfficialWordId } from "./official-catalog.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
-import { learnerEntry } from "./learner-gloss.ts";
-import {
-  buildOfficialBookWords,
-  dictEntryToWordItem,
-  type DictEntry,
-  type OfficialBookPayload,
-  type OfficialWordItem,
-} from "./question-builder.ts";
+import type { DictEntry, OfficialBookPayload, OfficialWordItem } from "./question-builder.ts";
 import {
   getLoadedOfficialWord,
   getLoadedOfficialWords,
@@ -36,13 +29,15 @@ export async function loadOfficialBook(bookId: string): Promise<OfficialWordItem
   const pending = bookPromises.get(bookId);
   if (pending) return pending;
 
-  const task = fetchLexiconJson<OfficialBookPayload>(
+  // Fetch the study corpus alongside the book, never as part of the app shell.
+  const payload = fetchLexiconJson<OfficialBookPayload>(
     `/catalog/books/${bookId}.json`,
     value => value.id === bookId && Array.isArray(value.words) && value.words.length > 0,
     "词书加载失败，请稍后重试。",
-  )
-    .then((payload) => {
-      const words = buildOfficialBookWords(payload);
+  );
+  const task = Promise.all([payload, import("./question-builder.ts")])
+    .then(([book, { buildOfficialBookWords }]) => {
+      const words = buildOfficialBookWords(book);
       registerLoadedOfficialBook(bookId, words);
       notifyCatalogUpdated();
       return words;
@@ -56,12 +51,13 @@ export async function loadOfficialBook(bookId: string): Promise<OfficialWordItem
 
 export const loadEntryShard = cachedLexiconPart(async (shard) => {
   if (!/^[a-f0-9]{2}$/.test(shard)) throw new Error("无效的词典分片。");
-  const data = await fetchLexiconJson<Record<string, DictEntry>>(
+  const shardData = fetchLexiconJson<Record<string, DictEntry>>(
     `/dict/entries/${shard}.json`,
     value => typeof value === "object" && !Array.isArray(value) &&
       Object.entries(value).every(([key, entry]) => entry?.id === key && Array.isArray(entry.examples)),
     "词典加载失败，请检查网络后重试。",
   );
+  const [data, { learnerEntry }] = await Promise.all([shardData, import("./question-builder.ts")]);
   for (const [id, entry] of Object.entries(data)) {
     data[id] = learnerEntry(entry);
     rawEntryCache.set(id, data[id]);
@@ -80,13 +76,16 @@ export async function readDictEntry(wordId: string): Promise<DictEntry | null> {
 
 export async function loadDictEntry(wordId: string): Promise<DictEntry | null> {
   const entry = await readDictEntry(wordId);
-  if (entry && !getLoadedOfficialWord(wordId) &&
-    registerLoadedDictWords([dictEntryToWordItem(entry)])) notifyCatalogUpdated();
+  if (entry && !getLoadedOfficialWord(wordId)) {
+    const { dictEntryToWordItem } = await import("./question-builder.ts");
+    if (registerLoadedDictWords([dictEntryToWordItem(entry)])) notifyCatalogUpdated();
+  }
   return entry;
 }
 
 export async function loadDictEntries(wordIds: string[]): Promise<Map<string, DictEntry>> {
   const dictIds = [...new Set(wordIds.filter(isOfficialWordId))];
+  if (!dictIds.length) return new Map();
   const shards = [...new Set(dictIds.filter(id => !rawEntryCache.has(id)).map(entryShardOf))];
   // Keep a large history from monopolising all the network slots on a cold visit.
   let next = 0;
@@ -96,7 +95,10 @@ export async function loadDictEntries(wordIds: string[]): Promise<Map<string, Di
       await loadEntryShard(shard).catch(() => undefined);
     }
   }
-  await Promise.all(Array.from({ length: Math.min(6, shards.length) }, worker));
+  const [{ dictEntryToWordItem }] = await Promise.all([
+    import("./question-builder.ts"),
+    ...Array.from({ length: Math.min(6, shards.length) }, worker),
+  ]);
   const result = new Map<string, DictEntry>();
   const pending: OfficialWordItem[] = [];
   for (const id of dictIds) {

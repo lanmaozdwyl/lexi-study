@@ -1,7 +1,35 @@
 import guides from "../content/learner-guides.json" with { type: "json" };
-import type { DictEntry, WordFamilyMember } from "./question-builder.ts";
 import { isOfficialWordId } from "./official-catalog.ts";
-import { polishReadings, studyExamples } from "./context-senses.ts";
+
+// The public dictionary groups these spellings under one ID. Keep both
+// readings available for explicit lookups, independently of the study card.
+export const polishReadings = {
+  Polish: { word: "Polish", phonetic: "/ˈpəʊlɪʃ/", meaning: "波兰语；波兰的，波兰人的；波兰人" },
+  polish: { word: "polish", phonetic: "/ˈpɒlɪʃ/", meaning: "擦亮，润色；光泽，上光剂" },
+};
+
+// Preserve existing progress IDs when displaying corrected spellings and proper names.
+const headwords = new Map(Object.entries({
+  "dict-aids": "AIDS",
+  "dict-cance": "Cance",
+  "dict-cd-rom": "CD-ROM",
+  "dict-christian": "Christian",
+  "dict-forbes": "Forbes",
+  "dict-jesus": "Jesus",
+  "dict-moslem": "Moslem",
+  "dict-ohp": "OHP",
+  "dict-reservior": "reservoir",
+  "dict-stygian": "Stygian",
+  "dict-t-shirt": "T-shirt",
+  "dict-uptodate": "up to date",
+  "dict-vcd": "VCD",
+  "dict-wollongong": "Wollongong",
+  "dict-x-ray": "X-ray",
+}));
+
+export function displayHeadword(id: string, fallback: string) {
+  return headwords.get(id) ?? fallback;
+}
 
 type Guide = typeof guides[keyof typeof guides];
 const byId: ReadonlyMap<string, Guide> = new Map(Object.entries(guides));
@@ -44,21 +72,6 @@ export function quizGloss(zh: string) {
   const general = zh.split(/；\[[^\]]{1,8}\]/, 1)[0].trim() || zh;
   const cleaned = general.replace(/^[a-zA-Z.&/\s]+\.\s*/, "").trim();
   return cleaned || general;
-}
-
-export function learnerEntry(raw: DictEntry): DictEntry {
-  const guide = learnerGuide(raw.id);
-  const family = raw.family?.map(([id, word, pos, gloss]): WordFamilyMember => {
-    const member = learnerGuide(id);
-    return [id, word, member?.pos ?? officialPos(pos, gloss), member?.meaning ?? gloss];
-  });
-  return {
-    ...raw,
-    examples: studyExamples(raw.id, raw.examples),
-    pos: guide?.pos ?? officialPos(raw.pos, raw.shortZh || raw.zh),
-    ...(guide ? { shortZh: guide.meaning, zh: guide.meaning.split("；").join("\n"), en: guide.definition } : {}),
-    ...(family ? { family } : {}),
-  };
 }
 
 // Supply corrected Chinese senses even if the original reverse-index bucket

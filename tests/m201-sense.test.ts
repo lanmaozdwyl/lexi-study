@@ -4,9 +4,8 @@ import test from "node:test";
 import { auditContextSenses } from "../scripts/audit-context-senses.mts";
 import { contextSense, fitsStudyExample, studyExamples } from "../lib/context-senses.ts";
 import { lookupExactToken, searchDictionary, type DictionaryShardLoader } from "../lib/dictionary-search.ts";
-import { learnerEntry } from "../lib/learner-gloss.ts";
 import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
-import { buildOfficialBookWords, dictEntryToWordItem, type DictEntry } from "../lib/question-builder.ts";
+import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry, type DictEntry } from "../lib/question-builder.ts";
 import { maskWordInSentence } from "../lib/study-modes.ts";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL("../public/" + path, import.meta.url), "utf8"));
@@ -20,6 +19,8 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   const report = auditContextSenses();
   assert.equal(report.slots, 38_846);
   assert.equal(report.uniqueWords, 14_936);
+  assert.equal(report.originalExamples, 1_451);
+  assert.equal(report.wordsWithoutExamples, 0);
   assert.ok(report.annotatedBookWords >= 205);
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),

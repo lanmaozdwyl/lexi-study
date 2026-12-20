@@ -26,7 +26,7 @@ import {
 import { isOfficialBookId, isOfficialWordId, TAG_LABELS } from "@/lib/official-catalog";
 import { useDictEntry, useOfficialBook } from "@/lib/official-books-client";
 import type { DictEntry, DictExample } from "@/lib/question-builder";
-import { contextSense, fitsStudyExample, polishReadings } from "@/lib/context-senses";
+import { contextSense, fitsStudyExample, isOriginalExample, polishReadings } from "@/lib/context-senses";
 import { learnerGuide, posLabel, wordClassLabel } from "@/lib/learner-gloss";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
@@ -288,6 +288,7 @@ function WordCard({
 
   const primarySentence = examples[activeExampleIndex]?.en ?? examples[0]?.en ?? word.context;
   const activeSense = contextSense(word.id, primarySentence, examples[activeExampleIndex]?.id);
+  const original = !examples[activeExampleIndex]?.id && isOriginalExample(word.id, primarySentence);
   const bothReadings = word.id === "dict-polish";
   const guide = learnerGuide(word.id);
   const contrast = word.id.startsWith("dict-") ? findContrast(word.id.slice(5)) : undefined;
@@ -299,11 +300,8 @@ function WordCard({
   );
   const zhLines = bothReadings ? Object.values(polishReadings).map(r => `${r.word} ${r.phonetic} · ${r.meaning}`)
     : dictEntry?.zh ? dictEntry.zh.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [];
-  const enLines = activeSense ? [activeSense.definition] : dictEntry?.en
-    ? dictEntry.en.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
-    : word.enDef
-      ? word.enDef.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
-      : [];
+  const english = original ? dictEntry?.en : activeSense?.definition ?? dictEntry?.en ?? word.enDef;
+  const enLines = english?.split(/\r?\n/).map(s => s.trim()).filter(Boolean) ?? [];
 
   const activeAi =
     aiState.wordId === word.id
@@ -422,7 +420,18 @@ function WordCard({
               </div>
             )}
 
-            {!guide && zhLines.length > 1 && (
+            {original && (enLines.length > 0 || zhLines.length > 0) && (
+              <details className={styles.dictionaryLookup}>
+                <summary>查阅词典释义</summary>
+                {zhLines.length > 0 && <ul className={styles.zhLines}>
+                  {zhLines.map((line, i) => <li key={i}>{line}</li>)}
+                </ul>}
+                {enLines.length > 0 && <ul className={styles.enLines}>
+                  {enLines.map((line, i) => <li key={i} lang="en">{line}</li>)}
+                </ul>}
+              </details>
+            )}
+            {!original && !guide && zhLines.length > 1 && (
               <div className={styles.dictSection}>
                 <h2>{bothReadings ? "区分大小写和读音" : "完整中文释义"}</h2>
                 <ul className={styles.zhLines}>
@@ -431,7 +440,7 @@ function WordCard({
               </div>
             )}
 
-            {enLines.length > 0 && (
+            {!original && enLines.length > 0 && (
               <div className={styles.dictSection}>
                 <h2>英文释义</h2>
                 <ul className={styles.enLines}>
@@ -601,10 +610,12 @@ function WordCard({
                   />
                 </blockquote>
                 {ex.zh && <p className={styles.exampleZh}>{ex.zh}</p>}
-                {ex.id && (
+                {ex.id ? (
                   <p className={styles.exampleSource}>
                     公开语料：<a href={`https://tatoeba.org/en/sentences/show/${ex.id}`} target="_blank" rel="noreferrer">Tatoeba #{ex.id} ({ex.zh ? "CC BY 2.0 FR" : "CC0"})</a>
                   </p>
+                ) : isOriginalExample(word.id, ex.en) && (
+                  <p className={styles.exampleSource}>词舟编写 · 学习例句</p>
                 )}
               </div>
             )) : (
@@ -614,7 +625,7 @@ function WordCard({
               <>
                 <h2>词典与语境来源</h2>
                 <p className={styles.explanation}>{activeSense
-                  ? `${posLabel(activeSense.pos)} · ${activeSense.meaning} · ${activeSense.definition}`
+                  ? [posLabel(activeSense.pos), activeSense.meaning, activeSense.definition].filter(Boolean).join(" · ")
                   : word.explanation}</p>
               </>
             )}

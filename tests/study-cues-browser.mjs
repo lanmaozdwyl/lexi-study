@@ -47,9 +47,10 @@ try {
     assert.doesNotMatch(await page.locator(".question-card").innerText(), /English definition of|Word: |例句来自/);
   }
 
-  await open("three-dimensional");
+  // Keep testing the fallback on real dictionary entries outside the eight books.
+  await open("medium-sized");
   const definition = await page.locator(".sentence-box p[lang=en]").innerText();
-  assert.match(definition, /^involving or relating to three dimensions/);
+  assert.match(definition, /^intermediate in size/);
   await button("朗读释义").tap();
   await page.keyboard.press("s");
   assert.deepEqual(await audio(), [definition, definition]);
@@ -60,18 +61,26 @@ try {
   assert.deepEqual(await positions(), before);
   await checkDetails();
 
-  await open("sitting-room");
+  await open("self-image");
   assert.equal(await page.locator(".sentence-box").count(), 0);
   await page.keyboard.press("s");
   assert.deepEqual(await audio(), []);
   await button("不认识").tap();
   await checkDetails();
 
+  for (const [slug, headword] of [["account-for", "account for"], ["uptodate", "up to date"],
+    ["reservior", "reservoir"], ["ice-cream", "ice cream"]]) {
+    await open(slug);
+    assert.equal(await page.locator(".question-card h1").innerText(), headword);
+    assert.equal(await page.locator(".sentence-box mark").innerText(), headword);
+    assert.ok(await page.locator(".sentence-box p[lang=en] button").count() > 0);
+  }
+
   await page.evaluate(() => {
     localStorage.setItem("lexi-study-exercise-mode-v1", "cloze");
     localStorage.setItem("lexi-auto-speak-v1", "1");
   });
-  for (const word of ["sitting-room", "mm", "three-dimensional"]) {
+  for (const word of ["self-image", "mm", "medium-sized"]) {
     await open(word);
     await options.nth(3).waitFor();
     assert.equal(await button("学习设置").innerText(), "看中选英");
@@ -89,24 +98,57 @@ try {
     if (word === "mm") assert.match(await page.locator(".sentence-box").innerText(), /10mm/);
     assert.equal(await savedMode(), "cloze");
   }
-  await open("international");
-  await page.getByRole("img", { name: "填空处" }).first().waitFor();
-  assert.equal(await button("学习设置").innerText(), "例句填空");
+  for (const word of ["international", "sitting-room", "three-dimensional", "uptodate"]) {
+    await open(word);
+    await page.getByRole("img", { name: "填空处" }).first().waitFor();
+    assert.equal(await button("学习设置").innerText(), "例句填空");
+    const target = word === "uptodate" ? "up to date" : word;
+    assert.ok(!(await page.locator(".cloze-sentence").innerText()).toLowerCase().includes(target));
+  }
 
   await page.evaluate(() => {
     localStorage.setItem("lexi-study-exercise-mode-v1", "spell");
     localStorage.removeItem("lexi-auto-speak-v1");
   });
-  await open("x-ray");
+  await open("conga");
   const field = page.getByRole("textbox", { name: "输入目标英文单词" });
+  await field.waitFor();
+  assert.doesNotMatch(await page.locator(".question-card").innerText(), /conga/i);
+  await field.fill("conga");
+  await field.press("Enter");
+  await button("朗读释义").waitFor();
+  assert.match(await page.locator(".sentence-box").innerText(), /dancing the conga/i);
+
+  await open("x-ray");
   await field.waitFor();
   assert.doesNotMatch(await page.locator(".question-card").innerText(), /x-rays?/i);
   await field.fill("x-ray");
   await field.press("Enter");
-  await button("朗读释义").waitFor();
-  assert.match(await page.locator(".sentence-box").innerText(), /taking x-rays/i);
+  await page.locator(".feedback-good").waitFor();
+  const original = "The dentist showed me an X-ray of my jaw.";
+  assert.ok((await page.locator(".sentence-box").innerText()).includes(original));
+  await page.getByText("深入学习", { exact: true }).tap();
+  const group = page.getByRole("group", { name: "当前例句" });
+  await group.getByText("词舟编写 · 学习例句", { exact: true }).waitFor();
+  assert.match(await group.innerText(), /牙医给我看了/);
+  assert.doesNotMatch(await group.innerText(), /Tatoeba|undefined/);
+  await button("练习拼句").waitFor();
+  await button("打开伴学小人「小舟」提问").tap();
+  await button("句中词义").tap();
+  await page.getByRole("dialog", { name: "词舟伴学小人问答" }).getByText(/在这句话中，X-ray 指「X光片」/).waitFor();
+
+  await page.goto("/words/dict-x-ray");
+  await page.getByText("词舟编写 · 学习例句", { exact: true }).waitFor();
+  const definitionToggle = page.getByText("查阅词典释义", { exact: true });
+  const dictionary = page.getByText(/a ray used to see inside objects/);
+  await definitionToggle.waitFor();
+  assert.equal(await dictionary.isVisible(), false);
+  await definitionToggle.tap();
+  await dictionary.waitFor();
+  assert.equal(await page.locator("a[href*='tatoeba.org']").count(), 0);
+  assert.doesNotMatch(await page.locator("main").innerText(), /undefined|taking x-rays/i);
   assert.deepEqual(errors, []);
-  console.log("PASS dictionary cues, spoken content, hidden answers, details and automatic cloze restoration");
+  console.log("PASS dictionary fallback, spoken content, cloze, authored sentence, companion, attribution and detail");
 } finally {
   await browser.close();
 }

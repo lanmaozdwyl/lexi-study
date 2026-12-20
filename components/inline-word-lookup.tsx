@@ -90,15 +90,21 @@ export function InteractiveSentence({
     }
   }
 
-  const targetLower = targetWord?.toLowerCase();
-  const parts = text.split(/([A-Za-z]+(?:[-'][A-Za-z]+)*)/g);
+  const targetLower = targetWord?.trim().toLowerCase();
+  // Match an entire phrase before individual clickable words. Only allow
+  // literal English tokens here, including for user-imported headwords.
+  const tokens = /([A-Za-z]+(?:[-'][A-Za-z]+)*)/g;
+  const phrase = targetLower?.includes(" ") && /^[a-z]+(?:[ '-][a-z]+)*$/.test(targetLower);
+  const parts = phrase
+    ? text.split(new RegExp(`(\\b${targetLower}\\b|[a-z]+(?:[-'][a-z]+)*)`, "gi"))
+    : text.split(tokens);
   const selectedToken = lookup.status !== "idle" ? lookup.token.toLowerCase() : "";
 
   return (
     <div className={styles.sentenceWrap}>
       <p lang="en" className={`${styles.sentenceText} ${className ?? ""}`}>
         {parts.map((part, idx) => {
-          if (!/^[A-Za-z]+(?:[-'][A-Za-z]+)*$/.test(part)) return part;
+          if (idx % 2 === 0) return part;
           if (targetLower && part.toLowerCase() === targetLower) {
             return <mark key={idx}>{part}</mark>;
           }

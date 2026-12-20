@@ -4,9 +4,9 @@ import {
   officialAnswerIndex,
   officialBookMeta,
 } from "./official-catalog.ts";
-import type { WordItem, Wordbook } from "./study-data.ts";
-import { learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
-import { contextSense, studyExample } from "./context-senses.ts";
+import type { WordItem } from "./study-data.ts";
+import { displayHeadword, learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
+import { contextSense, isOriginalExample, studyExample, studyExamples } from "./context-senses.ts";
 
 /** Compact row stored in /catalog/books/<bookId>.json:
  * [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh?]
@@ -95,7 +95,8 @@ function questionSense(id: string, headword: string, ipa: string, rawPos: string
     phonetic: reviewed?.phonetic ?? ipa,
     pos: reviewed?.pos ?? guide?.pos ?? officialPos(rawPos, zh),
     meaning: reviewed?.meaning ?? guide?.meaning ?? quizGloss(zh),
-    enDef: reviewed?.definition ?? guide?.definition ?? en,
+    // A general dictionary definition can be a different sense entirely.
+    enDef: reviewed ? reviewed.definition : guide?.definition ?? en,
     distractors: reviewed?.distractors,
     example,
   };
@@ -157,7 +158,9 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
     const explanation = [
       `${pos ? posLabel(pos) + " · " : ""}${meaning}`,
       enDef ? `英文释义：${enDef}` : "",
-      hasExample ? "例句来自 Tatoeba。" : enDef ? "此词暂无语料例句，题面提供英文释义。" : "此词暂无语料例句。",
+      hasExample
+        ? tatoebaId ? "例句来自 Tatoeba。" : isOriginalExample(id, context) ? "词舟编写的学习例句。" : ""
+        : enDef ? "此词暂无语料例句，题面提供英文释义。" : "此词暂无语料例句。",
     ]
       .filter(Boolean)
       .join(" ");
@@ -181,6 +184,22 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
     };
   }
   return result;
+}
+
+export function learnerEntry(raw: DictEntry): DictEntry {
+  const guide = learnerGuide(raw.id);
+  const family = raw.family?.map(([id, word, pos, gloss]): WordFamilyMember => {
+    const member = learnerGuide(id);
+    return [id, displayHeadword(id, word), member?.pos ?? officialPos(pos, gloss), member?.meaning ?? gloss];
+  });
+  return {
+    ...raw,
+    word: displayHeadword(raw.id, raw.word),
+    examples: studyExamples(raw.id, raw.examples),
+    pos: guide?.pos ?? officialPos(raw.pos, raw.shortZh || raw.zh),
+    ...(guide ? { shortZh: guide.meaning, zh: guide.meaning.split("；").join("\n"), en: guide.definition } : {}),
+    ...(family ? { family } : {}),
+  };
 }
 
 export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
@@ -222,24 +241,6 @@ export function dictEntryToWordItem(entry: DictEntry): OfficialWordItem {
     ...(enDef ? { enDef } : {}),
     tags: entry.tags,
     forms: entry.forms,
-  };
-}
-
-export function officialWordbookDescriptor(bookId: string): Wordbook | undefined {
-  const meta = officialBookMeta(bookId);
-  if (!meta) return undefined;
-  return {
-    id: meta.id,
-    name: meta.name,
-    subtitle: meta.subtitle,
-    wordIds: [],
-    category: meta.category,
-    tint: meta.tint,
-    mark: meta.mark,
-    wordCount: meta.wordCount,
-    unitCount: meta.unitCount,
-    stage: meta.stage,
-    official: true,
   };
 }
 

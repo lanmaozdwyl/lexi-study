@@ -103,6 +103,7 @@ function Book({ bookId }: { bookId: string }) {
   const archived = progress.bookMetadata?.[bookId]?.archived === true;
 
   const words = useMemo(() => catalogBookWords(bookId, progress, true), [bookId, progress]);
+  const exampleCount = useMemo(() => words.filter(word => word.hasExample).length, [words]);
   const deckResult = useMemo(
     () => filterAndOrderDeckWords(words, bookId, deckSettings, membership.index),
     [words, bookId, deckSettings, membership.index],
@@ -198,7 +199,7 @@ function Book({ bookId }: { bookId: string }) {
               当前可学
             </span>
             <span><strong>{stats.pending ? "—" : display.label}</strong> 学习进度</span>
-            {meta && <span>{formatCount(meta.exampleCount)} 词配例句</span>}
+            {meta && words.length > 0 && <span>{formatCount(exampleCount)} 词配例句</span>}
           </div>
           {deckResult.filteredByFloorCount > 0 && (
             <p className={deckStyles.prunedHint}>

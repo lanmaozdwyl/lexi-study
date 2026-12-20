@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import guides from "../content/learner-guides.json" with { type: "json" };
-import { learnerEntry, officialPos, quizGloss, wordClassLabel } from "../lib/learner-gloss.ts";
-import { buildOfficialBookWords, dictEntryToWordItem, type DictEntry } from "../lib/question-builder.ts";
+import { officialPos, quizGloss, wordClassLabel } from "../lib/learner-gloss.ts";
+import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry, type DictEntry } from "../lib/question-builder.ts";
 import { OFFICIAL_BOOKS, officialAnswerIndex } from "../lib/official-catalog.ts";
 import { lookupExactToken, searchDictionary, type DictionaryShardLoader } from "../lib/dictionary-search.ts";
 

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import originals from "../content/original-examples.json" with { type: "json" };
 import {
   alignTranscript, dictationDeck, dictationSummary, listeningExamples, MAX_TRANSCRIPT, transcriptWords,
 } from "../lib/sentence-dictation.ts";
@@ -46,6 +47,8 @@ test("过滤释义占位、过长、过短、纯数字与重复例句，保留�
 
 test("八册首选例句可从播放光标开始，每批最多五句，绕回开头后结束", () => {
   const all = new Set<string>();
+  const authored = new Map(originals.map(row => [row.en, row]));
+  const selected = new Set<string>();
   const files = readdirSync("public/catalog/books").filter(name=>name.endsWith(".json"));
   assert.equal(files.length,8);
   for (const file of files) {
@@ -58,11 +61,20 @@ test("八册首选例句可从播放光标开始，每批最多五句，绕回�
     const deck = dictationDeck(rotated, Infinity);
     assert.ok(deck.length >= 1000);
     for (const entry of deck) {
-      assert.ok(entry.id && entry.id > 0);
+      const original = authored.get(entry.en);
+      if (original) {
+        assert.equal(entry.id, undefined);
+        assert.equal(entry.target, original.word);
+        assert.equal(entry.zh, original.zh);
+        selected.add(original.id);
+      } else {
+        assert.ok(entry.id && entry.id > 0);
+      }
       all.add(transcriptWords(entry.en).join(" "));
     }
   }
   assert.ok(all.size >= 10000);
+  assert.equal(selected.size, originals.length);
 });
 
 test("提示后答对、错误和看原句收进重听，独立听对不重复", () => {
