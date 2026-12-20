@@ -14,21 +14,23 @@ function subscribeAnimationCapability(onChange: () => void): () => void {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
     return () => {};
   }
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-quiet"] });
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (typeof media.addEventListener === "function") {
     media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
+    return () => { observer.disconnect(); media.removeEventListener("change", onChange); };
   }
   if (typeof media.addListener === "function") {
     media.addListener(onChange);
-    return () => media.removeListener(onChange);
+    return () => { observer.disconnect(); media.removeListener(onChange); };
   }
-  return () => {};
+  return () => observer.disconnect();
 }
 
 function getCanAnimateSnapshot(): boolean {
   if (typeof window === "undefined") return false;
-  if (typeof window.requestAnimationFrame !== "function") return false;
+  if (document.documentElement.hasAttribute("data-quiet") || typeof window.requestAnimationFrame !== "function") return false;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return false;
   return true;
 }

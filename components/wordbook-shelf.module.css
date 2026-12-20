@@ -117,3 +117,37 @@
   .actions > * { font-size: 12px; }
   .title h3 { font-size: 15px; }
 }
+
+.head h1 { font: 700 clamp(23px, 3.6vw, 32px)/1.34 var(--cz-heading); letter-spacing: .02em; }
+.stage { margin-top: 26px; }
+.stageHead { margin-bottom: 4px; }
+.stageHead h2 { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+.grid { gap: 0 32px; }
+:global(html[data-theme]) .card:global(.library-card) {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 22px);
+  padding: 14px 0 8px;
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  background: transparent;
+  transform: none;
+}
+.card .cover { background: none; padding: 0; }
+.title h3 { font-size: 17px; font-weight: 660; }
+.copy > p { margin-block: 6px; }
+.copy :global(.progress-track) { height: 3px; }
+.card .actions { margin-top: 3px; flex-wrap: wrap; }
+.card .actions > * { color: var(--cz-action); padding: 0; background: transparent; min-height: 44px; }
+.card .actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card .actions button:disabled { color: var(--ink-soft); }
+.card:global(.selected) .actions button:disabled { color: var(--cz-action); font-weight: 650; }
+@media (max-width: 480px) {
+  .toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  .search { grid-column: 1 / -1; }
+  .search input { font-size: 16px; }
+  .toolbar button, .toolbar select { border: 0; padding-inline: 0; background: transparent; font-size: 14px; }
+  .toolbar select { width: fit-content; }
+  .stage { margin-top: 16px; }
+}

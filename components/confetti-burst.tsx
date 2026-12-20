@@ -49,7 +49,7 @@ function subscribeReducedMotion(callback: () => void): () => void {
 
 function getReducedMotionSnapshot(): boolean {
   if (typeof window === "undefined") return true;
-  return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+  return document.documentElement.hasAttribute("data-quiet") || Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 }
 
 function getServerReducedMotionSnapshot(): boolean {

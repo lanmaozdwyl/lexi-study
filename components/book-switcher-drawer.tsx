@@ -10,7 +10,7 @@ import { formatCount } from "@/lib/study-data";
 import type { StudyDeckSettings } from "@/lib/study-deck";
 import { getBookStats, type StudyProgress } from "@/lib/study-engine";
 import { setActiveWordbook } from "@/lib/study-progress";
-import { BookCover3D } from "./book-cover-3d";
+import { VolumeCover } from "./volume-cover";
 import { useMotionDialog } from "./use-motion-dialog";
 import styles from "./book-switcher-drawer.module.css";
 
@@ -150,14 +150,7 @@ function DrawerContent({
               }}
             >
               <div className={styles.coverWrap}>
-                <BookCover3D
-                  bookId={book.id}
-                  name={book.name}
-                  tint={book.tint}
-                  wordCount={stats.wordCount}
-                  mark={book.mark}
-                  size="sm"
-                />
+                <VolumeCover id={book.id} mark={book.mark} />
                 {active && (
                   <span className={styles.checkBadge} aria-label="当前词书">
                     <Check size={12} strokeWidth={3} />

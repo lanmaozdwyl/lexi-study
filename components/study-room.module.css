@@ -922,3 +922,94 @@
   .room [data-spelling] :global(.sentence-box) { padding: 5px 8px; }
   .room .flashChoices :global(.question-title) { position: absolute; clip-path: inset(50%); }
 }
+
+/* Use the same text column and answer dividers for all quiz types. Keep the
+   compact grid in landscape and on short screens to preserve all four taps. */
+:global(html[data-theme]) .room :global(.question-card) {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+:global(html[data-theme]) .room .headword {
+  font-family: var(--cz-reading);
+  color: var(--ink);
+  letter-spacing: -.025em;
+}
+:global(html[data-theme="dark"]) .room .headword { font-weight: 570; }
+.room :global(.word-display):not([data-listening]) { text-align: left; }
+.room :global(.word-display):not([data-listening]) :global(.word-meta) { justify-content: flex-start; }
+:global(html[data-theme]) .room .example:global(.sentence-box) {
+  padding-inline: 0;
+  padding-top: 0;
+  background: transparent;
+  border: 0;
+}
+:global(html[data-theme]) .room .example p[lang="en"] { font-family: var(--cz-reading); color: var(--ink); }
+:global(html[data-theme]) .room .english mark {
+  background: transparent;
+  color: var(--cz-action);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .17em;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1.5px;
+}
+:global(html[data-theme]) .room :global(.answer-option) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+:global(html[data-theme]) .room :global(.answer-option) :global(.answer-letter) {
+  background: transparent;
+  font: italic 18px var(--cz-reading);
+  color: var(--ink-soft);
+}
+:global(html[data-theme]) .room :global(.answer-option.answer-correct),
+:global(html[data-theme]) .room :global(.feedback-good) {
+  background: var(--cz-right);
+  color: var(--cz-positive);
+}
+:global(html[data-theme]) .room :global(.answer-option.answer-wrong),
+:global(html[data-theme]) .room :global(.feedback-review) {
+  background: var(--cz-wrong);
+  color: var(--cz-warning);
+}
+:global(html[data-theme]) .room :global(.answer-option:disabled) :global(.answer-letter),
+:global(html[data-theme]) .room :global(.answer-option) :global(.answer-text) { color: inherit; }
+:global(html[data-theme]) .room :global(.question-footer) { background: var(--page); }
+:global(html[data-theme]) .room :global(.quick-rating-row) { border-top: 0; padding-top: 0; }
+:global(html[data-theme]) .room :global(.study-tool-pill) { border: 0; background: transparent; }
+:global(html[data-theme]) .room :global(.study-audio-btn) { background: transparent; color: var(--cz-action); }
+@media (hover: hover) {
+  :global(html[data-theme]) .room :global(.answer-option):enabled:hover { background: var(--green-soft); color: var(--ink); }
+}
+@media (min-height: 721px) {
+  .room :global(.answer-list) { gap: 0 24px; border-top: 1px solid var(--ink); }
+  .room :global(.answer-option) { padding-inline: 8px; }
+}
+@media (max-width: 660px) and (min-height: 780px) {
+  .room { padding-inline: clamp(5px, 2vw, 16px); --head-size: clamp(42px, 12vw, 56px); }
+  .room .example:global(.sentence-box) p[lang="en"] { font-size: 21px; line-height: 1.5; }
+  .room :global(.answer-option) { min-height: 55px; }
+  .room :global(.answer-list) { grid-template-columns: minmax(0, 1fr); }
+  .room [data-split="context"] .sentenceTools { margin-top: 5px; }
+}
+@media (min-width: 1190px) and (min-height: 700px) {
+  .room :global(.question-card)[data-split="context"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(26px, 4vw, 60px);
+    padding-block: clamp(30px, 6vh, 74px) 14px;
+  }
+  .room [data-split="context"] :global(.word-display) { grid-area: 1 / 1; }
+  .room [data-split="context"] .example { grid-area: 2 / 1 / 4 / 2; align-self: start; }
+  .room [data-split="context"] :global(.answer-list) { grid-area: 1 / 2 / 3 / 3; grid-template-columns: 1fr; margin-top: 0; }
+  .room [data-split="context"] :global(.quick-rating-row), .room [data-split="context"] :global(.feedback-box) { grid-area: 3 / 2; align-self: start; }
+  .room [data-split="context"] .headword { font-size: clamp(38px, 3.45vw, 52px); }
+  .room [data-split="context"] .headword[data-length] { font-size: clamp(26px, 2.55vw, 38px); }
+}

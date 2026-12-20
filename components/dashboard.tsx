@@ -6,6 +6,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpenText,
+  BookOpen,
+  ChevronRight,
+  Flame,
+  History,
   ChevronDown,
   Compass,
   Sparkles,
@@ -26,7 +30,10 @@ import { useStoredProgress } from "@/lib/study-progress";
 import { useBookMembership } from "@/lib/use-book-membership";
 import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { AnimatedNumber } from "./animated-number";
-import { BookCover3D } from "./book-cover-3d";
+import { HomeCompanionAnchor } from "./companion-slot";
+import { DayRoute } from "./day-route";
+import { SeaSound } from "./sea-sound";
+import home from "./harbor.module.css";
 import { BookSwitcherDrawer } from "./book-switcher-drawer";
 import cling from "./dashboard-cling.module.css";
 import { PlanSettingsForm, PlanSummary } from "./study-plan";
@@ -84,7 +91,7 @@ function DashboardContent() {
   const stats = getProgressStats(progress, now, deckOption);
   const action = studyAction(progress, now, deckOption);
   const allDue = totalDueCount(progress, now, deckOption);
-  const dailyPercent = Math.min(100, Math.round((stats.dailyDone / progress.dailyGoal) * 100));
+  const remaining = Math.max(0, progress.dailyGoal - stats.dailyDone);
   const allBooks = catalogBooks(progress);
   const activeBook = allBooks.find((book) => book.id === progress.activeWordbook) ?? allBooks[0];
   const activeMeta = officialBookMeta(activeBook.id);
@@ -97,9 +104,6 @@ function DashboardContent() {
     bookStats.skippedEasy && `已精简 ${formatCount(bookStats.skippedEasy)} 基础词`,
     bookStats.manuallyExcluded && `已移出 ${formatCount(bookStats.manuallyExcluded)} 词`,
   ].filter(Boolean).join(" · ");
-  const hour = now.getHours();
-  const greeting = hour < 6 ? "夜深了" : hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
-
   const history30 = studyHistory(progress, 30, now);
   const history14 = history30.series.slice(-14);
   const planCalendar = reviewPlan(progress, now, deckOption);
@@ -183,105 +187,88 @@ function DashboardContent() {
 
   return (
     <div className="dashboard-page">
-      <header className={cling.compactHeader}>
-        <div className={cling.greetingLine}>
-          <h1>{greeting}，{sync.account?.displayName ?? "学习者"}</h1>
-        </div>
-        <div className={cling.headerActions}>
-          <PlanSettingsForm
-            key={JSON.stringify([sync.account?.id, progress.dailyGoal, progress.studyPlan])}
-            progress={progress}
-            deck={deckOption}
-            owner={sync.account?.id}
-            now={now}
-          />
-        </div>
-      </header>
-
-      <section className={cling.studioSplit} aria-label="学习主看板">
-        <article className={cling.bookCard}>
-          <Link
-            className={cling.bookStage}
-            href={`/wordbooks/${activeBook.id}`}
-            aria-label={`查看${activeBook.name}的词表与单元`}
-            prefetch={false}
-          >
-            <BookCover3D
-              bookId={activeBook.id}
-              name={activeBook.name}
-              tint={activeBook.tint}
-              wordCount={bookStats.wordCount}
-              mark={activeBook.mark}
-              size="lg"
-              floating
-              interactive
-            />
-          </Link>
-
-          <div className={cling.bookMeta}>
-            <div className={cling.bookTitleRow}>
-              <h2>{activeBook.name}</h2>
+      <section aria-label="学习主看板">
+        <article className={home.harbor}>
+          <div className={home.scene}>
+            <div className={home.title}>
+              <h1 aria-label={activeBook.name}>
+                <Link prefetch={false} href={`/wordbooks/${activeBook.id}`}
+                  aria-label={`查看${activeBook.name}的词表与单元`}>
+                  <span key={activeBook.id} data-book-id={activeBook.id}>{activeBook.name}</span>
+                  <ChevronRight size={19} aria-hidden />
+                </Link>
+              </h1>
+              <PlanSettingsForm
+                key={JSON.stringify([sync.account?.id, progress.dailyGoal, progress.studyPlan])}
+                progress={progress}
+                deck={deckOption}
+                owner={sync.account?.id}
+                now={now}
+              />
             </div>
-            <div className={cling.headerMeta}>
-              {activeMeta && <span className={cling.levelChip}>Lv.{activeMeta.level} · {activeMeta.cefr}</span>}
-              {activeOrderLabel}
-            </div>
-            <div className={cling.quietProgressText}>
-              <strong>{progressPending ? "—" : bookProgress.label}</strong>
-              <span>{progressPending ? "进度待加载" : `${formatCount(bookStats.learned)} / ${formatCount(bookStats.effective)} 词`}</span>
-            </div>
-            <div className="progress-track"><span style={{ width: bookProgress.width }} /></div>
-            {membership.error && activeMeta && (
-              <button type="button" className="text-link" onClick={membership.retry}>精简索引暂不可用，重试</button>
-            )}
-            {!progressPending && adjustments && <small className={cling.adjustments}>{adjustments}</small>}
+            <div className={home.picture}><SeaSound /></div>
           </div>
-
-          <div className={cling.bookActions}>
+          <div className={home.mission}>
+            <div className={home.today}>
+              <div>
+                <h2>{remaining ? "今日已学" : "今日目标已完成"}</h2>
+                <div className={home.count}>
+                  <strong><AnimatedNumber value={stats.dailyDone} durationMs={320} /></strong>
+                  <span>/ {progress.dailyGoal} <small>词</small></span>
+                </div>
+              </div>
+              <HomeCompanionAnchor />
+            </div>
+            <DayRoute count={stats.dailyDone} goal={progress.dailyGoal} />
+            <div className={home.meta}>
+              <span>{remaining ? `还剩 ${remaining} 词` : "今天的计划已完成"}</span>
+              <span><Flame size={16} aria-hidden />连续 {stats.streak} 天</span>
+            </div>
             {checkingStart ? (
-              <button type="button" className="button button-primary" disabled>{action.label}</button>
+              <button type="button" className={`button button-primary ${home.start}`} disabled>{action.label}</button>
             ) : (
-              <Link href={action.href} className="button button-primary">
+              <Link href={action.href} className={`button button-primary ${home.start}`}>
                 {action.queue.length ? (stats.dailyDone ? "继续学习" : "开始学习") : action.label}
+                <ArrowRight size={20} aria-hidden />
               </Link>
             )}
-            <button
-              type="button"
-              className="button button-soft"
-              onClick={() => {
+            <div className={home.dock}>
+              <button type="button" onClick={() => {
                 setDrawerTab(isOfficialBookId(activeBook.id) ? "official" : "custom");
                 setDrawerOpen(true);
-              }}
-            >
-              切换词书
-            </button>
+              }}>
+                <BookOpen size={18} aria-hidden />切换词书
+              </button>
+              <div className={`stat-card ${home.review}`}>
+                <Link href={allDue ? "/study?mode=review-all" : "/stats#review"}>
+                  <History size={18} aria-hidden />
+                  <span>待复习 {formatCount(allDue)} 词</span>
+                  <span className={home.reviewAction}>{allDue ? "去复习 →" : "查看日历 →"}</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </article>
 
-        <div className={cling.rightStudio}>
-          <section className={`stat-grid ${cling.kpiStrip}`} aria-label="学习概况">
-            <article className="stat-card stat-progress">
-              <div className="stat-top"><span>今日目标</span></div>
-              <div className="stat-value"><AnimatedNumber value={stats.dailyDone} durationMs={450} /><small> / {progress.dailyGoal}</small></div>
-              <div className="progress-track"><span style={{ width: dailyPercent + "%" }} /></div>
-            </article>
-            <article className="stat-card">
-              <div className="stat-top"><span>待复习</span></div>
-              <div className="stat-value"><AnimatedNumber value={allDue} durationMs={450} /><small> 词</small></div>
-              <Link href={allDue ? "/study?mode=review-all" : "/stats#review"} className="stat-caption single">{allDue ? "去复习 →" : "查看日历 →"}</Link>
-            </article>
-            <article className="stat-card">
-              <div className="stat-top"><span>连续打卡</span></div>
-              <div className="stat-value"><AnimatedNumber value={stats.streak} durationMs={450} /><small> 天</small></div>
-              <p className="stat-caption single">稳步积累</p>
-            </article>
-            <article className="stat-card">
-              <div className="stat-top"><span>累计已学</span></div>
-              <div className="stat-value"><AnimatedNumber value={stats.learnedIds.length} formatter={formatCount} durationMs={520} /><small> 词</small></div>
-              <Link href="/stats" className="stat-caption single">统计详情 →</Link>
-            </article>
-          </section>
-
+        <article className={home.book}>
+          <div className={home.bookLine}>
+            <div>
+              <h2>词书进度</h2>
+              <span>{activeOrderLabel}{activeMeta && ` · Lv.${activeMeta.level} · ${activeMeta.cefr}`}</span>
+            </div>
+          </div>
+          <div className={cling.quietProgressText}>
+            <strong>{progressPending ? "—" : bookProgress.label}</strong>
+            <span>{progressPending ? "进度待加载" : `${formatCount(bookStats.learned)} / ${formatCount(bookStats.effective)} 词`}</span>
+          </div>
+          <div className="progress-track"><span style={{ width: bookProgress.width }} /></div>
+          {membership.error && activeMeta && (
+            <button type="button" className="text-link" onClick={membership.retry}>精简索引暂不可用，重试</button>
+          )}
+          {!progressPending && adjustments && <small className={cling.adjustments}>{adjustments}</small>}
+          <Link href="/stats" className={home.totals}>累计已学 {formatCount(stats.learnedIds.length)} 词 · 统计详情 <ChevronRight size={14} aria-hidden /></Link>
+        </article>
+        <div className={`${cling.rightStudio} ${home.insights}`}>
           <Link href="/read" className={cling.dailyStrip}>
             <span className={cling.readPromo}>
               <span className={cling.readIcon}><BookOpenText size={17} aria-hidden /></span>

@@ -1,7 +1,4 @@
 .companion {
-  --ink-sea: #103c36;
-  --flipper: #165047;
-  --rim: drop-shadow(1px 0 0 #bcf7e4) drop-shadow(-1px 0 0 #bcf7e4) drop-shadow(0 1px 0 #bcf7e4);
   display: inline-flex;
   flex: none;
   width: 44px;
@@ -9,80 +6,86 @@
   pointer-events: none;
   user-select: none;
 }
-
-.companion[data-size="sm"] { width: 30px; height: 30px; }
+.companion[data-size="sm"] { width: 33px; height: 33px; }
 .companion[data-size="lg"] { width: 88px; height: 88px; }
-.companion svg { width: 100%; height: 100%; overflow: visible; }
-:global(:root[data-theme="dark"]) .companion svg {
-  --ink-sea: #114c43;
-  --flipper: #1c665b;
-  filter: var(--rim);
+.companion[data-size="home"] { width: clamp(80px, 13svh, 122px); height: clamp(80px, 13svh, 122px); }
+.companion svg { width: 100%; height: 100%; }
+:global(html:not([data-theme="dark"])) .companion:not([data-variant]) .lantern,
+:global(html[data-theme="dark"]) .companion:not([data-variant]) .mint { display: none; }
+:global(html[data-quiet]) .companion * { animation: none !important; }
+:global(body:has(dialog[open])) button .companion * { animation-play-state: paused; }
+
+/* 每个部件围绕自身的连接点活动。500 × 500 画布上的位移会随使用尺寸缩小。 */
+.actor{display:block;overflow:visible;flex:none;pointer-events:none;--settle:cubic-bezier(.22,.8,.33,1)}
+.actor .swim{transform-origin:50% 55%}
+.actor .eye,.actor .spark{transform-box:fill-box;transform-origin:center}
+.actor .hat{transform-origin:40% 23%}
+.mint .hat{transform-origin:38% 29%}
+.actor .flipper{transform-origin:21% 57%}
+.actor .knot{transform-origin:58% 62%}
+.actor .fluke{transform-origin:73% 51%}
+.actor .ribbon{transform-box:fill-box;transform-origin:50% 4%}
+.actor .ribbon:first-child{transform-origin:87% 0}
+.actor .ribbon:last-child{transform-origin:11% 0}
+.actor .bell{transform-origin:50% 60%}
+.actor.focus .swim{transform:rotate(-4deg)}
+.actor.think .swim{transform:rotate(6deg)}
+.actor.care .swim{transform:rotate(-8deg)}
+.actor.encourage .swim{transform:rotate(5deg)}
+.actor.encourage .flipper{transform:rotate(18deg)}
+.actor.joy .flipper{transform:rotate(22deg)}
+.actor.encourage .ribbon:first-child,.actor.joy .ribbon:first-child{transform:rotate(23deg)}
+.actor.joy .ribbon:last-child{transform:rotate(-16deg)}
+.actor.right .flipper{transform:rotate(12deg)}
+@media(prefers-reduced-motion:no-preference){
+ .actor.idle .eye,.actor.think .eye{animation:zhou-blink 6.8s ease-in-out infinite}
+ .actor.mint.idle .swim{animation:zhou-bob 5.4s ease-in-out infinite}
+ .actor.mint.idle .fluke{animation:zhou-fluke 5.4s .22s ease-in-out infinite}
+ .actor.mint.idle .knot{animation:zhou-knot 5.4s .38s ease-in-out infinite}
+ .actor.lantern.idle .swim{animation:zhou-swim 4.4s ease-in-out infinite}
+ .actor.lantern.idle .bell{animation:zhou-bell 4.4s ease-in-out infinite}
+ .actor.lantern:is(.idle,.think) .ribbon{animation:zhou-ripple 4.4s .24s ease-in-out infinite}
+ .actor.lantern:is(.idle,.think) .ribbon:first-child{animation:zhou-left 4.4s .17s ease-in-out infinite}
+ .actor.lantern:is(.idle,.think) .ribbon:last-child{animation:zhou-right 4.4s .28s ease-in-out infinite}
+ .actor.lantern:is(.idle,.think) .spark{animation:zhou-spark 4.4s ease-in-out infinite}
+ .actor.think .features{animation:zhou-think 2.6s ease-in-out infinite}
+ .actor.think .hat{animation:zhou-tip 2.6s ease-in-out infinite}
+ .actor.right .swim{animation:zhou-lift .34s var(--settle)}
+ .actor.right .hat{animation:zhou-tip .32s .055s ease-out}
+ .actor.care .swim{animation:zhou-nod .48s ease-in-out}
+ .actor.encourage .flipper,.actor.joy .flipper{animation:zhou-wave .6s ease-in-out}
+ .actor.encourage .ribbon:first-child,.actor.joy .ribbon:first-child{animation:zhou-wave .66s ease-in-out}
+ .actor.encourage .swim{animation:zhou-lean .38s var(--settle)}
+ .actor.joy .swim{animation:zhou-lift .57s ease-in-out}
+ .actor.joy .hat{animation:zhou-tip .47s .11s ease-in-out}
+ .actor.joy .pops{animation:zhou-pops .53s var(--settle)}
 }
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme])) .companion svg {
-    --ink-sea: #114c43;
-    --flipper: #1c665b;
-    filter: var(--rim);
-  }
-}
+@keyframes zhou-blink{0%,39%,42%,94%,97%,100%{transform:scaleY(1)}40.5%,95.5%{transform:scaleY(.08)}}
+@keyframes zhou-bob{0%,100%{transform:none}47%{transform:translateY(-11px) rotate(-1.8deg)}}
+@keyframes zhou-fluke{0%,100%{transform:rotate(1deg)}49%{transform:rotate(7deg)}}
+@keyframes zhou-knot{0%,100%{transform:none}49%{transform:rotate(-10deg)}}
+@keyframes zhou-swim{0%,100%{transform:translateY(3px)}44%{transform:translateY(-16px) rotate(1deg)}}
+@keyframes zhou-bell{0%,100%{transform:scale(1.012,.985)}28%{transform:scale(.978,1.024)}66%{transform:scale(1.01,.99)}}
+@keyframes zhou-ripple{0%,100%{transform:rotate(-4deg)}52%{transform:rotate(6deg)}}
+@keyframes zhou-left{0%,100%{transform:rotate(5deg)}46%{transform:rotate(-7deg)}}
+@keyframes zhou-right{0%,100%{transform:rotate(-6deg)}46%{transform:rotate(7deg)}}
+@keyframes zhou-spark{0%,100%{opacity:.74;transform:scale(.9)}48%{opacity:1;transform:scale(1.13)}}
+@keyframes zhou-think{0%,100%{transform:none}44%,62%{transform:translate(-10px,-4px)}}
+@keyframes zhou-tip{0%,100%{transform:none}48%{transform:translateY(-16px) rotate(6deg)}}
+@keyframes zhou-lift{0%,100%{transform:none}37%{transform:translateY(-24px) rotate(-4deg)}78%{transform:translateY(3px)}}
+@keyframes zhou-nod{0%{transform:rotate(0)}46%{transform:translateY(9px) rotate(-10deg)}100%{transform:rotate(-8deg)}}
+@keyframes zhou-wave{0%{transform:rotate(0)}32%{transform:rotate(32deg)}64%{transform:rotate(7deg)}87%{transform:rotate(24deg)}}
+@keyframes zhou-lean{0%{transform:none}65%{transform:translateY(-10px) rotate(7deg)}}
+@keyframes zhou-pops{0%,20%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:none}}
 
-.swimmer { transform-origin: 48px 65px; }
-.fin { transform-origin: 20px 77px; }
-.paddle { transform-origin: 70px 79px; }
-.tail { transform-origin: 79px 82px; }
-.boat { transform-origin: 44px 23px; }
-.spark { transform-origin: 88px 28px; }
-
-/* These are the resting poses, including when motion is disabled. */
-.companion[data-mood="wrong"] .swimmer { transform: rotate(-7deg); }
-.companion[data-mood="wrong"] .paddle { transform: rotate(-98deg); }
-.companion[data-mood="thinking"] .swimmer { transform: rotate(6deg); }
-.companion[data-mood="thinking"] .paddle { transform: rotate(-155deg); }
-.companion[data-mood="streak"] .fin { transform: rotate(55deg); }
-.companion[data-mood="streak"] .paddle { transform: rotate(-65deg); }
-.companion[data-mood="focus"] .face { transform: translateY(3px); }
-
+/* No loops in the reading lane. A pending reply gets one small nod. */
+:global(html[data-focus-mode="true"]) .companion *,
+.companion[data-size="sm"] .idle *,
+.companion[data-studying] .encourage *,
+.companion[data-studying] .idle *,
+.companion[data-studying] .think :not(.hat) { animation: none !important; }
+.companion[data-studying] .actor.think .hat { animation-duration: .5s; animation-iteration-count: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .companion[data-mood="correct"] .swimmer { animation: nod 420ms ease-in-out; }
-  .companion[data-mood="correct"] .boat { animation: balance 440ms ease-in-out; }
-  .companion[data-mood="wrong"] .swimmer { animation: tilt 500ms ease-out; }
-  .companion[data-mood="wrong"] .paddle { animation: encourage 560ms ease-in-out; }
-  .companion[data-mood="streak"] .swimmer { animation: hop 560ms ease-in-out; }
-  .companion[data-mood="streak"] .tail { animation: swim 550ms ease-in-out; }
-  .spark { animation: glimmer 600ms ease-out; }
-  .companion[data-mood="thinking"] .swimmer { animation: ponder 420ms ease-out; }
+  :global(html:not([data-focus-mode="true"]):not([data-quiet])) .companion .actor .features { transform: translate(var(--look-x, 0), var(--look-y, 0)); }
+  .companion[data-size="lg"] { transform: rotate(var(--bank, 0deg)); }
 }
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  button:hover .companion[data-mood="idle"] .fin { animation: hello 480ms ease-in-out; }
-  .companion[data-mood="idle"] .face {
-    transform: translate(var(--look-x, var(--rest-x, 0px)), var(--look-y, 0px));
-    transition: transform 150ms ease-out;
-  }
-}
-
-/* Answer and question states still change in focus mode. */
-:global(:root[data-focus-mode="true"]) .companion[data-mood] svg * {
-  animation: none;
-  transition: none;
-}
-
-@keyframes nod {
-  42% { transform: translateY(4px) rotate(3deg) scaleY(.96); }
-  78% { transform: translateY(-1px) rotate(-1deg); }
-}
-@keyframes balance { 55% { transform: rotate(7deg) translateY(1px); } }
-@keyframes tilt { from { transform: rotate(0); } 70% { transform: rotate(-10deg); } }
-@keyframes encourage {
-  from { transform: rotate(0); }
-  56% { transform: rotate(-112deg); }
-  80% { transform: rotate(-87deg); }
-}
-@keyframes hop {
-  25% { transform: translateY(2px) scale(1.03,.96); }
-  55% { transform: translateY(-7px) rotate(4deg); }
-}
-@keyframes swim { 50% { transform: rotate(-12deg); } }
-@keyframes glimmer { from { transform: scale(.1) rotate(-40deg); } 60% { transform: scale(1.15); } }
-@keyframes ponder { from { transform: rotate(0); } 70% { transform: rotate(8deg); } }
-@keyframes hello { 50% { transform: rotate(65deg); } }

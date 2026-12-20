@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { choiceOrder } from "@/public/offline-store.js";
+import { TURN_EVENT } from "@/lib/day-night";
 import { StudyCompanionAnchor } from "./companion-slot";
 import { InteractiveSentence } from "./inline-word-lookup";
 import { StudyWordTools } from "./word-tools";
@@ -521,6 +522,7 @@ function StudySession({
   const spellInputRef = useRef<HTMLInputElement>(null);
   const dictState = useDictEntry(isOfficialWordId(word?.id) ? word.id : undefined);
   const cardKey = word ? `${index}-${word.id}` : "";
+  useLayoutEffect(() => { window.dispatchEvent(new Event(TURN_EVENT)); }, [cardKey, finished]);
   const [readingCard, setReadingCard] = useState<string | null>(null);
   const [exampleCycle, setExampleCycle] = useState<{ key: string; offset: number }>({
     key: "",

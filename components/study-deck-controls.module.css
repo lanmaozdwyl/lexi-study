@@ -320,32 +320,32 @@
 :global(:root[data-theme="dark"]) .panel,
 :global(:root[data-theme="dark"]) .excludeBtn,
 :global(:root[data-theme="dark"]) .restoreChip {
-  background: #131d17;
-  border-color: #25382d;
-  color: #d6e4db;
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
 }
 
 :global(:root[data-theme="dark"]) .segmented,
 :global(:root[data-theme="dark"]) .select,
 :global(:root[data-theme="dark"]) .excludedBox,
 :global(:root[data-theme="dark"]) .studyStrip {
-  background: #18251e;
-  border-color: #283c31;
+  background: var(--paper-2);
+  border-color: var(--line);
 }
 
 :global(:root[data-theme="dark"]) .segBtn[aria-pressed="true"] {
-  background: #edf3ef;
-  color: #132018;
+  background: var(--cz-action);
+  color: var(--cz-on);
 }
 
 :global(:root[data-theme="dark"]) .coverSlot {
-  background: radial-gradient(circle at 50% 35%, #1d2f25, #121c17);
+  background: transparent;
 }
 
 :global(:root[data-theme="dark"]) .diffBadge,
 :global(:root[data-theme="dark"]) .band1 {
-  background: #193326;
-  color: #82e2b3;
+  background: var(--green-soft);
+  color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .band2 {
@@ -356,7 +356,9 @@
 :global(:root[data-theme="dark"]) .band3,
 :global(:root[data-theme="dark"]) .prunedHint,
 :global(:root[data-theme="dark"]) .undoBanner {
-  background: #332617;
-  border-color: #5b4322;
-  color: #f3cf8d;
+  background: var(--cz-wrong);
+  border-color: var(--line);
+  color: var(--cz-warning);
 }
+
+.hero .coverSlot { background: transparent; }

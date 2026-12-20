@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { BoatMark } from "./boat-mark";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BentoShowcase } from "./landing/bento-showcase";
 import { HeroSandbox } from "./landing/hero-sandbox";
+import { StudyCompanion } from "./study-companion";
 import { ThemeToggle } from "./theme-toggle";
 
 export function LandingPage() {
@@ -9,7 +11,7 @@ export function LandingPage() {
     <div className="landing">
       <header className="landing-header">
         <Link className="brand" href="/">
-          <span className="brand-mark"><Sparkles size={19} strokeWidth={2.4} /></span>
+          <BoatMark />
           <span className="brand-copy"><strong>词舟</strong><small>LEXI STUDY</small></span>
         </Link>
         <nav>
@@ -25,7 +27,7 @@ export function LandingPage() {
       <main>
         <section className="landing-hero">
           <div className="hero-copy">
-            <span className="hero-label lexi-enter"><span />为长期记忆而设计</span>
+            <span className="hero-label lexi-enter"><StudyCompanion mood="idle" size="md" />和小舟一起学英语</span>
             <h1 className="lexi-enter lexi-delay-1">让单词，<br /><em>在语境里留下来。</em></h1>
             <p className="lexi-enter lexi-delay-2">从一句英文里学会一个词。遇到生词随手查，学过的词按记忆情况安排复习。</p>
             <div className="hero-actions lexi-enter lexi-delay-3">
@@ -62,7 +64,7 @@ export function LandingPage() {
       </main>
       <footer className="landing-footer">
         <Link className="brand" href="/">
-          <span className="brand-mark"><Sparkles size={17} /></span>
+          <BoatMark />
           <span className="brand-copy"><strong>词舟</strong><small>LEXI STUDY</small></span>
         </Link>
         <span>词舟英语词汇学习 · ECDICT、Tatoeba 与词舟编写的例句 · <Link href="/privacy" prefetch={false}>隐私与许可说明</Link></span>

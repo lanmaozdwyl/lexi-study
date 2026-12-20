@@ -45,7 +45,7 @@ import { getBookStats } from "@/lib/study-engine";
 import { bookStudyLinks } from "@/lib/study-insights";
 import { setActiveWordbook, updateWordbook, useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { useBookMembership } from "@/lib/use-book-membership";
-import { BookCover3D } from "./book-cover-3d";
+import { VolumeCover } from "./volume-cover";
 import filters from "./book-topics/filters.module.css";
 import { usePracticeOwner } from "./focus-practice/session";
 import { InteractiveSentence } from "./inline-word-lookup";
@@ -171,15 +171,7 @@ function Book({ bookId }: { bookId: string }) {
       <Link href="/wordbooks" className="back-link"><ArrowLeft size={15} />返回分阶段词书</Link>
       <section className={`panel detail-hero ${deckStyles.hero}`} aria-label="词书概况">
         <div className={deckStyles.coverSlot}>
-          <BookCover3D
-            bookId={book.id}
-            name={book.name}
-            tint={book.tint}
-            wordCount={totalWords}
-            mark={book.mark}
-            size="md"
-            floating
-          />
+          <VolumeCover id={book.id} mark={book.mark} large />
         </div>
         <div className="detail-heading">
           {meta && (

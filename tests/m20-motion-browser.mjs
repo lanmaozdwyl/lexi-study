@@ -81,21 +81,30 @@ async function run(reducedMotion) {
     const companion = page.getByRole("button", { name: /打开伴学小人/ });
     const popover = page.getByRole("dialog", { name: "词舟伴学小人问答" });
     const tabs = page.getByRole("tablist", { name: "学习分析维度" });
-    const stage = page.locator("main [data-book-id][data-tilting]").first();
+    const stage = page.locator("main h1 [data-book-id]").first();
     await switcher.waitFor();
     await companion.waitFor();
-    await checkAnimation("lexi-card-spring", 2);
-    await checkAnimation("lexi-book-swap");
-    await checkAnimation("lexi-book-float");
-    await checkAnimation("lexi-companion-bob");
+    // The day/night design keeps the book title still while the visible
+    // portrait breathes. Verify both themes, including reduced motion.
+    await checkAnimation("lexi-card-spring");
+    for (let i = 0; i < 2; i++) {
+      const current = await page.locator("html").getAttribute("data-theme");
+      const portrait = companion.locator("svg:visible");
+      await portrait.waitFor();
+      assert.equal(await portrait.count(), 1);
+      const names = await portrait.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+      if (reduced) assert.deepEqual(names, []);
+      else assert.ok(names.some(name => name.endsWith(current === "light" ? "zhou-bob" : "zhou-swim")));
+      await page.getByRole("button", { name: "切换深浅色主题" }).click();
+      assert.notEqual(await page.locator("html").getAttribute("data-theme"), current);
+    }
     await checkAnimation("lexi-bar-rise", 21);
     await checkAnimation("lexi-line-reveal");
 
     const book = await stage.boundingBox();
-    await page.mouse.move(book.x + book.width / 2, book.y + book.height / 2);
-    assert.equal(await stage.getAttribute("data-tilting"), String(!reduced));
+    await stage.hover();
+    assert.deepEqual(await stage.boundingBox(), book, "hover should not displace the book title");
     await page.mouse.move(3, 3);
-    assert.equal(await stage.getAttribute("data-tilting"), "false");
     await tabs.getByRole("tab", { name: /记忆曲线/ }).click();
     await page.getByRole("img", { name: /记忆遗忘曲线/ }).waitFor();
     await checkAnimation("lexi-curve-draw");
@@ -143,7 +152,8 @@ async function run(reducedMotion) {
     await ielts.click();
     await drawer.waitFor({ state: "hidden" });
     await page.getByRole("heading", { name: "雅思核心词汇" }).waitFor();
-    await checkAnimation("lexi-book-swap");
+    await checkAnimation("lexi-fade-up");
+    assert.equal(await stage.getAttribute("data-book-id"), "official-ielts");
     await checkFocus(switcher);
 
     // Exercise actual touch input. Neither navigation nor the current card

@@ -61,7 +61,7 @@ export function PlanSettingsForm({ progress, owner, now, deck }: Props & { owner
       event.currentTarget.querySelector("summary")?.focus();
     }
   }}>
-    <summary><SlidersHorizontal size={15} />学习计划 · 每日 {progress.dailyGoal} 词</summary>
+    <summary aria-label={`学习计划 · 每日 ${progress.dailyGoal} 词`}><SlidersHorizontal size={15} />学习计划<span> · 每日 {progress.dailyGoal} 词</span></summary>
     <form aria-label="学习计划设置" onSubmit={event => { event.preventDefault(); save(event.currentTarget); }}>
       <label>每日目标<input type="number" min="1" max="100" required value={goal} onChange={event => setGoal(event.target.value)} /></label>
       <p>1–100 词。新词和复习都计入，同一词一天只算一次。</p>

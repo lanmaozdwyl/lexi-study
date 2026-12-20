@@ -5,7 +5,7 @@ import { dockPosition, type Point } from "@/lib/companion-layout";
 import { saveCompanionState, type CompanionState } from "@/lib/companion-personas";
 
 type Drag = { id: number; origin: Point; start: Point; moved: boolean };
-const canMove = () => window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+const canMove = () => !document.documentElement.hasAttribute("data-quiet") && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
 const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 
 function readingLane(anchor?: HTMLElement) {
@@ -21,10 +21,12 @@ function readingLane(anchor?: HTMLElement) {
 
 function place(element: HTMLElement, point: Point | null, anchor?: HTMLElement) {
   if (!point) {
+    delete element.dataset.positioned;
     delete element.dataset.left;
     for (const side of ["left", "right", "top", "bottom"]) element.style.removeProperty(side);
     return;
   }
+  element.dataset.positioned = "true";
   const { x, y } = dockPosition(point, viewport(), element.offsetWidth, readingLane(anchor));
   element.toggleAttribute("data-left", x + element.offsetWidth / 2 < window.innerWidth / 2);
   Object.assign(element.style, { left: x + "px", top: y + "px", bottom: "auto", right: "auto" });

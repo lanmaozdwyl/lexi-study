@@ -4,6 +4,20 @@ import { createContext, useContext, useLayoutEffect, useRef, type Dispatch, type
 import type { StudyCompanionMood } from "./study-companion";
 
 export type StudySlot = { element: HTMLSpanElement; tools: HTMLSpanElement; mood: StudyCompanionMood; combo: number };
+export const HomeSlotContext = createContext<Dispatch<SetStateAction<HTMLSpanElement | null>> | null>(null);
+
+export function HomeCompanionAnchor() {
+  const setSlot = useContext(HomeSlotContext);
+  const anchor = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const element = anchor.current;
+    if (!setSlot || !element) return;
+    setSlot(element);
+    return () => setSlot(current => current === element ? null : current);
+  }, [setSlot]);
+  return <span ref={anchor} data-companion-slot="home" />;
+}
+
 export const StudySlotContext = createContext<Dispatch<SetStateAction<StudySlot | null>> | null>(null);
 
 export function StudyCompanionAnchor({ mood, combo }: Pick<StudySlot, "mood" | "combo">) {
