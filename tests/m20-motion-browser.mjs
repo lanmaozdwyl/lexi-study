@@ -47,7 +47,7 @@ async function run(reducedMotion) {
       return;
     }
     await page.waitForFunction(
-      ([expected, min]) => window.motionStarts.filter((n) => n === expected).length >= min,
+      ([expected, min]) => window.motionStarts.filter((n) => n === expected || n.endsWith(expected)).length >= min,
       [name, count],
       { timeout: 4000 },
     ).catch(async () => {
@@ -95,6 +95,11 @@ async function run(reducedMotion) {
       const names = await portrait.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
       if (reduced) assert.deepEqual(names, []);
       else assert.ok(names.some(name => name.endsWith(current === "light" ? "zhou-bob" : "zhou-swim")));
+      if (reduced) {
+        assert.ok(!names.some(name => name.endsWith("zhou-look")), "reduced motion should suppress companion gaze");
+      } else if (await portrait.getAttribute("data-size") !== "sm") {
+        await checkAnimation("zhou-look");
+      }
       await page.getByRole("button", { name: "切换深浅色主题" }).click();
       assert.notEqual(await page.locator("html").getAttribute("data-theme"), current);
     }

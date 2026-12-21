@@ -39,6 +39,9 @@
 .actor.right .flipper{transform:rotate(12deg)}
 @media(prefers-reduced-motion:no-preference){
  .actor.idle .eye,.actor.think .eye{animation:zhou-blink 6.8s ease-in-out infinite}
+ .companion:not([data-size="sm"]):not([data-studying]) .actor.idle .features{
+   animation:zhou-look 9.6s 1.2s ease-in-out infinite;
+ }
  .actor.mint.idle .swim{animation:zhou-bob 5.4s ease-in-out infinite}
  .actor.mint.idle .fluke{animation:zhou-fluke 5.4s .22s ease-in-out infinite}
  .actor.mint.idle .knot{animation:zhou-knot 5.4s .38s ease-in-out infinite}
@@ -61,6 +64,12 @@
  .actor.joy .pops{animation:zhou-pops .53s var(--settle)}
 }
 @keyframes zhou-blink{0%,39%,42%,94%,97%,100%{transform:scaleY(1)}40.5%,95.5%{transform:scaleY(.08)}}
+@keyframes zhou-look{
+  0%,36%,100%{transform:translate(0,0)}
+  42%{transform:translate(-2px,-1px)}
+  48%{transform:translate(2px,0)}
+  54%,70%{transform:translate(0,0)}
+}
 @keyframes zhou-bob{0%,100%{transform:none}47%{transform:translateY(-11px) rotate(-1.8deg)}}
 @keyframes zhou-fluke{0%,100%{transform:rotate(1deg)}49%{transform:rotate(7deg)}}
 @keyframes zhou-knot{0%,100%{transform:none}49%{transform:rotate(-10deg)}}
