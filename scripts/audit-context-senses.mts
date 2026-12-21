@@ -157,6 +157,7 @@ export function auditContextSenses() {
   const firstSixHundred = new Set<string>();
   const firstSevenHundred = new Set<string>();
   const firstEightHundred = new Set<string>();
+  const firstNineHundred = new Set<string>();
   const opening = new Set<string>();
   const doubleExampleWords = new Set<string>();
   const missingPhonetics = new Set<string>();
@@ -228,22 +229,26 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 800, id);
-    for (const [index, base] of ordered.slice(0, 800).entries()) {
+    assert.ok(ordered.length >= 900, id);
+    for (const [index, base] of ordered.slice(0, 900).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
       assert.ok(card.phonetic?.trim(), label + " 缺少音标");
       const readings = learnerEntry(entry(card.id)).phonetic;
-      assert.doesNotMatch(readings, /[:'ә]/, label + " 查词仍含旧式音标");
+      assert.doesNotMatch(readings, /[:'ә^]/, label + " 查词仍含旧式音标");
       assert.ok(readings.split(" 或 ").includes(card.phonetic), label + " 查词缺少本句读音");
       checkPracticeSentence(label, sentenceFromWord(card));
       const sense = contextSense(card.id, card.context, card.tatoebaId);
       assert.ok(sense, label + " 缺少语境标注");
+      assert.ok(sense.cue && card.context.includes(sense.cue), label + " 缺少本句线索");
+      assert.ok(sense.definition?.trim(), label + " 缺少英文释义");
+      assert.equal(card.enDef, sense.definition, label);
       assert.equal(sense.meaning, card.meaning, label);
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
-      firstEightHundred.add(card.id);
+      firstNineHundred.add(card.id);
+      if (index < 800) firstEightHundred.add(card.id);
       if (index < 700) firstSevenHundred.add(card.id);
       if (index < 600) firstSixHundred.add(card.id);
       if (index < 500) firstFiveHundred.add(card.id);
@@ -251,8 +256,10 @@ export function auditContextSenses() {
       if (index < 300) firstThreeHundred.add(card.id);
       if (index < 200) firstTwoHundred.add(card.id);
       if (index < 100) firstHundred.add(card.id);
-      if (index < 120) opening.add(card.id);
-      if (index >= 30 && index < 120) doubleExampleWords.add(card.id);
+      if (index < 135) {
+        opening.add(card.id);
+        if (index >= 30) doubleExampleWords.add(card.id);
+      }
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
     for (const card of ordered) {
@@ -364,13 +371,14 @@ export function auditContextSenses() {
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 120 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 135 词或进阶题缺小舟素材");
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
     firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,
     firstThreeHundredWords: firstThreeHundred.size, firstFourHundredWords: firstFourHundred.size,
     firstFiveHundredWords: firstFiveHundred.size, firstSixHundredWords: firstSixHundred.size,
     firstSevenHundredWords: firstSevenHundred.size, firstEightHundredWords: firstEightHundred.size,
+    firstNineHundredWords: firstNineHundred.size,
     reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: opening.size, missingPhonetics: [...missingPhonetics].sort(),

@@ -3,6 +3,37 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-ninth"></a>
+### 2026-12-20 · 第 801–900 词、小舟第 121–135 词和独立变形词
+
+从 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 分支、干净提交 `411bda2` 接续。开工复核默认前 900 词缺 305 个本句义、96 个首例译文，18 个首句不适合听写。第 121–135 词缺 100 组提示，另有两组缺第二例句。三个独立编辑目录分担 165 个本句义、100 组小舟素材与 40 个独立变形词。集成端负责另外 140 个本句义、已有词条校订、读音与词形联动、回归及保存。基线与校验材料在本机忽略目录 `data/m21-ninth/`。本轮不动前端设计或真实数据。
+
+#### 2026-12-21 · 三路集成
+
+- **词书**　八册默认第 801–900 词有 800 个位置，跨册去重后有 752 个词条，其中 332 个没在前 800 词出现过。补齐 305 个本句义和 96 个首例译文缺口，保留 182 条原英文，改写 123 条。修正 18 条无法听写的首句，例如 `September` 和 `February` 改用不含数字的短句。旧题中有 46 个已标注词条缺英文解释和短语线索，这次一起补齐。
+- **小舟**　第 121–135 词新增 100 组提示和 200 条双语补例，其中 33 组换用了更明确的原题。给 `triumph` 和 `gradual` 各补第二例句。每册前 135 词去重共 1,000 个词条，另有 20 组熟词进阶用法，合计 1,020 组提示和 1,816 条补例。模拟断网，逐题测提示、举例和原句翻译。1,080 个位置共 4,080 次本地回答，网络请求为 0。第 31–135 词的 840 个位置都可追问第二例。雅思默认第 131 词 `graphic` 已加入浏览器用例。
+- **音标**　前 900 词原有 255 个题卡音标、262 个查词音标含旧式记号，两处复验均为 0。校订表按词条编号和原音标匹配，新增 291 对，累计 4,081 对。还修正了 `god` 的首音及 `fine`、`AIDS` 等无典型旧式标记的音标。所有直接从词书载入的词条中，296 个显示读音有变化。对照词典英文点词结果，4,530 个不同词条都能查到本句读音。中文索引中命中校订表的 15,864 行原音标全部吻合。原始词书与词典分片未改动。
+
+#### 独立变形词与本句读音
+
+1. 上轮的 40 个独立词形中有 10 个缺音标，22 个含旧式记号。补 `articulate` 的形容词和动词读音时发现 `articulated` 也优先命中独立词条，一并处理。共 41 个词形、43 种标注读音、146 个例句位置。5 个词在词书内，36 个只供查词与单独练习。保留 94 条原语料、1 条已有自编句，换写 14 条首句和 37 条次句，保留 4 条既有校译。最终稿含集成时对 `surveying`、`documented` 等的修订。
+2. 逐个验证 41 次独立词形查词和 146 次随句追问。例句、翻译、读音与练习一一对应，146 句合并听写未丢题。对最近 51 个动词原形的 114 个明确变形做回归，73 个回到原形的动词义，41 个命中独立词条。例如 `documented` 保留独立读音，`documenting` 回到动词 `document`。兼作复数等有歧义的形式另计，未强制归为动词。
+3. `carol` 原例全是人名，现可练习「圣诞颂歌」。`dwarf` 删除了虚构的奥运项目说法。`prop up` 首句线索扩为 `prop up this mirror`，防止小舟在没有句子编号时误解「把头垫高」。修正 `vacuum` 第二句的拼写提示泄题。词典现有 177 个词条的 514 条次例句可进入练习。
+4. 读音复核参考 Cambridge 的 [articulate](https://dictionary.cambridge.org/pronunciation/english/articulate)、[articulated](https://dictionary.cambridge.org/pronunciation/english/articulated)、[dissect](https://dictionary.cambridge.org/pronunciation/english/dissect)、[vibrate](https://dictionary.cambridge.org/pronunciation/english/vibrate) 等条目。`incensed` 按[Collins 的 incense 词条](https://www.collinsdictionary.com/dictionary/english/incense)区分激怒和奉香义。`surveying` 示范 [Oxford 的动词读法](https://www.oxfordlearnersdictionaries.com/definition/english/survey_2)和 [Collins 的名词读法](https://www.collinsdictionary.com/dictionary/english/surveying)，两种重音可有变体。
+5. 本机 Daniel 和 Samantha 单独读 `articulate` 时都偏向动词结尾。试听后仅对这两个本机声音和形容词音标启用辅助拼读，选到动词时仍读原词。整句、在线请求、题面和听写答案保留原拼写。没有为 `incensed` 和 `surveying` 强制替换拼读，单词朗读未必体现两种重音。手机及其他语音引擎未验证，仍需专业语言审校。
+
+#### 数据核对
+
+- 八册默认前 900 词共 7,200 个位置、4,530 个不同词条。有本句义、英文解释、短语线索、译文和音标，逐条可单空填词和听写。按英文去重的合并听写共 4,047 句。考研第 853 词进入第二难度层。默认自动精简后全程 28,032 个位置的编号、顺序以及原题答案位置与基线相同。手动移词、改变种子或插入复习后实际顺序可能不同。
+- 全库 14,936 个词条中，有首句本句义的从 6,136 个增至 6,444 个，有首例译文的从 9,522 个增至 9,627 个。目标以外多覆盖 `cater`、`beneficiary`、`riders`、`insulting`、`inclined`、`fauna`、`orchid`、`compressed`、`snip`，无已译词条回退。总共替换首句 173 条、次句 57 条。连同新增的 202 条小舟补例，432 条新英文与词典原句及本批例句按英文词序查重，未发现重复。
+- 基线、三份编辑稿、集成调整、检查脚本与日志都在本机忽略目录 `data/m21-ninth/`。提示组完成文本润色后遇到额度中断，集成时已从最终文本重新生成并对照 `411bda2` 检查，原题和补例合计 300 句通过。核对最终结果以 `checks/audit.log`、`checks/offline-ask.json`、`checks/overall.json`、`checks/verbs.json`、`checks/forms-check.json` 及受版本控制的内容为准。
+
+#### 本地验收与后续
+
+- `scripts/audit-context-senses.mts --pending` 核对 38,846 个词书位置与 101 个词书外词条。497 项单测通过，TypeScript、隔离源码 ESLint 零警告、Next 生产构建 55 页、Pages 本地预览构建 45 页通过。隔离 API、模拟 AI、Pages Worker 和本地 PostgreSQL 检查通过。未调用真实模型。
+- 本机 Chrome 回归在更新朗读后复跑，Next 19 组、Pages 14 组全部通过，范围与[上一轮](#m21-eighth)相同。`m21-study` 新增 `graphic` 提示和连续追问、独立变形词、`articulate` 等三个词的读音切换。`m21-pronunciation` 覆盖朗读用词、还原原句和隐藏拼写。`word-audio` 用本机 Daniel 和 Samantha 分别完成 `articulate` 第一、三句对应的单词朗读。完成事件与实际音质分开核对，前述试听使用本机单词样本。临时服务已停。没有改动前端设计、操作真实学习数据、合并主分支、推送或发布。
+- **下一轮候选**　默认第 901–1,000 词跨册去重 768 个，比前 900 词新增 351 个。还缺 334 个本句义和 104 个首例译文，22 条首例未通过听写，`dream` 未通过单空检查。小舟第 136–150 词需补 100 组提示，`adult`、`patch`、`provoke`、`diminish`、`accurate`、`military` 各需第二例句。下段题卡有 282 个、查词有 293 个旧式音标。全库仍有 5,309 个词条缺首例译文，姓氏 `Cance` 的读音待核。
+
 <a id="m21-eighth"></a>
 ### 2026-12-20 · 第 701–800 词、小舟第 106–120 词和旧式音标
 

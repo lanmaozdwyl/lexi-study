@@ -61,11 +61,15 @@ try {
     ["excess", "exsess", 4, "/ˈekses/", "excess"],
     ["ferment", "fur-ment", 2, "/fəˈment/", "ferment"],
     ["converse", "converse", 3, "/ˈkɒnvɜːs/", "konverse"],
+    ["articulate", "articulut", 3, "/ɑːˈtɪkjəleɪt/", "articulate"],
   ]) {
     await page.goto("/words/dict-" + word);
     await heading(word);
     const play = () => button("朗读单词").click();
     await listen(play, first);
+    if (word === "articulate") {
+      await listen(() => button("朗读例句").click(), "Sometimes he has difficulty being articulate about his views.");
+    }
     await button("第 " + index + " 条例句").click();
     await page.getByText(ipa, { exact: true }).first().waitFor();
     await listen(play, second);
@@ -170,6 +174,7 @@ try {
   for (const [slug, target] of [
     ["going", "going"], ["rowing?example=2", "rowing"], ["rowing?example=4", "rowing"],
     ["delegate?example=2", "delegate"], ["compact?example=3", "compact"], ["convict?example=4", "convict"],
+    ["articulate?example=1", "articulate"], ["articulate?example=3", "articulate"],
   ]) {
     await page.goto("/study/dict-" + slug);
     const field = card.getByRole("textbox", { name: "输入目标英文单词" });

@@ -48,6 +48,46 @@ test("独立变形词的四条例句各自选音，查词保留所有读音，�
   }
 });
 
+test("独立变形词从点词、搜索进入逐句练习时保留自身编号与读音", async () => {
+  const words = [
+    "graduated rejected combined combining discounted discounting entrancing abstracted rewriting rewrote",
+    "protesting converted segmented compounded transplanted compressed inclined extracted updated updating",
+    "upgraded upgrading implanted recalled incensed constructed insulting compacted delegated convicted",
+    "surveying surveyed impacted initiated initiating documented appropriated fermented perverted tormented articulated",
+  ].join(" ").split(" ");
+  for (const word of words) {
+    const id = "dict-" + word;
+    const raw = entry(id);
+    const detail = learnerEntry(raw);
+    const search = (await searchDictionary(word, loader))[0];
+    for (const hit of [await lookupExactToken(word, loader), search]) {
+      assert.equal(hit?.id, id);
+      assert.equal(hit?.phonetic, detail.phonetic, id);
+    }
+    assert.doesNotMatch(detail.phonetic, /[:'ә^]/, id);
+    assert.equal(displayPhonetic(id, "/updated/"), "/updated/", id);
+    assert.equal(detail.examples.length, Math.max(1, raw.examples.length), id);
+    const readings = new Set<string>();
+    const prompts = detail.examples.map((ex, index) => {
+      const sense = contextSense(id, ex.en, ex.id);
+      assert.ok(sense?.phonetic && sense.definition && ex.zh, ex.en);
+      assert.deepEqual(contextSense(id, ex.en), sense, ex.en);
+      const card = practiceExample(detail, null, String(index + 1));
+      assert.ok(card, ex.en);
+      assert.equal(card.id, id);
+      assert.equal(card.context, ex.en);
+      assert.equal(card.contextZh, ex.zh);
+      assert.equal(card.phonetic, sense.phonetic);
+      assert.equal(card.choices[card.answerIndex], sense.meaning);
+      assert.equal(card.answerIndex, officialAnswerIndex(id));
+      readings.add(sense.phonetic);
+      return { ...ex, target: word, meaning: sense.meaning };
+    });
+    assert.deepEqual(readings, new Set(detail.phonetic.split(" 或 ")), id);
+    assert.deepEqual(dictationDeck(prompts, Infinity), prompts, id);
+  }
+});
+
 test("大小写不同的独立释义可从查词进入练习，同时沿用原有词条和答题位置", async () => {
   for (const [spelling, query, phonetic, index] of [
     ["LED", "发光二极管", "/ˌeliːˈdiː/", 2], ["Reading", "雷丁", "/ˈredɪŋ/", 3],
@@ -94,18 +134,19 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstSixHundredWords, 3463);
   assert.equal(report.firstSevenHundredWords, 3861);
   assert.equal(report.firstEightHundredWords, 4198);
-  assert.equal(report.openingWords, 900);
-  assert.equal(report.contrastExamples, 120);
-  assert.equal(report.dictionaryOnlyWords, 65);
-  assert.ok(report.practiceAlternatives >= 379);
+  assert.equal(report.firstNineHundredWords, 4530);
+  assert.equal(report.openingWords, 1000);
+  assert.equal(report.contrastExamples, 177);
+  assert.equal(report.dictionaryOnlyWords, 101);
+  assert.ok(report.practiceAlternatives >= 514);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 1614);
-  assert.ok(report.annotatedBookWords >= report.firstEightHundredWords);
-  assert.ok(report.translatedWords >= 9522);
+  assert.ok(report.companionExamples >= 1816);
+  assert.ok(report.annotatedBookWords >= report.firstNineHundredWords);
+  assert.ok(report.translatedWords >= 9627);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
@@ -117,7 +158,7 @@ const stressPairs = [
   "segment compound defect transplant resume compress incline extract update upgrade escort implant",
   "recall incense construct insult compact delegate convict survey",
   "impact allied legitimate excess combat initiate supplement complement document appropriate",
-  "dictate ferment pervert torment converse",
+  "dictate ferment pervert torment converse articulate",
 ].join(" ").split(" ");
 
 test("词性重音对照的每种读音都有可独立听写的例句", () => {
@@ -190,6 +231,9 @@ test("动词和名词的重音、鞠躬与琴弓的读音随句子切换", () =>
   assert.deepEqual(readings("wind"), ["/wɪnd/", "/wɪnd/", "/wɪnd/", "/waɪnd/"]);
   assert.deepEqual(readings("compact"), ["/kəmˈpækt/", "/kəmˈpækt/", "/ˈkɒmpækt/", "/kəmˈpækt/"]);
   assert.deepEqual(readings("delegate"), ["/ˈdelɪɡət/", "/ˈdelɪɡeɪt/", "/ˈdelɪɡət/", "/ˈdelɪɡət/"]);
+  assert.deepEqual(readings("articulate"), ["/ɑːˈtɪkjələt/", "/ɑːˈtɪkjələt/", "/ɑːˈtɪkjəleɪt/", "/ɑːˈtɪkjəleɪt/"]);
+  assert.deepEqual(readings("incensed"), ["/ɪnˈsenst/", "/ɪnˈsenst/", "/ˈɪnsenst/"]);
+  assert.deepEqual(readings("surveying"), ["/səˈveɪɪŋ/", "/sɜːˈveɪɪŋ/", "/səˈveɪɪŋ/"]);
   assert.deepEqual(readings("resume"), ["/ˈrezjuːmeɪ/", "/ˈrezjuːmeɪ/", "/rɪˈzjuːm/", "/rɪˈzjuːm/"]);
 });
 

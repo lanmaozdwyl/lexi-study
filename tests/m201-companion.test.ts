@@ -116,6 +116,26 @@ test("动词变形只用动词读音和例句，同形复数保留两种可能",
   assert.match((await ask("impacts", {})).reply, /复数.*第三人称单数.*ˈɪmpækt.*ɪmˈpækt/);
 });
 
+test("小舟优先解释独立词形，回到原形时只选动词读音和例句", async () => {
+  for (const [form, ipa, meaning] of [
+    ["documented", "/ˈdɒkjəmentɪd/", "有据可查的"],
+    ["impacted", "/ɪmˈpæktɪd/", "阻生的"],
+    ["articulated", "/ɑːˈtɪkjəleɪtɪd/", "铰接式的"],
+  ]) {
+    const result = await ask(form, {});
+    assert.equal(result.mode, "local");
+    assert.equal(result.links?.[0].href, "/words/dict-" + form);
+    assert.ok(result.reply.startsWith(form + " " + ipa), result.reply);
+    assert.ok(result.reply.includes(meaning), result.reply);
+  }
+  const verb = await ask("articulating", {});
+  assert.match(verb.reply, /articulating → articulate.*ɑːˈtɪkjəleɪt/);
+  assert.doesNotMatch(verb.reply, /ɑːˈtɪkjələt|善于表达的/);
+  const examples = await ask("articulating 的例句", {});
+  assert.match(examples.reply, /articulate my concerns[\s\S]*articulate each syllable/);
+  assert.doesNotMatch(examples.reply, /being articulate|highly articulate/);
+});
+
 test("保留词形歧义和动词本身有两种读音的情况", async () => {
   const houses = await ask("houses", {});
   assert.match(houses.reply, /复数.*第三人称单数/);

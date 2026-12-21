@@ -19,7 +19,9 @@ const deck = { settings, membership };
 const load = (book: string) => buildOfficialBookWords(read("books/" + book));
 const ids = (cards: readonly { id: string }[]) => cards.map(card => card.id);
 
-test("八册的自动精简、原书顺序、前八百题、分级乱序与书架计数一致", () => {
+test("八册的自动精简、原书顺序、前九百题、分级乱序与书架计数一致", () => {
+  // Three books enter the second band within the first 900 cards.
+  const firstBandSizes = new Map([["official-gk", 230], ["official-zk", 448], ["official-ky", 852]]);
   for (const { id, defaultSkipFloor } of OFFICIAL_BOOKS) {
     const cards = load(id);
     const originalIds = ids(cards);
@@ -37,17 +39,16 @@ test("八册的自动精简、原书顺序、前八百题、分级乱序与书�
     assert.deepEqual(ids(filterAndOrderDeckWords(cards, id, settings, membership).words), ids(words), id);
     const reseeded = filterAndOrderDeckWords(cards, id, { ...settings, shuffleSeed: 42 }, membership);
     assert.deepEqual(new Set(ids(reseeded.words)), onShelf, id);
-    assert.notDeepEqual(ids(reseeded.words.slice(0, 800)), ids(words.slice(0, 800)), id);
+    assert.notDeepEqual(ids(reseeded.words.slice(0, 900)), ids(words.slice(0, 900)), id);
     assert.deepEqual(ids(cards), originalIds, id);
 
     const floor = lowerTierMaskFor(defaultSkipFloor);
     const exceptions = words.filter(word => (membership.words.get(word.id)!.mask & floor) !== 0);
     assert.equal(exceptions.length > 0, Boolean(floor), id);
     assert.ok(exceptions.every(word => bands.get(word.id) === 2), id);
-    // High school and middle school enter the second band at 231 and 449.
-    const firstBand = id === "official-gk" ? 230 : id === "official-zk" ? 448 : 800;
-    assert.ok(words.length >= 800 && words.slice(0, firstBand).every(word => bands.get(word.id) === 1), id);
-    if (firstBand < 800) assert.equal(bands.get(words[firstBand].id), 2, id);
+    const firstBand = firstBandSizes.get(id) ?? 900;
+    assert.ok(words.length >= 900 && words.slice(0, firstBand).every(word => bands.get(word.id) === 1), id);
+    if (firstBand < 900) assert.equal(bands.get(words[firstBand].id), 2, id);
     for (let i = 1; i < words.length; i++) {
       const before = words[i - 1], current = words[i];
       const label = id + " " + before.id + " / " + current.id;
