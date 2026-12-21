@@ -190,6 +190,19 @@ try {
   await ask("把整句话翻译成中文", /俱乐部支出超过收入/);
   await close();
 
+  await page.goto("/study/dict-delegate");
+  await card.getByRole("heading", { name: "delegate", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /was elected/), /代表|委派/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "代表" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /sent a delegate to the school council/);
+  await ask("还有呢？", /delegate from Kenya/);
+  await ask("把整句话翻译成中文", /同学们信任他，选他当了代表/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
     ["reservior", "reservoir", "/ˈrezəvwɑː/"],

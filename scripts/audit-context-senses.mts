@@ -13,6 +13,8 @@ import guides from "../content/learner-guides.json" with { type: "json" };
 import replacements from "../content/study-examples.json" with { type: "json" };
 import { practiceCard, reviewedAdvancedExamples } from "../lib/advanced-senses.ts";
 import { maskWordInSentence, studyCue } from "../lib/study-modes.ts";
+import { dictationDeck } from "../lib/sentence-dictation.ts";
+import { sentenceFromWord } from "../lib/sentence-practice.ts";
 import { parseBookMembership } from "../lib/book-coverage.ts";
 import { contextSense, fitsStudyExample, isOriginalExample } from "../lib/context-senses.ts";
 import { posLabel } from "../lib/learner-gloss.ts";
@@ -146,6 +148,7 @@ export function auditContextSenses() {
   const firstFourHundred = new Set<string>();
   const firstFiveHundred = new Set<string>();
   const firstSixHundred = new Set<string>();
+  const firstSevenHundred = new Set<string>();
   const opening = new Set<string>();
   const doubleExampleWords = new Set<string>();
   const missingPhonetics = new Set<string>();
@@ -217,26 +220,28 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 600, id);
-    for (const [index, base] of ordered.slice(0, 600).entries()) {
+    assert.ok(ordered.length >= 700, id);
+    for (const [index, base] of ordered.slice(0, 700).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
       assert.ok(card.phonetic?.trim(), label + " 缺少音标");
       assert.ok(studyCue(card).cloze?.includes("______"), label + " 无法挖空");
+      assert.equal(dictationDeck([sentenceFromWord(card)], 1).length, 1, label + " 不能逐句听写");
       const sense = contextSense(card.id, card.context, card.tatoebaId);
       assert.ok(sense, label + " 缺少语境标注");
       assert.equal(sense.meaning, card.meaning, label);
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
-      firstSixHundred.add(card.id);
+      firstSevenHundred.add(card.id);
+      if (index < 600) firstSixHundred.add(card.id);
       if (index < 500) firstFiveHundred.add(card.id);
       if (index < 400) firstFourHundred.add(card.id);
       if (index < 300) firstThreeHundred.add(card.id);
       if (index < 200) firstTwoHundred.add(card.id);
       if (index < 100) firstHundred.add(card.id);
-      if (index < 90) opening.add(card.id);
-      if (index >= 30 && index < 90) doubleExampleWords.add(card.id);
+      if (index < 105) opening.add(card.id);
+      if (index >= 30 && index < 105) doubleExampleWords.add(card.id);
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
     for (const card of ordered) {
@@ -287,9 +292,18 @@ export function auditContextSenses() {
     assert.equal(learnerEntry(raw).phonetic, ipa, id);
   }
   assert.equal(advancedCards.size, variants.length);
+  const fixes = new Map(corrections.map(row => [row.id, row]));
+  for (const variant of variants) {
+    if (!variant.baseEn) continue;
+    const fix = fixes.get(variant.id);
+    assert.equal(fix?.replaces, variant.baseId, variant.id);
+    assert.equal(fix?.en, variant.baseEn, variant.id);
+  }
   for (const [id, source] of reviewedAdvancedExamples) {
     const card = direct.get(id);
-    assert.ok(card && card.tatoebaId === source && contextSense(id, card.context, source), "复核自动过滤特例 " + id);
+    assert.ok(card && contextSense(id, card.context, card.tatoebaId), "复核自动过滤特例 " + id);
+    const fix = fixes.get(id);
+    assert.equal(card.tatoebaId ?? (fix?.en === card.context ? fix.replaces : undefined), source, id);
   }
   for (const row of corrections) {
     const first = entry(row.id).examples[0];
@@ -329,12 +343,13 @@ export function auditContextSenses() {
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 90 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 105 词或进阶题缺小舟素材");
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
     firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,
     firstThreeHundredWords: firstThreeHundred.size, firstFourHundredWords: firstFourHundred.size,
     firstFiveHundredWords: firstFiveHundred.size, firstSixHundredWords: firstSixHundred.size,
+    firstSevenHundredWords: firstSevenHundred.size,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: opening.size, missingPhonetics: [...missingPhonetics].sort(),
     missingLookupPhonetics: [...missingLookupPhonetics].sort(),

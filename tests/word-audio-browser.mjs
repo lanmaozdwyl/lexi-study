@@ -97,6 +97,24 @@ async function nativeSpeech(browser) {
     await link(page, "返回《高考核心词》").waitFor();
     assert.equal(await speed(page).inputValue(), "1.2");
     console.log("Native sentence, stop, dictation and unchanged guest progress passed.");
+    // A fresh navigation clears the previous completion message. Verify
+    // both the representative and the action of assigning work.
+    for (const [label, locale] of [["美式", /^en[-_]US/i], ["英式", /^en[-_]GB/i]]) {
+      if (!local.some(lang => locale.test(lang))) continue;
+      for (const [index, ipa] of [[1, "/ˈdelɪɡət/"], [2, "/ˈdelɪɡeɪt/"]]) {
+        await page.goto("/words/dict-delegate");
+        await heading(page, "delegate").waitFor();
+        if (index > 1) await button(page, "第 2 条例句").tap();
+        await page.getByText(ipa, { exact: true }).first().waitFor();
+        await button(page, label).tap();
+        await button(page, "朗读单词").tap();
+        await page.getByText("单词朗读完成", { exact: true }).waitFor();
+        console.log("Native delegate completed", label, ipa, await page.getByText(/本机 · /).innerText());
+      }
+    }
+    assert.equal(await guestProgress(page), before);
+    await page.goto("/words/dict-allocate?from=official-gk");
+    await heading(page, "allocate").waitFor();
   }
   await link(page, "单词练习").click();
   await page.waitForURL("**/study/dict-allocate");

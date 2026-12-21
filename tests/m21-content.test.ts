@@ -78,6 +78,13 @@ test("进阶例句只作用于当前练习，查词、答题位置、词书缓�
     assert.equal(practiceCard(base, "official-zk"), base);
     assert.equal(practiceCard(base, "custom-1"), base);
     assert.equal(practiceCard({ ...base, tatoebaId: 0 }, id).context, base.context);
+    if (row.baseEn) {
+      assert.equal(base.tatoebaId, undefined);
+      assert.equal(row.baseEn, base.context);
+      const unrelated = { ...base, context: "They painted the board white." };
+      assert.equal(practiceCard(unrelated, id), unrelated);
+      assert.equal(practiceCard({ ...base, tatoebaId: row.baseId }, id).context, base.context);
+    }
     assert.equal(card.context, row.en);
     assert.equal(card.contextZh, row.zh);
     assert.equal(card.choices[officialAnswerIndex(card.id)], row.meaning);

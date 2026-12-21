@@ -56,6 +56,34 @@ test("local homophones require a reviewed dictionary word and its exact current 
   }
 });
 
+test("stress cues belong to the exact local voice and a single reviewed reading", () => {
+  for (const [word, ipa, cue, other, alternate] of [
+    ["record", "/ˈrekɔːd/", "reckord", "/rɪˈkɔːd/"],
+    ["conduct", "/ˈkɒndʌkt/", "konduct", "/kənˈdʌkt/"],
+    ["construct", "/ˈkɒnstrʌkt/", "konstruct", "/kənˈstrʌkt/"],
+    ["convict", "/ˈkɒnvɪkt/", "konvict", "/kənˈvɪkt/"],
+    ["convert", "/ˈkɒnvɜːt/", "konvert", "/kənˈvɜːt/"],
+    ["protest", "/ˈprəʊtest/", "prohtest", "/prəˈtest/"],
+    ["delegate", "/ˈdelɪɡeɪt/", "delegait", "/ˈdelɪɡət/"],
+    ["resume", "/ˈrezjuːmeɪ/", "resumé", "/rɪˈzjuːm/"],
+    ["buffet", "/ˈbʌfɪt/", "Buffett", "/ˈbʊfeɪ/"],
+    ["compact", "/ˈkɒmpækt/", "kompact", "/kəmˈpækt/", "compackt"],
+  ]) {
+    const id = "dict-" + word;
+    const reading = { id, phonetic: ipa };
+    for (const v of [uk, us]) {
+      assert.equal(localWordText(word, reading, v), cue);
+      assert.equal(localWordText(word, { id, phonetic: other }, v), alternate ?? word);
+      assert.equal(localWordText(word, { id, phonetic: ipa + " 或 " + other }, v), word);
+      assert.equal(localWordText(word, { ...reading, id: "custom-" + word }, v), word);
+      assert.equal(localWordText("Say " + word + ".", reading, v), "Say " + word + ".");
+    }
+    for (const v of [undefined, voice("Daniel", "en-GB", false), voice("Samantha", "en-GB"), voice("Other", "en-US")]) {
+      assert.equal(localWordText(word, reading, v), word);
+    }
+  }
+});
+
 test("online playback sends the original spelling and a failed request falls back to the local reading", () => {
   const { spoken } = fakeEngine();
   let url = "";

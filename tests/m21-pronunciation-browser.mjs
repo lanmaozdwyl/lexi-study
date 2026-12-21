@@ -48,6 +48,13 @@ try {
     ["does", "does", 4, "/dəʊz/", "doze"],
     ["reading", "reeding", 4, "/ˈredɪŋ/", "Redding"],
     ["led", "led", 3, "/ˌeliːˈdiː/", "L E D"],
+    ["record", "reckord", 2, "/rɪˈkɔːd/", "record"],
+    ["construct", "construct", 2, "/ˈkɒnstrʌkt/", "konstruct"],
+    ["compact", "compackt", 3, "/ˈkɒmpækt/", "kompact"],
+    ["delegate", "delegate", 2, "/ˈdelɪɡeɪt/", "delegait"],
+    ["convict", "convict", 4, "/ˈkɒnvɪkt/", "konvict"],
+    ["resume", "resumé", 3, "/rɪˈzjuːm/", "resume"],
+    ["buffet", "buffet", 3, "/ˈbʌfɪt/", "Buffett"],
   ]) {
     await page.goto("/words/dict-" + word);
     await heading(word);
@@ -57,6 +64,7 @@ try {
     await page.getByText(ipa, { exact: true }).first().waitFor();
     await listen(play, second);
     if (word === "led") await listen(() => button("朗读例句").click(), "We replaced the old bulb with an LED bulb.");
+    if (word === "delegate") await listen(() => button("朗读例句").click(), "Micromanagers often find it very hard to delegate work to others.");
     await button("第 1 条例句").click();
     await listen(play, first);
   }
@@ -103,6 +111,26 @@ try {
   assert.match(await card.innerText(), /difficult to read/);
   await listen(() => button("朗读 read").click(), "reed");
 
+  // The voice-only spelling must never become the answer or leak into
+  // dictation. Keep the chosen verb reading on the return trip.
+  await page.goto("/words/dict-delegate?from=official-cet6");
+  await button("第 2 条例句").click();
+  await page.getByRole("link", { name: "听音默写", exact: true }).click();
+  await heading("听音默写");
+  assert.equal(new URL(page.url()).searchParams.get("example"), "2");
+  assert.doesNotMatch(page.url(), /delegate|delegait/);
+  await listen(() => button("朗读单词").click(), "delegait");
+  await page.getByRole("textbox", { name: "听写拼写" }).fill("delegate");
+  await button("核对拼写").click();
+  await page.getByText("拼写正确", { exact: true }).waitFor();
+  await page.getByText("委派，交办", { exact: true }).waitFor();
+  await button("返回单词详情").click();
+  await page.getByText("/ˈdelɪɡeɪt/", { exact: true }).first().waitFor();
+  await page.getByRole("link", { name: "单词练习", exact: true }).click();
+  await card.getByRole("heading", { name: "delegate", exact: true }).waitFor();
+  assert.match(await card.innerText(), /delegate work to others/);
+  await listen(() => button("朗读 delegate").click(), "delegait");
+
   await page.goto("/study/dict-read");
   await card.getByRole("heading", { name: "read", exact: true }).waitFor();
   await page.waitForFunction(() => window.readings.length);
@@ -132,7 +160,10 @@ try {
     localStorage.setItem("lexi-study-exercise-mode-v1", "spell");
     localStorage.removeItem("lexi-auto-speak-v1");
   });
-  for (const [slug, target] of [["going", "going"], ["rowing?example=2", "rowing"], ["rowing?example=4", "rowing"]]) {
+  for (const [slug, target] of [
+    ["going", "going"], ["rowing?example=2", "rowing"], ["rowing?example=4", "rowing"],
+    ["delegate?example=2", "delegate"], ["compact?example=3", "compact"], ["convict?example=4", "convict"],
+  ]) {
     await page.goto("/study/dict-" + slug);
     const field = card.getByRole("textbox", { name: "输入目标英文单词" });
     await field.waitFor();

@@ -7,6 +7,7 @@ import { lookupExactToken, searchDictionary, type DictionaryShardLoader } from "
 import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
 import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry, practiceExample, type DictEntry } from "../lib/question-builder.ts";
 import { maskWordInSentence } from "../lib/study-modes.ts";
+import { dictationDeck } from "../lib/sentence-dictation.ts";
 import { displayPhonetic, wordHref } from "../lib/learner-gloss.ts";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL("../public/" + path, import.meta.url), "utf8"));
@@ -91,22 +92,45 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstFourHundredWords, 2580);
   assert.equal(report.firstFiveHundredWords, 3046);
   assert.equal(report.firstSixHundredWords, 3463);
-  assert.equal(report.openingWords, 685);
-  assert.equal(report.contrastExamples, 49);
+  assert.equal(report.firstSevenHundredWords, 3861);
+  assert.equal(report.openingWords, 793);
+  assert.equal(report.contrastExamples, 86);
   assert.equal(report.dictionaryOnlyWords, 65);
-  assert.ok(report.practiceAlternatives >= 234);
+  assert.ok(report.practiceAlternatives >= 331);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 1177);
-  assert.ok(report.annotatedBookWords >= report.firstSixHundredWords);
-  assert.ok(report.translatedWords >= 9296);
+  assert.ok(report.companionExamples >= 1398);
+  assert.ok(report.annotatedBookWords >= report.firstSevenHundredWords);
+  assert.ok(report.translatedWords >= 9421);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
     [["official-gk", 1097], ["official-cet4", 7]]);
+});
+
+const stressPairs = [
+  "reject frequent combine discount entrance advocate abstract digest rewrite buffet protest convert",
+  "segment compound defect transplant resume compress incline extract update upgrade escort implant",
+  "recall incense construct insult compact delegate convict survey",
+].join(" ").split(" ");
+
+test("词性重音对照的每种读音都有可独立听写的例句", () => {
+  for (const word of stressPairs) {
+    const detail = learnerEntry(entry("dict-" + word));
+    const readings = new Set(detail.phonetic.split(" 或 "));
+    assert.equal(readings.size, 2, word);
+    const prompts = detail.examples.map(ex => {
+      const sense = contextSense(detail.id, ex.en, ex.id);
+      assert.ok(sense?.phonetic && ex.zh, ex.en);
+      readings.delete(sense.phonetic);
+      return { ...ex, target: word, meaning: sense.meaning };
+    });
+    assert.equal(readings.size, 0, word);
+    assert.deepEqual(dictationDeck(prompts, Infinity), prompts, word);
+  }
 });
 
 test("重点词的四条例句各有本句义和单一读音，小舟、题卡和查词保持一致", async () => {
@@ -115,6 +139,7 @@ test("重点词的四条例句各有本句义和单一读音，小舟、题卡�
     "subject project record object present conduct increase decrease export import permit conflict",
     "contest suspect contract address rebel progress contrast perfect alternate estimate associate separate",
     "use house excuse abuse intimate transfer deliberate subordinate discard invalid pitch run",
+    ...stressPairs,
   ].join(" ").split(" ");
   for (const word of words) {
     const id = "dict-" + word;
@@ -160,6 +185,9 @@ test("动词和名词的重音、鞠躬与琴弓的读音随句子切换", () =>
   assert.deepEqual(readings("discard"), ["/dɪsˈkɑːd/", "/dɪsˈkɑːd/", "/ˈdɪskɑːd/", "/dɪsˈkɑːd/"]);
   assert.deepEqual(readings("bow"), ["/baʊ/", "/baʊ/", "/baʊ/", "/bəʊ/"]);
   assert.deepEqual(readings("wind"), ["/wɪnd/", "/wɪnd/", "/wɪnd/", "/waɪnd/"]);
+  assert.deepEqual(readings("compact"), ["/kəmˈpækt/", "/kəmˈpækt/", "/ˈkɒmpækt/", "/kəmˈpækt/"]);
+  assert.deepEqual(readings("delegate"), ["/ˈdelɪɡət/", "/ˈdelɪɡeɪt/", "/ˈdelɪɡət/", "/ˈdelɪɡət/"]);
+  assert.deepEqual(readings("resume"), ["/ˈrezjuːmeɪ/", "/ˈrezjuːmeɪ/", "/rɪˈzjuːm/", "/rɪˈzjuːm/"]);
 });
 
 test("专名和缩写在搜词、点词、词条及练习中共用显示拼写，保留原词条编号", async () => {

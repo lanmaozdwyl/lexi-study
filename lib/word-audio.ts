@@ -25,6 +25,14 @@ const testedSpellings = new Map(Object.entries({
   "bowed/baʊd/": "boughed", "bowing/ˈbaʊɪŋ/": "boughing",
   "row/raʊ/": "rhow", "rowing/ˈraʊɪŋ/": "rouwing", "wound/waʊnd/": "wownd",
   "used/juːst/": "yewst",
+  // Stress and final syllables that the voices otherwise choose from an
+  // isolated spelling. Keep the key tied to the selected example's IPA.
+  "record/ˈrekɔːd/": "reckord", "conduct/ˈkɒndʌkt/": "konduct",
+  "construct/ˈkɒnstrʌkt/": "konstruct", "convict/ˈkɒnvɪkt/": "konvict",
+  "convert/ˈkɒnvɜːt/": "konvert", "protest/ˈprəʊtest/": "prohtest",
+  "compact/kəmˈpækt/": "compackt", "compact/ˈkɒmpækt/": "kompact",
+  "delegate/ˈdelɪɡeɪt/": "delegait", "resume/ˈrezjuːmeɪ/": "resumé",
+  "buffet/ˈbʌfɪt/": "Buffett",
 }));
 
 export function localWordText(text: string, reading?: WordReading, voice?: SpeechSynthesisVoice) {

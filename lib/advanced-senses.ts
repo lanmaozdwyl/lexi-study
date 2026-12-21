@@ -33,7 +33,13 @@ export function advancedExample(id: string, context: string) {
 // Their progress ID and answer index are stable across books and devices.
 export function practiceCard(word: WordItem, bookId: string): WordItem {
   const variant = advancedById.get(word.id);
-  if (!variant || variant.baseId !== word.tatoebaId || !hasAdvancedSense(word.id, bookId)) return word;
+  if (!variant || !hasAdvancedSense(word.id, bookId)) return word;
+  // Authored replacements carry no corpus ID. Pin the exact reviewed base
+  // sentence so an unrelated example cannot trigger the advanced use.
+  const matchesBase = variant.baseEn
+    ? word.tatoebaId === undefined && word.context === variant.baseEn
+    : variant.baseId === word.tatoebaId;
+  if (!matchesBase) return word;
   const { en, zh, meaning, phonetic, pos, definition, distractors } = variant;
   const choices = [...distractors];
   choices.splice(word.answerIndex, 0, meaning);
