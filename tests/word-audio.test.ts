@@ -68,6 +68,12 @@ test("stress cues belong to the exact local voice and a single reviewed reading"
     ["resume", "/ˈrezjuːmeɪ/", "resumé", "/rɪˈzjuːm/"],
     ["buffet", "/ˈbʌfɪt/", "Buffett", "/ˈbʊfeɪ/"],
     ["compact", "/ˈkɒmpækt/", "kompact", "/kəmˈpækt/", "compackt"],
+    ["impact", "/ɪmˈpækt/", "impacked", "/ˈɪmpækt/"],
+    ["allied", "/əˈlaɪd/", "uh-lied", "/ˈælaɪd/"],
+    ["legitimate", "/lɪˈdʒɪtɪmeɪt/", "legitimait", "/lɪˈdʒɪtɪmət/"],
+    ["excess", "/ɪkˈses/", "exsess", "/ˈekses/"],
+    ["ferment", "/ˈfɜːment/", "fur-ment", "/fəˈment/"],
+    ["converse", "/ˈkɒnvɜːs/", "konverse", "/kənˈvɜːs/"],
   ]) {
     const id = "dict-" + word;
     const reading = { id, phonetic: ipa };

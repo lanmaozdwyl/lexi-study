@@ -203,7 +203,23 @@ try {
   await ask("把整句话翻译成中文", /同学们信任他，选他当了代表/);
   await close();
 
+  await page.goto("/study/dict-cause");
+  await card.getByRole("heading", { name: "cause", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /raised money/), /事业|奋斗目标/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "事业，奋斗目标" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /the cause of peace/);
+  await ask("还有呢？", /donations for a good cause/);
+  await ask("把整句话翻译成中文", /他们为推动教育平等筹集资金/);
+  assert.doesNotMatch(await ask("documenting", /documenting → document.*ˈdɒkjəment/), /ˈdɒkjəmənt|文件，文档/);
+  await ask("fermenting 的例句", /dough to ferment[\s\S]*food particles ferment/);
+  await close();
+
   for (const [slug, label, reading] of [
+    ["this", "this", "/ðɪs/"], ["effort", "effort", "/ˈefət/"], ["haven", "haven", "/ˈheɪvən/"],
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
     ["reservior", "reservoir", "/ˈrezəvwɑː/"],
     ["theatre", "theatre", "/ˈθɪətə/"], ["attribute", "attribute", "/əˈtrɪbjuːt/"],
@@ -222,6 +238,9 @@ try {
   await page.getByText("/ˈriːfʌnd/", { exact: true }).first().waitFor();
   await page.getByText("这张火车票能退款吗？", { exact: true }).first().waitFor();
   for (const [word, index, reading, zh] of [
+    ["impact", 4, "/ɪmˈpækt/", "这些新模块无疑会影响首页的加载速度。"],
+    ["document", 3, "/ˈdɒkjəment/", "请用照片记录修复的每个阶段。"],
+    ["haven", 3, "/ˈheɪvən/", "这片湿地是候鸟的安全栖息地。"],
     ["bow", 2, "/baʊ/", "那女孩笨拙地鞠了一躬。"],
     ["bow", 4, "/bəʊ/", "汤姆正在找人给他的小提琴弓换弓毛。"],
     ["close", 4, "/kləʊz/", "离开后请把门关上。"],

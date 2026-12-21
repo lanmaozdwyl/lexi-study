@@ -93,18 +93,19 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstFiveHundredWords, 3046);
   assert.equal(report.firstSixHundredWords, 3463);
   assert.equal(report.firstSevenHundredWords, 3861);
-  assert.equal(report.openingWords, 793);
-  assert.equal(report.contrastExamples, 86);
+  assert.equal(report.firstEightHundredWords, 4198);
+  assert.equal(report.openingWords, 900);
+  assert.equal(report.contrastExamples, 120);
   assert.equal(report.dictionaryOnlyWords, 65);
-  assert.ok(report.practiceAlternatives >= 331);
+  assert.ok(report.practiceAlternatives >= 379);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 1398);
-  assert.ok(report.annotatedBookWords >= report.firstSevenHundredWords);
-  assert.ok(report.translatedWords >= 9421);
+  assert.ok(report.companionExamples >= 1614);
+  assert.ok(report.annotatedBookWords >= report.firstEightHundredWords);
+  assert.ok(report.translatedWords >= 9522);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
@@ -115,6 +116,8 @@ const stressPairs = [
   "reject frequent combine discount entrance advocate abstract digest rewrite buffet protest convert",
   "segment compound defect transplant resume compress incline extract update upgrade escort implant",
   "recall incense construct insult compact delegate convict survey",
+  "impact allied legitimate excess combat initiate supplement complement document appropriate",
+  "dictate ferment pervert torment converse",
 ].join(" ").split(" ");
 
 test("词性重音对照的每种读音都有可独立听写的例句", () => {
@@ -336,6 +339,50 @@ test("多音词、词性和词书首轮常见搭配按当前例句判义", () =>
     assert.deepEqual([card.partOfSpeech, card.meaning, card.phonetic], [pos, zh, ipa], id);
   }
   assert.equal(contextSense("dict-lead", "This could lead to an accident.")?.phonetic, "/liːd/");
+});
+
+test("旧音标校订单独匹配词条和源读音，中英搜索、点词和词书共用同一读音", async () => {
+  for (const [key, zh, ipa] of [
+    ["worker", "工人", "/ˈwɜːkə/"], ["effort", "努力", "/ˈefət/"],
+    ["this", "这", "/ðɪs/"], ["book", "书", "/bʊk/"],
+    ["jagged", "锯齿状的", "/ˈdʒæɡɪd/"], ["haven", "避难所", "/ˈheɪvən/"],
+  ]) {
+    const id = "dict-" + key;
+    const raw = entry(id);
+    const source = raw.phonetic;
+    assert.notEqual(source, ipa);
+    const detail = learnerEntry(raw);
+    const exact = await lookupExactToken(key, loader);
+    const hits = await Promise.all([key, zh].map(async query =>
+      (await searchDictionary(query, loader)).find(hit => hit.id === id)));
+    for (const item of [exact, ...hits, detail, dictEntryToWordItem(raw), dictEntryToWordItem(detail)]) {
+      assert.equal(item?.phonetic, ipa, key);
+    }
+    assert.equal(raw.phonetic, source);
+    assert.equal(learnerEntry({ ...raw, phonetic: "/updated/" }).phonetic, "/updated/");
+    assert.equal(displayPhonetic("custom-" + key, source), source);
+    assert.equal(displayPhonetic(id, ""), "");
+  }
+});
+
+test("haven 的四条练习只考名词，否定缩写不会误挖空或改掉共用语料", () => {
+  const raw = entry("dict-haven");
+  const detail = learnerEntry(raw);
+  assert.equal(detail.examples.length, 4);
+  for (const [i, source] of raw.examples.entries()) {
+    assert.equal(maskWordInSentence(source.en, "haven").matched, false);
+    const card = practiceExample(detail, null, String(i + 1));
+    assert.ok(card?.contextZh && card.context.includes("haven "));
+    assert.equal(card.partOfSpeech, "noun");
+    assert.equal(card.phonetic, "/ˈheɪvən/");
+    assert.equal(card.tatoebaId, undefined);
+  }
+  assert.equal(maskWordInSentence("We haven’t found a safe haven.", "haven").masked,
+    "We haven’t found a safe ______.");
+  assert.ok(maskWordInSentence("We can't stay.", "can").matched);
+  const enjoy = learnerEntry(entry("dict-enjoy")).examples[0];
+  assert.equal(enjoy.en, raw.examples[0].en);
+  assert.ok(enjoy.zh);
 });
 
 test("缺失音标补录同时用于搜词、点词和详情，保留更新后的上游读音", async () => {

@@ -3,6 +3,33 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-eighth"></a>
+### 2026-12-20 · 第 701–800 词、小舟第 106–120 词和旧式音标
+
+在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 从 `13b8fd7` 继续。开工时八册默认前 800 词去重共 4,198 个，缺 317 个本句义、99 个首例译文。小舟前 120 词需补 107 组提示和两个已有词的第二例句。三份独立稿件分别负责 165 个本句义、小舟素材与前 105 词中的 164 个旧式音标。集成端负责另 152 个本句义、其余音标、查词与练习一致性和回归。沿用前端分工，不改视觉设计。基线与验证记录放在本机忽略目录 `data/m21-eighth/`。
+
+#### 三路交付
+
+- **词书**　八册第 701–800 词共 800 个位置、745 个词条。补齐 317 个本句义和 99 个译文缺口，保留 190 条原英文，另写 127 条双语短句。八册默认前 800 词共 6,400 个位置、4,198 个不同词条，均有当句释义、译文和读音，能单独挖一个空、逐句听写。合并听写按英文去重后为 3,751 句。精简后全程 28,032 个位置的词条编号、顺序及原题答案位置与基线一致。手动移词、更换种子或插入复习会改变实际题序。
+- **小舟**　第 106–120 词新增 107 组提示、214 条补充例句，另为 `unlikely` 和 `necessity` 各补一条。34 条新提示对应的原题改为双语短句。前 120 词共 900 个不同词条，另加 20 个熟词进阶用法，共 920 组提示、1,614 条补例。禁网逐个测试 960 个位置，共 3,600 次本地回答，联网请求为 0。第 31–120 词的 720 个位置都能连续问两条例句，再翻译回原题。
+- **音标**　查词和题卡按词条编号及原音标匹配 3,790 组校订，保留自建内容、已变更的上游读音和原有的分义读音。未改词书、词典原始分片。按 ASCII 重音符、冒号或西里尔 `ә` 统计，默认前 105 词原有 164 个旧式音标，前 700 词有 899 个，前 800 词有 1,162 个，查词有 3,406 个。复验这些位置均为 0。另校正了不含这些标记的短词，例如 `this`、`book`、`side`。直接从词书加载时有 1,313 个词条的音标变化，其中包括 `novel` 的基础名词用法。英文点词逐个检查 4,198 个词，均能查到当前例句的读音。中文索引中命中校订表的 14,765 行原音标均匹配，另做了中文反查抽测。
+
+#### 例句、读音与追问
+
+- 中考默认第 107 词 `cause` 讲为教育平等筹款。提示先引导看 `raised money`，答后两例分别讲和平事业和公益募捐。托福默认第 735 词 `haven` 的原始四句都来自 `haven't` 的误匹配，现有四个名词用例。挖空排除直撇号和弯撇号的否定缩写，保留 `can` 在 `can't` 中的用法。`enjoy` 仍用原句。
+- 另外改写了 `seem`、`atom` 的双空题及 `patience` 与 `source` 的重复题。为 `dictate` 区分第一句和第三句的短语，确保小舟拿不到来源编号时也能判断本句义。补齐 9 条含数字、太短或太长的旧次例句，改写 `throughout` 的一条补例。校验现在覆盖默认前 800 词、129 个词条的 379 条可选次例句及 1,614 条小舟补例，均能单独挖一个空并进入听写。
+- 给 `impact`、`allied`、`legitimate`、`excess`、`combat`、`initiate`、`supplement`、`complement`、`document`、`appropriate`、`dictate`、`ferment`、`pervert`、`torment`、`converse` 共 15 个词逐句标注 60 例，切换词性时使用本句读音。另加 `haven` 的三条例句，新增 48 条可直接带入练习的次例句。前 105 词的 164 个旧式音标及新增 107 组小舟素材逐词对照英音，其他词按词义复核并抽查。参考 [Cambridge 对 impact 的标注](https://dictionary.cambridge.org/pronunciation/english/impact)、[document](https://dictionary.cambridge.org/pronunciation/english/document)、[supplement](https://dictionary.cambridge.org/pronunciation/english/supplement)、[ferment](https://dictionary.cambridge.org/pronunciation/english/ferment)、[converse](https://dictionary.cambridge.org/pronunciation/english/converse)、[Oxford 的 complement 名词](https://www.oxfordlearnersdictionaries.com/definition/english/complement_1)及[动词](https://www.oxfordlearnersdictionaries.com/definition/english/complement_2)、[Collins 的 legitimate](https://www.collinsdictionary.com/dictionary/english/legitimate)。同一用法可能有其他英音变体。
+- 为 50 个动词原形补小舟的词义、读音和搭配。实测 111 个明确的动词变形，71 个实际查回原形，均选中对应的动词读音与释义。其余 40 个命中独立词条，保留独立词条优先规则，未逐一审校。例如 `documenting` 回到 `document` 的动词读音，`impacts` 可以是名词复数或第三人称单数，仍列两种读法。
+- 实际试听本机 Daniel 和 Samantha 的单词样本。为 `impact`、`allied`、`legitimate`、`excess`、`ferment`、`converse` 增加辅助拼读，仅在这两种本机声音、对应口音与当前音标都匹配时使用。题面、拼写、整句朗读和在线请求保留原文。其他九词已分开标注音标，合成器单独读词时仍可能读成同一个音。未做专业审音或手机实听。
+- 全库有本句义的词条从 5,819 增至 6,136。有首例译文的从 9,421 增至 9,522，额外覆盖共用原句的 `pronoun`、`wily`。无已译词条退回缺译。三路共替换 164 条首例、34 条次例句。按来源编号新增 64 条补译、校订 102 条原译、更新 8 条旧补译、移除 27 条失去引用的旧补译。还有 5,414 个词条、5,296 个不同原句待译。姓氏 `Cance` 仍缺可靠读音。
+
+#### 验收与边界
+
+- `scripts/audit-context-senses.mts --pending` 核验八册 38,846 个原始位置和 65 个词书外词条。第一轮暴露 `dictate` 第三句的提示短语冲突，修正后全量回归通过。最终 495 项单测通过，TypeScript、隔离源码 ESLint 零警告、Next 生产构建 55 页、Pages 本地预览构建 45 页通过。隔离 API、模拟 AI、Pages Worker 与本地 PostgreSQL 检查通过，未连接真实模型或线上数据。
+- Chrome 本地回归覆盖答题、隐藏拼写、双例追问、原句翻译、动词变形、切换词性与音标、听写、进度隔离。模拟语音用例检查送给引擎的文本，单词试听另用本机声音合成样本。脚本、基线和详细结果在本机 `data/m21-eighth/`，包含 `checks/audit.log`、`checks/offline-ask.json`、`checks/overall.json` 和 `checks/verbs.json`。无前端设计变更、真实用户数据写入、合并、推送或发布。
+- Chrome 的 Next 19 组、Pages 14 组最终全部通过。Next 的 `m14-confusable` 曾在错题重练后返回词组、清空搜索时等待「混合练习 · 8 题」超时一次。返回逻辑在下一帧将焦点交给标题，测试现在等待焦点归位，再分别检查清空筛选和切换分类的结果。未更改页面行为或延长超时。复验在 Next 和 Pages 各连续通过 5 次。两端共测 `m21-pronunciation`、`m21-study`、`m14-confusable`、`m201-spelling`、`m201-flow`、`m201-companion`、`m201-dock`、`m20-learning`、`m11-book-comparison`、`m15-sentence-dictation`、`study-cues`、`m13-guides`、`m9-lexicon`、`m8-depth-listen-byok`。Next 另测 `m20-motion`、`m19-cling-upgrade`、`study-expressions`、`study-input`、`word-audio`。本机测试服务均已停止。
+- **后续候选**　默认第 801–900 词跨册去重 752 个词条，相对前 800 词新增 332 个。缺 305 个本句义、96 个译文，18 条例句需调整后才能听写。小舟第 121–135 词缺 100 组提示，`triumph` 和 `gradual` 各缺第二例句。下一段题面有 255 个、查词有 262 个旧式音标。前述 40 个独立变形词中另有 10 个缺音标、22 个含旧式记号，宜分别核对其词义和读音。
+
 <a id="m21-seventh"></a>
 ### 2026-12-20 · 第 601–700 词、小舟第 91–105 词和词性重音
 

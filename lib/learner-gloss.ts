@@ -1,6 +1,7 @@
 import guides from "../content/learner-guides.json" with { type: "json" };
 import contrasts from "../content/contrast-examples.json" with { type: "json" };
 import phoneticFallbacks from "../content/phonetic-fallbacks.json" with { type: "json" };
+import reviewedPhonetics from "../content/reviewed-phonetics.json" with { type: "json" };
 import { isOfficialWordId } from "./official-catalog.ts";
 
 // The public dictionary groups these spellings under one ID. Keep both
@@ -80,14 +81,18 @@ export function displayHeadword(id: string, fallback: string) {
   return headwords.get(id) ?? fallback;
 }
 
-// Fill gaps only. A sentence-specific reading still takes priority.
 const missingReadings = new Map(Object.entries(phoneticFallbacks));
+// Pairs of [original dictionary IPA, reviewed IPA]. Search can use the same
+// corrections as the cards without loading all sentence annotations.
+const reviewedReadings = new Map(Object.entries(reviewedPhonetics));
 
 export function displayPhonetic(id: string, source: string) {
   // Only expand a known legacy reading. A future dictionary correction
   // should pass through, and questionSense selects the active reading.
   const guide = learnerGuide(id);
   if (guide && "lookupPhonetic" in guide && source === guide.phonetic) return guide.lookupPhonetic;
+  const reading = reviewedReadings.get(id);
+  if (reading && reading[0] === source) return reading[1];
   return source || missingReadings.get(id) || "";
 }
 
