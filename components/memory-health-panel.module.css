@@ -396,20 +396,20 @@
 :global(:root[data-theme="dark"]) .tierDetail,
 :global(:root[data-theme="dark"]) .curveCard,
 :global(:root[data-theme="dark"]) .chip {
-  background: #131c18;
+  background: var(--paper-2);
   border-color: var(--line);
   color: var(--ink);
 }
 
 :global(:root[data-theme="dark"]) .presetBtn[aria-pressed="true"],
 :global(:root[data-theme="dark"]) .tierBtn[aria-pressed="true"] {
-  background: #1b3a2c;
+  background: var(--green-soft);
   border-color: #53c794;
-  color: #b7edd3;
+  color: var(--cz-action);
 }
 
 :global(:root[data-theme="dark"]) .chip {
-  color: #b7edd3;
+  color: var(--cz-action);
 }
 
 :global(:root[data-theme="dark"]) .seg_fragile,
@@ -438,7 +438,7 @@
 
 :global(:root[data-theme="dark"]) .targetDot {
   fill: #f08a5d;
-  stroke: #131c18;
+  stroke: var(--paper-2);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -453,20 +453,20 @@
   :global(:root:not([data-theme="light"])) .tierDetail,
   :global(:root:not([data-theme="light"])) .curveCard,
   :global(:root:not([data-theme="light"])) .chip {
-    background: #131c18;
+    background: var(--paper-2);
     border-color: var(--line);
     color: var(--ink);
   }
 
   :global(:root:not([data-theme="light"])) .presetBtn[aria-pressed="true"],
   :global(:root:not([data-theme="light"])) .tierBtn[aria-pressed="true"] {
-    background: #1b3a2c;
+    background: var(--green-soft);
     border-color: #53c794;
-    color: #b7edd3;
+    color: var(--cz-action);
   }
 
   :global(:root:not([data-theme="light"])) .chip {
-    color: #b7edd3;
+    color: var(--cz-action);
   }
 
   :global(:root:not([data-theme="light"])) .seg_fragile,
@@ -495,6 +495,6 @@
 
   :global(:root:not([data-theme="light"])) .targetDot {
     fill: #f08a5d;
-    stroke: #131c18;
+    stroke: var(--paper-2);
   }
 }

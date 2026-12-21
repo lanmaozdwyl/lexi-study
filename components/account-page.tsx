@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, Cloud, Download, LogOut, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Cloud, Download, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 import { authenticate, changePassword, queueLocalImport, refreshAndSync, requestAccountExport, signOut, useAccountSync } from "@/lib/account-sync";
 import { readLocalProgress, useStoredProgress } from "@/lib/study-progress";
 import { OfflineBooks } from "./offline-books";
+import { StudyCompanion } from "./study-companion";
 import styles from "./account-export.module.css";
 import passwordStyles from "./account-password.module.css";
 
@@ -114,19 +115,33 @@ export function AccountPage() {
     }
   }
 
-  return <div className="account-page">
-    <section className="page-intro-row"><div><span className="section-kicker">你的学习空间</span><h1>账号与同步</h1><p className="page-lede">把每天的积累留在这里，换一台设备也能接着学。</p></div><span className="soft-chip"><ShieldCheck size={15} />独立账号 · 独立记录</span></section>
+  return <div className="account-page reading-page">
+    <header className="reading-heading account-heading">
+      <h1>账号与同步</h1>
+      <nav aria-label="账号设置">
+        {sync.account && <>
+          <a href="#export-title">数据副本</a>
+          <a href="#password-title">修改密码</a>
+        </>}
+        <a href="#offline">离线管理<ArrowDown size={14} aria-hidden /></a>
+      </nav>
+    </header>
     <div className="account-grid">
-      <section className="panel account-main">
-        <div className="account-symbol"><UserRound size={25} /></div>
+      <section className="account-main">
         {sync.phase === "loading" ? <p role="status">正在检查登录状态…</p> : sync.account ? <>
-          <span className="section-kicker">已登录的学习空间</span><h2>{sync.account.displayName}</h2><p className="account-username">@{sync.account.username}</p>
+          <div className="account-profile">
+            <StudyCompanion mood="idle" size="lg" />
+            <div>
+              <h2>{sync.account.displayName}</h2>
+              <p className="account-username">@{sync.account.username}</p>
+            </div>
+          </div>
           <div className="account-stats"><span><strong>{Object.keys(progress.words).length}</strong>学过的单词</span><span><strong>{progress.dailyGoal}</strong>每日目标</span><span><strong>{sync.pending}</strong>待同步记录</span></div>
-          <div className={`sync-status ${sync.phase === "ready" && !sync.pending ? "synced" : ""}`}><Cloud size={18} /><div><strong>{sync.phase === "ready" && !sync.pending ? "记录已与服务器同步" : sync.phase === "syncing" ? "正在同步学习记录…" : sync.phase === "expired" ? "请重新登录以继续同步" : "等待恢复连接"}</strong><p>电脑与手机访问同一台服务器，登录相同账号即可接着学习。</p></div></div>
-          {sync.phase === "expired" && <button type="button" className="button button-soft" onClick={() => { document.getElementById("reauth-form")?.scrollIntoView({ behavior: "smooth" }); }}>前往重新登录</button>}
+          <div role="status" className={`sync-status ${sync.phase === "ready" && !sync.pending ? "synced" : ""}`}><Cloud size={18} /><div><strong>{sync.phase === "ready" && !sync.pending ? "记录已与服务器同步" : sync.phase === "syncing" ? "正在同步学习记录…" : sync.phase === "expired" ? "请重新登录以继续同步" : "等待恢复连接"}</strong><p>电脑与手机访问同一台服务器，登录相同账号即可接着学习。</p></div></div>
+          {sync.phase === "expired" && <button type="button" className="button button-soft" onClick={() => { document.getElementById("reauth-form")?.scrollIntoView({ block: "start" }); }}>前往重新登录</button>}
           <div className="account-actions"><Link className="button button-primary" href="/study">继续学习<ArrowRight size={15} /></Link><button type="button" className="button button-quiet" disabled={busy} onClick={() => { void refreshAndSync(); }}><RefreshCw size={15} />立即同步</button><button type="button" className="button button-quiet" disabled={busy} onClick={logout}><LogOut size={15} />退出登录</button></div>
           <section className={styles.section} aria-labelledby="export-title">
-            <h3 id="export-title" className={styles.title}>保存学习数据副本</h3>
+            <h3 id="export-title" tabIndex={-1} className={styles.title}>保存学习数据副本</h3>
             <p className={styles.description}>
               下载前会先同步本浏览器的记录。JSON 文件包含当前账号在服务器上保存的学习进度、学习计划、生词本、自评、已记录的拼写结果及自定义词书（含已归档词书）。不含拼写输入原文和未提交的草稿。
             </p>
@@ -149,7 +164,7 @@ export function AccountPage() {
             </div>
           </section>
           <section className={passwordStyles.section} aria-labelledby="password-title">
-            <h3 id="password-title" className={passwordStyles.title}>修改密码</h3>
+            <h3 id="password-title" tabIndex={-1} className={passwordStyles.title}>修改密码</h3>
             <p className={passwordStyles.description}>
               修改密码后其他设备需重新登录；当前暂不提供自助找回密码，如忘记密码请联系管理员通过服务端工具重置。
             </p>
@@ -215,9 +230,15 @@ export function AccountPage() {
           <div className="account-import"><h3>带入本地体验记录</h3><p>带入本机的学习记录，不重复累计次数。收藏和自评分开合并，各自以最近一次操作为准，包括取消收藏和清空自评。账号已有计划和拼写开关保留。拼写次数按词取较大值。本机记录会保留。</p><button type="button" className="button button-soft" disabled={busy || imported} onClick={() => {
             if (queueLocalImport(readLocalProgress())) { setImported(true); setNotice("本地记录已加入同步队列。"); }
           }}>{imported ? <><Check size={15} />已加入同步</> : "合并本地记录"}</button></div>
-        </> : <><span className="section-kicker">从这里开始</span><h2>{action === "signup" ? "给积累一个家。" : "欢迎回来，接着学。"}</h2><p className="account-lede">{action === "signup" ? "创建账号，在这台服务器上保存你的学习记录。" : "登录后会载入账号进度，本地体验记录会另行保留。"}</p></>}
+        </> : null}
         {sync.phase !== "loading" && (!sync.account || sync.phase === "expired") && <div id="reauth-form">
-          <div className="auth-tabs"><button type="button" aria-pressed={action === "signup"} onClick={() => { setAction("signup"); setError(""); }}>创建账号</button><button type="button" aria-pressed={action === "login"} onClick={() => { setAction("login"); setError(""); }}>已有账号</button></div>
+          <div className="auth-tabs" role="group" aria-label="账号操作">
+            <button type="button" disabled={busy} aria-pressed={action === "signup"} onClick={() => { setAction("signup"); setError(""); }}>创建账号</button>
+            <button type="button" disabled={busy} aria-pressed={action === "login"} onClick={() => { setAction("login"); setError(""); }}>已有账号</button>
+          </div>
+          <p className="account-lede">{action === "signup"
+            ? "创建后可将进度同步到其他设备。"
+            : "登录后会载入账号进度，本地体验记录会另行保留。"}</p>
           <form className="auth-form" onSubmit={submit} key={action}>
             {action === "signup" && <label>学习昵称<input name="displayName" autoComplete="nickname" placeholder="你希望怎样称呼自己" maxLength={24} required disabled={busy} /></label>}
             <label>用户名<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="3–24 位字母、数字或下划线" pattern="[A-Za-z0-9_]{3,24}" minLength={3} maxLength={24} required disabled={busy} /></label>
@@ -230,9 +251,8 @@ export function AccountPage() {
         {error && <p className="auth-error" role="alert">{error}</p>}{notice && <p className="auth-notice" role="status">{notice}</p>}
       </section>
       <aside className="account-aside">
-        <article className="panel">
-          <Cloud size={23} />
-          <h2>换个设备，继续积累。</h2>
+        <article>
+          <h2>换设备后，接着学</h2>
           <p>登录后，已同步的学习进度、错题和复习计划可以在其他设备上继续使用。离线词书需要在新设备上重新准备。</p>
           <div className="account-steps">
             <span><i>1</i>原设备联网，确认显示“已同步”</span>

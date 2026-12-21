@@ -14,16 +14,42 @@
 .sources button { min-width: 68px; padding: 0 9px; color: var(--muted); }
 .accents button[aria-pressed="true"], .sources button[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); }
 .play { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
-.play button { color: white; background: var(--green); }
+.play button { color: var(--cz-on); background: var(--cz-action); }
 .play button + button { color: var(--green-dark); background: var(--green-soft); }
-.play button:hover:enabled { color: white; background: #175b41; }
+.play button:hover:enabled { filter: brightness(.94); }
 .actions { justify-content: space-evenly; gap: 8px; }
 .actions button { flex: 1; border-color: var(--line); color: var(--ink); }
 .actions button:hover:enabled, .accents button:hover:enabled, .sources button:hover:enabled, .retry { background: var(--green-soft); }
 .message, .feedback { font-size: 13px; line-height: 1.55; }
-.message { color: #b98338; }
+.message { color: var(--cz-warm-ink); }
 .feedback { color: var(--muted); text-align: center; min-height: 20px; }
 @media (max-width: 370px) {
   .accents button { min-width: 48px; }
   .settings { gap: 4px; }
+}
+
+/* Keep the controls in reading order on the dictionary page. */
+.audio[data-inline] { gap: 8px; }
+.audio[data-inline] .actions button { min-height: 40px; }
+.audio[data-inline] .feedback {
+  min-height: 0;
+  text-align: left;
+  font-size: 12px;
+  margin: 0;
+}
+.audio[data-inline] .feedback:empty { display: none; }
+.audio[data-inline] .heading { margin-top: 4px; }
+.audio[data-inline] .settings { gap: 8px; }
+.audio[data-inline] .settings :is(button, select) { min-height: 40px; }
+.audio[data-inline] .settings select { min-width: 60px; }
+.audio[data-inline] .sources button { min-width: 0; padding-inline: 7px; }
+.audio[data-inline] .accents button { min-width: 44px; }
+@media (max-width: 920px) {
+  .audio[data-inline] { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .audio[data-inline] > :is(.play, .settings, .message, .feedback, .heading, .retry) { grid-column: 1 / -1; }
+  .audio[data-inline] .actions { grid-column: 1 / -1; }
+}
+@media (min-width: 540px) and (max-width: 920px) {
+  .audio[data-inline] .play { grid-column: 1; }
+  .audio[data-inline] .actions { grid-column: 2; }
 }

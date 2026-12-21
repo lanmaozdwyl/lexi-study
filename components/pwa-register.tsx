@@ -217,7 +217,7 @@ export function PwaRegister() {
       </div>
       {message && <small role="status">{message}</small>}
     </section>)}
-    {showInstall && <section className={styles.install}>
+    {showInstall && <section className={styles.install} data-install-prompt="">
       <div className={styles.installText}>
         <strong>将词舟添加到设备</strong>
         <p className={styles.installDesc}>从桌面打开词舟。登录后可在“我的词书”准备离线练习。</p>

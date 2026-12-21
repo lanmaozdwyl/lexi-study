@@ -4,9 +4,9 @@
 
 .details {
   padding: 16px;
-  border: 1px solid #e2ebe3;
+  border: 1px solid var(--line);
   border-radius: 13px;
-  background: #f9fbf9;
+  background: var(--paper-2);
   display: grid;
   gap: 14px;
   min-width: 0;
@@ -29,7 +29,7 @@
 
 .metrics dt {
   font-size: 11px;
-  color: #52685e;
+  color: var(--ink-soft);
 }
 
 .metrics dd {
@@ -43,7 +43,7 @@
 .metrics dd small {
   font-size: 12px;
   font-weight: 500;
-  color: #65766c;
+  color: var(--ink-soft);
 }
 
 .familiarityBlock {
@@ -69,7 +69,7 @@
 
 .familiarityHead span {
   font-size: 12px;
-  color: #52685e;
+  color: var(--ink-soft);
 }
 
 .distribution {
@@ -78,7 +78,7 @@
   margin: 10px 0 12px;
   overflow: hidden;
   border-radius: 999px;
-  background: #edf0eb;
+  background: var(--paper-2);
 }
 
 .distribution span[data-rating="known"],
@@ -111,7 +111,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px 14px;
   font-size: 12px;
-  color: #52685e;
+  color: var(--ink-soft);
 }
 
 .ratings div {
@@ -147,8 +147,8 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #eef5ef;
-  color: #355745;
+  background: var(--green-soft);
+  color: var(--ink-soft);
   font-size: 12px;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -167,9 +167,9 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 9px;
-  border: 1px solid #dde6de;
+  border: 1px solid var(--line);
   background: var(--paper);
-  color: #4a6054;
+  color: var(--ink-soft);
   font-size: 12px;
   font-weight: 600;
 }
@@ -177,24 +177,24 @@
 .tab span {
   padding: 2px 7px;
   border-radius: 999px;
-  background: #f0f4ee;
-  color: #465d51;
+  background: var(--paper-2);
+  color: var(--ink-soft);
   font-size: 11px;
 }
 
 .tab:hover {
-  background: #f2f7f1;
+  background: var(--green-soft);
 }
 
 .tab[aria-selected="true"] {
-  border-color: #9ec0a3;
+  border-color: var(--cz-divider);
   background: var(--green-soft);
   color: var(--green-dark);
   font-weight: 700;
 }
 
 .tab[aria-selected="true"] span {
-  background: #fff;
+  background: var(--cz-on);
   color: var(--green);
 }
 
@@ -205,10 +205,10 @@
 .emptyCategory {
   margin: 0;
   padding: 14px 12px;
-  border: 1px dashed #d8e2d9;
+  border: 1px dashed var(--line);
   border-radius: 10px;
   background: var(--paper);
-  color: #52685e;
+  color: var(--ink-soft);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -240,14 +240,14 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
-  color: #52685e;
+  color: var(--ink-soft);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
 
 .wordList a:hover {
-  background: #f2f7f1;
-  border-color: #c9dccb;
+  background: var(--green-soft);
+  border-color: var(--line);
 }
 
 .wordList a span {
@@ -265,7 +265,7 @@
 .wordList a small {
   display: block;
   font-size: 12px;
-  color: #52685e;
+  color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
 
@@ -287,7 +287,7 @@
 }
 
 .more:hover {
-  background: #dfefe4;
+  background: var(--green-soft);
 }
 
 .actions {
@@ -313,17 +313,17 @@
 
 .actionPrimary {
   background: var(--green);
-  color: #fff;
+  color: var(--cz-on);
 }
 
 .actionPrimary:hover {
-  background: #175b41;
+  filter: brightness(.94);
 }
 
 .actionLink {
   background: var(--paper);
   color: var(--green-dark);
-  border: 1px solid #d7e4d9;
+  border: 1px solid var(--line);
 }
 
 .actionLink:hover {

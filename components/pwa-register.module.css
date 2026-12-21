@@ -1,8 +1,8 @@
 .panel {
   padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
-  background: #edf5e7;
-  border-bottom: 1px solid #cfdfca;
-  color: #153e35;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
   font-size: .875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -15,10 +15,10 @@
 }
 .panel section { max-width: 70rem; margin: 0 auto; justify-content: space-between; }
 .panel section > :first-child { flex: 1 1 20rem; min-width: 0; }
-.panel section + section { margin-top: 10px; padding-top: 10px; border-top: 1px solid #cfdfca; }
-.panel p { color: #41594d; }
+.panel section + section { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.panel p { color: var(--ink-soft); }
 .panel strong { font-size: 1rem; }
-.panel small { flex-basis: 100%; font-size: inherit; color: #8c401b; }
+.panel small { flex-basis: 100%; font-size: inherit; color: var(--cz-warm-ink); }
 .panel button, .panel a {
   display: inline-flex;
   align-items: center;
@@ -27,18 +27,18 @@
   min-width: 46px;
   max-width: 100%;
   padding: 8px 12px;
-  border: 1px solid #bacfc0;
+  border: 1px solid var(--cz-divider);
   border-radius: 10px;
-  background: white;
-  color: inherit;
+  background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
   font: inherit;
   overflow-wrap: anywhere;
   scroll-margin-block: 10px calc(88px + env(safe-area-inset-bottom));
 }
-.panel :focus-visible { outline: 3px solid #976021; outline-offset: 2px; }
+.panel :focus-visible { outline: 3px solid var(--cz-focus); outline-offset: 2px; }
 .panel button:disabled { opacity: .65; cursor: default; }
-.panel .primary { background: #153e35; color: white; border-color: #153e35; }
+.panel .primary { background: var(--cz-action); color: var(--cz-on); border-color: var(--cz-action); }
 .installDesc { margin: 0; }
 @media (max-width: 600px) {
   .panel.installPanel {

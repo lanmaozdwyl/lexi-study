@@ -165,6 +165,7 @@ try {
         },
       },
     };
+    localStorage.setItem("lexi-theme-v1", "light");
     localStorage.setItem("lexi-study-progress-v2", JSON.stringify(progress));
   }, sampleWords);
 

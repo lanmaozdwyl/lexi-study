@@ -6,14 +6,14 @@
 
 .title {
   margin: 0 0 9px;
-  color: #385d44;
+  color: var(--ink);
   font-size: 14px;
 }
 
 .description {
   max-width: 640px;
   margin: 0 0 9px;
-  color: #596f60;
+  color: var(--ink-soft);
   font-size: 12px;
   line-height: 1.85;
 }
@@ -21,7 +21,7 @@
 .status {
   max-width: 640px;
   margin: 0 0 12px;
-  color: #806235;
+  color: var(--cz-warm-ink);
   font-size: 12px;
   line-height: 1.8;
 }

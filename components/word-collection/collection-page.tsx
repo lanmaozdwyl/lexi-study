@@ -117,11 +117,10 @@ function Collection({ ownerId }: { ownerId: string | null }) {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`reading-page ${styles.page}`}>
       <section className="page-intro-row">
         <div>
-          <span className="section-kicker">{ownerId ? "账号学习空间" : "本机体验"}</span>
-          <h1>生词本</h1>
+          <div className={styles.heading}><h1>生词本</h1><span>{ownerId ? "账号学习空间" : "本机体验"}</span></div>
           <p className="page-lede">收藏想再练的词，随时标记熟悉程度。自评不影响正确率和复习时间。</p>
         </div>
         <div className="flex flex-wrap gap-2">

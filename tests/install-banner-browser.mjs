@@ -47,7 +47,7 @@ async function until(target, predicate, description = "browser condition") {
 
 async function waitForPageReady(page, routePath) {
   if (routePath === "/app") {
-    await page.locator(".welcome-actions a.button-primary").waitFor();
+    await page.locator(".dashboard-page a.button-primary").waitFor();
   } else {
     await page.locator(".question-card .answer-option").first().waitFor();
   }
@@ -116,7 +116,7 @@ async function inspectBannerLayout(page, routePath, width, height) {
     const topbar = document.querySelector(".topbar");
     const mobileNav = document.querySelector(".mobile-nav");
     const primaryTarget = route === "/app"
-      ? document.querySelector(".welcome-actions a.button-primary")
+      ? document.querySelector(".dashboard-page a.button-primary")
       : document.querySelector(".question-card .answer-option");
     const answerOptions = [...document.querySelectorAll(".question-card .answer-option")].map((el) => {
       const r = el.getBoundingClientRect();
@@ -250,21 +250,26 @@ try {
   const page = await mobileContext.newPage();
 
   const summary = { layouts: {} };
-  for (const route of ["/app", "/study"]) {
-    await page.goto(route);
-    await waitForPageReady(page, route);
-    const prompted = await dispatchInstallPrompt(page, "accepted");
-    assert.equal(prompted.prevented, true);
-    for (const [w, h] of [[390, 844], [320, 740], [1280, 900]]) {
-      const m = await inspectBannerLayout(page, route, w, h);
-      summary.layouts[`${route}@${w}`] = {
-        bannerHeight: Math.round(m.aside.height * 10) / 10,
-        descVisible: m.descVisible,
-        installBtn: [Math.round(m.installBtn.width), Math.round(m.installBtn.height)],
-        dismissBtn: [Math.round(m.dismissBtn.width), Math.round(m.dismissBtn.height)],
-        answerOptionsVisibleAboveNav: m.answerOptionsVisibleAboveNav,
-      };
-      await capture(page, `install-${route === "/app" ? "app" : "study"}-${w}`);
+  await page.goto("/app");
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(t => localStorage.setItem("lexi-theme-v1", t), theme);
+    for (const route of ["/app", "/study"]) {
+      await page.goto(route);
+      await waitForPageReady(page, route);
+      assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+      const prompted = await dispatchInstallPrompt(page, "accepted");
+      assert.equal(prompted.prevented, true);
+      for (const [w, h] of [[390, 844], [320, 740], [320, 568], [1280, 900]]) {
+        const m = await inspectBannerLayout(page, route, w, h);
+        summary.layouts[`${route}@${w}x${h}-${theme}`] = {
+          bannerHeight: Math.round(m.aside.height * 10) / 10,
+          descVisible: m.descVisible,
+          installBtn: [Math.round(m.installBtn.width), Math.round(m.installBtn.height)],
+          dismissBtn: [Math.round(m.dismissBtn.width), Math.round(m.dismissBtn.height)],
+          answerOptionsVisibleAboveNav: m.answerOptionsVisibleAboveNav,
+        };
+        await capture(page, `install-${route === "/app" ? "app" : "study"}-${w}-${h}-${theme}`);
+      }
     }
   }
 

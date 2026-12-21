@@ -180,8 +180,9 @@ try {
     assert.equal(await row.locator("strong").innerText(), word);
     if (query === "波兰语") await row.locator("strong").tap();
   }
-  await page.getByRole("heading", { name: "区分大小写和读音" }).waitFor();
-  const entry = page.locator("section:visible").filter({ has: page.getByRole("heading", { name: "区分大小写和读音" }) }).last();
+  // The live part of speech is in the headword, above the full dictionary readings.
+  const entry = page.getByRole("article", { name: "单词详情", exact: true });
+  await entry.getByRole("heading", { name: "区分大小写和读音" }).waitFor();
   await entry.getByText("名词", { exact: true }).waitFor();
   assert.match(await entry.innerText(), /polish.*pɒlɪʃ.*擦亮/);
   await dimensions();

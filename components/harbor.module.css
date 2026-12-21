@@ -92,7 +92,7 @@
   }
   :global(html[data-theme="dark"]) .picture { height: clamp(205px, 38svh, 440px); background-position: 50% 46%; }
 }
-@media (max-width: 640px) and (max-height: 725px) {
+@media (max-width: 640px) and (max-height: 785px) {
   .harbor, .mission { gap: 8px; }
   .title { margin-bottom: 6px; }
   .picture { height: 24svh; }
@@ -102,6 +102,11 @@
   .dock { padding-top: 0; }
   .dock > *, .today h2, .meta { font-size: 13px; }
   :global(html[data-theme="dark"]) .picture { height: 32svh; }
+}
+/* Keep the study action clear of bottom navigation when the install bar appears. */
+@media (max-width: 640px) and (max-height: 640px) {
+  :global(body:has([data-install-prompt])) .picture { height: 18svh; }
+  :global(html[data-theme="dark"] body:has([data-install-prompt])) .picture { height: 26svh; background-position: 50% 65%; }
 }
 @media (max-width: 355px) {
   .steps { gap: 3px; }
@@ -150,7 +155,7 @@
 @media (max-width: 640px) and (max-height: 600px) {
   .reviewAction { display: none; }
   .review a { display: flex; align-items: center; }
-  :global(html[data-theme="dark"]) .picture { background-position: 50% 39%; }
+  :global(html[data-theme="dark"]) .picture { background-position: 50% 58%; }
 }
 
 .picture { position: relative; }

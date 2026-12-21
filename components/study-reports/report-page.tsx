@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowUpRight, CalendarDays, ChartColumn, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, CalendarDays, ChartColumn, ChevronLeft, ChevronRight } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import type { StudyProgress } from "@/lib/study-engine";
 import { isOfficialBookId } from "@/lib/official-catalog";
@@ -81,13 +81,13 @@ function Report({ signedIn, pending }: { signedIn: boolean; pending: number }) {
   const { today, key } = history;
   const select = (day: string) => setSelected(day === today ? "" : day);
 
-  return <div className={styles.page}>
-    <header className={styles.header}>
+  return <div className={`reading-page ${styles.page}`}>
+    <header className={`reading-heading ${styles.header}`}>
       <div>
         <Link className={styles.back} href="/stats"><ArrowLeft size={14} />学习统计</Link>
         <h1>学习报告</h1>
       </div>
-      <a className={styles.jump} href="#advice-title">复习建议 ↓</a>
+      <a className={styles.jump} href="#advice-title">复习建议 <ArrowDown size={15} aria-hidden /></a>
       <div className={styles.date}>
         <label htmlFor="report-date">回顾日期</label>
         <DateInput history={history} select={select} />
@@ -147,7 +147,7 @@ function Week({ history, select, progress }: Selection & { progress: StudyProgre
       <h3>每日词量</h3>
       <span>{current ? "本周" : "所选周"}</span><span>上周同期</span>
     </div>
-    <div className={styles.chart} role="group" aria-label="选择日期查看每日回顾">
+    <div className={styles.weekPlot} data-empty={(!week.activeDays && !previous.activeDays) || undefined} role="group" aria-label="选择日期查看每日回顾">
       {days.map(({ key: date, label, count, prior }, index) => {
         const description = date + (count === null ? " 未到" : " 练过 " + count + " 词，上周同日 " + prior + " 词");
         return <button key={date} type="button" disabled={count === null} aria-pressed={key === date}

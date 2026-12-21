@@ -26,6 +26,7 @@ export type PronunciationProps = {
   reading?: WordReading;
   sentence?: string;
   round?: number;
+  inline?: boolean;
   settings?: ReturnType<typeof useVoiceSettings>;
   onWordPlayed?: () => void;
 };
@@ -74,7 +75,7 @@ export function useVoiceSettings(locale?: string | null, speed?: string | null) 
   return { accent, setAccent, rate, setRate };
 }
 
-export function PronunciationControls({ word, reading, sentence, round, settings, onWordPlayed }: PronunciationProps) {
+export function PronunciationControls({ word, reading, sentence, round, settings, onWordPlayed, inline }: PronunciationProps) {
   const { voices, refresh } = useLocalVoices();
   const localSettings = useVoiceSettings();
   const { accent, setAccent, rate, setRate } = settings ?? localSettings;
@@ -96,8 +97,24 @@ export function PronunciationControls({ word, reading, sentence, round, settings
     : !voice ? "未找到本机英语语音。请稍候或在系统设置中安装英语语音，再重新检测。"
     : missing.length ? `本机缺少${missing.join("和")}语音。当前使用 ${voice.lang}。` : "";
 
+  const playback = (
+    <Playback
+      key={JSON.stringify([word, reading?.phonetic, sentence, round])}
+      word={word}
+      reading={reading}
+      sentence={sentence}
+      voice={voice}
+      accent={accent}
+      source={source}
+      rate={rate}
+      onWordPlayed={onWordPlayed}
+      refresh={refresh}
+    />
+  );
+
   return (
-    <section className={styles.audio} aria-label="发音设置与播放">
+    <section className={styles.audio} data-inline={inline || undefined} aria-label="发音设置与播放">
+      {inline && playback}
       <div className={styles.heading}>
         <h2><AudioLines size={18} aria-hidden />听发音</h2>
         {source === "online"
@@ -144,18 +161,7 @@ export function PronunciationControls({ word, reading, sentence, round, settings
       {source === "local" && !voice && voices.state === "ready" && (
         <button className={styles.retry} type="button" onClick={refresh}>重新检测</button>
       )}
-      <Playback
-        key={JSON.stringify([word, reading?.phonetic, sentence, round])}
-        word={word}
-        reading={reading}
-        sentence={sentence}
-        voice={voice}
-        accent={accent}
-        source={source}
-        rate={rate}
-        onWordPlayed={onWordPlayed}
-        refresh={refresh}
-      />
+      {!inline && playback}
     </section>
   );
 }
