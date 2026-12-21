@@ -105,6 +105,17 @@ test("查明确的动词变形时只保留对应读音、搭配与动词例句",
   assert.match((await ask("invalided", {})).reply, /退役/);
 });
 
+test("动词变形只用动词读音和例句，同形复数保留两种可能", async () => {
+  const recording = (await ask("documenting", {})).reply;
+  assert.match(recording, /documenting → document.*ˈdɒkjəment[\s\S]*记录，记载/);
+  assert.doesNotMatch(recording, /ˈdɒkjəmənt|文件，文档/);
+  const examples = (await ask("fermenting 的例句", {})).reply;
+  assert.match(examples, /dough to ferment[\s\S]*food particles ferment/);
+  assert.doesNotMatch(examples, /political ferment|a great ferment/);
+  assert.match((await ask("impacting 的搭配", {})).reply, /impact the local economy/);
+  assert.match((await ask("impacts", {})).reply, /复数.*第三人称单数.*ˈɪmpækt.*ɪmˈpækt/);
+});
+
 test("保留词形歧义和动词本身有两种读音的情况", async () => {
   const houses = await ask("houses", {});
   assert.match(houses.reply, /复数.*第三人称单数/);

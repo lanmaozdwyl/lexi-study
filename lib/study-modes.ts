@@ -54,7 +54,10 @@ export function maskWordInSentence(sentence: string, targetWord: string): { mask
   }
   forms.push(escaped);
 
-  const pattern = new RegExp(`(?<!\\w)(?:${forms.join("|")})(?!\\w)`, "gi");
+  // The noun “haven” is not the beginning of “haven't”. Keep genuine
+  // contractions such as “can't” available for the modal verb “can”.
+  const end = clean.toLowerCase() === "haven" ? "(?!['’]t\\b)" : "";
+  const pattern = new RegExp(`(?<!\\w)(?:${forms.join("|")})(?!\\w)${end}`, "gi");
   let matched = false;
   const masked = sentence.replace(pattern, () => {
     matched = true;

@@ -55,6 +55,12 @@ try {
     ["convict", "convict", 4, "/ˈkɒnvɪkt/", "konvict"],
     ["resume", "resumé", 3, "/rɪˈzjuːm/", "resume"],
     ["buffet", "buffet", 3, "/ˈbʌfɪt/", "Buffett"],
+    ["impact", "impact", 4, "/ɪmˈpækt/", "impacked"],
+    ["allied", "allied", 2, "/əˈlaɪd/", "uh-lied"],
+    ["legitimate", "legitimate", 3, "/lɪˈdʒɪtɪmeɪt/", "legitimait"],
+    ["excess", "exsess", 4, "/ˈekses/", "excess"],
+    ["ferment", "fur-ment", 2, "/fəˈment/", "ferment"],
+    ["converse", "converse", 3, "/ˈkɒnvɜːs/", "konverse"],
   ]) {
     await page.goto("/words/dict-" + word);
     await heading(word);
@@ -65,6 +71,7 @@ try {
     await listen(play, second);
     if (word === "led") await listen(() => button("朗读例句").click(), "We replaced the old bulb with an LED bulb.");
     if (word === "delegate") await listen(() => button("朗读例句").click(), "Micromanagers often find it very hard to delegate work to others.");
+    if (word === "allied") await listen(() => button("朗读例句").click(), "The two small states allied themselves with a larger neighbour.");
     await button("第 1 条例句").click();
     await listen(play, first);
   }

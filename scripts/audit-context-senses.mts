@@ -9,12 +9,13 @@ import translations from "../content/translated-examples.json" with { type: "jso
 import variants from "../content/advanced-examples.json" with { type: "json" };
 import prompts from "../content/companion-supplements.json" with { type: "json" };
 import phoneticFallbacks from "../content/phonetic-fallbacks.json" with { type: "json" };
+import reviewedPhonetics from "../content/reviewed-phonetics.json" with { type: "json" };
 import guides from "../content/learner-guides.json" with { type: "json" };
 import replacements from "../content/study-examples.json" with { type: "json" };
 import { practiceCard, reviewedAdvancedExamples } from "../lib/advanced-senses.ts";
 import { maskWordInSentence, studyCue } from "../lib/study-modes.ts";
 import { dictationDeck } from "../lib/sentence-dictation.ts";
-import { sentenceFromWord } from "../lib/sentence-practice.ts";
+import { sentenceFromWord, type SentencePrompt } from "../lib/sentence-practice.ts";
 import { parseBookMembership } from "../lib/book-coverage.ts";
 import { contextSense, fitsStudyExample, isOriginalExample } from "../lib/context-senses.ts";
 import { posLabel } from "../lib/learner-gloss.ts";
@@ -43,6 +44,12 @@ function checkChoices(card: WordItem) {
       seen.add(key);
     }
   }
+}
+
+function checkPracticeSentence(label: string, prompt: SentencePrompt) {
+  const cloze = studyCue({ word: prompt.target, context: prompt.en }).cloze;
+  assert.equal(cloze.match(/______/g)?.length, 1, label + " 填空数量应为一");
+  assert.equal(dictationDeck([prompt], 1).length, 1, label + " 不能逐句听写");
 }
 
 // Case differences can be legitimate (names, quotations, sentence starts).
@@ -90,7 +97,7 @@ export function auditContextSenses() {
       assert.equal(card.meaning, sense.meaning, label);
       assert.equal(card.phonetic, sense.phonetic, label);
       assert.deepEqual(contextSense(id, ex.en), sense, label);
-      assert.ok(studyCue(card).cloze?.includes("______"), label + " 无法挖空");
+      checkPracticeSentence(label, sentenceFromWord(card));
       assert.ok(!maskWordInSentence(card.meaning, card.word).matched, label + " 拼写提示包含答案");
       practiceAlternatives++;
     }
@@ -149,6 +156,7 @@ export function auditContextSenses() {
   const firstFiveHundred = new Set<string>();
   const firstSixHundred = new Set<string>();
   const firstSevenHundred = new Set<string>();
+  const firstEightHundred = new Set<string>();
   const opening = new Set<string>();
   const doubleExampleWords = new Set<string>();
   const missingPhonetics = new Set<string>();
@@ -220,28 +228,31 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 700, id);
-    for (const [index, base] of ordered.slice(0, 700).entries()) {
+    assert.ok(ordered.length >= 800, id);
+    for (const [index, base] of ordered.slice(0, 800).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
       assert.ok(card.phonetic?.trim(), label + " 缺少音标");
-      assert.ok(studyCue(card).cloze?.includes("______"), label + " 无法挖空");
-      assert.equal(dictationDeck([sentenceFromWord(card)], 1).length, 1, label + " 不能逐句听写");
+      const readings = learnerEntry(entry(card.id)).phonetic;
+      assert.doesNotMatch(readings, /[:'ә]/, label + " 查词仍含旧式音标");
+      assert.ok(readings.split(" 或 ").includes(card.phonetic), label + " 查词缺少本句读音");
+      checkPracticeSentence(label, sentenceFromWord(card));
       const sense = contextSense(card.id, card.context, card.tatoebaId);
       assert.ok(sense, label + " 缺少语境标注");
       assert.equal(sense.meaning, card.meaning, label);
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
-      firstSevenHundred.add(card.id);
+      firstEightHundred.add(card.id);
+      if (index < 700) firstSevenHundred.add(card.id);
       if (index < 600) firstSixHundred.add(card.id);
       if (index < 500) firstFiveHundred.add(card.id);
       if (index < 400) firstFourHundred.add(card.id);
       if (index < 300) firstThreeHundred.add(card.id);
       if (index < 200) firstTwoHundred.add(card.id);
       if (index < 100) firstHundred.add(card.id);
-      if (index < 105) opening.add(card.id);
-      if (index >= 30 && index < 105) doubleExampleWords.add(card.id);
+      if (index < 120) opening.add(card.id);
+      if (index >= 30 && index < 120) doubleExampleWords.add(card.id);
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
     for (const card of ordered) {
@@ -291,6 +302,15 @@ export function auditContextSenses() {
     assert.equal(raw.phonetic, "", id + " 上游已有音标，请复核补录");
     assert.equal(learnerEntry(raw).phonetic, ipa, id);
   }
+  for (const [id, pair] of Object.entries(reviewedPhonetics)) {
+    const [source, reading] = pair;
+    assert.equal(pair.length, 2, id);
+    assert.ok(direct.has(id) && source && source !== reading, id);
+    assert.match(reading, /^\/[^/:'ә]+\/$/u, id);
+    const raw = entry(id);
+    assert.equal(raw.phonetic, source, id + " 上游音标已变，请复核校订");
+    assert.equal(learnerEntry(raw).phonetic, reading, id);
+  }
   assert.equal(advancedCards.size, variants.length);
   const fixes = new Map(corrections.map(row => [row.id, row]));
   for (const variant of variants) {
@@ -337,19 +357,21 @@ export function auditContextSenses() {
     const seen = new Set([card.context]);
     assert.ok(row.examples.length >= (doubleExampleWords.has(card.id) ? 2 : 1), row.wordId + " 补充例句不足");
     for (const { en, zh } of row.examples) {
-      assert.ok(!seen.has(en) && zh.trim() && studyCue({ word: card.word, context: en }).cloze, row.wordId);
+      assert.ok(!seen.has(en) && zh.trim(), row.wordId);
+      checkPracticeSentence(row.wordId + " 补充例句", { target: card.word, en, zh, meaning: card.meaning });
       assert.equal(zh, zh.trim(), row.wordId + " 追加例句译文含多余空白");
       assert.ok(!prior.some(example => example.en === en), row.wordId + " 追加例句重复词典原句");
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 105 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 120 词或进阶题缺小舟素材");
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
     firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,
     firstThreeHundredWords: firstThreeHundred.size, firstFourHundredWords: firstFourHundred.size,
     firstFiveHundredWords: firstFiveHundred.size, firstSixHundredWords: firstSixHundred.size,
-    firstSevenHundredWords: firstSevenHundred.size,
+    firstSevenHundredWords: firstSevenHundred.size, firstEightHundredWords: firstEightHundred.size,
+    reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: opening.size, missingPhonetics: [...missingPhonetics].sort(),
     missingLookupPhonetics: [...missingLookupPhonetics].sort(),

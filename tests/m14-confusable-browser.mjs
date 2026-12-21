@@ -116,9 +116,14 @@ try {
   await action("查看结果").click();
   await heading("答对 1 / 1 题").waitFor();
   await action("返回词组").click();
+  // Returning from a round focuses the title on the next animation frame.
+  // Wait for that transfer before sending the clear keystroke to the input.
+  await main.locator("h1:focus").waitFor();
   await fit(320,665);
   await search.fill("");
+  await action("混合练习 · 8 题").waitFor();
   await action("近义辨析").click();
+  await heading("近义辨析").waitFor();
   await shot("confusable-categories");
   await action("混合练习 · 8 题").click();
   const seen=new Set();
