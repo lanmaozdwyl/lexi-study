@@ -3,6 +3,60 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-seventh"></a>
+### 2026-12-20 · 第 601–700 词、小舟第 91–105 词和词性重音
+
+集成工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 从 `e04d5af` 继续。八册默认前 700 词去重共 3,861 个，开工时缺 382 个本句义和 116 个首例译文。前 105 词共 793 个，缺 108 组小舟提示，另有 5 个已配提示的词要补第二条例句。三份独立稿件分别负责 195 个本句义、小舟教学素材和多读音词。集成端处理余下 187 个本句义、重叠词、朗读和统一验收。基线和记录在本机忽略目录 `data/m21-seventh/`。沿用前端分工，不改视觉设计。
+
+#### 三路交付
+
+- **词书与听写**　第 601–700 词有 800 个位置，跨册去重共 758 个词条。补齐 382 个本句义和 116 个首选例句译文，其中 222 个保留原英语句子，160 个使用新编双语句。修正了把 `feat` 用作长度单位和把 `twice a month` 译为「每两个月一次」等问题。八册默认前 700 词共 5,600 个位置，3,861 个不同词条都有本句义、译文、音标和可挖空的目标词。自动精简后保留的全部 28,032 个位置与基线逐项一致，答案位置未变。手动移除、重新洗牌、插入复习会改变实际题序。
+- **小舟**　第 91–105 词新增 108 组提示和 216 条双语例句，另为 `argue`、`represent`、`chapter`、`experimental`、`liability` 各补一个第二例句。前 105 词去重共 793 个，另有 20 个熟词进阶用法，合计 813 组提示、1,398 条补充例句。替换了 40 个新提示对应的首例，保留 `sprout` 有来源记录的种子发芽例句。八册 840 个位置禁网测试共获得 3,120 次本地回答，网络请求为 0。第 31–105 词共 600 个位置均能连续追问两条不同的例句，随后翻译回原题。
+- **词性和发音**　为 32 个词补齐查词说明和 128 条逐句标注，每词四句，两个读音各有上下文。第 2–4 句新增 96 个可直接带入练习的用法。另有 `neutralize` 原来的优先例句回到词典第二句，仍可带入单词练习。全库现有 113 个词条的 331 条次例句可带入相应用法。英音核对依据包括剑桥词典的 [compact](https://dictionary.cambridge.org/pronunciation/english/compact)、[delegate](https://dictionary.cambridge.org/pronunciation/english/delegate)、[convict](https://dictionary.cambridge.org/pronunciation/english/convict)、[construct](https://dictionary.cambridge.org/pronunciation/english/construct)、[insult](https://dictionary.cambridge.org/pronunciation/english/insult)、[survey](https://dictionary.cambridge.org/pronunciation/english/survey)、[resume](https://dictionary.cambridge.org/pronunciation/english/resume)、[buffet](https://dictionary.cambridge.org/pronunciation/english/buffet) 和 [protest](https://dictionary.cambridge.org/pronunciation/english/protest)。
+
+#### 交叉检查与使用示例
+
+- 逐句听写保留原有 4–14 个英文词的限制。新稿中有 11 条沿用的原句含数字或过长，已经改编。再核对前 700 词时发现另有 94 个早期首句无法参加听写，已改用短句，同步更新 24 组小舟素材的原句，其中 7 组提示也跟着改写。全量校验现在逐个检查 5,600 个位置能否单独进入听写。跨册合并听写时按原有规则去重，保留 3,456 个不同句子。32 个多读音词的 128 句和新增 221 条补充例句也分别通过听写筛选。
+- `board` 的基础句是对弈前摆放棋子，进阶句是董事会投票任命董事。基础句改编后不带外部语料编号，进阶匹配需同时满足词条一致、无外部编号和基础句全文一致。校验编写的基础句对应哪条原文，防止上游改句、换成其他例句后误套进阶题。`draw` 保留「平局」这一自动精简特例。
+- 六级默认第 99 词 `delegate` 可先问「给我一点提示」，答题后再问「再举个例子」「还有呢」「把整句话翻译成中文」。两个补充例句谈校务委员会和会议代表，最后回到同学选举的原句。切到词典第二句后是「委派，交办」。进入听音默写时沿用第二句读音，仍需拼写 `delegate`，返回详情后可继续练习同一句。另可比较 `compact` 的第一句「小巧的」、第三句「协定」、第四句「压实」。
+- 实际试听本机 Daniel 和 Samantha 各 20 个单独合成的样本，覆盖 `record`、`conduct`、`construct`、`convict`、`convert`、`protest`、`compact`、`delegate`、`resume`、`buffet` 各两种读音。新增的辅助拼读只对两种匹配口音的本机声音、精确词条和当句音标生效。整句、在线请求、题面和判分沿用原拼写。试听用于辨别两种用法，不能保证每个音素和重音都与词典录音一致。
+- 八册 14,936 个词条中有本句义的从 5,425 增至 5,819，首例有译文的从 9,296 增至 9,421。无已译词条退回缺译，尚有 5,515 个词条涉及 5,393 个不同英语原句待译。三路合计替换 301 条首例、37 条次例句。按原句编号统计，补译 99 条、修订 139 条上游译文、更新 8 条本地补译、移除 73 条不再引用的补译。未改动原词典和词书分片。
+
+#### 验收与边界
+
+- `scripts/audit-context-senses.mts --pending` 检查 38,846 个原始位置、65 个词书外条目、331 条可选次例句。新增例句回归覆盖逐句听写、当前词性读音、切换回第一句、进阶题和无关例句隔离。492 项单测、TypeScript、隔离源码 ESLint 零警告、Next 生产构建 55 页、Pages 本地预览构建 45 页均通过。API、模拟 AI、Pages Worker 与本地 PostgreSQL 通过，无真实模型调用。
+- Chrome 中 Next 与 Pages 各通过 14 组共用场景，含 `m21-pronunciation`、`m21-study`、`m14-confusable`、`m201-spelling`、`m201-flow`、`m201-companion`、`m201-dock`、`m20-learning`、`m11-book-comparison`、`m15-sentence-dictation`、`study-cues`、`m13-guides`、`m9-lexicon`、`m8-depth-listen-byok`。Next 另通过 `m20-motion`、`m19-cling-upgrade`、`study-expressions`、`study-input`、`word-audio`，共 19 组。模拟语音核对传给引擎的文本。本机真实 Web Speech 检查英美两种声音分别完成 `delegate` 的名词和动词朗读，以及停播、重播和听写流程。
+- 设备列表无可用 Android 设备，iOS 检查提示 `unable to find utility "simctl"`。手机实听、其他系统语音、在线音源、专业教学审校及新前端联调待验证。仅使用隔离测试数据。临时服务已停，未改真实学习数据、合并、推送或发布。
+- **后续候选**　前 800 词去重共 4,198 个词条，第 701–800 词还缺 317 个本句义和 99 个首选例句译文。前 120 词去重共 900 个，小舟第 106–120 词需 107 组提示和 `unlikely`、`necessity` 各一条第二例句。前 700 词中有 899 个音标含旧记号（撇号、英文冒号或 `ә`），其中前 105 词涉及 164 个。这是格式筛查结果，读音需要结合词性和上下文逐项复核。八册内的姓氏 `Cance` 仍缺可确认的读音。
+
+<a id="m21-sixth"></a>
+### 2026-12-20 · 第 501–600 词、小舟第 76–90 词和变形词发音
+
+在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 从 `1f8d190` 继续。开工时八册新用户默认前 600 词共 3,463 个不同词条，缺 389 个本句义和 119 个首选例句译文。前 90 词去重共 685 个，缺 105 组小舟提示，另有 4 个已有提示的词还需补充第二条例句。三路各写独立稿件，分别处理第 501–600 词中的 196 个本句义、小舟教学素材和 96 个独立变形词的查词与首例。集成任务完成余下的 193 个本句义，核对多音词其他例句和朗读，合并后统一复测。基线与验证记录放在本机忽略目录 `data/m21-sixth/`。沿用前端分工，不改视觉设计。
+
+#### 三路内容和学习顺序
+
+- **八册第 501–600 词**　800 个位置涉及 756 个不同词条。本轮补齐 389 个本句义和 119 个首选例句译文缺口。389 个词中，235 个保留英语原句，154 个改用词舟编写的双语例句。八册默认前 600 词共 4,800 个位置，去重后 3,463 个词条均有本句义、中文译文、明确的音标及可挖空的目标词。自动精简后保留的 28,032 个位置与基线逐项对比，词条编号和顺序全部一致。中考第 449 词和高考第 231 词进入第二难度段。用户重新洗牌、手动移除或插入复习时，实际题序会变化。
+- **小舟第 76–90 词**　新增 105 组提示及 210 条双语例句，给 `indeed`、`assault`、`landscape`、`mode` 各补一条例句。29 个词的主例句改写后同步更新提示。八册默认前 90 词去重共 685 词，另有 20 个熟词进阶用法，合计 705 组提示、1,177 条补充例句。禁网验证逐个走完 720 个位置，提示、追问和整句翻译共 2,640 次本地回答，网络请求为 0。第 31–90 词的 480 个位置均能连问两条不同的例句。考研第 79 词 `deficit` 可试「给我一点提示」「再举个例子」「还有呢」「把整句话翻译成中文」，最后应回到俱乐部支出超过收入的原句。
+- **独立词形和读音**　校对了 96 个独立词条的查词说明和首选例句，其中 31 个在八册内，65 个仅可从总词库等入口练习。后者标记为 `dictionaryOnly`，不加入词书或默认队列。另核对 `fell`、`housing`、`reading`，本轮共新增 95 个查词说明、修订 4 个。19 个有多种读法的词共 76 条例句都核对了本句义、音标和译文。新增 19 条对照例句，按词条、原句编号和英文全文匹配，改写后不再带原语料编号。复核依据包括剑桥词典的 [bowed](https://dictionary.cambridge.org/pronunciation/english/bowed)、[wound](https://dictionary.cambridge.org/pronunciation/english/wound)、[used](https://dictionary.cambridge.org/pronunciation/english/used)、[led 和 LED](https://dictionary.cambridge.org/pronunciation/english/led)，以及牛津词典的 [Reading 地名](https://www.oxfordlearnersdictionaries.com/definition/english/reading_2)。
+- **整库变化**　14,936 个八册词条中，有专门本句义的从 5,018 增至 5,425，首选例句有译文的从 9,170 增至 9,296，已译词条没有退回缺译。余下 5,640 个词条涉及 5,512 个不同英语原句。三路合计替换 200 个首选例句，另给无原句的 `subordinated` 新编一例。按原句编号统计，新增 86 条补译，修订 213 条原译，更新 17 条已有补译，移除 12 条不再引用的补译。原词书和词典分片保持不变。
+
+#### 查词、练习和朗读
+
+- 查询 `led` 可见 `lead` 的过去式和过去分词，查询 `LED` 或「发光二极管」会选中第三句。查「雷丁」或 `Reading` 会选中地名例句。两种拼写共用各自原有词条编号。小舟区分原词形、词性、词义和音标，避免在同一轮追问中换成另一读法。
+- 80 个词条中有 234 条带已核读音和译文的次例句，可从详情进入相应用法的单词练习。词书内的词还能从详情进入听音默写，听写链接用例句序号保留选择，不写出答案。加载所选例句失败时可以重试。临时题卡保留原有词条编号和正确选项位置，不覆盖默认题卡。可从中考 `read` 的第二句进入听写，填 `read`，返回时应停在第二句。再进单词练习，题面应是读法语书的句子。直接打开默认题卡仍为过去分词。
+- 词条点读、学习页自动朗读、R 键、听写和磨耳朵按当前词条及音标选择本机读法。支持的同音词仅用于单词合成，如过去分词 `read` 用 `red`，原形用 `reed`。原拼写用于显示、核对、整句朗读和在线请求。无可靠匹配时保留原文。需特殊拼读的词只对本地 Daniel 英式和 Samantha 美式启用。
+- 用系统语音分别合成并试听了两组各 20 个样例，覆盖 `read`、`bow`、`bowed`、`wound`、`used`、`does`、`led / LED`、`rows`、`tearing`、`reading / Reading`。另用 Chrome 实测两种声音的朗读事件、停播和听写。浏览器里的模拟语音用于检查传给引擎的文本和操作顺序。未逐一试听全部读音，重音、弱读及其他设备与在线服务的实际效果仍取决于语音引擎。
+
+#### 验收和后续
+
+- `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 核对全部 38,846 个词书位置、65 个词书外条目及上述 234 条可选例句。复核发现 `going` 首句、`rowing` 两个次例句在拼写提示里写出了目标词，已改为中文说明并增加检查。三条 `August` 例句现用各自的上下文识别，带原句编号和仅有句子时均能匹配到同一条标注。
+- 优先回归 `m21-pronunciation` 和 `m21-study`。前者覆盖切句、单词与整句、自动朗读、R 键、听写往返、大小写、加载失败重试和上述三道拼写题，后者新增 `deficit` 提示和连续追问。旧回归中 `mm` 的新例句可直接挖空，`natural` 改用天然湖泊例句，释义需展开。已更新检查，同时保留无例句回退和 `10mm` 不能拆词挖空的单测。早期语音测试的演示词书路径已停用，改从高考词书搜索 `dict-allocate`，继续检查无语音环境、播放中断、临时账号导入和跨标签页切换。
+- `npm test` 通过 490 项，TypeScript 通过，隔离源码 ESLint 零警告。Next 生产构建 55 页，Pages 本地预览构建 45 页。API、模拟 AI、Pages Worker 与本地 PostgreSQL 集成检查通过，均使用隔离测试数据。
+- 隔离 Chrome 中，Next 和 Pages 各通过 14 组回归，包含 `m21-pronunciation`、`m21-study`、`m14-confusable`、`m201-spelling`、`m201-flow`、`m201-companion`、`m201-dock`、`m20-learning`、`m11-book-comparison`、`m15-sentence-dictation`、`study-cues`、`m13-guides`、`m9-lexicon`、`m8-depth-listen-byok`。Next 另通过 `m20-motion`、`m19-cling-upgrade`、`study-expressions`、`study-input`、`word-audio`，合计 19 组。Pages 的 `m9-lexicon` 曾在点击「重试查词」时超时，日志显示按钮在点击前被移除，原脚本随后连过三次。测试改为等手动重试成功后再放行延迟的词书请求，断言重试新增请求且词书随后成功加载。两套站点各连续通过三次，保留原有超时设置。此处只调整测试时序。
+- 本轮仅在集成工作树保存。未改动视觉设计或真实学习数据，未调用真实模型、合并主分支、推送或部署。测试使用临时数据目录，未对真实数据库执行迁移或备份。本地验收日志和编辑稿保存在 Git 忽略的 `data/m21-sixth/`，以实际提交内容为准。
+- **后续候选**　按当前默认顺序，前 700 词去重共 3,861 词，第 601–700 词还缺 382 个本句义、116 个首选例句译文。小舟第 91–105 词尚需 108 组提示，另有 5 个已有提示的词需要第二条例句。姓氏 `Cance` 仍缺可靠读音。专业教学审校、手机真机核听和新前端联调待另行安排。
+
 <a id="m21-fifth"></a>
 ### 2026-12-20 · 第 401–500 词、小舟第 61–75 词和多音词、易混词
 

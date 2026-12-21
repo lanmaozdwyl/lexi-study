@@ -10,10 +10,11 @@ import { keepStudyEditorVisible } from "./study-editor";
 import { RecallPractice } from "./recall-practice";
 import { SentencePractice } from "./sentence-practice";
 import { sentenceFromWord } from "@/lib/sentence-practice";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, Maximize2, Minimize2, MinusCircle, MousePointerClick, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
 import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer } from "@/lib/study-round";
+import { practiceExample } from "@/lib/question-builder";
 import { contextSense, fitsStudyExample, isOriginalExample } from "@/lib/context-senses";
 import styles from "./study-room.module.css";
 import { clearCompanionContext, setCompanionContext } from "@/lib/companion-personas";
@@ -53,6 +54,7 @@ import { getStudyQueue, type ReviewRating, type StudyMode, type StudyProgress } 
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
 import {
   localEnglish,
+  localWordText,
   playWordWithFallback,
   readAudioSource,
   saveAudioSource,
@@ -61,6 +63,7 @@ import {
   subscribeAudioSource,
   type Accent,
   type AudioSource,
+  type WordReading,
 } from "@/lib/word-audio";
 import { WordEnrichment } from "./word-audio/word-enrichment";
 import { useAccountSync } from "@/lib/account-sync";
@@ -182,7 +185,7 @@ function playStudySentence(sentence: string, accent: Accent, onEnd?: () => void)
   }
 }
 
-function playStudyWord(text: string, accent: Accent, source: AudioSource = "local") {
+function playStudyWord(text: string, accent: Accent, source: AudioSource = "local", reading?: WordReading) {
   stopStudySentence(true);
   try {
     const engine = typeof window !== "undefined" ? window.speechSynthesis : undefined;
@@ -190,15 +193,16 @@ function playStudyWord(text: string, accent: Accent, source: AudioSource = "loca
       ? selectVoice(localEnglish(engine.getVoices()), accent)
       : undefined;
     if (source === "online") {
-      playWordWithFallback(text, accent, 1, voice, "online", () => {});
+      playWordWithFallback(text, accent, 1, voice, "online", () => {}, reading);
       return;
     }
     if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
+    const localText = localWordText(text, reading, voice);
     if (voice) {
-      speakLocal(text, voice, 1, () => {});
+      speakLocal(localText, voice, 1, () => {});
     } else {
       engine.cancel();
-      const u = new SpeechSynthesisUtterance(text);
+      const u = new SpeechSynthesisUtterance(localText);
       u.lang = accent;
       engine.speak(u);
     }
@@ -316,6 +320,11 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
     base: mode,
     current: mode,
   });
+  const params = useSearchParams();
+  const form = params.get("form");
+  const example = params.get("example");
+  const selection = useDictEntry((form || example) ? initialWordId : undefined);
+  const initialCard = practiceExample(selection.entry, form, example);
   const activeMode = sessionModeState.base === mode ? sessionModeState.current : mode;
 
   const handleContinueMore = useCallback(() => {
@@ -337,8 +346,7 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
         ? progress.words[id].mistaken
         : Date.parse(progress.words[id].dueAt) <= now.getTime()))
       : [];
-  const wordState = useEnsureOfficialWords(idsToEnsure);
-  const wordsLoading = wordState.loading;
+  const wordState = useEnsureOfficialWords(selection.isDict ? [] : idsToEnsure);
 
   if (!ready || sync.phase === "loading") {
     return <div className="empty-state" role="status">正在准备你的学习计划…</div>;
@@ -346,16 +354,16 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
 
   if (initialWordId) {
     const hasWord = catalogWords(progress, false).some((w) => w.id === initialWordId) || !!getLoadedOfficialWord(initialWordId);
-    if (!hasWord && wordsLoading) {
+    if (selection.loading || (!hasWord && wordState.loading)) {
       return <div className="empty-state" role="status">正在从总词库加载该单词…</div>;
     }
-    if (!hasWord) {
+    if (selection.error || !hasWord) {
       return (
         <section className="empty-state">
           <h2>这个单词暂时不可用</h2>
-          {wordState.missing ? <>
+          {selection.error || wordState.missing ? <>
             <p>未能加载词条，请检查网络或确认词条链接。</p>
-            <button className="button button-soft" type="button" onClick={wordState.retry}>重试加载</button>
+            <button className="button button-soft" type="button" onClick={selection.error ? selection.retry : wordState.retry}>重试加载</button>
           </> : <p>词书可能已归档。请在我的词书中恢复，或确认已登录收录它的账号。</p>}
           <Link href="/wordbooks" className="button button-primary">查看我的词书</Link>
         </section>
@@ -364,7 +372,7 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
   } else {
     const activeNeedsLoad = isOfficialBookId(progress.activeWordbook) && !getLoadedOfficialWords(progress.activeWordbook) && bookState.loading;
     const membershipNeedsLoad = Boolean(bookToLoad) && (activeMode === "learn" || activeMode === "extra") && !membership.index && !membership.error;
-    if (activeNeedsLoad || wordsLoading || membershipNeedsLoad) {
+    if (activeNeedsLoad || wordState.loading || membershipNeedsLoad) {
       return <div className="empty-state" role="status">正在加载词书词汇…</div>;
     }
     if (wordState.missing && !getStudyQueue(progress, activeMode, now, deckOption).length) {
@@ -391,9 +399,10 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
 
   return (
     <StudySession
-      key={`${round}-${bfcacheId}-${sync.account?.id ?? "guest"}-${activeMode}-${initialWordId ?? progress.activeWordbook}-${deckSettings.orderMode}-${deckSettings.skipFloor}-${deckSettings.shuffleSeed}`}
+      key={`${round}-${bfcacheId}-${sync.account?.id ?? "guest"}-${activeMode}-${initialWordId ?? progress.activeWordbook}-${initialCard?.context ?? ""}-${deckSettings.orderMode}-${deckSettings.skipFloor}-${deckSettings.shuffleSeed}`}
       initialProgress={progress}
       initialWordId={initialWordId}
+      initialCard={initialCard}
       deckOption={deckOption}
       mode={activeMode}
       signedIn={Boolean(sync.account)}
@@ -406,6 +415,7 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
 function StudySession({
   initialProgress,
   initialWordId,
+  initialCard,
   difference,
   deckOption,
   mode,
@@ -415,6 +425,7 @@ function StudySession({
 }: {
   initialProgress: StudyProgress;
   initialWordId?: string;
+  initialCard?: WordItem;
   difference?: DifferenceRound;
   deckOption: QueueDeckOption;
   mode: StudyMode;
@@ -423,11 +434,12 @@ function StudySession({
   onContinueMore?: () => void;
 }) {
   // Freeze this round's queue: saving an answer must not remove the current card.
-  const [round, dispatch] = useReducer(studyRoundReducer, null, () =>
-    startStudyRound(difference?.items ?? (initialWordId
-      ? catalogWords(initialProgress, false).filter((word) => word.id === initialWordId)
-      : getStudyQueue(initialProgress, mode, undefined, deckOption))),
-  );
+  const [round, dispatch] = useReducer(studyRoundReducer, null, () => {
+    if (difference) return startStudyRound(difference.items);
+    if (initialCard) return startStudyRound([initialCard]);
+    if (initialWordId) return startStudyRound(catalogWords(initialProgress, false).filter(word => word.id === initialWordId));
+    return startStudyRound(getStudyQueue(initialProgress, mode, undefined, deckOption));
+  });
   const { queue, index, answer, skippedUndo, answers, combo, bestCombo, retriedPassed, retriedAssisted } = round;
   const selected = answer?.selected ?? null;
   const ratingUsed = answer?.rating;
@@ -572,6 +584,12 @@ function StudySession({
     [word, activeDictExample],
   );
   const examplePhonetic = exampleSense?.phonetic ?? word?.phonetic;
+  const activeWord = exampleSense?.word ?? word?.word;
+  const playActiveWord = useCallback((selectedAccent: Accent, selectedSource: AudioSource) => {
+    if (word && activeWord) {
+      playStudyWord(activeWord, selectedAccent, selectedSource, { id: word.id, phonetic: examplePhonetic });
+    }
+  }, [word, activeWord, examplePhonetic]);
   const topCollocations = resolved && word
     ? (dictState.entry?.collocations ?? []).filter(phrase => phrase?.trim() && fitsStudyExample(word.word, phrase)).slice(0, 3)
     : [];
@@ -603,7 +621,7 @@ function StudySession({
       return;
     }
     setCompanionContext({
-      word: word.word,
+      word: activeWord,
       wordId: word.id,
       wordHidden: !showWord,
       resolved,
@@ -617,7 +635,7 @@ function StudySession({
       bookName: book?.name,
       routeLabel: "背词页",
     });
-  }, [word, finished, resolved, showWord, exerciseMode, activeContext, activeContextZh, exampleSense, examplePhonetic, book?.name]);
+  }, [word, activeWord, finished, resolved, showWord, exerciseMode, activeContext, activeContextZh, exampleSense, examplePhonetic, book?.name]);
 
   useEffect(() => () => clearCompanionContext(), []);
 
@@ -664,8 +682,8 @@ function StudySession({
     if (!word || finished || resolved) return;
     if (exerciseMode === "zh-to-en") return;
     if (!autoSpeak && exerciseMode !== "listen") return;
-    playStudyWord(word.word, accent, audioSource);
-  }, [word, autoSpeak, exerciseMode, accent, audioSource, finished, resolved]);
+    playActiveWord(accent, audioSource);
+  }, [word, autoSpeak, exerciseMode, accent, audioSource, finished, resolved, playActiveWord]);
 
   const speakCue = useCallback(() => {
     if (!spokenText) return;
@@ -710,7 +728,7 @@ function StudySession({
     } catch {
       // Ignore private storage limitations
     }
-    if (nextVal && word && (exerciseMode !== "zh-to-en" || resolved)) playStudyWord(word.word, accent, audioSource);
+    if (nextVal && word && (exerciseMode !== "zh-to-en" || resolved)) playActiveWord(accent, audioSource);
   };
 
   const toggleAccent = () => {
@@ -721,13 +739,13 @@ function StudySession({
     } catch {
       // Ignore
     }
-    if (word && (exerciseMode !== "zh-to-en" || resolved)) playStudyWord(word.word, nextAcc, audioSource);
+    if (word && (exerciseMode !== "zh-to-en" || resolved)) playActiveWord(nextAcc, audioSource);
   };
 
   const toggleAudioSource = () => {
     const nextSource: AudioSource = audioSource === "online" ? "local" : "online";
     saveAudioSource(nextSource);
-    if (word && (exerciseMode !== "zh-to-en" || resolved)) playStudyWord(word.word, accent, nextSource);
+    if (word && (exerciseMode !== "zh-to-en" || resolved)) playActiveWord(accent, nextSource);
   };
 
   const toggleSoundFx = () => {
@@ -890,7 +908,7 @@ function StudySession({
 
       if (event.key.toLowerCase() === "r" && word && (exerciseMode !== "zh-to-en" || resolved)) {
         event.preventDefault();
-        playStudyWord(word.word, accent, audioSource);
+        playActiveWord(accent, audioSource);
       } else if (
         event.key.toLowerCase() === "s" &&
         word &&
@@ -905,7 +923,7 @@ function StudySession({
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [choose, next, speakCue, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
+  }, [choose, next, speakCue, playActiveWord, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
 
   if (difference && (staleDifference || !queue.length)) {
     const capped = difference.remaining > 0 && !difference.items.length;
@@ -1141,7 +1159,7 @@ function StudySession({
   const readLabel = activeContext ? "朗读例句" : "朗读释义";
   const example = showWord && spokenText && (
     <div className={`sentence-box ${styles.example}`}>
-      <InteractiveSentence text={spokenText} targetWord={word.word} className={styles.english} />
+      <InteractiveSentence text={spokenText} targetWord={activeWord} className={styles.english} />
       <div className={styles.sentenceTools}>
         {resolved && activeContext && activeContextZh
           ? <p className={styles.translation}>{activeContextZh}</p>
@@ -1344,7 +1362,7 @@ function StudySession({
             lang={showWord ? "en" : undefined}
             data-length={showWord && word.word.length > 11 ? (word.word.length > 17 ? "long" : "medium") : undefined}
           >
-            {showWord ? word.word
+            {showWord ? activeWord
               : exerciseMode === "cloze" ? "补全例句"
               : exerciseMode === "zh-to-en" || exerciseMode === "spell" ? word.meaning
               : "请听发音辨词"}
@@ -1354,8 +1372,8 @@ function StudySession({
               <button
                 type="button"
                 className="study-audio-btn"
-                onClick={() => playStudyWord(word.word, accent, audioSource)}
-                aria-label={showWord ? `朗读 ${word.word}` : "朗读当前单词"}
+                onClick={() => playActiveWord(accent, audioSource)}
+                aria-label={showWord ? `朗读 ${activeWord}` : "朗读当前单词"}
                 aria-describedby={listening && word.partOfSpeech ? listeningPosId : undefined}
                 title="朗读发音 (R)"
                 aria-keyshortcuts="R"
@@ -1611,7 +1629,7 @@ function StudySession({
             >
               <summary>
                 <span className={styles.expandLabel}>深入学习</span>
-                <span className={styles.readingWord} lang="en">{word.word}</span>
+                <span className={styles.readingWord} lang="en">{activeWord}</span>
                 <span className={styles.collapseLabel}>收起</span>
                 <ChevronDown size={16} aria-hidden />
               </summary>
@@ -1627,13 +1645,13 @@ function StudySession({
                       {readingDefinition && <p lang="en">{readingDefinition}</p>}
                     </>
                   ) : <p>{word.explanation}</p>}
-                  {guide && !exampleSense && <p>
+                  {guide && guide.word === word.word && !exampleSense && <p>
                     <strong lang="en">{guide.collocation}</strong> · {guide.translation}
                   </p>}
                 </div>
                 {readingCard === cardKey && activeContext && (word.hasExample || canCycleExamples) && (
                   <div className={styles.readingExample} role="group" aria-label="当前例句">
-                    <InteractiveSentence text={activeContext} targetWord={word.word} className={styles.english} />
+                    <InteractiveSentence text={activeContext} targetWord={activeWord} className={styles.english} />
                     {activeContextZh && <p>{activeContextZh}</p>}
                     {sourceId ? <small>例句来自 Tatoeba · #{sourceId}</small>
                       : isOriginalExample(word.id, activeContext) && <small>词舟编写 · 学习例句</small>}
@@ -1643,7 +1661,7 @@ function StudySession({
                   <SentencePractice compact label="练习拼句" accent={accent} key={cardKey}
                     onStart={() => { stopStudySentence(false); setSpeakingSentence(false); }}
                     sources={[activeDictExample
-                      ? { ...activeDictExample, target: word.word, meaning: exampleSense?.meaning ?? word.meaning }
+                      ? { ...activeDictExample, target: activeWord ?? word.word, meaning: exampleSense?.meaning ?? word.meaning }
                       : sentenceFromWord(word)]} />
                   {canCycleExamples && (
                     <button

@@ -7,27 +7,10 @@ import { useAccountSync } from "@/lib/account-sync";
 import { browserDictionaryLoader, lookupExactToken, type DictionaryHit } from "@/lib/dictionary-search";
 import { loadDictEntry } from "@/lib/official-books-client";
 import { useStoredProgress } from "@/lib/study-progress";
-import { localEnglish, selectVoice, speakLocal } from "@/lib/word-audio";
+import { wordHref } from "@/lib/learner-gloss";
+import { speakLookupWord } from "@/lib/word-audio";
 import { FavoriteButton } from "./word-collection/controls";
 import styles from "./inline-word-lookup.module.css";
-
-function speakToken(word: string) {
-  try {
-    const engine = window.speechSynthesis;
-    if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
-    const voice = selectVoice(localEnglish(engine.getVoices()), "en-US");
-    if (voice) {
-      speakLocal(word, voice, 1, () => {});
-    } else {
-      engine.cancel();
-      const u = new SpeechSynthesisUtterance(word);
-      u.lang = "en-US";
-      engine.speak(u);
-    }
-  } catch {
-    // Graceful no-op when synthesis is blocked
-  }
-}
 
 type LookupState =
   | { status: "idle" }
@@ -69,15 +52,16 @@ export function InteractiveSentence({
   }, [lookup.status, text]);
 
   async function inspect(token: string) {
-    const clean = token.toLowerCase();
-    if (lookup.status === "found" && lookup.token.toLowerCase() === clean) {
+    if (lookup.status === "found" && lookup.token === token) {
       setStoredLookup({ text, state: { status: "idle" } });
       return;
     }
     const seq = ++seqRef.current;
     setStoredLookup({ text, state: { status: "loading", token } });
     try {
-      const hit = await lookupExactToken(token, browserDictionaryLoader);
+      // An initial capital alone does not establish the town name.
+      const query = token === "Reading" && text.trimStart().startsWith("Reading ") ? "reading" : token;
+      const hit = await lookupExactToken(query, browserDictionaryLoader);
       if (seqRef.current !== seq) return;
       if (hit) {
         void loadDictEntry(hit.id).catch(() => undefined);
@@ -98,7 +82,7 @@ export function InteractiveSentence({
   const parts = phrase
     ? text.split(new RegExp(`(\\b${targetLower}\\b|[a-z]+(?:[-'][a-z]+)*)`, "gi"))
     : text.split(tokens);
-  const selectedToken = lookup.status !== "idle" ? lookup.token.toLowerCase() : "";
+  const selectedToken = lookup.status !== "idle" ? lookup.token : "";
 
   return (
     <div className={styles.sentenceWrap}>
@@ -108,7 +92,7 @@ export function InteractiveSentence({
           if (targetLower && part.toLowerCase() === targetLower) {
             return <mark key={idx}>{part}</mark>;
           }
-          const active = selectedToken === part.toLowerCase();
+          const active = selectedToken === part;
           return (
             <button
               key={idx}
@@ -179,7 +163,7 @@ export function InteractiveSentence({
             <button
               type="button"
               className={styles.speakBtn}
-              onClick={() => speakToken(lookup.hit.word)}
+              onClick={() => speakLookupWord(lookup.hit)}
             >
               <Volume2 size={14} aria-hidden />朗读
             </button>
@@ -189,7 +173,7 @@ export function InteractiveSentence({
               ownerId={sync.account?.id ?? null}
               disabled={sync.phase === "loading" || sync.phase === "expired"}
             />
-            <Link href={"/words/" + lookup.hit.id} className={styles.detailLink}>
+            <Link href={wordHref("words", lookup.hit.id, lookup.hit.word)} className={styles.detailLink}>
               完整释义<ArrowRight size={13} aria-hidden />
             </Link>
           </div>

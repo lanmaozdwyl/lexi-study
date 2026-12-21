@@ -25,9 +25,9 @@ import {
 } from "@/lib/byok-ai";
 import { isOfficialBookId, isOfficialWordId, TAG_LABELS } from "@/lib/official-catalog";
 import { useDictEntry, useOfficialBook } from "@/lib/official-books-client";
-import type { DictEntry, DictExample } from "@/lib/question-builder";
+import { practiceExample, type DictEntry, type DictExample } from "@/lib/question-builder";
 import { contextSense, fitsStudyExample, isOriginalExample, polishReadings } from "@/lib/context-senses";
-import { learnerGuide, posLabel, wordClassLabel } from "@/lib/learner-gloss";
+import { learnerGuide, posLabel, wordClassLabel, wordHref } from "@/lib/learner-gloss";
 import { useStoredProgress, useStudyTime } from "@/lib/study-progress";
 import { findDictation, findWordDetail } from "@/lib/word-audio-detail";
 import type { WordItem, Wordbook } from "@/lib/study-data";
@@ -85,19 +85,25 @@ export function WordDetail(route: WordRoute) {
         : undefined;
 
   const bookState = useOfficialBook(bookToLoad);
-  const dictState = useDictEntry(!listening && isOfficialWordId(route.wordId) ? route.wordId : undefined);
-
-  if (sync.phase === "loading") return <div className="empty-state" role="status">正在读取词条…</div>;
+  const form = listening ? null : params.get("form");
+  const example = params.get("example");
   const visible = sync.phase !== "expired" && owner === (sync.account?.id ?? "guest");
   const detail = visible && (listening
     ? findDictation(progress, route.listenBookId, params.get("item"))
     : findWordDetail(progress, route.wordId, from));
 
-  if (visible && !detail && (bookState.loading || dictState.loading)) {
+  const lookup = listening ? (example && detail ? detail.word.id : undefined) : route.wordId;
+  const dictState = useDictEntry(lookup && isOfficialWordId(lookup) ? lookup : undefined);
+  // A book alone can render its default card. An explicit example must
+  // wait for the dictionary, including when the book is already cached.
+  const needsEntry = !detail || Boolean(form || example);
+
+  if (sync.phase === "loading") return <div className="empty-state" role="status">正在读取词条…</div>;
+  if (visible && ((!detail && bookState.loading) || (needsEntry && dictState.loading))) {
     return <div className="empty-state" role="status">正在从词库加载词条…</div>;
   }
 
-  if (visible && !detail && (dictState.error || bookState.error)) {
+  if (visible && ((needsEntry && dictState.error) || (!detail && bookState.error))) {
     const failed = dictState.error ? dictState : bookState;
     return (
       <section className="empty-state">
@@ -118,10 +124,12 @@ export function WordDetail(route: WordRoute) {
     );
   }
 
-  const key = `${bfcacheId}:${owner}:${detail.word.id}`;
+  const requested = practiceExample(dictState.entry, form, example);
+  const key = `${bfcacheId}:${owner}:${detail.word.id}:${requested?.context ?? ""}`;
   return listening
-    ? <ListeningCard key={key} word={detail.word} book={detail.book} />
-    : <WordCard key={key} word={detail.word} book={detail.book} record={detail.record} dictEntry={dictState.entry} />;
+    ? <ListeningCard key={key} word={requested ?? detail.word} book={detail.book} />
+    : <WordCard key={key} word={detail.word} book={detail.book} record={detail.record}
+        dictEntry={dictState.entry} requested={requested?.context} />;
 }
 
 function usePageSettings() {
@@ -134,6 +142,8 @@ function usePageSettings() {
 function ListeningCard({ word, book }: { word: WordItem; book: Wordbook }) {
   const { settings, query } = usePageSettings();
   const router = useRouter();
+  const example = useSearchParams().get("example");
+  const backQuery = example && /^[1-9]\d*$/.test(example) ? query + "&example=" + example : query;
   const [round, setRound] = useState(1);
   const [heard, setHeard] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
@@ -141,7 +151,7 @@ function ListeningCard({ word, book }: { word: WordItem; book: Wordbook }) {
   return (
     <article className={styles.page} aria-label="听音默写">
       <button type="button" className={styles.back}
-        onClick={() => router.replace(`/words/${word.id}?from=${book.id}&${query}`)}>
+        onClick={() => router.replace(`/words/${word.id}?from=${book.id}&${backQuery}`)}>
         <ArrowLeft size={16} aria-hidden />返回单词详情
       </button>
       <div className={styles.practice}>
@@ -150,7 +160,7 @@ function ListeningCard({ word, book }: { word: WordItem; book: Wordbook }) {
           <p>听完再拼写。没听清时，可以重播或调慢语速。</p>
         </header>
         <section className={`panel ${styles.sound}`}>
-          <PronunciationControls round={round} settings={settings} word={word.word}
+          <PronunciationControls round={round} settings={settings} word={word.word} reading={word}
             onWordPlayed={() => setHeard(true)} />
         </section>
         <Dictation key={round} word={word} heard={heard} onRetry={() => {
@@ -206,11 +216,13 @@ function WordCard({
   book,
   record,
   dictEntry,
+  requested,
 }: {
   word: WordItem;
   book: Wordbook | null;
   record?: WordProgress;
   dictEntry: DictEntry | null;
+  requested?: string;
 }) {
   const now = useStudyTime();
   const progress = useStoredProgress();
@@ -220,7 +232,8 @@ function WordCard({
 
   const [exampleView, setExampleView] = useState<{ wordId: string; index: number; showAll: boolean }>({
     wordId: word.id,
-    index: 0,
+    index: Math.max(0, dictEntry?.examples.filter(ex => fitsStudyExample(word.word, ex.en))
+      .findIndex(ex => ex.en === requested) ?? -1),
     showAll: false,
   });
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
@@ -288,6 +301,9 @@ function WordCard({
 
   const primarySentence = examples[activeExampleIndex]?.en ?? examples[0]?.en ?? word.context;
   const activeSense = contextSense(word.id, primarySentence, examples[activeExampleIndex]?.id);
+  const exampleNumber = activeExampleIndex > 0 && activeSense?.phonetic && examples[activeExampleIndex]?.zh
+    ? activeExampleIndex + 1 : undefined;
+  const practiceLink = wordHref("study", word.id, activeSense?.word, exampleNumber);
   const original = !examples[activeExampleIndex]?.id && isOriginalExample(word.id, primarySentence);
   const bothReadings = word.id === "dict-polish";
   const guide = learnerGuide(word.id);
@@ -300,7 +316,7 @@ function WordCard({
   );
   const zhLines = bothReadings ? Object.values(polishReadings).map(r => `${r.word} ${r.phonetic} · ${r.meaning}`)
     : dictEntry?.zh ? dictEntry.zh.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [];
-  const english = original ? dictEntry?.en : activeSense?.definition ?? dictEntry?.en ?? word.enDef;
+  const english = activeSense?.definition ?? dictEntry?.en ?? (original ? undefined : word.enDef);
   const enLines = english?.split(/\r?\n/).map(s => s.trim()).filter(Boolean) ?? [];
 
   const activeAi =
@@ -402,7 +418,7 @@ function WordCard({
               <span className={styles.posBadge}>{activeSense ? posLabel(activeSense.pos) : wordClassLabel(word) || "核心义"}</span>
               {activeSense?.meaning ?? word.meaning}
             </p>
-            {guide && <div className={styles.usage}>
+            {guide && guide.word === (activeSense?.word ?? word.word) && <div className={styles.usage}>
               <span>常用搭配</span>
               <button type="button" aria-label={"朗读搭配 " + guide.collocation}
                 aria-pressed={speakingKey === "guide"} onClick={() => speakSnippet("guide", guide.collocation)}>
@@ -467,11 +483,11 @@ function WordCard({
             </Link>}
             {book && item > 0 ? (
               <Link className={`button button-primary ${styles.start}`}
-                href={`/words/listen/${book.id}?item=${item}&${query}`}>
+                href={`/words/listen/${book.id}?item=${item}&${query}${exampleNumber ? "&example=" + exampleNumber : ""}`}>
                 <Headphones size={17} aria-hidden />听音默写
               </Link>
             ) : (
-              <Link className={`button button-primary ${styles.start}`} href={`/study/${word.id}`}>
+              <Link className={`button button-primary ${styles.start}`} href={practiceLink}>
                 放进语境里练习<ArrowRight size={16} aria-hidden />
               </Link>
             )}
@@ -752,7 +768,8 @@ function WordCard({
 
         <aside className={styles.side}>
           <section className={`panel ${styles.sound}`}>
-            <PronunciationControls word={activeSense?.word ?? word.word} sentence={primarySentence} settings={settings} />
+            <PronunciationControls word={activeSense?.word ?? word.word} sentence={primarySentence} settings={settings}
+              reading={{ id: word.id, phonetic: activeSense?.phonetic ?? word.phonetic }} />
           </section>
           <section className={`panel ${styles.review}`}>
             <h2><CalendarDays size={17} aria-hidden />复习安排</h2>
@@ -764,7 +781,7 @@ function WordCard({
                 </time></p>
               </>
             ) : <p>完成单词练习后，这里会显示基于遗忘曲线计算的复习时间。</p>}
-            <Link className="button button-soft" href={`/study/${word.id}`}>单词练习<ArrowRight size={16} aria-hidden /></Link>
+            <Link className="button button-soft" href={practiceLink}>单词练习<ArrowRight size={16} aria-hidden /></Link>
           </section>
           <WordEnrichment word={word.word} wordId={word.id} />
         </aside>

@@ -14,6 +14,7 @@ import {
   type Accent,
   type AudioSource,
   type PlaybackState,
+  type WordReading,
 } from "@/lib/word-audio";
 import styles from "./pronunciation-controls.module.css";
 
@@ -22,6 +23,7 @@ type Target = "word" | "sentence";
 
 export type PronunciationProps = {
   word: string;
+  reading?: WordReading;
   sentence?: string;
   round?: number;
   settings?: ReturnType<typeof useVoiceSettings>;
@@ -72,7 +74,7 @@ export function useVoiceSettings(locale?: string | null, speed?: string | null) 
   return { accent, setAccent, rate, setRate };
 }
 
-export function PronunciationControls({ word, sentence, round, settings, onWordPlayed }: PronunciationProps) {
+export function PronunciationControls({ word, reading, sentence, round, settings, onWordPlayed }: PronunciationProps) {
   const { voices, refresh } = useLocalVoices();
   const localSettings = useVoiceSettings();
   const { accent, setAccent, rate, setRate } = settings ?? localSettings;
@@ -143,8 +145,9 @@ export function PronunciationControls({ word, sentence, round, settings, onWordP
         <button className={styles.retry} type="button" onClick={refresh}>重新检测</button>
       )}
       <Playback
-        key={JSON.stringify([word, sentence, round])}
+        key={JSON.stringify([word, reading?.phonetic, sentence, round])}
         word={word}
+        reading={reading}
         sentence={sentence}
         voice={voice}
         accent={accent}
@@ -157,7 +160,7 @@ export function PronunciationControls({ word, sentence, round, settings, onWordP
   );
 }
 
-function Playback({ word, sentence, voice, accent, source, rate, onWordPlayed, refresh }: PronunciationProps & {
+function Playback({ word, reading, sentence, voice, accent, source, rate, onWordPlayed, refresh }: PronunciationProps & {
   voice?: SpeechSynthesisVoice;
   accent: Accent;
   source: AudioSource;
@@ -199,7 +202,7 @@ function Playback({ word, sentence, voice, accent, source, rate, onWordPlayed, r
         setState(next);
         if (next === "ended") onWordPlayed?.();
         if (next === "error") refresh();
-      });
+      }, reading);
       return;
     }
     if (!voice || !sentence) return;

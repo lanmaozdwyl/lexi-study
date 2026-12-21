@@ -13,6 +13,7 @@ import {
   type TutorTurn,
   visibleHint,
 } from "./companion-tutor.ts";
+import { wordHref } from "./learner-gloss.ts";
 import { contrastLabel, findContrast } from "./confusables.ts";
 import {
   browserDictionaryLoader,
@@ -153,7 +154,7 @@ async function answerWithLocalBrain(
     const senses = await import("./context-senses.ts").catch(() => null);
     const sense = senses?.contextSense(active.wordId, active.context.trim());
     if (sense) {
-      const links = [{ href: `/words/${active.wordId}`, label: `查看 ${sense.word} 详情` }];
+      const links = [{ href: wordHref("words", active.wordId, sense.word), label: `查看 ${sense.word} 详情` }];
       const cue = sense.cue ? `「${sense.cue}」` : "这句话";
       const explanation = intent === "simpler"
         ? `${sense.word} 这里指「${sense.meaning}」。`
@@ -165,7 +166,7 @@ async function answerWithLocalBrain(
 
   if (target && isMorphologyIntent(trimmed)) {
     const morph = analyzeWordMorphology(target);
-    const links = active?.wordId ? [{ href: `/words/${active.wordId}`, label: `查看 ${target} 完整词条` }] : [];
+    const links = active?.wordId ? [{ href: wordHref("words", active.wordId, target), label: `查看 ${target} 完整词条` }] : [];
     const senses = active?.wordId && active.context ? await import("./context-senses.ts").catch(() => null) : undefined;
     const sense = active?.wordId && active.context ? senses?.contextSense(active.wordId, active.context.trim()) : undefined;
     const recall = sense?.cue
@@ -218,7 +219,7 @@ async function answerWithLocalBrain(
     if (entry) {
       const { companionEntry } = await import("./companion-dictionary.ts");
       const view = companionEntry(entry, target, active);
-      const links = [{ href: `/words/${entry.id}`, label: `查看 ${view.word} 详情` }];
+      const links = [{ href: wordHref("words", entry.id, view.word), label: `查看 ${view.word} 详情` }];
       if (brief) {
         const reply = intent === "simpler"
           ? `${view.word} 常指「${view.meaning}」。`
@@ -259,7 +260,7 @@ async function answerWithLocalBrain(
       return {
         mode: "local",
         reply: `${best.lemmaNote ?? best.word}\n释义：${best.shortZh}`,
-        links: [{ href: `/words/${best.id}`, label: `查看 ${best.word} 详情` }],
+        links: [{ href: wordHref("words", best.id, best.word), label: `查看 ${best.word} 详情` }],
       };
     }
     if (brief && !active?.meaning) {
@@ -280,7 +281,7 @@ async function answerWithLocalBrain(
       return {
         mode: "local",
         reply: `查到与「${trimmed}」相关的词条：\n${lines.join("\n")}`,
-        links: hits.slice(0, 2).map((h) => ({ href: `/words/${h.id}`, label: h.word })),
+        links: hits.slice(0, 2).map((h) => ({ href: wordHref("words", h.id, h.word), label: h.word })),
       };
     }
   }
@@ -292,7 +293,7 @@ async function answerWithLocalBrain(
       reply: `当前词「${context.word}」${context.meaning ? `（${context.meaning}）` : ""}。你可以直接输入句中任意生词（如 tore）秒查原形与释义，或点上方快捷问题查词根、搭配、例句和辨析。`,
       links: [
         ...(context.wordId
-          ? [{ href: `/words/${context.wordId}`, label: `打开 ${context.word} 详情` }]
+          ? [{ href: wordHref("words", context.wordId, context.word), label: `打开 ${context.word} 详情` }]
           : []),
         { href: "/ai-coach", label: "接入 API Key 解锁自由对话" },
       ],
@@ -330,7 +331,7 @@ export async function answerCompanionQuestion(
     if (explicit && hidden && !intent && explicit.toLowerCase() !== hidden) {
       const answer = await answerWithLocalBrain(trimmed, {}, [], undefined);
       const visible = [answer.reply, answer.note, ...(answer.links ?? []).flatMap(link => [link.href, link.label])];
-      const linksToAnswer = answer.links?.some(link => link.href === `/words/${context.wordId}`);
+      const linksToAnswer = answer.links?.some(link => link.href.split("?")[0] === `/words/${context.wordId}`);
       if (!linksToAnswer && !maskWordInSentence(visible.join(" "), hidden).matched) return answer;
     }
     return { mode: "local", reply: concealedHint(context) };
@@ -353,7 +354,7 @@ export async function answerCompanionQuestion(
         signal,
       );
       const links: CompanionReplyLink[] = context.wordId
-        ? [{ href: `/words/${context.wordId}`, label: `查看 ${context.word ?? "当前词"} 详情` }]
+        ? [{ href: wordHref("words", context.wordId, context.word), label: `查看 ${context.word ?? "当前词"} 详情` }]
         : [];
       return { mode: "ai", reply, links };
     } catch {

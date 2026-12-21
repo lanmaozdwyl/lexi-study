@@ -32,12 +32,16 @@ for (const review of senses) {
 // so the gloss never follows a headword into a different example.
 const authored = new Map(originals.map(row => [row.id, row]));
 const corrections = new Map(corrected.map(row => [row.id, row]));
-const contrastById = new Map(contrasts.map(row => [row.id, row]));
+const contrastsById = new Map<string, (typeof contrasts)[number][]>();
+for (const row of contrasts) {
+  const group = contrastsById.get(row.id) ?? [];
+  group.push(row);
+  contrastsById.set(row.id, group);
+}
 function writtenExample(id: string, en: string) {
   const row = authored.get(id) ?? corrections.get(id);
   if (row?.en === en) return row;
-  const contrast = contrastById.get(id);
-  return contrast?.en === en ? contrast : advancedExample(id, en);
+  return contrastsById.get(id)?.find(item => item.en === en) ?? advancedExample(id, en);
 }
 
 export function isOriginalExample(id: string, en: string) {
@@ -55,6 +59,11 @@ export function contextSense(id: string, context: string, exampleId?: number): C
     const start = context.indexOf(cue);
     return start >= 0 && !/[a-zA-Z]/.test(context.charAt(start - 1) + context.charAt(start + cue.length));
   });
+}
+
+export function sameReading(active: ContextSense, other: ContextSense | undefined) {
+  return other?.word === active.word && other.pos === active.pos && other.meaning === active.meaning
+    && other.phonetic === active.phonetic;
 }
 
 // Ordinary sentence-initial capitals are expected. Suppress only known
@@ -106,15 +115,15 @@ export function studyExamples(id: string, examples: DictExample[]): DictExample[
   const result = [best];
   // Keep the scheduled card intact. Replace a secondary example only if
   // both the source number and the original sentence still match.
-  const contrast = contrastById.get(id);
+  const alternatives = contrastsById.get(id);
   let changed = best !== first;
   for (const ex of examples.slice(1)) {
     if (best.id ? ex.id === best.id : ex.en === best.en) {
       changed = true;
       continue;
     }
-    const next = contrast && ex.id === contrast.replaces && ex.en === contrast.replacesEn
-      ? { en: contrast.en, zh: contrast.zh } : translate(ex);
+    const contrast = alternatives?.find(item => ex.id === item.replaces && ex.en === item.replacesEn);
+    const next = contrast ? { en: contrast.en, zh: contrast.zh } : translate(ex);
     if (next !== ex) changed = true;
     result.push(next);
   }

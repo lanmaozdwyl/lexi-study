@@ -1449,5 +1449,6 @@
   {"id":"dict-xerophyte","word":"xerophyte","pos":"noun","meaning":"旱生植物","en":"A cactus is a familiar example of a xerophyte.","zh":"仙人掌是一种常见的旱生植物。"},
   {"id":"dict-yokel","word":"yokel","pos":"noun","meaning":"乡巴佬（贬义）","en":"The arrogant visitor dismissed the farmer as a yokel.","zh":"那位傲慢的访客瞧不起农夫，称他为乡巴佬。"},
   {"id":"dict-zealotry","word":"zealotry","pos":"noun","meaning":"狂热","en":"Her essay warns of the dangers of political zealotry.","zh":"她在文章中警告人们要当心政治狂热的危害。"},
-  {"id":"dict-zesty","word":"zesty","pos":"adjective","meaning":"味道清爽浓郁的","en":"The lime gives the dressing a zesty flavor.","zh":"青柠让这款沙拉酱的味道清爽又浓郁。"}
+  {"id":"dict-zesty","word":"zesty","pos":"adjective","meaning":"味道清爽浓郁的","en":"The lime gives the dressing a zesty flavor.","zh":"青柠让这款沙拉酱的味道清爽又浓郁。"},
+  {"id":"dict-subordinated","word":"subordinated","pos":"verb","meaning":"使居次要地位，使让位于","definition":"gave less importance to his own aims than to something else","phonetic":"/səˈbɔːdɪneɪtɪd/","cue":"subordinated his own ambitions to","en":"He subordinated his own ambitions to the needs of the team.","zh":"他把团队的需要放在了个人抱负之前。"}
 ]

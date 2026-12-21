@@ -1,4 +1,5 @@
 import guides from "../content/learner-guides.json" with { type: "json" };
+import contrasts from "../content/contrast-examples.json" with { type: "json" };
 import phoneticFallbacks from "../content/phonetic-fallbacks.json" with { type: "json" };
 import { isOfficialWordId } from "./official-catalog.ts";
 
@@ -8,6 +9,32 @@ export const polishReadings = {
   Polish: { word: "Polish", phonetic: "/ˈpəʊlɪʃ/", meaning: "波兰语；波兰的，波兰人的；波兰人" },
   polish: { word: "polish", phonetic: "/ˈpɒlɪʃ/", meaning: "擦亮，润色；光泽，上光剂" },
 };
+
+// Only these spellings have an independently reviewed, selectable example.
+// Do not derive study content from arbitrary URL text.
+const variants = new Map(contrasts.filter(row => row.word === "LED" || row.word === "Reading")
+  .map(row => [row.id, row]));
+
+export function caseExample(id: string, spelling?: string | null) {
+  const example = variants.get(id);
+  return example && example.word === spelling ? example : undefined;
+}
+
+// The full dictionary note covers both spellings. In an explicit verb
+// lookup, keep the past tense and participle note without the acronym.
+export const ledVerb = {
+  meaning: guides["dict-led"].meaning.split("；")[0],
+  phonetic: guides["dict-led"].phonetic,
+  definition: guides["dict-led"].definition,
+  collocation: guides["dict-led"].collocation,
+};
+
+export function wordHref(page: "words" | "study", id: string, spelling?: string, example?: number) {
+  const variant = caseExample(id, spelling);
+  const path = `/${page}/${id}`;
+  if (variant) return path + "?form=" + variant.word;
+  return example && example > 1 ? path + "?example=" + example : path;
+}
 
 // Preserve existing progress IDs when displaying corrected spellings and proper names.
 const headwords = new Map(Object.entries({

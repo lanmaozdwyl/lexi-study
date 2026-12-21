@@ -7,26 +7,9 @@ import { Search, Volume2 } from "lucide-react";
 import { browserDictionaryLoader, searchDictionary, type DictionaryHit } from "@/lib/dictionary-search";
 import { isOfficialWordId } from "@/lib/official-catalog";
 import type { WordItem } from "@/lib/study-data";
-import { localEnglish, selectVoice, speakLocal } from "@/lib/word-audio";
+import { wordHref } from "@/lib/learner-gloss";
+import { speakLookupWord } from "@/lib/word-audio";
 import styles from "./vocabulary-search.module.css";
-
-function speakWordOnce(word: string) {
-  try {
-    const engine = window.speechSynthesis;
-    if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
-    const voice = selectVoice(localEnglish(engine.getVoices()), "en-US");
-    if (voice) {
-      speakLocal(word, voice, 1, () => {});
-    } else {
-      engine.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = "en-US";
-      engine.speak(utterance);
-    }
-  } catch {
-    // Ignore unsupported synthesis contexts cleanly
-  }
-}
 
 export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onShortcut?: () => void }) {
   const input = useRef<HTMLInputElement>(null);
@@ -155,7 +138,7 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
             } else if (event.key === "Enter" && hits[active]) {
               event.preventDefault();
               const target = hits[active];
-              router.push("/words/" + target.id);
+              router.push(wordHref("words", target.id, target.word));
               clear();
             }
           }}
@@ -176,7 +159,7 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
                 aria-selected={idx === active}
               >
                 <Link
-                  href={"/words/" + hit.id}
+                  href={wordHref("words", hit.id, hit.word)}
                   className={styles.mainLink}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={clear}
@@ -205,13 +188,13 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
-                      speakWordOnce(hit.word);
+                      speakLookupWord(hit);
                     }}
                   >
                     <Volume2 size={14} aria-hidden />
                   </button>
                   <Link
-                    href={"/study/" + hit.id}
+                    href={wordHref("study", hit.id, hit.word)}
                     className={styles.practiceBtn}
                     aria-label={`练习 ${hit.word}`}
                     onMouseDown={(event) => event.preventDefault()}

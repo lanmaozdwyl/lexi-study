@@ -28,8 +28,9 @@ try {
   await page.goto("/app", {waitUntil:"domcontentloaded"});
   await page.locator(".dashboard-page a.button-primary").waitFor();
   assert.equal(await page.locator(".dashboard-page a.button-primary").getAttribute("href"), "/study");
-  unblock();
 
+  // Keep the book pending until the manual retry succeeds. A late catalog
+  // update can otherwise refresh search just as the retry button is tapped.
   let lookupAttempts = 0, disconnected = true;
   await page.route("**/dict/en/r.json", route => {
     lookupAttempts++;
@@ -38,10 +39,17 @@ try {
   const search = page.getByRole("searchbox", {name:"搜索词汇"});
   await search.fill("resilient");
   await button("重试查词").waitFor();
+  const failedAttempts = lookupAttempts;
+  assert.ok(failedAttempts > 0);
   disconnected = false;
   await button("重试查词").click();
-  await page.getByRole("option").filter({hasText:"resilient"}).first().waitFor();
-  assert.ok(lookupAttempts >= 2);
+  const match = page.getByRole("option").filter({hasText:"resilient"}).first();
+  await match.waitFor();
+  assert.ok(lookupAttempts > failedAttempts);
+  const delayedBook = page.waitForResponse("**/catalog/books/official-cet4.json");
+  unblock();
+  assert.ok((await delayedBook).ok());
+  await match.waitFor();
   await search.press("Escape");
 
   await page.goto("/wordbooks/import?mode=text", {waitUntil:"domcontentloaded"});

@@ -177,6 +177,32 @@ try {
   await ask("rowed 的例句", /row across the lake[\s\S]*row about parking/);
   await close();
 
+  await page.goto("/study/dict-deficit");
+  await card.getByRole("heading", { name: "deficit", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /spent.*earned/), /赤字|亏空/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "赤字" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /ended the year with a small deficit/);
+  await ask("还有呢？", /theatre's budget deficit/);
+  await ask("把整句话翻译成中文", /俱乐部支出超过收入/);
+  await close();
+
+  await page.goto("/study/dict-delegate");
+  await card.getByRole("heading", { name: "delegate", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /was elected/), /代表|委派/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "代表" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /sent a delegate to the school council/);
+  await ask("还有呢？", /delegate from Kenya/);
+  await ask("把整句话翻译成中文", /同学们信任他，选他当了代表/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
     ["reservior", "reservoir", "/ˈrezəvwɑː/"],

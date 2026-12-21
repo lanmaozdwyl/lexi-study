@@ -35,6 +35,29 @@ const raid = {
   context: "Tom's number plates were stolen and used in a ram raid.",
 };
 
+test("独立词形保留两种读音，大小写或当前例句明确时只答对应义项", async () => {
+  const led = await ask("led", {});
+  assert.match(led.reply, /led \/led\/[\s\S]*带领/);
+  assert.match(led.reply, /lead 的过去式和过去分词/);
+  assert.doesNotMatch(led.reply, /二极管|bulb/);
+  assert.equal(led.links?.[0].href, "/words/dict-led");
+  const diode = await ask("LED", {});
+  assert.equal(diode.links?.[0].href, "/words/dict-led?form=LED");
+  assert.match(diode.reply, /LED \/ˌeliːˈdiː\/[\s\S]*发光二极管[\s\S]*LED bulb/);
+  assert.doesNotMatch(diode.reply, /引路|the guide/i);
+  const town = await ask("Reading", {});
+  assert.equal(town.links?.[0].href, "/words/dict-reading?form=Reading");
+  assert.match(town.reply, /ˈredɪŋ[\s\S]*雷丁/);
+  assert.doesNotMatch(town.reply, /阅读/);
+  assert.match((await ask("bowed", {})).reply, /baʊd.*bəʊd[\s\S]*鞠躬[\s\S]*弓/);
+  const id = "dict-wound";
+  const source = new URL("../public/dict/entries/" + entryShardOf(id) + ".json", import.meta.url);
+  const example = learnerEntry(JSON.parse(readFileSync(source, "utf8"))[id]).examples[2];
+  const turned = await ask("wound", { word: "wound", wordId: id, context: example.en, resolved: true });
+  assert.match(turned.reply, /waʊnd/);
+  assert.doesNotMatch(turned.reply, /wuːnd|伤口/);
+});
+
 test("past tense tore selects the verb throughout and overrides the current word", async () => {
   const answer = await ask("tore", raid, [{ role: "user", text: "上次的私人问题" }]);
   assert.equal(answer.mode, "local");
