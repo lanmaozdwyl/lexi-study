@@ -116,6 +116,40 @@ test("动词变形只用动词读音和例句，同形复数保留两种可能",
   assert.match((await ask("impacts", {})).reply, /复数.*第三人称单数.*ˈɪmpækt.*ɪmˈpækt/);
 });
 
+test("小舟优先解释独立词形，回到原形时只选动词读音和例句", async () => {
+  for (const [form, ipa, meaning] of [
+    ["documented", "/ˈdɒkjəmentɪd/", "有据可查的"],
+    ["impacted", "/ɪmˈpæktɪd/", "阻生的"],
+    ["articulated", "/ɑːˈtɪkjəleɪtɪd/", "铰接式的"],
+    ["estimated", "/ˈestɪmeɪtɪd/", "估计的，预计的"],
+    ["pitched", "/pɪtʃt/", "向前栽倒"],
+  ]) {
+    const result = await ask(form, {});
+    assert.equal(result.mode, "local");
+    assert.equal(result.links?.[0].href, "/words/dict-" + form);
+    assert.ok(result.reply.startsWith(form + " " + ipa), result.reply);
+    assert.ok(result.reply.includes(meaning), result.reply);
+  }
+  const verb = await ask("articulating", {});
+  assert.match(verb.reply, /articulating → articulate.*ɑːˈtɪkjəleɪt/);
+  assert.doesNotMatch(verb.reply, /ɑːˈtɪkjələt|善于表达的/);
+  const examples = await ask("articulating 的例句", {});
+  assert.match(examples.reply, /articulate my concerns[\s\S]*articulate each syllable/);
+  assert.doesNotMatch(examples.reply, /being articulate|highly articulate/);
+});
+
+test("小舟区分 compliment 和 complement 的动词变形及形容词", async () => {
+  const praise = await ask("complimented", {});
+  assert.match(praise.reply, /complimented → compliment.*ˈkɒmplɪment[\s\S]*称赞/);
+  assert.doesNotMatch(praise.reply, /ˈkɒmplɪmənt|相辅相成/);
+  const examples = await ask("complimenting 的例句", {});
+  assert.match(examples.reply, /compliment her on her clear presentation[\s\S]*compliment the chef/);
+  assert.doesNotMatch(examples.reply, /a compliment|complement/);
+  assert.match((await ask("complemented", {})).reply, /complemented → complement[\s\S]*相辅相成/);
+  assert.match((await ask("complimentary", {})).reply, /免费提供[\s\S]*complimentary breakfast/);
+  assert.match((await ask("complementary", {})).reply, /互补[\s\S]*complementary skills/);
+});
+
 test("保留词形歧义和动词本身有两种读音的情况", async () => {
   const houses = await ask("houses", {});
   assert.match(houses.reply, /复数.*第三人称单数/);

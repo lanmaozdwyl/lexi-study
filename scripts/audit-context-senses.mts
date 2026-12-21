@@ -49,6 +49,7 @@ function checkChoices(card: WordItem) {
 function checkPracticeSentence(label: string, prompt: SentencePrompt) {
   const cloze = studyCue({ word: prompt.target, context: prompt.en }).cloze;
   assert.equal(cloze.match(/______/g)?.length, 1, label + " 填空数量应为一");
+  assert.equal(cloze.replace("______", prompt.target).toLowerCase(), prompt.en.toLowerCase(), label + " 填回目标词后与原句不符");
   assert.equal(dictationDeck([prompt], 1).length, 1, label + " 不能逐句听写");
 }
 
@@ -149,14 +150,10 @@ export function auditContextSenses() {
   }
 
   const direct = new Map<string, OfficialWordItem>();
-  const firstHundred = new Set<string>();
-  const firstTwoHundred = new Set<string>();
-  const firstThreeHundred = new Set<string>();
-  const firstFourHundred = new Set<string>();
-  const firstFiveHundred = new Set<string>();
-  const firstSixHundred = new Set<string>();
-  const firstSevenHundred = new Set<string>();
-  const firstEightHundred = new Set<string>();
+  // A word can occur at different positions in several books. Its earliest
+  // position determines which cumulative coverage totals include it.
+  const firstPosition = new Map<string, number>();
+  const sentences: SentencePrompt[] = [];
   const opening = new Set<string>();
   const doubleExampleWords = new Set<string>();
   const missingPhonetics = new Set<string>();
@@ -228,31 +225,31 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 800, id);
-    for (const [index, base] of ordered.slice(0, 800).entries()) {
+    assert.ok(ordered.length >= 1000, id);
+    for (const [index, base] of ordered.slice(0, 1000).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
       assert.ok(card.phonetic?.trim(), label + " 缺少音标");
       const readings = learnerEntry(entry(card.id)).phonetic;
-      assert.doesNotMatch(readings, /[:'ә]/, label + " 查词仍含旧式音标");
+      assert.doesNotMatch(readings, /[:'ә^]/, label + " 查词仍含旧式音标");
       assert.ok(readings.split(" 或 ").includes(card.phonetic), label + " 查词缺少本句读音");
-      checkPracticeSentence(label, sentenceFromWord(card));
+      const sentence = sentenceFromWord(card);
+      checkPracticeSentence(label, sentence);
+      sentences.push(sentence);
       const sense = contextSense(card.id, card.context, card.tatoebaId);
       assert.ok(sense, label + " 缺少语境标注");
+      assert.ok(sense.cue && card.context.includes(sense.cue), label + " 缺少本句线索");
+      assert.ok(sense.definition?.trim(), label + " 缺少英文释义");
+      assert.equal(card.enDef, sense.definition, label);
       assert.equal(sense.meaning, card.meaning, label);
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
-      firstEightHundred.add(card.id);
-      if (index < 700) firstSevenHundred.add(card.id);
-      if (index < 600) firstSixHundred.add(card.id);
-      if (index < 500) firstFiveHundred.add(card.id);
-      if (index < 400) firstFourHundred.add(card.id);
-      if (index < 300) firstThreeHundred.add(card.id);
-      if (index < 200) firstTwoHundred.add(card.id);
-      if (index < 100) firstHundred.add(card.id);
-      if (index < 120) opening.add(card.id);
-      if (index >= 30 && index < 120) doubleExampleWords.add(card.id);
+      firstPosition.set(card.id, Math.min(firstPosition.get(card.id) ?? Infinity, index + 1));
+      if (index < 150) {
+        opening.add(card.id);
+        if (index >= 30) doubleExampleWords.add(card.id);
+      }
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
     for (const card of ordered) {
@@ -364,13 +361,17 @@ export function auditContextSenses() {
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 120 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 150 词或进阶题缺小舟素材");
+  const positions = [...firstPosition.values()];
+  const countThrough = (limit: number) => positions.filter(position => position <= limit).length;
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
     translatedWords: translated.size, missingTranslations: direct.size - translated.size,
-    firstHundredWords: firstHundred.size, firstTwoHundredWords: firstTwoHundred.size,
-    firstThreeHundredWords: firstThreeHundred.size, firstFourHundredWords: firstFourHundred.size,
-    firstFiveHundredWords: firstFiveHundred.size, firstSixHundredWords: firstSixHundred.size,
-    firstSevenHundredWords: firstSevenHundred.size, firstEightHundredWords: firstEightHundred.size,
+    firstHundredWords: countThrough(100), firstTwoHundredWords: countThrough(200),
+    firstThreeHundredWords: countThrough(300), firstFourHundredWords: countThrough(400),
+    firstFiveHundredWords: countThrough(500), firstSixHundredWords: countThrough(600),
+    firstSevenHundredWords: countThrough(700), firstEightHundredWords: countThrough(800),
+    firstNineHundredWords: countThrough(900), firstThousandWords: countThrough(1000),
+    firstThousandDictationSentences: dictationDeck(sentences, Infinity).length,
     reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: opening.size, missingPhonetics: [...missingPhonetics].sort(),

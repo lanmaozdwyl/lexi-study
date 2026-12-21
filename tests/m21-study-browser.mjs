@@ -218,11 +218,42 @@ try {
   await ask("fermenting 的例句", /dough to ferment[\s\S]*food particles ferment/);
   await close();
 
+  await page.goto("/study/dict-declare");
+  await card.getByRole("heading", { name: "declare", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /customs officer.*免税限额/), /申报/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "申报" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /declare these gifts at customs/);
+  await ask("还有呢？", /declare all fresh fruit on arrival/);
+  await ask("把整句话翻译成中文", /海关人员问我们有没有东西要申报/);
+  await close();
+
+  await page.goto("/study/dict-graphic");
+  await card.getByRole("heading", { name: "graphic", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /novels.*对白气泡/), /图画的|图像的/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "图画的，图像的" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /turned her diary into a graphic novel/);
+  await ask("还有呢？", /a graphic novel about space travel/);
+  await ask("把整句话翻译成中文", /我们图书馆有一层书架摆满了图像小说/);
+  await ask("documented", /documented .*ˈdɒkjəmentɪd[\s\S]*有据可查/);
+  await ask("articulating 的例句", /articulate my concerns[\s\S]*articulate each syllable/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["this", "this", "/ðɪs/"], ["effort", "effort", "/ˈefət/"], ["haven", "haven", "/ˈheɪvən/"],
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
     ["reservior", "reservoir", "/ˈrezəvwɑː/"],
     ["theatre", "theatre", "/ˈθɪətə/"], ["attribute", "attribute", "/əˈtrɪbjuːt/"],
+    ["draft", "draft", "/drɑːft/"], ["documented", "documented", "/ˈdɒkjəmentɪd/"],
+    ["articulate", "articulate", "/ɑːˈtɪkjələt/"],
+    ["dream", "dream", "/driːm/"],
     ["elaborate", "elaborate", "/ɪˈlæbərət/"], ["refund", "refund", "/ˈriːfʌnd/"],
   ]) {
     await page.goto("/words/dict-" + slug);
@@ -239,6 +270,15 @@ try {
   await page.getByText("这张火车票能退款吗？", { exact: true }).first().waitFor();
   for (const [word, index, reading, zh] of [
     ["impact", 4, "/ɪmˈpækt/", "这些新模块无疑会影响首页的加载速度。"],
+    ["compliment", 2, "/ˈkɒmplɪment/", "我想夸夸她的演讲讲得很清楚。"],
+    ["compliment", 3, "/ˈkɒmplɪmənt/", "他把她的话当作赞美。"],
+    ["estimated", 3, "/ˈestɪmeɪtɪd/", "屏幕上显示着预计到达时间。"],
+    ["pitched", 2, "/pɪtʃt/", "我失去平衡，一头栽进了淤泥里。"],
+    ["articulate", 3, "/ɑːˈtɪkjəleɪt/", "这次谈话帮我说清了自己的顾虑。"],
+    ["articulate", 1, "/ɑːˈtɪkjələt/", "他有时很难把自己的观点说清楚。"],
+    ["incensed", 3, "/ˈɪnsenst/", "仪式开始时，神父向祭坛奉香。"],
+    ["incensed", 2, "/ɪnˈsenst/", "突然涨租激怒了邻居们。"],
+    ["surveying", 2, "/sɜːˈveɪɪŋ/", "常规的测量规则在这里并不适用。"],
     ["document", 3, "/ˈdɒkjəment/", "请用照片记录修复的每个阶段。"],
     ["haven", 3, "/ˈheɪvən/", "这片湿地是候鸟的安全栖息地。"],
     ["bow", 2, "/baʊ/", "那女孩笨拙地鞠了一躬。"],

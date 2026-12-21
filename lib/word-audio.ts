@@ -36,6 +36,7 @@ const testedSpellings = new Map(Object.entries({
   "impact/ɪmˈpækt/": "impacked", "allied/əˈlaɪd/": "uh-lied",
   "legitimate/lɪˈdʒɪtɪmeɪt/": "legitimait", "excess/ɪkˈses/": "exsess",
   "ferment/ˈfɜːment/": "fur-ment", "converse/ˈkɒnvɜːs/": "konverse",
+  "articulate/ɑːˈtɪkjələt/": "articulut",
 }));
 
 export function localWordText(text: string, reading?: WordReading, voice?: SpeechSynthesisVoice) {

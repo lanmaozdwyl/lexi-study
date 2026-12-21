@@ -74,6 +74,7 @@ test("stress cues belong to the exact local voice and a single reviewed reading"
     ["excess", "/ɪkˈses/", "exsess", "/ˈekses/"],
     ["ferment", "/ˈfɜːment/", "fur-ment", "/fəˈment/"],
     ["converse", "/ˈkɒnvɜːs/", "konverse", "/kənˈvɜːs/"],
+    ["articulate", "/ɑːˈtɪkjələt/", "articulut", "/ɑːˈtɪkjəleɪt/"],
   ]) {
     const id = "dict-" + word;
     const reading = { id, phonetic: ipa };
@@ -104,10 +105,15 @@ test("online playback sends the original spelling and a failed request falls bac
   const original = Object.getOwnPropertyDescriptor(globalThis, "Audio");
   Object.assign(globalThis, { Audio: FakeAudio });
   try {
-    const stop = playWordWithFallback("read", "en-GB", 1, uk, "online", () => {}, { id: "dict-read", phonetic: "/red/" });
-    assert.equal(new URL(url).searchParams.get("audio"), "read");
-    assert.equal(spoken[0].text, "red");
-    stop();
+    for (const [word, phonetic, local] of [
+      ["read", "/red/", "red"],
+      ["articulate", "/ɑːˈtɪkjələt/", "articulut"],
+    ]) {
+      const stop = playWordWithFallback(word, "en-GB", 1, uk, "online", () => {}, { id: "dict-" + word, phonetic });
+      assert.equal(new URL(url).searchParams.get("audio"), word);
+      assert.equal(spoken.at(-1)?.text, local);
+      stop();
+    }
   } finally {
     if (original) Object.defineProperty(globalThis, "Audio", original);
     else Reflect.deleteProperty(globalThis, "Audio");

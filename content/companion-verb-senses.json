@@ -94,5 +94,7 @@
   {"id":"dict-ferment","phonetic":"/fəˈment/","meaning":"发酵，使发酵","definition":"to change or cause something to change through the action of yeast or bacteria","phrases":["leave dough to ferment"]},
   {"id":"dict-pervert","phonetic":"/pəˈvɜːt/","meaning":"歪曲，败坏，妨碍","definition":"to distort something or turn it away from its proper purpose","phrases":["pervert the course of justice","pervert the meaning"]},
   {"id":"dict-torment","phonetic":"/tɔːˈment/","meaning":"折磨，烦扰","definition":"to cause distress or keep bothering someone","phrases":["torment someone with questions"]},
-  {"id":"dict-converse","phonetic":"/kənˈvɜːs/","meaning":"交谈，谈话","definition":"to talk with another person","phrases":["converse with friends","converse about music"]}
+  {"id":"dict-converse","phonetic":"/kənˈvɜːs/","meaning":"交谈，谈话","definition":"to talk with another person","phrases":["converse with friends","converse about music"]},
+  {"id":"dict-articulate","phonetic":"/ɑːˈtɪkjəleɪt/","meaning":"清楚地表达，清晰地发音","definition":"to express an idea in words or pronounce a sound clearly","phrases":["articulate a thought","articulate each syllable"]},
+  {"id":"dict-compliment","phonetic":"/ˈkɒmplɪment/","meaning":"称赞，夸奖","definition":"to tell someone that you admire something they did","phrases":["compliment someone on their work","compliment the chef"]}
 ]
