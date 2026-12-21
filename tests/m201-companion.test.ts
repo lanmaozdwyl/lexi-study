@@ -121,6 +121,8 @@ test("小舟优先解释独立词形，回到原形时只选动词读音和例�
     ["documented", "/ˈdɒkjəmentɪd/", "有据可查的"],
     ["impacted", "/ɪmˈpæktɪd/", "阻生的"],
     ["articulated", "/ɑːˈtɪkjəleɪtɪd/", "铰接式的"],
+    ["estimated", "/ˈestɪmeɪtɪd/", "估计的，预计的"],
+    ["pitched", "/pɪtʃt/", "向前栽倒"],
   ]) {
     const result = await ask(form, {});
     assert.equal(result.mode, "local");
@@ -134,6 +136,18 @@ test("小舟优先解释独立词形，回到原形时只选动词读音和例�
   const examples = await ask("articulating 的例句", {});
   assert.match(examples.reply, /articulate my concerns[\s\S]*articulate each syllable/);
   assert.doesNotMatch(examples.reply, /being articulate|highly articulate/);
+});
+
+test("小舟区分 compliment 和 complement 的动词变形及形容词", async () => {
+  const praise = await ask("complimented", {});
+  assert.match(praise.reply, /complimented → compliment.*ˈkɒmplɪment[\s\S]*称赞/);
+  assert.doesNotMatch(praise.reply, /ˈkɒmplɪmənt|相辅相成/);
+  const examples = await ask("complimenting 的例句", {});
+  assert.match(examples.reply, /compliment her on her clear presentation[\s\S]*compliment the chef/);
+  assert.doesNotMatch(examples.reply, /a compliment|complement/);
+  assert.match((await ask("complemented", {})).reply, /complemented → complement[\s\S]*相辅相成/);
+  assert.match((await ask("complimentary", {})).reply, /免费提供[\s\S]*complimentary breakfast/);
+  assert.match((await ask("complementary", {})).reply, /互补[\s\S]*complementary skills/);
 });
 
 test("保留词形歧义和动词本身有两种读音的情况", async () => {

@@ -3,6 +3,30 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-tenth"></a>
+### 2026-12-21 · 八册第 901–1,000 词、小舟第 136–150 词及读音和词形
+
+从 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 干净提交 `cefbd91` 继续。本轮按三路并行推进词书语境、小舟本地素材和独立词形与读音，保持前端视觉由另一窗口负责。基线、编辑稿和检查日志保留在本机忽略目录 `data/m21-tenth/`，未改真实学习记录。
+
+#### 三路交付
+
+- **词书语境与听写**　八册每册前 1,000 词共有 8,000 个题位，跨册去重后为 4,881 个词条。第 901–1,000 段有 800 个位置、768 个不同词条，其中 351 个是前 900 词没有出现过的新词条。开工统计缺 334 个本句义、104 个首选例句译文，另有 22 条首句不能进入听写。本轮补齐了这些缺口，替换和校订 239 条首句、97 条次例句，并补上相关的 197 条译文记录。现在 8,000 个位置都能还原为原句、只有一个挖空并进入逐句听写。按英文去重后的合并听写为 4,409 句。
+- **小舟本地问答**　每册前 150 词去重后有 1,100 个词条，连同 20 个熟词进阶用法共有 1,120 组提示。新增 100 组提示和 206 条双语补充例句，特别补齐 `adult`、`patch`、`provoke`、`diminish`、`accurate` 和 `military` 的第二例。禁网走完八册前 150 词的 1,200 个位置，完成 4,560 次本地回答，其中 960 个位置继续追问第二条例句，网络请求为 0。提示不会泄露目标词或中文选项，回答最后能回到当前题的原句。
+- **独立词形、释义和读音**　新增并复核 44 个独立词形，共 176 个例句位置。10 个词在词书内，34 个词只从总词典入口进入，不加入默认词书。132 条次例句逐句检查，73 条保留原文，59 条改为更明确的自编语境。动词回原形回归覆盖 121 个词根和 216 个不同变形，明确动词变形没有错误。新增 `compliment` 的名词和动词读音，区分 `complimentary` 的免费或赞赏义与 `complementary` 的互补义。题卡初始发现 282 个、查词初始发现 293 个旧式音标标记，目标前千题和本轮独立词形均已换成统一音标。读音核对参考 [rendezvous](https://dictionary.cambridge.org/pronunciation/english/rendezvous)、[overture](https://dictionary.cambridge.org/pronunciation/english/overture)、[transient](https://dictionary.cambridge.org/pronunciation/english/transient)、[parliamentary](https://dictionary.cambridge.org/pronunciation/english/parliamentary)、[motif](https://dictionary.cambridge.org/pronunciation/english/motif) 以及 [Cambridge 的 compliment](https://dictionary.cambridge.org/pronunciation/english/compliment)。
+
+#### 数据与顺序核对
+
+- `scripts/audit-context-senses.mts --pending` 现在逐项检查八册前 1,000 词、38,846 个词书位置和 101 个词书外条目。它还检查填回目标词后必须恢复原句，避免挖空位置错位。当前报告为 4,881 个前千词条、4,409 条去重听写句、2,022 条小舟补例、709 条可进入词典练习的次例句和 9,739 个已有首选译文的词条。唯一仍没有可靠音标的是姓氏 `Cance`。
+- 全库的本句语境校订、音标、补例和译文都通过了本地查重。新增或改写的 542 条英文与 100,331 条词典原句、既有素材及同批新句按英文词序比较，没有重复。前千题中没有缺句义、缺音标、双挖空或听写无法进入的问题。
+- 更新例句后，自动避开相邻相同线索的规则把中考第 978 和 979 题的词条互换为 `baby`、`pupil`。全程仍保留 28,032 个题位，正确选项位置没有变化。这个局部题序变化已在离线检查中记录，手动移词、重新洗牌或插入复习仍会产生用户自己的题序。
+- 全库仍有 5,197 个词条缺少首选例句译文，`Cance` 的读音也待专业来源确认。手机、其他系统语音、真实模型和专业语言审校不在本轮范围。
+
+#### 本地验收
+
+- `npm test` 通过 498 项测试。TypeScript、隔离源码 ESLint、Next 生产构建 55 页和 Pages 本地预览构建 45 页通过。API、模拟 AI、Pages Worker 与本地 PostgreSQL 检查通过。模拟 AI 使用本地注入响应，没有调用真实模型。
+- Next 与 Pages 的 Chrome 回归各通过 19 组和 14 组。新增用例覆盖 `declare` 的提示、两次追问和原句翻译，`compliment`、`estimated`、`pitched` 的逐句读音切换，以及 `dream` 的详情读音。临时服务已经停止。
+- 本轮没有改前端视觉设计，没有迁移真实学习数据，没有合并主分支、推送或发布。真实手机体验、专业词典审校和现网部署仍需单独验收。
+
 <a id="m21-ninth"></a>
 ### 2026-12-20 · 第 801–900 词、小舟第 121–135 词和独立变形词
 

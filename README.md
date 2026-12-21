@@ -1,6 +1,6 @@
 # 词舟（LEXI STUDY）
 
-**本地开发进度 · M21 学习与巩固**　按新用户默认顺序，八册各前 900 词都有本句义、英文解释、双语例句和音标。每条首选例句都只挖一个空，可单独听写。小舟覆盖每册前 135 词和 20 个熟词进阶用法。第 31–135 词支持连续追问两条例句，无需配置模型。手动移词、调整乱序种子或插入复习会改变实际顺序。
+**本地开发进度 · M21 学习与巩固**　按新用户默认顺序，八册各前 1,000 词都有本句义、英文解释、双语例句和音标。每条首选例句都只挖一个空，可单独听写。小舟覆盖每册前 150 词和 20 个熟词进阶用法。第 31–150 词支持连续追问两条例句，无需配置模型。手动移词、调整乱序种子或插入复习会改变实际顺序。
 
 可以用雅思默认第 131 词 `graphic` 试试。请小舟「给我一点提示」，选「图画的，图像的」后连问「再举个例子」「还有呢」，会依次看到日记改编和太空旅行的例子。再问「把整句话翻译成中文」，小舟会回到图书馆那句原题。
 
@@ -10,7 +10,7 @@
 
 查 `breath` 可以直接进入 `breath / breathe` 辨析。本地版共有 40 组易混词和 160 道双语题。八册共 14,936 个不同词条，其中 14,935 个有音标，姓氏 `Cance` 的读音待核。101 个词书外变形词也可独立查词和练习，不改变默认词量和顺序。
 
-开启「错词本轮重测」后，首次拼错再改对或多看了提示字母才拼对的词，会在本轮余题足够时再练一次。重测清空额外提示，单独统计，保留首次作答成绩和复习时间。详见[前九百词、小舟追问和独立变形词](docs/parallel/integration.md#m21-ninth)、[前八百词、小舟追问和英式音标](docs/parallel/integration.md#m21-eighth)、[前七百词、逐句听写和词性重音](docs/parallel/integration.md#m21-seventh)、[变形词读音](docs/parallel/integration.md#m21-sixth)、[易混词辨析](docs/parallel/integration.md#m21-fifth)、[拼写巩固](docs/parallel/integration.md#m21-next)和[问答联调样题](docs/parallel/integration.md#m21)。这些更新尚未发布。
+开启「错词本轮重测」后，首次拼错再改对或多看了提示字母才拼对的词，会在本轮余题足够时再练一次。重测清空额外提示，单独统计，保留首次作答成绩和复习时间。详见[前千词、小舟追问和独立变形词](docs/parallel/integration.md#m21-tenth)、[前九百词、小舟追问和独立变形词](docs/parallel/integration.md#m21-ninth)、[前八百词、小舟追问和英式音标](docs/parallel/integration.md#m21-eighth)、[前七百词、逐句听写和词性重音](docs/parallel/integration.md#m21-seventh)、[变形词读音](docs/parallel/integration.md#m21-sixth)、[易混词辨析](docs/parallel/integration.md#m21-fifth)、[拼写巩固](docs/parallel/integration.md#m21-next)和[问答联调样题](docs/parallel/integration.md#m21)。这些更新尚未发布。
 
 **本地开发进度 · 背词题卡** 例句支持点词查义和整句朗读，查词卡跟随深浅色主题。选项数字对应键盘 1–4，判题后原位标记对错，译文替换点词提示。拼写格按词长调整间距，输入框显示已输入的字母数。手机右上角「…」可查词、切换主题或进入账号，点当前题型可更换练习或查看快捷键。「深入学习」可原地换例句并保留本题未保存的笔记草稿。本轮结束后，其他专项和统计位于「更多练习与记录」。参见[题卡验收](docs/parallel/integration.md#study-ui)、[阅读与结算验收](docs/parallel/integration.md#study-review-ui)和[长词与夜间阅读验收](docs/parallel/integration.md#study-modes-ui)。
 

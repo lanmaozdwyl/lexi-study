@@ -54,6 +54,10 @@ test("独立变形词从点词、搜索进入逐句练习时保留自身编号�
     "protesting converted segmented compounded transplanted compressed inclined extracted updated updating",
     "upgraded upgrading implanted recalled incensed constructed insulting compacted delegated convicted",
     "surveying surveyed impacted initiated initiating documented appropriated fermented perverted tormented articulated",
+    "living closed closing winding deserted contented produced producing subjected projected projecting",
+    "recorded recording presented conducting increased increasing decreased decreasing exported exporting imported",
+    "importing permitted conflicted conflicting contested suspected contracted addressed contrasting perfected alternating",
+    "estimated associated separated separating housing abused transferred discarded pitched pitching running",
   ].join(" ").split(" ");
   for (const word of words) {
     const id = "dict-" + word;
@@ -135,18 +139,20 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstSevenHundredWords, 3861);
   assert.equal(report.firstEightHundredWords, 4198);
   assert.equal(report.firstNineHundredWords, 4530);
-  assert.equal(report.openingWords, 1000);
-  assert.equal(report.contrastExamples, 177);
+  assert.equal(report.firstThousandWords, 4881);
+  assert.ok(report.firstThousandDictationSentences >= 4409, "合并听写的不同句子减少了");
+  assert.equal(report.openingWords, 1100);
+  assert.equal(report.contrastExamples, 274);
   assert.equal(report.dictionaryOnlyWords, 101);
-  assert.ok(report.practiceAlternatives >= 514);
+  assert.ok(report.practiceAlternatives >= 709);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 1816);
-  assert.ok(report.annotatedBookWords >= report.firstNineHundredWords);
-  assert.ok(report.translatedWords >= 9627);
+  assert.ok(report.companionExamples >= 2022);
+  assert.ok(report.annotatedBookWords >= report.firstThousandWords);
+  assert.ok(report.translatedWords >= 9739);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
@@ -158,7 +164,7 @@ const stressPairs = [
   "segment compound defect transplant resume compress incline extract update upgrade escort implant",
   "recall incense construct insult compact delegate convict survey",
   "impact allied legitimate excess combat initiate supplement complement document appropriate",
-  "dictate ferment pervert torment converse articulate",
+  "dictate ferment pervert torment converse articulate compliment",
 ].join(" ").split(" ");
 
 test("词性重音对照的每种读音都有可独立听写的例句", () => {
@@ -232,6 +238,7 @@ test("动词和名词的重音、鞠躬与琴弓的读音随句子切换", () =>
   assert.deepEqual(readings("compact"), ["/kəmˈpækt/", "/kəmˈpækt/", "/ˈkɒmpækt/", "/kəmˈpækt/"]);
   assert.deepEqual(readings("delegate"), ["/ˈdelɪɡət/", "/ˈdelɪɡeɪt/", "/ˈdelɪɡət/", "/ˈdelɪɡət/"]);
   assert.deepEqual(readings("articulate"), ["/ɑːˈtɪkjələt/", "/ɑːˈtɪkjələt/", "/ɑːˈtɪkjəleɪt/", "/ɑːˈtɪkjəleɪt/"]);
+  assert.deepEqual(readings("compliment"), ["/ˈkɒmplɪmənt/", "/ˈkɒmplɪment/", "/ˈkɒmplɪmənt/", "/ˈkɒmplɪment/"]);
   assert.deepEqual(readings("incensed"), ["/ɪnˈsenst/", "/ɪnˈsenst/", "/ˈɪnsenst/"]);
   assert.deepEqual(readings("surveying"), ["/səˈveɪɪŋ/", "/sɜːˈveɪɪŋ/", "/səˈveɪɪŋ/"]);
   assert.deepEqual(readings("resume"), ["/ˈrezjuːmeɪ/", "/ˈrezjuːmeɪ/", "/rɪˈzjuːm/", "/rɪˈzjuːm/"]);
