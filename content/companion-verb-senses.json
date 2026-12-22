@@ -96,5 +96,12 @@
   {"id":"dict-torment","phonetic":"/tɔːˈment/","meaning":"折磨，烦扰","definition":"to cause distress or keep bothering someone","phrases":["torment someone with questions"]},
   {"id":"dict-converse","phonetic":"/kənˈvɜːs/","meaning":"交谈，谈话","definition":"to talk with another person","phrases":["converse with friends","converse about music"]},
   {"id":"dict-articulate","phonetic":"/ɑːˈtɪkjəleɪt/","meaning":"清楚地表达，清晰地发音","definition":"to express an idea in words or pronounce a sound clearly","phrases":["articulate a thought","articulate each syllable"]},
-  {"id":"dict-compliment","phonetic":"/ˈkɒmplɪment/","meaning":"称赞，夸奖","definition":"to tell someone that you admire something they did","phrases":["compliment someone on their work","compliment the chef"]}
+  {"id":"dict-compliment","phonetic":"/ˈkɒmplɪment/","meaning":"称赞，夸奖","definition":"to tell someone that you admire something they did","phrases":["compliment someone on their work","compliment the chef"]},
+  {"id":"dict-drink","phonetic":"/drɪŋk/","meaning":"喝，饮用","definition":"to swallow a liquid","phrases":["drink water","drink coffee"]},
+  {"id":"dict-right","phonetic":"/raɪt/","meaning":"扶正，纠正","definition":"to return something to an upright position or correct a mistake","phrases":["right a boat","right a wrong"]},
+  {"id":"dict-cup","phonetic":"/kʌp/","meaning":"用手捧住，围成杯状","definition":"to hold something in curved hands","phrases":["cup your hands","cup your ears"]},
+  {"id":"dict-bolt","phonetic":"/bəʊlt/","meaning":"闩上，飞奔","definition":"to fasten a door with a bolt or run away suddenly","phrases":["bolt the door","bolt for the exit"]},
+  {"id":"dict-slice","phonetic":"/slaɪs/","meaning":"切，切成片","definition":"to cut something into thin flat pieces","phrases":["slice the bread","slice a cucumber"]},
+  {"id":"dict-sign","phonetic":"/saɪn/","meaning":"签字，签署","definition":"to write your name on a document","phrases":["sign a contract","sign your name"]},
+  {"id":"dict-bare","phonetic":"/beə/","meaning":"露出，使暴露","definition":"to uncover something so that it can be seen","phrases":["bare your teeth","bare your shoulders"]}
 ]

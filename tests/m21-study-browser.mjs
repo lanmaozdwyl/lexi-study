@@ -218,6 +218,21 @@ try {
   await ask("fermenting 的例句", /dough to ferment[\s\S]*food particles ferment/);
   await close();
 
+  await page.goto("/study/dict-slice");
+  await card.getByRole("heading", { name: "slice", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /thin rounds.*黄瓜/), /切成片/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "切，切成片" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /slice the bread for our sandwiches/);
+  await ask("还有呢？", /slice the pears/);
+  await ask("把整句话翻译成中文", /请把这根黄瓜切成薄薄的圆片/);
+  await ask("borne", /borne → bear.*beə[\s\S]*费用由主办方承担/);
+  assert.doesNotMatch(await ask("founds 的例句", /founds a village school[\s\S]*founds a small company/), /found out/);
+  await close();
+
   await page.goto("/study/dict-declare");
   await card.getByRole("heading", { name: "declare", exact: true }).waitFor();
   await open.click();
@@ -254,6 +269,7 @@ try {
     ["draft", "draft", "/drɑːft/"], ["documented", "documented", "/ˈdɒkjəmentɪd/"],
     ["articulate", "articulate", "/ɑːˈtɪkjələt/"],
     ["dream", "dream", "/driːm/"],
+    ["goodwill", "goodwill", "/ɡʊdˈwɪl/"],
     ["elaborate", "elaborate", "/ɪˈlæbərət/"], ["refund", "refund", "/ˈriːfʌnd/"],
   ]) {
     await page.goto("/words/dict-" + slug);
@@ -269,6 +285,10 @@ try {
   await page.getByText("/ˈriːfʌnd/", { exact: true }).first().waitFor();
   await page.getByText("这张火车票能退款吗？", { exact: true }).first().waitFor();
   for (const [word, index, reading, zh] of [
+    ["provided", 2, "/prəˈvaɪdɪd/", "只要你下周还，我就把这本书借给你。"],
+    ["drunk", 3, "/drʌŋk/", "我们到达小屋时，水已经喝光了。"],
+    ["bear", 2, "/beə/", "我们在河对岸看见了一只棕熊。"],
+    ["cup", 3, "/kʌp/", "终场哨声响起后，队长举起了奖杯。"],
     ["impact", 4, "/ɪmˈpækt/", "这些新模块无疑会影响首页的加载速度。"],
     ["compliment", 2, "/ˈkɒmplɪment/", "我想夸夸她的演讲讲得很清楚。"],
     ["compliment", 3, "/ˈkɒmplɪmənt/", "他把她的话当作赞美。"],

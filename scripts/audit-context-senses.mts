@@ -154,6 +154,7 @@ export function auditContextSenses() {
   // position determines which cumulative coverage totals include it.
   const firstPosition = new Map<string, number>();
   const sentences: SentencePrompt[] = [];
+  const firstThousand: SentencePrompt[] = [];
   const opening = new Set<string>();
   const doubleExampleWords = new Set<string>();
   const missingPhonetics = new Set<string>();
@@ -225,8 +226,8 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 1000, id);
-    for (const [index, base] of ordered.slice(0, 1000).entries()) {
+    assert.ok(ordered.length >= 1100, id);
+    for (const [index, base] of ordered.slice(0, 1100).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
@@ -237,6 +238,7 @@ export function auditContextSenses() {
       const sentence = sentenceFromWord(card);
       checkPracticeSentence(label, sentence);
       sentences.push(sentence);
+      if (index < 1000) firstThousand.push(sentence);
       const sense = contextSense(card.id, card.context, card.tatoebaId);
       assert.ok(sense, label + " 缺少语境标注");
       assert.ok(sense.cue && card.context.includes(sense.cue), label + " 缺少本句线索");
@@ -246,7 +248,7 @@ export function auditContextSenses() {
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
       firstPosition.set(card.id, Math.min(firstPosition.get(card.id) ?? Infinity, index + 1));
-      if (index < 150) {
+      if (index < 165) {
         opening.add(card.id);
         if (index >= 30) doubleExampleWords.add(card.id);
       }
@@ -361,7 +363,7 @@ export function auditContextSenses() {
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 150 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 165 词或进阶题缺小舟素材");
   const positions = [...firstPosition.values()];
   const countThrough = (limit: number) => positions.filter(position => position <= limit).length;
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
@@ -371,7 +373,9 @@ export function auditContextSenses() {
     firstFiveHundredWords: countThrough(500), firstSixHundredWords: countThrough(600),
     firstSevenHundredWords: countThrough(700), firstEightHundredWords: countThrough(800),
     firstNineHundredWords: countThrough(900), firstThousandWords: countThrough(1000),
-    firstThousandDictationSentences: dictationDeck(sentences, Infinity).length,
+    firstElevenHundredWords: countThrough(1100),
+    firstThousandDictationSentences: dictationDeck(firstThousand, Infinity).length,
+    firstElevenHundredDictationSentences: dictationDeck(sentences, Infinity).length,
     reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: opening.size, missingPhonetics: [...missingPhonetics].sort(),

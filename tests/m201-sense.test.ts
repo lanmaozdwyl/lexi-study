@@ -8,6 +8,7 @@ import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
 import { buildOfficialBookWords, dictEntryToWordItem, learnerEntry, practiceExample, type DictEntry } from "../lib/question-builder.ts";
 import { maskWordInSentence } from "../lib/study-modes.ts";
 import { dictationDeck } from "../lib/sentence-dictation.ts";
+import type { SentencePrompt } from "../lib/sentence-practice.ts";
 import { displayPhonetic, wordHref } from "../lib/learner-gloss.ts";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL("../public/" + path, import.meta.url), "utf8"));
@@ -21,6 +22,7 @@ test("独立变形词的四条例句各自选音，查词保留所有读音，�
   for (const word of [
     "leading", "closer", "wound", "bowed", "bowing", "rows", "rowing", "contents", "subjects",
     "records", "imports", "contracts", "contracting", "used", "tearing", "does", "could", "led", "reading",
+    "learned",
   ]) {
     const id = "dict-" + word;
     const detail = learnerEntry(entry(id));
@@ -58,7 +60,13 @@ test("独立变形词从点词、搜索进入逐句练习时保留自身编号�
     "recorded recording presented conducting increased increasing decreased decreasing exported exporting imported",
     "importing permitted conflicted conflicting contested suspected contracted addressed contrasting perfected alternating",
     "estimated associated separated separating housing abused transferred discarded pitched pitching running",
+    "being thought thinking found finding working left feeling beginning turning provided",
+    "ending hearing writing interesting standing understanding spoken remains remaining building drawing",
+    "landing broken shopping pleased missing regarding fishing heating farming married drunk",
+    "mistaken promising painting printing smoking wounded setting celebrated sailing daring spelling",
+    "bared baring cupped signed signing slicing sliced drinking bearing learned learning shining got dreaming",
   ].join(" ").split(" ");
+  const combined: SentencePrompt[] = [];
   for (const word of words) {
     const id = "dict-" + word;
     const raw = entry(id);
@@ -89,7 +97,9 @@ test("独立变形词从点词、搜索进入逐句练习时保留自身编号�
     });
     assert.deepEqual(readings, new Set(detail.phonetic.split(" 或 ")), id);
     assert.deepEqual(dictationDeck(prompts, Infinity), prompts, id);
+    combined.push(...prompts);
   }
+  assert.equal(dictationDeck(combined, Infinity).length, combined.length, "独立词形合并听写时有重复句");
 });
 
 test("大小写不同的独立释义可从查词进入练习，同时沿用原有词条和答题位置", async () => {
@@ -140,19 +150,21 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstEightHundredWords, 4198);
   assert.equal(report.firstNineHundredWords, 4530);
   assert.equal(report.firstThousandWords, 4881);
-  assert.ok(report.firstThousandDictationSentences >= 4409, "合并听写的不同句子减少了");
-  assert.equal(report.openingWords, 1100);
-  assert.equal(report.contrastExamples, 274);
-  assert.equal(report.dictionaryOnlyWords, 101);
-  assert.ok(report.practiceAlternatives >= 709);
+  assert.equal(report.firstElevenHundredWords, 5222);
+  assert.ok(report.firstThousandDictationSentences >= 4433, "前一千词的不同听写句减少了");
+  assert.ok(report.firstElevenHundredDictationSentences >= 4776, "合并听写的不同句子减少了");
+  assert.equal(report.openingWords, 1201);
+  assert.equal(report.contrastExamples, 399);
+  assert.equal(report.dictionaryOnlyWords, 110);
+  assert.ok(report.practiceAlternatives >= 960);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 2022);
-  assert.ok(report.annotatedBookWords >= report.firstThousandWords);
-  assert.ok(report.translatedWords >= 9739);
+  assert.ok(report.companionExamples >= 2228);
+  assert.ok(report.annotatedBookWords >= report.firstElevenHundredWords);
+  assert.ok(report.translatedWords >= 9841);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),

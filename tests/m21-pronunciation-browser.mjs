@@ -61,6 +61,7 @@ try {
     ["excess", "exsess", 4, "/ˈekses/", "excess"],
     ["ferment", "fur-ment", 2, "/fəˈment/", "ferment"],
     ["converse", "converse", 3, "/ˈkɒnvɜːs/", "konverse"],
+    ["learned", "learned", 2, "/ˈlɜːnɪd/", "learnèd"],
     ["articulate", "articulut", 3, "/ɑːˈtɪkjəleɪt/", "articulate"],
   ]) {
     await page.goto("/words/dict-" + word);
@@ -73,6 +74,12 @@ try {
     await button("第 " + index + " 条例句").click();
     await page.getByText(ipa, { exact: true }).first().waitFor();
     await listen(play, second);
+    if (word === "learned") {
+      await listen(() => button("朗读例句").click(), "She was a learned historian who could read several ancient languages.");
+      await button("第 4 条例句").click();
+      await page.getByText("/lɜːnd/", { exact: true }).first().waitFor();
+      await listen(play, "learned");
+    }
     if (word === "led") await listen(() => button("朗读例句").click(), "We replaced the old bulb with an LED bulb.");
     if (word === "delegate") await listen(() => button("朗读例句").click(), "Micromanagers often find it very hard to delegate work to others.");
     if (word === "allied") await listen(() => button("朗读例句").click(), "The two small states allied themselves with a larger neighbour.");

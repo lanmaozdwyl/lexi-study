@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { answerCompanionQuestion as ask } from "../lib/companion-ask.ts";
 import verbs from "../content/companion-verb-senses.json" with { type: "json" };
+import verbForms from "../content/verb-form-supplements.json" with { type: "json" };
 import { companionEntry } from "../lib/companion-dictionary.ts";
 import { contextSense } from "../lib/context-senses.ts";
 import { entryShardOf } from "../lib/official-catalog.ts";
@@ -34,6 +35,60 @@ const raid = {
   wordId: "dict-raid", word: "raid",
   context: "Tom's number plates were stolen and used in a ram raid.",
 };
+
+test("补录词形只解释对应的动词义，专属例句不覆盖原形和当前题", async () => {
+  assert.equal(new Set(verbForms.map(row => row.form)).size, verbForms.length);
+  for (const { form, word, labels, meaning, examples, phrases, definition } of verbForms) {
+    const id = "dict-" + word;
+    const path = "../public/dict/entries/" + entryShardOf(id) + ".json";
+    const raw = JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"))[id];
+    const initial = structuredClone(raw.forms);
+    const entry = learnerEntry(raw);
+    assert.deepEqual(raw.forms, initial);
+    assert.deepEqual(learnerEntry(entry).forms, entry.forms);
+    assert.deepEqual(entry.forms.filter(([, value]) => value === form).map(([kind]) => kind).sort(), labels.slice().sort());
+    const result = await ask(form, {});
+    assert.equal(result.mode, "local");
+    assert.equal(result.links?.[0].href, "/words/" + id);
+    for (const text of [form + " → " + word, meaning, definition, ...phrases]) assert.ok(result.reply.includes(text), result.reply);
+    const reply = (await ask(form + " 的例句", {})).reply;
+    assert.equal(examples.length, 2);
+    for (const { en, zh } of examples) {
+      assert.ok(en.split(/[^a-z]+/i).includes(form), en);
+      assert.ok(en && zh && reply.includes(en) && reply.includes(zh), reply);
+    }
+    const first = entry.examples[0];
+    assert.equal(companionEntry(entry, word).examples[0].en, first.en);
+    assert.equal(companionEntry(entry, form, { wordId: id, context: first.en }).examples[0].en, first.en);
+  }
+  assert.match((await ask("righted 的例句", {})).reply, /right the boat/);
+  assert.doesNotMatch((await ask("drank 的例句", {})).reply, /a cold drink/);
+  assert.doesNotMatch((await ask("lain", {})).reply, /谎言|撒谎|说谎/);
+  assert.match((await ask("bared", {})).reply, /袒露[\s\S]*bared my soul/);
+  assert.doesNotMatch((await ask("shone 的例句", {})).reply, /rain or shine/);
+});
+
+test("独立查词和切换例句时，分词、形容词和连词各自取义", async () => {
+  for (const word of ["drunk", "born", "provided", "learned"]) {
+    const id = "dict-" + word;
+    const path = "../public/dict/entries/" + entryShardOf(id) + ".json";
+    const entry = learnerEntry(JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"))[id]);
+    if (word === "drunk" || word === "born") {
+      assert.deepEqual(entry.forms.filter(([, value]) => value === word || value === "borning"), [["过去分词", word]]);
+    }
+    for (const { en, zh } of entry.examples) {
+      const context = { word, wordId: id, context: en, contextZh: zh, resolved: true };
+      const sense = contextSense(id, en);
+      assert.ok(sense);
+      const result = await ask("这个词什么意思", context);
+      assert.ok(result.reply.includes(sense.meaning) && result.reply.includes(en), result.reply);
+      assert.ok(sense.phonetic && result.reply.includes(sense.phonetic), result.reply);
+      assert.doesNotMatch(result.reply, / 或 \//);
+    }
+  }
+  assert.match((await ask("provided 的常用搭配", {})).reply, /provided that/);
+  assert.doesNotMatch((await ask("drunk", {})).reply, /过去式|drunk last/);
+});
 
 test("独立词形保留两种读音，大小写或当前例句明确时只答对应义项", async () => {
   const led = await ask("led", {});
