@@ -34,7 +34,7 @@ function Portrait({ night, mood, small }: { night: boolean; mood: StudyCompanion
     <g transform={night ? "translate(259 199) rotate(-6)" : "translate(228 236) rotate(8)"}
       color={night ? "#b4ffea" : "#13402a"}>
       <g className={styles.features} fill="currentColor">
-        {eye(-1)}{eye(1)}
+        <g className={styles.eyes}>{eye(-1)}{eye(1)}</g>
         {thinking ? <ellipse cx="4" cy="16" rx="7" ry="9" /> : mood === "streak"
           ? <path d="M-27 9Q1 21 27 9C26 52-22 50-27 9Z" />
           : <path d={`M-14 13 q14 ${bend} 28 0`} fill="none" stroke="currentColor" strokeWidth={small ? 10 : 7} strokeLinecap="round" />}

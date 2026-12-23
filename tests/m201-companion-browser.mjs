@@ -73,9 +73,22 @@ async function test(reducedMotion) {
     await panel.getByText("小舟", { exact: true }).waitFor();
     assert.equal(await group.count(), 0);
     assert.equal(await button("切换伴学形象").count(), 0);
-    await size(740, 320);
+    const chips = panel.getByRole("group", { name: "快捷提问" });
+    for (const [w, h] of [[320, 568], [360, 710], [390, 844]]) {
+      await size(w, h);
+      const fits = await chips.evaluate(el => el.scrollWidth <= el.clientWidth &&
+        [...el.querySelectorAll("button")].every(b => {
+          const r = b.getBoundingClientRect();
+          return r.width >= 44 && r.height >= 44 && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }));
+      assert.equal(await chips.getByRole("button").count(), 5);
+      assert.ok(fits, "all five quick prompts must be tappable without sideways scrolling at " + w);
+    }
+    await size(740, 270);
     assert.equal(await group.isVisible(), false);
     await button("看更多例句").tap();
+    await visibleReply(/bovine 例句精选/, "740x270");
+    await size(740, 320);
     await visibleReply(/bovine 例句精选/, "740");
     await size(320, 340);
     await visibleReply(/bovine 例句精选/, "320");

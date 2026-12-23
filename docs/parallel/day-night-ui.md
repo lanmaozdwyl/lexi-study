@@ -1,6 +1,6 @@
 # 日夜小舟前端接入
 
-2026-12-21（America/Los_Angeles） · [第二轮交付](#第二轮交付--2026-12-21洛杉矶)已在前端分支验证。含 Android 10 访客实测、22 组通过的浏览器检查和 10 组旧脚本的对照结果。独立设计预览站仍为首轮，学习应用尚未发布本轮界面。下文按时间保留现场，接手时先看第二轮。
+2026-12-22（America/Los_Angeles） · [第三轮交付](#第三轮交付--2026-12-22洛杉矶)已在独立前端分支 `codex/cizhou-day-night-ui` 完成，已同步学习窗口第十一轮验收提交 `5505829`。含中兴 Android 10 新构建真机复验、22 组通过的 Chrome 回归、临时 API/模拟 AI/Pages Worker 检查以及相对 `5505829` 的可合入代码补丁。独立设计预览站仍为首轮，正式学习应用尚未发布本轮界面。下文按时间保留现场，接手时先看第三轮。
 
 ## 范围与接手位置
 
@@ -110,3 +110,31 @@
 本轮回归已通过 m20-motion-browser 的正常与减少动态效果模式、m201-companion-browser 的正常与减少动态效果模式，以及 day-night-pages-browser 的计划横屏、跨傍晚 15 词加一次重测、统计、报告、单词详情、收藏、错题、账号和导出流程。Next 构建、TypeScript、ESLint 和 497 项单测继续通过。真机长时验收已准备重新开始，手机当前一次进入锁屏，等待设备重新解锁后再进行，不把加速浏览器测试当作真人长时验收。
 
 集成准备会在本轮保存后生成相对于 411bda2 的二进制补丁和文件清单。集成窗口不要直接复制 data/、build/、对照册截图或临时数据库。优先检查 app/day-night.css、app/globals.css、app/theme-dark.css、components/ 和 tests/ 的冲突，再合入 lib/day-night.ts 与 public/day-night/。本轮不修改集成工作树，不推送，不发布。
+
+## 第三轮交付 · 2026-12-22（洛杉矶）
+
+### 基线同步与本轮改动
+
+- 已将学习窗口第十一轮干净验收提交 `5505829`（八册前 1,100 词、小舟前 165 词和词形联动）同步到独立前端分支 `codex/cizhou-day-night-ui`，未修改 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 工作树。
+- **小舟微交互与鼠标跟随解耦**（`components/study-companion.tsx`、`components/study-companion.module.css`）：将眼睛拆入独立 `<g className={styles.eyes}>` 承载 `zhou-look` 视线微动效（仅大尺寸 `home`/`lg` 且非学习页待机启用），与 `.features` 上的桌面鼠标跟随解耦，避免两者互相覆盖；减少动态效果、静心模式、小尺寸及背词栏继续关闭循环动效。
+- **背词页延后安装横幅**（`components/pwa-register.tsx`）：在组件内部使用 `<Suspense>` 包裹并监听 `usePathname()`，处于 `/study` 或 `/study/*`、或存在存储/同步警告时延后展示「将词舟添加到设备」安装横幅，避免与错题反馈或断线提示叠加挤压题面；离线、恢复联网、版本更新与存储告警仍正常显示，离开背词页后安装提示恢复。保持 `app/layout.tsx` 原样以通过 `tests/browser-compat.test.ts`。
+- **窄屏快捷提问与 270px 手机横屏适配**（`components/floating-companion.module.css`、`components/study-room.module.css`）：调整小舟弹窗 5 枚快捷提问的弹性分配，使 320px / 360px / 390px 屏幕下无需横向滚动即可点全 5 个按钮（每项 ≥ 44×44px）；紧凑弹窗改用 `height: var(--chat-height)` 释放手机横屏约 270px 可视高度下的消息区空间；640–820px 宽且高度 ≤ 310px 时将返回、进度与控制条合并至首行，保证四选项与快捷评定留在底栏上方。
+- **浏览器回归补充**：`tests/m20-motion-browser.mjs` 增测 `zhou-look` 与鼠标跟随共存、背词栏/导航图标静止；`tests/m201-companion-browser.mjs` 增测 320/360/390px 五枚快捷提问无横滚与 740×270 横屏首行可见；`tests/day-night-pages-browser.mjs` 增测 740×270 横屏快捷评定位于底栏上方；`tests/install-banner-browser.mjs` 增测 `/study` 延后安装提示、离线/联网提示不延后以及返回 `/app` 后恢复。
+
+### 本地与真机验证
+
+- **静态与构建**：`node_modules/.bin/tsc --noEmit`、`node_modules/.bin/eslint app components lib scripts tests cloud`、`git diff --check`、`npm run build`（55 页）和 `npm run build:pages -- --preview`（45 页）全部通过。
+- **单元测试**：`npm test` 504/505 通过，其中 `tests/browser-compat.test.ts` 8/8 通过。唯一失败项为 `tests/retention-target.test.ts` 第 323 行（脚本硬编码 `now = new Date("2026-12-17T08:00:00Z")` 而 `past` 取 `Date.now() - 5d`，在 2026-12-22 运行时 `past > now`）。已在未修改的集成基线 `5505829` 上单独复现同一失败，按分工前端分支不改该学习算法测试，交由集成窗口处理。
+- **Chrome 回归与后端/云端检查**：22/22 组通过（含 `day-night`、`day-night-pages`、`m20-motion`、`m201-companion`、`m201-character`、`m201-dock`、`m201-flow`、`m201-spelling`、`m20-learning`、`m21-study`、`m21-pronunciation`、`study-shortcuts-mobile`、`study-visual`、`study-expressions`、`study-input`、`study-cues`、`study-planner`、`m18-memory-health`、`m14-confusable`、`m13-guides`、`word-audio` 以及一次性副本中的 `install-banner`）。`npm run test:api`、`npm run test:ai`、`npm run test:pages`（Pages Worker + 本地 PostgreSQL）全部通过。
+- **Android 10 真机复验（ZTE 8012N Chrome，独立访客站）**：
+  - 验证 `/app` 日夜首页均清晰可读，真实 Chrome `beforeinstallprompt` 在 `/app` 展示，进入 `/study` 后自动延后消失，返回 `/stats` 与 `/app` 后立即恢复。
+  - 验证 `/study` 中小舟五枚快捷提问（给我一点提示、词根、搭配、例句、辨析）在 360dp 真机单行完整展示无裁切；点击提示返回语境引导且不泄题。
+  - 连续完成 `movement`（故意答错，错题反馈与下一题无横幅挤压）→ `wave`（答对）→ `adult`（答对）→ `movement`（第 4 题本轮重测通过，显示「重测已完成 · 不改变原复习时间」）；转到 `/stats` 与夜间 `/app` 均准确显示 `3 / 15`（正确率 67%、「继续学习」），未因重测重复计数。
+  - 临时测试服务、USB 反向转发和 `/tmp/lexi-android-dn3` 均已清理，未登录个人账号，未改手机系统设置，未安装应用。截图保留在 Git 忽略目录 `data/day-night-3/android-v2/`。
+- **仍待后续验收项**：真人连续学习 20–30 分钟的视觉与操作疲劳度、本机英语语音实际出声（该测试机无可用本机英语语音）、以及旧 10 组历史浏览器脚本迁移。
+
+### 给内容与集成窗口的备注
+
+1. 查词与背词中 `angle` 例句 2/4（`The angle would be too narrow.`，Tatoeba `#43006`）译文目前为繁体 `這個角度會過於狹窄。`，前端分支保持原样，请内容窗口按需校订为简体。
+2. `tests/retention-target.test.ts` 第 178 行固定基准日期 `2026-12-17T08:00:00Z` 与第 296 行 `Date.now() - 5 * 86_400_000` 在 2026-12-22 之后会产生时间倒挂，建议学习窗口在集成侧统一基于 `now` 构造 `past`。
+3. 相对于 `5505829` 的最新二进制代码补丁（不含 `HANDOFF.md` 与 `docs/parallel/day-night-ui.md`）与文件清单已存放于设计 07 目录，并在当前干净的集成工作树上只读通过 `git apply --check`。

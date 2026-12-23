@@ -47,7 +47,7 @@ async function run(reducedMotion) {
       return;
     }
     await page.waitForFunction(
-      ([expected, min]) => window.motionStarts.filter((n) => n === expected || n.endsWith(expected)).length >= min,
+      ([expected, min]) => window.motionStarts.filter((n) => n === expected).length >= min,
       [name, count],
       { timeout: 4000 },
     ).catch(async () => {
@@ -94,12 +94,23 @@ async function run(reducedMotion) {
       assert.equal(await portrait.count(), 1);
       const names = await portrait.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
       if (reduced) assert.deepEqual(names, []);
-      else assert.ok(names.some(name => name.endsWith(current === "light" ? "zhou-bob" : "zhou-swim")));
-      if (reduced) {
-        assert.ok(!names.some(name => name.endsWith("zhou-look")), "reduced motion should suppress companion gaze");
-      } else if (await portrait.getAttribute("data-size") !== "sm") {
-        await checkAnimation("zhou-look");
+      else {
+        assert.ok(names.some(name => name.endsWith(current === "light" ? "zhou-bob" : "zhou-swim")));
+        // Check each visible portrait, not a start event left by the previous theme.
+        const gaze = names.find(name => name.endsWith("zhou-look"));
+        assert.ok(gaze);
+        await checkAnimation(gaze);
       }
+      const box = await companion.boundingBox();
+      const faceX = () => portrait.evaluate(svg => {
+        const face = svg.querySelector("ellipse[class]").parentElement.parentElement;
+        return new DOMMatrix(getComputedStyle(face).transform).m41;
+      });
+      await page.mouse.move(box.x + box.width * .8, box.y + box.height / 2);
+      if (reduced) assert.equal(await faceX(), 0);
+      else assert.ok(await faceX() > 0, "idle gaze must not override pointer tracking");
+      await page.mouse.move(3, 3);
+      assert.equal(await faceX(), 0, "gaze returns to centre after the pointer leaves");
       await page.getByRole("button", { name: "切换深浅色主题" }).click();
       assert.notEqual(await page.locator("html").getAttribute("data-theme"), current);
     }
@@ -189,6 +200,9 @@ async function run(reducedMotion) {
     assert.equal(await companion.count(), 1);
     assert.equal(await page.locator('[data-companion-slot="mobile"] button').count(), 0);
     await checkAnimation("lexi-card-in");
+    const hasGaze = () => companion.locator("svg:visible").evaluate(svg =>
+      svg.getAnimations({ subtree: true }).some(a => a.animationName?.endsWith("zhou-look")));
+    assert.equal(await hasGaze(), false, "the study toolbar should stay still");
     const focusMode = page.getByRole("button", { name: "切换专注模式" });
     await focusMode.tap();
     await studySlot.locator('[data-mood="focus"]').waitFor();
@@ -225,6 +239,7 @@ async function run(reducedMotion) {
     await page.getByRole("navigation", { name: "移动端导航" }).getByRole("link", { name: "工具" }).tap();
     await page.waitForURL("**/tools");
     await page.locator('[data-companion-slot="mobile"] button').waitFor();
+    assert.equal(await hasGaze(), false, "the navigation icon should stay still");
     assert.equal(await companion.count(), 1);
     await page.getByRole("main").getByRole("link").first().waitFor();
     await checkAnimation("lexi-fade-up");

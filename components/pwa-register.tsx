@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAccountSync } from "@/lib/account-sync";
 import { dismissInstallBanner, isInstallDismissed, shouldShowInstallBanner } from "@/lib/install-banner";
@@ -10,6 +11,15 @@ import styles from "./pwa-register.module.css";
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 export function PwaRegister() {
+  return (
+    <Suspense fallback={null}>
+      <PwaRegisterInner />
+    </Suspense>
+  );
+}
+
+function PwaRegisterInner() {
+  const pathname = usePathname();
   const sync = useAccountSync();
   const storageWarning = useStorageWarning();
   const registration = useRef<ServiceWorkerRegistration | null>(null);
@@ -179,7 +189,10 @@ export function PwaRegister() {
   }
 
   const update = waiting || activated;
-  const showInstall = shouldShowInstallBanner({
+  // Keep the browser's prompt for later without moving an active question
+  // or competing with a storage/sync warning. Network and update notices stay visible.
+  const studying = pathname === "/study" || pathname.startsWith("/study/");
+  const showInstall = !studying && !storageWarning && !sync.message && shouldShowInstallBanner({
     hasPrompt: Boolean(install),
     dismissed,
     update,

@@ -80,6 +80,13 @@ async function guestRound(page) {
       await choices.filter({ hasText: "社会运动" }).tap();
       await card.locator(".feedback-good").waitFor();
     } else if (i === 2) {
+      await page.setViewportSize({ width: 740, height: 270 });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const navBox = await page.locator(".mobile-nav").boundingBox();
+      const quickBox = await button("太简单").boundingBox();
+      assert.ok(navBox && quickBox && quickBox.y + quickBox.height <= navBox.y + 1, "Quick ratings must stay above bottom nav at 740x270 landscape");
+      await button("太简单").tap({ trial: true });
+      await page.setViewportSize({ width: 360, height: 710 });
       await choices.filter({ hasText: "一阵，一股" }).tap();
       await card.locator(".feedback-good").waitFor();
     } else {

@@ -517,6 +517,7 @@ button[aria-expanded="true"] .avatar,
 .popover[data-compact] {
   --chat-bottom: max(6px, env(safe-area-inset-bottom));
   bottom: calc(var(--chat-bottom) + var(--chat-lift, 0px));
+  height: var(--chat-height);
   max-height: calc(var(--chat-height) - var(--chat-bottom) - max(6px, env(safe-area-inset-top)));
 }
 
@@ -591,12 +592,19 @@ button[aria-expanded="true"] .avatar,
 .popover .welcome > span:last-child { font-size: 14px; }
 .popover .chips {
   display: flex;
+  gap: 4px;
   overflow-x: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 8px 14px;
+  padding: 8px 12px;
 }
 .popover .chip { flex: none; border-radius: 30px; background: transparent; padding: 6px 12px; font-size: 14px; }
+.popover .chips .chip:not(:only-child) {
+  flex: 1 0 auto;
+  min-width: 44px;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
 .popover .messages { min-height: 0; padding: 12px 18px; max-height: none; }
 .popover .msgText { font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
 .popover .assistantBubble { padding-inline: 0; border: 0; color: var(--ink); background: transparent; }
