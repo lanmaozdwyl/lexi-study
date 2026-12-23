@@ -1,0 +1,128 @@
+[
+  {
+    "word": "bear", "form": "borne", "labels": ["过去分词"],
+    "meaning": "承担，承受，携带", "definition": "to carry or take responsibility for something",
+    "phrases": ["bear the cost", "bear the weight"],
+    "examples": [
+      { "en": "The cost was borne by the organisers.", "zh": "费用由主办方承担。" },
+      { "en": "These seeds are borne on the wind.", "zh": "这些种子随风传播。" }
+    ]
+  },
+  {
+    "word": "learn", "form": "learnt", "labels": ["过去式", "过去分词"],
+    "meaning": "学习，学会，得知", "definition": "to gain knowledge or find out about something",
+    "phrases": ["learn from experience", "learn to swim"],
+    "examples": [
+      { "en": "I learnt to swim in this pool.", "zh": "我在这个泳池里学会了游泳。" },
+      { "en": "We have learnt a lot from your questions.", "zh": "我们从你们的问题中学到了很多。" }
+    ]
+  },
+  {
+    "word": "dream", "form": "dreamt", "labels": ["过去式", "过去分词"],
+    "meaning": "做梦，梦见，梦想", "definition": "to see things in your sleep or imagine something you hope for",
+    "phrases": ["dream about flying", "dream of travelling"],
+    "examples": [
+      { "en": "I dreamt that the garden was full of snow.", "zh": "我梦见花园里积满了雪。" },
+      { "en": "She has always dreamt of running a bakery.", "zh": "她一直梦想着经营一家面包店。" }
+    ]
+  },
+  {
+    "word": "get", "form": "gotten", "labels": ["过去分词"],
+    "meaning": "得到，变得（常见于美式英语）", "definition": "to receive something or come to be in a different state",
+    "phrases": ["get better", "get a reply"],
+    "examples": [
+      { "en": "The weather has gotten much warmer.", "zh": "天气已经暖和多了。" },
+      { "en": "Have you gotten a reply from the school yet?", "zh": "你收到学校的回复了吗？" }
+    ]
+  },
+  {
+    "word": "lie", "form": "lied", "labels": ["过去式", "过去分词"],
+    "meaning": "说谎，撒谎", "definition": "to say something you know is untrue",
+    "phrases": ["lie to someone", "lie about something"],
+    "examples": [
+      { "en": "He lied about how he broke the vase.", "zh": "他说起自己怎么打碎花瓶时撒了谎。" },
+      { "en": "She has never lied to her sister.", "zh": "她从未对妹妹撒过谎。" }
+    ]
+  },
+  {
+    "word": "shine", "form": "shined", "labels": ["过去式", "过去分词"],
+    "meaning": "擦亮，照射，发光", "definition": "to polish something or give out or direct light",
+    "phrases": ["shine your shoes", "shine a light"],
+    "examples": [
+      { "en": "She shined her boots before the parade.", "zh": "她在游行前擦亮了靴子。" },
+      { "en": "I shined a torch under the sofa.", "zh": "我用手电筒照了照沙发底下。" }
+    ]
+  },
+  {
+    "word": "hang", "form": "hanged", "labels": ["过去式", "过去分词"],
+    "meaning": "处以绞刑", "definition": "to execute someone by hanging",
+    "phrases": ["hang a prisoner"],
+    "examples": [
+      { "en": "The history book explains why the rebels were hanged.", "zh": "历史书讲述了起义者被处以绞刑的原因。" },
+      { "en": "In the play, the king pardons a man sentenced to be hanged.", "zh": "剧中，国王赦免了一名被判绞刑的男子。" }
+    ]
+  },
+  {
+    "word": "bid", "form": "bidden", "labels": ["过去分词"],
+    "meaning": "吩咐，邀请，致意（正式或旧式用法）", "definition": "to order or invite someone to do something, or express a greeting or farewell",
+    "phrases": ["bid someone enter", "bid farewell"],
+    "examples": [
+      { "en": "The messenger did as he was bidden.", "zh": "信使照吩咐办了。" },
+      { "en": "They had already bidden farewell to their friends.", "zh": "他们已经向朋友们道过别了。" }
+    ]
+  },
+  {
+    "word": "bid", "form": "bade", "labels": ["过去式"],
+    "meaning": "吩咐，致意（正式或旧式用法）", "definition": "to tell someone to do something or express a greeting or farewell",
+    "phrases": ["bid someone sit down", "bid someone farewell"],
+    "examples": [
+      { "en": "The host bade us take our seats.", "zh": "主人请我们入座。" },
+      { "en": "We bade our neighbours farewell at the gate.", "zh": "我们在门口向邻居们道别。" }
+    ]
+  },
+  {
+    "word": "lie", "form": "lain", "labels": ["过去分词"],
+    "meaning": "躺，平放，处于某地", "definition": "to be in a horizontal position or remain in a place",
+    "phrases": ["lie down", "lie still"],
+    "examples": [
+      { "en": "The cat had lain in the sun all afternoon.", "zh": "那只猫在阳光下躺了一下午。" },
+      { "en": "The keys have lain on that shelf for weeks.", "zh": "那些钥匙搁在那个架子上好几个星期了。" }
+    ]
+  },
+  {
+    "word": "shine", "form": "shone", "labels": ["过去式", "过去分词"],
+    "meaning": "发光，照耀，表现出色", "definition": "to give out light or do especially well",
+    "phrases": ["shine brightly", "shine on stage"],
+    "examples": [
+      { "en": "Moonlight shone through a gap in the curtains.", "zh": "月光透过窗帘的缝隙照了进来。" },
+      { "en": "Our goalkeeper has really shone this season.", "zh": "我们的守门员本赛季表现格外出色。" }
+    ]
+  },
+  {
+    "word": "shine", "form": "shines", "labels": ["第三人称单数"],
+    "meaning": "发光，照耀，表现出色", "definition": "to give out light or do especially well",
+    "phrases": ["shine through a window", "shine in a competition"],
+    "examples": [
+      { "en": "The sun shines directly into our kitchen in the morning.", "zh": "早晨阳光直接照进我们家的厨房。" },
+      { "en": "She shines whenever she plays the violin.", "zh": "她每次拉小提琴都表现得很出色。" }
+    ]
+  },
+  {
+    "word": "dream", "form": "dreamed", "labels": ["过去分词", "过去式"],
+    "meaning": "做梦，梦见，梦想", "definition": "to see things in your sleep or imagine something you hope for",
+    "phrases": ["dream about a place", "dream of travelling"],
+    "examples": [
+      { "en": "Last night I dreamed that my bicycle could fly.", "zh": "昨晚我梦见自己的自行车能飞。" },
+      { "en": "He has dreamed of becoming a pilot since childhood.", "zh": "他从小就梦想着当飞行员。" }
+    ]
+  },
+  {
+    "word": "found", "form": "founds", "labels": ["第三人称单数"],
+    "meaning": "创立，建立", "definition": "to start an organisation or institution",
+    "phrases": ["found a school", "found a company"],
+    "examples": [
+      { "en": "In the novel, a teacher founds a village school.", "zh": "小说中，一位教师创办了一所乡村学校。" },
+      { "en": "Each team founds a small company in the simulation.", "zh": "在模拟活动中，每个团队都创办一家小公司。" }
+    ]
+  }
+]

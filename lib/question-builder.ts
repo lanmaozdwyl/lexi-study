@@ -7,6 +7,7 @@ import {
 import type { WordItem } from "./study-data.ts";
 import { caseExample, displayHeadword, displayPhonetic, learnerGuide, officialPos, posLabel, quizGloss } from "./learner-gloss.ts";
 import { contextSense, fitsStudyExample, isOriginalExample, studyExample, studyExamples } from "./context-senses.ts";
+import { withVerbForms } from "./verb-forms.ts";
 
 /** Compact row stored in /catalog/books/<bookId>.json:
  * [id, word, phonetic, pos, shortZh, contextEn, tatoebaId, unitIndex, enDef, contextZh?]
@@ -195,6 +196,7 @@ export function learnerEntry(raw: DictEntry): DictEntry {
   return {
     ...raw,
     word: displayHeadword(raw.id, raw.word),
+    forms: withVerbForms(raw.id, raw.forms),
     phonetic: displayPhonetic(raw.id, raw.phonetic),
     examples: studyExamples(raw.id, raw.examples),
     pos: guide?.pos ?? officialPos(raw.pos, raw.shortZh || raw.zh),

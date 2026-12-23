@@ -2,7 +2,8 @@ import type { CompanionContext } from "./companion-personas.ts";
 import verbSenses from "../content/companion-verb-senses.json" with { type: "json" };
 import { contextSense, fitsStudyExample, polishReadings, sameReading } from "./context-senses.ts";
 import type { DictEntry, DictExample } from "./question-builder.ts";
-import { caseExample, ledVerb } from "./learner-gloss.ts";
+import { caseExample, learnerGuide, ledVerb } from "./learner-gloss.ts";
+import { reviewedVerbForm } from "./verb-forms.ts";
 
 type Sense = {
   meaning: string;
@@ -10,6 +11,7 @@ type Sense = {
   phonetic?: string;
   phrases?: string[];
   example?: (text: string) => boolean;
+  examples?: DictExample[];
   extraExamples?: DictExample[];
 };
 
@@ -49,6 +51,8 @@ function formSense(entry: DictEntry, token: string): Sense | undefined {
   }
 
   if (!verb) return;
+  const specific = reviewedVerbForm(form);
+  if (specific && entry.id === "dict-" + specific.word) return specific;
   if (entry.id === "dict-tear") {
     return {
       meaning: "撕裂，撕破，扯开",
@@ -96,7 +100,7 @@ export function companionEntry(entry: DictEntry, token: string, context?: Compan
     if (form?.example) return form.example(en);
     return true;
   };
-  const examples = entry.examples.filter(example => matches(example.en));
+  const examples = form?.examples?.slice() ?? entry.examples.filter(example => matches(example.en));
   // Some entries (e.g. row) have only noun examples in the dictionary.
   if (!examples.length && form?.extraExamples) examples.push(...form.extraExamples);
   if (word === "tear" && form) {
@@ -109,7 +113,10 @@ export function companionEntry(entry: DictEntry, token: string, context?: Compan
     if (index > 0) examples.unshift(...examples.splice(index, 1));
     if (index < 0) examples.unshift({ en: active, ...(context?.contextZh ? { zh: context.contextZh } : {}) });
   }
-  const candidates = form?.phrases ?? entry.collocations ?? [];
+  // Raw collocations include fragments such as "drunk last". For a
+  // standalone headword prefer its reviewed phrase, if available.
+  const phrase = !active && !form && learnerGuide(entry.id)?.collocation;
+  const candidates = form?.phrases ?? (phrase ? [phrase] : entry.collocations ?? []);
   const phrases = candidates.filter(phrase => fitsStudyExample(word, phrase) &&
     (!reviewed || active?.includes(phrase) || (reviewed.pos === "noun" && phrase === "speak Polish")));
   // A reviewed fragment may be a whole clause, not a high-frequency phrase.

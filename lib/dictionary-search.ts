@@ -1,6 +1,7 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
 import { caseExample, displayHeadword, displayPhonetic, learnerGuide, guidedChineseMatches, ledVerb, polishReadings } from "./learner-gloss.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
+import { reviewedVerbForm, validForm } from "./verb-forms.ts";
 import type { WordItem } from "./study-data.ts";
 
 export type EnPrefixRow = [
@@ -23,6 +24,20 @@ export type EnShard = {
   w: EnPrefixRow[];
   x: InflectedRow[];
 };
+
+// Only an exact inflected spelling can supply a missing index row. Leave
+// prefix results, direct headwords and newer upstream mappings intact.
+function extraInflection(query: string, shard: EnShard): InflectedRow | undefined {
+  const row = reviewedVerbForm(query);
+  if (row && !shard.w.some(r => r[0].toLowerCase() === query)) {
+    return [query, row.word, "dict-" + row.word, row.labels.join(" / ")];
+  }
+}
+
+function inflectionNote([form, word, id, label]: InflectedRow) {
+  const kind = form === "drunk" && id === "dict-drink" ? "过去分词" : label;
+  return `${form} → ${displayHeadword(id, word)}（${kind}）`;
+}
 
 export type ZhRow = [
   gloss: string,
@@ -173,6 +188,10 @@ function rowToHit(
 }
 
 function withSpelling(hit: DictionaryHit, query: string): DictionaryHit {
+  if (hit.matchedForm && hit.matchedForm === cleanEnglishQuery(query)) {
+    const form = reviewedVerbForm(hit.matchedForm);
+    if (form && hit.id === "dict-" + form.word) hit = { ...hit, shortZh: form.meaning };
+  }
   if (hit.id === "dict-led" || hit.id === "dict-reading") {
     const spelling = hit.matchType === "zh"
       ? (/二极管/.test(query) ? "LED" : /雷丁/.test(query) ? "Reading" : "")
@@ -262,11 +281,17 @@ export async function searchDictionary(
         // 1. Exact & Inflected lemma table lookups
         const lemmaRefs = new Map<string, InflectedRow>();
         for (const xrow of shard.x) {
+          if (!validForm(xrow[2], xrow[0], xrow[3])) continue;
           if (xrow[0] === q) {
             lemmaRefs.set(xrow[2], xrow);
           } else if (xrow[0].startsWith(q) && q.length >= 3 && lemmaRefs.size < 4) {
             if (!lemmaRefs.has(xrow[2])) lemmaRefs.set(xrow[2], xrow);
           }
+        }
+
+        const extra = extraInflection(q, shard);
+        if (extra && ![...lemmaRefs.values()].some(ref => ref[0] === q)) {
+          lemmaRefs.set(extra[2], extra);
         }
 
         // Load cross-letter base shards if inflected word starts with different letter (e.g. went -> go)
@@ -296,7 +321,7 @@ export async function searchDictionary(
             addHit(
               rowToHit(baseRow, "lemma", score, {
                 matchedForm: ref[0],
-                lemmaNote: `${ref[0]} → ${displayHeadword(baseRow[1], baseRow[0])}（${ref[3]}）`,
+                lemmaNote: inflectionNote(ref),
               }),
             );
           }
@@ -316,12 +341,14 @@ export async function searchDictionary(
         }
 
         // 3. Morphological stem fallback if exact/prefix yielded few hits
-        if (hits.size < 3 && q.length >= 4) {
+        // A known spelling such as "lied" must not also suggest "Li"
+        // just because removing "-ed" leaves a dictionary word.
+        if (hits.size < 3 && q.length >= 4 && !reviewedVerbForm(q)) {
           const stems = englishLemmaCandidates(q);
           for (const stem of stems) {
             if (stem === q) continue;
             const row = shard.w.find((r) => r[0].toLowerCase() === stem);
-            if (row && !hits.has(row[1])) {
+            if (row && !hits.has(row[1]) && validForm(row[1], q, "词形还原")) {
               addHit(
                 rowToHit(row, "lemma", 820 + examImportance(row[4], row[5]), {
                   matchedForm: q,
@@ -394,7 +421,7 @@ export async function lookupExactToken(
   const exact = shard.w.find((r) => r[0].toLowerCase() === q);
   if (exact) return withSpelling(rowToHit(exact, "exact", 1000), token);
 
-  const inflected = shard.x.find((r) => r[0] === q);
+  const inflected = shard.x.find((r) => r[0] === q && validForm(r[2], r[0], r[3])) ?? extraInflection(q, shard);
   if (inflected) {
     const bl = inflected[1][0]?.toLowerCase();
     const targetShard = bl === first ? shard : bl && bl >= "a" && bl <= "z" ? await loader.loadEnShard(bl) : null;
@@ -402,7 +429,7 @@ export async function lookupExactToken(
     if (baseRow) {
       return withSpelling(rowToHit(baseRow, "lemma", 920, {
         matchedForm: q,
-        lemmaNote: `${q} → ${displayHeadword(baseRow[1], baseRow[0])}（${inflected[3]}）`,
+        lemmaNote: inflectionNote(inflected),
       }), token);
     }
   }
@@ -410,7 +437,7 @@ export async function lookupExactToken(
   for (const stem of englishLemmaCandidates(q)) {
     if (stem === q) continue;
     const row = shard.w.find((r) => r[0].toLowerCase() === stem);
-    if (row) {
+    if (row && validForm(row[1], q, "词形还原")) {
       return withSpelling(rowToHit(row, "lemma", 850, {
         matchedForm: q,
         lemmaNote: `${q} → ${displayHeadword(row[1], row[0])}（词形还原）`,

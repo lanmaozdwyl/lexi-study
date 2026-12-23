@@ -3,6 +3,36 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-eleventh"></a>
+### 2026-12-21 · 八册第 1,001–1,100 词、小舟第 151–165 词与独立词形
+
+从 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 干净提交 `ff50c74` 继续。默认前 1,100 词去重为 5,222 个，缺 317 个本句义、102 个首选译文，17 句未通过听写，`cup` 需修正挖空。题卡与查词分别有 271 个、279 个旧式音标。分三份独立编辑稿处理前 160 个词、小舟新增 101 组提示与 4 条第二例，以及 44 个常见词形的 132 条次例。集成端负责其余 157 个词、旧题复核、读音和查词联动、验收和本地保存。基线与检查记录放在本机忽略目录 `data/m21-eleventh/`。前端设计与实际学习数据保持原状。
+
+#### 三路集成结果
+
+1. **词书与听写**　八册第 1,001–1,100 词共有 800 个位置，跨册去重为 769 个词条，其中 341 个首次进入前 1,100 词。补全了 317 个本句义和 102 个首选译文，修复 17 个无法听写的首句和 `cup` 的挖空问题。317 条中保留 137 条英文，重写 180 条。八册前 1,100 词的 8,800 个题位都有本句义、英文解释、译文、音标、上下文线索和可还原的单一填空。合并后为 5,222 个不同词条、4,776 个不同听写句。
+2. **本地小舟**　新增 101 组提示，沿用 57 条题面，重写 44 条题面。新题各配两条例句，另为 `commission`、`logic`、`grace`、`echo` 补齐第二例，共增加 206 条。默认前 165 词跨册去重 1,201 词，另有 20 个进阶用法，合计 1,221 组提示、2,228 条补例。拦截全部网络请求后实测 1,320 个题位、5,040 次问答，网络请求为零。第 31–165 词的 1,080 个位置都验证了第二次追问，最后请求翻译仍回到原题。
+3. **独立词形与读音**　原定的 44 个词形和复查时发现的 14 个关联词形合计 58 个，其中 49 个在词书内，9 个只在总词典中。每个词形有 4 个可练习的语境，232 句均可单独填空、听写和向小舟提问。次例句中保留 84 条英文，改写 90 条。将 `got` 和 `married` 共用的句子拆开，避免合并听写时少练一个词。核对前 1,100 词时，题卡和查词的旧式音标标记均归零。查词、题卡和小舟的读音逐条比对通过。
+
+#### 查词与发音复核
+
+- 补录 8 个缺失的变形映射，连同原索引中已有但容易误解的 6 个变形，共为 14 个变形配置 28 条专用双语例句。直接词头和上游已有映射优先。输入 `borne` 可找到 `bear`，`lain` 与 `lied` 分开解释，`founds` 只举创办学校和公司的例子。校正 `drunk` 的过去分词标记，排除 `borning` 等错误关联。对照 Cambridge 的 [borne](https://dictionary.cambridge.org/dictionary/english/borne)、[lay 与 lie](https://dictionary.cambridge.org/grammar/british-grammar/lay-or-lie)、[found](https://dictionary.cambridge.org/dictionary/english/found)、[drunk](https://dictionary.cambridge.org/dictionary/english/drunk) 与 [bared](https://dictionary.cambridge.org/dictionary/english/bared)。
+- 另有 105 个原形按词性筛选例句，其中本轮新增 7 个。核对 232 个非歧义变形，128 个回到原形，104 个优先显示独立词条。另有 92 个兼作复数等形式的结果未计入单义核对。上述统计按词形记录计数。
+- 英式读音参考 Cambridge 的 [learned](https://dictionary.cambridge.org/pronunciation/english/learned)、[composite](https://dictionary.cambridge.org/pronunciation/english/composite)、[apparatus](https://dictionary.cambridge.org/pronunciation/english/apparatus)、[promulgate](https://dictionary.cambridge.org/pronunciation/english/promulgate) 和 [goodwill](https://dictionary.cambridge.org/pronunciation/english/goodwill)。本机用 Daniel 和 Samantha 分别试听 `learned` 和 `learnèd`。只有选中 /ˈlɜːnɪd/ 且使用这两个匹配地区的本机声音时，单词朗读才使用后者。原拼写、整句朗读、听写答案和在线发音请求保持原文。
+
+#### 数据完整性
+
+- `scripts/audit-context-senses.mts --pending` 检查 38,846 个词书位置、110 个仅词典可查的词条及各册前 1,100 题，保留前千词单独统计。14,936 个词书词条中，9,841 个已有首选译文，7,112 个已有本句标注。总词典有 327 个词条支持次例练习，共 960 条。核对 28,032 个默认学习位置及 14,936 个词条的答案索引，没有移位或丢失。
+- 将 592 条新增或改写的英文按听写规则归一化，与 43,823 个原始词条中的 100,331 条例句、旧素材及同批新句比对，未发现重复。审校层保留原始词条编号和原文校验，不改底层词库。ESLint 排除 Git 已忽略的 `data/`，避免把私有数据库、备份和临时验收脚本当作项目源码。
+- 后续可优先处理各册第 1,101–1,200 词。新增覆盖的 405 个不同词条中有 367 个缺本句义，147 个缺首选译文，19 句需要修订后才能听写，`kilo` 与 `minute` 的填空待修。小舟第 166–180 词还需 97 组提示，`system`、`novel`、`stripe` 待加第二例。全库仍有 5,095 个词条缺首选译文，姓氏 `Cance` 的读音待核。
+
+#### 本地验收与接续复核 · 2026-12-22
+
+- 12 月 21 日在独立测试目录完成最终验收。`npm test` 通过 503 项，无失败、取消或跳过。TypeScript、`npm run lint -- --max-warnings=0`、Next 生产构建（55 页）、Pages 本地预览构建（45 页）、临时 API、模拟 AI、Pages Worker 和本地 PostgreSQL 检查均通过。
+- Chrome 回归通过 Next 19 组、Pages 14 组，范围同[第八轮](#m21-eighth)。两端均从 `slice` 的题前提示走到答题后两次举例，最后回到黄瓜原句的译文。另测 `borne`、`founds` 查词和 `provided`、`drunk`、`bear`、`cup` 切换例句。`learned` 的浏览器用例核对传给语音引擎的单词和整句，实际读音另用本机语音样本试听。
+- 12 月 22 日核对末尾的输入和朗读日志，确认临时服务已停止。工作区和暂存区的 24 个非文档变更逐一匹配 `data/m21-eleventh/checks/verified-sha256.json`。本工作树复验的 57 项专项测试、TypeScript 和 ESLint 均通过。38,846 个词书位置的语境审计输出与已保存的报告一致。再核对全部默认题序和正确选项位置，未见变化。阻断网络后复验 5,040 次小舟回答，网络请求为零。
+- 验收使用临时数据和模拟 AI，未调用真实模型，未操作或备份真实学习数据。手机真机、其他语音引擎和专业语言审校待验证。本轮只保存本地版本。
+
 <a id="m21-tenth"></a>
 ### 2026-12-21 · 八册第 901–1,000 词、小舟第 136–150 词及读音和词形
 
