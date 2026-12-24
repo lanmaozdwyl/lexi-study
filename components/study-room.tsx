@@ -15,7 +15,9 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, M
 import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer, type ConsolidationPlan } from "@/lib/study-round";
 import { wordCollocations } from "@/lib/collocations";
 import { otherCommonSenses } from "@/lib/polysemy";
-import { PolysemyAndAiSection, StudyTrackSwitch, useStudyTrack } from "./study-ai-step";
+import { saveStudyTrack } from "@/lib/study-ai-lesson";
+import { AiCourseRoom } from "./ai-course-room";
+import { StudyTrackSwitch, useStudyTrack } from "./study-ai-step";
 import {
   buildConsolidationWord,
   consolidationMaxStage,
@@ -332,6 +334,12 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
     current: mode,
   });
   const params = useSearchParams();
+  const trackParam = params.get("track");
+  useEffect(() => {
+    if (trackParam === "ai" || trackParam === "normal") {
+      saveStudyTrack(trackParam);
+    }
+  }, [trackParam]);
   const form = params.get("form");
   const example = params.get("example");
   const selection = useDictEntry((form || example) ? initialWordId : undefined);
@@ -646,6 +654,7 @@ function StudySession({
     : null;
 
   useEffect(() => {
+    if (studyTrack === "ai") return;
     if (!word || finished) {
       clearCompanionContext();
       return;
@@ -665,7 +674,7 @@ function StudySession({
       bookName: book?.name,
       routeLabel: "背词页",
     });
-  }, [word, activeWord, finished, resolved, showWord, exerciseMode, activeContext, activeContextZh, exampleSense, examplePhonetic, book?.name]);
+  }, [studyTrack, word, activeWord, finished, resolved, showWord, exerciseMode, activeContext, activeContextZh, exampleSense, examplePhonetic, book?.name]);
 
   useEffect(() => () => clearCompanionContext(), []);
 
@@ -715,11 +724,12 @@ function StudySession({
   const staleDifference = Boolean(difference && word && !finished && !resolved && !awaitingCorrection && !isRetryCard &&
     !difference.items.some(item => item.id === word.id));
   useEffect(() => {
+    if (studyTrack === "ai") return;
     if (!word || finished || resolved) return;
     if (exerciseMode === "zh-to-en") return;
     if (!autoSpeak && exerciseMode !== "listen") return;
     playActiveWord(accent, audioSource);
-  }, [word, autoSpeak, exerciseMode, accent, audioSource, finished, resolved, playActiveWord]);
+  }, [studyTrack, word, autoSpeak, exerciseMode, accent, audioSource, finished, resolved, playActiveWord]);
 
   const speakCue = useCallback(() => {
     if (!spokenText) return;
@@ -895,6 +905,7 @@ function StudySession({
   };
 
   useEffect(() => {
+    if (studyTrack === "ai") return;
     function handleKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (
@@ -996,7 +1007,7 @@ function StudySession({
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [choose, next, speakCue, playActiveWord, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
+  }, [studyTrack, choose, next, speakCue, playActiveWord, resolved, finished, word, accent, audioSource, exerciseMode, englishOptions]);
 
   if (difference && (staleDifference || !queue.length)) {
     const capped = difference.remaining > 0 && !difference.items.length;
@@ -1072,6 +1083,24 @@ function StudySession({
           </div>
         </section>
       </div>
+    );
+  }
+
+  if (studyTrack === "ai") {
+    const aiWords = queue.filter((q) => !q.consolidationStage).map((q) => q.word);
+    return (
+      <AiCourseRoom
+        words={aiWords.length ? aiWords : [queue[0].word]}
+        backHref={difference ? comparisonHref(difference.pair) : "/app"}
+        backLabel={difference ? "返回词书对比" : "退出"}
+        onSpeakText={(text) => {
+          if (text.includes(" ") && text.split(/\s+/).length >= 4) {
+            playStudySentence(text, accent);
+          } else {
+            playStudyWord(text, accent, audioSource);
+          }
+        }}
+      />
     );
   }
 
@@ -1320,7 +1349,7 @@ function StudySession({
           </header>
           <section>
             <h3>学习轨道（对标词灵双模式）</h3>
-            <p>普通模式侧重离线卡片与多阶巩固；AI 小课在认词后展开多义词与中译英/造句输出批改。</p>
+            <p>普通模式侧重离线卡片与多阶巩固；AI 小课进入独立单焦点多关课堂（语境英译中 + 情景对话回应 + 逐词补全英文 + 独立档案与错题本）。</p>
             <StudyTrackSwitch />
           </section>
           <section>
@@ -1757,25 +1786,6 @@ function StudySession({
                   )}
                 </div>
               </div>
-            )}
-
-            {!isConsolidationCard && (
-              <PolysemyAndAiSection
-                key={cardKey}
-                word={word}
-                track={studyTrack}
-                otherSenses={otherSenses}
-                dictExamples={dictState.entry?.examples}
-                dictCollocations={dictState.entry?.collocations}
-                knownForms={dictState.entry?.forms ?? word.forms}
-                onSpeakText={(text) => {
-                  if (text.includes(" ") && text.split(/\s+/).length >= 4) {
-                    playStudySentence(text, accent);
-                  } else {
-                    playStudyWord(text, accent, audioSource);
-                  }
-                }}
-              />
             )}
 
             <details

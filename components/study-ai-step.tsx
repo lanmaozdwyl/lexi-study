@@ -365,7 +365,7 @@ export function PolysemyAndAiSection({
   );
 }
 
-function InlineByokModal({
+export function InlineByokModal({
   initial,
   onClose,
 }: {

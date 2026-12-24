@@ -1,0 +1,762 @@
+{
+  "dict-patch": {
+    "briefMeaning": "补丁；小块土地；临时拼凑；修补",
+    "enToZh": {
+      "sentence": "At midnight, the team patched together a temporary schedule for the delayed flights.",
+      "referenceZh": "午夜时分，团队为延误的航班临时拼凑了一份时间表。",
+      "keyTerms": ["拼凑", "临时拼", "凑出", "拼出", "时间表", "时刻表", "日程"],
+      "knowledgePoint": "patched together 表示在时间紧迫时把零散部分临时组合起来，不是修理也不是推迟。",
+      "missHint": "注意 patched together 指『临时拼凑、勉强拼出』，temporary schedule 指『临时时间表』。"
+    },
+    "dialogue": {
+      "speaker": "露营同伴",
+      "speakerLine": "A sharp branch tore a hole in my tent wall. Can you help me fix it?",
+      "intentZh": "你想提出用备用布料修补，应如何回应对方？",
+      "knowledgePoint": "patch 作动词可接 hole，并可与 with 短语连用说明使用的修补材料；这是具体修理语境。",
+      "options": [
+        {
+          "text": "Let's patch it with spare fabric.",
+          "correct": true,
+          "feedback": "地道准确！patch ... with ... 是表示『用某材料修补』的高频搭配。"
+        },
+        {
+          "text": "Let's enlarge the hole with spare fabric.",
+          "correct": false,
+          "feedback": "enlarge 意思是『扩大』，把洞扩大和修补帐篷的意思相反。"
+        },
+        {
+          "text": "Let's count the spare fabric first.",
+          "correct": false,
+          "feedback": "只说先数一数布料，没有提出用 patch 修补的方案。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她正在给裤子缝补丁。",
+      "targetEn": "She is patching a hole in her pants.",
+      "knowledgePoint": "patch 作动词可直接表示『给……打补丁、修补』，常说 patch a hole in ...。"
+    }
+  },
+  "dict-pupil": {
+    "briefMeaning": "小学生，学生；瞳孔",
+    "enToZh": {
+      "sentence": "The doctor shone a small torch to check his dilated pupils.",
+      "referenceZh": "医生用小手电筒照了照，检查他放大的瞳孔。",
+      "keyTerms": ["瞳孔", "医生", "检查", "手电"],
+      "knowledgePoint": "pupil 除了常见义『小学生』，在医学与日常语境中常指『瞳孔』，常见搭配 dilated pupils（放大的瞳孔）。",
+      "missHint": "这里不是『小学生』，在医生拿手电筒检查的语境里，pupils 指眼睛里的『瞳孔』。"
+    },
+    "dialogue": {
+      "speaker": "班主任",
+      "speakerLine": "How many new pupils joined your class this term?",
+      "intentZh": "你想自然回答有五名新小学生加入、大家相处得很好，应如何回应？",
+      "knowledgePoint": "在英式校园语境中，pupil 多指中小学生（尤其是小学生），常与 primary school pupil 搭配。",
+      "options": [
+        {
+          "text": "Five new pupils joined, and they get along well.",
+          "correct": true,
+          "feedback": "自然贴切！用 new pupils 回应校园场景非常地道。"
+        },
+        {
+          "text": "Five bright pupils shone in the dark room.",
+          "correct": false,
+          "feedback": "这句把话题歪到了『瞳孔在黑暗中发亮』，不符合班主任问新同学的语境。"
+        },
+        {
+          "text": "My pupils are still very tired after the exam.",
+          "correct": false,
+          "feedback": "没有回答新加入了多少名学生，答非所问。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "班里的每个小学生都种了一棵树。",
+      "targetEn": "Every pupil in the class planted a tree.",
+      "knowledgePoint": "every pupil 作主语时谓语用单数；表达『班里的每个学生』常用 every pupil in the class。"
+    }
+  },
+  "dict-tell": {
+    "briefMeaning": "告诉，讲述；分辨，辨别",
+    "enToZh": {
+      "sentence": "Can you tell natural silk from artificial fibre by touch?",
+      "referenceZh": "你能凭触感分辨出天然丝绸和人造纤维吗？",
+      "keyTerms": ["分辨", "辨别", "区分", "看出", "丝绸"],
+      "knowledgePoint": "tell 除了『告诉、讲述』，搭配 tell A from B 或 tell ... apart 时表示『分辨、辨别』。",
+      "missHint": "句中是固定结构 tell A from B，意思是『分辨 A 和 B』，不要直译成『告诉』。"
+    },
+    "dialogue": {
+      "speaker": "同学",
+      "speakerLine": "These twin sisters look completely identical to me.",
+      "intentZh": "你想说『我只能通过笑声分辨她们俩』，应如何自然回应？",
+      "knowledgePoint": "tell them apart 是『分辨出两个人/物』的极高频口语搭配。",
+      "options": [
+        {
+          "text": "I can only tell them apart by their laugh.",
+          "correct": true,
+          "feedback": "地道！tell them apart 表示『把他们区分开』，是熟词生义的经典用法。"
+        },
+        {
+          "text": "I can only tell them a story about their laugh.",
+          "correct": false,
+          "feedback": "tell them a story 是『给他们讲故事』，没有回应如何区分双胞胎。"
+        },
+        {
+          "text": "I will tell them to stay apart from each other.",
+          "correct": false,
+          "feedback": "tell sb to do sth 是『叫某人做某事』，这里变成了『叫她们分开站』。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我分辨不出这对双胞胎。",
+      "targetEn": "I cannot tell the twins apart.",
+      "knowledgePoint": "表示『分不清两个很像的人或物』，用 cannot tell ... apart。"
+    }
+  },
+  "dict-grave": {
+    "briefMeaning": "坟墓；严肃的，严重的",
+    "enToZh": {
+      "sentence": "The doctor wore a grave expression when she entered the ward.",
+      "referenceZh": "医生走进病房时神情非常严肃。",
+      "keyTerms": ["严肃", "凝重", "严峻", "医生", "神情", "表情"],
+      "knowledgePoint": "grave 作形容词表示『严肃的、严重的』，常修饰 expression, warning, concern, matter 等词。",
+      "missHint": "这里的 grave 是形容词修饰 expression（神情），意思是『严肃的、凝重的』，不是名词『坟墓』。"
+    },
+    "dialogue": {
+      "speaker": "项目负责人",
+      "speakerLine": "Is this security bug minor, or should we stop the release tonight?",
+      "intentZh": "你想强调这是一个非常严重的问题，必须先修复再发布，应如何回应？",
+      "knowledgePoint": "a grave problem / grave mistake 是正式书面和职场中强调『严重后果』的高频表达。",
+      "options": [
+        {
+          "text": "It is a grave problem, so we must fix it first.",
+          "correct": true,
+          "feedback": "准确有力！a grave problem 恰当传达了事态的严重性。"
+        },
+        {
+          "text": "We found an old grave near the office building.",
+          "correct": false,
+          "feedback": "这里用了名词义『坟墓』，和软件安全漏洞的讨论完全无关。"
+        },
+        {
+          "text": "The bug looks quite cheerful and harmless to me.",
+          "correct": false,
+          "feedback": "语气和你要表达的『问题严重』正好相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他们犯了一个非常严重的错误。",
+      "targetEn": "They made a grave mistake.",
+      "knowledgePoint": "表达『犯下严重错误』可直接说 make a grave mistake。"
+    }
+  },
+  "dict-address": {
+    "briefMeaning": "地址；着手处理，应对；向……发表演说",
+    "enToZh": {
+      "sentence": "We must address the root cause of the delay before Friday.",
+      "referenceZh": "我们必须在周五之前解决延误的根本原因。",
+      "keyTerms": ["解决", "处理", "应对", "根本原因", "延误"],
+      "knowledgePoint": "address 作动词高频表示『着手处理、解决（问题/担忧）』，常搭配 address an issue / concern / problem。",
+      "missHint": "address 在这里作动词，后接 the root cause，意思是『处理、解决』，不是名词『地址』。"
+    },
+    "dialogue": {
+      "speaker": "客户经理",
+      "speakerLine": "Several users complained about slow loading on mobile phones.",
+      "intentZh": "你想回应『团队今天就会立刻着手处理这个问题』，应如何表达？",
+      "knowledgePoint": "address the issue immediately 是职场沟通中极其自然的承诺用语。",
+      "options": [
+        {
+          "text": "Our team will address this issue right away.",
+          "correct": true,
+          "feedback": "非常地道！address an issue 是职场与外刊的超高频动词搭配。"
+        },
+        {
+          "text": "Please send me your home address right away.",
+          "correct": false,
+          "feedback": "把 address 当成『家庭住址』来用，偏离了排查加载慢的话题。"
+        },
+        {
+          "text": "Let's ignore the complaints until next month.",
+          "correct": false,
+          "feedback": "意思和你要表达的『立刻着手处理』相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们需要马上处理这个问题。",
+      "targetEn": "We need to address this problem immediately.",
+      "knowledgePoint": "动词 address 后直接接宾语（problem / issue），不需要加介词。"
+    }
+  },
+  "dict-minute": {
+    "briefMeaning": "分钟；极微小的；会议纪要",
+    "enToZh": {
+      "sentence": "Scientists examined the minute details on the ancient coin.",
+      "referenceZh": "科学家们仔细检查了这枚古币上极微小的细节。",
+      "keyTerms": ["微小", "细微", "极小", "细节", "古币"],
+      "knowledgePoint": "minute 作形容词读作 /maɪˈnjuːt/，表示『极微小的、细微的』，常修饰 detail, particle, difference。",
+      "missHint": "这里 minute 修饰 details，读 /maɪˈnjuːt/，意思是『极微小的、细致的』，不是『分钟』。"
+    },
+    "dialogue": {
+      "speaker": "同事",
+      "speakerLine": "Do we have a written record of what everyone agreed on in the meeting?",
+      "intentZh": "你想说『我一会儿就把会议纪要发给大家』，应如何自然回应？",
+      "knowledgePoint": "minutes（复数形式）在职场中常指『会议纪要』，如 take the minutes / send out the minutes。",
+      "options": [
+        {
+          "text": "Yes, I will send out the meeting minutes soon.",
+          "correct": true,
+          "feedback": "漂亮！meeting minutes 是职场必备的熟词生义表达。"
+        },
+        {
+          "text": "Yes, the meeting lasted only sixty seconds.",
+          "correct": false,
+          "feedback": "这里误把『会议纪要』理解成了『一分钟』。"
+        },
+        {
+          "text": "No, the details were too tiny to hear clearly.",
+          "correct": false,
+          "feedback": "没有回答是否有会议书面记录。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她记录了会议纪要。",
+      "targetEn": "She took the minutes of the meeting.",
+      "knowledgePoint": "『记会议纪要』固定搭配是 take the minutes (of the meeting)。"
+    }
+  },
+  "dict-present": {
+    "briefMeaning": "礼物；现在的，在场的；呈现，展示",
+    "enToZh": {
+      "sentence": "She will present our research findings at the summit tomorrow.",
+      "referenceZh": "她明天将在峰会上展示我们的研究成果。",
+      "keyTerms": ["展示", "呈现", "汇报", "介绍", "研究成果"],
+      "knowledgePoint": "present 作动词重音在后 /prɪˈzent/，表示『展示、汇报、呈现』，常搭配 present findings / a report。",
+      "missHint": "present 这里是动词（读 /prɪˈzent/），意为『展示、汇报、呈现』，不是『礼物』或『现在』。"
+    },
+    "dialogue": {
+      "speaker": "导师",
+      "speakerLine": "Were all the lab members at yesterday's safety briefing?",
+      "intentZh": "你想回复『除了生病的李明，所有人都在场』，应如何自然表达？",
+      "knowledgePoint": "present 作形容词表示『在场的、出席的』，常用于 be present at ... 结构。",
+      "options": [
+        {
+          "text": "Everyone was present except Li Ming, who was ill.",
+          "correct": true,
+          "feedback": "准确自然！be present 表示『出席、在场』，反义词是 absent。"
+        },
+        {
+          "text": "Everyone brought a birthday present for Li Ming.",
+          "correct": false,
+          "feedback": "把 present 用成了名词『礼物』，与安全简报的出勤无关。"
+        },
+        {
+          "text": "Nobody remembers the past safety briefing at all.",
+          "correct": false,
+          "feedback": "没有回答是否所有成员都出席了。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她在会议上展示了这份报告。",
+      "targetEn": "She presented the report at the meeting.",
+      "knowledgePoint": "present a report 表示『作报告、展示报告』，动词过去式为 presented。"
+    }
+  },
+  "dict-movement": {
+    "briefMeaning": "运动，活动；移动，动作；乐章",
+    "enToZh": {
+      "sentence": "The youth movement called for cleaner air and greener cities.",
+      "referenceZh": "这场青年运动呼吁更洁净的空气和更绿色的城市。",
+      "keyTerms": ["运动", "社会运动", "青年", "呼吁", "空气"],
+      "knowledgePoint": "movement 除指身体的『移动』外，常指有共同目标的『社会运动、思想潮流』，如 student movement / green movement。",
+      "missHint": "这里的 youth movement 指『青年社会运动』，不是单纯的物理『移动』。"
+    },
+    "dialogue": {
+      "speaker": "摄影师",
+      "speakerLine": "Why did the night photo turn out slightly blurred?",
+      "intentZh": "你想解释『长曝光期间有一点细微晃动』，应如何回应？",
+      "knowledgePoint": "slight movement / sudden movement 指物理上的『细微移动、突然动作』。",
+      "options": [
+        {
+          "text": "There was a slight movement while the shutter was open.",
+          "correct": true,
+          "feedback": "精准地道！slight movement 恰当描述了拍摄时的轻微移动。"
+        },
+        {
+          "text": "The camera joined a famous student movement last night.",
+          "correct": false,
+          "feedback": "把『社会运动』误用在了相机抖动的语境中。"
+        },
+        {
+          "text": "The lens was completely still during the whole shot.",
+          "correct": false,
+          "feedback": "意思与『因轻微晃动导致模糊』相矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "任何细微的移动都会惊走那只鸟。",
+      "targetEn": "Any slight movement will scare the bird away.",
+      "knowledgePoint": "slight movement 是『细微的移动』的常用搭配。"
+    }
+  },
+  "dict-wave": {
+    "briefMeaning": "海浪，波浪；挥手；热潮，浪潮",
+    "enToZh": {
+      "sentence": "A new wave of remote workers moved to quiet coastal towns.",
+      "referenceZh": "新一波远程办公者搬到了宁静的沿海小镇。",
+      "keyTerms": ["一波", "浪潮", "热潮", "远程", "搬到", "小镇"],
+      "knowledgePoint": "a wave of ... 可引申为『一波……热潮/浪潮』，如 a wave of protests / a wave of tourists。",
+      "missHint": "a new wave of ... 在这里是比喻义『新一波、新一轮浪潮』，不是大海里的『海浪』。"
+    },
+    "dialogue": {
+      "speaker": "朋友",
+      "speakerLine": "How did you spot me so quickly in the crowded train station?",
+      "intentZh": "你想笑着说『我看见你在检票口朝我挥手』，应如何自然回应？",
+      "knowledgePoint": "wave at / to somebody 是动词高频用法，意为『向某人挥手示意』。",
+      "options": [
+        {
+          "text": "I saw you waving at me near the ticket gate.",
+          "correct": true,
+          "feedback": "地道自然！wave at sb 表示『向某人挥手』。"
+        },
+        {
+          "text": "A huge ocean wave pushed me toward the ticket gate.",
+          "correct": false,
+          "feedback": "火车站里不会有海浪，这里需要用动词『挥手』。"
+        },
+        {
+          "text": "You hid behind the pillar and did not move.",
+          "correct": false,
+          "feedback": "与『挥手让你一眼认出』的意思相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她微笑着向我们挥手道别。",
+      "targetEn": "She smiled and waved goodbye to us.",
+      "knowledgePoint": "wave goodbye to sb 表示『向某人挥手告别』。"
+    }
+  },
+  "dict-novel": {
+    "briefMeaning": "长篇小说；新颖的，新奇的",
+    "enToZh": {
+      "sentence": "The engineers proposed a novel approach to storing solar energy.",
+      "referenceZh": "工程师们提出了一种储存太阳能的新颖方法。",
+      "keyTerms": ["新颖", "新奇", "创新", "全新", "方法", "太阳能"],
+      "knowledgePoint": "novel 作形容词表示『新颖的、前所未有的』，在学术和科技语境中常修饰 approach, idea, method。",
+      "missHint": "novel 放在 approach 前面作形容词，意思是『新颖的、创新的』，不是名词『小说』。"
+    },
+    "dialogue": {
+      "speaker": "审稿人",
+      "speakerLine": "What makes your study different from earlier papers in this field?",
+      "intentZh": "你想说明『我们的设计提供了一个解决噪声问题的新颖方案』，应如何回应？",
+      "knowledgePoint": "a novel solution / a novel idea 是论文与答辩中高频使用的地道搭配。",
+      "options": [
+        {
+          "text": "Our design offers a novel solution to background noise.",
+          "correct": true,
+          "feedback": "准确专业！a novel solution 完美对应学术语境中的『新颖方案』。"
+        },
+        {
+          "text": "Our paper reads like a romantic historical novel.",
+          "correct": false,
+          "feedback": "用成了名词『言情历史小说』，不符合审稿人问创新点的语境。"
+        },
+        {
+          "text": "We simply repeated the exact method from ten years ago.",
+          "correct": false,
+          "feedback": "这说明没有创新，与你要表达的『新颖方案』相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这是一种解决该问题的新颖方法。",
+      "targetEn": "This is a novel way to solve the problem.",
+      "knowledgePoint": "a novel way to do sth 表示『做某事的新颖方法』。"
+    }
+  },
+  "dict-board": {
+    "briefMeaning": "木板；董事会，委员会；登机，上船",
+    "enToZh": {
+      "sentence": "The board approved the new budget after a two-hour debate.",
+      "referenceZh": "经过两小时辩论后，董事会批准了新预算。",
+      "keyTerms": ["董事会", "委员会", "批准", "通过", "预算"],
+      "knowledgePoint": "the board 常指『董事会、理事会或委员会』，如 board of directors / board meeting。",
+      "missHint": "这里的 the board 能『批准预算』，指的不是木板，而是『董事会/委员会』。"
+    },
+    "dialogue": {
+      "speaker": "登机口工作人员",
+      "speakerLine": "Flight 204 to London is now ready at Gate 12.",
+      "intentZh": "你想提醒同伴『我们该现在去登机了』，应如何自然表达？",
+      "knowledgePoint": "board 作动词可直接接交通工具（board the plane / train / ship），无需加介词 on。",
+      "options": [
+        {
+          "text": "Let's go and board the plane right now.",
+          "correct": true,
+          "feedback": "地道简洁！board the plane 是『登机』的标准动词搭配。"
+        },
+        {
+          "text": "Let's buy a wooden board at Gate 12.",
+          "correct": false,
+          "feedback": "把 board 理解成了『木板』，不符合登机语境。"
+        },
+        {
+          "text": "Let's cancel the board meeting at Gate 12.",
+          "correct": false,
+          "feedback": "这里是去登机，不是取消董事会。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "乘客们正在有序登机。",
+      "targetEn": "Passengers are boarding the plane in order.",
+      "knowledgePoint": "board the plane 作及物动词直接接宾语，进行时为 boarding。"
+    }
+  },
+  "dict-charge": {
+    "briefMeaning": "收费；充电；负责，掌管；指控",
+    "enToZh": {
+      "sentence": "She was put in charge of the entire overseas launch.",
+      "referenceZh": "她被安排负责整个海外发布项目。",
+      "keyTerms": ["负责", "掌管", "主管", "海外", "发布"],
+      "knowledgePoint": "in charge of 表示『负责、掌管』，take charge of 表示『接管、承担起责任』。",
+      "missHint": "固定短语 in charge of 表示『负责、掌管』，不是『收费』或『充电』。"
+    },
+    "dialogue": {
+      "speaker": "酒店前台",
+      "speakerLine": "Will you be using the gym and pool during your stay?",
+      "intentZh": "你想问『住店客人使用健身房需要额外收费吗？』，应如何自然提问？",
+      "knowledgePoint": "charge (extra) for sth 是日常高频动词用法，意为『对……收费』。",
+      "options": [
+        {
+          "text": "Do you charge extra for the gym?",
+          "correct": true,
+          "feedback": "自然地道！charge extra for ... 表示『对某项服务额外收费』。"
+        },
+        {
+          "text": "Can I charge my phone inside the swimming pool?",
+          "correct": false,
+          "feedback": "用成了『给手机充电』，而且在泳池里充电不合常理。"
+        },
+        {
+          "text": "Who is in charge of arresting the guests here?",
+          "correct": false,
+          "feedback": "语义跑偏，和询问健身房是否收费无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这家博物馆免费向公众开放。",
+      "targetEn": "This museum is free of charge to the public.",
+      "knowledgePoint": "free of charge 是高频短语，意为『免费、不收费』。"
+    }
+  },
+  "dict-hover": {
+    "briefMeaning": "盘旋，悬停；徘徊，踌躇",
+    "enToZh": {
+      "sentence": "Temperatures hovered around freezing for most of the week.",
+      "referenceZh": "这一周大部分时间气温都在冰点附近徘徊。",
+      "keyTerms": ["徘徊", "上下", "停留", "附近", "气温", "冰点"],
+      "knowledgePoint": "hover around + 数值 常表示温度、价格、比例『在某水平上下徘徊、波动』。",
+      "missHint": "hover around freezing 指气温『在冰点附近徘徊』，是 hover 在数据/趋势语境的常见引申义。"
+    },
+    "dialogue": {
+      "speaker": "摄影助手",
+      "speakerLine": "Can this small drone stay steady above the bridge for ten seconds?",
+      "intentZh": "你想说明『它可以在桥上方稳稳悬停，拍出清晰画面』，应如何回应？",
+      "knowledgePoint": "hover above / over ... 指鸟、直升机或无人机『在……上方悬停、盘旋』。",
+      "options": [
+        {
+          "text": "Yes, it can hover steadily above the bridge.",
+          "correct": true,
+          "feedback": "精准自然！hover steadily above ... 非常贴合无人机悬停场景。"
+        },
+        {
+          "text": "Yes, it will dive straight into the river below.",
+          "correct": false,
+          "feedback": "dive into 是『一头扎进水里』，和保持悬停相反。"
+        },
+        {
+          "text": "No, the bridge has already hovered away.",
+          "correct": false,
+          "feedback": "桥不会飞走，搭配对象错误。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "一架直升机正在城市上空盘旋。",
+      "targetEn": "A helicopter is hovering over the city.",
+      "knowledgePoint": "hover over ... 表示『在……上空盘旋、悬停』。"
+    }
+  },
+  "dict-spring": {
+    "briefMeaning": "春天；弹簧；泉水；突然跳起",
+    "enToZh": {
+      "sentence": "Several local cafés have sprung up along the canal this year.",
+      "referenceZh": "今年运河沿岸涌现出了好几家本地咖啡馆。",
+      "keyTerms": ["涌现", "冒出", "兴起", "出现", "咖啡馆"],
+      "knowledgePoint": "spring up（过去分词 sprung up）表示『突然涌现、如雨后春笋般出现』。",
+      "missHint": "短语 spring up 不是『春天』，意思是『突然涌现、迅速兴起』。"
+    },
+    "dialogue": {
+      "speaker": "徒步向导",
+      "speakerLine": "We are running low on water, but there is a natural source behind those rocks.",
+      "intentZh": "你想确认『你是说那边有一处山泉可以接水吗？』，应如何回应？",
+      "knowledgePoint": "a mountain spring / hot spring 中 spring 作名词指『泉水、温泉』。",
+      "options": [
+        {
+          "text": "Do you mean there is a fresh mountain spring there?",
+          "correct": true,
+          "feedback": "地道准确！mountain spring 指『山泉』。"
+        },
+        {
+          "text": "Do you mean spring comes earlier behind those rocks?",
+          "correct": false,
+          "feedback": "把名词『泉水』误解成了季节『春天』。"
+        },
+        {
+          "text": "Let's repair the broken metal spring in my watch.",
+          "correct": false,
+          "feedback": "把话题歪到了『手表里的弹簧』。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他在闹钟响时一下从床上跳了起来。",
+      "targetEn": "He sprang out of bed when the alarm rang.",
+      "knowledgePoint": "spring out of bed（过去式 sprang）表示『猛地从床上跳起』。"
+    }
+  },
+  "dict-fair": {
+    "briefMeaning": "公平的；集市，展销会；白皙的；尚可的",
+    "enToZh": {
+      "sentence": "Over two hundred publishers attended the annual book fair.",
+      "referenceZh": "两百多家出版社参加了这次年度书展。",
+      "keyTerms": ["书展", "展销会", "博览会", "集市", "出版社"],
+      "knowledgePoint": "fair 作名词常指『展销会、博览会、集市』，如 book fair（书展）、job fair（招聘会）。",
+      "missHint": "book fair 里的 fair 是名词，指『书展、展销会』，不是形容词『公平的』。"
+    },
+    "dialogue": {
+      "speaker": "队友",
+      "speakerLine": "I worked on the slides all weekend while Sam barely replied.",
+      "intentZh": "你想表示同情并说『这样分工确实对你不太公平』，应如何自然回应？",
+      "knowledgePoint": "be fair to somebody 表示『对某人公平』，是日常沟通高频句式。",
+      "options": [
+        {
+          "text": "That really does not seem fair to you.",
+          "correct": true,
+          "feedback": "自然贴切！fair to you 准确表达了『对你来说公平』。"
+        },
+        {
+          "text": "Let's visit the spring trade fair together next week.",
+          "correct": false,
+          "feedback": "用成了名词『展销会』，没有回应队友的委屈。"
+        },
+        {
+          "text": "His hair looks much fairer in the sunlight.",
+          "correct": false,
+          "feedback": "fair hair 指『浅色头发』，和团队分工无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "招聘会将于下周六在礼堂举行。",
+      "targetEn": "The job fair will be held next Saturday.",
+      "knowledgePoint": "job fair 表示『招聘会』，是高频校园与求职词块。"
+    }
+  },
+  "dict-flat": {
+    "briefMeaning": "平坦的；公寓；没气的，没电的；断然的",
+    "enToZh": {
+      "sentence": "My phone battery went completely flat on the train home.",
+      "referenceZh": "在回家的火车上，我的手机彻底没电了。",
+      "keyTerms": ["没电", "耗尽", "电量", "手机", "火车"],
+      "knowledgePoint": "go flat 在英式英语中常指电池『没电』、轮胎『漏气』或汽水『跑气』。",
+      "missHint": "battery went flat 指电池『彻底没电了』，不是说电池变『平』了。"
+    },
+    "dialogue": {
+      "speaker": "房东",
+      "speakerLine": "Are you looking for a whole house or something smaller near the subway?",
+      "intentZh": "你想回答『地铁附近的一居室公寓就足够了』，应如何回应？",
+      "knowledgePoint": "flat 在英式英语中作名词表示『公寓套房』（美式多用 apartment）。",
+      "options": [
+        {
+          "text": "A quiet one-bedroom flat near the station is enough.",
+          "correct": true,
+          "feedback": "非常地道！one-bedroom flat 是标准的『一居室公寓』。"
+        },
+        {
+          "text": "My bicycle tire went flat near the subway station.",
+          "correct": false,
+          "feedback": "说成了自行车爆胎，没有回答租房需求。"
+        },
+        {
+          "text": "I prefer the road to be flat and wide.",
+          "correct": false,
+          "feedback": "用成了形容词『平坦的』，没有回应选房型的问题。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们的汽车半路爆胎了。",
+      "targetEn": "Our car got a flat tire on the way.",
+      "knowledgePoint": "a flat tire 表示『瘪了的轮胎、爆胎』。"
+    }
+  },
+  "dict-fine": {
+    "briefMeaning": "美好的，晴朗的；罚款；细腻的，微小的",
+    "enToZh": {
+      "sentence": "Drivers who park in the bus lane face a heavy fine.",
+      "referenceZh": "把车停在公交专用道的司机将面临高额罚款。",
+      "keyTerms": ["罚款", "罚金", "公交", "司机", "面临"],
+      "knowledgePoint": "fine 作名词指『罚款、罚金』，常搭配 pay a fine / face a heavy fine；作动词也表示『对……处以罚款』。",
+      "missHint": "face a heavy fine 里的 fine 是名词『罚款』，不是形容词『好的』。"
+    },
+    "dialogue": {
+      "speaker": "图书馆员",
+      "speakerLine": "This book is two weeks overdue, so there is a small charge.",
+      "intentZh": "你想礼貌地说『抱歉，我现在就可以交罚款』，应如何回应？",
+      "knowledgePoint": "pay the fine 表示『缴纳罚款』，是生活与考试的高频搭配。",
+      "options": [
+        {
+          "text": "Sorry about that. I can pay the fine right now.",
+          "correct": true,
+          "feedback": "礼貌地道！pay the fine 准确对应『交逾期罚款』。"
+        },
+        {
+          "text": "Thank you, the weather looks very fine today.",
+          "correct": false,
+          "feedback": "答非所问，把 fine 当成了『天气晴朗』。"
+        },
+        {
+          "text": "Please grind the coffee beans into a finer powder.",
+          "correct": false,
+          "feedback": "finer powder 是『更细的粉末』，与还书逾期无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他因为超速不得不交罚款。",
+      "targetEn": "He had to pay a fine for speeding.",
+      "knowledgePoint": "pay a fine for doing sth 表示『因做某事而交罚款』。"
+    }
+  },
+  "dict-bear": {
+    "briefMeaning": "熊；忍受，承受；承担；带有",
+    "enToZh": {
+      "sentence": "Please bear in mind that the last ferry leaves at nine.",
+      "referenceZh": "请记住，末班渡轮九点开船。",
+      "keyTerms": ["记住", "牢记", "留意", "末班", "渡轮", "九点"],
+      "knowledgePoint": "bear in mind (that ...) 是高频固定搭配，意为『记住、牢记』，与 keep in mind 同义。",
+      "missHint": "bear in mind 是动词短语『记住、牢记』，不要按动物『熊』去理解。"
+    },
+    "dialogue": {
+      "speaker": "医生",
+      "speakerLine": "How does your ankle feel when you stand up right now?",
+      "intentZh": "你想说『还承受不住全身的重量』，应如何自然回答？",
+      "knowledgePoint": "bear the weight / bear the pain 中 bear 作动词意为『承受、忍受』。",
+      "options": [
+        {
+          "text": "It still cannot bear my full weight yet.",
+          "correct": true,
+          "feedback": "精准地道！bear one's weight 表示『承受体重』。"
+        },
+        {
+          "text": "I saw a brown bear running across the park.",
+          "correct": false,
+          "feedback": "用成了名词『棕熊』，和脚踝受伤无关。"
+        },
+        {
+          "text": "The old apple tree bears sweet fruit every autumn.",
+          "correct": false,
+          "feedback": "bear fruit 是『结出果实』，不适合描述脚踝受力。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他无法忍受那种可怕的噪音。",
+      "targetEn": "He could not bear that terrible noise.",
+      "knowledgePoint": "cannot bear sth / doing sth 表示『无法忍受某事』。"
+    }
+  },
+  "dict-sound": {
+    "briefMeaning": "声音；听起来；合理的，可靠的；熟睡的",
+    "enToZh": {
+      "sentence": "Her plan is financially sound and easy to carry out.",
+      "referenceZh": "她的计划在财务上合理可靠，而且易于执行。",
+      "keyTerms": ["合理", "可靠", "稳健", "健全", "财务", "计划"],
+      "knowledgePoint": "sound 作形容词表示『合理的、可靠的、健全的』，常见搭配 sound advice（明智的建议）、safe and sound（安然无恙）。",
+      "missHint": "financially sound 里的 sound 是形容词『合理可靠的、稳健的』，不是名词『声音』。"
+    },
+    "dialogue": {
+      "speaker": "同事",
+      "speakerLine": "Why don't we test the prototype with five users before launching?",
+      "intentZh": "你想赞同说『这听起来是个非常明智的建议』，应如何回应？",
+      "knowledgePoint": "sound 作连系动词意为『听起来』，sound advice 则是『中肯可靠的建议』。",
+      "options": [
+        {
+          "text": "That sounds like very sound advice to me.",
+          "correct": true,
+          "feedback": "一语双关又极其地道！同时用上了动词『听起来』和形容词『明智可靠的』。"
+        },
+        {
+          "text": "Please turn down the sound on your headphones.",
+          "correct": false,
+          "feedback": "谈论的是耳机音量，没有回应测试原型的提议。"
+        },
+        {
+          "text": "Everyone was sound asleep during the meeting.",
+          "correct": false,
+          "feedback": "sound asleep 是『熟睡的』，不符合赞同建议的语境。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "旅行后他们安然无恙地回到了家。",
+      "targetEn": "They arrived home safe and sound.",
+      "knowledgePoint": "safe and sound 是固定习语，意为『安然无恙、平安无事』。"
+    }
+  },
+  "dict-watch": {
+    "briefMeaning": "手表；观看；当心，留意；值班",
+    "enToZh": {
+      "sentence": "Watch your step because the stone stairs are wet.",
+      "referenceZh": "石阶很湿，当心脚下。",
+      "keyTerms": ["当心", "小心", "注意", "脚下", "台阶", "石阶"],
+      "knowledgePoint": "watch your step / watch out 表示『当心脚下、小心留意』，是高频口语警示表达。",
+      "missHint": "Watch your step 是提醒别人『当心脚下』，不是『看你的手表』。"
+    },
+    "dialogue": {
+      "speaker": "保安",
+      "speakerLine": "Can you keep an eye on the main gate while I check the back door?",
+      "intentZh": "你想爽快答应『没问题，我来盯着大门』，应如何自然回应？",
+      "knowledgePoint": "watch the gate / watch the luggage 表示『照看、盯紧、留神看守』。",
+      "options": [
+        {
+          "text": "Sure, I will watch the gate until you return.",
+          "correct": true,
+          "feedback": "简洁自然！watch 在这里表示『看守、照看』。"
+        },
+        {
+          "text": "Sure, my new gold watch keeps perfect time.",
+          "correct": false,
+          "feedback": "用成了名词『手表』，没有回应帮忙看门。"
+        },
+        {
+          "text": "No, I already watched that movie last night.",
+          "correct": false,
+          "feedback": "说成了昨晚看电影，答非所问。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "离开时请帮我照看一下行李。",
+      "targetEn": "Please watch my luggage for a minute.",
+      "knowledgePoint": "watch sb's luggage / bag 是旅途中最常用的『照看行李』表达。"
+    }
+  }
+}

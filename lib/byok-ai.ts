@@ -940,3 +940,165 @@ export async function requestByokCompanionAnswer(
   });
   return reply.trim().slice(0, 1200);
 }
+
+export type ByokGeneratedAiLesson = {
+  briefMeaning: string;
+  enToZh: {
+    sentence: string;
+    referenceZh: string;
+    keyTerms: string[];
+    knowledgePoint: string;
+    missHint: string;
+  };
+  dialogue: {
+    speaker: string;
+    speakerLine: string;
+    intentZh: string;
+    knowledgePoint: string;
+    options: { text: string; correct: boolean; feedback: string }[];
+  };
+  zhToEn: {
+    zhPrompt: string;
+    targetEn: string;
+    knowledgePoint: string;
+  };
+};
+
+export async function requestByokAiCourseLesson(
+  input: {
+    word: string;
+    meaning: string;
+    pos?: string;
+    otherSenses?: readonly string[];
+  },
+  signal?: AbortSignal,
+): Promise<ByokGeneratedAiLesson> {
+  const config = requireConfigured();
+  const word = assertBoundedText(input.word, "目标单词");
+  const meaning = input.meaning.trim().slice(0, 300);
+  const pos = (input.pos ?? "").trim().slice(0, 60);
+  const senses = (input.otherSenses ?? []).slice(0, 3).join("；");
+
+  const systemPrompt = [
+    "你是资深英语课程设计专家，请围绕目标词生成一节 3 关递进式语境小课（类似 ClingAI）。",
+    "仅输出一个严格合法的 JSON 对象，不要附加任何说明文字。",
+    "JSON 字段如下：",
+    JSON.stringify({
+      briefMeaning: "简明多义概览（中文，含常见词义，如 补丁；修补；临时拼凑）",
+      enToZh: {
+        sentence: "1条包含目标词（优先高频引申义或熟词生义）的自然英文例句（8-16词）",
+        referenceZh: "自然准确的中文参考译文",
+        keyTerms: ["中文核心关键词1", "关键词2", "关键词3"],
+        knowledgePoint: "1句话中文知识点，点破该句用法/搭配与易错点",
+        missHint: "1句话中文纠错提示，提醒常见误译",
+      },
+      dialogue: {
+        speaker: "对话角色（2-5字中文，如 露营同伴/同事/医生）",
+        speakerLine: "对方说的一句真实英文（10-18词）",
+        intentZh: "中文场景意图提示（如 你想提出……，应如何回应对方？）",
+        knowledgePoint: "1句话中文知识点，说明此处用法或搭配",
+        options: [
+          { text: "正确且自然包含目标词的英文回应", correct: true, feedback: "简短中文夸奖与搭配点拨" },
+          { text: "干扰项1（常见误用或语义偏差）", correct: false, feedback: "简短中文指出哪里不对" },
+          { text: "干扰项2（偏题或语义相反）", correct: false, feedback: "简短中文指出哪里不对" },
+        ],
+      },
+      zhToEn: {
+        zhPrompt: "一句简短自然的中文待译句（6-16字）",
+        targetEn: "对应简洁英文句（5-10个英文单词，必须含目标词或其常见变形，只用常规字母和末尾标点）",
+        knowledgePoint: "1句话中文语法/搭配要点",
+      },
+    }),
+    "要求：dialogue.options 必须恰好 3 项且只有 1 项 correct 为 true；zhToEn.targetEn 控制在 5-10 个英文单词内，便于逐词填空。",
+  ].join("\n");
+
+  const content = await callByokChatCompletion(
+    config,
+    [
+      { role: "system", content: systemPrompt },
+      {
+        role: "user",
+        content: JSON.stringify({
+          targetWord: word,
+          partOfSpeech: pos,
+          primaryMeaning: meaning,
+          otherCommonSenses: senses || undefined,
+        }),
+      },
+    ],
+    { maxTokens: 1100, temperature: 0.5, signal },
+  );
+
+  const raw = extractJsonObject(content);
+  if (!isRecord(raw) || !isRecord(raw.enToZh) || !isRecord(raw.dialogue) || !isRecord(raw.zhToEn)) {
+    throw new ByokError("INVALID_RESPONSE", "AI 生成小课结构不完整，请重试。");
+  }
+
+  const opts = Array.isArray(raw.dialogue.options) ? raw.dialogue.options : [];
+  if (opts.length !== 3) {
+    throw new ByokError("INVALID_RESPONSE", "AI 生成的情景回应选项数量不足 3 项，请重试。");
+  }
+  const cleanOpts = opts.map((o) => {
+    if (!isRecord(o) || typeof o.text !== "string" || typeof o.correct !== "boolean") {
+      throw new ByokError("INVALID_RESPONSE", "AI 生成的情景选项格式无效。");
+    }
+    return {
+      text: o.text.trim(),
+      correct: o.correct,
+      feedback: typeof o.feedback === "string" && o.feedback.trim() ? o.feedback.trim() : o.correct ? "表达自然准确！" : "这个回应不太贴合当前情境。",
+    };
+  });
+  if (cleanOpts.filter((o) => o.correct).length !== 1) {
+    throw new ByokError("INVALID_RESPONSE", "AI 生成的情景回应未包含唯一正确答案，请重试。");
+  }
+
+  const enSentence = typeof raw.enToZh.sentence === "string" ? raw.enToZh.sentence.trim() : "";
+  const refZh = typeof raw.enToZh.referenceZh === "string" ? raw.enToZh.referenceZh.trim() : "";
+  const targetEn = typeof raw.zhToEn.targetEn === "string" ? raw.zhToEn.targetEn.trim() : "";
+  const zhPrompt = typeof raw.zhToEn.zhPrompt === "string" ? raw.zhToEn.zhPrompt.trim() : "";
+  const speakerLine = typeof raw.dialogue.speakerLine === "string" ? raw.dialogue.speakerLine.trim() : "";
+
+  if (!enSentence || !refZh || !targetEn || !zhPrompt || !speakerLine) {
+    throw new ByokError("INVALID_RESPONSE", "AI 生成的小课题目内容为空，请重试。");
+  }
+
+  return {
+    briefMeaning: typeof raw.briefMeaning === "string" && raw.briefMeaning.trim() ? raw.briefMeaning.trim() : meaning,
+    enToZh: {
+      sentence: enSentence,
+      referenceZh: refZh,
+      keyTerms: Array.isArray(raw.enToZh.keyTerms)
+        ? raw.enToZh.keyTerms.filter((t): t is string => typeof t === "string" && t.trim().length > 0).slice(0, 8)
+        : [],
+      knowledgePoint:
+        typeof raw.enToZh.knowledgePoint === "string" && raw.enToZh.knowledgePoint.trim()
+          ? raw.enToZh.knowledgePoint.trim()
+          : `${word} 在本句中的语境义为：${meaning}`,
+      missHint:
+        typeof raw.enToZh.missHint === "string" && raw.enToZh.missHint.trim()
+          ? raw.enToZh.missHint.trim()
+          : `注意结合语境准确译出 ${word} 的核心动作与对象。`,
+    },
+    dialogue: {
+      speaker: typeof raw.dialogue.speaker === "string" && raw.dialogue.speaker.trim() ? raw.dialogue.speaker.trim() : "对话伙伴",
+      speakerLine,
+      intentZh:
+        typeof raw.dialogue.intentZh === "string" && raw.dialogue.intentZh.trim()
+          ? raw.dialogue.intentZh.trim()
+          : "请根据当前语境选择最自然的英文回应：",
+      knowledgePoint:
+        typeof raw.dialogue.knowledgePoint === "string" && raw.dialogue.knowledgePoint.trim()
+          ? raw.dialogue.knowledgePoint.trim()
+          : `注意 ${word} 在真实对话中的常见搭配。`,
+      options: cleanOpts,
+    },
+    zhToEn: {
+      zhPrompt,
+      targetEn,
+      knowledgePoint:
+        typeof raw.zhToEn.knowledgePoint === "string" && raw.zhToEn.knowledgePoint.trim()
+          ? raw.zhToEn.knowledgePoint.trim()
+          : `完整拼出包含 ${word} 的地道英文表达。`,
+    },
+  };
+}
