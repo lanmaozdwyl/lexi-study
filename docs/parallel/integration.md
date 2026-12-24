@@ -3,6 +3,16 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-dual-track"></a>
+### 2026-12-24 · 双轨道模式（普通模式 / AI 小课）、一词多义拓展与中译英造句批改
+
+在 `071ed28` 基础上继续对标词灵（ClingWord）核心体验，解决单义记忆盲区与主动造句输出闭环：
+
+- **双轨道切换**（`lib/study-ai-lesson.ts`、`components/study-ai-step.tsx`）：支持 `normal`（普通模式：离线卡片流 + 多阶巩固）与 `ai`（AI 小课：语境认词 → 常见搭配 & 常用另一义 → 中译英/自由造句输出批改），持久化于 `lexi-study-track-v1`。桌面端置于背词顶栏，手机窄屏（`<= 520px`）收纳于「学习设置」顶部避免顶栏横向溢出。
+- **一词多义与熟词生义**（`lib/polysemy.ts`、`content/polysemy.json`）：精校 100 个高频多义词（242 组义项与双语例句，含 `pupil` 小学生/瞳孔、`tell` 讲述/分辨、`movement`、`wave`、`address`、`present`、`minute`、`board`、`charge` 等），结合 `advanced-examples.json`、`contrast-examples.json` 与 `context-senses.json` 自动筛除与当前卡重叠的义项，展示不重复的另一常用义及双语例句。
+- **中译英 / 自由造句与页内 AI 接入**：优先选取不与首句重复的同义项双语补例出中译英题；背词页内置「配置 AI 批改模型」弹窗（复用 `lib/byok-ai.ts` 的 DeepSeek、硅基流动、OpenRouter、Groq、OpenAI、本机 Ollama 预设与连接测试），已配 Key 时返回 0–100 评分、问题诊断与地道英文改写；未配 Key 时自动提供离线词形检测与参考句对齐批改。
+- **本地验收**：`npm test` **511/511** 通过（新增 `tests/polysemy-ai-lesson.test.ts`），TypeScript 零错误，ESLint 零警告；Next 55 页与 Pages 45 页构建通过；Next 与 Pages Chrome 浏览器回归（含 `m21-consolidation` 验证 `pupil/tell` 多义、双轨道切换、离线批改与模拟 BYOK AI 95 分实时批改，以及 `m20-learning` 首屏与无横向溢出校验）全部通过。未合并主分支、推送或发布。
+
 <a id="m21-consolidation"></a>
 ### 2026-12-23 · 轮内多阶巩固引擎与开篇 279 词双语高频搭配
 

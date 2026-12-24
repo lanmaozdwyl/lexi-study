@@ -1,5 +1,16 @@
 # 词舟项目交接
 
+## 2026-12-24 · M21 对标词灵双轨道（普通模式 / AI 小课）、一词多义拓展与中译英造句批改已落地验收
+
+在 `071ed28` 基础上（分支 `codex/integration-v0.18`），完整对标词灵（ClingWord）官网的双轨道学习机制，补齐「一词多义 / 熟词生义直出」「普通模式 vs AI 小课双轨道切换」「中译英 / 自由用词造句主动输出」与「背词页内一键接入 AI 模型实时批改」：
+
+- **双轨道模式切换（`普通模式` vs `AI 小课`）**（[study-ai-lesson.ts](lib/study-ai-lesson.ts)、[study-ai-step.tsx](components/study-ai-step.tsx)）：宽屏直接在背词页顶栏一键切换（手机端收在「学习设置」顶部，消除窄屏横向溢出）。`普通模式` 保持纯离线零成本卡片流（认词 → 常见搭配 + 另一常用义 → 轮内换句填空/拼写巩固，也可按需点开「用这个词中译英造句 →」）；`AI 小课` 在认词后自动展开多义拓展与「中译英造句 / 自由造句」输出环节。
+- **一词多义 / 熟词生义拓展**（[polysemy.ts](lib/polysemy.ts)、[polysemy.json](content/polysemy.json)）：精校 **100 个高频多义词、242 组跨义项双语例句与搭配**（如 `pupil` 学完小学生即展示「瞳孔 · dilated pupils」，`tell` 学完讲述即展示「分辨，辨别 · tell A from B」，覆盖八册 489 个对应题位），并自动联动既有 20 个进阶义、415 条对照次例句与 4,519 条语境标注，按 `meaningKeys` 自动过滤当前卡已考义项，只展示**不重叠的另一常用义**。
+- **中译英 / 造句批改与页内一键接 AI**：优先抽取与首句不重复的同义项双语补例生成中译英题；点背词卡右上角「接入 AI 模型实时批改」即可在页内弹窗一键配置 **DeepSeek / 硅基流动 SiliconFlow / OpenRouter / Groq / OpenAI / 本机 Ollama**（密钥仅存用户本地浏览器直连，与 `/ai-coach` 共用 `lexi-byok-ai-v1`），提交后实时返回 0–100 评分、错因诊断与地道英文改写；未配 AI Key 时自动提供离线词形检测与参考句对齐批改，离线也能跑通完整流程。
+- **本地验收**：`npm test` **511/511** 通过，TypeScript 零错误，ESLint 零警告；Next 55 页与 Cloudflare Pages 45 页构建通过；Next 与 Pages Chrome 浏览器回归（含 `pupil`/`tell` 多义展示、双轨道切换、离线中译英及模拟 BYOK AI 95 分实时批改，以及 `m20-learning` 320/390/1280px 首屏预算检查）全部通过。未合并主分支、推送或发布。
+
+详见[双轨道 AI 小课与多义词集成记录](docs/parallel/integration.md#m21-dual-track)。
+
 ## 2026-12-23 · M21 多阶巩固与高频双语搭配已落地并本地验收
 
 本轮基线为 `6ab698b`，工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`。借鉴词灵（ClingWord）「眼熟不等于会用、认识也要巩固、搭配随词落地」的核心学习闭环，在不破坏既有 6 种题型、SRS 记忆算法与同步协议的前提下，为背词室补齐轮内多阶巩固与直出双语高频搭配。

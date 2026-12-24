@@ -1,0 +1,2138 @@
+{
+  "dict-account": [
+    {
+      "pos": "noun",
+      "meaning": "叙述，描述，报告",
+      "phrase": "an eyewitness account",
+      "phraseZh": "目击者叙述",
+      "en": "Her journal gives a vivid account of life at sea.",
+      "zh": "她的日志生动记述了海上生活的经过。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "占（一定比例）；解释说明",
+      "phrase": "account for forty percent",
+      "phraseZh": "占百分之四十",
+      "en": "Wind and solar now account for forty percent of electricity.",
+      "zh": "风能与太阳能目前占发电量的百分之四十。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "银行账户；账目",
+      "phrase": "a savings account",
+      "phraseZh": "储蓄账户",
+      "en": "Monthly wages go directly into his bank savings account.",
+      "zh": "每月的工资会直接存入他的银行储蓄账户。"
+    }
+  ],
+  "dict-address": [
+    {
+      "pos": "verb",
+      "meaning": "着手处理，设法解决",
+      "phrase": "address the root cause",
+      "phraseZh": "解决根本原因",
+      "en": "City planners must address the root cause of traffic delays.",
+      "zh": "城市规划者必须着手解决交通延误的根本原因。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "向……发表演说，致辞",
+      "phrase": "address the assembly",
+      "phraseZh": "在大会上致辞",
+      "en": "The dean will address first-year students in the main hall.",
+      "zh": "院长将在主礼堂向一年级新生发表讲话。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "地址，住址",
+      "phrase": "a return address",
+      "phraseZh": "回信地址",
+      "en": "Please write your return address clearly on the parcel.",
+      "zh": "请在包裹上清楚写明你的回寄地址。"
+    }
+  ],
+  "dict-adopt": [
+    {
+      "pos": "verb",
+      "meaning": "收养，领养",
+      "phrase": "adopt a rescue dog",
+      "phraseZh": "领养获救犬",
+      "en": "The couple decided to adopt a puppy from the shelter.",
+      "zh": "这对夫妇决定从收容所领养一只小狗。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "采纳，接受；正式通过",
+      "phrase": "adopt stricter standards",
+      "phraseZh": "采纳更严格的标准",
+      "en": "Several coastal cities plan to adopt stricter building codes.",
+      "zh": "多座沿海城市计划采用更严格的建筑规范。"
+    }
+  ],
+  "dict-adult": [
+    {
+      "pos": "adjective",
+      "meaning": "成人的，成年人的",
+      "phrase": "an adult ticket",
+      "phraseZh": "成人票",
+      "en": "Museum entry costs forty yuan for an adult visitor.",
+      "zh": "成年游客参观博物馆的门票为四十元。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "（动植物的）成体，成虫",
+      "phrase": "emerge as an adult",
+      "phraseZh": "羽化为成虫",
+      "en": "The larva spins a cocoon before emerging as an adult.",
+      "zh": "幼虫先结茧，随后羽化为成虫。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "行事成熟的，理智的",
+      "phrase": "be adult about disagreements",
+      "phraseZh": "理智对待分歧",
+      "en": "Let us be adult about our disagreement and compromise.",
+      "zh": "让我们成熟理智地对待分歧并作出妥协。"
+    }
+  ],
+  "dict-angle": [
+    {
+      "pos": "noun",
+      "meaning": "角，角度",
+      "phrase": "at a low angle",
+      "phraseZh": "以低角度",
+      "en": "Winter sunlight entered the quiet hall at a low angle.",
+      "zh": "冬日阳光以低角度斜照进安静的大厅。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "看问题的立场，切入点，观点",
+      "phrase": "from an economic angle",
+      "phraseZh": "从经济视角",
+      "en": "The historian examined the treaty from an economic angle.",
+      "zh": "这位历史学家从经济视角审视了该条约。"
+    }
+  ],
+  "dict-bank": [
+    {
+      "pos": "noun",
+      "meaning": "河岸，岸边",
+      "phrase": "the northern river bank",
+      "phraseZh": "河北岸",
+      "en": "Willows grow thickly along the quiet northern river bank.",
+      "zh": "幽静的河北岸密密麻麻地长着柳树。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "指望，依赖（与 on 连用）",
+      "phrase": "bank on fair weather",
+      "phraseZh": "指望好天气",
+      "en": "Climbers cannot always bank on clear skies in high mountains.",
+      "zh": "登山者在高山地区不能总是指望晴朗天气。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "银行",
+      "phrase": "a local savings bank",
+      "phraseZh": "当地储蓄银行",
+      "en": "She opened a student account at a local bank.",
+      "zh": "她在当地一家银行开立了学生账户。"
+    }
+  ],
+  "dict-bar": [
+    {
+      "pos": "noun",
+      "meaning": "条，块；酒吧，吧台",
+      "phrase": "a dark chocolate bar",
+      "phraseZh": "一块黑巧克力",
+      "en": "She packed a dark chocolate bar for the hike.",
+      "zh": "她为这次徒步带了一块黑巧克力。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "禁止，阻挡；将……拒之门外",
+      "phrase": "bar heavy trucks",
+      "phraseZh": "禁止重型卡车通行",
+      "en": "City rules bar heavy trucks from crossing the timber bridge.",
+      "zh": "市政规定禁止重型卡车驶过这座木桥。"
+    }
+  ],
+  "dict-basis": [
+    {
+      "pos": "noun",
+      "meaning": "基础，事实依据，根据",
+      "phrase": "a sound scientific basis",
+      "phraseZh": "坚实的科学依据",
+      "en": "Arguments without a solid factual basis rarely persuade reviewers.",
+      "zh": "缺乏坚实事实依据的论点很难说服审稿人。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "方式，频率，基准",
+      "phrase": "on a weekly basis",
+      "phraseZh": "按周定期",
+      "en": "Technicians inspect the bridge cables on a weekly basis.",
+      "zh": "技术人员按周定期检查大桥钢缆。"
+    }
+  ],
+  "dict-bear": [
+    {
+      "pos": "verb",
+      "meaning": "承担（责任）；结（果实）",
+      "phrase": "bear full responsibility",
+      "phraseZh": "承担全部责任",
+      "en": "Suppliers must bear full responsibility for defective brake parts.",
+      "zh": "供应商必须为有缺陷的刹车零件承担全部责任。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "忍受，承受",
+      "phrase": "bear extreme drought",
+      "phraseZh": "忍受极端干旱",
+      "en": "Few shallow-rooted shrubs can bear prolonged summer drought.",
+      "zh": "很少有浅根灌木能承受漫长的夏季干旱。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "熊",
+      "phrase": "a wild brown bear",
+      "phraseZh": "野生棕熊",
+      "en": "A brown bear waded into the river for salmon.",
+      "zh": "一只棕熊涉水走进河里捕食鲑鱼。"
+    }
+  ],
+  "dict-bill": [
+    {
+      "pos": "noun",
+      "meaning": "账单",
+      "phrase": "split the dinner bill",
+      "phraseZh": "平摊晚餐账单",
+      "en": "We agreed to split the dinner bill evenly tonight.",
+      "zh": "我们商定今晚平摊晚餐账单。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "议案，法案；钞票",
+      "phrase": "debate a reform bill",
+      "phraseZh": "辩论改革法案",
+      "en": "Lawmakers debated the clean air bill for three days.",
+      "zh": "立法议员们就这项清洁空气法案辩论了三天。"
+    }
+  ],
+  "dict-board": [
+    {
+      "pos": "noun",
+      "meaning": "董事会，理事会",
+      "phrase": "the board of directors",
+      "phraseZh": "董事会",
+      "en": "The board approved the new scholarship plan unanimously yesterday.",
+      "zh": "董事会昨天一致批准了新的奖学金计划。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "登上（飞机、轮船或火车）",
+      "phrase": "board the morning flight",
+      "phraseZh": "登上早班飞机",
+      "en": "Passengers with young children may board the plane first.",
+      "zh": "携带幼儿的乘客可以优先登机。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "木板；棋盘，告示牌",
+      "phrase": "a wooden chess board",
+      "phraseZh": "木制棋盘",
+      "en": "He arranged the carved pieces neatly on the board.",
+      "zh": "他把雕刻精美的棋子整齐地摆在棋盘上。"
+    }
+  ],
+  "dict-book": [
+    {
+      "pos": "noun",
+      "meaning": "书，书籍",
+      "phrase": "a botany book",
+      "phraseZh": "植物学书籍",
+      "en": "She borrowed an illustrated botany book from the town library.",
+      "zh": "她从镇图书馆借了一本带插图的植物学书籍。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "预订，预约",
+      "phrase": "book a window seat",
+      "phraseZh": "预订靠窗座位",
+      "en": "Remember to book your train tickets before the holiday rush.",
+      "zh": "记得在假期出行高峰前预订火车票。"
+    }
+  ],
+  "dict-bow": [
+    {
+      "pos": "verb",
+      "meaning": "鞠躬，低头致意",
+      "phrase": "bow to the audience",
+      "phraseZh": "向观众鞠躬",
+      "en": "The cellist stood to bow deeply to the cheering audience.",
+      "zh": "大提琴手起身向欢呼的观众深深鞠躬。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "弓，琴弓；蝴蝶结",
+      "phrase": "tighten a violin bow",
+      "phraseZh": "调紧小提琴琴弓",
+      "en": "She tightened her violin bow and tuned the four strings.",
+      "zh": "她调紧小提琴琴弓并校好了四根琴弦。"
+    }
+  ],
+  "dict-bridge": [
+    {
+      "pos": "noun",
+      "meaning": "桥，桥梁",
+      "phrase": "an arched stone bridge",
+      "phraseZh": "石拱桥",
+      "en": "An ancient stone bridge spans the clear mountain stream.",
+      "zh": "一座古老的石桥横跨清澈的山间溪流。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "弥合，缩小差距，消除隔阂",
+      "phrase": "bridge the cultural divide",
+      "phraseZh": "弥合文化隔阂",
+      "en": "Joint music workshops helped bridge the divide between generations.",
+      "zh": "联合音乐工作坊帮助弥合了代际之间的隔阂。"
+    }
+  ],
+  "dict-calm": [
+    {
+      "pos": "adjective",
+      "meaning": "镇静的，冷静的",
+      "phrase": "remain calm under pressure",
+      "phraseZh": "在压力下保持冷静",
+      "en": "The pilot remained calm and landed the aircraft safely.",
+      "zh": "飞行员保持冷静，驾驶飞机安全着陆。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "风平浪静；宁静时期",
+      "phrase": "the calm before the storm",
+      "phraseZh": "暴风雨前的宁静",
+      "en": "An eerie calm settled over the harbour before dawn.",
+      "zh": "黎明前，海港笼罩在一片奇异的宁静之中。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "安抚，平息（恐惧或疑虑）",
+      "phrase": "calm public fears",
+      "phraseZh": "平息公众恐慌",
+      "en": "Transparent water tests helped calm public fears after the storm.",
+      "zh": "公开透明的水质检测在暴风雨后平息了公众的担忧。"
+    }
+  ],
+  "dict-capital": [
+    {
+      "pos": "noun",
+      "meaning": "资金，资本",
+      "phrase": "raise venture capital",
+      "phraseZh": "筹集风险资本",
+      "en": "The startup raised enough capital to build its pilot line.",
+      "zh": "这家初创企业筹集了足够资金来建设试产线。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "首都，首府",
+      "phrase": "the ancient capital",
+      "phraseZh": "古都",
+      "en": "Nanjing served as an ancient capital during several dynasties.",
+      "zh": "南京曾在多个朝代作为古都。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "大写的；极严重的",
+      "phrase": "a capital letter",
+      "phraseZh": "大写字母",
+      "en": "Write every proper noun with an initial capital letter.",
+      "zh": "书写每个专有名词时首字母都要大写。"
+    }
+  ],
+  "dict-channel": [
+    {
+      "pos": "verb",
+      "meaning": "将……引向，调拨，倾注",
+      "phrase": "channel funds into research",
+      "phraseZh": "把资金调拨给科研",
+      "en": "He learned to channel his nervous energy into daily practice.",
+      "zh": "他学会了把紧张情绪转化为日常练习的动力。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "频道；渠道，途径",
+      "phrase": "official diplomatic channels",
+      "phraseZh": "官方外交渠道",
+      "en": "Urgent requests should go through official customer support channels.",
+      "zh": "紧急请求应当通过官方客户支持渠道提交。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "海峡；水道，航道",
+      "phrase": "cross the narrow channel",
+      "phraseZh": "横渡狭窄海峡",
+      "en": "Car ferries cross the narrow channel every thirty minutes.",
+      "zh": "汽车渡轮每三十分钟横渡一次这条狭窄的海峡。"
+    }
+  ],
+  "dict-character": [
+    {
+      "pos": "noun",
+      "meaning": "性格，个性，品格",
+      "phrase": "strength of character",
+      "phraseZh": "坚毅的品格",
+      "en": "Adversity often reveals a leader's true strength of character.",
+      "zh": "逆境往往能显露出一位领导者真正的坚毅品格。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "（小说等的）人物，角色；文字，字符",
+      "phrase": "ancient Chinese characters",
+      "phraseZh": "古老的汉字",
+      "en": "Each stone tablet bears four carved Chinese characters.",
+      "zh": "每一块石碑上都刻着四个汉字。"
+    }
+  ],
+  "dict-charge": [
+    {
+      "pos": "verb",
+      "meaning": "指控，控告",
+      "phrase": "charge someone with fraud",
+      "phraseZh": "指控某人欺诈",
+      "en": "Prosecutors decided to charge the executive with tax fraud.",
+      "zh": "检察官决定指控这名高管犯有税务欺诈罪。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "掌管，负责；电荷，电量",
+      "phrase": "take charge of",
+      "phraseZh": "负责，接管",
+      "en": "Dr Lin took charge of the surgical ward in April.",
+      "zh": "林医生四月份接管了外科病房的工作。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "收取（费用或利息）；给……充电",
+      "phrase": "charge an entrance fee",
+      "phraseZh": "收取入场费",
+      "en": "Municipal museums here do not charge visitors for entry.",
+      "zh": "这里的市立博物馆不向参观者收取门票费用。"
+    }
+  ],
+  "dict-claim": [
+    {
+      "pos": "verb",
+      "meaning": "声称，宣称",
+      "phrase": "claim credit for",
+      "phraseZh": "声称功劳归于",
+      "en": "Two workshops separately claim to have invented the lens.",
+      "zh": "两家工坊各自声称是自己发明了这种镜片。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "索赔，认领；（事故等）夺去生命",
+      "phrase": "claim lost baggage",
+      "phraseZh": "认领遗失行李",
+      "en": "Unclaimed suitcases can be difficult for travellers to claim later.",
+      "zh": "无人认领的行李箱事后旅客往往较难认领。"
+    }
+  ],
+  "dict-close": [
+    {
+      "pos": "verb",
+      "meaning": "关闭，关上；结束",
+      "phrase": "close the laboratory windows",
+      "phraseZh": "关上实验室窗户",
+      "en": "Remember to close all studio windows before leaving tonight.",
+      "zh": "今晚离开前记得关好工作室的所有窗户。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "严密的，细致的",
+      "phrase": "pay close attention",
+      "phraseZh": "密切留意",
+      "en": "Inspectors paid close attention to cracks in the beam.",
+      "zh": "检查人员仔细查看了横梁上的裂缝。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "接近的，距离近的；亲密的",
+      "phrase": "within close distance",
+      "phraseZh": "在近距离内",
+      "en": "The hostel sits within close walking distance of the pier.",
+      "zh": "这家旅舍离码头很近，步行即可到达。"
+    }
+  ],
+  "dict-coach": [
+    {
+      "pos": "verb",
+      "meaning": "指导，训练，辅导",
+      "phrase": "coach junior swimmers",
+      "phraseZh": "指导青少年泳手",
+      "en": "Retired champions now coach young swimmers at the city pool.",
+      "zh": "退役冠军如今在市游泳馆指导年轻游泳选手。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "长途大巴；客车车厢",
+      "phrase": "an overnight coach",
+      "phraseZh": "夜间长途客车",
+      "en": "We took an overnight coach from London to Edinburgh.",
+      "zh": "我们乘夜间长途大巴从伦敦前往爱丁堡。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "教练",
+      "phrase": "the head coach",
+      "phraseZh": "主教练",
+      "en": "The head coach praised the team's disciplined defence tonight.",
+      "zh": "主教练称赞了球队今晚严谨的防守。"
+    }
+  ],
+  "dict-commission": [
+    {
+      "pos": "noun",
+      "meaning": "专门委员会，调查组",
+      "phrase": "an independent commission",
+      "phraseZh": "独立调查委员会",
+      "en": "An independent commission investigated the cause of the blackout.",
+      "zh": "一个独立委员会调查了此次停电事故的起因。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "正式委托（创作或研究）",
+      "phrase": "commission a bronze sculpture",
+      "phraseZh": "委托创作青铜雕塑",
+      "en": "The gallery voted to commission a mural for its lobby.",
+      "zh": "美术馆投票决定为门厅委托创作一幅壁画。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "佣金，手续费，提成",
+      "phrase": "a sales commission",
+      "phraseZh": "销售佣金",
+      "en": "Brokers charge a small commission on each completed trade.",
+      "zh": "经纪商会对每笔成交交易收取少量佣金。"
+    }
+  ],
+  "dict-commit": [
+    {
+      "pos": "verb",
+      "meaning": "犯（罪），犯（错）",
+      "phrase": "commit a crime",
+      "phraseZh": "犯罪",
+      "en": "Video evidence proved that he did not commit the robbery.",
+      "zh": "视频证据证明他没有犯下这起抢劫案。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "投入（资金或精力）；承诺",
+      "phrase": "commit funds to research",
+      "phraseZh": "将资金投入研究",
+      "en": "The council will commit extra funds to public library renewals.",
+      "zh": "市政议会将为公共图书馆翻新投入额外资金。"
+    }
+  ],
+  "dict-company": [
+    {
+      "pos": "noun",
+      "meaning": "公司，企业",
+      "phrase": "a software company",
+      "phraseZh": "软件公司",
+      "en": "Her robotics company employs forty engineers in Suzhou.",
+      "zh": "她的机器人公司在苏州雇用了四十名工程师。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "陪伴；同伴，来宾",
+      "phrase": "enjoy quiet company",
+      "phraseZh": "喜欢安静的陪伴",
+      "en": "Grandfather appreciates cheerful company during his afternoon garden walk.",
+      "zh": "祖父下午在花园散步时喜欢有人愉快相伴。"
+    }
+  ],
+  "dict-conduct": [
+    {
+      "pos": "noun",
+      "meaning": "行为，品行，举止",
+      "phrase": "a code of conduct",
+      "phraseZh": "行为准则",
+      "en": "All visiting scholars must follow a professional code of conduct.",
+      "zh": "所有访问学者都必须遵守职业行为准则。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "传导（电或热）；指挥（乐队）",
+      "phrase": "conduct electricity efficiently",
+      "phraseZh": "高效导电",
+      "en": "Copper wires conduct electricity with very little energy loss.",
+      "zh": "铜线在导电时的能量损耗极低。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "进行，实施，组织",
+      "phrase": "conduct a field survey",
+      "phraseZh": "开展实地调查",
+      "en": "Biologists conduct annual bird surveys across the coastal wetlands.",
+      "zh": "生物学家每年在沿海湿地开展鸟类调查。"
+    }
+  ],
+  "dict-count": [
+    {
+      "pos": "verb",
+      "meaning": "数数，计算，清点",
+      "phrase": "count paper ballots",
+      "phraseZh": "清点纸质选票",
+      "en": "Clerks stayed past midnight to count every paper ballot.",
+      "zh": "工作人员熬过午夜，清点了每一张纸质选票。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "重要，有价值，算数",
+      "phrase": "every minute counts",
+      "phraseZh": "分秒必争",
+      "en": "During mountain rescues, every single minute truly counts.",
+      "zh": "在山地救援过程中，每一分钟都至关重要。"
+    }
+  ],
+  "dict-course": [
+    {
+      "pos": "noun",
+      "meaning": "课程，系列讲座",
+      "phrase": "an astronomy course",
+      "phraseZh": "天文学课程",
+      "en": "Ninety freshmen enrolled in the introductory astronomy course.",
+      "zh": "九十名大一新生选修了这门天文学入门课程。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "航向，路线；进程；一道菜",
+      "phrase": "alter the ship's course",
+      "phraseZh": "改变船的航向",
+      "en": "The captain altered course to steer clear of floating ice.",
+      "zh": "船长改变了航向，以避开漂浮的冰块。"
+    }
+  ],
+  "dict-court": [
+    {
+      "pos": "noun",
+      "meaning": "法庭，法院",
+      "phrase": "testify in court",
+      "phraseZh": "出庭作证",
+      "en": "Two accountants were summoned to testify in court Monday.",
+      "zh": "两名会计师被传唤于周一出庭作证。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "球场；王宫，朝廷",
+      "phrase": "a clay tennis court",
+      "phraseZh": "红土网球场",
+      "en": "Workers repainted the white lines on the basketball court.",
+      "zh": "工人们重新粉刷了篮球场上的白色边线。"
+    }
+  ],
+  "dict-cover": [
+    {
+      "pos": "verb",
+      "meaning": "报道（新闻）；足以支付（费用）",
+      "phrase": "cover an international summit",
+      "phraseZh": "报道国际峰会",
+      "en": "Two journalists flew north to cover the Arctic summit.",
+      "zh": "两名记者飞往北方去报道这场北极峰会。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "走完（一段路程）；涵盖",
+      "phrase": "cover thirty miles",
+      "phraseZh": "走完三十英里",
+      "en": "The camel caravan managed to cover thirty miles before dusk.",
+      "zh": "骆驼商队在黄昏前设法走完了三十英里路程。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "覆盖；掩盖，隐瞒",
+      "phrase": "cover the stone path",
+      "phraseZh": "覆盖石板小径",
+      "en": "Golden autumn leaves soon covered the quiet stone path.",
+      "zh": "金黄的秋叶很快就铺满了幽静的石板小径。"
+    }
+  ],
+  "dict-current": [
+    {
+      "pos": "adjective",
+      "meaning": "当前的，目前的，现行的",
+      "phrase": "under current rules",
+      "phraseZh": "根据现行规定",
+      "en": "Our current schedule leaves ample time for laboratory checks.",
+      "zh": "我们目前的日程安排为实验室核查留出了充裕时间。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "水流，气流；电流；思潮",
+      "phrase": "strong ocean currents",
+      "phraseZh": "强劲的洋流",
+      "en": "Divers must watch out for strong currents near the reef.",
+      "zh": "潜水员在暗礁附近必须当心强劲的水流。"
+    }
+  ],
+  "dict-custom": [
+    {
+      "pos": "noun",
+      "meaning": "习俗，风俗，传统",
+      "phrase": "a harvest custom",
+      "phraseZh": "丰收习俗",
+      "en": "Sharing sweet rice cakes remains a cherished autumn custom.",
+      "zh": "分享甜米糕至今仍是备受珍视的秋日习俗。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "定制的，量身定做的",
+      "phrase": "custom wooden shelves",
+      "phraseZh": "定制木书架",
+      "en": "The carpenter built custom bookshelves for our narrow hallway.",
+      "zh": "木匠为我们狭窄的走廊打造了定制书架。"
+    }
+  ],
+  "dict-date": [
+    {
+      "pos": "noun",
+      "meaning": "日期，日子；约会",
+      "phrase": "set a wedding date",
+      "phraseZh": "确定婚礼日期",
+      "en": "Please confirm your preferred arrival date by Friday afternoon.",
+      "zh": "请在周五下午前确认你倾向的抵达日期。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "追溯到，始于；测定年代",
+      "phrase": "date back to",
+      "phraseZh": "追溯到",
+      "en": "These bronze bells date back to the Warring States period.",
+      "zh": "这些青铜编钟可以追溯到战国时期。"
+    }
+  ],
+  "dict-degree": [
+    {
+      "pos": "noun",
+      "meaning": "程度，水准",
+      "phrase": "to a high degree",
+      "phraseZh": "在很大程度上",
+      "en": "Archery accuracy depends to a high degree on steady breathing.",
+      "zh": "射箭的准度在很大程度上取决于平稳的呼吸。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "（大学）学位；温度或角的度数",
+      "phrase": "a master's degree",
+      "phraseZh": "硕士学位",
+      "en": "She earned a master's degree in chemical engineering last June.",
+      "zh": "她去年六月获得了化学工程硕士学位。"
+    }
+  ],
+  "dict-desert": [
+    {
+      "pos": "noun",
+      "meaning": "沙漠，荒漠",
+      "phrase": "bloom in the desert",
+      "phraseZh": "在沙漠中绽放",
+      "en": "Wildflowers bloom briefly after rare rain in the desert.",
+      "zh": "罕见的降雨过后，沙漠里的野花会短暂盛开。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "抛弃，背弃，擅离",
+      "phrase": "never desert a friend",
+      "phraseZh": "绝不背弃朋友",
+      "en": "Loyal companions never desert you during times of trouble.",
+      "zh": "忠诚的伙伴绝不会在患难时刻弃你而去。"
+    }
+  ],
+  "dict-discipline": [
+    {
+      "pos": "noun",
+      "meaning": "学科，学术领域",
+      "phrase": "a scientific discipline",
+      "phraseZh": "科学学科",
+      "en": "Cognitive science draws methods from several academic disciplines.",
+      "zh": "认知科学汲取了多个学术学科的研究方法。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "纪律，自制力；训导",
+      "phrase": "daily self-discipline",
+      "phraseZh": "日常自律",
+      "en": "Distance running builds mental patience and steady daily discipline.",
+      "zh": "长跑能锤炼心理耐心与日复一日的自律。"
+    }
+  ],
+  "dict-dispose": [
+    {
+      "pos": "verb",
+      "meaning": "使倾向于，使抱有好感；排列",
+      "phrase": "dispose reviewers favourably",
+      "phraseZh": "使评审产生好感",
+      "en": "Clear evidence helped dispose the committee toward our proposal.",
+      "zh": "清晰的证据促使委员会倾向于支持我们的方案。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "清除，处理掉（与 of 连用）",
+      "phrase": "dispose of chemical waste",
+      "phraseZh": "妥善处置化学废料",
+      "en": "Factories must dispose of chemical waste under strict rules.",
+      "zh": "工厂必须严格按照规定处理化学废料。"
+    }
+  ],
+  "dict-draft": [
+    {
+      "pos": "noun",
+      "meaning": "草稿，初稿；穿堂风",
+      "phrase": "a rough first draft",
+      "phraseZh": "粗略的初稿",
+      "en": "He revised the first draft of his thesis three times.",
+      "zh": "他把学位论文初稿修改了三遍。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "起草，草拟；征召，选派",
+      "phrase": "draft new privacy rules",
+      "phraseZh": "起草新隐私条例",
+      "en": "Legal advisers helped draft the new data privacy rules.",
+      "zh": "法律顾问协助起草了新的数据隐私规定。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "散装的，桶装供应的",
+      "phrase": "cold draft cider",
+      "phraseZh": "冰镇桶装苹果酒",
+      "en": "The country inn serves cold draft cider from local orchards.",
+      "zh": "这家乡村客栈供应产自当地果园的冰镇桶装苹果酒。"
+    }
+  ],
+  "dict-draw": [
+    {
+      "pos": "verb",
+      "meaning": "吸引；得出（结论）；提取",
+      "phrase": "draw firm conclusions",
+      "phraseZh": "得出确切结论",
+      "en": "Researchers cannot draw firm conclusions from a single small trial.",
+      "zh": "研究人员无法仅凭一次小型试验就得出确切结论。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "平局，不分胜负；抽签",
+      "phrase": "end in a draw",
+      "phraseZh": "以平局收场",
+      "en": "The tense championship chess game finally ended in a draw.",
+      "zh": "这场紧张的国际象棋锦标赛最终以平局收场。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "绘画，勾勒；拉上（窗帘）",
+      "phrase": "draw the curtains",
+      "phraseZh": "拉上窗帘",
+      "en": "Please draw the curtains to block the afternoon glare.",
+      "zh": "请拉上窗帘，挡住午后刺眼的阳光。"
+    }
+  ],
+  "dict-drive": [
+    {
+      "pos": "noun",
+      "meaning": "强烈动力，干劲；募捐或宣传活动",
+      "phrase": "strong inner drive",
+      "phraseZh": "强大的内在动力",
+      "en": "Curiosity and strong inner drive kept her research moving.",
+      "zh": "好奇心与强大的内在动力推动着她的研究不断前行。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "驾驶，开车；迫使，把……赶出",
+      "phrase": "drive small shops out",
+      "phraseZh": "迫使小店迁出",
+      "en": "Soaring rents may drive small bookshops out of downtown.",
+      "zh": "暴涨的房租可能会迫使小书店迁出市中心。"
+    }
+  ],
+  "dict-exercise": [
+    {
+      "pos": "noun",
+      "meaning": "锻炼，运动；习题",
+      "phrase": "regular outdoor exercise",
+      "phraseZh": "规律的户外锻炼",
+      "en": "Regular outdoor exercise improves both sleep quality and focus.",
+      "zh": "规律的户外锻炼有助于改善睡眠质量和专注力。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "行使（权利），运用；保持谨慎",
+      "phrase": "exercise extreme caution",
+      "phraseZh": "格外谨慎行事",
+      "en": "Hikers must exercise extreme caution along wet cliff paths.",
+      "zh": "徒步者在湿滑的悬崖小径上必须格外谨慎。"
+    }
+  ],
+  "dict-fair": [
+    {
+      "pos": "adjective",
+      "meaning": "公平的，公正的；相当大的",
+      "phrase": "a fair judgment",
+      "phraseZh": "公正的评判",
+      "en": "Referees ensured that every gymnast received a fair score.",
+      "zh": "裁判确保每位体操选手都获得了公正的分数。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "交易会，展销会，集市",
+      "phrase": "an international book fair",
+      "phraseZh": "国际书展",
+      "en": "Small presses from twenty countries attended the autumn book fair.",
+      "zh": "来自二十个国家的小型出版社参加了秋季书展。"
+    }
+  ],
+  "dict-figure": [
+    {
+      "pos": "noun",
+      "meaning": "重要人物；体态，身影",
+      "phrase": "a leading figure",
+      "phraseZh": "领军人物",
+      "en": "She became a leading figure in modern solar engineering.",
+      "zh": "她成为了现代太阳能工程领域的领军人物。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "数字，统计数据",
+      "phrase": "official trade figures",
+      "phraseZh": "官方贸易数据",
+      "en": "Official figures show a steady drop in urban air pollution.",
+      "zh": "官方数据显示城市空气污染正在稳步下降。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "弄清楚，想明白；认为",
+      "phrase": "figure out the cause",
+      "phraseZh": "弄清楚原因",
+      "en": "Engineers worked late to figure out why the valve leaked.",
+      "zh": "工程师加班排查，想弄清楚阀门为何漏水。"
+    }
+  ],
+  "dict-fine": [
+    {
+      "pos": "noun",
+      "meaning": "罚款，罚金",
+      "phrase": "a parking fine",
+      "phraseZh": "违停罚款",
+      "en": "Drivers face a steep fine for blocking emergency lanes.",
+      "zh": "占用应急车道的司机会面临高额罚款。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "精细的，细微的",
+      "phrase": "a fine distinction",
+      "phraseZh": "细微的差别",
+      "en": "There is a fine distinction between thrift and stinginess.",
+      "zh": "节俭与吝啬之间存在着细微的差别。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "美好的，优美的；晴朗的",
+      "phrase": "a fine autumn morning",
+      "phraseZh": "美好的秋日清晨",
+      "en": "We walked along the ridge on a fine autumn morning.",
+      "zh": "在一个美好的秋日清晨，我们沿着山脊漫步。"
+    }
+  ],
+  "dict-firm": [
+    {
+      "pos": "adjective",
+      "meaning": "坚定的，不动摇的；牢固的",
+      "phrase": "a firm stance",
+      "phraseZh": "坚定的立场",
+      "en": "Keep a firm grip on the wet iron handrail.",
+      "zh": "请紧紧握住湿滑的铁扶手。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "公司，商行，事务所",
+      "phrase": "an architecture firm",
+      "phraseZh": "建筑设计事务所",
+      "en": "She joined an engineering firm specializing in offshore bridges.",
+      "zh": "她加入了一家专攻跨海大桥的工程事务所。"
+    }
+  ],
+  "dict-flat": [
+    {
+      "pos": "noun",
+      "meaning": "公寓，单元套房",
+      "phrase": "a top-floor flat",
+      "phraseZh": "顶层公寓",
+      "en": "They rented a sunny flat near the botanical garden.",
+      "zh": "他们在植物园附近租了一套阳光充足的公寓。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "平坦的；统一固定的",
+      "phrase": "charge a flat fee",
+      "phraseZh": "收取固定费用",
+      "en": "The courier charges a flat rate for city parcels.",
+      "zh": "快递公司对同城包裹按统一固定标准收费。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "没电的，电量耗尽的；（轮胎）瘪的",
+      "phrase": "a flat car battery",
+      "phraseZh": "没电的汽车电瓶",
+      "en": "Bitter frost left our car battery completely flat overnight.",
+      "zh": "严寒霜冻导致我们汽车的电瓶一夜之间彻底没电了。"
+    }
+  ],
+  "dict-ground": [
+    {
+      "pos": "noun",
+      "meaning": "地面，土地；场地",
+      "phrase": "frozen rocky ground",
+      "phraseZh": "冰冻的岩石地面",
+      "en": "White frost covered the damp ground outside our cabin.",
+      "zh": "木屋外潮湿的地面上覆着一层白霜。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "理由，充分根据（常作复数）",
+      "phrase": "on solid legal grounds",
+      "phraseZh": "基于充分的法律依据",
+      "en": "The appeal was rejected on clear legal grounds yesterday.",
+      "zh": "这起上诉昨天因明确的法律理由而被驳回。"
+    }
+  ],
+  "dict-hold": [
+    {
+      "pos": "verb",
+      "meaning": "认为，秉持（观点）；仍然有效",
+      "phrase": "hold the view that",
+      "phraseZh": "持……观点",
+      "en": "Many linguists hold that early trade shaped coastal dialects.",
+      "zh": "许多语言学家认为早期贸易塑造了沿海方言。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "容纳；握住；举办",
+      "phrase": "hold four hundred guests",
+      "phraseZh": "容纳四百名宾客",
+      "en": "The renovated lecture hall can hold four hundred students.",
+      "zh": "翻新后的报告厅可以容纳四百名学生。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "追究……的责任；使承担义务",
+      "phrase": "hold directors accountable",
+      "phraseZh": "追究董事的责任",
+      "en": "Courts hold directors accountable for misleading financial statements.",
+      "zh": "法院会追究董事对误导性财务报表的责任。"
+    }
+  ],
+  "dict-instrument": [
+    {
+      "pos": "noun",
+      "meaning": "乐器",
+      "phrase": "a musical instrument",
+      "phraseZh": "乐器",
+      "en": "Learning a musical instrument builds patience and fine coordination.",
+      "zh": "学习一门乐器能培养耐心与精细协调能力。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "精密仪器，器械；手段",
+      "phrase": "surgical instruments",
+      "phraseZh": "外科手术器械",
+      "en": "All surgical instruments must be sterilized before every operation.",
+      "zh": "所有外科手术器械在每次手术前都必须消毒。"
+    }
+  ],
+  "dict-interest": [
+    {
+      "pos": "noun",
+      "meaning": "兴趣，关注",
+      "phrase": "spark keen interest",
+      "phraseZh": "激发浓厚兴趣",
+      "en": "The dinosaur fossils sparked keen interest among visiting pupils.",
+      "zh": "恐龙化石激发了来访小学生的浓厚兴趣。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "利益，利害关系；股份",
+      "phrase": "protect consumer interests",
+      "phraseZh": "维护消费者利益",
+      "en": "New rules protect consumer interests in online ticket sales.",
+      "zh": "新法规维护在线票务销售中的消费者利益。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "利息",
+      "phrase": "pay annual interest",
+      "phraseZh": "支付年利息",
+      "en": "Savings bonds pay steady annual interest to long-term holders.",
+      "zh": "储蓄债券向长期持有人支付稳定的年利息。"
+    }
+  ],
+  "dict-issue": [
+    {
+      "pos": "noun",
+      "meaning": "议题，问题，争议的焦点",
+      "phrase": "a pressing public issue",
+      "phraseZh": "紧迫的公共议题",
+      "en": "Clean drinking water remains a central issue for rural clinics.",
+      "zh": "清洁饮用水仍是乡村诊所关注的核心问题。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "发布，签发，配发",
+      "phrase": "issue a storm warning",
+      "phraseZh": "发布风暴预警",
+      "en": "Forecasters decided to issue a coastal gale warning at noon.",
+      "zh": "气象预报员决定在中午发布沿海大风预警。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "（报刊的）一期，期号",
+      "phrase": "the March issue",
+      "phraseZh": "三月刊",
+      "en": "Her review appeared in the autumn issue of the journal.",
+      "zh": "她的书评刊登在该学术期刊的秋季刊上。"
+    }
+  ],
+  "dict-lead": [
+    {
+      "pos": "verb",
+      "meaning": "带领，引导；导致",
+      "phrase": "lead to breakthroughs",
+      "phraseZh": "带来突破",
+      "en": "Patient observation often leads to unexpected scientific discoveries.",
+      "zh": "耐心的观察往往会带来意想不到的科学发现。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "领先地位；重要线索",
+      "phrase": "take the lead",
+      "phraseZh": "取得领先",
+      "en": "The visiting runner took the lead on the final lap.",
+      "zh": "客队跑者在最后一圈取得了领先。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "铅；铅笔芯",
+      "phrase": "old lead pipes",
+      "phraseZh": "老旧铅管",
+      "en": "Older towns replaced lead water pipes to protect health.",
+      "zh": "老城区更换了铅制水管以保护公众健康。"
+    }
+  ],
+  "dict-leave": [
+    {
+      "pos": "verb",
+      "meaning": "离开，动身；留下",
+      "phrase": "leave the pier",
+      "phraseZh": "驶离码头",
+      "en": "Our island ferry will leave the pier at seven sharp.",
+      "zh": "我们的海岛渡轮将在七点整驶离码头。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "休假，假期；准假",
+      "phrase": "paid parental leave",
+      "phraseZh": "带薪育儿假",
+      "en": "He took three weeks of paid leave after his daughter's birth.",
+      "zh": "女儿出生后，他休了三周的带薪假。"
+    }
+  ],
+  "dict-letter": [
+    {
+      "pos": "noun",
+      "meaning": "信，信件，函件",
+      "phrase": "a handwritten letter",
+      "phraseZh": "手写信件",
+      "en": "She kept every handwritten letter her grandmother ever sent.",
+      "zh": "她珍藏着祖母寄来的每一封手写信。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "字母；字面意义",
+      "phrase": "silent English letters",
+      "phraseZh": "不发音的英语字母",
+      "en": "Several common English words begin with a silent letter.",
+      "zh": "好几个常见英语单词都以不发音的字母开头。"
+    }
+  ],
+  "dict-light": [
+    {
+      "pos": "noun",
+      "meaning": "光线，阳光；电灯",
+      "phrase": "soft morning light",
+      "phraseZh": "柔和的晨光",
+      "en": "Soft morning light streamed through the tall studio windows.",
+      "zh": "柔和的晨光透过高大的画室窗户洒了进来。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "点燃，生（火）；照亮",
+      "phrase": "light a campfire",
+      "phraseZh": "生起营火",
+      "en": "Campers gathered dry pine twigs to light a small fire.",
+      "zh": "露营者捡来干燥的松枝点起了一堆小篝火。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "轻便的，分量少的；简单的，清淡的",
+      "phrase": "pack light clothes",
+      "phraseZh": "带上轻便衣物",
+      "en": "Pack light cotton clothes when travelling south in July.",
+      "zh": "七月份去南方旅行时，带上轻便的棉质衣物即可。"
+    }
+  ],
+  "dict-live": [
+    {
+      "pos": "verb",
+      "meaning": "居住；活着，生存",
+      "phrase": "live for decades",
+      "phraseZh": "存活数十年",
+      "en": "Green sea turtles can live for more than eighty years.",
+      "zh": "绿海龟可以存活八十年以上。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "现场直播的；活的；带电的",
+      "phrase": "a live broadcast",
+      "phraseZh": "现场直播",
+      "en": "Millions tuned in to watch the live rocket launch.",
+      "zh": "数百万人收看了这次火箭发射的现场直播。"
+    }
+  ],
+  "dict-major": [
+    {
+      "pos": "adjective",
+      "meaning": "主要的，重大的",
+      "phrase": "a major breakthrough",
+      "phraseZh": "重大突破",
+      "en": "Freshwater scarcity remains a major challenge in arid regions.",
+      "zh": "淡水短缺仍是干旱地区面临的一项重大挑战。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "主修（与 in 连用）；专攻",
+      "phrase": "major in marine biology",
+      "phraseZh": "主修海洋生物学",
+      "en": "She decided to major in marine biology at university.",
+      "zh": "她决定在大学里主修海洋生物学。"
+    }
+  ],
+  "dict-match": [
+    {
+      "pos": "verb",
+      "meaning": "与……相符，相配；匹敌",
+      "phrase": "match the description",
+      "phraseZh": "与描述相符",
+      "en": "The suspect's coat did not match the witness's description.",
+      "zh": "嫌疑人的外套与证人的描述不相符。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "火柴；旗鼓相当的对手",
+      "phrase": "strike a match",
+      "phraseZh": "划火柴",
+      "en": "He struck a match to light the brass lantern.",
+      "zh": "他划了一根火柴点亮黄铜提灯。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "比赛，竞赛",
+      "phrase": "a final tennis match",
+      "phraseZh": "网球决赛",
+      "en": "Heavy rain delayed the final tennis match for two hours.",
+      "zh": "大雨使这场网球决赛推迟了两个小时。"
+    }
+  ],
+  "dict-measure": [
+    {
+      "pos": "noun",
+      "meaning": "措施，办法，举措",
+      "phrase": "strict safety measures",
+      "phraseZh": "严格的安全措施",
+      "en": "Ports introduced strict quarantine measures to block invasive pests.",
+      "zh": "港口采取了严格的检疫措施，防止入侵害虫传入。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "测量，测定；衡量",
+      "phrase": "measure air pressure",
+      "phraseZh": "测量气压",
+      "en": "High weather balloons measure air pressure above storm clouds.",
+      "zh": "高空气象气球在雷雨云上方测量气压。"
+    }
+  ],
+  "dict-minute": [
+    {
+      "pos": "adjective",
+      "meaning": "极微小的，细微的",
+      "phrase": "minute dust particles",
+      "phraseZh": "极微小的尘埃颗粒",
+      "en": "Cabin filters trap even minute particles of pollen and dust.",
+      "zh": "座舱滤网连极微小的花粉与尘埃颗粒都能拦截。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "会议记录，纪要",
+      "phrase": "take the meeting minutes",
+      "phraseZh": "做会议纪要",
+      "en": "Clara offered to take the minutes during Monday's meeting.",
+      "zh": "克拉拉主动提出在周一的会议上做会议纪要。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "分钟，片刻",
+      "phrase": "in ten minutes",
+      "phraseZh": "十分钟后",
+      "en": "The coastal train departs in less than ten minutes.",
+      "zh": "沿海列车再过不到十分钟就要发车了。"
+    }
+  ],
+  "dict-movement": [
+    {
+      "pos": "noun",
+      "meaning": "社会运动，思潮",
+      "phrase": "civil rights movement",
+      "phraseZh": "民权运动",
+      "en": "The youth movement campaigned for cleaner rivers across the province.",
+      "zh": "这场青年运动在全省呼吁治理河流污染。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "（交响乐等的）乐章",
+      "phrase": "the third movement",
+      "phraseZh": "第三乐章",
+      "en": "The orchestra played the slow third movement with deep emotion.",
+      "zh": "管弦乐团深情地演奏了舒缓的第三乐章。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "动作，活动，移动",
+      "phrase": "subtle hand movements",
+      "phraseZh": "细微的手部动作",
+      "en": "The camera tracks every subtle movement of the dancer's hands.",
+      "zh": "摄像机捕捉着舞者双手的每一个细微动作。"
+    }
+  ],
+  "dict-nature": [
+    {
+      "pos": "noun",
+      "meaning": "自然界，大自然",
+      "phrase": "explore wild nature",
+      "phraseZh": "探索野生大自然",
+      "en": "Weekend hikes allow city children to observe wild nature.",
+      "zh": "周末徒步让城市里的孩子得以观察野生大自然。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "天性，本性；本质，性质",
+      "phrase": "curious by nature",
+      "phraseZh": "天性好奇",
+      "en": "Kittens are curious by nature and explore every corner.",
+      "zh": "小猫天性好奇，喜欢探索每一个角落。"
+    }
+  ],
+  "dict-note": [
+    {
+      "pos": "noun",
+      "meaning": "短笺，便条；笔记",
+      "phrase": "leave a thank-you note",
+      "phraseZh": "留下一张感谢便条",
+      "en": "He left a polite note thanking his helpful neighbour.",
+      "zh": "他留下一张礼貌的便条，向热心的邻居致谢。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "留意，注意到；特别指出",
+      "phrase": "note a key difference",
+      "phraseZh": "指出关键差异",
+      "en": "The report fails to note seasonal shifts in rainfall.",
+      "zh": "这份报告没有指出降雨量的季节性变化。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "纸币，钞票；音符",
+      "phrase": "hold the final note",
+      "phraseZh": "延留最后一个音符",
+      "en": "The flutist held the final note until silence returned.",
+      "zh": "长笛手延留着最后一个音符，直到四周重归寂静。"
+    }
+  ],
+  "dict-novel": [
+    {
+      "pos": "noun",
+      "meaning": "小说，长篇小说",
+      "phrase": "a historical novel",
+      "phraseZh": "历史小说",
+      "en": "Her debut novel won a national literary award last autumn.",
+      "zh": "她的首部长篇小说去年秋天获得了全国文学奖。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "新颖的，前所未有的",
+      "phrase": "a novel approach",
+      "phraseZh": "新颖的方法",
+      "en": "Chemists proposed a novel method for recycling ocean plastics.",
+      "zh": "化学家提出了一种回收海洋塑料的新颖方法。"
+    }
+  ],
+  "dict-object": [
+    {
+      "pos": "verb",
+      "meaning": "反对，不赞成",
+      "phrase": "object to night flights",
+      "phraseZh": "反对夜间航班",
+      "en": "Nearby residents strongly object to late flights over town.",
+      "zh": "附近居民强烈反对深夜航班从镇上空飞过。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "物体，实物；目标，目的",
+      "phrase": "an unidentified metal object",
+      "phraseZh": "不明金属物体",
+      "en": "Sonar detected a sunken metal object on the seabed.",
+      "zh": "声呐在海床上探测到一个沉没的金属物体。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "宾语，受词",
+      "phrase": "a direct object",
+      "phraseZh": "直接宾语",
+      "en": "Transitive verbs take a direct object to complete meaning.",
+      "zh": "及物动词需要带直接宾语来补全句意。"
+    }
+  ],
+  "dict-option": [
+    {
+      "pos": "noun",
+      "meaning": "可供选择的事物，选项",
+      "phrase": "a vegetarian option",
+      "phraseZh": "素食选项",
+      "en": "The dining hall added a healthy vegetarian option for lunch.",
+      "zh": "食堂在午餐中增加了一个健康的素食选项。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "期权；优先购买权",
+      "phrase": "employee stock options",
+      "phraseZh": "员工股票期权",
+      "en": "Early engineers received stock options alongside their annual salary.",
+      "zh": "早期工程师除年薪外还获得了股票期权。"
+    }
+  ],
+  "dict-paper": [
+    {
+      "pos": "noun",
+      "meaning": "报纸；纸，纸张",
+      "phrase": "the local morning paper",
+      "phraseZh": "当地早报",
+      "en": "My uncle reads the local paper over breakfast daily.",
+      "zh": "我叔叔每天吃早饭时都会读当地报纸。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "学术论文；考试试卷",
+      "phrase": "publish a research paper",
+      "phraseZh": "发表研究论文",
+      "en": "Their lab published a landmark paper on battery recycling.",
+      "zh": "他们实验室发表了一篇关于电池回收的重要论文。"
+    }
+  ],
+  "dict-parent": [
+    {
+      "pos": "noun",
+      "meaning": "父亲或母亲，家长",
+      "phrase": "a supportive parent",
+      "phraseZh": "给予支持的家长",
+      "en": "Every parent wants safe parks and libraries for children.",
+      "zh": "每位家长都希望孩子拥有安全的公园和图书馆。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "母公司的，控股的；母体的",
+      "phrase": "the parent company",
+      "phraseZh": "母公司",
+      "en": "The local branch still reports directly to its parent firm.",
+      "zh": "这家当地分支机构仍直接向其母公司汇报。"
+    }
+  ],
+  "dict-park": [
+    {
+      "pos": "noun",
+      "meaning": "公园；自然园区",
+      "phrase": "a shady city park",
+      "phraseZh": "绿树成荫的城市公园",
+      "en": "Runners circled the lake inside the quiet city park.",
+      "zh": "跑步者绕着安静的城市公园里的湖泊慢跑。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "停放（车辆）；暂时搁置",
+      "phrase": "park near the entrance",
+      "phraseZh": "停靠在入口附近",
+      "en": "Visitors may park their bicycles under the covered shelter.",
+      "zh": "访客可以把自行车停放在有顶棚的车棚下。"
+    }
+  ],
+  "dict-patch": [
+    {
+      "pos": "noun",
+      "meaning": "补丁；一小块土地，斑块",
+      "phrase": "a sunny vegetable patch",
+      "phraseZh": "向阳的小菜地",
+      "en": "Grandpa tends a sunny vegetable patch behind the cottage.",
+      "zh": "爷爷在小屋后面打理着一小块向阳的菜地。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "修补；平息争执，和好",
+      "phrase": "patch up a quarrel",
+      "phraseZh": "平息争吵，重归于好",
+      "en": "They met over tea to patch up their old quarrel.",
+      "zh": "他们约着喝了杯茶，化解了过去的争执。"
+    }
+  ],
+  "dict-plant": [
+    {
+      "pos": "noun",
+      "meaning": "植物，花草",
+      "phrase": "hardy desert plants",
+      "phraseZh": "耐旱的沙漠植物",
+      "en": "Indoor plants thrive when placed near an east window.",
+      "zh": "室内植物放在朝东的窗边时生长旺盛。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "工厂，厂站，发电厂",
+      "phrase": "a desalination plant",
+      "phraseZh": "海水淡化厂",
+      "en": "The new solar plant supplies clean power to nearby towns.",
+      "zh": "这座新建的太阳能发电厂向周边城镇输送清洁电力。"
+    }
+  ],
+  "dict-point": [
+    {
+      "pos": "noun",
+      "meaning": "核心要点，论点；意义，目的",
+      "phrase": "see little point in",
+      "phraseZh": "觉得做……没什么意义",
+      "en": "There is little point in complaining after the deadline passes.",
+      "zh": "截止期限过了之后再抱怨也没什么意义。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "点，地点；得分，度数",
+      "phrase": "the boiling point",
+      "phraseZh": "沸点",
+      "en": "Water reaches its boiling point earlier at high altitudes.",
+      "zh": "在高海拔地区，水会在更低温度下达到沸点。"
+    }
+  ],
+  "dict-power": [
+    {
+      "pos": "noun",
+      "meaning": "大国，强国；职权，权限",
+      "phrase": "a maritime power",
+      "phraseZh": "海洋强国",
+      "en": "Venice remained a major maritime power for several centuries.",
+      "zh": "威尼斯在好几个世纪里一直是重要的海洋强国。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "驱动，为……提供动力",
+      "phrase": "power the campus library",
+      "phraseZh": "为校园图书馆供能",
+      "en": "Rooftop solar panels now power the entire campus library.",
+      "zh": "屋顶太阳能电池板如今为整座校园图书馆提供动力。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "力量；电力，电源",
+      "phrase": "cut off power",
+      "phraseZh": "切断电源",
+      "en": "Freezing rain knocked out electrical power across three counties.",
+      "zh": "冻雨导致三个县的电力供应中断。"
+    }
+  ],
+  "dict-present": [
+    {
+      "pos": "verb",
+      "meaning": "展示，汇报；颁发，授予",
+      "phrase": "present medals to winners",
+      "phraseZh": "向获奖者颁发奖章",
+      "en": "The mayor will present medals to the rescue volunteers.",
+      "zh": "市长将向救援志愿者颁发奖章。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "在场的，出席的",
+      "phrase": "present at the vote",
+      "phraseZh": "出席投票",
+      "en": "Every committee member was present at the final vote.",
+      "zh": "每位委员会成员都出席了最终投票。"
+    },
+    {
+      "pos": "adjective",
+      "meaning": "目前的，现任的",
+      "phrase": "our present budget",
+      "phraseZh": "我们目前的预算",
+      "en": "Our present budget cannot support another laboratory expansion.",
+      "zh": "我们目前的预算无法支撑又一次实验室扩建。"
+    }
+  ],
+  "dict-press": [
+    {
+      "pos": "verb",
+      "meaning": "按，按下；催促，敦促",
+      "phrase": "press the brass button",
+      "phraseZh": "按下黄铜按钮",
+      "en": "Press the green button twice to unlock the gate.",
+      "zh": "连按两下绿色按钮即可打开大门。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "新闻界，报刊媒体；出版社",
+      "phrase": "a university press",
+      "phraseZh": "大学出版社",
+      "en": "The university press released a bilingual edition of Tang poems.",
+      "zh": "这家大学出版社推出了一版双语唐诗选集。"
+    }
+  ],
+  "dict-project": [
+    {
+      "pos": "noun",
+      "meaning": "项目，工程，科研课题",
+      "phrase": "a wetland restoration project",
+      "phraseZh": "湿地修复工程",
+      "en": "The river restoration project took three years to finish.",
+      "zh": "这项河流生态修复工程历时三年才告完成。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "预测，推算；投射，放映",
+      "phrase": "project steady growth",
+      "phraseZh": "预测稳步增长",
+      "en": "Economists project steady export growth over the coming quarter.",
+      "zh": "经济学家预计下一季度出口将保持稳步增长。"
+    }
+  ],
+  "dict-pupil": [
+    {
+      "pos": "noun",
+      "meaning": "小学生，学生",
+      "phrase": "primary school pupil",
+      "phraseZh": "小学生",
+      "en": "Every pupil in the class planted a sunflower seed.",
+      "zh": "班里的每个小学生都种下了一颗向日葵种子。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "瞳孔",
+      "phrase": "dilated pupils",
+      "phraseZh": "放大的瞳孔",
+      "en": "The doctor shone a small torch to check his pupils.",
+      "zh": "医生用小手电筒照了照，检查他的瞳孔。"
+    }
+  ],
+  "dict-record": [
+    {
+      "pos": "noun",
+      "meaning": "最高纪录；黑胶唱片",
+      "phrase": "break the school record",
+      "phraseZh": "打破校纪录",
+      "en": "She broke the school record in the four-hundred-metre race.",
+      "zh": "她在四百米赛跑中打破了校纪录。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "履历，过往业绩",
+      "phrase": "a spotless safety record",
+      "phraseZh": "完美的安全履历",
+      "en": "The airline has kept a spotless safety record for decades.",
+      "zh": "这家航空公司数十年来一直保持着完美无瑕的安全履历。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "记录，记载；录制",
+      "phrase": "record ocean temperatures",
+      "phraseZh": "记录海水温度",
+      "en": "Floating buoys record ocean temperatures every hour across the bay.",
+      "zh": "漂浮浮标每小时记录一次整个海湾的海水温度。"
+    }
+  ],
+  "dict-reserve": [
+    {
+      "pos": "verb",
+      "meaning": "预订，预约；保留",
+      "phrase": "reserve concert seats",
+      "phraseZh": "预订音乐会座位",
+      "en": "Call ahead to reserve seats for Saturday's chamber concert.",
+      "zh": "请提前致电预订周六室内音乐会的座位。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "自然保护区；储备量",
+      "phrase": "a wetland nature reserve",
+      "phraseZh": "湿地自然保护区",
+      "en": "Wild cranes winter safely inside the coastal wetland reserve.",
+      "zh": "野生鹤群在沿海湿地自然保护区内安全越冬。"
+    }
+  ],
+  "dict-right": [
+    {
+      "pos": "adjective",
+      "meaning": "正确的，恰当的；右边的",
+      "phrase": "the right decision",
+      "phraseZh": "正确的决定",
+      "en": "You made the right choice by backing up your photos.",
+      "zh": "你提前备份照片是完全正确的选择。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "权利，正当权益",
+      "phrase": "legal voting rights",
+      "phraseZh": "合法投票权",
+      "en": "Every citizen has the legal right to inspect public budgets.",
+      "zh": "每位公民都享有查阅公共预算的合法权利。"
+    }
+  ],
+  "dict-row": [
+    {
+      "pos": "noun",
+      "meaning": "争吵，激烈口角",
+      "phrase": "a fierce row",
+      "phraseZh": "激烈的争吵",
+      "en": "A noisy row broke out over the blocked driveway.",
+      "zh": "人们因车道被堵爆发了一场激烈的争吵。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "划（船）",
+      "phrase": "row across the lake",
+      "phraseZh": "划船过湖",
+      "en": "We hired a wooden skiff to row across the lake.",
+      "zh": "我们租了一条小木船划过湖面。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "一排，一列；一连，一串",
+      "phrase": "in the front row",
+      "phraseZh": "在前排",
+      "en": "Pine trees stand in a neat row along the wall.",
+      "zh": "松树沿着围墙整整齐齐地排成一列。"
+    }
+  ],
+  "dict-run": [
+    {
+      "pos": "verb",
+      "meaning": "经营，管理，运作",
+      "phrase": "run a bookshop",
+      "phraseZh": "经营一家书店",
+      "en": "Two sisters run an independent bookshop near the harbour.",
+      "zh": "姐妹俩在海港附近经营着一家独立书店。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "奔跑；持续，延续",
+      "phrase": "run until May",
+      "phraseZh": "一直持续到五月",
+      "en": "The ceramics exhibition will run until the end of May.",
+      "zh": "这场陶瓷展将一直持续到五月底。"
+    }
+  ],
+  "dict-scale": [
+    {
+      "pos": "noun",
+      "meaning": "规模，范围；比例尺",
+      "phrase": "on a global scale",
+      "phraseZh": "在全球规模上",
+      "en": "Offshore turbines now generate wind power on a huge scale.",
+      "zh": "海上风机如今正在大规模生产风电。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "天平，秤；鱼鳞",
+      "phrase": "a digital kitchen scale",
+      "phraseZh": "厨房电子秤",
+      "en": "Place the parcel on the digital scale to check postage.",
+      "zh": "把包裹放到电子秤上核对邮资。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "攀登（陡坡）；按比例缩放",
+      "phrase": "scale an icy ridge",
+      "phraseZh": "攀登结冰山脊",
+      "en": "Mountaineers set off at dawn to scale the northern ridge.",
+      "zh": "登山者黎明出发，攀登北侧山脊。"
+    }
+  ],
+  "dict-screen": [
+    {
+      "pos": "noun",
+      "meaning": "屏幕，显示屏；银幕",
+      "phrase": "a bright laptop screen",
+      "phraseZh": "明亮的笔记本屏幕",
+      "en": "Reading on a bright screen late at night tires eyes.",
+      "zh": "深夜盯着明亮的屏幕阅读会让眼睛疲劳。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "筛选，初步审查；筛查（疾病）",
+      "phrase": "screen patients for glaucoma",
+      "phraseZh": "为患者筛查青光眼",
+      "en": "Community clinics screen older adults annually for early eye disease.",
+      "zh": "社区诊所每年为老年人筛查早期眼部疾病。"
+    }
+  ],
+  "dict-sentence": [
+    {
+      "pos": "noun",
+      "meaning": "句子，语句",
+      "phrase": "the opening sentence",
+      "phraseZh": "开头第一句",
+      "en": "Read the opening sentence aloud to test its rhythm.",
+      "zh": "把开头第一句大声朗读出来，检验一下节奏。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "判决，宣判，刑期",
+      "phrase": "a prison sentence",
+      "phraseZh": "监禁判决",
+      "en": "The court imposed a three-year sentence for insider trading.",
+      "zh": "法院就内幕交易案判处了三年刑期。"
+    }
+  ],
+  "dict-spot": [
+    {
+      "pos": "verb",
+      "meaning": "一眼认出，察觉，发现",
+      "phrase": "spot a subtle flaw",
+      "phraseZh": "发现细微漏洞",
+      "en": "An alert auditor managed to spot an error in billing.",
+      "zh": "一位敏锐的审计员发现了账目中的一处差错。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "斑点，污渍；事发地点，现场",
+      "phrase": "an ink spot",
+      "phraseZh": "一块墨水渍",
+      "en": "Fountain ink left a dark spot on his cuff.",
+      "zh": "钢笔墨水在他的袖口上留下了一块深色污渍。"
+    }
+  ],
+  "dict-spring": [
+    {
+      "pos": "noun",
+      "meaning": "泉，泉眼；弹簧",
+      "phrase": "a natural hot spring",
+      "phraseZh": "天然温泉",
+      "en": "Clear mineral water bubbles up from a natural mountain spring.",
+      "zh": "清澈的矿泉水从天然山泉眼中汩汩涌出。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "突然跳起；涌现，源于",
+      "phrase": "spring into action",
+      "phraseZh": "迅速投入行动",
+      "en": "Trained rescue crews spring into action within minutes of warning.",
+      "zh": "受过训练的救援队在接到警报几分钟内便迅速行动。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "春天，春季",
+      "phrase": "in early spring",
+      "phraseZh": "在早春",
+      "en": "Wild cherry trees bloom across the valley in early spring.",
+      "zh": "早春时节，野樱花开满整片山谷。"
+    }
+  ],
+  "dict-state": [
+    {
+      "pos": "noun",
+      "meaning": "国家，州；状态，状况",
+      "phrase": "in a liquid state",
+      "phraseZh": "处于液态",
+      "en": "Mercury remains in a liquid state at room temperature.",
+      "zh": "汞在常温下保持液态。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "正式陈述，阐明，说明",
+      "phrase": "state the facts clearly",
+      "phraseZh": "清楚陈述事实",
+      "en": "Please state your full name and purpose on the form.",
+      "zh": "请在表格上写明你的全名与来访事由。"
+    }
+  ],
+  "dict-stock": [
+    {
+      "pos": "noun",
+      "meaning": "股票，股份",
+      "phrase": "buy company stock",
+      "phraseZh": "购买公司股票",
+      "en": "Energy stocks climbed sharply after the quarterly report.",
+      "zh": "季度报告公布后，能源股大幅上涨。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "库存，现货，储备",
+      "phrase": "temporarily out of stock",
+      "phraseZh": "暂时缺货",
+      "en": "That waterproof jacket is temporarily out of stock in medium.",
+      "zh": "那款防水夹克的中号目前暂时缺货。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "备有，进货，贮存",
+      "phrase": "stock local produce",
+      "phraseZh": "备有本地农产品",
+      "en": "The village grocer stocks fresh honey from nearby hillsides.",
+      "zh": "村里的杂货店备有产自附近山坡的新鲜蜂蜜。"
+    }
+  ],
+  "dict-strike": [
+    {
+      "pos": "verb",
+      "meaning": "给……以某种印象；使突然想到",
+      "phrase": "strike someone as odd",
+      "phraseZh": "让某人觉得奇怪",
+      "en": "Does anything in this clause strike you as unusual?",
+      "zh": "这一条款里有什么地方让你觉得反常吗？"
+    },
+    {
+      "pos": "noun",
+      "meaning": "罢工",
+      "phrase": "go on strike",
+      "phraseZh": "举行罢工",
+      "en": "Dock workers voted to go on strike over night shifts.",
+      "zh": "码头工人就夜班安排问题投票决定举行罢工。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "击打；（风暴等）突然袭击，侵袭",
+      "phrase": "strike the eastern coast",
+      "phraseZh": "袭击东部海岸",
+      "en": "Late summer typhoons frequently strike the eastern coast.",
+      "zh": "夏末台风经常袭击东部沿海地区。"
+    }
+  ],
+  "dict-subject": [
+    {
+      "pos": "noun",
+      "meaning": "学科，科目；主题",
+      "phrase": "a favourite school subject",
+      "phraseZh": "最喜欢的学科",
+      "en": "Geography became her favourite subject during junior high school.",
+      "zh": "初中期间，地理成了她最喜欢的科目。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "实验对象，受试者",
+      "phrase": "healthy test subjects",
+      "phraseZh": "健康的受试者",
+      "en": "Forty adult subjects completed the two-week sleep experiment.",
+      "zh": "四十名成年受试者完成了这项为期两周的睡眠实验。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "使经受，使遭受（与 to 连用）",
+      "phrase": "subject panels to pressure",
+      "phraseZh": "使面板承受压力",
+      "en": "Engineers subject every wing panel to extreme pressure tests.",
+      "zh": "工程师会让每块机翼面板经受极限压力测试。"
+    }
+  ],
+  "dict-table": [
+    {
+      "pos": "noun",
+      "meaning": "表格，数据表",
+      "phrase": "the summary table",
+      "phraseZh": "数据汇总表",
+      "en": "Compare the rainfall averages shown in the second table.",
+      "zh": "请对比第二张表格中列出的平均降雨量数据。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "正式提交（议案）；搁置讨论",
+      "phrase": "table a motion",
+      "phraseZh": "提交动议；搁置动议",
+      "en": "Lawmakers voted to table the tax proposal until autumn.",
+      "zh": "议员们投票决定将该税收提案搁置到秋季再议。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "桌子，餐桌",
+      "phrase": "around the dinner table",
+      "phraseZh": "围坐在餐桌旁",
+      "en": "We gathered around the wooden table for hot soup.",
+      "zh": "我们围坐在木餐桌旁喝热汤。"
+    }
+  ],
+  "dict-tear": [
+    {
+      "pos": "noun",
+      "meaning": "眼泪，泪水",
+      "phrase": "wipe away a tear",
+      "phraseZh": "拭去一滴眼泪",
+      "en": "She wiped away a tear after reading the letter.",
+      "zh": "读完那封信后，她拭去了一滴眼泪。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "撕破，撕裂；摧毁，拆毁",
+      "phrase": "tear open an envelope",
+      "phraseZh": "撕开信封",
+      "en": "Take care not to tear the fragile antique map.",
+      "zh": "千万小心，不要撕破这张脆弱的古董地图。"
+    }
+  ],
+  "dict-tell": [
+    {
+      "pos": "verb",
+      "meaning": "告诉，讲述",
+      "phrase": "tell a story",
+      "phraseZh": "讲故事",
+      "en": "Grandma used to tell us folk stories after dinner.",
+      "zh": "奶奶过去常在晚饭后给我们讲民间故事。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "分辨，辨别；看出",
+      "phrase": "tell A from B",
+      "phraseZh": "分辨 A 和 B",
+      "en": "Can you tell natural silk from artificial fibre by touch?",
+      "zh": "你能凭触感分辨出天然丝绸和人造纤维吗？"
+    }
+  ],
+  "dict-term": [
+    {
+      "pos": "noun",
+      "meaning": "学期；任期",
+      "phrase": "the autumn term",
+      "phraseZh": "秋季学期",
+      "en": "Final oral exams take place near the end of term.",
+      "zh": "期末口语考试在临近学期结束时举行。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "专业术语；合同条款（常作复数）",
+      "phrase": "plain medical terms",
+      "phraseZh": "通俗的医学术语",
+      "en": "The booklet explains complex legal terms in everyday language.",
+      "zh": "这本小册子用日常语言解释了复杂的法律术语。"
+    }
+  ],
+  "dict-train": [
+    {
+      "pos": "noun",
+      "meaning": "火车，列车；一连串",
+      "phrase": "an express train",
+      "phraseZh": "特快列车",
+      "en": "The morning express train arrived five minutes ahead of schedule.",
+      "zh": "早班特快列车提前五分钟进站了。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "训练，培训，培养",
+      "phrase": "train rescue paramedics",
+      "phraseZh": "培训急救人员",
+      "en": "Teaching hospitals train young doctors to handle trauma calmly.",
+      "zh": "教学医院培养年轻医生沉着应对创伤急症。"
+    }
+  ],
+  "dict-watch": [
+    {
+      "pos": "verb",
+      "meaning": "观看，注视；留意，照看",
+      "phrase": "watch ships enter port",
+      "phraseZh": "观看船只进港",
+      "en": "We climbed the hill to watch cargo ships enter port.",
+      "zh": "我们爬上山坡观看货船驶入港口。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "手表；值班，看守",
+      "phrase": "a mechanical wrist watch",
+      "phraseZh": "机械手表",
+      "en": "Grandfather still winds his mechanical watch every single morning.",
+      "zh": "祖父至今每天早晨都会给他的机械手表上发条。"
+    }
+  ],
+  "dict-wave": [
+    {
+      "pos": "noun",
+      "meaning": "一阵，风潮，热潮",
+      "phrase": "a wave of relief",
+      "phraseZh": "一阵宽慰",
+      "en": "A sudden wave of relief washed over the waiting crowd.",
+      "zh": "等待的人群心中顿时涌起一阵宽慰。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "波浪，海浪；电磁波",
+      "phrase": "radio waves",
+      "phraseZh": "无线电波",
+      "en": "Radio waves travel through empty space at tremendous speed.",
+      "zh": "无线电波在真空中以极高的速度传播。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "挥手示意；挥舞",
+      "phrase": "wave goodbye",
+      "phraseZh": "挥手告别",
+      "en": "She paused at the station gate to wave goodbye.",
+      "zh": "她在车站门口停下脚步挥手道别。"
+    }
+  ],
+  "dict-wind": [
+    {
+      "pos": "noun",
+      "meaning": "风，气流",
+      "phrase": "a brisk sea wind",
+      "phraseZh": "清爽的海风",
+      "en": "A brisk northern wind blew dry leaves across the courtyard.",
+      "zh": "清爽的北风吹着枯叶掠过庭院。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "蜿蜒前行；缠绕，给……上发条",
+      "phrase": "wind up the hillside",
+      "phraseZh": "蜿蜒爬上山坡",
+      "en": "Narrow stone paths wind gently up the wooded hillside.",
+      "zh": "狭窄的石板路沿着林木葱郁的山坡蜿蜒而上。"
+    }
+  ],
+  "dict-yield": [
+    {
+      "pos": "verb",
+      "meaning": "屈服，让步；（受压）弯曲",
+      "phrase": "refuse to yield",
+      "phraseZh": "拒绝妥协让步",
+      "en": "She refused to yield to unfair demands during talks.",
+      "zh": "在谈判期间，她拒绝向不合理的要求妥协让步。"
+    },
+    {
+      "pos": "verb",
+      "meaning": "出产（作物）；产生（成果）",
+      "phrase": "yield abundant harvests",
+      "phraseZh": "产出丰硕收成",
+      "en": "Irrigated river plains yield rich harvests of winter wheat.",
+      "zh": "得到灌溉的河谷平原出产丰硕的冬小麦。"
+    },
+    {
+      "pos": "noun",
+      "meaning": "收益，回报率；作物产量",
+      "phrase": "steady bond yield",
+      "phraseZh": "稳定的债券收益率",
+      "en": "Government bonds offer a modest but steady annual yield.",
+      "zh": "政府债券提供不算高但十分稳定的年收益率。"
+    }
+  ]
+}

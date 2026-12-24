@@ -93,9 +93,73 @@ try {
   await toggle.click();
   assert.match(await toggle.innerText(), /单轮/);
   assert.equal(await page.evaluate(() => localStorage.getItem("lexi-study-consolidation-v1")), "off");
+  // Verify polysemy ("pupil" -> 瞳孔; "tell" -> 分辨) + ClingWord-style "AI 小课" mode & BYOK sentence grading
+  await page.getByRole("dialog", { name: "学习设置" }).getByRole("button", { name: "AI 小课" }).click();
+  assert.equal(await page.evaluate(() => localStorage.getItem("lexi-study-track-v1")), "ai");
+  await page.getByRole("button", { name: "关闭学习设置" }).click();
+
+  await page.goto("/study/dict-pupil", { waitUntil: "domcontentloaded" });
+  await card.getByRole("heading", { name: "pupil", exact: true }).waitFor();
+  await card.locator(".answer-option").filter({ hasText: /学生/ }).first().click();
+  await card.locator(".feedback-good").waitFor();
+  const polyRegion = card.getByRole("region", { name: "多义拓展与造句入口" });
+  await polyRegion.waitFor();
+  assert.match(await polyRegion.innerText(), /瞳孔/);
+
+  // Step 3: Chinese-to-English active production (offline reference grading first)
+  const lessonRegion = card.getByRole("region", { name: "中译英与造句练习" });
+  await lessonRegion.waitFor();
+  const box = lessonRegion.getByRole("textbox", { name: "输入英文译句或造句" });
+  await box.fill("Every pupil in our school planted a tree today.");
+  await lessonRegion.getByRole("button", { name: "提交批改（离线参考）" }).click();
+  await lessonRegion.getByText(/离线参考批改 · \d+ 分/).waitFor();
+
+  // Configure BYOK AI right inside /study modal and verify real-time AI grading flow (via local intercepted mock)
+  await page.route("http://127.0.0.1:11434/v1/chat/completions", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                passed: true,
+                score: 95,
+                issues: [],
+                explanation: "句式地道，目标词 tell 作『分辨』搭配 tell ... apart 非常自然。",
+                naturalRewrites: ["Can you tell the two twins apart from behind?"],
+                collocationTips: ["tell A from B（分辨 A 和 B）"],
+              }),
+            },
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto("/study/dict-tell", { waitUntil: "domcontentloaded" });
+  await card.getByRole("heading", { name: "tell", exact: true }).waitFor();
+  await card.locator(".answer-option").filter({ hasText: /告诉/ }).first().click();
+  await card.locator(".feedback-good").waitFor();
+  assert.match(await card.getByRole("region", { name: "多义拓展与造句入口" }).innerText(), /分辨|辨别/);
+
+  await card.getByRole("button", { name: "接入 AI 模型实时批改" }).click();
+  const modal = page.getByRole("dialog", { name: "配置 AI 批改模型" });
+  await modal.waitFor();
+  await modal.getByRole("button", { name: "自定义 / 本地模型" }).click();
+  await modal.getByPlaceholder("sk-...").fill("ollama-local-test");
+  await modal.getByRole("button", { name: "保存并启用" }).click();
+  await modal.waitFor({ state: "hidden" });
+
+  const tellBox = card.getByRole("textbox", { name: "输入英文译句或造句" });
+  await tellBox.fill("Can you tell the two twins apart?");
+  await card.getByRole("button", { name: "AI 批改句子" }).click();
+  await card.getByText("AI 实时批改 · 95 分").waitFor();
+  assert.match(await card.getByRole("region", { name: "中译英与造句练习" }).innerText(), /句式地道/);
 
   assert.deepEqual(errors, []);
-  console.log("PASS M21 multi-stage consolidation (1->2->3), easy skip, inline bilingual collocations, and mode toggle");
+  console.log("PASS M21 multi-stage consolidation, polysemy (pupil/tell), dual-track AI lesson, and BYOK grading");
 } finally {
   await ctx.close();
   await browser.close();

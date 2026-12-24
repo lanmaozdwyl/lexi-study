@@ -14,6 +14,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, us
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, Maximize2, Minimize2, MinusCircle, MousePointerClick, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
 import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer, type ConsolidationPlan } from "@/lib/study-round";
 import { wordCollocations } from "@/lib/collocations";
+import { otherCommonSenses } from "@/lib/polysemy";
+import { PolysemyAndAiSection, StudyTrackSwitch, useStudyTrack } from "./study-ai-step";
 import {
   buildConsolidationWord,
   consolidationMaxStage,
@@ -527,6 +529,7 @@ function StudySession({
     }
   });
   const audioSource = useSyncExternalStore(subscribeAudioSource, readAudioSource, () => "local" as AudioSource);
+  const studyTrack = useStudyTrack();
   const consolidationLevel = useSyncExternalStore(
     subscribeConsolidationLevel,
     readConsolidationLevel,
@@ -616,6 +619,10 @@ function StudySession({
     [resolved, word, dictState.entry?.collocations],
   );
   const inlineCollocations = reviewedCollocations.slice(0, 3);
+  const otherSenses = useMemo(
+    () => (resolved && word ? otherCommonSenses(word, dictState.entry?.examples, 2) : []),
+    [resolved, word, dictState.entry?.examples],
+  );
   const topFamily = resolved
     ? (dictState.entry?.family ?? [])
         .filter(([memberId]) => Boolean(memberId) && memberId !== word?.id)
@@ -1274,6 +1281,9 @@ function StudySession({
           <ArrowLeft size={18} aria-hidden /><span>{difference ? "返回词书对比" : "退出本轮"}</span>
         </Link>
         <div className="study-top-controls">
+          <span className={styles.topTrackWrap}>
+            <StudyTrackSwitch />
+          </span>
           <button
             type="button"
             className="study-tool-pill"
@@ -1308,6 +1318,11 @@ function StudySession({
             <h2>学习设置</h2>
             <button type="button" aria-label="关闭学习设置" onClick={dismiss}><X size={19} /></button>
           </header>
+          <section>
+            <h3>学习轨道（对标词灵双模式）</h3>
+            <p>普通模式侧重离线卡片与多阶巩固；AI 小课在认词后展开多义词与中译英/造句输出批改。</p>
+            <StudyTrackSwitch />
+          </section>
           <section>
             <h3>练习题型</h3>
             {resolved && <p>本题已作答，进入下一题后可以更换题型。</p>}
@@ -1711,7 +1726,7 @@ function StudySession({
               </div>
             </div>
 
-            {inlineCollocations.length > 0 && (
+            {(inlineCollocations.length > 0 || otherSenses.length > 0) && (
               <div className={styles.inlineCollocations} role="region" aria-label="常见搭配">
                 <span className={styles.inlineCollocLabel}>常见搭配</span>
                 <div className={styles.inlineCollocList}>
@@ -1735,8 +1750,32 @@ function StudySession({
                       {item.zh && <small>{item.zh}</small>}
                     </button>
                   ))}
+                  {otherSenses[0] && (
+                    <span className={styles.mobilePolysemyChip}>
+                      另一义：{otherSenses[0].posZh} · {otherSenses[0].meaning}
+                    </span>
+                  )}
                 </div>
               </div>
+            )}
+
+            {!isConsolidationCard && (
+              <PolysemyAndAiSection
+                key={cardKey}
+                word={word}
+                track={studyTrack}
+                otherSenses={otherSenses}
+                dictExamples={dictState.entry?.examples}
+                dictCollocations={dictState.entry?.collocations}
+                knownForms={dictState.entry?.forms ?? word.forms}
+                onSpeakText={(text) => {
+                  if (text.includes(" ") && text.split(/\s+/).length >= 4) {
+                    playStudySentence(text, accent);
+                  } else {
+                    playStudyWord(text, accent, audioSource);
+                  }
+                }}
+              />
             )}
 
             <details
@@ -1811,8 +1850,22 @@ function StudySession({
                   sentence={activeContext}
                   stability={stability}
                 />
-                {(reviewedCollocations.length > 0 || topFamily.length > 0) && (
+                {(reviewedCollocations.length > 0 || topFamily.length > 0 || otherSenses.length > 0) && (
                   <section aria-label="搭配与词族拓展" className={styles.vocabulary}>
+                    {otherSenses.length > 0 && (
+                      <>
+                        <h3>常用另一义 · 熟词生义</h3>
+                        <div>
+                          {otherSenses.map((sense, sIdx) => (
+                            <span key={`sense-${sIdx}`} className={styles.moreSenseCard}>
+                              <strong>{sense.posZh} · {sense.meaning}</strong>
+                              {sense.en && <span lang="en"> — {sense.en}</span>}
+                              {sense.zh && <span>（{sense.zh}）</span>}
+                            </span>
+                          ))}
+                        </div>
+                      </>
+                    )}
                     {reviewedCollocations.length > 0 && (
                       <>
                         <h3>高频搭配</h3>

@@ -1014,3 +1014,42 @@
     padding: 4px 8px;
   }
 }
+
+.topTrackWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 520px) {
+  .topTrackWrap {
+    display: none;
+  }
+}
+
+.mobilePolysemyChip {
+  display: none;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px), (max-height: 500px) {
+  .mobilePolysemyChip {
+    display: inline-flex;
+  }
+}
+
+.moreSenseCard {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
