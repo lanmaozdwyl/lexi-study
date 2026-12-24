@@ -3,6 +3,31 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-twelfth"></a>
+### 2026-12-23 · 八册第 1,101–1,200 词、小舟第 166–180 词与独立词形全补齐
+
+从 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 干净提交 `5505829` 继续。默认前 1,200 词去重为 5,627 个（较前 1,100 词新增 405 词），开工缺 367 个本句义、147 个首选译文，19 句未通过听写，`kilo` 与 `minute` 需修正挖空，另有 49 组与前文共用例句，题卡与查词分别有 318 个、339 个旧式音标标记。分四路独立编辑稿（词书 A1/A2、小舟 B、词形 C）并行编校，集成端补齐既有词条的线索/听写/进阶基准句修复、统一音标、查重回归与本地保存。基线与检查记录保留在本机忽略目录 `data/m21-twelfth/`。前端视觉与真实学习数据保持原状。
+
+#### 并行集成结果
+
+1. **词书与听写**　八册第 1,101–1,200 词共 800 个位置，跨册新增 405 个首次进入前 1,200 词的词条。补齐 367 个本句义和目标段 147 个首选译文（全库有首选译文词条增至 9,990 个，净增 149 个），367 词中保留 192 条原英文、改写 175 条；同步修复 `kilo`、`minute` 挖空，重写 `Atlantic`、`conqueror` 等 19 条不适合听写的首句，拆分 `English`、`underground`、`present`、`minute` 等 49 组共用例句（同步 `advanced-examples.json` 中 `dict-minute` 与 `dict-present` 的 `baseEn`），补齐 `X-ray`、`VCD`、`beancurd`、`gramme`、`rape`、`rehabilitate`、`capillary` 的句中线索与英文解释。八册前 1,200 词共 9,600 个题位、5,627 个不同词条、5,188 个去重听写句；雅思第 1,157 题与四级第 1,185 题进入第二难度层。
+2. **本地小舟**　第 166–180 词新增 97 组提示与 194 条双语补例，优化 14 条原题使其更适合语境推理（`of`、`after`、`end`、`school`、`debate`、`enthusiasm`、`priest`、`demonstrate`、`obstacle`、`artistic`、`accidental`、`batter`、`retort`、`exemplary`），并补齐 `system`、`novel`、`stripe` 的第二例句，共新增 197 条补例。默认前 180 词去重为 1,299 词，连同 20 个进阶用法（`dict-novel` 在四级第 177 位与进阶题重合）合计 1,318 组提示、2,425 条补例。阻断全部网络请求后实测 1,440 个题位、5,520 次本地回答，其中第 31–180 词的 1,200 个题位均完成连续两次追问并准确回到原题翻译，网络请求为 0。
+3. **独立词形与音标**　补齐此前遗留的 22 个纯词典词形（`closest`、`torn`、`meant`、`sowing`、`doing`、`done`、`flying`、`lying`、`risen`、`raised`、`raising`、`fallen`、`falling`、`hanging`、`hung`、`seeing`、`going`、`gone`、`founded`、`said`、`made`、`written`）的全部 66 条次例句，实现全库 121 个词书外独立词形 100% 四例全覆盖；另新增 20 个高频独立变形词（11 个仅总词典：`including`、`according`、`earlier`、`interested`、`supposed`、`greatest`、`prepared`、`surprised`、`proposed`、`continuing`、`armed`；9 个词书内：`planning`、`tired`、`worried`、`amazing`、`surprising`、`proceeding`、`fixed`、`concerned`、`involved`）的查词指南与 73 个例句标注。42 词共 168 个例句位置均通过精确查词、小舟随句追问、单空填词、听写与切句练习验证。前 1,200 词的题卡与查词旧式音标归零，`reviewed-phonetics.json` 增至 5,031 对，中文索引命中的 19,334 行原音标全部匹配。总词典可带入练习的次例句达到 369 词、1,086 条。
+
+#### 数据完整性与回归
+
+- `scripts/audit-context-senses.mts --pending` 已升级至校验各册前 1,200 词（9,600 题位）、前 180 词小舟素材、38,846 个词书位置及 121 个词书外词条，并保留前千词与前 1,100 词统计。核对全部 28,032 个默认学习位置及 14,936 个词条的正确选项位置，与基线 `5505829` 完全一致，0 移位。
+- 本轮新增或改写的 409 条英文例句按听写归一化后，与 43,823 个原始词条的 100,331 条原句、6,256 条既有自编素材及同批新句逐一查重，结果 0 重复、0 跨词共用。动词变形回归覆盖 128 个原形回退、232 个非歧义变形、104 个独立词条优先命中、92 个歧义变形，0 报错。
+- 修复 `tests/retention-target.test.ts` 中 `recordAnswer` 用例混用固定历史日期与 `Date.now()` 导致的跨日失败；同步 `tests/study-cues-browser.mjs` 中 `X-ray` 补齐句中线索 `an X-ray` 与本句英文释义后的断言。
+- 下一轮（第十三轮）可继续推进各册第 1,201–1,300 词：新增 442 词（总计 6,069 词），缺 401 个本句义、140 个首选译文，20 句需修订后才能听写，`pierce`、`detest`、`magnify` 待修挖空；小舟第 181–195 词需补 94 组提示及 `company`、`fulfil` 第二例句；新段题卡与查词分别有 356 个和 375 个旧式音标待统一。全库仍有 4,946 个词条缺首选译文，姓氏 `Cance` 读音待核。
+
+#### 本地验收
+
+- `npm test` 通过 **505/505**（0 失败、0 跳过），TypeScript 零错误，`npm run lint -- --max-warnings=0` 零警告。
+- `npm run test:api`、`npm run test:ai`、`npm run test:pages`（Pages Worker + PostgreSQL）均通过；Next 生产构建生成 55 页，Cloudflare Pages 本地演练构建生成 45 页。
+- Chrome 回归通过 **Next 19/19 组**和 **Pages 14/14 组**（范围同第八轮）。`m21-study` 新增覆盖 GRE 第 171 词 `hover` 的题前提示、两次追问与原句翻译，以及 `minute`、`including`、`supposed`、`torn`、`lying` 的详情切句与音标切换。
+- 验收仅使用临时数据目录和模拟 AI，未调用真实模型，未触碰真实学习数据，临时测试服务已全部停止，仅保存本地提交。
+
 <a id="m21-eleventh"></a>
 ### 2026-12-21 · 八册第 1,001–1,100 词、小舟第 151–165 词与独立词形
 

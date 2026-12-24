@@ -151,20 +151,23 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstNineHundredWords, 4530);
   assert.equal(report.firstThousandWords, 4881);
   assert.equal(report.firstElevenHundredWords, 5222);
+  assert.equal(report.firstTwelveHundredWords, 5627);
   assert.ok(report.firstThousandDictationSentences >= 4433, "前一千词的不同听写句减少了");
-  assert.ok(report.firstElevenHundredDictationSentences >= 4776, "合并听写的不同句子减少了");
-  assert.equal(report.openingWords, 1201);
-  assert.equal(report.contrastExamples, 399);
-  assert.equal(report.dictionaryOnlyWords, 110);
-  assert.ok(report.practiceAlternatives >= 960);
+  assert.ok(report.firstElevenHundredDictationSentences >= 4776, "前一千一百词的不同听写句减少了");
+  assert.ok(report.firstTwelveHundredDictationSentences >= 5188, "前一千二百词的不同听写句减少了");
+  assert.equal(report.openingWords, 1299);
+  assert.equal(report.contrastExamples, 415);
+  assert.equal(report.dictionaryOnlyWords, 121);
+  assert.ok(report.practiceAlternatives >= 1086);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
-  assert.equal(report.companionClues, report.openingWords + report.advancedCards);
-  assert.ok(report.companionExamples >= 2228);
-  assert.ok(report.annotatedBookWords >= report.firstElevenHundredWords);
-  assert.ok(report.translatedWords >= 9841);
+  // dict-novel enters CET-4 at #177 and is also one of the 20 advancedCards.
+  assert.equal(report.companionClues, 1318);
+  assert.ok(report.companionExamples >= 2425);
+  assert.ok(report.annotatedBookWords >= report.firstTwelveHundredWords);
+  assert.ok(report.translatedWords >= 9990);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
@@ -512,4 +515,31 @@ test("替换错配专名例句时保留来源，不改原词库或覆盖上游�
   assert.deepEqual(learnerEntry(resolved), resolved);
   const changed = [{ en: "The messenger was here earlier.", id: 9999 }];
   assert.deepEqual(studyExamples(raw.id, changed), changed);
+});
+
+test("第十二轮独立词形四例均可切句练习，minute 与 kilo 修复单空与听写", async () => {
+  for (const word of [
+    "including", "according", "earlier", "interested", "supposed",
+    "torn", "lying", "done", "founded", "armed", "fixed", "concerned", "proceeding", "surprising",
+  ]) {
+    const id = "dict-" + word;
+    const detail = learnerEntry(entry(id));
+    assert.equal(detail.examples.length, 4, word);
+    assert.equal((await lookupExactToken(word, loader))?.phonetic, detail.phonetic, word);
+    const prompts = detail.examples.map((ex, i) => {
+      const card = practiceExample(detail, null, String(i + 1));
+      assert.ok(card && ex.zh?.trim(), `${word}#${i + 1}`);
+      const sense = contextSense(id, ex.en, ex.id);
+      assert.ok(sense && sense.phonetic === card.phonetic && sense.meaning === card.meaning, `${word}#${i + 1}`);
+      assert.deepEqual(contextSense(id, ex.en), sense, `${word}#${i + 1}`);
+      return { target: word, en: ex.en, zh: ex.zh!, meaning: card.meaning };
+    });
+    assert.equal(dictationDeck(prompts, Infinity).length, 4, word);
+  }
+  const kilo = dictEntryToWordItem(learnerEntry(entry("dict-kilo")));
+  assert.equal(kilo.meaning, "公斤，千克");
+  assert.equal(kilo.phonetic, "/ˈkiːləʊ/");
+  const minute = learnerEntry(entry("dict-minute"));
+  assert.equal(minute.examples[0].en, "Please wait a minute while I fetch your keys.");
+  assert.equal(practiceExample(minute, null, "3")?.phonetic, "/maɪˈnjuːt/");
 });

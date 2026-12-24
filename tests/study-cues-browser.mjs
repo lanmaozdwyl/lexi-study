@@ -142,12 +142,12 @@ try {
   await button("练习拼句").waitFor();
   await button("打开伴学小人「小舟」提问").tap();
   await button("句中词义").tap();
-  await page.getByRole("dialog", { name: "词舟伴学小人问答" }).getByText(/在这句话中，X-ray 指「X光片」/).waitFor();
+  await page.getByRole("dialog", { name: "词舟伴学小人问答" }).getByText(/在「an X-ray」中，X-ray 指「X光片」/).waitFor();
 
   await page.goto("/words/dict-x-ray");
   await page.getByText("词舟编写 · 学习例句", { exact: true }).waitFor();
   const definitionToggle = page.getByText("查阅词典释义", { exact: true });
-  const dictionary = page.getByText(/a ray used to see inside objects/);
+  const dictionary = page.locator("details").getByText(/a medical image showing bones or teeth inside the body/);
   await definitionToggle.waitFor();
   assert.equal(await dictionary.isVisible(), false);
   await definitionToggle.tap();

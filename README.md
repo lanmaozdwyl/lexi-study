@@ -1,16 +1,16 @@
 # 词舟（LEXI STUDY）
 
-**本地开发进度 · M21 学习与巩固**　按新用户默认顺序，八册各前 1,100 词都有本句义、英文解释、双语例句和音标。每条首选例句都只挖一个空，可单独听写。小舟覆盖每册前 165 词和 20 个熟词进阶用法。第 31–165 词支持连续追问两条例句，无需配置模型。手动移词、调整乱序种子或插入复习会改变实际顺序。
+**本地开发进度 · M21 学习与巩固**　按新用户默认顺序，八册各前 1,200 词都有本句义、英文解释、双语例句和音标。每条首选例句都只挖一个空，可单独听写。小舟覆盖每册前 180 词和 20 个熟词进阶用法。第 31–180 词支持连续追问两条例句，无需配置模型。手动移词、调整乱序种子或插入复习会改变实际顺序。
 
-可以试试四级默认第 160 词 `slice`。先问小舟「给我一点提示」，它会引导你看 `thin rounds`。选「切，切成片」后，连问「再举个例子」「还有呢」，会依次看到切面包和切梨的例子。再问「把整句话翻译成中文」，小舟会回到原题，回答「请把这根黄瓜切成薄薄的圆片。」
+可以试试 GRE 默认第 171 词 `hover`。先问小舟「给我一点提示」，它会引导你想蜂鸟停在花朵正上方的动作。选「悬停，盘旋」后，连问「再举个例子」「还有呢」，会依次看到蓝蜻蜓和救援直升机的双语例句。再问「把整句话翻译成中文」，小舟会回到原题，回答「蜂鸟能悬停在花朵上方。」
 
-查 `provided` 时，第一句讲租车公司「提供」服务，第二句的 `provided` 表示「只要」。切换例句后可以按所选句义练习。问小舟 `borne` 可查到 `bear` 的过去分词及承担费用的例子。问 `founds 的例句` 会看到创办学校和公司的用法。
+查 `minute` 时，第一句讲「等一分钟」读 /ˈmɪnɪt/，第三句讲宝石里的「细微裂纹」读 /maɪˈnjuːt/。查 `including`、`supposed`、`torn`、`lying` 等高频独立变形词时，四个例句位置都可按当句词性、释义和音标切换练习；问小舟 `borne` 可查到 `bear` 的过去分词，问 `founds 的例句` 会看到创办学校和公司的用法。
 
 例如，查 `learned` 时，第一句的「学到」读 /lɜːnd/，第二句的「博学的」读 /ˈlɜːnɪd/，第四句的「后天习得的」又读 /lɜːnd/。本机朗读对部分词采用同音词辅助，部分拼读只在已试听的 Daniel 和 Samantha 上启用。整句朗读和在线人声沿用原文，实际效果取决于语音引擎。切换词书保留学习进度，如 `board` 在基础题中练「棋盘」，在进阶题中练「董事会」。
 
-查 `breath` 可以直接进入 `breath / breathe` 辨析。本地版共有 40 组易混词和 160 道双语题。八册共 14,936 个不同词条，其中 14,935 个有音标，姓氏 `Cance` 的读音待核。110 个词书外变形词也可独立查词和练习，不改变默认词量和顺序。
+查 `breath` 可以直接进入 `breath / breathe` 辨析。本地版共有 40 组易混词和 160 道双语题。八册共 14,936 个不同词条，其中 14,935 个有音标，姓氏 `Cance` 的读音待核。121 个词书外变形词现已全部补齐四例独立查词与练习，不改变默认词量和顺序。
 
-开启「错词本轮重测」后，首次拼错再改对或多看了提示字母才拼对的词，会在本轮余题足够时再练一次。重测清空额外提示，单独统计，保留首次作答成绩和复习时间。详见[前 1,100 词、小舟追问和词形检索](docs/parallel/integration.md#m21-eleventh)、[前千词、小舟追问和独立变形词](docs/parallel/integration.md#m21-tenth)、[前九百词、小舟追问和独立变形词](docs/parallel/integration.md#m21-ninth)、[前八百词、小舟追问和英式音标](docs/parallel/integration.md#m21-eighth)、[前七百词、逐句听写和词性重音](docs/parallel/integration.md#m21-seventh)、[变形词读音](docs/parallel/integration.md#m21-sixth)、[易混词辨析](docs/parallel/integration.md#m21-fifth)、[拼写巩固](docs/parallel/integration.md#m21-next)和[问答联调样题](docs/parallel/integration.md#m21)。这些更新尚未发布。
+开启「错词本轮重测」后，首次拼错再改对或多看了提示字母才拼对的词，会在本轮余题足够时再练一次。重测清空额外提示，单独统计，保留首次作答成绩和复习时间。详见[前 1,200 词、小舟前 180 词与独立词形全补齐](docs/parallel/integration.md#m21-twelfth)、[前 1,100 词、小舟追问和词形检索](docs/parallel/integration.md#m21-eleventh)、[前千词、小舟追问和独立变形词](docs/parallel/integration.md#m21-tenth)、[前九百词、小舟追问和独立变形词](docs/parallel/integration.md#m21-ninth)、[前八百词、小舟追问和英式音标](docs/parallel/integration.md#m21-eighth)、[前七百词、逐句听写和词性重音](docs/parallel/integration.md#m21-seventh)、[变形词读音](docs/parallel/integration.md#m21-sixth)、[易混词辨析](docs/parallel/integration.md#m21-fifth)、[拼写巩固](docs/parallel/integration.md#m21-next)和[问答联调样题](docs/parallel/integration.md#m21)。这些更新尚未发布。
 
 **本地开发进度 · 背词题卡** 例句支持点词查义和整句朗读，查词卡跟随深浅色主题。选项数字对应键盘 1–4，判题后原位标记对错，译文替换点词提示。拼写格按词长调整间距，输入框显示已输入的字母数。手机右上角「…」可查词、切换主题或进入账号，点当前题型可更换练习或查看快捷键。「深入学习」可原地换例句并保留本题未保存的笔记草稿。本轮结束后，其他专项和统计位于「更多练习与记录」。参见[题卡验收](docs/parallel/integration.md#study-ui)、[阅读与结算验收](docs/parallel/integration.md#study-review-ui)和[长词与夜间阅读验收](docs/parallel/integration.md#study-modes-ui)。
 

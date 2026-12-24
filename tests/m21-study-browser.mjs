@@ -246,6 +246,19 @@ try {
   await ask("把整句话翻译成中文", /海关人员问我们有没有东西要申报/);
   await close();
 
+  await page.goto("/study/dict-hover");
+  await card.getByRole("heading", { name: "hover", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /蜂鸟/), /悬停|盘旋/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "悬停，盘旋" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /dragonfly paused to hover/);
+  await ask("还有呢？", /rescue helicopter began to hover/);
+  await ask("把整句话翻译成中文", /蜂鸟能悬停在花朵上方/);
+  await close();
+
   await page.goto("/study/dict-graphic");
   await card.getByRole("heading", { name: "graphic", exact: true }).waitFor();
   await open.click();
@@ -285,6 +298,12 @@ try {
   await page.getByText("/ˈriːfʌnd/", { exact: true }).first().waitFor();
   await page.getByText("这张火车票能退款吗？", { exact: true }).first().waitFor();
   for (const [word, index, reading, zh] of [
+    ["minute", 3, "/maɪˈnjuːt/", "珠宝匠发现宝石里有一道细微的裂纹。"],
+    ["minute", 1, "/ˈmɪnɪt/", "请等一分钟，我去拿你的钥匙。"],
+    ["including", 2, "/ɪnˈkluːdɪŋ/", "十及十以内的数字最好拼写出来。"],
+    ["supposed", 2, "/səˈpəʊzd/", "我刚想起来本来应该买一条面包的。"],
+    ["torn", 2, "/tɔːn/", "那栋旧楼要是拆了，谁也不会为它掉眼泪。"],
+    ["lying", 3, "/ˈlaɪɪŋ/", "她试图改掉孩子说谎的习惯。"],
     ["provided", 2, "/prəˈvaɪdɪd/", "只要你下周还，我就把这本书借给你。"],
     ["drunk", 3, "/drʌŋk/", "我们到达小屋时，水已经喝光了。"],
     ["bear", 2, "/beə/", "我们在河对岸看见了一只棕熊。"],

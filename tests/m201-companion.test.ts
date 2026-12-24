@@ -319,3 +319,37 @@ test("normal lookups, Chinese reverse lookup and the current phrase still work l
   };
   assert.match((await ask("常用搭配", context)).reply, /高频搭配：student movement/);
 });
+
+test("第十二轮小舟前一百八十词支持连续两例追问与原句翻译，补齐第二例句与独立词形", async () => {
+  const ctx = {
+    word: "hover", wordId: "dict-hover",
+    context: "Hummingbirds can hover above flowers.",
+    contextZh: "蜂鸟能悬停在花朵上方。",
+    exerciseMode: "context" as const, pos: "verb", resolved: false,
+  };
+  const hint = await ask("给我一点提示", ctx, []);
+  assert.equal(hint.mode, "local");
+  assert.match(hint.reply, /蜂鸟/);
+  assert.doesNotMatch(hint.reply, /悬停|盘旋|\bhover\b/i);
+  const resolved = { ...ctx, resolved: true };
+  const ex1 = await ask("再举个例子", resolved, [{ role: "user", text: "给我一点提示" }, { role: "assistant", text: hint.reply }]);
+  assert.match(ex1.reply, /dragonfly paused to hover/);
+  const ex2 = await ask("还有呢？", resolved, [
+    { role: "user", text: "再举个例子" }, { role: "assistant", text: ex1.reply },
+  ]);
+  assert.match(ex2.reply, /rescue helicopter began to hover/);
+  const tr = await ask("把整句话翻译成中文", resolved, [
+    { role: "user", text: "还有呢？" }, { role: "assistant", text: ex2.reply },
+  ]);
+  assert.match(tr.reply, /蜂鸟能悬停在花朵上方/);
+  for (const [word, needle] of [
+    ["including", /ɪnˈkluːdɪŋ/],
+    ["supposed", /səˈpəʊzd/],
+    ["torn", /tɔːn/],
+    ["lying", /ˈlaɪɪŋ/],
+  ] as const) {
+    const res = await ask(word, {});
+    assert.equal(res.mode, "local");
+    assert.match(res.reply, needle);
+  }
+});

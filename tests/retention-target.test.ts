@@ -318,8 +318,9 @@ describe("retentionFactor in adaptive review", () => {
     assert.ok(intensiveRecord.stability! < relaxedRecord.stability!);
     assert.equal(readProgress().words[wordId].stability, relaxedRecord.stability);
 
-    const directIntensive = applyAnswer(seeded, wordId, true, now, undefined, "good", 0.78);
-    const directRelaxed = applyAnswer(seeded, wordId, true, now, undefined, "good", 1.25);
+    const current = new Date();
+    const directIntensive = applyAnswer(seeded, wordId, true, current, undefined, "good", 0.78);
+    const directRelaxed = applyAnswer(seeded, wordId, true, current, undefined, "good", 1.25);
     assert.ok(directIntensive.words[wordId].stability! < directRelaxed.words[wordId].stability!);
   });
 });
