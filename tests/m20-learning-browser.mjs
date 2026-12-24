@@ -38,6 +38,7 @@ async function reset(goal, path = "/study") {
     localStorage.setItem(p, JSON.stringify({
       version: 2, dailyGoal, activeWordbook: "official-cet4", activity: {}, words: {},
     }));
+    localStorage.setItem("lexi-study-consolidation-v1", "off");
     localStorage.removeItem(d);
   }, [progressKey, deckKey, goal]);
   await go(path);

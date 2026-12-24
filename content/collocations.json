@@ -1,0 +1,3908 @@
+{
+  "dict-absence": [
+    {
+      "phrase": "leave of absence",
+      "zh": "请假，休假"
+    },
+    {
+      "phrase": "in one's absence",
+      "zh": "在某人缺席时"
+    },
+    {
+      "phrase": "long absence",
+      "zh": "长期缺席"
+    }
+  ],
+  "dict-accounting": [
+    {
+      "phrase": "accounting firm",
+      "zh": "会计师事务所"
+    },
+    {
+      "phrase": "accounting department",
+      "zh": "会计部门"
+    },
+    {
+      "phrase": "financial accounting",
+      "zh": "财务会计"
+    }
+  ],
+  "dict-accurate": [
+    {
+      "phrase": "accurate information",
+      "zh": "准确的信息"
+    },
+    {
+      "phrase": "accurate data",
+      "zh": "准确数据"
+    },
+    {
+      "phrase": "accurate prediction",
+      "zh": "准确预测"
+    }
+  ],
+  "dict-achievement": [
+    {
+      "phrase": "great achievement",
+      "zh": "伟大成就"
+    },
+    {
+      "phrase": "sense of achievement",
+      "zh": "成就感"
+    },
+    {
+      "phrase": "personal achievement",
+      "zh": "个人成就"
+    }
+  ],
+  "dict-admire": [
+    {
+      "phrase": "admire the view",
+      "zh": "欣赏风景"
+    },
+    {
+      "phrase": "greatly admire",
+      "zh": "非常钦佩"
+    },
+    {
+      "phrase": "admire someone's courage",
+      "zh": "钦佩某人的勇气"
+    }
+  ],
+  "dict-admit": [
+    {
+      "phrase": "admit a mistake",
+      "zh": "承认错误"
+    },
+    {
+      "phrase": "admit defeat",
+      "zh": "认输，承认失败"
+    },
+    {
+      "phrase": "openly admit",
+      "zh": "公开承认"
+    }
+  ],
+  "dict-adopt": [
+    {
+      "phrase": "adopt a proposal",
+      "zh": "采纳提议"
+    },
+    {
+      "phrase": "adopt a child",
+      "zh": "收养孩子"
+    },
+    {
+      "phrase": "adopt an approach",
+      "zh": "采用一种方法"
+    }
+  ],
+  "dict-adult": [
+    {
+      "phrase": "adult ticket",
+      "zh": "成人票"
+    },
+    {
+      "phrase": "adult life",
+      "zh": "成年生活"
+    },
+    {
+      "phrase": "young adult",
+      "zh": "年轻成年人"
+    }
+  ],
+  "dict-advanced": [
+    {
+      "phrase": "advanced technology",
+      "zh": "先进技术"
+    },
+    {
+      "phrase": "advanced level",
+      "zh": "高级水平"
+    },
+    {
+      "phrase": "advanced stage",
+      "zh": "后期阶段"
+    }
+  ],
+  "dict-affable": [
+    {
+      "phrase": "affable manner",
+      "zh": "和蔼举止"
+    },
+    {
+      "phrase": "affable host",
+      "zh": "热情好客的主人"
+    },
+    {
+      "phrase": "affable smile",
+      "zh": "友善的微笑"
+    }
+  ],
+  "dict-aggregate": [
+    {
+      "phrase": "in the aggregate",
+      "zh": "总计，总体上"
+    },
+    {
+      "phrase": "aggregate demand",
+      "zh": "总需求"
+    },
+    {
+      "phrase": "aggregate score",
+      "zh": "总比分"
+    }
+  ],
+  "dict-allied": [
+    {
+      "phrase": "allied countries",
+      "zh": "盟国"
+    },
+    {
+      "phrase": "allied forces",
+      "zh": "盟军"
+    },
+    {
+      "phrase": "closely allied",
+      "zh": "紧密结盟"
+    }
+  ],
+  "dict-ally": [
+    {
+      "phrase": "a close ally",
+      "zh": "亲密的盟友"
+    },
+    {
+      "phrase": "strategic ally",
+      "zh": "战略盟友"
+    },
+    {
+      "phrase": "trusted ally",
+      "zh": "可靠的盟友"
+    }
+  ],
+  "dict-angel": [
+    {
+      "phrase": "guardian angel",
+      "zh": "守护天使"
+    },
+    {
+      "phrase": "like an angel",
+      "zh": "像天使一样"
+    },
+    {
+      "phrase": "an absolute angel",
+      "zh": "十足的天使"
+    }
+  ],
+  "dict-angle": [
+    {
+      "phrase": "right angle",
+      "zh": "直角"
+    },
+    {
+      "phrase": "different angle",
+      "zh": "不同的角度"
+    },
+    {
+      "phrase": "camera angle",
+      "zh": "拍摄角度"
+    }
+  ],
+  "dict-antagonism": [
+    {
+      "phrase": "deep antagonism",
+      "zh": "深重敌意"
+    },
+    {
+      "phrase": "mutual antagonism",
+      "zh": "相互对立"
+    },
+    {
+      "phrase": "open antagonism",
+      "zh": "公开敌意"
+    }
+  ],
+  "dict-anything": [
+    {
+      "phrase": "anything else",
+      "zh": "其他任何东西"
+    },
+    {
+      "phrase": "if anything",
+      "zh": "如果有什么的话"
+    },
+    {
+      "phrase": "hardly anything",
+      "zh": "几乎没有什么"
+    }
+  ],
+  "dict-apply": [
+    {
+      "phrase": "apply for a job",
+      "zh": "申请工作"
+    },
+    {
+      "phrase": "apply pressure",
+      "zh": "施加压力"
+    },
+    {
+      "phrase": "apply a rule",
+      "zh": "适用规则"
+    }
+  ],
+  "dict-argue": [
+    {
+      "phrase": "argue with someone",
+      "zh": "与某人争吵"
+    },
+    {
+      "phrase": "argue about money",
+      "zh": "为钱争吵"
+    },
+    {
+      "phrase": "argue a case",
+      "zh": "辩护，据理力争"
+    }
+  ],
+  "dict-assault": [
+    {
+      "phrase": "make an assault",
+      "zh": "发起冲击"
+    },
+    {
+      "phrase": "final assault",
+      "zh": "最后冲锋"
+    },
+    {
+      "phrase": "physical assault",
+      "zh": "人身攻击"
+    }
+  ],
+  "dict-assembly": [
+    {
+      "phrase": "school assembly",
+      "zh": "全校集会"
+    },
+    {
+      "phrase": "general assembly",
+      "zh": "全体大会"
+    },
+    {
+      "phrase": "freedom of assembly",
+      "zh": "集会自由"
+    }
+  ],
+  "dict-assume": [
+    {
+      "phrase": "assume the worst",
+      "zh": "做最坏的打算"
+    },
+    {
+      "phrase": "assume responsibility",
+      "zh": "承担责任"
+    },
+    {
+      "phrase": "safely assume",
+      "zh": "可以断定"
+    }
+  ],
+  "dict-assure": [
+    {
+      "phrase": "assure success",
+      "zh": "确保成功"
+    },
+    {
+      "phrase": "rest assured",
+      "zh": "放心，安心"
+    },
+    {
+      "phrase": "assure quality",
+      "zh": "保证质量"
+    }
+  ],
+  "dict-barren": [
+    {
+      "phrase": "barren land",
+      "zh": "贫瘠土地"
+    },
+    {
+      "phrase": "barren desert",
+      "zh": "荒芜沙漠"
+    },
+    {
+      "phrase": "barren wasteland",
+      "zh": "荒凉废土"
+    }
+  ],
+  "dict-basis": [
+    {
+      "phrase": "on a daily basis",
+      "zh": "每天，按日"
+    },
+    {
+      "phrase": "on a regular basis",
+      "zh": "定期地"
+    },
+    {
+      "phrase": "scientific basis",
+      "zh": "科学依据"
+    }
+  ],
+  "dict-battle": [
+    {
+      "phrase": "fierce battle",
+      "zh": "激战"
+    },
+    {
+      "phrase": "losing battle",
+      "zh": "必败之战"
+    },
+    {
+      "phrase": "win the battle",
+      "zh": "赢得战役"
+    }
+  ],
+  "dict-before": [
+    {
+      "phrase": "before long",
+      "zh": "不久以后"
+    },
+    {
+      "phrase": "long before",
+      "zh": "早在……之前"
+    },
+    {
+      "phrase": "the day before",
+      "zh": "前一天"
+    }
+  ],
+  "dict-believe": [
+    {
+      "phrase": "believe in yourself",
+      "zh": "相信自己"
+    },
+    {
+      "phrase": "hardly believe",
+      "zh": "难以置信"
+    },
+    {
+      "phrase": "make believe",
+      "zh": "假装，虚构"
+    }
+  ],
+  "dict-blue": [
+    {
+      "phrase": "blue sky",
+      "zh": "蓝天"
+    },
+    {
+      "phrase": "light blue",
+      "zh": "浅蓝色"
+    },
+    {
+      "phrase": "feel blue",
+      "zh": "感到沮丧"
+    }
+  ],
+  "dict-bodyguard": [
+    {
+      "phrase": "personal bodyguard",
+      "zh": "贴身保镖"
+    },
+    {
+      "phrase": "hire a bodyguard",
+      "zh": "雇佣保镖"
+    },
+    {
+      "phrase": "armed bodyguard",
+      "zh": "武装保镖"
+    }
+  ],
+  "dict-boost": [
+    {
+      "phrase": "give a boost",
+      "zh": "托一把，助力"
+    },
+    {
+      "phrase": "confidence boost",
+      "zh": "增强信心"
+    },
+    {
+      "phrase": "energy boost",
+      "zh": "补充能量"
+    }
+  ],
+  "dict-buggy": [
+    {
+      "phrase": "buggy software",
+      "zh": "漏洞百出的软件"
+    },
+    {
+      "phrase": "buggy code",
+      "zh": "有缺陷的代码"
+    },
+    {
+      "phrase": "buggy app",
+      "zh": "频出故障的应用"
+    }
+  ],
+  "dict-cafe": [
+    {
+      "phrase": "street cafe",
+      "zh": "露天咖啡馆"
+    },
+    {
+      "phrase": "local cafe",
+      "zh": "当地咖啡馆"
+    },
+    {
+      "phrase": "internet cafe",
+      "zh": "网吧"
+    }
+  ],
+  "dict-call": [
+    {
+      "phrase": "call the police",
+      "zh": "报警"
+    },
+    {
+      "phrase": "call back",
+      "zh": "回电话"
+    },
+    {
+      "phrase": "make a phone call",
+      "zh": "打电话"
+    }
+  ],
+  "dict-calm": [
+    {
+      "phrase": "stay calm",
+      "zh": "保持冷静"
+    },
+    {
+      "phrase": "calm down",
+      "zh": "冷静下来"
+    },
+    {
+      "phrase": "remain calm",
+      "zh": "保持镇静"
+    }
+  ],
+  "dict-cash": [
+    {
+      "phrase": "pay in cash",
+      "zh": "用现金支付"
+    },
+    {
+      "phrase": "cash register",
+      "zh": "收银机"
+    },
+    {
+      "phrase": "cash flow",
+      "zh": "现金流"
+    }
+  ],
+  "dict-castigate": [
+    {
+      "phrase": "publicly castigate",
+      "zh": "公开严厉斥责"
+    },
+    {
+      "phrase": "harshly castigate",
+      "zh": "严厉批评"
+    },
+    {
+      "phrase": "castigate oneself",
+      "zh": "严厉自责"
+    }
+  ],
+  "dict-census": [
+    {
+      "phrase": "national census",
+      "zh": "全国人口普查"
+    },
+    {
+      "phrase": "census data",
+      "zh": "普查数据"
+    },
+    {
+      "phrase": "conduct a census",
+      "zh": "进行人口普查"
+    }
+  ],
+  "dict-central": [
+    {
+      "phrase": "central part",
+      "zh": "中心部分"
+    },
+    {
+      "phrase": "central bank",
+      "zh": "中央银行"
+    },
+    {
+      "phrase": "central role",
+      "zh": "核心作用"
+    }
+  ],
+  "dict-chance": [
+    {
+      "phrase": "get a chance",
+      "zh": "得到机会"
+    },
+    {
+      "phrase": "second chance",
+      "zh": "第二次机会"
+    },
+    {
+      "phrase": "take a chance",
+      "zh": "冒险一试"
+    }
+  ],
+  "dict-chapter": [
+    {
+      "phrase": "new chapter",
+      "zh": "新篇章"
+    },
+    {
+      "phrase": "first chapter",
+      "zh": "第一章"
+    },
+    {
+      "phrase": "final chapter",
+      "zh": "最后一章"
+    }
+  ],
+  "dict-charge": [
+    {
+      "phrase": "charge a fee",
+      "zh": "收取费用"
+    },
+    {
+      "phrase": "in charge of",
+      "zh": "负责，掌管"
+    },
+    {
+      "phrase": "free of charge",
+      "zh": "免费"
+    }
+  ],
+  "dict-charter": [
+    {
+      "phrase": "charter bus",
+      "zh": "包租巴士"
+    },
+    {
+      "phrase": "charter flight",
+      "zh": "包机"
+    },
+    {
+      "phrase": "charter school",
+      "zh": "特许学校"
+    }
+  ],
+  "dict-chase": [
+    {
+      "phrase": "chase out",
+      "zh": "赶走，驱逐"
+    },
+    {
+      "phrase": "chase away",
+      "zh": "赶走，驱散"
+    },
+    {
+      "phrase": "chase after",
+      "zh": "追赶，追求"
+    }
+  ],
+  "dict-clamp": [
+    {
+      "phrase": "metal clamp",
+      "zh": "金属夹具"
+    },
+    {
+      "phrase": "pipe clamp",
+      "zh": "管夹"
+    },
+    {
+      "phrase": "wheel clamp",
+      "zh": "车轮锁"
+    }
+  ],
+  "dict-clarity": [
+    {
+      "phrase": "strive for clarity",
+      "zh": "力求清晰"
+    },
+    {
+      "phrase": "mental clarity",
+      "zh": "头脑清晰"
+    },
+    {
+      "phrase": "lack of clarity",
+      "zh": "缺乏清晰度"
+    }
+  ],
+  "dict-class": [
+    {
+      "phrase": "take a class",
+      "zh": "上课"
+    },
+    {
+      "phrase": "class president",
+      "zh": "班长"
+    },
+    {
+      "phrase": "middle class",
+      "zh": "中产阶级"
+    }
+  ],
+  "dict-cohesive": [
+    {
+      "phrase": "cohesive group",
+      "zh": "有凝聚力的群体"
+    },
+    {
+      "phrase": "cohesive whole",
+      "zh": "紧密整体"
+    },
+    {
+      "phrase": "cohesive strategy",
+      "zh": "连贯策略"
+    }
+  ],
+  "dict-colleague": [
+    {
+      "phrase": "close colleague",
+      "zh": "亲密同事"
+    },
+    {
+      "phrase": "former colleague",
+      "zh": "前同事"
+    },
+    {
+      "phrase": "new colleague",
+      "zh": "新同事"
+    }
+  ],
+  "dict-colon": [
+    {
+      "phrase": "colon cancer",
+      "zh": "结肠癌"
+    },
+    {
+      "phrase": "colon surgery",
+      "zh": "结肠手术"
+    },
+    {
+      "phrase": "colon screening",
+      "zh": "结肠筛查"
+    }
+  ],
+  "dict-combat": [
+    {
+      "phrase": "in combat",
+      "zh": "在战斗中"
+    },
+    {
+      "phrase": "close combat",
+      "zh": "近身格斗"
+    },
+    {
+      "phrase": "combat zone",
+      "zh": "战区"
+    }
+  ],
+  "dict-commence": [
+    {
+      "phrase": "commence work",
+      "zh": "开工"
+    },
+    {
+      "phrase": "commence operations",
+      "zh": "开始运营"
+    },
+    {
+      "phrase": "commence proceedings",
+      "zh": "启动程序"
+    }
+  ],
+  "dict-commission": [
+    {
+      "phrase": "earn a commission",
+      "zh": "赚取佣金"
+    },
+    {
+      "phrase": "sales commission",
+      "zh": "销售佣金"
+    },
+    {
+      "phrase": "charge a commission",
+      "zh": "收取手续费"
+    }
+  ],
+  "dict-commit": [
+    {
+      "phrase": "commit a crime",
+      "zh": "犯罪"
+    },
+    {
+      "phrase": "commit a mistake",
+      "zh": "犯错"
+    },
+    {
+      "phrase": "commit to memory",
+      "zh": "牢记在心"
+    }
+  ],
+  "dict-compartment": [
+    {
+      "phrase": "secret compartment",
+      "zh": "暗格"
+    },
+    {
+      "phrase": "glove compartment",
+      "zh": "副驾驶储物箱"
+    },
+    {
+      "phrase": "overhead compartment",
+      "zh": "头顶行李舱"
+    }
+  ],
+  "dict-compatible": [
+    {
+      "phrase": "highly compatible",
+      "zh": "高度契合"
+    },
+    {
+      "phrase": "fully compatible",
+      "zh": "完全兼容"
+    },
+    {
+      "phrase": "compatible partner",
+      "zh": "合得来的伴侣"
+    }
+  ],
+  "dict-compensation": [
+    {
+      "phrase": "financial compensation",
+      "zh": "经济赔偿"
+    },
+    {
+      "phrase": "claim compensation",
+      "zh": "索取赔偿"
+    },
+    {
+      "phrase": "receive compensation",
+      "zh": "获得补偿"
+    }
+  ],
+  "dict-completely": [
+    {
+      "phrase": "completely different",
+      "zh": "截然不同"
+    },
+    {
+      "phrase": "completely wrong",
+      "zh": "完全错误"
+    },
+    {
+      "phrase": "completely lost",
+      "zh": "彻底迷失"
+    }
+  ],
+  "dict-compose": [
+    {
+      "phrase": "compose music",
+      "zh": "作曲"
+    },
+    {
+      "phrase": "compose a symphony",
+      "zh": "创作交响曲"
+    },
+    {
+      "phrase": "compose a song",
+      "zh": "创作歌曲"
+    }
+  ],
+  "dict-confine": [
+    {
+      "phrase": "confine the discussion",
+      "zh": "限制讨论范围"
+    },
+    {
+      "phrase": "be confined to bed",
+      "zh": "卧病在床"
+    },
+    {
+      "phrase": "confine within limits",
+      "zh": "限制在范围内"
+    }
+  ],
+  "dict-contaminate": [
+    {
+      "phrase": "contaminate water",
+      "zh": "污染水源"
+    },
+    {
+      "phrase": "contaminate the soil",
+      "zh": "污染土壤"
+    },
+    {
+      "phrase": "contaminate food",
+      "zh": "污染食物"
+    }
+  ],
+  "dict-contemplate": [
+    {
+      "phrase": "contemplate the future",
+      "zh": "思考未来"
+    },
+    {
+      "phrase": "contemplate life",
+      "zh": "思索人生"
+    },
+    {
+      "phrase": "deeply contemplate",
+      "zh": "深思熟虑"
+    }
+  ],
+  "dict-contempt": [
+    {
+      "phrase": "beneath contempt",
+      "zh": "令人不齿"
+    },
+    {
+      "phrase": "feel contempt",
+      "zh": "感到鄙视"
+    },
+    {
+      "phrase": "treat with contempt",
+      "zh": "轻蔑对待"
+    }
+  ],
+  "dict-corps": [
+    {
+      "phrase": "press corps",
+      "zh": "记者团"
+    },
+    {
+      "phrase": "diplomatic corps",
+      "zh": "外交使团"
+    },
+    {
+      "phrase": "Marine Corps",
+      "zh": "海军陆战队"
+    }
+  ],
+  "dict-counsel": [
+    {
+      "phrase": "seek counsel",
+      "zh": "寻求忠告"
+    },
+    {
+      "phrase": "wise counsel",
+      "zh": "明智的建议"
+    },
+    {
+      "phrase": "legal counsel",
+      "zh": "法律顾问"
+    }
+  ],
+  "dict-create": [
+    {
+      "phrase": "create jobs",
+      "zh": "创造就业机会"
+    },
+    {
+      "phrase": "create a problem",
+      "zh": "制造麻烦"
+    },
+    {
+      "phrase": "create art",
+      "zh": "创作艺术"
+    }
+  ],
+  "dict-crest": [
+    {
+      "phrase": "crest of a hill",
+      "zh": "山丘顶部"
+    },
+    {
+      "phrase": "mountain crest",
+      "zh": "山顶"
+    },
+    {
+      "phrase": "wave crest",
+      "zh": "浪尖"
+    }
+  ],
+  "dict-cricket": [
+    {
+      "phrase": "crickets chirping",
+      "zh": "蟋蟀鸣叫"
+    },
+    {
+      "phrase": "field cricket",
+      "zh": "田野蟋蟀"
+    },
+    {
+      "phrase": "hear crickets",
+      "zh": "鸦雀无声"
+    }
+  ],
+  "dict-critic": [
+    {
+      "phrase": "harsh critic",
+      "zh": "严厉批评者"
+    },
+    {
+      "phrase": "art critic",
+      "zh": "艺术评论家"
+    },
+    {
+      "phrase": "film critic",
+      "zh": "影评人"
+    }
+  ],
+  "dict-crystal": [
+    {
+      "phrase": "crystal clear",
+      "zh": "清澈透明"
+    },
+    {
+      "phrase": "crystal ball",
+      "zh": "水晶球"
+    },
+    {
+      "phrase": "crystal chandelier",
+      "zh": "水晶吊灯"
+    }
+  ],
+  "dict-dairy": [
+    {
+      "phrase": "dairy products",
+      "zh": "乳制品"
+    },
+    {
+      "phrase": "dairy farm",
+      "zh": "奶牛场"
+    },
+    {
+      "phrase": "dairy industry",
+      "zh": "乳品行业"
+    }
+  ],
+  "dict-deadlock": [
+    {
+      "phrase": "break the deadlock",
+      "zh": "打破僵局"
+    },
+    {
+      "phrase": "reach a deadlock",
+      "zh": "陷入僵局"
+    },
+    {
+      "phrase": "political deadlock",
+      "zh": "政治僵局"
+    }
+  ],
+  "dict-decay": [
+    {
+      "phrase": "fall into decay",
+      "zh": "走向衰败"
+    },
+    {
+      "phrase": "tooth decay",
+      "zh": "蛀牙，龋齿"
+    },
+    {
+      "phrase": "urban decay",
+      "zh": "城市衰败"
+    }
+  ],
+  "dict-defeat": [
+    {
+      "phrase": "defeat an enemy",
+      "zh": "击败敌人"
+    },
+    {
+      "phrase": "admit defeat",
+      "zh": "认输，承认失败"
+    },
+    {
+      "phrase": "suffer defeat",
+      "zh": "遭受失败"
+    }
+  ],
+  "dict-definition": [
+    {
+      "phrase": "clear definition",
+      "zh": "明确的定义"
+    },
+    {
+      "phrase": "strict definition",
+      "zh": "严格的定义"
+    },
+    {
+      "phrase": "by definition",
+      "zh": "按定义，本质上"
+    }
+  ],
+  "dict-develop": [
+    {
+      "phrase": "develop a habit",
+      "zh": "养成习惯"
+    },
+    {
+      "phrase": "develop new products",
+      "zh": "开发新产品"
+    },
+    {
+      "phrase": "develop skills",
+      "zh": "培养技能"
+    }
+  ],
+  "dict-development": [
+    {
+      "phrase": "economic development",
+      "zh": "经济发展"
+    },
+    {
+      "phrase": "sustainable development",
+      "zh": "可持续发展"
+    },
+    {
+      "phrase": "personal development",
+      "zh": "个人发展"
+    }
+  ],
+  "dict-device": [
+    {
+      "phrase": "electronic device",
+      "zh": "电子设备"
+    },
+    {
+      "phrase": "mobile device",
+      "zh": "移动设备"
+    },
+    {
+      "phrase": "safety device",
+      "zh": "安全装置"
+    }
+  ],
+  "dict-die": [
+    {
+      "phrase": "die out",
+      "zh": "灭绝，消失"
+    },
+    {
+      "phrase": "die down",
+      "zh": "逐渐平息"
+    },
+    {
+      "phrase": "die young",
+      "zh": "英年早逝"
+    }
+  ],
+  "dict-diminish": [
+    {
+      "phrase": "diminish over time",
+      "zh": "随时间减弱"
+    },
+    {
+      "phrase": "diminish the risk",
+      "zh": "降低风险"
+    },
+    {
+      "phrase": "diminish in value",
+      "zh": "价值贬损"
+    }
+  ],
+  "dict-disarm": [
+    {
+      "phrase": "disarm a bomb",
+      "zh": "拆除炸弹"
+    },
+    {
+      "phrase": "disarm a suspect",
+      "zh": "解除嫌疑人武装"
+    },
+    {
+      "phrase": "disarm critics",
+      "zh": "化解批评"
+    }
+  ],
+  "dict-dislike": [
+    {
+      "phrase": "strongly dislike",
+      "zh": "非常不喜欢"
+    },
+    {
+      "phrase": "mutual dislike",
+      "zh": "互相厌恶"
+    },
+    {
+      "phrase": "intense dislike",
+      "zh": "强烈反感"
+    }
+  ],
+  "dict-dispose": [
+    {
+      "phrase": "dispose of",
+      "zh": "处理掉，清除"
+    },
+    {
+      "phrase": "dispose of waste",
+      "zh": "处理废物"
+    },
+    {
+      "phrase": "dispose of assets",
+      "zh": "处置资产"
+    }
+  ],
+  "dict-distort": [
+    {
+      "phrase": "distort the truth",
+      "zh": "歪曲真相"
+    },
+    {
+      "phrase": "distort the facts",
+      "zh": "歪曲事实"
+    },
+    {
+      "phrase": "distort reality",
+      "zh": "扭曲现实"
+    }
+  ],
+  "dict-dose": [
+    {
+      "phrase": "daily dose",
+      "zh": "每日剂量"
+    },
+    {
+      "phrase": "high dose",
+      "zh": "高剂量"
+    },
+    {
+      "phrase": "dose of reality",
+      "zh": "现实的打击"
+    }
+  ],
+  "dict-dual": [
+    {
+      "phrase": "dual citizenship",
+      "zh": "双重国籍"
+    },
+    {
+      "phrase": "dual role",
+      "zh": "双重角色"
+    },
+    {
+      "phrase": "dual purpose",
+      "zh": "双重用途"
+    }
+  ],
+  "dict-dying": [
+    {
+      "phrase": "dying of hunger",
+      "zh": "快饿死了"
+    },
+    {
+      "phrase": "dying to know",
+      "zh": "极想知道"
+    },
+    {
+      "phrase": "dying wish",
+      "zh": "临终遗愿"
+    }
+  ],
+  "dict-echo": [
+    {
+      "phrase": "echo chamber",
+      "zh": "回音室，信息茧房"
+    },
+    {
+      "phrase": "distant echo",
+      "zh": "远处的回声"
+    },
+    {
+      "phrase": "faint echo",
+      "zh": "微弱的回声"
+    }
+  ],
+  "dict-education": [
+    {
+      "phrase": "higher education",
+      "zh": "高等教育"
+    },
+    {
+      "phrase": "education system",
+      "zh": "教育体系"
+    },
+    {
+      "phrase": "physical education",
+      "zh": "体育教育"
+    }
+  ],
+  "dict-effort": [
+    {
+      "phrase": "make an effort",
+      "zh": "做出努力"
+    },
+    {
+      "phrase": "put in effort",
+      "zh": "付出努力"
+    },
+    {
+      "phrase": "spare no effort",
+      "zh": "不遗余力"
+    }
+  ],
+  "dict-ego": [
+    {
+      "phrase": "big ego",
+      "zh": "极度自负"
+    },
+    {
+      "phrase": "boost one's ego",
+      "zh": "满足虚荣心"
+    },
+    {
+      "phrase": "alter ego",
+      "zh": "另一个自我"
+    }
+  ],
+  "dict-electrical": [
+    {
+      "phrase": "electrical engineer",
+      "zh": "电气工程师"
+    },
+    {
+      "phrase": "electrical equipment",
+      "zh": "电气设备"
+    },
+    {
+      "phrase": "electrical power",
+      "zh": "电力"
+    }
+  ],
+  "dict-element": [
+    {
+      "phrase": "key element",
+      "zh": "关键要素"
+    },
+    {
+      "phrase": "chemical element",
+      "zh": "化学元素"
+    },
+    {
+      "phrase": "element of surprise",
+      "zh": "出其不意"
+    }
+  ],
+  "dict-emerge": [
+    {
+      "phrase": "emerge victorious",
+      "zh": "最终获胜"
+    },
+    {
+      "phrase": "emerge as a leader",
+      "zh": "成为领军人物"
+    },
+    {
+      "phrase": "emerge from darkness",
+      "zh": "走出黑暗"
+    }
+  ],
+  "dict-employee": [
+    {
+      "phrase": "new employee",
+      "zh": "新员工"
+    },
+    {
+      "phrase": "full-time employee",
+      "zh": "全职员工"
+    },
+    {
+      "phrase": "employee benefits",
+      "zh": "员工福利"
+    }
+  ],
+  "dict-enclose": [
+    {
+      "phrase": "enclose a photo",
+      "zh": "随信附上照片"
+    },
+    {
+      "phrase": "enclose a resume",
+      "zh": "附上简历"
+    },
+    {
+      "phrase": "please find enclosed",
+      "zh": "请查收附件"
+    }
+  ],
+  "dict-engage": [
+    {
+      "phrase": "engage in conversation",
+      "zh": "参与交谈"
+    },
+    {
+      "phrase": "engage with users",
+      "zh": "与用户互动"
+    },
+    {
+      "phrase": "engage the audience",
+      "zh": "吸引观众"
+    }
+  ],
+  "dict-equilibrium": [
+    {
+      "phrase": "reach equilibrium",
+      "zh": "达到平衡"
+    },
+    {
+      "phrase": "maintain equilibrium",
+      "zh": "保持平衡"
+    },
+    {
+      "phrase": "economic equilibrium",
+      "zh": "经济均衡"
+    }
+  ],
+  "dict-event": [
+    {
+      "phrase": "important event",
+      "zh": "重要事件"
+    },
+    {
+      "phrase": "charity event",
+      "zh": "慈善活动"
+    },
+    {
+      "phrase": "in any event",
+      "zh": "无论如何"
+    }
+  ],
+  "dict-excess": [
+    {
+      "phrase": "in excess of",
+      "zh": "超过"
+    },
+    {
+      "phrase": "excess baggage",
+      "zh": "超重行李"
+    },
+    {
+      "phrase": "to excess",
+      "zh": "过度地"
+    }
+  ],
+  "dict-exchange": [
+    {
+      "phrase": "in exchange for",
+      "zh": "作为交换"
+    },
+    {
+      "phrase": "exchange rate",
+      "zh": "汇率"
+    },
+    {
+      "phrase": "exchange student",
+      "zh": "交换生"
+    }
+  ],
+  "dict-exist": [
+    {
+      "phrase": "cease to exist",
+      "zh": "不复存在"
+    },
+    {
+      "phrase": "still exist",
+      "zh": "仍然存在"
+    },
+    {
+      "phrase": "barely exist",
+      "zh": "勉强生存"
+    }
+  ],
+  "dict-exotic": [
+    {
+      "phrase": "exotic birds",
+      "zh": "珍奇鸟类"
+    },
+    {
+      "phrase": "exotic plants",
+      "zh": "奇异植物"
+    },
+    {
+      "phrase": "exotic food",
+      "zh": "异域美食"
+    }
+  ],
+  "dict-experimental": [
+    {
+      "phrase": "experimental design",
+      "zh": "实验设计"
+    },
+    {
+      "phrase": "experimental drug",
+      "zh": "试验性药物"
+    },
+    {
+      "phrase": "experimental stage",
+      "zh": "实验阶段"
+    }
+  ],
+  "dict-fame": [
+    {
+      "phrase": "worldwide fame",
+      "zh": "享誉全球"
+    },
+    {
+      "phrase": "rise to fame",
+      "zh": "迅速成名"
+    },
+    {
+      "phrase": "hall of fame",
+      "zh": "名人堂"
+    }
+  ],
+  "dict-fashionable": [
+    {
+      "phrase": "fashionable clothes",
+      "zh": "时髦服装"
+    },
+    {
+      "phrase": "become fashionable",
+      "zh": "变得流行"
+    },
+    {
+      "phrase": "fashionable trend",
+      "zh": "时尚潮流"
+    }
+  ],
+  "dict-few": [
+    {
+      "phrase": "a few",
+      "zh": "几个，一些"
+    },
+    {
+      "phrase": "quite a few",
+      "zh": "相当多"
+    },
+    {
+      "phrase": "few and far between",
+      "zh": "稀少，罕见"
+    }
+  ],
+  "dict-figure": [
+    {
+      "phrase": "figure out",
+      "zh": "弄清楚，想明白"
+    },
+    {
+      "phrase": "public figure",
+      "zh": "公众人物"
+    },
+    {
+      "phrase": "key figure",
+      "zh": "关键人物"
+    }
+  ],
+  "dict-find": [
+    {
+      "phrase": "find out",
+      "zh": "查明，发现"
+    },
+    {
+      "phrase": "find a way",
+      "zh": "找到办法"
+    },
+    {
+      "phrase": "find a solution",
+      "zh": "找到解决方案"
+    }
+  ],
+  "dict-fleet": [
+    {
+      "phrase": "naval fleet",
+      "zh": "海军舰队"
+    },
+    {
+      "phrase": "fishing fleet",
+      "zh": "捕鱼船队"
+    },
+    {
+      "phrase": "a fleet of ships",
+      "zh": "一支船队"
+    }
+  ],
+  "dict-fold": [
+    {
+      "phrase": "fold clothes",
+      "zh": "叠衣服"
+    },
+    {
+      "phrase": "fold the paper",
+      "zh": "折纸"
+    },
+    {
+      "phrase": "fold up",
+      "zh": "折叠起来"
+    }
+  ],
+  "dict-for": [
+    {
+      "phrase": "for example",
+      "zh": "例如"
+    },
+    {
+      "phrase": "for sure",
+      "zh": "肯定，确定"
+    },
+    {
+      "phrase": "for the first time",
+      "zh": "第一次"
+    }
+  ],
+  "dict-fossil": [
+    {
+      "phrase": "fossil fuel",
+      "zh": "化石燃料"
+    },
+    {
+      "phrase": "fossil record",
+      "zh": "化石记录"
+    },
+    {
+      "phrase": "fossil remains",
+      "zh": "化石遗骸"
+    }
+  ],
+  "dict-fulfil": [
+    {
+      "phrase": "fulfil a dream",
+      "zh": "实现梦想"
+    },
+    {
+      "phrase": "fulfil a promise",
+      "zh": "履行承诺"
+    },
+    {
+      "phrase": "fulfil a requirement",
+      "zh": "满足要求"
+    }
+  ],
+  "dict-gender": [
+    {
+      "phrase": "gender equality",
+      "zh": "性别平等"
+    },
+    {
+      "phrase": "gender gap",
+      "zh": "性别差距"
+    },
+    {
+      "phrase": "gender bias",
+      "zh": "性别偏见"
+    }
+  ],
+  "dict-generation": [
+    {
+      "phrase": "younger generation",
+      "zh": "年轻一代"
+    },
+    {
+      "phrase": "next generation",
+      "zh": "下一代"
+    },
+    {
+      "phrase": "generation gap",
+      "zh": "代沟"
+    }
+  ],
+  "dict-genuine": [
+    {
+      "phrase": "genuine leather",
+      "zh": "真皮"
+    },
+    {
+      "phrase": "the genuine article",
+      "zh": "真品"
+    },
+    {
+      "phrase": "genuine interest",
+      "zh": "真诚的兴趣"
+    }
+  ],
+  "dict-glimmer": [
+    {
+      "phrase": "a glimmer of hope",
+      "zh": "一线希望"
+    },
+    {
+      "phrase": "a glimmer of light",
+      "zh": "一丝微光"
+    },
+    {
+      "phrase": "faint glimmer",
+      "zh": "微弱光芒"
+    }
+  ],
+  "dict-grace": [
+    {
+      "phrase": "move with grace",
+      "zh": "举止优雅"
+    },
+    {
+      "phrase": "grace period",
+      "zh": "宽限期"
+    },
+    {
+      "phrase": "say grace",
+      "zh": "饭前祈祷"
+    }
+  ],
+  "dict-gradual": [
+    {
+      "phrase": "gradual process",
+      "zh": "渐进的过程"
+    },
+    {
+      "phrase": "gradual change",
+      "zh": "逐渐变化"
+    },
+    {
+      "phrase": "gradual increase",
+      "zh": "逐步增加"
+    }
+  ],
+  "dict-grant": [
+    {
+      "phrase": "take for granted",
+      "zh": "视作理所当然"
+    },
+    {
+      "phrase": "grant permission",
+      "zh": "准予许可"
+    },
+    {
+      "phrase": "grant a request",
+      "zh": "同意请求"
+    }
+  ],
+  "dict-grave": [
+    {
+      "phrase": "carry to one's grave",
+      "zh": "带进坟墓"
+    },
+    {
+      "phrase": "shallow grave",
+      "zh": "浅坟"
+    },
+    {
+      "phrase": "unmarked grave",
+      "zh": "无名坟墓"
+    }
+  ],
+  "dict-greatly": [
+    {
+      "phrase": "greatly appreciate",
+      "zh": "非常感激"
+    },
+    {
+      "phrase": "greatly improved",
+      "zh": "大大改善"
+    },
+    {
+      "phrase": "vary greatly",
+      "zh": "差异很大"
+    }
+  ],
+  "dict-growth": [
+    {
+      "phrase": "economic growth",
+      "zh": "经济增长"
+    },
+    {
+      "phrase": "rapid growth",
+      "zh": "快速增长"
+    },
+    {
+      "phrase": "personal growth",
+      "zh": "个人成长"
+    }
+  ],
+  "dict-grumpy": [
+    {
+      "phrase": "grumpy old man",
+      "zh": "暴躁老头"
+    },
+    {
+      "phrase": "feel grumpy",
+      "zh": "情绪烦躁"
+    },
+    {
+      "phrase": "in a grumpy mood",
+      "zh": "心情烦躁"
+    }
+  ],
+  "dict-guide": [
+    {
+      "phrase": "tour guide",
+      "zh": "导游"
+    },
+    {
+      "phrase": "travel guide",
+      "zh": "旅游指南"
+    },
+    {
+      "phrase": "guide dog",
+      "zh": "导盲犬"
+    }
+  ],
+  "dict-hear": [
+    {
+      "phrase": "hear the news",
+      "zh": "听到消息"
+    },
+    {
+      "phrase": "hear from someone",
+      "zh": "收到某人消息"
+    },
+    {
+      "phrase": "barely hear",
+      "zh": "几乎听不见"
+    }
+  ],
+  "dict-here": [
+    {
+      "phrase": "around here",
+      "zh": "这附近"
+    },
+    {
+      "phrase": "here and there",
+      "zh": "到处，各处"
+    },
+    {
+      "phrase": "right here",
+      "zh": "就在这里"
+    }
+  ],
+  "dict-horror": [
+    {
+      "phrase": "to my horror",
+      "zh": "令我惊恐的是"
+    },
+    {
+      "phrase": "horror movie",
+      "zh": "恐怖片"
+    },
+    {
+      "phrase": "horror story",
+      "zh": "恐怖故事"
+    }
+  ],
+  "dict-hover": [
+    {
+      "phrase": "hover above",
+      "zh": "悬停在……上方"
+    },
+    {
+      "phrase": "hover around",
+      "zh": "在……附近徘徊"
+    },
+    {
+      "phrase": "hover in the air",
+      "zh": "悬停在空中"
+    }
+  ],
+  "dict-identical": [
+    {
+      "phrase": "identical twins",
+      "zh": "同卵双胞胎"
+    },
+    {
+      "phrase": "identical in meaning",
+      "zh": "意思完全相同"
+    },
+    {
+      "phrase": "virtually identical",
+      "zh": "几乎一模一样"
+    }
+  ],
+  "dict-immerse": [
+    {
+      "phrase": "immerse oneself in",
+      "zh": "沉浸于"
+    },
+    {
+      "phrase": "fully immersed",
+      "zh": "完全沉浸"
+    },
+    {
+      "phrase": "immerse in water",
+      "zh": "浸入水中"
+    }
+  ],
+  "dict-impact": [
+    {
+      "phrase": "have an impact on",
+      "zh": "对……产生影响"
+    },
+    {
+      "phrase": "positive impact",
+      "zh": "积极影响"
+    },
+    {
+      "phrase": "economic impact",
+      "zh": "经济影响"
+    }
+  ],
+  "dict-improvise": [
+    {
+      "phrase": "improvise a speech",
+      "zh": "即兴演讲"
+    },
+    {
+      "phrase": "improvise on stage",
+      "zh": "舞台即兴发挥"
+    },
+    {
+      "phrase": "improvise a meal",
+      "zh": "临时凑合做饭"
+    }
+  ],
+  "dict-incite": [
+    {
+      "phrase": "incite violence",
+      "zh": "煽动暴力"
+    },
+    {
+      "phrase": "incite hatred",
+      "zh": "煽动仇恨"
+    },
+    {
+      "phrase": "incite a riot",
+      "zh": "煽动骚乱"
+    }
+  ],
+  "dict-indeed": [
+    {
+      "phrase": "yes indeed",
+      "zh": "确实如此"
+    },
+    {
+      "phrase": "very much indeed",
+      "zh": "非常，实在"
+    },
+    {
+      "phrase": "true indeed",
+      "zh": "的确如此"
+    }
+  ],
+  "dict-indicative": [
+    {
+      "phrase": "be indicative of",
+      "zh": "表明，预示着"
+    },
+    {
+      "phrase": "indicative of change",
+      "zh": "预示着变化"
+    },
+    {
+      "phrase": "strongly indicative",
+      "zh": "强烈表明"
+    }
+  ],
+  "dict-infinity": [
+    {
+      "phrase": "approach infinity",
+      "zh": "趋于无穷大"
+    },
+    {
+      "phrase": "to infinity",
+      "zh": "直到无穷"
+    },
+    {
+      "phrase": "infinity pool",
+      "zh": "无边泳池"
+    }
+  ],
+  "dict-initiate": [
+    {
+      "phrase": "initiate a discussion",
+      "zh": "发起讨论"
+    },
+    {
+      "phrase": "initiate a project",
+      "zh": "启动项目"
+    },
+    {
+      "phrase": "initiate contact",
+      "zh": "主动联系"
+    }
+  ],
+  "dict-instrument": [
+    {
+      "phrase": "musical instrument",
+      "zh": "乐器"
+    },
+    {
+      "phrase": "play an instrument",
+      "zh": "演奏乐器"
+    },
+    {
+      "phrase": "string instrument",
+      "zh": "弦乐器"
+    }
+  ],
+  "dict-insurance": [
+    {
+      "phrase": "health insurance",
+      "zh": "健康保险"
+    },
+    {
+      "phrase": "life insurance",
+      "zh": "人寿保险"
+    },
+    {
+      "phrase": "insurance policy",
+      "zh": "保险单"
+    }
+  ],
+  "dict-intrigue": [
+    {
+      "phrase": "intrigue readers",
+      "zh": "引起读者好奇"
+    },
+    {
+      "phrase": "intrigue the audience",
+      "zh": "吸引观众兴趣"
+    },
+    {
+      "phrase": "be deeply intrigued",
+      "zh": "深感兴趣"
+    }
+  ],
+  "dict-invade": [
+    {
+      "phrase": "invade a country",
+      "zh": "入侵国家"
+    },
+    {
+      "phrase": "invade privacy",
+      "zh": "侵犯隐私"
+    },
+    {
+      "phrase": "invade territory",
+      "zh": "入侵领土"
+    }
+  ],
+  "dict-jail": [
+    {
+      "phrase": "go to jail",
+      "zh": "坐牢，入狱"
+    },
+    {
+      "phrase": "county jail",
+      "zh": "县监狱"
+    },
+    {
+      "phrase": "jail cell",
+      "zh": "牢房"
+    }
+  ],
+  "dict-keep": [
+    {
+      "phrase": "keep your temper",
+      "zh": "克制脾气"
+    },
+    {
+      "phrase": "keep in touch",
+      "zh": "保持联系"
+    },
+    {
+      "phrase": "keep going",
+      "zh": "继续前进"
+    }
+  ],
+  "dict-lack": [
+    {
+      "phrase": "lack of respect",
+      "zh": "缺乏尊重"
+    },
+    {
+      "phrase": "lack of sleep",
+      "zh": "睡眠不足"
+    },
+    {
+      "phrase": "lack confidence",
+      "zh": "缺乏信心"
+    }
+  ],
+  "dict-landscape": [
+    {
+      "phrase": "natural landscape",
+      "zh": "自然风光"
+    },
+    {
+      "phrase": "urban landscape",
+      "zh": "城市景观"
+    },
+    {
+      "phrase": "political landscape",
+      "zh": "政治格局"
+    }
+  ],
+  "dict-large": [
+    {
+      "phrase": "large amount",
+      "zh": "大量，巨额"
+    },
+    {
+      "phrase": "large scale",
+      "zh": "大规模"
+    },
+    {
+      "phrase": "large family",
+      "zh": "大家庭"
+    }
+  ],
+  "dict-later": [
+    {
+      "phrase": "sooner or later",
+      "zh": "迟早"
+    },
+    {
+      "phrase": "see you later",
+      "zh": "待会见"
+    },
+    {
+      "phrase": "later on",
+      "zh": "后来，随后"
+    }
+  ],
+  "dict-latitude": [
+    {
+      "phrase": "high latitude",
+      "zh": "高纬度"
+    },
+    {
+      "phrase": "low latitude",
+      "zh": "低纬度"
+    },
+    {
+      "phrase": "latitude and longitude",
+      "zh": "经纬度"
+    }
+  ],
+  "dict-lava": [
+    {
+      "phrase": "molten lava",
+      "zh": "炽热熔岩"
+    },
+    {
+      "phrase": "lava flow",
+      "zh": "熔岩流"
+    },
+    {
+      "phrase": "volcanic lava",
+      "zh": "火山熔岩"
+    }
+  ],
+  "dict-legal": [
+    {
+      "phrase": "legal advice",
+      "zh": "法律咨询"
+    },
+    {
+      "phrase": "legal action",
+      "zh": "法律行动"
+    },
+    {
+      "phrase": "legal system",
+      "zh": "法律制度"
+    }
+  ],
+  "dict-legitimate": [
+    {
+      "phrase": "a legitimate concern",
+      "zh": "合理的担忧"
+    },
+    {
+      "phrase": "a legitimate right",
+      "zh": "正当权利"
+    },
+    {
+      "phrase": "a legitimate question",
+      "zh": "合理的问题"
+    }
+  ],
+  "dict-liability": [
+    {
+      "phrase": "limited liability",
+      "zh": "有限责任"
+    },
+    {
+      "phrase": "legal liability",
+      "zh": "法律责任"
+    },
+    {
+      "phrase": "accept liability",
+      "zh": "承担责任"
+    }
+  ],
+  "dict-lid": [
+    {
+      "phrase": "open the lid",
+      "zh": "打开盖子"
+    },
+    {
+      "phrase": "lift the lid",
+      "zh": "掀开盖子"
+    },
+    {
+      "phrase": "close the lid",
+      "zh": "盖上盖子"
+    }
+  ],
+  "dict-logic": [
+    {
+      "phrase": "sound logic",
+      "zh": "严密的逻辑"
+    },
+    {
+      "phrase": "follow the logic",
+      "zh": "顺着逻辑"
+    },
+    {
+      "phrase": "defy logic",
+      "zh": "违背常理"
+    }
+  ],
+  "dict-loop": [
+    {
+      "phrase": "closed loop",
+      "zh": "闭环，闭合回路"
+    },
+    {
+      "phrase": "infinite loop",
+      "zh": "死循环"
+    },
+    {
+      "phrase": "in the loop",
+      "zh": "知情，在信息圈内"
+    }
+  ],
+  "dict-lull": [
+    {
+      "phrase": "lull in the storm",
+      "zh": "暴风雨间的平静"
+    },
+    {
+      "phrase": "brief lull",
+      "zh": "短暂平静"
+    },
+    {
+      "phrase": "temporary lull",
+      "zh": "暂时平息"
+    }
+  ],
+  "dict-majority": [
+    {
+      "phrase": "vast majority",
+      "zh": "绝大多数"
+    },
+    {
+      "phrase": "overwhelming majority",
+      "zh": "压倒性多数"
+    },
+    {
+      "phrase": "majority vote",
+      "zh": "多数票"
+    }
+  ],
+  "dict-management": [
+    {
+      "phrase": "time management",
+      "zh": "时间管理"
+    },
+    {
+      "phrase": "management skills",
+      "zh": "管理技能"
+    },
+    {
+      "phrase": "crisis management",
+      "zh": "危机管理"
+    }
+  ],
+  "dict-manipulate": [
+    {
+      "phrase": "manipulate people",
+      "zh": "操控他人"
+    },
+    {
+      "phrase": "manipulate data",
+      "zh": "篡改数据"
+    },
+    {
+      "phrase": "manipulate public opinion",
+      "zh": "操纵舆论"
+    }
+  ],
+  "dict-mansion": [
+    {
+      "phrase": "luxury mansion",
+      "zh": "豪华宅邸"
+    },
+    {
+      "phrase": "haunted mansion",
+      "zh": "闹鬼豪宅"
+    },
+    {
+      "phrase": "historic mansion",
+      "zh": "历史大宅"
+    }
+  ],
+  "dict-massive": [
+    {
+      "phrase": "massive impact",
+      "zh": "巨大影响"
+    },
+    {
+      "phrase": "massive scale",
+      "zh": "庞大规模"
+    },
+    {
+      "phrase": "massive effort",
+      "zh": "巨大努力"
+    }
+  ],
+  "dict-mechanic": [
+    {
+      "phrase": "car mechanic",
+      "zh": "汽车修理工"
+    },
+    {
+      "phrase": "auto mechanic",
+      "zh": "汽车技师"
+    },
+    {
+      "phrase": "skilled mechanic",
+      "zh": "熟练技工"
+    }
+  ],
+  "dict-military": [
+    {
+      "phrase": "military forces",
+      "zh": "军事力量"
+    },
+    {
+      "phrase": "military service",
+      "zh": "兵役"
+    },
+    {
+      "phrase": "military base",
+      "zh": "军事基地"
+    }
+  ],
+  "dict-millennium": [
+    {
+      "phrase": "new millennium",
+      "zh": "新千年"
+    },
+    {
+      "phrase": "millennium bug",
+      "zh": "千年虫问题"
+    },
+    {
+      "phrase": "turn of the millennium",
+      "zh": "千年之交"
+    }
+  ],
+  "dict-ministry": [
+    {
+      "phrase": "health ministry",
+      "zh": "卫生部"
+    },
+    {
+      "phrase": "foreign ministry",
+      "zh": "外交部"
+    },
+    {
+      "phrase": "ministry of education",
+      "zh": "教育部"
+    }
+  ],
+  "dict-minute": [
+    {
+      "phrase": "wait a minute",
+      "zh": "等一下"
+    },
+    {
+      "phrase": "last minute",
+      "zh": "最后一刻"
+    },
+    {
+      "phrase": "minute details",
+      "zh": "细微之处"
+    }
+  ],
+  "dict-mode": [
+    {
+      "phrase": "airplane mode",
+      "zh": "飞行模式"
+    },
+    {
+      "phrase": "dark mode",
+      "zh": "深色模式"
+    },
+    {
+      "phrase": "sleep mode",
+      "zh": "休眠模式"
+    }
+  ],
+  "dict-mood": [
+    {
+      "phrase": "in a good mood",
+      "zh": "心情很好"
+    },
+    {
+      "phrase": "in a bad mood",
+      "zh": "心情不好"
+    },
+    {
+      "phrase": "improve one's mood",
+      "zh": "改善心情"
+    }
+  ],
+  "dict-morality": [
+    {
+      "phrase": "public morality",
+      "zh": "公共道德"
+    },
+    {
+      "phrase": "traditional morality",
+      "zh": "传统道德"
+    },
+    {
+      "phrase": "standards of morality",
+      "zh": "道德准则"
+    }
+  ],
+  "dict-motive": [
+    {
+      "phrase": "ulterior motive",
+      "zh": "别有用心"
+    },
+    {
+      "phrase": "clear motive",
+      "zh": "明确的动机"
+    },
+    {
+      "phrase": "hidden motive",
+      "zh": "隐藏的动机"
+    }
+  ],
+  "dict-movement": [
+    {
+      "phrase": "student movement",
+      "zh": "学生运动"
+    },
+    {
+      "phrase": "political movement",
+      "zh": "政治运动"
+    },
+    {
+      "phrase": "freedom of movement",
+      "zh": "行动自由"
+    }
+  ],
+  "dict-muscle": [
+    {
+      "phrase": "build muscle",
+      "zh": "增长肌肉"
+    },
+    {
+      "phrase": "pull a muscle",
+      "zh": "拉伤肌肉"
+    },
+    {
+      "phrase": "muscle mass",
+      "zh": "肌肉量"
+    }
+  ],
+  "dict-necessity": [
+    {
+      "phrase": "basic necessity",
+      "zh": "基本必需品"
+    },
+    {
+      "phrase": "daily necessity",
+      "zh": "日常必需品"
+    },
+    {
+      "phrase": "out of necessity",
+      "zh": "出于必要"
+    }
+  ],
+  "dict-neglect": [
+    {
+      "phrase": "neglect one's duty",
+      "zh": "玩忽职守"
+    },
+    {
+      "phrase": "neglect one's health",
+      "zh": "忽视健康"
+    },
+    {
+      "phrase": "neglect details",
+      "zh": "忽略细节"
+    }
+  ],
+  "dict-numerous": [
+    {
+      "phrase": "numerous times",
+      "zh": "多次，无数次"
+    },
+    {
+      "phrase": "numerous occasions",
+      "zh": "许多场合"
+    },
+    {
+      "phrase": "numerous studies",
+      "zh": "大量研究"
+    }
+  ],
+  "dict-occasion": [
+    {
+      "phrase": "special occasion",
+      "zh": "特殊场合"
+    },
+    {
+      "phrase": "happy occasion",
+      "zh": "喜事"
+    },
+    {
+      "phrase": "on occasion",
+      "zh": "偶尔，有时"
+    }
+  ],
+  "dict-oddly": [
+    {
+      "phrase": "oddly enough",
+      "zh": "奇怪的是"
+    },
+    {
+      "phrase": "oddly quiet",
+      "zh": "出奇安静"
+    },
+    {
+      "phrase": "oddly familiar",
+      "zh": "莫名熟悉"
+    }
+  ],
+  "dict-oil": [
+    {
+      "phrase": "crude oil",
+      "zh": "原油"
+    },
+    {
+      "phrase": "olive oil",
+      "zh": "橄榄油"
+    },
+    {
+      "phrase": "oil painting",
+      "zh": "油画"
+    }
+  ],
+  "dict-one": [
+    {
+      "phrase": "one by one",
+      "zh": "逐一，依次"
+    },
+    {
+      "phrase": "one another",
+      "zh": "互相，彼此"
+    },
+    {
+      "phrase": "one of a kind",
+      "zh": "独一无二"
+    }
+  ],
+  "dict-opposing": [
+    {
+      "phrase": "opposing team",
+      "zh": "对方球队"
+    },
+    {
+      "phrase": "opposing views",
+      "zh": "相反观点"
+    },
+    {
+      "phrase": "opposing forces",
+      "zh": "敌对势力"
+    }
+  ],
+  "dict-option": [
+    {
+      "phrase": "best option",
+      "zh": "最佳选择"
+    },
+    {
+      "phrase": "have no option",
+      "zh": "别无选择"
+    },
+    {
+      "phrase": "keep options open",
+      "zh": "保留选择余地"
+    }
+  ],
+  "dict-organism": [
+    {
+      "phrase": "living organism",
+      "zh": "活生物体"
+    },
+    {
+      "phrase": "marine organism",
+      "zh": "海洋生物"
+    },
+    {
+      "phrase": "single-celled organism",
+      "zh": "单细胞生物"
+    }
+  ],
+  "dict-pain": [
+    {
+      "phrase": "sharp pain",
+      "zh": "剧痛，刺痛"
+    },
+    {
+      "phrase": "bear the pain",
+      "zh": "忍受疼痛"
+    },
+    {
+      "phrase": "relieve pain",
+      "zh": "缓解疼痛"
+    }
+  ],
+  "dict-paper": [
+    {
+      "phrase": "read the paper",
+      "zh": "看报纸"
+    },
+    {
+      "phrase": "piece of paper",
+      "zh": "一张纸"
+    },
+    {
+      "phrase": "research paper",
+      "zh": "研究论文"
+    }
+  ],
+  "dict-parent": [
+    {
+      "phrase": "parent company",
+      "zh": "母公司"
+    },
+    {
+      "phrase": "single parent",
+      "zh": "单亲父母"
+    },
+    {
+      "phrase": "parent organization",
+      "zh": "上级机构"
+    }
+  ],
+  "dict-passion": [
+    {
+      "phrase": "full of passion",
+      "zh": "充满激情"
+    },
+    {
+      "phrase": "a passion for music",
+      "zh": "对音乐的热爱"
+    },
+    {
+      "phrase": "lose one's passion",
+      "zh": "失去热情"
+    }
+  ],
+  "dict-patch": [
+    {
+      "phrase": "patch up",
+      "zh": "修补，和好"
+    },
+    {
+      "phrase": "patch things up",
+      "zh": "重归于好"
+    },
+    {
+      "phrase": "patch a hole",
+      "zh": "补洞"
+    }
+  ],
+  "dict-patience": [
+    {
+      "phrase": "lose patience",
+      "zh": "失去耐心"
+    },
+    {
+      "phrase": "have patience",
+      "zh": "有耐心"
+    },
+    {
+      "phrase": "out of patience",
+      "zh": "毫无耐心"
+    }
+  ],
+  "dict-pay": [
+    {
+      "phrase": "pay attention",
+      "zh": "注意，专心"
+    },
+    {
+      "phrase": "pay the bill",
+      "zh": "结账，买单"
+    },
+    {
+      "phrase": "pay off",
+      "zh": "还清，取得回报"
+    }
+  ],
+  "dict-plea": [
+    {
+      "phrase": "plea deal",
+      "zh": "认罪协议"
+    },
+    {
+      "phrase": "plea bargain",
+      "zh": "认罪协商"
+    },
+    {
+      "phrase": "guilty plea",
+      "zh": "认罪答辩"
+    }
+  ],
+  "dict-polish": [
+    {
+      "phrase": "speak Polish",
+      "zh": "说波兰语"
+    },
+    {
+      "phrase": "Polish culture",
+      "zh": "波兰文化"
+    },
+    {
+      "phrase": "fluent Polish",
+      "zh": "流利的波兰语"
+    }
+  ],
+  "dict-position": [
+    {
+      "phrase": "apply for a position",
+      "zh": "申请职位"
+    },
+    {
+      "phrase": "hold a position",
+      "zh": "担任职务"
+    },
+    {
+      "phrase": "make your position clear",
+      "zh": "表明立场"
+    }
+  ],
+  "dict-power": [
+    {
+      "phrase": "power off",
+      "zh": "关闭电源"
+    },
+    {
+      "phrase": "power plant",
+      "zh": "发电厂"
+    },
+    {
+      "phrase": "nuclear power",
+      "zh": "核能"
+    }
+  ],
+  "dict-practitioner": [
+    {
+      "phrase": "general practitioner",
+      "zh": "全科医生"
+    },
+    {
+      "phrase": "medical practitioner",
+      "zh": "执业医师"
+    },
+    {
+      "phrase": "legal practitioner",
+      "zh": "法律从业者"
+    }
+  ],
+  "dict-precedent": [
+    {
+      "phrase": "set a precedent",
+      "zh": "开创先例"
+    },
+    {
+      "phrase": "without precedent",
+      "zh": "史无前例"
+    },
+    {
+      "phrase": "dangerous precedent",
+      "zh": "危险先例"
+    }
+  ],
+  "dict-precise": [
+    {
+      "phrase": "precise measurements",
+      "zh": "精确测量"
+    },
+    {
+      "phrase": "precise moment",
+      "zh": "确切时刻"
+    },
+    {
+      "phrase": "to be precise",
+      "zh": "确切地说"
+    }
+  ],
+  "dict-presence": [
+    {
+      "phrase": "in one's presence",
+      "zh": "在某人面前"
+    },
+    {
+      "phrase": "presence of mind",
+      "zh": "沉着冷静"
+    },
+    {
+      "phrase": "military presence",
+      "zh": "军事存在"
+    }
+  ],
+  "dict-present": [
+    {
+      "phrase": "at present",
+      "zh": "目前"
+    },
+    {
+      "phrase": "present job",
+      "zh": "现任工作"
+    },
+    {
+      "phrase": "birthday present",
+      "zh": "生日礼物"
+    }
+  ],
+  "dict-production": [
+    {
+      "phrase": "food production",
+      "zh": "粮食生产"
+    },
+    {
+      "phrase": "mass production",
+      "zh": "批量生产"
+    },
+    {
+      "phrase": "oil production",
+      "zh": "石油生产"
+    }
+  ],
+  "dict-profit": [
+    {
+      "phrase": "make a profit",
+      "zh": "盈利，获利"
+    },
+    {
+      "phrase": "net profit",
+      "zh": "净利润"
+    },
+    {
+      "phrase": "for profit",
+      "zh": "以营利为目的"
+    }
+  ],
+  "dict-protective": [
+    {
+      "phrase": "protective gear",
+      "zh": "防护装备"
+    },
+    {
+      "phrase": "protective mask",
+      "zh": "防护口罩"
+    },
+    {
+      "phrase": "protective custody",
+      "zh": "保护性拘留"
+    }
+  ],
+  "dict-provoke": [
+    {
+      "phrase": "provoke anger",
+      "zh": "激怒，引发愤怒"
+    },
+    {
+      "phrase": "provoke a reaction",
+      "zh": "引起反应"
+    },
+    {
+      "phrase": "provoke a debate",
+      "zh": "引发争论"
+    }
+  ],
+  "dict-publish": [
+    {
+      "phrase": "publish a book",
+      "zh": "出版书籍"
+    },
+    {
+      "phrase": "publish a paper",
+      "zh": "发表论文"
+    },
+    {
+      "phrase": "publish results",
+      "zh": "公布结果"
+    }
+  ],
+  "dict-raid": [
+    {
+      "phrase": "air raid",
+      "zh": "空袭"
+    },
+    {
+      "phrase": "police raid",
+      "zh": "警方突袭"
+    },
+    {
+      "phrase": "launch a raid",
+      "zh": "发动突袭"
+    }
+  ],
+  "dict-rational": [
+    {
+      "phrase": "rational thought",
+      "zh": "理性思考"
+    },
+    {
+      "phrase": "rational decision",
+      "zh": "理性决定"
+    },
+    {
+      "phrase": "rational explanation",
+      "zh": "合理解释"
+    }
+  ],
+  "dict-reader": [
+    {
+      "phrase": "avid reader",
+      "zh": "热心读者"
+    },
+    {
+      "phrase": "general reader",
+      "zh": "普通读者"
+    },
+    {
+      "phrase": "target reader",
+      "zh": "目标读者"
+    }
+  ],
+  "dict-recipient": [
+    {
+      "phrase": "email recipient",
+      "zh": "邮件收件人"
+    },
+    {
+      "phrase": "award recipient",
+      "zh": "获奖者"
+    },
+    {
+      "phrase": "intended recipient",
+      "zh": "预期收件人"
+    }
+  ],
+  "dict-reconcile": [
+    {
+      "phrase": "reconcile differences",
+      "zh": "调解分歧"
+    },
+    {
+      "phrase": "reconcile with family",
+      "zh": "与家人和解"
+    },
+    {
+      "phrase": "reconcile the conflict",
+      "zh": "化解冲突"
+    }
+  ],
+  "dict-reduce": [
+    {
+      "phrase": "reduce costs",
+      "zh": "降低成本"
+    },
+    {
+      "phrase": "reduce stress",
+      "zh": "减轻压力"
+    },
+    {
+      "phrase": "reduce the risk",
+      "zh": "降低风险"
+    }
+  ],
+  "dict-remaining": [
+    {
+      "phrase": "the remaining time",
+      "zh": "剩余时间"
+    },
+    {
+      "phrase": "remaining balance",
+      "zh": "剩余余额"
+    },
+    {
+      "phrase": "last remaining",
+      "zh": "最后剩下的"
+    }
+  ],
+  "dict-removal": [
+    {
+      "phrase": "stain removal",
+      "zh": "去渍"
+    },
+    {
+      "phrase": "hair removal",
+      "zh": "脱毛"
+    },
+    {
+      "phrase": "surgical removal",
+      "zh": "手术切除"
+    }
+  ],
+  "dict-rental": [
+    {
+      "phrase": "car rental",
+      "zh": "汽车租赁"
+    },
+    {
+      "phrase": "rental property",
+      "zh": "出租房产"
+    },
+    {
+      "phrase": "rental fee",
+      "zh": "租金"
+    }
+  ],
+  "dict-represent": [
+    {
+      "phrase": "represent a country",
+      "zh": "代表国家"
+    },
+    {
+      "phrase": "represent the interests",
+      "zh": "代表利益"
+    },
+    {
+      "phrase": "represent a challenge",
+      "zh": "构成挑战"
+    }
+  ],
+  "dict-resident": [
+    {
+      "phrase": "local resident",
+      "zh": "当地居民"
+    },
+    {
+      "phrase": "permanent resident",
+      "zh": "永久居民"
+    },
+    {
+      "phrase": "city resident",
+      "zh": "城市居民"
+    }
+  ],
+  "dict-resolution": [
+    {
+      "phrase": "high resolution",
+      "zh": "高分辨率"
+    },
+    {
+      "phrase": "low resolution",
+      "zh": "低分辨率"
+    },
+    {
+      "phrase": "screen resolution",
+      "zh": "屏幕分辨率"
+    }
+  ],
+  "dict-respond": [
+    {
+      "phrase": "respond to a question",
+      "zh": "回答问题"
+    },
+    {
+      "phrase": "respond quickly",
+      "zh": "迅速回应"
+    },
+    {
+      "phrase": "fail to respond",
+      "zh": "未能回应"
+    }
+  ],
+  "dict-revive": [
+    {
+      "phrase": "revive a patient",
+      "zh": "抢救苏醒"
+    },
+    {
+      "phrase": "revive the economy",
+      "zh": "振兴经济"
+    },
+    {
+      "phrase": "revive a tradition",
+      "zh": "复兴传统"
+    }
+  ],
+  "dict-revolt": [
+    {
+      "phrase": "armed revolt",
+      "zh": "武装起义"
+    },
+    {
+      "phrase": "popular revolt",
+      "zh": "民众起义"
+    },
+    {
+      "phrase": "spark a revolt",
+      "zh": "引发叛乱"
+    }
+  ],
+  "dict-rob": [
+    {
+      "phrase": "rob a bank",
+      "zh": "抢劫银行"
+    },
+    {
+      "phrase": "rob a store",
+      "zh": "抢劫商店"
+    },
+    {
+      "phrase": "rob someone blind",
+      "zh": "把某人洗劫一空"
+    }
+  ],
+  "dict-rub": [
+    {
+      "phrase": "rub your eyes",
+      "zh": "揉眼睛"
+    },
+    {
+      "phrase": "rub hands together",
+      "zh": "搓手"
+    },
+    {
+      "phrase": "rub off",
+      "zh": "擦掉，潜移默化"
+    }
+  ],
+  "dict-rule": [
+    {
+      "phrase": "make it a rule",
+      "zh": "定下规矩，养成习惯"
+    },
+    {
+      "phrase": "break the rules",
+      "zh": "违反规定"
+    },
+    {
+      "phrase": "rule out",
+      "zh": "排除"
+    }
+  ],
+  "dict-sailor": [
+    {
+      "phrase": "experienced sailor",
+      "zh": "经验丰富的水手"
+    },
+    {
+      "phrase": "old sailor",
+      "zh": "老水手"
+    },
+    {
+      "phrase": "drunken sailor",
+      "zh": "醉酒的水手"
+    }
+  ],
+  "dict-sample": [
+    {
+      "phrase": "blood sample",
+      "zh": "血样"
+    },
+    {
+      "phrase": "free sample",
+      "zh": "免费样品"
+    },
+    {
+      "phrase": "take a sample",
+      "zh": "取样"
+    }
+  ],
+  "dict-scale": [
+    {
+      "phrase": "on a large scale",
+      "zh": "大规模地"
+    },
+    {
+      "phrase": "on a small scale",
+      "zh": "小规模地"
+    },
+    {
+      "phrase": "scale of operations",
+      "zh": "运营规模"
+    }
+  ],
+  "dict-scandal": [
+    {
+      "phrase": "political scandal",
+      "zh": "政治丑闻"
+    },
+    {
+      "phrase": "corruption scandal",
+      "zh": "腐败丑闻"
+    },
+    {
+      "phrase": "cause a scandal",
+      "zh": "引起丑闻"
+    }
+  ],
+  "dict-seem": [
+    {
+      "phrase": "seem to work",
+      "zh": "似乎奏效"
+    },
+    {
+      "phrase": "seem surprised",
+      "zh": "显得惊讶"
+    },
+    {
+      "phrase": "seem reasonable",
+      "zh": "似乎合理"
+    }
+  ],
+  "dict-sell": [
+    {
+      "phrase": "sell out",
+      "zh": "售罄，卖光"
+    },
+    {
+      "phrase": "sell well",
+      "zh": "畅销"
+    },
+    {
+      "phrase": "sell a house",
+      "zh": "卖房"
+    }
+  ],
+  "dict-sensation": [
+    {
+      "phrase": "cause a sensation",
+      "zh": "引起轰动"
+    },
+    {
+      "phrase": "overnight sensation",
+      "zh": "一夜成名"
+    },
+    {
+      "phrase": "burning sensation",
+      "zh": "灼烧感"
+    }
+  ],
+  "dict-sex": [
+    {
+      "phrase": "age and sex",
+      "zh": "年龄和性别"
+    },
+    {
+      "phrase": "opposite sex",
+      "zh": "异性"
+    },
+    {
+      "phrase": "same sex",
+      "zh": "同性"
+    }
+  ],
+  "dict-sheet": [
+    {
+      "phrase": "sheet of glass",
+      "zh": "一整块玻璃"
+    },
+    {
+      "phrase": "sheet of paper",
+      "zh": "一张纸"
+    },
+    {
+      "phrase": "bed sheet",
+      "zh": "床单"
+    }
+  ],
+  "dict-shift": [
+    {
+      "phrase": "night shift",
+      "zh": "夜班"
+    },
+    {
+      "phrase": "day shift",
+      "zh": "白班"
+    },
+    {
+      "phrase": "work a shift",
+      "zh": "轮班工作"
+    }
+  ],
+  "dict-side": [
+    {
+      "phrase": "by your side",
+      "zh": "在你身边"
+    },
+    {
+      "phrase": "side by side",
+      "zh": "并肩，并排"
+    },
+    {
+      "phrase": "side effect",
+      "zh": "副作用"
+    }
+  ],
+  "dict-situation": [
+    {
+      "phrase": "difficult situation",
+      "zh": "困境"
+    },
+    {
+      "phrase": "current situation",
+      "zh": "当前形势"
+    },
+    {
+      "phrase": "handle the situation",
+      "zh": "应对局面"
+    }
+  ],
+  "dict-slice": [
+    {
+      "phrase": "slice the bread",
+      "zh": "把面包切片"
+    },
+    {
+      "phrase": "a slice of pizza",
+      "zh": "一片披萨"
+    },
+    {
+      "phrase": "thin slice",
+      "zh": "薄片"
+    }
+  ],
+  "dict-slightly": [
+    {
+      "phrase": "slightly different",
+      "zh": "略有不同"
+    },
+    {
+      "phrase": "slightly better",
+      "zh": "稍微好点"
+    },
+    {
+      "phrase": "slightly higher",
+      "zh": "略微偏高"
+    }
+  ],
+  "dict-sociology": [
+    {
+      "phrase": "study sociology",
+      "zh": "学习社会学"
+    },
+    {
+      "phrase": "sociology professor",
+      "zh": "社会学教授"
+    },
+    {
+      "phrase": "modern sociology",
+      "zh": "现代社会学"
+    }
+  ],
+  "dict-source": [
+    {
+      "phrase": "source of trouble",
+      "zh": "麻烦的根源"
+    },
+    {
+      "phrase": "source of income",
+      "zh": "收入来源"
+    },
+    {
+      "phrase": "open source",
+      "zh": "开源"
+    }
+  ],
+  "dict-specify": [
+    {
+      "phrase": "specify conditions",
+      "zh": "明确说明条件"
+    },
+    {
+      "phrase": "specify requirements",
+      "zh": "明确要求"
+    },
+    {
+      "phrase": "clearly specify",
+      "zh": "清楚指明"
+    }
+  ],
+  "dict-stammer": [
+    {
+      "phrase": "stammer out",
+      "zh": "结巴着说出"
+    },
+    {
+      "phrase": "stammer a reply",
+      "zh": "结巴地回答"
+    },
+    {
+      "phrase": "stammer nervously",
+      "zh": "紧张得结巴"
+    }
+  ],
+  "dict-striking": [
+    {
+      "phrase": "striking resemblance",
+      "zh": "惊人的相似"
+    },
+    {
+      "phrase": "striking contrast",
+      "zh": "鲜明对比"
+    },
+    {
+      "phrase": "striking feature",
+      "zh": "显著特征"
+    }
+  ],
+  "dict-stripe": [
+    {
+      "phrase": "vertical stripe",
+      "zh": "竖条纹"
+    },
+    {
+      "phrase": "horizontal stripe",
+      "zh": "横条纹"
+    },
+    {
+      "phrase": "narrow stripe",
+      "zh": "细条纹"
+    }
+  ],
+  "dict-sturdy": [
+    {
+      "phrase": "sturdy build",
+      "zh": "结实体格"
+    },
+    {
+      "phrase": "sturdy shoes",
+      "zh": "结实的鞋子"
+    },
+    {
+      "phrase": "sturdy table",
+      "zh": "结实的桌子"
+    }
+  ],
+  "dict-sufficient": [
+    {
+      "phrase": "sufficient evidence",
+      "zh": "充分的证据"
+    },
+    {
+      "phrase": "sufficient funds",
+      "zh": "充足的资金"
+    },
+    {
+      "phrase": "sufficient time",
+      "zh": "充足的时间"
+    }
+  ],
+  "dict-surprising": [
+    {
+      "phrase": "a surprising result",
+      "zh": "出人意料的结果"
+    },
+    {
+      "phrase": "hardly surprising",
+      "zh": "不足为奇"
+    },
+    {
+      "phrase": "surprising discovery",
+      "zh": "惊人的发现"
+    }
+  ],
+  "dict-suspend": [
+    {
+      "phrase": "suspend a match",
+      "zh": "暂停比赛"
+    },
+    {
+      "phrase": "suspend operations",
+      "zh": "暂停运营"
+    },
+    {
+      "phrase": "suspend judgment",
+      "zh": "暂缓下结论"
+    }
+  ],
+  "dict-sustain": [
+    {
+      "phrase": "sustain a family",
+      "zh": "养家糊口"
+    },
+    {
+      "phrase": "sustain life",
+      "zh": "维持生命"
+    },
+    {
+      "phrase": "sustain an injury",
+      "zh": "受伤"
+    }
+  ],
+  "dict-symbolize": [
+    {
+      "phrase": "symbolize peace",
+      "zh": "象征和平"
+    },
+    {
+      "phrase": "symbolize freedom",
+      "zh": "象征自由"
+    },
+    {
+      "phrase": "symbolize hope",
+      "zh": "象征希望"
+    }
+  ],
+  "dict-system": [
+    {
+      "phrase": "operating system",
+      "zh": "操作系统"
+    },
+    {
+      "phrase": "solar system",
+      "zh": "太阳系"
+    },
+    {
+      "phrase": "immune system",
+      "zh": "免疫系统"
+    }
+  ],
+  "dict-tax": [
+    {
+      "phrase": "income tax",
+      "zh": "所得税"
+    },
+    {
+      "phrase": "pay taxes",
+      "zh": "缴税"
+    },
+    {
+      "phrase": "tax evasion",
+      "zh": "逃税"
+    }
+  ],
+  "dict-teaching": [
+    {
+      "phrase": "teaching method",
+      "zh": "教学方法"
+    },
+    {
+      "phrase": "teaching experience",
+      "zh": "教学经验"
+    },
+    {
+      "phrase": "teaching staff",
+      "zh": "教职人员"
+    }
+  ],
+  "dict-territory": [
+    {
+      "phrase": "vast territory",
+      "zh": "辽阔疆域"
+    },
+    {
+      "phrase": "enemy territory",
+      "zh": "敌方领土"
+    },
+    {
+      "phrase": "uncharted territory",
+      "zh": "未知领域"
+    }
+  ],
+  "dict-texture": [
+    {
+      "phrase": "smooth texture",
+      "zh": "光滑质感"
+    },
+    {
+      "phrase": "rough texture",
+      "zh": "粗糙质感"
+    },
+    {
+      "phrase": "rich texture",
+      "zh": "丰富质感"
+    }
+  ],
+  "dict-thaw": [
+    {
+      "phrase": "begin to thaw",
+      "zh": "开始融化"
+    },
+    {
+      "phrase": "thaw out",
+      "zh": "解冻，缓和"
+    },
+    {
+      "phrase": "thaw frozen food",
+      "zh": "解冻冷冻食品"
+    }
+  ],
+  "dict-throughout": [
+    {
+      "phrase": "throughout the world",
+      "zh": "遍及全球"
+    },
+    {
+      "phrase": "throughout the year",
+      "zh": "全年"
+    },
+    {
+      "phrase": "throughout history",
+      "zh": "纵观历史"
+    }
+  ],
+  "dict-transport": [
+    {
+      "phrase": "transport goods",
+      "zh": "运送货物"
+    },
+    {
+      "phrase": "public transport",
+      "zh": "公共交通"
+    },
+    {
+      "phrase": "means of transport",
+      "zh": "交通工具"
+    }
+  ],
+  "dict-trigger": [
+    {
+      "phrase": "pull the trigger",
+      "zh": "扣动扳机"
+    },
+    {
+      "phrase": "press the trigger",
+      "zh": "按下扳机"
+    },
+    {
+      "phrase": "hair trigger",
+      "zh": "一触即发"
+    }
+  ],
+  "dict-triumph": [
+    {
+      "phrase": "triumph over adversity",
+      "zh": "战胜逆境"
+    },
+    {
+      "phrase": "triumph over evil",
+      "zh": "战胜邪恶"
+    },
+    {
+      "phrase": "triumph in the end",
+      "zh": "最终获胜"
+    }
+  ],
+  "dict-turn": [
+    {
+      "phrase": "turn off",
+      "zh": "关掉"
+    },
+    {
+      "phrase": "turn on",
+      "zh": "打开"
+    },
+    {
+      "phrase": "turn out",
+      "zh": "结果是，证明是"
+    }
+  ],
+  "dict-university": [
+    {
+      "phrase": "university student",
+      "zh": "大学生"
+    },
+    {
+      "phrase": "university degree",
+      "zh": "大学学位"
+    },
+    {
+      "phrase": "attend university",
+      "zh": "上大学"
+    }
+  ],
+  "dict-unlikely": [
+    {
+      "phrase": "highly unlikely",
+      "zh": "极不可能"
+    },
+    {
+      "phrase": "unlikely event",
+      "zh": "小概率事件"
+    },
+    {
+      "phrase": "seem unlikely",
+      "zh": "似乎不太可能"
+    }
+  ],
+  "dict-unusually": [
+    {
+      "phrase": "unusually cold",
+      "zh": "异常寒冷"
+    },
+    {
+      "phrase": "unusually quiet",
+      "zh": "格外安静"
+    },
+    {
+      "phrase": "unusually high",
+      "zh": "异常之高"
+    }
+  ],
+  "dict-variety": [
+    {
+      "phrase": "wide variety",
+      "zh": "种类繁多"
+    },
+    {
+      "phrase": "great variety",
+      "zh": "多种多样"
+    },
+    {
+      "phrase": "add variety",
+      "zh": "增添变化"
+    }
+  ],
+  "dict-version": [
+    {
+      "phrase": "latest version",
+      "zh": "最新版本"
+    },
+    {
+      "phrase": "original version",
+      "zh": "原版"
+    },
+    {
+      "phrase": "updated version",
+      "zh": "更新版本"
+    }
+  ],
+  "dict-vibrant": [
+    {
+      "phrase": "vibrant color",
+      "zh": "鲜艳色彩"
+    },
+    {
+      "phrase": "vibrant culture",
+      "zh": "充满活力的文化"
+    },
+    {
+      "phrase": "vibrant city",
+      "zh": "活力四射的城市"
+    }
+  ],
+  "dict-victim": [
+    {
+      "phrase": "innocent victim",
+      "zh": "无辜受害者"
+    },
+    {
+      "phrase": "play the victim",
+      "zh": "扮受害者，装可怜"
+    },
+    {
+      "phrase": "crime victim",
+      "zh": "犯罪受害者"
+    }
+  ],
+  "dict-void": [
+    {
+      "phrase": "void of meaning",
+      "zh": "毫无意义"
+    },
+    {
+      "phrase": "null and void",
+      "zh": "无效的"
+    },
+    {
+      "phrase": "void of emotion",
+      "zh": "毫无感情"
+    }
+  ],
+  "dict-wave": [
+    {
+      "phrase": "wave of fear",
+      "zh": "一阵恐惧"
+    },
+    {
+      "phrase": "heat wave",
+      "zh": "热浪"
+    },
+    {
+      "phrase": "cold wave",
+      "zh": "寒潮"
+    }
+  ],
+  "dict-whisky": [
+    {
+      "phrase": "glass of whisky",
+      "zh": "一杯威士忌"
+    },
+    {
+      "phrase": "bottle of whisky",
+      "zh": "一瓶威士忌"
+    },
+    {
+      "phrase": "Scotch whisky",
+      "zh": "苏格兰威士忌"
+    }
+  ],
+  "dict-willing": [
+    {
+      "phrase": "willing to help",
+      "zh": "乐于助人"
+    },
+    {
+      "phrase": "willing to try",
+      "zh": "愿意尝试"
+    },
+    {
+      "phrase": "willing and able",
+      "zh": "既愿意又有能力"
+    }
+  ],
+  "dict-wit": [
+    {
+      "phrase": "at one's wit's end",
+      "zh": "束手无策"
+    },
+    {
+      "phrase": "quick wit",
+      "zh": "机智敏捷"
+    },
+    {
+      "phrase": "sharp wit",
+      "zh": "敏锐机智"
+    }
+  ],
+  "dict-workshop": [
+    {
+      "phrase": "repair workshop",
+      "zh": "维修车间"
+    },
+    {
+      "phrase": "attend a workshop",
+      "zh": "参加研讨会"
+    },
+    {
+      "phrase": "training workshop",
+      "zh": "培训工作坊"
+    }
+  ],
+  "dict-worse": [
+    {
+      "phrase": "get worse",
+      "zh": "恶化，变糟"
+    },
+    {
+      "phrase": "make matters worse",
+      "zh": "使情况更糟"
+    },
+    {
+      "phrase": "worse off",
+      "zh": "境况更糟"
+    }
+  ],
+  "dict-wrap": [
+    {
+      "phrase": "wrap up",
+      "zh": "包起来，结束"
+    },
+    {
+      "phrase": "wrap a gift",
+      "zh": "包装礼物"
+    },
+    {
+      "phrase": "wrap in paper",
+      "zh": "用纸包起来"
+    }
+  ],
+  "dict-yacht": [
+    {
+      "phrase": "yacht club",
+      "zh": "游艇俱乐部"
+    },
+    {
+      "phrase": "luxury yacht",
+      "zh": "豪华游艇"
+    },
+    {
+      "phrase": "private yacht",
+      "zh": "私人游艇"
+    }
+  ],
+  "dict-yes": [
+    {
+      "phrase": "say yes",
+      "zh": "答应，同意"
+    },
+    {
+      "phrase": "yes indeed",
+      "zh": "确实如此"
+    },
+    {
+      "phrase": "yes or no",
+      "zh": "是或否"
+    }
+  ],
+  "dict-yet": [
+    {
+      "phrase": "yet to be seen",
+      "zh": "尚待分晓"
+    },
+    {
+      "phrase": "not yet",
+      "zh": "还没有"
+    },
+    {
+      "phrase": "as yet",
+      "zh": "迄今为止"
+    }
+  ],
+  "dict-you": [
+    {
+      "phrase": "thank you",
+      "zh": "谢谢你"
+    },
+    {
+      "phrase": "see you later",
+      "zh": "待会见"
+    },
+    {
+      "phrase": "you know",
+      "zh": "你知道的"
+    }
+  ]
+}

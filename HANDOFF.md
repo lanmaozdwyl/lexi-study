@@ -1,5 +1,15 @@
 # 词舟项目交接
 
+## 2026-12-23 · M21 多阶巩固与高频双语搭配已落地并本地验收
+
+本轮基线为 `6ab698b`，工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`。借鉴词灵（ClingWord）「眼熟不等于会用、认识也要巩固、搭配随词落地」的核心学习闭环，在不破坏既有 6 种题型、SRS 记忆算法与同步协议的前提下，为背词室补齐轮内多阶巩固与直出双语高频搭配。
+
+- **轮内三阶巩固引擎**（[study-consolidation.ts](lib/study-consolidation.ts)、[study-round.ts](lib/study-round.ts)）：新词默认走 **三阶巩固**（第 1 遇语境初识 + 搭配 → 隔 3 题第 2 遇换句填空 → 隔 3 题第 3 遇拼写输出），优先抽取小舟同义项双语补例或词典同义项次例句作为全新巩固语境；支持在「学习设置」一键切换 `三阶巩固 / 二阶巩固 / 单轮`（`lexi-study-consolidation-v1`）。点「太简单」或「跳过本词巩固」可跳过后续巩固，高稳定度熟词复习（`stability >= 7` 且非错词）与纯拼写/单字直达模式自动减负为单阶；巩固卡不重复写入正式 SRS 作答记录与正确率，结算页单独展示巩固通过次数与深化词数。
+- **双语高频搭配体系**（[collocations.ts](lib/collocations.ts)、[collocations.json](content/collocations.json)）：为八册各前 35 词及示范词共 **279 个开篇核心词** 编写 **837 条精校中英双语搭配**；其余词条自动按「精校搭配 → 学习指南搭配 → 本句线索 → 去噪过滤后的词库搭配」四级兜底，过滤 `address on` / `minute of` 类碎片。答完任意题（包括答对或点「认识」）后直接在反馈区下方展示可点读的「常见搭配」条，移动端 390px 采用单行横向滑动保持首屏高度。
+- **本地验收**：`npm test` **509/509** 通过，TypeScript 零错误，ESLint 零警告；Next 55 页与 Pages 45 页构建通过；Chrome 回归 **Next 20/20 组、Pages 15/15 组**全通过（含新增 [m21-consolidation-browser.mjs](tests/m21-consolidation-browser.mjs) 完整验证 1→2→3 阶升级、换句填空、拼写输出、太简单跳过、常见搭配展示与模式切换，以及 `m20-learning` 390px 首屏预算检验）。未合并主分支、推送或发布。
+
+详见[多阶巩固与搭配集成记录](docs/parallel/integration.md#m21-consolidation)。
+
 ## 2026-12-23 · M21 第十二轮本地验收完成 · 八册前 1,200 词、小舟前 180 词与词书外词形四例全覆盖
 
 本轮基线为 `5505829`，工作树是 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支是 `codex/integration-v0.18`。四路并行稿件与集成修复已合并。前端视觉仍由另一窗口负责，本轮未修改页面样式、主分支、线上资源或真实用户数据。验收仅使用临时访客和隔离数据目录，未执行真实数据库备份或迁移。

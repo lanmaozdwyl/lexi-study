@@ -16,6 +16,7 @@ const context = await browser.newContext({
 const page = await context.newPage();
 // Test the spelling passed to synthesis without requiring a system voice.
 await page.addInitScript(() => {
+  localStorage.setItem("lexi-study-consolidation-v1", "off");
   window.speechSynthesis.speak = utterance => {
     window.lastWordSpoken = utterance.text;
     utterance.onend?.();

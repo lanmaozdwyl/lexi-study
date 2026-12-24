@@ -9,6 +9,14 @@ import {
   subscribeRetentionTarget,
   type RetentionTarget,
 } from "@/lib/retention-target";
+import {
+  CONSOLIDATION_ORDER,
+  CONSOLIDATION_PRESETS,
+  readConsolidationLevel,
+  saveConsolidationLevel,
+  subscribeConsolidationLevel,
+  type ConsolidationLevel,
+} from "@/lib/study-consolidation";
 import styles from "./study-mode-bar.module.css";
 
 const RETENTION_ORDER: readonly RetentionTarget[] = ["relaxed", "standard", "intensive"];
@@ -43,10 +51,24 @@ export function StudyModeBar({
       hint: "平衡记忆巩固与复习负荷",
     };
 
+  const consolidationLevel = useSyncExternalStore(
+    subscribeConsolidationLevel,
+    readConsolidationLevel,
+    () => "deep" as ConsolidationLevel,
+  );
+  const activeConsolidation =
+    CONSOLIDATION_PRESETS.find((item) => item.id === consolidationLevel) ?? CONSOLIDATION_PRESETS[0];
+
   const handleCycleRetention = () => {
     const idx = RETENTION_ORDER.indexOf(retentionTarget);
     const next = RETENTION_ORDER[(idx + 1) % RETENTION_ORDER.length];
     saveRetentionTarget(next);
+  };
+
+  const handleCycleConsolidation = () => {
+    const idx = CONSOLIDATION_ORDER.indexOf(consolidationLevel);
+    const next = CONSOLIDATION_ORDER[(idx + 1) % CONSOLIDATION_ORDER.length];
+    saveConsolidationLevel(next);
   };
 
   return (
@@ -81,6 +103,16 @@ export function StudyModeBar({
           />
           <span>错词本轮重测</span>
         </label>
+        <button
+          type="button"
+          className={styles.retentionBtn}
+          aria-label="切换巩固模式"
+          title={`${activeConsolidation.label}：${activeConsolidation.hint}（点击切换）`}
+          onClick={handleCycleConsolidation}
+        >
+          <span className={styles.retentionDot} aria-hidden="true" />
+          <span>{activeConsolidation.shortLabel}</span>
+        </button>
         <button
           type="button"
           className={styles.retentionBtn}

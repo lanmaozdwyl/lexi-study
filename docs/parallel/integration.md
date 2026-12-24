@@ -3,6 +3,15 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-consolidation"></a>
+### 2026-12-23 · 轮内多阶巩固引擎与开篇 279 词双语高频搭配
+
+从 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 干净提交 `6ab698b` 继续。参考词灵（ClingWord）「认识一次不等于掌握、搭配与主动输出并重」的学习流，新增轮内多阶巩固机制与直出高频双语搭配条，保留原 6 种题型、SRS 记忆排期与同步协议兼容。
+
+- **多阶巩固状态机**（`lib/study-consolidation.ts`、`lib/study-round.ts`）：提供 `deep`（默认三阶：语境初识+搭配 → 换句填空 → 拼写输出）、`standard`（二阶：初识+搭配 → 换句填空）、`off`（单轮快刷）三档，持久化于 `lexi-study-consolidation-v1`，在学习设置栏一键循环切换。第 2、3 阶自动优先选取同义项小舟双语补例或词典同义项次例句（避免复读同一句），顶部显示阶段徽标（如 `巩固 2/3 · 换句填空`、`巩固 3/3 · 拼写输出`）；点「太简单」或「跳过本词巩固」可跳过后续阶段；成熟熟词复习（`stability >= 7` 且非错词）自动降为单阶以兼顾效率。巩固卡不重复调用 `recordAnswer`，不污染首答正确率与复习间隔，本轮结果页单独展示巩固通过次数与深化词数。
+- **双语高频搭配体系**（`lib/collocations.ts`、`content/collocations.json`）：并行编校八册各前 35 词与示范词共 **279 词、837 条双语高频搭配**；全库统一按「精校双语搭配 → `learner-guides` 搭配 → 本句词块线索 → 过滤介词碎片后的词典搭配」四级解析。答题后（含答对与点「认识」）在反馈区下方直出可点读的「常见搭配」条，移动端 390px 采用单行横向滑动，确保「深入学习」与「下一题」保持在首屏内。
+- **验收结果**：`npm test` **509/509** 通过（新增 `tests/study-consolidation.test.ts` 4 项单测），TypeScript 零错误，ESLint 零警告；Next 55 页与 Cloudflare Pages 45 页本地构建通过；Chrome 回归通过 **Next 20/20 组**与 **Pages 15/15 组**（新增 `tests/m21-consolidation-browser.mjs`，并验证 `m20-learning` 390px 首屏预算；`m20-learning` 与 `m201-flow` 显式设 `lexi-study-consolidation-v1="off"` 保持原单轮回归覆盖）。未合并主分支、推送或发布。
+
 <a id="m21-twelfth"></a>
 ### 2026-12-23 · 八册第 1,101–1,200 词、小舟第 166–180 词与独立词形全补齐
 

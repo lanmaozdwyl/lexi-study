@@ -12,7 +12,17 @@ import { sentenceFromWord } from "@/lib/sentence-practice";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, Maximize2, Minimize2, MinusCircle, MousePointerClick, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
-import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer } from "@/lib/study-round";
+import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer, type ConsolidationPlan } from "@/lib/study-round";
+import { wordCollocations } from "@/lib/collocations";
+import {
+  buildConsolidationWord,
+  consolidationMaxStage,
+  consolidationModeForStage,
+  consolidationStageBadge,
+  readConsolidationLevel,
+  subscribeConsolidationLevel,
+  type ConsolidationLevel,
+} from "@/lib/study-consolidation";
 import { practiceExample } from "@/lib/question-builder";
 import { contextSense, fitsStudyExample, isOriginalExample } from "@/lib/context-senses";
 import styles from "./study-room.module.css";
@@ -439,7 +449,10 @@ function StudySession({
     if (initialWordId) return startStudyRound(catalogWords(initialProgress, false).filter(word => word.id === initialWordId));
     return startStudyRound(getStudyQueue(initialProgress, mode, undefined, deckOption));
   });
-  const { queue, index, answer, skippedUndo, answers, combo, bestCombo, retriedPassed, retriedAssisted } = round;
+  const {
+    queue, index, answer, skippedUndo, answers, combo, bestCombo,
+    retriedPassed, retriedAssisted, consolidatedPassed, consolidatedWords,
+  } = round;
   const selected = answer?.selected ?? null;
   const ratingUsed = answer?.rating;
   const dueAt = answer?.dueAt;
@@ -462,7 +475,12 @@ function StudySession({
   });
   // Undo can put a different card before a pending correction. Resume that
   // correction in spelling mode even if the restored card changed mode.
-  const selectedMode = currentItem?.firstMiss ? "spell" : preferredMode;
+  const consolidationStage = currentItem?.consolidationStage;
+  const consolidationTotal = currentItem?.consolidationTotal;
+  const isConsolidationCard = Boolean(consolidationStage);
+  const selectedMode = currentItem?.firstMiss
+    ? "spell"
+    : currentItem?.forcedMode ?? preferredMode;
   const cue = useMemo(() => studyCue(word), [word]);
   // Reuse all the reveal and audio rules for meaning-to-English questions.
   // The next card can still use the originally selected cloze mode.
@@ -509,6 +527,11 @@ function StudySession({
     }
   });
   const audioSource = useSyncExternalStore(subscribeAudioSource, readAudioSource, () => "local" as AudioSource);
+  const consolidationLevel = useSyncExternalStore(
+    subscribeConsolidationLevel,
+    readConsolidationLevel,
+    () => "deep" as ConsolidationLevel,
+  );
   const focusMode = useSyncExternalStore(subscribeFocusMode, readFocusMode, () => false);
   const soundFxEnabled = useSyncExternalStore(subscribeSoundFx, readSoundFxEnabled, () => true);
 
@@ -588,9 +611,11 @@ function StudySession({
       playStudyWord(activeWord, selectedAccent, selectedSource, { id: word.id, phonetic: examplePhonetic });
     }
   }, [word, activeWord, examplePhonetic]);
-  const topCollocations = resolved && word
-    ? (dictState.entry?.collocations ?? []).filter(phrase => phrase?.trim() && fitsStudyExample(word.word, phrase)).slice(0, 3)
-    : [];
+  const reviewedCollocations = useMemo(
+    () => (resolved && word ? wordCollocations(word, dictState.entry?.collocations, 4) : []),
+    [resolved, word, dictState.entry?.collocations],
+  );
+  const inlineCollocations = reviewedCollocations.slice(0, 3);
   const topFamily = resolved
     ? (dictState.entry?.family ?? [])
         .filter(([memberId]) => Boolean(memberId) && memberId !== word?.id)
@@ -598,7 +623,7 @@ function StudySession({
     : [];
   const companionMood = resolved || awaitingCorrection
     ? resolved && correct
-      ? !isRetryCard && !currentItem?.firstMiss && combo > 0 && combo % 3 === 0
+      ? !isRetryCard && !isConsolidationCard && !currentItem?.firstMiss && combo > 0 && combo % 3 === 0
         ? "streak"
         : "correct"
       : "wrong"
@@ -608,7 +633,7 @@ function StudySession({
   const books = catalogBooks(initialProgress);
   const book = books.find((item) => item.id === (difference?.pair.target ?? initialProgress.activeWordbook)) ?? books[0];
   const canAdjustDeck = !difference && !initialWordId && (mode === "learn" || mode === "extra");
-  const canExclude = !difference && !initialWordId && !awaitingCorrection;
+  const canExclude = !difference && !initialWordId && !awaitingCorrection && !isConsolidationCard;
   const deckSummary = canAdjustDeck && book
     ? summarizeBookWithDeck(book.id, book.wordCount ?? book.wordIds.length, deckOption.settings, deckOption.membership)
     : null;
@@ -650,6 +675,12 @@ function StudySession({
     setSpellInput("");
     setSpellNotice("");
   }, []);
+
+  function handleSkipConsolidation() {
+    if (!word || locked.current || resolved || !isConsolidationCard) return;
+    resetCard();
+    dispatch({ type: "skip-consolidation" });
+  }
 
   function handleExcludeEasyWord() {
     if (!word || locked.current || resolved || !canExclude) return;
@@ -754,18 +785,55 @@ function StudySession({
     }
   };
 
+  const currentMaxStage = useMemo(() => {
+    if (!word) return 1 as const;
+    const prior = initialProgress.words[word.id];
+    return consolidationMaxStage(consolidationLevel, {
+      sessionMode: mode,
+      preferredMode,
+      isSingleWord: Boolean(initialWordId),
+      priorStability: prior?.stability,
+      priorMistaken: prior?.mistaken,
+      priorAttempts: prior?.attempts,
+    });
+  }, [word, initialProgress.words, consolidationLevel, mode, preferredMode, initialWordId]);
+
   const choose = useCallback(
     (answerIndex: number, rating?: ReviewRating) => {
       if (locked.current || resolved || !word || finished || unavailable || staleDifference) return;
       locked.current = true;
+      let consolidation: ConsolidationPlan | undefined;
+      if (!currentItem.consolidationStage && currentMaxStage >= 2) {
+        const built = buildConsolidationWord(word, 2, dictState.entry?.examples);
+        consolidation = {
+          maxStage: currentMaxStage,
+          nextWord: built.word,
+          nextMode: consolidationModeForStage(2, preferredMode, built.word),
+          freshContext: built.isFreshSentence,
+        };
+      } else if (currentItem.consolidationStage === 2 && (currentItem.consolidationTotal ?? 2) >= 3) {
+        const base = currentItem.baseWord ?? word;
+        const avoid = [...(currentItem.usedContexts ?? [base.context]), word.context];
+        const built = buildConsolidationWord(base, 3, dictState.entry?.examples, avoid);
+        consolidation = {
+          maxStage: 3,
+          nextWord: built.word,
+          nextMode: consolidationModeForStage(3, preferredMode, built.word),
+          freshContext: built.isFreshSentence,
+        };
+      }
       dispatch({
         type: "answer",
         answer: recordCardAnswer(currentItem, answerIndex, rating, recordAnswer),
         requeue: requeueEnabled && !initialWordId,
+        consolidation,
       });
       playSoundEffect(answerIndex === word.answerIndex ? "correct" : "wrong");
     },
-    [word, currentItem, finished, unavailable, staleDifference, resolved, requeueEnabled, initialWordId],
+    [
+      word, currentItem, finished, unavailable, staleDifference, resolved, requeueEnabled,
+      initialWordId, currentMaxStage, dictState.entry?.examples, preferredMode,
+    ],
   );
 
   const next = useCallback(() => {
@@ -1056,7 +1124,7 @@ function StudySession({
             <span><strong>{correctCount}</strong>首答正确</span>
             <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>首答正确率</span>
           </div>
-          {(bestCombo >= 2 || retriedPassed > 0 || prompted + corrected > 0 || retriedAssisted > 0) && (
+          {(bestCombo >= 2 || retriedPassed > 0 || prompted + corrected > 0 || retriedAssisted > 0 || consolidatedPassed > 0) && (
             <div className={modeStyles.finishNotes}>
               {prompted + corrected > 0 && (
                 <p className={modeStyles.finishRetryNote}>
@@ -1067,6 +1135,11 @@ function StudySession({
               )}
               {bestCombo >= 2 && (
                 <p className={modeStyles.finishComboNote}>最高连对 {bestCombo} 词</p>
+              )}
+              {consolidatedPassed > 0 && (
+                <p className={modeStyles.finishRetryNote}>
+                  多阶巩固通过 {consolidatedPassed} 次{consolidatedWords.length > 0 && `（深化巩固 ${consolidatedWords.length} 词）`}
+                </p>
               )}
               {retriedPassed > 0 && (
                 <p className={modeStyles.finishRetryNote}>本轮重测巩固通过 {retriedPassed} 词</p>
@@ -1316,6 +1389,11 @@ function StudySession({
             {progressLabel && ` · ${progressLabel}`}
           </span>
           <div className={styles.badges} aria-live="polite">
+            {consolidationStage && (
+              <span className={styles.stageBadge}>
+                {consolidationStageBadge(consolidationStage, consolidationTotal ?? 2, exerciseMode, currentItem?.freshContext)}
+              </span>
+            )}
             {isRetryCard && <span className="retry-badge">本轮重测</span>}
             {combo >= 2 && (!isRetryCard || !resolved) && (
               <span className={modeStyles.comboBadge}>连对 {combo}</span>
@@ -1574,6 +1652,16 @@ function StudySession({
               </>
             )}
             {excludeButton}
+            {isConsolidationCard && (
+              <button
+                type="button"
+                className={styles.exclude}
+                title="已完全掌握此词，跳过本次巩固练习"
+                onClick={handleSkipConsolidation}
+              >
+                <ChevronsRight size={16} aria-hidden />跳过本词巩固
+              </button>
+            )}
           </div>
         )}
 
@@ -1589,6 +1677,12 @@ function StudySession({
               <div>
                 <strong>
                   {assisted ? (outcome === "corrected" ? "已改对拼写" : "提示后答对")
+                    : isConsolidationCard
+                      ? (correct
+                        ? (consolidationStage === 2 && (consolidationTotal ?? 2) >= 3 && ratingUsed !== "easy"
+                          ? "巩固通过 · 稍后拼写输出"
+                          : "本词多阶巩固完成！")
+                        : "巩固未通过，稍后再练一次")
                     : isRetryCard ? (correct ? "本轮重测通过！" : "还没记牢，已保留在错题本。")
                     : ratingUsed === "easy" ? "太简单，已延长复习间隔"
                     : correct ? "回答正确" : "再记一次"}
@@ -1604,15 +1698,46 @@ function StudySession({
                   <span className={styles.meaning}>{exampleSense && "原题释义 · "}{word.meaning}</span>
                 )}
                 <p>
-                  <span>{isRetryCard ? "重测已完成" : "本题已记录"}</span>
-                  {isRetryCard ? " · 不改变原复习时间"
+                  <span>{isConsolidationCard ? "本轮巩固" : isRetryCard ? "重测已完成" : "本题已记录"}</span>
+                  {isConsolidationCard ? " · 不重复计入首答与复习时间"
+                    : isRetryCard ? " · 不改变原复习时间"
                     : assisted ? " · 稍后再巩固，首答成绩保留"
                     : !correct ? <><span aria-hidden> · </span>10 分钟后再复习</>
-                    : dueAt ? ` · 下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}`
-                    : null}
+                    : <>
+                        {dueAt ? ` · 下次复习：${new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dueAt))}` : null}
+                        {ratingUsed !== "easy" && currentMaxStage >= 2 && " · 稍后换句巩固"}
+                      </>}
                 </p>
               </div>
             </div>
+
+            {inlineCollocations.length > 0 && (
+              <div className={styles.inlineCollocations} role="region" aria-label="常见搭配">
+                <span className={styles.inlineCollocLabel}>常见搭配</span>
+                <div className={styles.inlineCollocList}>
+                  {inlineCollocations.map((item, collIdx) => (
+                    <button
+                      key={`${item.phrase}-${collIdx}`}
+                      type="button"
+                      aria-pressed={speakingCollocation === item.phrase}
+                      onClick={() => {
+                        window.clearTimeout(collocationTimerRef.current);
+                        setSpeakingCollocation(item.phrase);
+                        playStudyWord(item.phrase, accent, audioSource);
+                        collocationTimerRef.current = window.setTimeout(() => {
+                          setSpeakingCollocation(null);
+                          collocationTimerRef.current = undefined;
+                        }, 1200);
+                      }}
+                    >
+                      <Volume2 size={13} aria-hidden />
+                      <span lang="en">{item.phrase}</span>
+                      {item.zh && <small>{item.zh}</small>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <details
               ref={moreRef}
@@ -1686,21 +1811,21 @@ function StudySession({
                   sentence={activeContext}
                   stability={stability}
                 />
-                {(topCollocations.length > 0 || topFamily.length > 0) && (
+                {(reviewedCollocations.length > 0 || topFamily.length > 0) && (
                   <section aria-label="搭配与词族拓展" className={styles.vocabulary}>
-                    {topCollocations.length > 0 && (
+                    {reviewedCollocations.length > 0 && (
                       <>
                         <h3>高频搭配</h3>
                         <div>
-                          {topCollocations.map((phrase, collIdx) => (
+                          {reviewedCollocations.map((item, collIdx) => (
                             <button
-                              key={`${phrase}-${collIdx}`}
+                              key={`${item.phrase}-${collIdx}`}
                               type="button"
-                              aria-pressed={speakingCollocation === phrase}
+                              aria-pressed={speakingCollocation === item.phrase}
                               onClick={() => {
                                 window.clearTimeout(collocationTimerRef.current);
-                                setSpeakingCollocation(phrase);
-                                playStudyWord(phrase, accent, audioSource);
+                                setSpeakingCollocation(item.phrase);
+                                playStudyWord(item.phrase, accent, audioSource);
                                 collocationTimerRef.current = window.setTimeout(() => {
                                   setSpeakingCollocation(null);
                                   collocationTimerRef.current = undefined;
@@ -1708,7 +1833,8 @@ function StudySession({
                               }}
                             >
                               <Volume2 size={14} aria-hidden />
-                              <span lang="en">{phrase}</span>
+                              <span lang="en">{item.phrase}</span>
+                              {item.zh && <span>· {item.zh}</span>}
                             </button>
                           ))}
                         </div>
