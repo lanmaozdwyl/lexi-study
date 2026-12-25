@@ -758,5 +758,3159 @@
       "targetEn": "Please watch my luggage for a minute.",
       "knowledgePoint": "watch sb's luggage / bag 是旅途中最常用的『照看行李』表达。"
     }
+  },
+  "dict-account": {
+    "briefMeaning": "银行账户；叙述，报告；占（比例），解释说明",
+    "enToZh": {
+      "sentence": "Electric vehicles now account for nearly half of new car sales here.",
+      "referenceZh": "电动汽车目前占本地新车销量的近一半。",
+      "keyTerms": ["占", "占比", "电动汽车", "新车", "销量", "一半"],
+      "knowledgePoint": "account for 后接比例或数字时表示『占（一定比例）』，后接原因时则表示『解释、说明』。",
+      "missHint": "句中的 account for 不是『账户』，而是固定动词短语『占……比例』。"
+    },
+    "dialogue": {
+      "speaker": "杂志编辑",
+      "speakerLine": "We need someone who was actually at the harbour to describe the rescue.",
+      "intentZh": "你想推荐一份可靠的目击者叙述，应如何回应对方？",
+      "knowledgePoint": "an eyewitness account / a detailed account 中 account 作名词意为『记述、报告、叙述』。",
+      "options": [
+        {
+          "text": "Captain Chen wrote a clear eyewitness account of the rescue.",
+          "correct": true,
+          "feedback": "地道准确！eyewitness account 是表示『目击者叙述』的经典搭配。"
+        },
+        {
+          "text": "Captain Chen opened a new savings account near the harbour.",
+          "correct": false,
+          "feedback": "把 account 用成了『银行储蓄账户』，偏离了还原救援经过的需求。"
+        },
+        {
+          "text": "Nobody at the harbour wants to read about the storm.",
+          "correct": false,
+          "feedback": "没有提供任何目击记录，与编辑的请求无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他的日记生动记述了那次航行。",
+      "targetEn": "His diary gives a vivid account of that voyage.",
+      "knowledgePoint": "give a vivid account of sth 表示『生动记述某事』，是书面高分表达。"
+    }
+  },
+  "dict-adopt": {
+    "briefMeaning": "收养，领养；采纳，采用；正式通过",
+    "enToZh": {
+      "sentence": "Three riverside towns agreed to adopt a shared flood warning system.",
+      "referenceZh": "三座沿河城镇同意采纳一套共享的洪水预警系统。",
+      "keyTerms": ["采纳", "采用", "共享", "洪水", "预警系统"],
+      "knowledgePoint": "adopt 除了『收养、领养』，在政策与技术语境中高频表示『采纳、采用（方法、制度或标准）』，注意勿与 adapt（适应）混淆。",
+      "missHint": "adopt 在此处接 system（系统），意思是『采纳、采用』，不是『收养』。"
+    },
+    "dialogue": {
+      "speaker": "动物救助员",
+      "speakerLine": "This gentle grey cat has waited at our shelter for four months.",
+      "intentZh": "你想表示『我们一家打算这周末领养它』，应如何回应对方？",
+      "knowledgePoint": "adopt a cat / pet 是日常高频用法，意为『领养宠物』。",
+      "options": [
+        {
+          "text": "My family would love to adopt her this weekend.",
+          "correct": true,
+          "feedback": "温暖自然！adopt 在这里准确表达了『领养』。"
+        },
+        {
+          "text": "My family will adapt her into a strict office rule.",
+          "correct": false,
+          "feedback": "混淆了 adapt 与 adopt，且语义不通顺。"
+        },
+        {
+          "text": "We prefer to leave the shelter empty until winter.",
+          "correct": false,
+          "feedback": "与你想领养这只小猫的意愿相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "学校采纳了更合理的作息方案。",
+      "targetEn": "The school adopted a more reasonable schedule.",
+      "knowledgePoint": "adopt a schedule / policy 表示『采纳某项方案或制度』。"
+    }
+  },
+  "dict-adult": {
+    "briefMeaning": "成年人；成年的；成体，成虫；行事成熟的",
+    "enToZh": {
+      "sentence": "It takes three quiet years for this beetle to reach its adult stage.",
+      "referenceZh": "这种甲虫需要静静度过三年才能进入成虫阶段。",
+      "keyTerms": ["成虫", "成体", "甲虫", "阶段", "三年"],
+      "knowledgePoint": "在生物学语境中，adult 指动植物发育完全的『成体、成虫』，常搭配 adult stage / emerge as an adult。",
+      "missHint": "本句说的是甲虫的生命周期，adult stage 指『成虫阶段』，不是人类的『成年人』。"
+    },
+    "dialogue": {
+      "speaker": "团队协调员",
+      "speakerLine": "Both sides are upset about the budget cut, and tensions are rising fast.",
+      "intentZh": "你想劝大家『成熟理智地处理这次分歧』，应如何回应？",
+      "knowledgePoint": "be adult about sth 中 adult 作形容词意为『成熟稳重的、理智的』。",
+      "options": [
+        {
+          "text": "Let's be adult about this and talk calmly.",
+          "correct": true,
+          "feedback": "地道得体！be adult about ... 是口语中『成熟理智地对待』的熟词生义。"
+        },
+        {
+          "text": "Please buy two adult tickets at the front desk.",
+          "correct": false,
+          "feedback": "adult tickets 指『成人票』，和缓和团队预算分歧无关。"
+        },
+        {
+          "text": "We should walk out before anyone finishes speaking.",
+          "correct": false,
+          "feedback": "中途离场并不理智，与你的本意相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "成年人每晚需要充足睡眠。",
+      "targetEn": "Every adult needs enough sleep each night.",
+      "knowledgePoint": "every adult 作主语时谓语动词用单数形式 needs。"
+    }
+  },
+  "dict-angle": {
+    "briefMeaning": "角，角度；视角，立场，切入点",
+    "enToZh": {
+      "sentence": "The documentary examines urban housing from a fresh historical angle.",
+      "referenceZh": "这部纪录片从全新的历史视角审视城市住房问题。",
+      "keyTerms": ["视角", "角度", "切入点", "历史", "纪录片", "住房"],
+      "knowledgePoint": "from a ... angle 常引申为『从某种视角、切入点』分析问题，是新闻与评论写作的高频短语。",
+      "missHint": "from a historical angle 指『从历史视角/切入点』，而非几何意义上的『夹角』。"
+    },
+    "dialogue": {
+      "speaker": "摄影师",
+      "speakerLine": "The sunlight is glaring straight into the lens from the left window.",
+      "intentZh": "你想建议『把相机调整到更低的角度再拍』，应如何回应？",
+      "knowledgePoint": "shoot from a lower angle / at a slight angle 指拍摄或摆放时的具体几何『角度』。",
+      "options": [
+        {
+          "text": "Try holding the camera at a lower angle.",
+          "correct": true,
+          "feedback": "简洁自然！at a lower angle 是摄影中极常用的表达。"
+        },
+        {
+          "text": "Let's discuss the sunlight from a legal angle.",
+          "correct": false,
+          "feedback": "legal angle 指『法律视角』，与调整相机避开眩光无关。"
+        },
+        {
+          "text": "Just point the lens directly at the bright sun.",
+          "correct": false,
+          "feedback": "正对强光会让眩光更严重，与建议相悖。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "不妨从另一个角度看待此事。",
+      "targetEn": "Try looking at this from another angle.",
+      "knowledgePoint": "look at sth from another angle 表示『换个视角看问题』。"
+    }
+  },
+  "dict-bank": {
+    "briefMeaning": "银行；河岸，岸边；指望，依赖（bank on）",
+    "enToZh": {
+      "sentence": "Outdoor concert organizers can never bank on dry weather in April.",
+      "referenceZh": "露天音乐会主办方在四月绝不能指望一直不下雨。",
+      "keyTerms": ["指望", "依赖", "依靠", "天气", "音乐会"],
+      "knowledgePoint": "bank on (sth / doing sth) 是高频动词短语，意为『指望、信赖、依赖』，与 rely on / count on 近义。",
+      "missHint": "这里的 bank on 是动词短语『指望、依赖』，不是名词『银行』或『河岸』。"
+    },
+    "dialogue": {
+      "speaker": "植物学者",
+      "speakerLine": "Where did you spot those rare blue wildflowers during yesterday's survey?",
+      "intentZh": "你想告诉对方『它们长在安静的溪流东岸』，应如何回应？",
+      "knowledgePoint": "river bank / stream bank 中 bank 指『河岸、溪岸』，常与 along / on the bank 连用。",
+      "options": [
+        {
+          "text": "They were growing along the quiet eastern bank.",
+          "correct": true,
+          "feedback": "画面感十足！along the bank 准确传达了『沿河岸生长』。"
+        },
+        {
+          "text": "They were waiting inside the local branch bank.",
+          "correct": false,
+          "feedback": "把『河岸』误用成了『银行网点』。"
+        },
+        {
+          "text": "I forgot to open a checking account yesterday.",
+          "correct": false,
+          "feedback": "聊到了开立银行账户，答非所问。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们在河岸边铺开了野餐垫。",
+      "targetEn": "We spread a picnic mat on the bank.",
+      "knowledgePoint": "on the bank 表示『在河岸上』，简洁地道。"
+    }
+  },
+  "dict-bar": {
+    "briefMeaning": "条，块；酒吧，吧台；禁止，阻挡",
+    "enToZh": {
+      "sentence": "New harbour safety rules bar small boats from entering the shipping lane.",
+      "referenceZh": "新的港口安全规定禁止小船驶入主航道。",
+      "keyTerms": ["禁止", "阻挡", "不准", "小船", "航道", "规定"],
+      "knowledgePoint": "bar sb / sth from doing sth 是新闻与规章中的常见动词结构，表示『禁止、阻挡……做某事』。",
+      "missHint": "bar 在此作谓语动词，搭配 bar ... from doing，意思是『禁止、阻止』，不是『酒吧』或『长条』。"
+    },
+    "dialogue": {
+      "speaker": "登山队友",
+      "speakerLine": "We still have two steep miles left, and I am running low on energy.",
+      "intentZh": "你想递给对方『一根燕麦能量棒』补充体力，应如何回应？",
+      "knowledgePoint": "a chocolate bar / energy bar / soap bar 中 bar 作名词指『条状物、块状物』。",
+      "options": [
+        {
+          "text": "Here, have this oat bar before we climb.",
+          "correct": true,
+          "feedback": "自然贴切！oat bar / energy bar 准确运用了『条、块』这一义项。"
+        },
+        {
+          "text": "This trail bars all snacks from the summit.",
+          "correct": false,
+          "feedback": "意思是『步道禁止带零食』，和递能量棒的意图不符。"
+        },
+        {
+          "text": "Let's look for a crowded music bar on the cliff.",
+          "correct": false,
+          "feedback": "悬崖徒步路上找『酒吧』不合语境。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这扇门禁止非工作人员入内。",
+      "targetEn": "This sign bars visitors from entering the lab.",
+      "knowledgePoint": "bar sb from doing sth 意为『禁止某人做某事』，介词固定用 from。"
+    }
+  },
+  "dict-basis": {
+    "briefMeaning": "基础，依据，根据；方式，频率（on a ... basis）",
+    "enToZh": {
+      "sentence": "Volunteers visit elderly neighbours on a daily basis throughout the winter.",
+      "referenceZh": "整个冬天，志愿者们每天都按日探访高龄邻居。",
+      "keyTerms": ["每天", "按日", "定期", "志愿者", "探访", "邻居"],
+      "knowledgePoint": "on a daily / weekly / regular basis 是极高频短语，表示『按日/按周/定期地』，此时 basis 指『方式、频率基准』。",
+      "missHint": "on a daily basis 是固定副词性短语，意思是『每天、按日定期地』，不必生硬译成『在日常基础上』。"
+    },
+    "dialogue": {
+      "speaker": "论文导师",
+      "speakerLine": "Your conclusion sounds bold, but what evidence supports this claim?",
+      "intentZh": "你想说明『我们的判断建立在三年实地数据的坚实依据上』，应如何回应？",
+      "knowledgePoint": "a solid basis / factual basis 表示『坚实基础、事实依据』，常用于学术答辩。",
+      "options": [
+        {
+          "text": "It rests on a solid basis of field data.",
+          "correct": true,
+          "feedback": "专业严谨！rest on a solid basis of ... 是学术写作的高分搭配。"
+        },
+        {
+          "text": "We guessed the numbers on a random basis.",
+          "correct": false,
+          "feedback": "意思是『随机猜测数字』，恰好削弱了你的论据。"
+        },
+        {
+          "text": "There is no need to collect any evidence.",
+          "correct": false,
+          "feedback": "拒绝提供证据，不符合答辩意图。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他们按月召开团队复盘会。",
+      "targetEn": "They hold review meetings on a monthly basis.",
+      "knowledgePoint": "on a monthly basis 意为『按月、每月定期』，可直接修饰动词短语。"
+    }
+  },
+  "dict-bill": {
+    "briefMeaning": "账单；法案，议案；钞票，纸币",
+    "enToZh": {
+      "sentence": "Parliament voted narrowly to pass the coastal protection bill yesterday.",
+      "referenceZh": "议会昨天以微弱优势投票通过了海岸保护法案。",
+      "keyTerms": ["法案", "议案", "通过", "议会", "海岸保护"],
+      "knowledgePoint": "在政治与新闻英语中，bill 常指提交议会表决的『法案、议案』，如 pass a bill / reject a bill。",
+      "missHint": "pass the coastal protection bill 里的 bill 指『法案、议案』，不是餐馆里的『账单』。"
+    },
+    "dialogue": {
+      "speaker": "餐馆服务员",
+      "speakerLine": "Would you like anything else for dessert, or are you all finished?",
+      "intentZh": "你想礼貌地请对方『结账，把账单拿过来』，应如何回应？",
+      "knowledgePoint": "ask for the bill / bring the bill 是餐厅结账时的日常高频说法。",
+      "options": [
+        {
+          "text": "We are finished, thanks. Could we have the bill?",
+          "correct": true,
+          "feedback": "礼貌自然！Could we have the bill? 是点单结账的标准表达。"
+        },
+        {
+          "text": "Could we vote on the new tax bill now?",
+          "correct": false,
+          "feedback": "把餐厅『账单』错说成了议会『税法议案』。"
+        },
+        {
+          "text": "Please cook two more dinners for our table.",
+          "correct": false,
+          "feedback": "这变成了继续加菜，与准备结账不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请问可以帮我把账单拿来吗？",
+      "targetEn": "Could you please bring us the bill?",
+      "knowledgePoint": "bring sb the bill 表示『把账单拿给某人』，日常交流极常用。"
+    }
+  },
+  "dict-book": {
+    "briefMeaning": "书，书籍；预订，预约；登记",
+    "enToZh": {
+      "sentence": "We had better book our ferry seats early before the national holiday.",
+      "referenceZh": "我们最好在国庆假期前尽早预订渡轮座位。",
+      "keyTerms": ["预订", "预约", "提前订", "渡轮", "座位", "假期"],
+      "knowledgePoint": "book 作动词表示『预订、预约（机票、酒店、座位、场馆）』，如 book a table / book a seat。",
+      "missHint": "book 在 had better 后作动词，意思是『预订』，不是名词『书本』。"
+    },
+    "dialogue": {
+      "speaker": "诊所前台",
+      "speakerLine": "Dr Zhou has an opening on Thursday morning at ten o'clock.",
+      "intentZh": "你想回复『太好了，请帮我预约那个时段』，应如何回应？",
+      "knowledgePoint": "book an appointment / book that slot 表示『预约看诊或会议时段』。",
+      "options": [
+        {
+          "text": "Great, please book that slot for me.",
+          "correct": true,
+          "feedback": "简洁地道！book that slot 准确表达了『预约那个时间段』。"
+        },
+        {
+          "text": "Great, please lend me a thick medical book.",
+          "correct": false,
+          "feedback": "用成了名词『医学书』，没有完成挂号预约。"
+        },
+        {
+          "text": "I never visit clinics on weekday mornings.",
+          "correct": false,
+          "feedback": "直接拒绝了这个时段，与你想预约的意思相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我提前预订了两张音乐会门票。",
+      "targetEn": "I booked two concert tickets in advance.",
+      "knowledgePoint": "book tickets in advance 表示『提前订票』，过去式为 booked。"
+    }
+  },
+  "dict-bow": {
+    "briefMeaning": "鞠躬，低头致意；弓，琴弓；蝴蝶结；船头",
+    "enToZh": {
+      "sentence": "She drew the horsehair bow smoothly across the strings of her cello.",
+      "referenceZh": "她平稳地拉动马尾琴弓，滑过大提琴的琴弦。",
+      "keyTerms": ["琴弓", "拉弓", "大提琴", "琴弦", "平稳"],
+      "knowledgePoint": "bow 读 /bəʊ/ 时作名词指『弓、琴弓、蝴蝶结』；读 /baʊ/ 时作动词或名词指『鞠躬、低头』，注意同形异音。",
+      "missHint": "此处 bow 读 /bəʊ/，修饰词是 horsehair（马尾毛），指拉弦乐器的『琴弓』，不是『鞠躬』。"
+    },
+    "dialogue": {
+      "speaker": "舞台监督",
+      "speakerLine": "The applause is still loud after your final piece. Go back onstage!",
+      "intentZh": "你想说『我这就返场向观众再鞠一躬』，应如何回应？",
+      "knowledgePoint": "take a bow / bow to the audience 中 bow 读 /baʊ/，意为『向观众鞠躬谢幕』。",
+      "options": [
+        {
+          "text": "I will go out and take another bow.",
+          "correct": true,
+          "feedback": "地道自然！take a bow 是演出谢幕时『鞠躬致谢』的固定表达。"
+        },
+        {
+          "text": "I will tie a red silk bow on the curtain.",
+          "correct": false,
+          "feedback": "silk bow 是『丝带蝴蝶结』，不符合登台谢幕的语境。"
+        },
+        {
+          "text": "Tell the audience to leave the hall immediately.",
+          "correct": false,
+          "feedback": "语气生硬且与返场致谢的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "演员们向台下观众深深鞠躬。",
+      "targetEn": "The actors bowed deeply to the audience.",
+      "knowledgePoint": "bow deeply to sb 表示『向某人深深鞠躬』。"
+    }
+  },
+  "dict-bridge": {
+    "briefMeaning": "桥，桥梁；弥合，消除（隔阂或差距）；桥牌",
+    "enToZh": {
+      "sentence": "Open monthly forums can help bridge the gap between engineers and designers.",
+      "referenceZh": "每月的开放交流会能帮助弥合工程师与设计师之间的隔阂。",
+      "keyTerms": ["弥合", "缩小", "消除", "隔阂", "差距", "工程师"],
+      "knowledgePoint": "bridge the gap / bridge the divide 是高频动词引申用法，意为『弥合差距、搭建沟通桥梁』。",
+      "missHint": "bridge 在 help 后作动词，搭配 bridge the gap，意思是『弥合差距/隔阂』，不是名词『桥梁』。"
+    },
+    "dialogue": {
+      "speaker": "向导",
+      "speakerLine": "The old wooden footbridge was closed for repair after last week's rain.",
+      "intentZh": "你想询问『前面还有别的桥可以过河吗？』，应如何回应？",
+      "knowledgePoint": "cross the bridge / another bridge across the river 为最核心的名词实义『桥梁』。",
+      "options": [
+        {
+          "text": "Is there another bridge across the river nearby?",
+          "correct": true,
+          "feedback": "清晰自然！another bridge across the river 准确回应了过河路线问题。"
+        },
+        {
+          "text": "Can we bridge our disagreement before crossing?",
+          "correct": false,
+          "feedback": "把话题歪到了『弥合分歧』，没有询问怎么过河。"
+        },
+        {
+          "text": "We enjoy playing cards on rainy weekends.",
+          "correct": false,
+          "feedback": "偏题聊起了打牌，与寻找过河桥梁无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "真诚交流有助于弥合彼此分歧。",
+      "targetEn": "Honest talk helps bridge our differences.",
+      "knowledgePoint": "bridge differences 表示『弥合分歧』，简洁有力。"
+    }
+  },
+  "dict-calm": {
+    "briefMeaning": "镇静的，冷静的；风平浪静；安抚，平息",
+    "enToZh": {
+      "sentence": "Clear updates from the station helped calm anxious passengers during the delay.",
+      "referenceZh": "车站清晰及时的播报在延误期间安抚了焦虑的乘客。",
+      "keyTerms": ["安抚", "平息", "稳定", "焦虑", "乘客", "延误"],
+      "knowledgePoint": "calm 作及物动词表示『安抚、使平静、平息（情绪或担忧）』，常见搭配 calm nerves / calm public fears。",
+      "missHint": "这里的 calm 在 helped 后作动词，意为『安抚、平息』，不是形容词『冷静的』。"
+    },
+    "dialogue": {
+      "speaker": "航海教练",
+      "speakerLine": "Look out at the bay before we launch the training kayaks today.",
+      "intentZh": "你想感叹『今天早晨海面风平浪静，非常适合划船』，应如何回应？",
+      "knowledgePoint": "calm sea / calm water 表示水面『风平浪静、无风无浪』。",
+      "options": [
+        {
+          "text": "The water looks completely calm this morning.",
+          "correct": true,
+          "feedback": "自然贴切！用 calm 描述水面『平静无波』非常地道。"
+        },
+        {
+          "text": "The sea needs to calm down its angry speech.",
+          "correct": false,
+          "feedback": "搭配不自然，大海不会发表『愤怒的讲话』。"
+        },
+        {
+          "text": "Huge storm waves are crashing over the dock.",
+          "correct": false,
+          "feedback": "描述的是狂风巨浪，与『风平浪静』正相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "面对突发状况她依然保持冷静。",
+      "targetEn": "She stayed calm during the sudden emergency.",
+      "knowledgePoint": "stay calm / remain calm 表示『保持冷静』，是高频系表结构。"
+    }
+  },
+  "dict-capital": {
+    "briefMeaning": "首都，首府；资本，资金；大写的；极严重的",
+    "enToZh": {
+      "sentence": "Without fresh capital, the small workshop cannot upgrade its old looms.",
+      "referenceZh": "如果没有新资金注入，这家小作坊就无法升级旧织布机。",
+      "keyTerms": ["资金", "资本", "作坊", "升级", "无法"],
+      "knowledgePoint": "capital 在经济与商业语境中指『资本、资金』，不可数，如 venture capital（风投）、raise capital（筹资）。",
+      "missHint": "fresh capital 在办厂升级的语境里指『新资金、新资本』，不是国家『首都』。"
+    },
+    "dialogue": {
+      "speaker": "排版校对",
+      "speakerLine": "Look closely at the street names we typed onto the new map.",
+      "intentZh": "你想提醒『每个地名的首字母都需要大写』，应如何回应？",
+      "knowledgePoint": "a capital letter 表示『大写字母』，是书写与编辑校对的高频词块。",
+      "options": [
+        {
+          "text": "Each place name should start with a capital letter.",
+          "correct": true,
+          "feedback": "精准实用！capital letter 即『大写字母』。"
+        },
+        {
+          "text": "Each street should move to the national capital.",
+          "correct": false,
+          "feedback": "把『大写』误用成了名词『首都』。"
+        },
+        {
+          "text": "We should delete every street name from the map.",
+          "correct": false,
+          "feedback": "建议删掉所有地名，与校对要求不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这家初创团队筹集了充足资金。",
+      "targetEn": "The startup raised enough capital for growth.",
+      "knowledgePoint": "raise capital 表示『筹集资金』，capital 此处作不可数名词。"
+    }
+  },
+  "dict-channel": {
+    "briefMeaning": "频道；渠道，途径；海峡，水道；引导，倾注",
+    "enToZh": {
+      "sentence": "Good coaches help young players channel frustration into sharper daily training.",
+      "referenceZh": "好教练能帮年轻球员把挫败感转化为更专注的日常训练。",
+      "keyTerms": ["转化", "引导", "倾注", "挫败感", "训练", "教练"],
+      "knowledgePoint": "channel A into B 作动词表示『将（精力、资金、情绪）引导/倾注到……中』，是高级写作加分词。",
+      "missHint": "channel 在此作动词，结构是 channel ... into ...，意为『引导、倾注、转化』，不是『电视频道』。"
+    },
+    "dialogue": {
+      "speaker": "外贸顾问",
+      "speakerLine": "Our customer sent a formal refund request through a personal chat app.",
+      "intentZh": "你想提醒『正式退款必须走官方客服渠道』，应如何回应？",
+      "knowledgePoint": "through official channels 表示『通过官方渠道/正规途径』。",
+      "options": [
+        {
+          "text": "Please handle it through official support channels.",
+          "correct": true,
+          "feedback": "专业规范！official channels 是职场高频搭配。"
+        },
+        {
+          "text": "Let's change the television channel right now.",
+          "correct": false,
+          "feedback": "把『服务渠道』说成了『电视频道』。"
+        },
+        {
+          "text": "Just ignore the request until next quarter.",
+          "correct": false,
+          "feedback": "搁置不理不符合规范处理退款的要求。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他们把资源投向了基础科研。",
+      "targetEn": "They channeled resources into basic research.",
+      "knowledgePoint": "channel resources into ... 表示『把资源引导/投入到某领域』。"
+    }
+  },
+  "dict-character": {
+    "briefMeaning": "性格，品格；人物，角色；文字，汉字；特色",
+    "enToZh": {
+      "sentence": "Every carved character on the bronze bell remains clear after two millennia.",
+      "referenceZh": "青铜编钟上镌刻的每一个文字历经两千年依然清晰可辨。",
+      "keyTerms": ["文字", "汉字", "字", "青铜", "清晰"],
+      "knowledgePoint": "character 在书法、出版与计算机语境中常指『文字、汉字、字符』，如 Chinese characters / character limit。",
+      "missHint": "刻在青铜编钟上的 carved character 指『文字、铭文字符』，不是『性格』或『小说人物』。"
+    },
+    "dialogue": {
+      "speaker": "读书会成员",
+      "speakerLine": "Which part of this long novel stayed with you after finishing it?",
+      "intentZh": "你想说『最打动我的是主角在困境中展现的品格』，应如何回应？",
+      "knowledgePoint": "main character 指『主角』，strength of character 指『品格力量』，一句自然体现双重常用义。",
+      "options": [
+        {
+          "text": "I admired the main character's quiet strength of character.",
+          "correct": true,
+          "feedback": "精妙自然！兼顾了『书中人物』与『个人品格』两种高频含义。"
+        },
+        {
+          "text": "I counted the total characters on page one.",
+          "correct": false,
+          "feedback": "只数第一页的字数，没有回答读书感受。"
+        },
+        {
+          "text": "I stopped reading before the first chapter ended.",
+          "correct": false,
+          "feedback": "与读完后的感想不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她每天练习书写二十个汉字。",
+      "targetEn": "She practices writing twenty Chinese characters daily.",
+      "knowledgePoint": "Chinese characters 表示『汉字』，注意复数形式。"
+    }
+  },
+  "dict-claim": {
+    "briefMeaning": "声称，宣称；认领，索赔；夺去（生命）",
+    "enToZh": {
+      "sentence": "Passengers can claim damaged suitcases at the counter beside Gate Four.",
+      "referenceZh": "乘客可以在四号登机口旁的柜台认领或索赔受损行李箱。",
+      "keyTerms": ["认领", "索赔", "领取", "行李箱", "柜台"],
+      "knowledgePoint": "claim 作动词除『声称』外，常指『认领（失物/行李）、索赔（保险）』，如 baggage claim（行李提取处）。",
+      "missHint": "机场柜台语境下，claim damaged suitcases 意思是『认领/申请赔付受损行李』，不是『声称』。"
+    },
+    "dialogue": {
+      "speaker": "新闻核查员",
+      "speakerLine": "This viral post says drinking cold lemon water cures flu overnight.",
+      "intentZh": "你想指出『没有任何临床证据支持这一说法』，应如何回应？",
+      "knowledgePoint": "support a claim / false claim 中 claim 作名词意为『说法、断言、宣称』。",
+      "options": [
+        {
+          "text": "No medical evidence supports that bold claim.",
+          "correct": true,
+          "feedback": "严谨准确！support a claim 是学术与核查语境的核心搭配。"
+        },
+        {
+          "text": "Please claim your lemon water at baggage counter two.",
+          "correct": false,
+          "feedback": "把『断言』错用成了机场『认领行李』。"
+        },
+        {
+          "text": "Everyone should share the post before checking it.",
+          "correct": false,
+          "feedback": "鼓励未经核实就转发，与核查员立场相悖。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "那场暴风雪夺去了许多生命。",
+      "targetEn": "The sudden snowstorm claimed many lives.",
+      "knowledgePoint": "claim lives 是新闻英语中表示『（灾害或事故）夺去生命』的固定用法。"
+    }
+  },
+  "dict-close": {
+    "briefMeaning": "关闭；接近的，亲密的；严密的，细致的",
+    "enToZh": {
+      "sentence": "Engineers kept a close watch on bridge vibrations during the gale.",
+      "referenceZh": "大风期间，工程师们密切监测桥梁的震动情况。",
+      "keyTerms": ["密切", "严密", "细致", "监测", "关注", "桥梁"],
+      "knowledgePoint": "close 作形容词读 /kləʊs/，搭配 close watch / close attention / close inspection 时表示『严密的、细致的』。",
+      "missHint": "keep a close watch 表示『密切留意、严密监测』，不是动词『关闭』。"
+    },
+    "dialogue": {
+      "speaker": "房产顾问",
+      "speakerLine": "You mentioned walking to work matters more than having a big yard.",
+      "intentZh": "你想强调『这套房子离地铁站非常近，很合心意』，应如何回应？",
+      "knowledgePoint": "be close to ... 表示空间或时间上『离……很近』。",
+      "options": [
+        {
+          "text": "Yes, this flat is very close to the subway.",
+          "correct": true,
+          "feedback": "自然贴切！close to ... 是表示距离接近的高频搭配。"
+        },
+        {
+          "text": "Yes, please close the subway station before nine.",
+          "correct": false,
+          "feedback": "把『接近的』误用成了动词『关闭地铁站』。"
+        },
+        {
+          "text": "I would rather commute three hours each morning.",
+          "correct": false,
+          "feedback": "与希望步行上班的意愿正好相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请仔细留意这个关键细节。",
+      "targetEn": "Please pay close attention to this detail.",
+      "knowledgePoint": "pay close attention to ... 表示『密切关注、仔细留意』。"
+    }
+  },
+  "dict-coach": {
+    "briefMeaning": "教练；长途客车，客车车厢；指导，辅导",
+    "enToZh": {
+      "sentence": "We booked an early morning coach from Oxford to the coastal town.",
+      "referenceZh": "我们预订了一班清晨从牛津开往海滨小镇的长途大巴。",
+      "keyTerms": ["长途大巴", "长途客车", "大巴", "客车", "预订", "小镇"],
+      "knowledgePoint": "在英式英语与出行场景中，coach 常作名词指『长途客车、大巴』，也可指火车『客车车厢』或飞机『经济舱』。",
+      "missHint": "句中从牛津开往海滨小镇的 coach 指『长途大巴/客车』，不是体育『教练』。"
+    },
+    "dialogue": {
+      "speaker": "演讲社社长",
+      "speakerLine": "Our freshmen look nervous about speaking in front of two hundred guests.",
+      "intentZh": "你想主动提出『我周末可以辅导他们排练演讲』，应如何回应？",
+      "knowledgePoint": "coach sb for / in sth 作动词表示『指导、辅导、训练某人』。",
+      "options": [
+        {
+          "text": "I can coach them through rehearsals this weekend.",
+          "correct": true,
+          "feedback": "热心又地道！coach sb through ... 表示『一路指导某人完成……』。"
+        },
+        {
+          "text": "I can drive them onto a train coach tonight.",
+          "correct": false,
+          "feedback": "说成了『坐火车车厢』，没有回应排练辅导的需求。"
+        },
+        {
+          "text": "They should cancel the speech right away.",
+          "correct": false,
+          "feedback": "直接取消活动，与主动帮忙辅导相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她每周指导年轻队员练发球。",
+      "targetEn": "She coaches young players every week.",
+      "knowledgePoint": "coach 作动词表示『指导、训练』，第三人称单数为 coaches。"
+    }
+  },
+  "dict-commission": {
+    "briefMeaning": "专门委员会；佣金，提成；正式委托（创作或研究）",
+    "enToZh": {
+      "sentence": "The city library decided to commission a local artist to paint the ceiling.",
+      "referenceZh": "市图书馆决定正式委托一位本地艺术家绘制天花板壁画。",
+      "keyTerms": ["委托", "正式委托", "图书馆", "艺术家", "绘制"],
+      "knowledgePoint": "commission sb to do sth / commission a work 作动词表示『正式委托（创作艺术品、开展调研或设计项目）』。",
+      "missHint": "commission 在 decided to 后作动词，意为『正式委托』，不是名词『佣金』或『委员会』。"
+    },
+    "dialogue": {
+      "speaker": "画廊主理人",
+      "speakerLine": "Before we display your prints here, let's confirm how sales are shared.",
+      "intentZh": "你想询问『每卖出一幅作品，画廊收取多少比例的佣金？』，应如何回应？",
+      "knowledgePoint": "charge a commission (on sales) 中 commission 指『佣金、手续费、提成』。",
+      "options": [
+        {
+          "text": "What percentage commission does the gallery charge?",
+          "correct": true,
+          "feedback": "专业准确！percentage commission 直击合作分成要点。"
+        },
+        {
+          "text": "Which safety commission built this bright gallery?",
+          "correct": false,
+          "feedback": "用成了『安全委员会』，偏离了销售分成话题。"
+        },
+        {
+          "text": "I prefer not to discuss prices or money.",
+          "correct": false,
+          "feedback": "回避谈分成，没有问出佣金比例。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "经纪人从每笔交易中抽取佣金。",
+      "targetEn": "The agent earns a commission on each sale.",
+      "knowledgePoint": "earn / charge a commission on ... 表示『从……中赚取/收取佣金』。"
+    }
+  },
+  "dict-commit": {
+    "briefMeaning": "犯（罪/错）；投入（资金/精力）；承诺，致力于",
+    "enToZh": {
+      "sentence": "The city pledged to commit more resources to rural clean water stations.",
+      "referenceZh": "该市承诺向乡村清洁水站投入更多资源。",
+      "keyTerms": ["投入", "拨出", "资源", "清洁水", "乡村"],
+      "knowledgePoint": "commit resources / funds / time to ... 是正式书面高频动词搭配，表示『把资金、精力或资源投入到……』。",
+      "missHint": "这里 commit 后接 resources to ...，意为『投入（资源）』，不是『犯罪』。"
+    },
+    "dialogue": {
+      "speaker": "志愿队长",
+      "speakerLine": "We need dependable helpers who can tutor children every Saturday this spring.",
+      "intentZh": "你想表态『我完全可以承诺每周六上午都来帮忙』，应如何回应？",
+      "knowledgePoint": "commit to (doing) sth 表示『郑重承诺、投入做某事』，to 为介词。",
+      "options": [
+        {
+          "text": "I can commit to coming every Saturday morning.",
+          "correct": true,
+          "feedback": "可靠地道！commit to doing sth 准确传达了『郑重承诺并坚持』。"
+        },
+        {
+          "text": "I would never commit a serious crime here.",
+          "correct": false,
+          "feedback": "把『承诺投入』误用成了『犯罪』。"
+        },
+        {
+          "text": "I might show up once if I feel bored.",
+          "correct": false,
+          "feedback": "语气随意，与稳定承诺每周参与不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她承诺会按时完成这项任务。",
+      "targetEn": "She committed to finishing the task on time.",
+      "knowledgePoint": "commit to doing sth 中 to 是介词，后面接动名词 finishing。"
+    }
+  },
+  "dict-company": {
+    "briefMeaning": "公司，企业；陪伴，做伴；同伴，来宾",
+    "enToZh": {
+      "sentence": "Walking across the misty moor felt much easier in cheerful company.",
+      "referenceZh": "在愉快的陪伴下，步行穿越薄雾笼罩的荒原轻松了许多。",
+      "keyTerms": ["陪伴", "相伴", "同伴", "愉快", "轻松", "荒原"],
+      "knowledgePoint": "in ... company / keep sb company 中 company 作不可数名词表示『陪伴、做伴、同行者』。",
+      "missHint": "in cheerful company 指『有愉快的人相伴』，不是『在一家愉快的公司里』。"
+    },
+    "dialogue": {
+      "speaker": "住院好友",
+      "speakerLine": "The afternoon stretches so slowly when nobody visits the ward.",
+      "intentZh": "你想暖心地说『我下班后过来陪你聊聊天』，应如何回应？",
+      "knowledgePoint": "keep somebody company 是极高频的温暖口语短语，意为『陪伴某人、给某人做伴』。",
+      "options": [
+        {
+          "text": "I will come over after work to keep you company.",
+          "correct": true,
+          "feedback": "温暖地道！keep sb company 是最自然的『陪伴某人』表达。"
+        },
+        {
+          "text": "I will register a new trading company after work.",
+          "correct": false,
+          "feedback": "说成了『注册一家贸易公司』，完全偏离了探病陪伴。"
+        },
+        {
+          "text": "You should get used to being completely alone.",
+          "correct": false,
+          "feedback": "冷漠劝对方习惯独处，与你想陪伴的心意相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "感谢你今晚过来陪我。",
+      "targetEn": "Thank you for keeping me company tonight.",
+      "knowledgePoint": "keep sb company 表示『陪伴某人』，company 前不加冠词 a。"
+    }
+  },
+  "dict-conduct": {
+    "briefMeaning": "实施，进行；传导（电/热）；指挥（乐队）；行为举止",
+    "enToZh": {
+      "sentence": "Thick ceramic handles do not conduct heat quickly when soup boils.",
+      "referenceZh": "汤煮沸时，厚实的陶瓷手柄不会迅速导热。",
+      "keyTerms": ["导热", "传导", "热量", "陶瓷", "手柄"],
+      "knowledgePoint": "conduct 作动词在物理语境中表示『传导（热、电、声音）』，如 conduct heat / conduct electricity。",
+      "missHint": "句中主语是『陶瓷手柄』，conduct heat 意思是『传导热量/导热』，不是『实施』或『行为』。"
+    },
+    "dialogue": {
+      "speaker": "实验室主任",
+      "speakerLine": "Before the internship begins, every new member must sign our handbook.",
+      "intentZh": "你想确认『里面是不是包含实验室的行为准则？』，应如何回应？",
+      "knowledgePoint": "a code of conduct 中 conduct 读 /ˈkɒndʌkt/ 作名词，指『行为举止、操守规范』。",
+      "options": [
+        {
+          "text": "Does it include the lab's code of conduct?",
+          "correct": true,
+          "feedback": "准确规范！code of conduct 是职场与学术机构的『行为准则』。"
+        },
+        {
+          "text": "Will the handbook conduct a symphony orchestra?",
+          "correct": false,
+          "feedback": "把『行为规范』错用成了『指挥交响乐团』。"
+        },
+        {
+          "text": "I prefer not to read any safety rules.",
+          "correct": false,
+          "feedback": "拒绝了解规章，没有确认手册内容。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "研究团队正在开展一项新调查。",
+      "targetEn": "The team is conducting a new survey.",
+      "knowledgePoint": "conduct a survey / study 表示『开展调查/研究』，是学术高频动宾搭配。"
+    }
+  },
+  "dict-count": {
+    "briefMeaning": "数数，清点；重要，有价值，算数；依赖（count on）",
+    "enToZh": {
+      "sentence": "In a short interview, clear examples often count more than fancy titles.",
+      "referenceZh": "在简短的面试中，清晰的案例往往比华丽的头衔更有分量。",
+      "keyTerms": ["重要", "分量", "算数", "有价值", "案例", "头衔"],
+      "knowledgePoint": "count 作不及物动词高频表示『重要、有分量、算数』，常见结构 count for much / count more than。",
+      "missHint": "这里的 count 不是『数数』，而是『重要、有价值、起作用』。"
+    },
+    "dialogue": {
+      "speaker": "活动策划",
+      "speakerLine": "The speaker canceled an hour ago, and we urgently need someone to host.",
+      "intentZh": "你想坚定表示『你可以信赖我，我来救场主持』，应如何回应？",
+      "knowledgePoint": "count on somebody 是日常极高频短语，意为『信赖、指望某人』。",
+      "options": [
+        {
+          "text": "You can count on me to step in.",
+          "correct": true,
+          "feedback": "干脆靠谱！count on sb to do sth 表示『可以指望某人去做某事』。"
+        },
+        {
+          "text": "Let's count how many chairs are painted blue.",
+          "correct": false,
+          "feedback": "只顾着数椅子数量，没有回应救场请求。"
+        },
+        {
+          "text": "Please do not ask me for help today.",
+          "correct": false,
+          "feedback": "直接拒绝帮忙，与你的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "在救援中每一秒都至关重要。",
+      "targetEn": "Every second counts during a rescue.",
+      "knowledgePoint": "every second counts 意为『分秒必争、每一秒都很重要』。"
+    }
+  },
+  "dict-course": {
+    "briefMeaning": "课程；航向，路线；进程；一道菜",
+    "enToZh": {
+      "sentence": "Strong crosswinds forced the cargo vessel to shift its course southward.",
+      "referenceZh": "强劲的侧风迫使货轮将航向偏转至南方。",
+      "keyTerms": ["航向", "路线", "航线", "货轮", "南方", "侧风"],
+      "knowledgePoint": "course 在航海、航空及比喻语境中指『航向、路线、进程』，如 shift course / stay the course。",
+      "missHint": "shift its course 修饰的是 cargo vessel（货轮），意思是『改变航向』，不是学校『课程』。"
+    },
+    "dialogue": {
+      "speaker": "餐厅领班",
+      "speakerLine": "Your soup bowls are cleared. Are you ready for the roast duck?",
+      "intentZh": "你想笑着回复『请现在上主菜吧』，应如何自然回应？",
+      "knowledgePoint": "the main course / a three-course meal 中 course 指西餐中的『一道菜』。",
+      "options": [
+        {
+          "text": "Yes, we are ready for the main course.",
+          "correct": true,
+          "feedback": "地道自然！main course 是点餐时的『主菜』标准说法。"
+        },
+        {
+          "text": "Yes, please bring our autumn physics course.",
+          "correct": false,
+          "feedback": "把『主菜』错用成了『物理课程』。"
+        },
+        {
+          "text": "No, we already paid and left the table.",
+          "correct": false,
+          "feedback": "明显与正在用餐的场景矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "暴风雨改变了这条河流的走向。",
+      "targetEn": "The storm changed the course of the river.",
+      "knowledgePoint": "the course of the river 表示『河道走向』，也可引申为『事态进程』。"
+    }
+  },
+  "dict-court": {
+    "briefMeaning": "法庭，法院；球场；王宫，朝廷",
+    "enToZh": {
+      "sentence": "Early risers booked the outdoor badminton court before seven every weekend.",
+      "referenceZh": "早起的人们每个周末都在七点前预订了室外羽毛球场。",
+      "keyTerms": ["球场", "羽毛球场", "场地", "预订", "周末"],
+      "knowledgePoint": "court 除『法庭』外，在体育语境中专指有界线的小型『球场』，如 tennis court / basketball court / badminton court。",
+      "missHint": "badminton court 指『羽毛球场』，不是打官司的『法庭』。"
+    },
+    "dialogue": {
+      "speaker": "律师助理",
+      "speakerLine": "The judge set next Tuesday morning for the witness testimony.",
+      "intentZh": "你想确认『两位专家周二都会准时出庭吗？』，应如何回应？",
+      "knowledgePoint": "appear in court / testify in court 中 court 指『法庭』，注意固定无冠词搭配 in court。",
+      "options": [
+        {
+          "text": "Will both experts appear in court on Tuesday?",
+          "correct": true,
+          "feedback": "专业准确！appear in court 是『出庭』的标准法律表达。"
+        },
+        {
+          "text": "Will both experts bring tennis rackets to court?",
+          "correct": false,
+          "feedback": "把『出庭作证』误当成了去打网球。"
+        },
+        {
+          "text": "We forgot where the basketball hoop was built.",
+          "correct": false,
+          "feedback": "与法庭作证安排完全无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他被要求下周一出庭作证。",
+      "targetEn": "He must appear in court next Monday.",
+      "knowledgePoint": "appear in court 表示『出庭』，in court 中间不加 the。"
+    }
+  },
+  "dict-cover": {
+    "briefMeaning": "覆盖；报道（新闻）；足以支付；走完（路程）；涵盖",
+    "enToZh": {
+      "sentence": "This scholarship should easily cover your tuition and basic housing costs.",
+      "referenceZh": "这项奖学金应该足以支付你的学费和基本住宿开销。",
+      "keyTerms": ["支付", "足以支付", "负担", "覆盖", "学费", "奖学金"],
+      "knowledgePoint": "cover costs / expenses / tuition 是极高频实用义，意为『足以支付、负担得起（费用）』。",
+      "missHint": "cover 后接学费与住宿费，意思是『足以支付、抵充费用』，不要生硬直译成『盖住』。"
+    },
+    "dialogue": {
+      "speaker": "报社主编",
+      "speakerLine": "The international film festival opens in Busan tomorrow afternoon, right on schedule.",
+      "intentZh": "你想回应『我们的文化记者已经启程去现场报道了』，应如何回应？",
+      "knowledgePoint": "cover an event / festival 在新闻界专指『采访并报道某项活动』。",
+      "options": [
+        {
+          "text": "Our culture reporter already flew out to cover it.",
+          "correct": true,
+          "feedback": "地道专业！cover an event 是新闻报道语境的招牌动词。"
+        },
+        {
+          "text": "Our reporter bought a blanket to cover the screen.",
+          "correct": false,
+          "feedback": "用成了物理意义的『用毯子盖住屏幕』，不合新闻工作场景。"
+        },
+        {
+          "text": "Nobody at the paper knows what cinema means.",
+          "correct": false,
+          "feedback": "答非所问，没有说明报道安排。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这笔预算足以支付全部差旅费。",
+      "targetEn": "This budget can cover all travel expenses.",
+      "knowledgePoint": "cover travel expenses 表示『支付差旅费用』，自然实用。"
+    }
+  },
+  "dict-current": {
+    "briefMeaning": "当前的，现行的；水流，气流，电流；思潮",
+    "enToZh": {
+      "sentence": "Kayakers paddled hard against the swift current near the river bend.",
+      "referenceZh": "皮划艇手在河湾附近迎着湍急的水流奋力划桨。",
+      "keyTerms": ["水流", "急流", "河水", "划桨", "河湾"],
+      "knowledgePoint": "current 作名词表示『水流、洋流、气流或电流』，常见搭配 against the current（逆流）、electric current（电流）。",
+      "missHint": "swift current 在划皮划艇的语境里是名词『湍急的水流』，不是形容词『当前的』。"
+    },
+    "dialogue": {
+      "speaker": "人事主管",
+      "speakerLine": "Would you like to update your contact details in our staff directory?",
+      "intentZh": "你想回答『我目前的地址和电话都还是有效的』，应如何回应？",
+      "knowledgePoint": "current address / current role 中 current 作形容词意为『目前的、现行的』。",
+      "options": [
+        {
+          "text": "My current address and phone number are still valid.",
+          "correct": true,
+          "feedback": "清晰准确！current address 表示『现住址』。"
+        },
+        {
+          "text": "My electric current feels very strong this morning.",
+          "correct": false,
+          "feedback": "说成了『电流很强』，偏离了核对员工通讯录的话题。"
+        },
+        {
+          "text": "I never use telephones or home addresses.",
+          "correct": false,
+          "feedback": "不合常理，也没有确认现有信息是否有效。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请勿在湍急的水流中游泳。",
+      "targetEn": "Never swim in a strong river current.",
+      "knowledgePoint": "a strong current 表示『强劲水流/急流』，是安全警示高频表达。"
+    }
+  },
+  "dict-custom": {
+    "briefMeaning": "习俗，传统；定制的，量身定做的；海关（customs）",
+    "enToZh": {
+      "sentence": "The violinist ordered a custom wooden case to protect her antique instrument.",
+      "referenceZh": "小提琴手订做了一只定制木琴盒来保护她的古董乐器。",
+      "keyTerms": ["定制", "订做", "量身定做", "琴盒", "小提琴"],
+      "knowledgePoint": "custom 作形容词常指『定制的、按需打造的』，如 custom furniture / custom software / custom-made。",
+      "missHint": "custom 修饰 wooden case，意思是『定制的、专门订做的』，不是名词『风俗习惯』。"
+    },
+    "dialogue": {
+      "speaker": "外籍访客",
+      "speakerLine": "Why are so many families hanging mugwort beside their doors today?",
+      "intentZh": "你想解释『这是端午节流传已久的传统习俗』，应如何回应？",
+      "knowledgePoint": "a local custom / traditional custom 中 custom 作名词意为『习俗、风俗』。",
+      "options": [
+        {
+          "text": "It is a long-standing local custom for the festival.",
+          "correct": true,
+          "feedback": "自然贴切！long-standing custom 地道传达了『由来已久的习俗』。"
+        },
+        {
+          "text": "Every family bought a custom wooden door today.",
+          "correct": false,
+          "feedback": "误用成了『定制木门』，没有解释挂艾草的习俗。"
+        },
+        {
+          "text": "Please declare all plants at airport customs now.",
+          "correct": false,
+          "feedback": "customs（复数）是『海关』，与回答节日民俗无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他们为客厅订做了定制书柜。",
+      "targetEn": "They ordered custom shelves for the room.",
+      "knowledgePoint": "custom shelves 表示『定制书架/搁板』，美式与职场英语都很常见。"
+    }
+  },
+  "dict-date": {
+    "briefMeaning": "日期；约会；追溯到，始于；测定年代",
+    "enToZh": {
+      "sentence": "Archaeologists proved that the painted pottery jars date from the Han dynasty.",
+      "referenceZh": "考古学家证实，这些彩陶罐可追溯至汉代。",
+      "keyTerms": ["追溯", "始于", "年代", "汉代", "彩陶"],
+      "knowledgePoint": "date from / date back to 是高频动词短语，意为『追溯到、始于（某历史时期）』，常用一般现在时。",
+      "missHint": "date from 在此处是动词短语『追溯至、始于』，不是『约会』或『日历日期』。"
+    },
+    "dialogue": {
+      "speaker": "会议秘书",
+      "speakerLine": "Both guest speakers can travel during the second week of October.",
+      "intentZh": "你想提议『那我们今天就把最终会议日期定下来吧』，应如何回应？",
+      "knowledgePoint": "set a date / confirm the final date 是最核心的名词用法『日期』。",
+      "options": [
+        {
+          "text": "Let's confirm the final conference date today.",
+          "correct": true,
+          "feedback": "清晰高效！confirm the date 是日程协调的常用表达。"
+        },
+        {
+          "text": "Those speakers date back to ancient Rome.",
+          "correct": false,
+          "feedback": "说演讲嘉宾『追溯到古罗马』，搭配荒谬。"
+        },
+        {
+          "text": "October never appears on our office calendar.",
+          "correct": false,
+          "feedback": "与敲定十月会期的意图完全不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这座石桥可追溯到明代。",
+      "targetEn": "This stone bridge dates back to Ming times.",
+      "knowledgePoint": "date back to ... 表示『追溯到……』，陈述客观历史常使用一般现在时 dates。"
+    }
+  },
+  "dict-degree": {
+    "briefMeaning": "程度，水准；学位；温度或角的度数",
+    "enToZh": {
+      "sentence": "Success in long-distance sailing depends to a large degree on calm teamwork.",
+      "referenceZh": "远洋航行的成功在很大程度上取决于沉着的团队协作。",
+      "keyTerms": ["很大程度", "程度", "取决于", "团队", "航行"],
+      "knowledgePoint": "to a large / certain / high degree 是高频副词性短语，表示『在很大/一定程度上』。",
+      "missHint": "to a large degree 意为『在很大程度上』，不是『大学学位』或『摄氏度』。"
+    },
+    "dialogue": {
+      "speaker": "面试官",
+      "speakerLine": "Your portfolio shows strong hands-on work. What did you study at college?",
+      "intentZh": "你想回答『我获得了工业设计学士学位』，应如何自然回应？",
+      "knowledgePoint": "hold / earn a degree in ... 表示『拥有/获得某专业的学位』。",
+      "options": [
+        {
+          "text": "I earned a degree in industrial design.",
+          "correct": true,
+          "feedback": "简洁专业！earn a degree in ... 是求职自我介绍的标准句式。"
+        },
+        {
+          "text": "My studio stayed twenty degrees Celsius all year.",
+          "correct": false,
+          "feedback": "把『学位』说成了『室温二十度』。"
+        },
+        {
+          "text": "I never attended any university classes at all.",
+          "correct": false,
+          "feedback": "与你要表达拥有学士学位的意思相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她获得了物理学硕士学位。",
+      "targetEn": "She earned a master's degree in physics.",
+      "knowledgePoint": "a master's degree in ... 表示『某学科的硕士学位』。"
+    }
+  },
+  "dict-desert": {
+    "briefMeaning": "沙漠，荒漠；抛弃，背弃，擅离",
+    "enToZh": {
+      "sentence": "True friends will not desert you when your business faces sudden trouble.",
+      "referenceZh": "当你的事业突遭困境时，真正的朋友不会抛弃你。",
+      "keyTerms": ["抛弃", "背弃", "离弃", "朋友", "困境"],
+      "knowledgePoint": "desert 作动词重音在后 /dɪˈzɜːt/，表示『抛弃、背弃、擅离职守』；作名词重音在前 /ˈdezət/，表示『沙漠』。",
+      "missHint": "will not desert you 里的 desert 是动词（读 /dɪˈzɜːt/），意为『抛弃、离弃』，不是名词『沙漠』。"
+    },
+    "dialogue": {
+      "speaker": "地理向导",
+      "speakerLine": "Remember to pack a warm jacket even though daytime heat feels intense.",
+      "intentZh": "你想接话『是的，我听说沙漠里夜晚降温非常快』，应如何回应？",
+      "knowledgePoint": "in the desert 中 desert 读 /ˈdezət/，为名词『沙漠』。",
+      "options": [
+        {
+          "text": "Right, I heard desert nights turn cold fast.",
+          "correct": true,
+          "feedback": "准确自然！desert nights 清晰呼应了沙漠昼夜温差大的常识。"
+        },
+        {
+          "text": "Right, let's desert our warm jackets at camp.",
+          "correct": false,
+          "feedback": "把『沙漠』用成了动词『丢弃外套』，与向导提醒正相反。"
+        },
+        {
+          "text": "We should order sweet dessert after lunch.",
+          "correct": false,
+          "feedback": "混淆了形近词 dessert（甜点）与 desert（沙漠）。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "危难时刻他从未抛弃同伴。",
+      "targetEn": "He never deserted his companions in danger.",
+      "knowledgePoint": "desert sb 表示『抛弃某人』，动词过去式为 deserted。"
+    }
+  },
+  "dict-discipline": {
+    "briefMeaning": "纪律，自律；学科，学术领域；训导",
+    "enToZh": {
+      "sentence": "Modern climate research brings experts together from nearly every scientific discipline.",
+      "referenceZh": "现代气候研究汇聚了几乎各个科学学科的专家。",
+      "keyTerms": ["学科", "领域", "科学", "专家", "气候"],
+      "knowledgePoint": "在高校与科研语境中，discipline 常指『学科、学术领域』，如 academic discipline / across disciplines（跨学科）。",
+      "missHint": "scientific discipline 在科研合作语境中指『科学学科』，不是课堂『纪律』。"
+    },
+    "dialogue": {
+      "speaker": "马拉松跑友",
+      "speakerLine": "How do you manage to keep training every morning even in freezing rain?",
+      "intentZh": "你想笑着说『全靠长期养成的自律，而不靠一时兴起』，应如何回应？",
+      "knowledgePoint": "discipline / self-discipline 作不可数名词表示『自律、自制力』。",
+      "options": [
+        {
+          "text": "It comes down to daily discipline rather than mood.",
+          "correct": true,
+          "feedback": "精炼有力！daily discipline 精准传达了『日常自律』。"
+        },
+        {
+          "text": "I study an ancient history discipline in rain.",
+          "correct": false,
+          "feedback": "把『自律』用成了『历史学科』，答非所问。"
+        },
+        {
+          "text": "I usually stay in bed until noon instead.",
+          "correct": false,
+          "feedback": "与坚持晨跑训练的事实矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这门新学科融合了艺术与工程。",
+      "targetEn": "This new discipline blends art and engineering.",
+      "knowledgePoint": "new discipline 表示『新兴学科』，是跨学科语境高频词块。"
+    }
+  },
+  "dict-dispose": {
+    "briefMeaning": "清除，处理掉（dispose of）；使倾向于，安排",
+    "enToZh": {
+      "sentence": "Her calm honesty helped dispose the review panel toward supporting the grant.",
+      "referenceZh": "她沉着坦诚的态度使评审组倾向于支持这项资助申请。",
+      "keyTerms": ["倾向", "使倾向", "好感", "评审", "支持", "资助"],
+      "knowledgePoint": "dispose sb toward / to sth 是正式书面熟词生义，意为『使某人倾向于、对……产生好感』。",
+      "missHint": "这里不是 dispose of（丢弃），而是 dispose sb toward ...，意思是『使某人倾向于……』。"
+    },
+    "dialogue": {
+      "speaker": "物业管家",
+      "speakerLine": "Please do not toss old lithium batteries into the regular kitchen bin.",
+      "intentZh": "你想询问『那我应该去哪里安全处理废旧电池？』，应如何回应？",
+      "knowledgePoint": "dispose of sth 是日常与环保高频短语，意为『妥善处理、清除（废品）』，必须带介词 of。",
+      "options": [
+        {
+          "text": "Where can I safely dispose of old batteries?",
+          "correct": true,
+          "feedback": "地道准确！dispose of ... 是『处理掉废弃物』的标准搭配。"
+        },
+        {
+          "text": "How do batteries dispose the bin toward heat?",
+          "correct": false,
+          "feedback": "生硬套用了『使倾向于』，句子语义不通。"
+        },
+        {
+          "text": "I will hide them inside the kitchen bin anyway.",
+          "correct": false,
+          "feedback": "违背环保安全提示，与提问意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请按规定妥善处理医疗废弃物。",
+      "targetEn": "Please dispose of medical waste properly.",
+      "knowledgePoint": "dispose of sth 不可遗漏介词 of，意为『处理、清除某物』。"
+    }
+  },
+  "dict-draft": {
+    "briefMeaning": "草稿，初稿；穿堂风；起草，草拟；桶装的",
+    "enToZh": {
+      "sentence": "Please shut the balcony door because a chilly draft is blowing across the desk.",
+      "referenceZh": "请把阳台门关上，一阵冷穿堂风正吹过书桌。",
+      "keyTerms": ["穿堂风", "冷风", "风", "书桌", "阳台门"],
+      "knowledgePoint": "draft（英式亦作 draught）除『草稿、起草』外，日常高频指穿过室内门窗缝隙的『穿堂风、冷风』。",
+      "missHint": "chilly draft blowing across the desk 指室内吹过的『冷穿堂风』，不是『论文初稿』。"
+    },
+    "dialogue": {
+      "speaker": "法务总监",
+      "speakerLine": "We agreed on all key terms with the supplier during this morning's call.",
+      "intentZh": "你想回复『我下午就开始起草正式合同』，应如何回应？",
+      "knowledgePoint": "draft a contract / proposal 作动词意为『起草、草拟（文件或协议）』。",
+      "options": [
+        {
+          "text": "I will start to draft the formal contract today.",
+          "correct": true,
+          "feedback": "干练专业！draft a contract 是职场法务高频动宾搭配。"
+        },
+        {
+          "text": "A cold draft blew the supplier off the phone.",
+          "correct": false,
+          "feedback": "误用成了『冷风』，语义滑稽跑偏。"
+        },
+        {
+          "text": "Let's forget the terms we just discussed.",
+          "correct": false,
+          "feedback": "与起草合同的推进动作相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她花了整晚修改演讲稿初稿。",
+      "targetEn": "She revised the first draft all evening.",
+      "knowledgePoint": "the first draft 表示『初稿』，搭配 revise / polish 使用非常地道。"
+    }
+  },
+  "dict-draw": {
+    "briefMeaning": "绘画；拉（窗帘）；吸引，得出（结论）；平局，抽签",
+    "enToZh": {
+      "sentence": "The lantern exhibition drew thousands of evening visitors to the old canal.",
+      "referenceZh": "这场灯展在夜晚吸引了数千名游客来到古运河边。",
+      "keyTerms": ["吸引", "引来", "游客", "灯展", "运河"],
+      "knowledgePoint": "draw（过去式 drew）作动词除『画画、拉』外，高频表示『吸引（人群、注意）』，如 draw crowds / draw attention。",
+      "missHint": "drew thousands of visitors 意为『吸引了数千名游客』，不是『画了游客』。"
+    },
+    "dialogue": {
+      "speaker": "球赛解说",
+      "speakerLine": "Neither side scored during the final ten minutes of intense extra time.",
+      "intentZh": "你想感叹『看来这场比赛要以平局收场了』，应如何回应？",
+      "knowledgePoint": "end in a draw 中 draw 作名词指体育比赛中的『平局、不分胜负』。",
+      "options": [
+        {
+          "text": "It looks like the match will end in a draw.",
+          "correct": true,
+          "feedback": "地道专业！end in a draw 是体育解说中的标准『平局收场』。"
+        },
+        {
+          "text": "Let's draw the players with coloured pencils now.",
+          "correct": false,
+          "feedback": "把『平局』说成了『用彩笔画球员』。"
+        },
+        {
+          "text": "The home team just won by five goals.",
+          "correct": false,
+          "feedback": "与双方加时赛均未得分的事实矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "不要凭单次实验仓促下结论。",
+      "targetEn": "Do not draw conclusions from one test.",
+      "knowledgePoint": "draw a conclusion / conclusions 表示『得出结论』，是学术读写核心搭配。"
+    }
+  },
+  "dict-drive": {
+    "briefMeaning": "驾驶，开车；迫使，驱赶；内在动力，干劲；募捐或宣传活动",
+    "enToZh": {
+      "sentence": "Our neighbourhood launched a winter coat drive for families along the mountain road.",
+      "referenceZh": "我们社区为山路沿线的家庭发起了冬衣募捐活动。",
+      "keyTerms": ["募捐", "活动", "募集", "冬衣", "社区"],
+      "knowledgePoint": "a charity / blood / coat drive 中 drive 作名词表示有组织的『募捐活动、宣传运动』。",
+      "missHint": "a winter coat drive 指『冬衣募捐活动』，不是『开车去买冬衣』。"
+    },
+    "dialogue": {
+      "speaker": "创业导师",
+      "speakerLine": "Why do you think this young founder kept going after two early setbacks?",
+      "intentZh": "你想评价『她身上有极强的内在动力和干劲』，应如何回应？",
+      "knowledgePoint": "inner drive / ambition and drive 中 drive 作不可数名词指『内在驱动力、干劲』。",
+      "options": [
+        {
+          "text": "She has remarkable inner drive and focus.",
+          "correct": true,
+          "feedback": "准确凝练！inner drive 是形容人『内在干劲』的绝佳表达。"
+        },
+        {
+          "text": "She loves a scenic weekend drive along the highway.",
+          "correct": false,
+          "feedback": "把『内在干劲』偏题说成了『周末公路自驾』。"
+        },
+        {
+          "text": "She gave up completely after the first setback.",
+          "correct": false,
+          "feedback": "与她越挫越勇的事实相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "持续的噪音几乎逼疯了他。",
+      "targetEn": "The constant noise nearly drove him mad.",
+      "knowledgePoint": "drive sb mad / crazy 表示『迫使某人发疯/受不了』，过去式为 drove。"
+    }
+  },
+  "dict-exercise": {
+    "briefMeaning": "锻炼，运动；习题；行使（权利），运用（谨慎/判断）",
+    "enToZh": {
+      "sentence": "Every citizen should exercise the right to inspect local public budgets.",
+      "referenceZh": "每位公民都应当行使查阅地方公共预算的权利。",
+      "keyTerms": ["行使", "运用", "权利", "公民", "预算"],
+      "knowledgePoint": "exercise 作及物动词常与抽象名词连用，表示『行使（权利、职权）、运用（谨慎、判断力）』，如 exercise caution / exercise power。",
+      "missHint": "exercise the right 意思是『行使权利』，不是『锻炼身体』或『做练习题』。"
+    },
+    "dialogue": {
+      "speaker": "气象警员",
+      "speakerLine": "Freezing fog is reducing visibility to twenty metres across the bridge.",
+      "intentZh": "你想提醒『司机通过桥面时必须格外谨慎』，应如何回应？",
+      "knowledgePoint": "exercise caution / extreme care 是正式通知与安全广播中的高频搭配。",
+      "options": [
+        {
+          "text": "Drivers must exercise extra caution on the bridge.",
+          "correct": true,
+          "feedback": "规范地道！exercise caution 是『谨慎行事』的经典正式表达。"
+        },
+        {
+          "text": "Drivers should do morning exercise on the bridge.",
+          "correct": false,
+          "feedback": "在大雾桥面上『做晨练』既危险又误解了词义。"
+        },
+        {
+          "text": "Drivers can speed up to clear the fog faster.",
+          "correct": false,
+          "feedback": "加速行驶与提醒格外谨慎完全相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "在结冰路面上请务必谨慎行事。",
+      "targetEn": "Please exercise caution on icy roads.",
+      "knowledgePoint": "exercise caution 表示『保持谨慎、小心行事』，语气正式清晰。"
+    }
+  },
+  "dict-figure": {
+    "briefMeaning": "数字，数据；重要人物；身影；弄明白（figure out）",
+    "enToZh": {
+      "sentence": "She remains a respected figure in modern bridge architecture across Asia.",
+      "referenceZh": "她至今仍是亚洲现代桥梁建筑领域备受敬重的人物。",
+      "keyTerms": ["人物", "代表人物", "领军", "桥梁", "敬重"],
+      "knowledgePoint": "figure 除『数字、图形』外，高频指某领域的『重要人物、知名人士』，如 public figure / leading figure。",
+      "missHint": "a respected figure 指『备受敬重的人物』，不是『统计数字』。"
+    },
+    "dialogue": {
+      "speaker": "数据分析师",
+      "speakerLine": "The login server slowed down again right after nine o'clock this morning.",
+      "intentZh": "你想说『我们正在排查，争取午饭前弄清楚原因』，应如何回应？",
+      "knowledgePoint": "figure out sth 是口语与职场超高频短语，意为『弄清楚、想明白、查明』。",
+      "options": [
+        {
+          "text": "We are trying to figure out the cause before noon.",
+          "correct": true,
+          "feedback": "自然地道！figure out the cause 表示『查明原因』。"
+        },
+        {
+          "text": "We painted a clay figure near the login server.",
+          "correct": false,
+          "feedback": "说成了『泥塑人像』，与排查服务器故障无关。"
+        },
+        {
+          "text": "The server feels faster than ever this morning.",
+          "correct": false,
+          "feedback": "与服务器变慢的现状矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "最新销售数据好于预期。",
+      "targetEn": "The latest sales figures beat expectations.",
+      "knowledgePoint": "sales figures 表示『销售数据』，统计数据常用复数 figures。"
+    }
+  },
+  "dict-firm": {
+    "briefMeaning": "坚定的，牢固的；公司，商行，事务所",
+    "enToZh": {
+      "sentence": "A small legal firm downtown helped the craftsmen register their trademark.",
+      "referenceZh": "市中心一家小型律师事务所帮助这些手艺人注册了商标。",
+      "keyTerms": ["事务所", "公司", "律所", "律师", "商标", "手艺人"],
+      "knowledgePoint": "firm 作名词常指专业服务类的『公司、事务所、商行』，如 law firm（律所）、design firm（设计事务所）。",
+      "missHint": "a small legal firm 里的 firm 是名词『事务所/公司』，不是形容词『坚固的』。"
+    },
+    "dialogue": {
+      "speaker": "谈判代表",
+      "speakerLine": "The other side wants us to lower safety testing standards to cut costs.",
+      "intentZh": "你想明确表态『我们在安全底线上必须保持坚定立场』，应如何回应？",
+      "knowledgePoint": "take a firm stand / remain firm on ... 中 firm 作形容词意为『坚定的、不动摇的』。",
+      "options": [
+        {
+          "text": "We must stay firm on our safety standards.",
+          "correct": true,
+          "feedback": "坚定清晰！stay firm on ... 表示『在某原则上寸步不让』。"
+        },
+        {
+          "text": "Let's open a brand-new accounting firm tomorrow.",
+          "correct": false,
+          "feedback": "用成了名词『会计师事务所』，偏离了谈判底线。"
+        },
+        {
+          "text": "We can quietly drop every safety inspection today.",
+          "correct": false,
+          "feedback": "放弃安全检测与坚持底线正好相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请牢牢握住铁扶手再下楼梯。",
+      "targetEn": "Keep a firm grip on the rail.",
+      "knowledgePoint": "keep a firm grip on sth 表示『紧紧握住某物』，firm 表『牢固的』。"
+    }
+  },
+  "dict-ground": {
+    "briefMeaning": "地面，土地，场地；充分理由，依据（grounds）；停飞",
+    "enToZh": {
+      "sentence": "The board dismissed the complaint because there were no solid grounds for it.",
+      "referenceZh": "由于缺乏充分依据，委员会驳回了这项投诉。",
+      "keyTerms": ["依据", "理由", "根据", "充分", "驳回", "投诉"],
+      "knowledgePoint": "grounds（常作复数）在正式与法律语境中意为『充分理由、依据』，如 on medical grounds / solid grounds。",
+      "missHint": "solid grounds 在驳回投诉的语境中指『充分依据/理由』，不是脚下的『坚实地面』。"
+    },
+    "dialogue": {
+      "speaker": "机场调度",
+      "speakerLine": "Thick volcanic ash has drifted right across the northern flight corridor.",
+      "intentZh": "你想确认『那今天上午的航班都要停飞吗？』，应如何回应？",
+      "knowledgePoint": "ground flights / be grounded 作动词在航空语境中表示『使（飞机）停飞』。",
+      "options": [
+        {
+          "text": "Will they ground all morning flights because of ash?",
+          "correct": true,
+          "feedback": "专业地道！ground flights 是航空英语中『停飞航班』的高频熟词生义。"
+        },
+        {
+          "text": "Did passengers plant seeds in the wet ground?",
+          "correct": false,
+          "feedback": "把航空『停飞』误当成了『在土地里播种』。"
+        },
+        {
+          "text": "Let's fly straight through the thickest ash cloud.",
+          "correct": false,
+          "feedback": "飞入火山灰云极其危险，不合航空常识。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们有充分理由相信这份报告。",
+      "targetEn": "We have good grounds to trust the report.",
+      "knowledgePoint": "have good grounds to do sth 表示『有充分理由做某事』，常用复数 grounds。"
+    }
+  },
+  "dict-hold": {
+    "briefMeaning": "握住；举办；容纳；认为，秉持（观点）；追究责任",
+    "enToZh": {
+      "sentence": "Several historians still hold the view that sea trade began far earlier.",
+      "referenceZh": "几位历史学家至今仍认为海上贸易开始得要早得多。",
+      "keyTerms": ["认为", "持……观点", "观点", "主张", "历史学家", "海上贸易"],
+      "knowledgePoint": "hold the view that / hold that ... 是学术写作中的正式动词用法，表示『秉持某种观点、认为』。",
+      "missHint": "hold the view that 意为『认为、秉持……观点』，不是用手『拿着』。"
+    },
+    "dialogue": {
+      "speaker": "场馆经理",
+      "speakerLine": "About three hundred guests have already signed up for Friday's lecture.",
+      "intentZh": "你想确认『小礼堂能容纳这么多人吗？』，应如何回应？",
+      "knowledgePoint": "hold + 数量 表示场馆、容器或车辆『能够容纳』多少人或物。",
+      "options": [
+        {
+          "text": "Can the small hall hold three hundred guests?",
+          "correct": true,
+          "feedback": "自然贴切！hold 在这里准确表达了『容纳』。"
+        },
+        {
+          "text": "Will the small hall hold hands with guests?",
+          "correct": false,
+          "feedback": "建筑不会和人『牵手』，词义搭配错误。"
+        },
+        {
+          "text": "Nobody signed up for the lecture on Friday.",
+          "correct": false,
+          "feedback": "与已有三百人报名的前提矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这座大厅最多可容纳五百人。",
+      "targetEn": "This hall can hold five hundred people.",
+      "knowledgePoint": "can hold + 人数 表示『可容纳……人』，简洁高频。"
+    }
+  },
+  "dict-instrument": {
+    "briefMeaning": "乐器；精密仪器，器械；工具，手段",
+    "enToZh": {
+      "sentence": "Every delicate weather instrument on the roof is checked before typhoon season.",
+      "referenceZh": "台风季来临前，屋顶上的每一台精密气象仪器都会接受检修。",
+      "keyTerms": ["仪器", "器械", "气象", "精密", "检修", "检查"],
+      "knowledgePoint": "instrument 除了『乐器』，在科技、医学与航空语境中常指『精密仪器、测量仪表、手术器械』。",
+      "missHint": "weather instrument 是『气象仪器』，不是屋顶上摆的『音乐乐器』。"
+    },
+    "dialogue": {
+      "speaker": "音乐老师",
+      "speakerLine": "Our school chamber group is looking for new members this semester.",
+      "intentZh": "你想告诉老师『我从小学就开始学一种弦乐器』，应如何回应？",
+      "knowledgePoint": "play a musical instrument / string instrument 中 instrument 指『乐器』。",
+      "options": [
+        {
+          "text": "I have played a string instrument since primary school.",
+          "correct": true,
+          "feedback": "自然贴切！string instrument 指『弦乐器』，非常符合乐团招新语境。"
+        },
+        {
+          "text": "I brought a surgical instrument to the music room.",
+          "correct": false,
+          "feedback": "把『乐器』说成了『外科手术器械』。"
+        },
+        {
+          "text": "I dislike listening to any live chamber music.",
+          "correct": false,
+          "feedback": "表达了不喜欢室内乐，与加入乐团不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她从小就开始学习一门乐器。",
+      "targetEn": "She learned a musical instrument in childhood.",
+      "knowledgePoint": "a musical instrument 表示『一门乐器』，是日常高频词块。"
+    }
+  },
+  "dict-interest": {
+    "briefMeaning": "兴趣，关注；利益，利害关系；利息；股份",
+    "enToZh": {
+      "sentence": "Independent inspectors must act solely in the public interest during food audits.",
+      "referenceZh": "独立检查员在食品安全审计中必须完全从公共利益出发。",
+      "keyTerms": ["利益", "公共利益", "公众利益", "检查员", "审计"],
+      "knowledgePoint": "in the public interest / protect consumer interests 中 interest 表示『利益、利害关系』，而非『兴趣』。",
+      "missHint": "in the public interest 是高频固定短语，意为『为了公共利益』，不要译成『公众兴趣』。"
+    },
+    "dialogue": {
+      "speaker": "理财经理",
+      "speakerLine": "This fixed deposit locks your savings for two years with zero early fees.",
+      "intentZh": "你想询问『这两年定期存款每年支付多少利息？』，应如何回应？",
+      "knowledgePoint": "earn / pay interest 中 interest 在金融语境指『利息』，为不可数名词。",
+      "options": [
+        {
+          "text": "How much annual interest does this deposit pay?",
+          "correct": true,
+          "feedback": "精准实用！annual interest 即『年利息』。"
+        },
+        {
+          "text": "Does this bank share my interest in oil painting?",
+          "correct": false,
+          "feedback": "把金融『利息』误用成了个人『爱好兴趣』。"
+        },
+        {
+          "text": "I want to lose all my savings this afternoon.",
+          "correct": false,
+          "feedback": "语义与了解理财收益背道而驰。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这笔储蓄账户每年支付稳定利息。",
+      "targetEn": "This account pays steady interest every year.",
+      "knowledgePoint": "pay interest 表示『支付利息』，interest 表利息时不可数。"
+    }
+  },
+  "dict-issue": {
+    "briefMeaning": "议题，问题；发布，签发；（报刊的）一期，期号",
+    "enToZh": {
+      "sentence": "The weather bureau will issue a coastal heat advisory before noon today.",
+      "referenceZh": "气象局将在今天中午前发布沿海高温预警。",
+      "keyTerms": ["发布", "签发", "发出", "预警", "高温", "气象局"],
+      "knowledgePoint": "issue 作动词高频表示官方『发布（警告/声明）、签发（护照/证件）』，如 issue a warning / issue a passport。",
+      "missHint": "will issue 后接高温预警，作动词意为『正式发布、签发』，不是名词『问题』。"
+    },
+    "dialogue": {
+      "speaker": "期刊编辑",
+      "speakerLine": "Your field report on alpine birds passed final proofreading this morning.",
+      "intentZh": "你想开心确认『那它会刊登在十月那一期杂志上吗？』，应如何回应？",
+      "knowledgePoint": "the October issue / latest issue 中 issue 指报刊杂志的『一期、期号』。",
+      "options": [
+        {
+          "text": "Will it appear in the October issue?",
+          "correct": true,
+          "feedback": "地道简洁！the October issue 是出版界『十月刊』的标准表达。"
+        },
+        {
+          "text": "Did my birds create a legal issue at noon?",
+          "correct": false,
+          "feedback": "把期刊『期号』说成了『法律纠纷』。"
+        },
+        {
+          "text": "Please throw the finished report into the bin.",
+          "correct": false,
+          "feedback": "与期待文章发表的语境完全相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她的文章刊登在春季刊上。",
+      "targetEn": "Her article appeared in the spring issue.",
+      "knowledgePoint": "in the spring issue 表示『在春季刊中』，是高频阅读词汇。"
+    }
+  },
+  "dict-lead": {
+    "briefMeaning": "带领，导致；领先地位；线索；铅，铅笔芯",
+    "enToZh": {
+      "sentence": "Detectives followed a fresh lead that pointed toward the abandoned pier.",
+      "referenceZh": "侦探顺着一条指向废弃码头的新线索继续追查。",
+      "keyTerms": ["线索", "新线索", "侦探", "追查", "码头"],
+      "knowledgePoint": "a lead（读 /liːd/）除『领先地位』外，在刑侦与调查语境中常指『线索、端倪』，如 follow a lead。",
+      "missHint": "followed a fresh lead 里的 lead 是名词『线索』，不是动词『带领』也不是金属『铅』。"
+    },
+    "dialogue": {
+      "speaker": "体育记者",
+      "speakerLine": "The rowing race looked close until the boats passed the stone bridge.",
+      "intentZh": "你想补充『就在那之后，我们校队取得了领先』，应如何回应？",
+      "knowledgePoint": "take the lead 表示在比赛或竞争中『取得领先、拔得头筹』。",
+      "options": [
+        {
+          "text": "Right after the bridge, our team took the lead.",
+          "correct": true,
+          "feedback": "准确流畅！take the lead 是赛事报道中的超高频词块。"
+        },
+        {
+          "text": "Our rowing boat is made of heavy grey lead.",
+          "correct": false,
+          "feedback": "把『取得领先』错说成了金属『铅』，而且铅船会下沉。"
+        },
+        {
+          "text": "All the boats stopped moving before the race started.",
+          "correct": false,
+          "feedback": "与赛艇激烈竞逐的场景不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "细心排查最终带来了新发现。",
+      "targetEn": "Careful checks finally led to new findings.",
+      "knowledgePoint": "lead to sth（过去式 led）表示『导致、带来某种结果』。"
+    }
+  },
+  "dict-leave": {
+    "briefMeaning": "离开，留下；休假，假期；准假",
+    "enToZh": {
+      "sentence": "Dr Song is currently on medical leave and will return next Tuesday.",
+      "referenceZh": "宋医生目前正在休病假，将于下周二返岗。",
+      "keyTerms": ["休假", "病假", "请假", "宋医生", "下周二"],
+      "knowledgePoint": "leave 作不可数名词高频表示职场『假期、休假』，如 on leave（休假中）、sick / medical leave（病假）、annual leave（年假）。",
+      "missHint": "on medical leave 里的 leave 是名词『假期、休假』，不是动词『离开』。"
+    },
+    "dialogue": {
+      "speaker": "部门主管",
+      "speakerLine": "Your sister is getting married in Kunming next month, isn't she?",
+      "intentZh": "你想顺势提出『是的，我想申请三天年假回去参加婚礼』，应如何回应？",
+      "knowledgePoint": "apply for / ask for ... days of leave 是职场请假的标准表达。",
+      "options": [
+        {
+          "text": "Yes, I would like to request three days of leave.",
+          "correct": true,
+          "feedback": "礼貌专业！request ... days of leave 是职场请假的规范说法。"
+        },
+        {
+          "text": "Yes, green leaves are falling from the wedding tree.",
+          "correct": false,
+          "feedback": "混淆了 leaf 的复数 leaves（树叶）与不可数名词 leave（休假）。"
+        },
+        {
+          "text": "No, I plan to stay at the office all weekend.",
+          "correct": false,
+          "feedback": "与请假参加妹妹婚礼的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他下周将休五天年假。",
+      "targetEn": "He will take five days of leave.",
+      "knowledgePoint": "take ... days of leave 表示『休几天假』，leave 此处不可数。"
+    }
+  },
+  "dict-letter": {
+    "briefMeaning": "信件，函件；字母；字面意义",
+    "enToZh": {
+      "sentence": "Inspectors followed the safety manual to the letter without skipping one check.",
+      "referenceZh": "检查员严格按照字面条款执行安全手册，一项核查也未跳过。",
+      "keyTerms": ["严格", "字面", "不折不扣", "按照", "安全手册", "检查员"],
+      "knowledgePoint": "to the letter 是极具地道色彩的习语，表示『严格地、不折不扣地、照字面一丝不苟地』。",
+      "missHint": "follow ... to the letter 是习语『严格不折不扣地遵守』，不是『寄一封信』。"
+    },
+    "dialogue": {
+      "speaker": "语音老师",
+      "speakerLine": "Many learners mispronounce the English word 'island' on their first try.",
+      "intentZh": "你想提醒同学『因为单词里的字母 s 是不发音的』，应如何回应？",
+      "knowledgePoint": "a silent letter 中 letter 指『字母』，常用于拼写与发音讲解。",
+      "options": [
+        {
+          "text": "That is because the letter s is silent here.",
+          "correct": true,
+          "feedback": "清晰准确！silent letter 是英语语音课的高频术语。"
+        },
+        {
+          "text": "That is because nobody mailed a letter to the island.",
+          "correct": false,
+          "feedback": "把拼写『字母』误解成了邮寄『信件』。"
+        },
+        {
+          "text": "You should shout every consonant as loudly as possible.",
+          "correct": false,
+          "feedback": "与指出不发音字母的讲解完全相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这个英语单词以不发音字母开头。",
+      "targetEn": "This word begins with a silent letter.",
+      "knowledgePoint": "a silent letter 表示『不发音字母』，如 knight 中的 k。"
+    }
+  },
+  "dict-light": {
+    "briefMeaning": "光线，电灯；点燃，照亮；轻便的，清淡的",
+    "enToZh": {
+      "sentence": "After the long flight, we only wanted a light supper of warm soup.",
+      "referenceZh": "长途飞行之后，我们只想吃一顿清淡的热汤晚餐。",
+      "keyTerms": ["清淡", "简单", "轻食", "晚餐", "热汤"],
+      "knowledgePoint": "light 作形容词修饰餐食、降雨或睡眠时表示『清淡的、轻微的、浅的』，如 a light meal / light rain / a light sleeper。",
+      "missHint": "a light supper 指『清淡简单的晚餐』，不是『发光的晚餐』。"
+    },
+    "dialogue": {
+      "speaker": "露营领队",
+      "speakerLine": "Evening mist is rolling in quickly, and the campsite is turning chilly.",
+      "intentZh": "你想主动提议『我去找点干松枝生一堆小火吧』，应如何回应？",
+      "knowledgePoint": "light a fire / candle 作动词意为『点燃、生（火）』，过去式为 lit。",
+      "options": [
+        {
+          "text": "I will gather dry twigs to light a fire.",
+          "correct": true,
+          "feedback": "自然地道！light a fire 是表示『生火』的最常用搭配。"
+        },
+        {
+          "text": "This chilly mist weighs very light in my bag.",
+          "correct": false,
+          "feedback": "把动词『生火』错用成了形容词『重量轻』，语义怪异。"
+        },
+        {
+          "text": "Let's pour cold water over all the dry wood.",
+          "correct": false,
+          "feedback": "淋湿木柴无法取暖，与生火意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她划亮火柴点起了一支蜡烛。",
+      "targetEn": "She lit a candle beside the window.",
+      "knowledgePoint": "light 的过去式常用 lit，light a candle 表示『点燃蜡烛』。"
+    }
+  },
+  "dict-live": {
+    "briefMeaning": "居住，活着；现场直播的；活的；带电的",
+    "enToZh": {
+      "sentence": "Repair crews warned pedestrians to stay clear of a live power wire.",
+      "referenceZh": "抢修人员警告行人远离一根带电的电线。",
+      "keyTerms": ["带电", "通电", "电线", "远离", "警告"],
+      "knowledgePoint": "live 作形容词读 /laɪv/，除『现场直播的、活的』外，在安全警示中指『带电的、通电的』，如 a live wire。",
+      "missHint": "a live power wire 里的 live 读 /laɪv/，意为『带电的、通电的』，不是动词『居住』。"
+    },
+    "dialogue": {
+      "speaker": "乐迷朋友",
+      "speakerLine": "Did you hear the quartet's new album that came out on Friday?",
+      "intentZh": "你想兴奋地说『比唱片还棒，我昨晚去听了他们的现场演出』，应如何回应？",
+      "knowledgePoint": "a live concert / live performance 中 live 读 /laɪv/，意为『现场的、实况的』。",
+      "options": [
+        {
+          "text": "Even better, I heard them perform live last night.",
+          "correct": true,
+          "feedback": "鲜活地道！perform live / live concert 准确传达了『现场演出』。"
+        },
+        {
+          "text": "Yes, all four players live in that tall building.",
+          "correct": false,
+          "feedback": "说成了乐手住在某栋楼，没有回应演出体验。"
+        },
+        {
+          "text": "No, I never listen to music of any kind.",
+          "correct": false,
+          "feedback": "与分享听过现场演出的兴奋心情不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "今晚我们将收看音乐会现场直播。",
+      "targetEn": "We will watch the live concert tonight.",
+      "knowledgePoint": "live concert / live broadcast 中 live 作定语读 /laɪv/，意为『现场直播的』。"
+    }
+  },
+  "dict-major": {
+    "briefMeaning": "主要的，重大的；主修（major in）；大学专业；少校",
+    "enToZh": {
+      "sentence": "After visiting the wetlands, Leo chose to major in environmental economics.",
+      "referenceZh": "考察湿地之后，里奥决定主修环境经济学。",
+      "keyTerms": ["主修", "专攻", "专业", "环境经济学", "决定"],
+      "knowledgePoint": "major in + 学科 作动词表示在大学『主修某专业』；作名词也指『专业』，如 an art major。",
+      "missHint": "chose to major in ... 中 major 是动词『主修』，不是形容词『主要的』。"
+    },
+    "dialogue": {
+      "speaker": "总工程师",
+      "speakerLine": "We patched three minor display bugs, so is the bridge sensor system ready?",
+      "intentZh": "你想提醒『还有一个重大供电隐患必须在上线前解决』，应如何回应？",
+      "knowledgePoint": "a major issue / major concern 是正式语境中与 minor 相对的『重大问题』。",
+      "options": [
+        {
+          "text": "Not yet, one major power issue still needs fixing.",
+          "correct": true,
+          "feedback": "条理清晰！用 major issue 与对方的 minor bugs 形成鲜明对比。"
+        },
+        {
+          "text": "Yes, the sensor chose to major in history.",
+          "correct": false,
+          "feedback": "传感器不会『主修历史』，词义误用。"
+        },
+        {
+          "text": "Everything is spotless and needs no more checks.",
+          "correct": false,
+          "feedback": "与仍有重大隐患需要修复的事实相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她在大学主修建筑设计。",
+      "targetEn": "She majored in architecture at college.",
+      "knowledgePoint": "major in ... 表示『主修某专业』，固定搭配介词 in。"
+    }
+  },
+  "dict-match": {
+    "briefMeaning": "比赛；火柴；与……相配，相符；旗鼓相当的对手",
+    "enToZh": {
+      "sentence": "Even experienced climbers know our gear is no match for sudden blizzards.",
+      "referenceZh": "就连经验丰富的登山者也明白，我们的装备根本敌不过突如其来的暴风雪。",
+      "keyTerms": ["敌不过", "比不上", "对手", "暴风雪", "装备"],
+      "knowledgePoint": "be no match for ... 是地道熟词生义表达，意为『远非……的对手、根本敌不过』。",
+      "missHint": "be no match for ... 意思是『不是……的对手、敌不过』，不是『没有火柴』或『没有比赛』。"
+    },
+    "dialogue": {
+      "speaker": "失物招领员",
+      "speakerLine": "We found a navy backpack near Platform Six with a brass keychain.",
+      "intentZh": "你想确认『这完全符合我昨天报失时的描述』，应如何回应？",
+      "knowledgePoint": "match the description / match sth 作动词意为『与……相符、吻合』。",
+      "options": [
+        {
+          "text": "That matches the description I filed yesterday.",
+          "correct": true,
+          "feedback": "地道准确！match the description 是核对失物或证词的高频表达。"
+        },
+        {
+          "text": "Please strike a match inside the navy backpack.",
+          "correct": false,
+          "feedback": "把『相吻合』错说成了『在背包里划火柴』。"
+        },
+        {
+          "text": "Who won the football match on Platform Six?",
+          "correct": false,
+          "feedback": "站台不会办足球赛，答非所问。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这双鞋和你的蓝外套很相配。",
+      "targetEn": "These shoes match your blue coat well.",
+      "knowledgePoint": "match sth 作及物动词直接接宾语，意为『与……相配、相称』。"
+    }
+  },
+  "dict-measure": {
+    "briefMeaning": "测量，衡量；措施，办法，举措；尺度",
+    "enToZh": {
+      "sentence": "Town councils adopted strict water-saving measures before the dry summer arrived.",
+      "referenceZh": "在干旱的夏天到来之前，镇议会采取了严格的节水措施。",
+      "keyTerms": ["措施", "举措", "办法", "节水", "严格"],
+      "knowledgePoint": "measure 作可数名词（常作复数）高频表示『措施、办法』，如 take measures / safety measures。",
+      "missHint": "water-saving measures 里的 measures 是名词『措施、办法』，不是动词『测量』。"
+    },
+    "dialogue": {
+      "speaker": "木工师傅",
+      "speakerLine": "Before I saw the walnut plank, let's check the hallway alcove once more.",
+      "intentZh": "你想提议『我们再精确测量一下宽度，免得装不进去』，应如何回应？",
+      "knowledgePoint": "measure the width / length 作动词回归本义『测量、量尺寸』。",
+      "options": [
+        {
+          "text": "Let's measure the exact width one more time.",
+          "correct": true,
+          "feedback": "稳妥实用！measure the exact width 准确表达了『再量一次精确宽度』。"
+        },
+        {
+          "text": "Let's pass three safety measures inside the hallway.",
+          "correct": false,
+          "feedback": "木工量尺寸不需要『通过安全举措』，语境错位。"
+        },
+        {
+          "text": "Just cut the plank without checking any numbers.",
+          "correct": false,
+          "feedback": "不量直接锯木板，与反复核对尺寸的想法相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们必须采取有效措施保护湿地。",
+      "targetEn": "We must take effective measures to protect wetlands.",
+      "knowledgePoint": "take measures to do sth 是写作超高频句型，意为『采取措施做某事』。"
+    }
+  },
+  "dict-nature": {
+    "briefMeaning": "大自然，自然界；天性，本性；本质，性质",
+    "enToZh": {
+      "sentence": "Because of the urgent nature of the repair, crews worked through midnight.",
+      "referenceZh": "鉴于这项抢修工作的紧迫性质，工人们通宵奋战过了午夜。",
+      "keyTerms": ["性质", "本质", "特点", "紧迫", "抢修"],
+      "knowledgePoint": "the ... nature of sth 是正式书面高频结构，意为『某事物的本质、性质、特征』，并非『大自然』。",
+      "missHint": "the urgent nature of the repair 指抢修工作的『紧迫性质』，不是『大自然』。"
+    },
+    "dialogue": {
+      "speaker": "幼儿园老师",
+      "speakerLine": "Little Mia rarely speaks up in large groups, even when she knows the answer.",
+      "intentZh": "你想温和解释『她天性比较腼腆，熟了以后就很开朗』，应如何回应？",
+      "knowledgePoint": "by nature 是地道习语，表示『天性上、生来就……』，如 shy by nature / generous by nature。",
+      "options": [
+        {
+          "text": "She is shy by nature, though very warm once comfortable.",
+          "correct": true,
+          "feedback": "温和地道！shy by nature 准确表达了『天性腼腆』。"
+        },
+        {
+          "text": "She forgot to bring wild nature into the classroom.",
+          "correct": false,
+          "feedback": "把『天性』错解成了『自然风景』。"
+        },
+        {
+          "text": "She shouts louder than everyone else in class.",
+          "correct": false,
+          "feedback": "与老师描述她平时很少在人群中发言相矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "人类生来就对未知充满好奇。",
+      "targetEn": "Humans are curious about the unknown by nature.",
+      "knowledgePoint": "by nature 放在句末或表语后，意为『天性如此、生来就』。"
+    }
+  },
+  "dict-note": {
+    "briefMeaning": "便条，笔记；留意，特别指出；纸币；音符",
+    "enToZh": {
+      "sentence": "Please note that library reading rooms close an hour earlier on Sundays.",
+      "referenceZh": "请注意，图书馆阅览室周日会提前一小时闭馆。",
+      "keyTerms": ["注意", "留意", "请留意", "阅览室", "闭馆"],
+      "knowledgePoint": "please note that ... 是公告、邮件与说明书中的极高频动词用法，意为『请注意、请留意』。",
+      "missHint": "Please note that ... 里的 note 是动词『注意、留意』，不是名词『笔记』或『便条』。"
+    },
+    "dialogue": {
+      "speaker": "声乐教练",
+      "speakerLine": "Your breathing felt steady throughout the chorus until the very last bar.",
+      "intentZh": "你想反思『我在最后一个高音符上有点气息不稳』，应如何回应？",
+      "knowledgePoint": "hit / hold a high note 中 note 指音乐中的『音符、音调』。",
+      "options": [
+        {
+          "text": "I ran short of breath on the final high note.",
+          "correct": true,
+          "feedback": "专业自然！final high note 是声乐练习中的地道说法。"
+        },
+        {
+          "text": "I dropped a crumpled ten-pound note on stage.",
+          "correct": false,
+          "feedback": "ten-pound note 指『十英镑纸币』，与声乐气息无关。"
+        },
+        {
+          "text": "I wrote a long thank-you note during the chorus.",
+          "correct": false,
+          "feedback": "合唱时不会写『感谢便条』，偏离语境。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "作者在结尾指出了这项关键变化。",
+      "targetEn": "The author noted this key change at the end.",
+      "knowledgePoint": "note sth 作动词可表『指出、提及、留意到』，学术阅读中极其常见。"
+    }
+  },
+  "dict-object": {
+    "briefMeaning": "物体；目标；宾语；反对，不赞成（object to）",
+    "enToZh": {
+      "sentence": "Local shopkeepers strongly object to turning the quiet lane into a highway.",
+      "referenceZh": "当地店主强烈反对把这条安静的小巷改建成公路。",
+      "keyTerms": ["反对", "不赞成", "店主", "小巷", "公路"],
+      "knowledgePoint": "object 作动词重音在后 /əbˈdʒekt/，固定搭配 object to (sth / doing sth) 表示『反对、不赞成』，注意 to 是介词。",
+      "missHint": "object to 在此处是动词短语『反对』，后接动名词 turning，不是名词『物体』。"
+    },
+    "dialogue": {
+      "speaker": "天文学家",
+      "speakerLine": "Did the telescope software identify that bright speck moving near Mars?",
+      "intentZh": "你想回复『还没有，它目前仍是一个不明飞行物体』，应如何回应？",
+      "knowledgePoint": "object 作名词重音在前 /ˈɒbdʒɪkt/，表示『物体、实物』。",
+      "options": [
+        {
+          "text": "Not yet; it still shows up as an unknown object.",
+          "correct": true,
+          "feedback": "准确流畅！an unknown object 清晰传达了『不明物体』。"
+        },
+        {
+          "text": "Yes, Mars strongly objects to bright telescopes.",
+          "correct": false,
+          "feedback": "火星不会『反对望远镜』，词性与语义皆错。"
+        },
+        {
+          "text": "We decided to turn off the telescope forever.",
+          "correct": false,
+          "feedback": "没有回答望远镜软件的识别结果。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "没人反对把会议改到周四。",
+      "targetEn": "Nobody objected to moving the meeting to Thursday.",
+      "knowledgePoint": "object to doing sth 中 to 为介词，后面接动名词 moving。"
+    }
+  },
+  "dict-option": {
+    "briefMeaning": "选项，选择；期权，优先购买权",
+    "enToZh": {
+      "sentence": "The publisher bought an option to turn her historical stories into a drama.",
+      "referenceZh": "这家出版方买下了将她的历史故事改编为剧集的优先购买权。",
+      "keyTerms": ["优先购买权", "选择权", "改编权", "期权", "历史故事", "出版方"],
+      "knowledgePoint": "在金融、影视与合同领域，option 常指『期权、优先购买权、改编选择权』，如 stock options / buy an option on。",
+      "missHint": "bought an option 在版权交易中指买下『优先购买权/改编选择权』，不是普通『菜单选项』。"
+    },
+    "dialogue": {
+      "speaker": "旅行顾问",
+      "speakerLine": "Flights on Sunday night are sold out, though Monday morning trains remain open.",
+      "intentZh": "你想评价『坐周一早班高铁看起来是目前最稳妥的选择』，应如何回应？",
+      "knowledgePoint": "the best / safest option 是日常高频用法，意为『最佳/最稳妥的选择』。",
+      "options": [
+        {
+          "text": "Taking the morning train sounds like our safest option.",
+          "correct": true,
+          "feedback": "自然得体！our safest option 准确表达了『我们最稳妥的选择』。"
+        },
+        {
+          "text": "Let's trade company stock options on the train platform.",
+          "correct": false,
+          "feedback": "把出行『选择』错用成了金融『股票期权』。"
+        },
+        {
+          "text": "We will simply walk two thousand kilometres tonight.",
+          "correct": false,
+          "feedback": "徒步两千公里不切实际，与选早班火车相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "保持沉默并不是一个好选择。",
+      "targetEn": "Staying silent is not a good option.",
+      "knowledgePoint": "be not a good option 表示『不是一个好选择』，简洁地道。"
+    }
+  },
+  "dict-paper": {
+    "briefMeaning": "纸张；报纸；学术论文；考试试卷",
+    "enToZh": {
+      "sentence": "Three graduate students co-authored a widely cited paper on urban tree shade.",
+      "referenceZh": "三名研究生合著了一篇关于城市树荫的高被引学术论文。",
+      "keyTerms": ["论文", "学术论文", "文章", "合著", "研究生"],
+      "knowledgePoint": "paper 作可数名词在学术与考试语境中常指『学术论文』或『试卷』，如 research paper / exam paper。",
+      "missHint": "co-authored a widely cited paper 指合著『学术论文』，不是『一张白纸』。"
+    },
+    "dialogue": {
+      "speaker": "报亭老板",
+      "speakerLine": "We still have two copies of the Sunday sports edition left behind the counter.",
+      "intentZh": "你想笑着说『请给我留一份今天的报纸』，应如何回应？",
+      "knowledgePoint": "the morning / Sunday paper 中 paper 作可数名词指『报纸』。",
+      "options": [
+        {
+          "text": "Please save one copy of today's paper for me.",
+          "correct": true,
+          "feedback": "地道自然！today's paper 是日常口语中『今天的报纸』的常见说法。"
+        },
+        {
+          "text": "Please grade my physics exam paper right now.",
+          "correct": false,
+          "feedback": "把报亭的『报纸』错用成了学校『物理试卷』。"
+        },
+        {
+          "text": "I never read printed news on Sundays.",
+          "correct": false,
+          "feedback": "与你想请老板留一份报纸的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她在顶尖期刊发表了新论文。",
+      "targetEn": "She published a new paper in a journal.",
+      "knowledgePoint": "publish a paper 表示『发表论文』，paper 作论文讲时为可数名词。"
+    }
+  },
+  "dict-parent": {
+    "briefMeaning": "父亲或母亲，家长；母公司的，控股的；母体的",
+    "enToZh": {
+      "sentence": "The Shanghai studio now operates independently from its European parent group.",
+      "referenceZh": "这家上海工作室如今独立于其欧洲母公司集团运营。",
+      "keyTerms": ["母公司", "母体", "集团", "独立", "工作室"],
+      "knowledgePoint": "parent company / parent group / parent firm 是商业英语高频搭配，其中 parent 作定语表示『母公司的、总部的』。",
+      "missHint": "parent group 在企业架构中指『母公司集团』，不是『家长群』。"
+    },
+    "dialogue": {
+      "speaker": "校车司机",
+      "speakerLine": "Every younger pupil must be signed out by an adult at the school gate.",
+      "intentZh": "你想放心回复『好的，下午放学时会有家长准时来接他』，应如何回应？",
+      "knowledgePoint": "a parent / either parent 表示『父母中的一方、家长』。",
+      "options": [
+        {
+          "text": "Understood, a parent will pick him up on time.",
+          "correct": true,
+          "feedback": "清晰自然！用 a parent 准确对应『一位家长』。"
+        },
+        {
+          "text": "Our European parent company will drive the school bus.",
+          "correct": false,
+          "feedback": "把『家长』错说成了『欧洲母公司』。"
+        },
+        {
+          "text": "He can just walk alone across the highway.",
+          "correct": false,
+          "feedback": "违反安全接送规定，与你的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这家分部需向母公司提交季报。",
+      "targetEn": "This branch reports to its parent company.",
+      "knowledgePoint": "parent company 表示『母公司』，report to 表示『向……汇报』。"
+    }
+  },
+  "dict-park": {
+    "briefMeaning": "公园，园区；停放（车辆）；暂时搁置（话题或想法）",
+    "enToZh": {
+      "sentence": "Let us park that pricing debate for now and settle the delivery timeline first.",
+      "referenceZh": "我们先暂时搁置那场定价争论，先把交付时间表定下来。",
+      "keyTerms": ["搁置", "暂缓", "放一放", "定价", "争论", "时间表"],
+      "knowledgePoint": "park an idea / debate 是职场会议中极地道的比喻动词，意为『把某个议题暂时搁置一边，稍后再议』。",
+      "missHint": "park that pricing debate 意思是『暂时搁置定价讨论』，不是『把车停在公园里』。"
+    },
+    "dialogue": {
+      "speaker": "书店店主",
+      "speakerLine": "The narrow lane outside our shop gets crowded whenever delivery vans arrive.",
+      "intentZh": "你想询问『那我可以把自行车停在院子角落里吗？』，应如何回应？",
+      "knowledgePoint": "park a car / bicycle 作动词表示『停放车辆』。",
+      "options": [
+        {
+          "text": "May I park my bicycle in the courtyard corner?",
+          "correct": true,
+          "feedback": "礼貌贴切！park my bicycle 是日常高频动词搭配。"
+        },
+        {
+          "text": "May I build a public park in your courtyard?",
+          "correct": false,
+          "feedback": "把动词『停车』错用成了名词『建公园』。"
+        },
+        {
+          "text": "I will leave my bicycle blocking the main doorway.",
+          "correct": false,
+          "feedback": "堵住大门极不礼貌，与询问停放角落的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请把车停在教学楼后方。",
+      "targetEn": "Please park your car behind the building.",
+      "knowledgePoint": "park your car 表示『停车』，作及物动词直接接宾语。"
+    }
+  },
+  "dict-plant": {
+    "briefMeaning": "植物，花草；工厂，厂站，发电厂；种植",
+    "enToZh": {
+      "sentence": "The coastal desalination plant turns seawater into fresh drinking water daily.",
+      "referenceZh": "这座沿海海水淡化厂每天都将海水转化为新鲜饮用水。",
+      "keyTerms": ["厂", "工厂", "淡化厂", "海水", "饮用水"],
+      "knowledgePoint": "plant 除『植物、种植』外，在工业与能源新闻中高频指大型『工厂、电厂、处理厂』，如 power plant / steel plant。",
+      "missHint": "desalination plant 指『海水淡化厂』，不是会产淡水的『植物』。"
+    },
+    "dialogue": {
+      "speaker": "园艺师",
+      "speakerLine": "This north-facing balcony receives barely two hours of direct sunlight.",
+      "intentZh": "你想请教『那哪些耐阴植物适合种在这里？』，应如何回应？",
+      "knowledgePoint": "shade-loving / indoor plants 中 plant 回归本义『植物』。",
+      "options": [
+        {
+          "text": "Which indoor plants grow well in low light?",
+          "correct": true,
+          "feedback": "自然实用！indoor plants 完美契合阳台园艺咨询。"
+        },
+        {
+          "text": "Should I build a coal power plant on my balcony?",
+          "correct": false,
+          "feedback": "把阳台的『绿植』说成了『燃煤发电厂』。"
+        },
+        {
+          "text": "I want to pour concrete over every flower pot.",
+          "correct": false,
+          "feedback": "与挑选适合阳台的耐阴植物背道而驰。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这座水电站为周边村镇供电。",
+      "targetEn": "This power plant supplies electricity to nearby towns.",
+      "knowledgePoint": "power plant 表示『发电厂/电站』，是能源类阅读核心词块。"
+    }
+  },
+  "dict-point": {
+    "briefMeaning": "点，地点；论点，要点；意义，目的；得分；指向",
+    "enToZh": {
+      "sentence": "She raised a sharp point about hidden shipping fees during the budget review.",
+      "referenceZh": "她在预算评审中就隐藏运费提出了一个尖锐的要点。",
+      "keyTerms": ["要点", "论点", "观点", "问题", "运费", "预算"],
+      "knowledgePoint": "raise / make a point 表示『提出一个论点/要点』，see the point of 表示『明白……的意义』。",
+      "missHint": "raised a sharp point 意为『提出一个切中要害的观点/要点』，不是『举起一个尖点』。"
+    },
+    "dialogue": {
+      "speaker": "辩论队友",
+      "speakerLine": "We already missed the registration cutoff by two full days, unfortunately.",
+      "intentZh": "你想叹气说『那现在再熬夜改报名表也没什么意义了』，应如何回应？",
+      "knowledgePoint": "there is no point in doing sth 是超高频口语句型，意为『做某事毫无意义』。",
+      "options": [
+        {
+          "text": "Then there is no point in revising the form tonight.",
+          "correct": true,
+          "feedback": "地道流畅！there is no point in doing sth 准确传达了『没意义』。"
+        },
+        {
+          "text": "Please sharpen the wooden point of your pencil.",
+          "correct": false,
+          "feedback": "聊到了『削铅笔尖』，偏离了错过报名的讨论。"
+        },
+        {
+          "text": "Our basketball team just scored another point.",
+          "correct": false,
+          "feedback": "score a point 是体育『得分』，与报名截止无关。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "现在互相指责已经毫无意义。",
+      "targetEn": "There is no point in blaming each other.",
+      "knowledgePoint": "there is no point in doing sth 意为『做某事没有意义』，in 后接动名词。"
+    }
+  },
+  "dict-power": {
+    "briefMeaning": "力量，电力；大国，强国；职权；驱动，为……提供动力",
+    "enToZh": {
+      "sentence": "Two small wind turbines now power the lighthouse throughout winter nights.",
+      "referenceZh": "两台小型风力涡轮机如今在冬夜里为灯塔提供电力。",
+      "keyTerms": ["供电", "提供电力", "驱动", "动力", "灯塔", "风力"],
+      "knowledgePoint": "power 作及物动词表示『驱动、为……提供动力/电力』，如 solar panels power the building。",
+      "missHint": "power 在主语『风力涡轮机』后作谓语动词，意为『为……供电、驱动』，不是名词『权力』。"
+    },
+    "dialogue": {
+      "speaker": "历史助教",
+      "speakerLine": "Which Mediterranean city controlled most silk and spice routes in the fifteenth century?",
+      "intentZh": "你想回答『威尼斯当时是地中海最富盛名的海洋强国之一』，应如何回应？",
+      "knowledgePoint": "a maritime / regional / world power 中 power 作可数名词指『强国、大国』。",
+      "options": [
+        {
+          "text": "Venice was a major maritime power back then.",
+          "correct": true,
+          "feedback": "专业准确！maritime power 是历史与外刊中的『海洋强国』。"
+        },
+        {
+          "text": "Venice lost its wall power plug in winter.",
+          "correct": false,
+          "feedback": "把历史『强国』错说成了现代『电源插头』。"
+        },
+        {
+          "text": "Nobody sailed across the sea before modern engines.",
+          "correct": false,
+          "feedback": "违背历史事实，也没有回答关于威尼斯的问题。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "清洁氢能正为这艘渡轮提供动力。",
+      "targetEn": "Clean hydrogen now powers this passenger ferry.",
+      "knowledgePoint": "power sth 作动词表示『为……提供动力』，简洁有力。"
+    }
+  },
+  "dict-press": {
+    "briefMeaning": "按压；催促，敦促；新闻界，报刊媒体；出版社",
+    "enToZh": {
+      "sentence": "Reporters began to press the spokesperson for clear figures on the bridge budget.",
+      "referenceZh": "记者们开始追问并敦促发言人公布桥梁预算的明确数字。",
+      "keyTerms": ["追问", "敦促", "催促", "逼问", "发言人", "预算"],
+      "knowledgePoint": "press sb for sth / press sb to do sth 是新闻英语高频动词用法，意为『再三催促、紧逼追问』。",
+      "missHint": "press the spokesperson for ... 意思是『向发言人追问、催促』，不是用手『按压』。"
+    },
+    "dialogue": {
+      "speaker": "公关经理",
+      "speakerLine": "Our clean-energy prototype won the national design medal ten minutes ago.",
+      "intentZh": "你想建议『那我们下午尽快发一份新闻通稿给媒体界』，应如何回应？",
+      "knowledgePoint": "the press / press release 中 press 作名词指『新闻界、报刊媒体』。",
+      "options": [
+        {
+          "text": "Let's send a short note to the press today.",
+          "correct": true,
+          "feedback": "敏锐地道！the press 准确指代『新闻界、媒体记者』。"
+        },
+        {
+          "text": "Let's press the medal flat with a heavy iron.",
+          "correct": false,
+          "feedback": "把『新闻界』错用成了动词『用熨斗压平』。"
+        },
+        {
+          "text": "We should hide the award so nobody hears about it.",
+          "correct": false,
+          "feedback": "与及时向媒体发布获奖消息的想法相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这家大学出版社推出了新词典。",
+      "targetEn": "The university press published a new dictionary.",
+      "knowledgePoint": "university press 表示『大学出版社』，press 表出版社时可数。"
+    }
+  },
+  "dict-project": {
+    "briefMeaning": "项目，工程；预测，推算；投射，放映",
+    "enToZh": {
+      "sentence": "Energy analysts project a sharp rise in battery recycling over the next decade.",
+      "referenceZh": "能源分析师预测，未来十年电池回收量将大幅增长。",
+      "keyTerms": ["预测", "预计", "推算", "电池", "增长"],
+      "knowledgePoint": "project 作动词重音在后 /prəˈdʒekt/，在财经与科研语境中高频意为『预测、推算（趋势或数值）』；作名词重音在前 /ˈprɒdʒekt/，指『项目』。",
+      "missHint": "analysts project 里的 project 是动词（读 /prəˈdʒekt/），意为『预测、预计』，不是名词『项目』。"
+    },
+    "dialogue": {
+      "speaker": "影展技师",
+      "speakerLine": "The indoor auditorium is under renovation, so tonight's documentary moves outdoors.",
+      "intentZh": "你想好奇地问『你们打算把画面投射到庭院的白墙上吗？』，应如何回应？",
+      "knowledgePoint": "project an image / film onto ... 作动词意为『将影像投射、放映到……上』。",
+      "options": [
+        {
+          "text": "Will you project the film onto the courtyard wall?",
+          "correct": true,
+          "feedback": "精准自然！project ... onto ... 是『将画面投射到某平面』的标准表达。"
+        },
+        {
+          "text": "Is the courtyard wall an unfinished homework project?",
+          "correct": false,
+          "feedback": "把动词『投影』错用成了名词『作业项目』。"
+        },
+        {
+          "text": "Nobody wants to watch films under summer stars.",
+          "correct": false,
+          "feedback": "没有回应露天放映方式的安排。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这份报告预计今年客流将增长。",
+      "targetEn": "The report projects stronger passenger growth this year.",
+      "knowledgePoint": "project growth 表示『预测增长』，财经与工作汇报高频动词。"
+    }
+  },
+  "dict-record": {
+    "briefMeaning": "最高纪录；黑胶唱片；履历，过往业绩；记录，录制",
+    "enToZh": {
+      "sentence": "This ferry company has maintained a clean safety record for thirty years.",
+      "referenceZh": "这家渡轮公司三十年来一直保持着无事故的安全履历。",
+      "keyTerms": ["履历", "记录", "纪录", "安全", "保持", "三十年"],
+      "knowledgePoint": "a safety / track record 中 record（读 /ˈrekɔːd/）指个人或机构的『过往业绩、履历表现』。",
+      "missHint": "a clean safety record 意为『零事故的优良安全履历』，不是『黑胶唱片』。"
+    },
+    "dialogue": {
+      "speaker": "海洋学者",
+      "speakerLine": "How do these floating buoys monitor coastal warming during winter storms?",
+      "intentZh": "你想解释『传感器会每十分钟自动记录一次水温变化』，应如何回应？",
+      "knowledgePoint": "record 作动词重音在后 /rɪˈkɔːd/，表示『记录（数据）、录制（声音或影像）』。",
+      "options": [
+        {
+          "text": "Their sensors record water temperature every ten minutes.",
+          "correct": true,
+          "feedback": "清晰专业！record data / temperature 是科研描述的核心动词。"
+        },
+        {
+          "text": "The buoys spin old jazz records in winter storms.",
+          "correct": false,
+          "feedback": "把动词『记录数据』说成了名词『播放爵士唱片』。"
+        },
+        {
+          "text": "Nobody cares about ocean temperature in winter.",
+          "correct": false,
+          "feedback": "答非所问，没有说明监测原理。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "她在跳远比赛中打破了校纪录。",
+      "targetEn": "She broke the school record in long jump.",
+      "knowledgePoint": "break the record 表示『打破纪录』，set a record 表示『创下纪录』。"
+    }
+  },
+  "dict-reserve": {
+    "briefMeaning": "预订，预约；保留；自然保护区；储备量",
+    "enToZh": {
+      "sentence": "Migratory swans rest every November inside the protected marshland reserve.",
+      "referenceZh": "每年十一月，迁徙的天鹅都会在这片受保护的沼泽保护区栖息。",
+      "keyTerms": ["保护区", "自然保护区", "沼泽", "天鹅", "栖息"],
+      "knowledgePoint": "a nature / wildlife / wetland reserve 中 reserve 作名词指『自然保护区』，也可指能源或资金『储备』。",
+      "missHint": "marshland reserve 是名词『沼泽自然保护区』，不是动词『预订座位』。"
+    },
+    "dialogue": {
+      "speaker": "图书管理员",
+      "speakerLine": "All three copies of that biography are currently checked out by other readers.",
+      "intentZh": "你想礼貌请求『那能帮我预约一本，归还后通知我吗？』，应如何回应？",
+      "knowledgePoint": "reserve a book / table / seat 作动词表示『预订、预约、预留』。",
+      "options": [
+        {
+          "text": "Could you reserve a copy for me when one returns?",
+          "correct": true,
+          "feedback": "礼貌地道！reserve a copy 是图书馆借阅场景的高频说法。"
+        },
+        {
+          "text": "Could you move the biography to a wildlife reserve?",
+          "correct": false,
+          "feedback": "把动词『预约图书』错用成了『野生动物保护区』。"
+        },
+        {
+          "text": "I will never borrow books from this library again.",
+          "correct": false,
+          "feedback": "情绪过激，与请求预约借书的本意不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们提前预订了靠窗的餐桌。",
+      "targetEn": "We reserved a window table in advance.",
+      "knowledgePoint": "reserve a table 表示『预订餐桌』，比 book 略显正式。"
+    }
+  },
+  "dict-right": {
+    "briefMeaning": "正确的，右边的；权利，正当权益；立刻，正好",
+    "enToZh": {
+      "sentence": "Tenants have the legal right to receive advance notice before rent increases.",
+      "referenceZh": "租户享有在涨租前收到提前通知的合法权利。",
+      "keyTerms": ["权利", "合法权利", "权益", "租户", "通知"],
+      "knowledgePoint": "have the right to do sth 中 right 作可数名词表示『权利、正当权益』，如 human rights / voting rights。",
+      "missHint": "the legal right 里的 right 是名词『合法权利』，不是『正确的』或『右边』。"
+    },
+    "dialogue": {
+      "speaker": "值班站长",
+      "speakerLine": "Where did you leave the lost blue umbrella that the passenger reported?",
+      "intentZh": "你想说明『它就放在检票口正后方的失物柜里』，应如何回应？",
+      "knowledgePoint": "right behind / right now 中 right 作副词表示『正好、就在、立刻』，用于加强位置或时间的精确感。",
+      "options": [
+        {
+          "text": "It is stored right behind the ticket gate.",
+          "correct": true,
+          "feedback": "地道自然！right behind 表示『就在……正后方』，口语极为常见。"
+        },
+        {
+          "text": "The blue umbrella demanded its legal voting rights.",
+          "correct": false,
+          "feedback": "雨伞不会主张『投票权』，词义错位。"
+        },
+        {
+          "text": "I threw every lost umbrella into the river.",
+          "correct": false,
+          "feedback": "明显不合工作职责与语境。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "每个孩子都有接受教育的权利。",
+      "targetEn": "Every child has the right to education.",
+      "knowledgePoint": "have the right to sth 表示『享有……的权利』。"
+    }
+  },
+  "dict-row": {
+    "briefMeaning": "一排，一列；划（船）；争吵，激烈口角",
+    "enToZh": {
+      "sentence": "The two neighbours had a loud row over overhanging branches yesterday afternoon.",
+      "referenceZh": "昨天下午，两家邻居因为探出墙头的树枝大吵了一架。",
+      "keyTerms": ["吵架", "争吵", "口角", "邻居", "树枝"],
+      "knowledgePoint": "row 读 /raʊ/ 时作名词表示『激烈争吵、口角』，如 have a row over sth；读 /rəʊ/ 时则指『一排』或动词『划船』。",
+      "missHint": "had a loud row 里的 row 读 /raʊ/，意思是『大吵一架、争执』，不是『一排』或『划船』。"
+    },
+    "dialogue": {
+      "speaker": "船坞管理员",
+      "speakerLine": "The lake breeze is gentle today, and all wooden boats are freshly checked.",
+      "intentZh": "你想兴致勃勃地说『那我们租条小船划到湖心岛吧』，应如何回应？",
+      "knowledgePoint": "row across / row out to ... 中 row 读 /rəʊ/ 作动词，意为『划船』。",
+      "options": [
+        {
+          "text": "Let's rent a boat and row to the island.",
+          "correct": true,
+          "feedback": "自然生动！row to the island 准确用上了动词『划船』。"
+        },
+        {
+          "text": "Let's start a bitter row beside the ticket desk.",
+          "correct": false,
+          "feedback": "把『划船』误用成了『大吵一架』。"
+        },
+        {
+          "text": "Please arrange the oars in the back theatre row.",
+          "correct": false,
+          "feedback": "把湖边划船混成了『剧场后排座位』。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们坐在礼堂最前排听讲座。",
+      "targetEn": "We sat in the front row for the lecture.",
+      "knowledgePoint": "in the front row 表示『在前排』，此时 row 读 /rəʊ/。"
+    }
+  },
+  "dict-run": {
+    "briefMeaning": "奔跑；经营，管理；持续，延续；运行",
+    "enToZh": {
+      "sentence": "Her grandparents have run a neighbourhood bakery on Elm Street since nineteen ninety.",
+      "referenceZh": "自一九九零年以来，她的祖父母一直在榆树街经营一家社区面包店。",
+      "keyTerms": ["经营", "管理", "开办", "面包店", "社区"],
+      "knowledgePoint": "run a shop / hotel / business 是极高频及物动词用法，意为『经营、管理、运营』，过去分词仍为 run。",
+      "missHint": "have run a neighbourhood bakery 意为『经营一家社区面包店』，不是『围着面包店跑步』。"
+    },
+    "dialogue": {
+      "speaker": "策展助手",
+      "speakerLine": "Several visitors asked whether they still have time to see the ink paintings.",
+      "intentZh": "你想答复『没问题，这场画展将一直持续到下月底』，应如何回应？",
+      "knowledgePoint": "run until / run through + 时间 表示展览、演出或活动『持续进行到某时』。",
+      "options": [
+        {
+          "text": "Yes, the exhibition will run until late next month.",
+          "correct": true,
+          "feedback": "地道流畅！run until ... 是活动展期说明的标准动词用法。"
+        },
+        {
+          "text": "Yes, the ink paintings will run fast down the street.",
+          "correct": false,
+          "feedback": "画作不会『沿街奔跑』，词义搭配失当。"
+        },
+        {
+          "text": "No, the gallery closed ten years ago.",
+          "correct": false,
+          "feedback": "与画展持续开放的现状矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他独自经营着一家安静的旧书店。",
+      "targetEn": "He runs a quiet secondhand bookshop alone.",
+      "knowledgePoint": "run a bookshop 表示『经营书店』，日常与阅读中出现频率极高。"
+    }
+  },
+  "dict-scale": {
+    "briefMeaning": "规模，范围；比例尺；天平，秤；鱼鳞；攀登",
+    "enToZh": {
+      "sentence": "Few coastal cities had prepared for a storm of such an unexpected scale.",
+      "referenceZh": "很少有沿海城市为如此出乎意料规模的风暴做好了准备。",
+      "keyTerms": ["规模", "程度", "范围", "风暴", "沿海城市"],
+      "knowledgePoint": "on a large scale / of such a scale 中 scale 表示『规模、程度、级别』，是新闻与议论文核心名词。",
+      "missHint": "of such an unexpected scale 指风暴『规模』空前，不是『秤』或『鱼鳞』。"
+    },
+    "dialogue": {
+      "speaker": "烘焙老师",
+      "speakerLine": "Bread dough turns dense quickly if you just guess the flour amount by eye.",
+      "intentZh": "你想点头说『明白，我用电子厨房秤精准称一下面粉』，应如何回应？",
+      "knowledgePoint": "a kitchen scale / bathroom scale 中 scale 指用来称重的『秤、天平』。",
+      "options": [
+        {
+          "text": "Got it, I will weigh the flour on the kitchen scale.",
+          "correct": true,
+          "feedback": "准确实用！kitchen scale 即『厨房秤』。"
+        },
+        {
+          "text": "Got it, I will scale the tall bakery roof now.",
+          "correct": false,
+          "feedback": "scale 作动词指『攀登陡壁』，烘焙不需要爬屋顶。"
+        },
+        {
+          "text": "I prefer adding random handfuls without measuring.",
+          "correct": false,
+          "feedback": "与精准称重的领会正好相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这项环保计划正在全国大规模推行。",
+      "targetEn": "This green plan runs on a national scale.",
+      "knowledgePoint": "on a national / global scale 表示『在全国/全球范围内大规模地』。"
+    }
+  },
+  "dict-screen": {
+    "briefMeaning": "屏幕，银幕；屏风；筛选，初审；筛查（疾病）",
+    "enToZh": {
+      "sentence": "Mobile health vans visit mountain villages each spring to screen elders for eye trouble.",
+      "referenceZh": "流动医疗车每年春天都会探访山村，为老人筛查眼部问题。",
+      "keyTerms": ["筛查", "检查", "筛选", "老人", "眼部", "医疗车"],
+      "knowledgePoint": "screen sb for sth 在医疗、安检与招聘语境中作动词表示『筛查（疾病）、筛选（候选人）、安检扫描』。",
+      "missHint": "screen elders for eye trouble 里的 screen 是动词『筛查』，不是名词『电子屏幕』。"
+    },
+    "dialogue": {
+      "speaker": "招聘专员",
+      "speakerLine": "We received over four hundred resumes for just two design internships this week.",
+      "intentZh": "你想建议『我们先按作品集做一轮初筛，再安排面试』，应如何回应？",
+      "knowledgePoint": "screen applicants / resumes 作动词意为『初筛、筛选应聘者或简历』。",
+      "options": [
+        {
+          "text": "Let's screen the resumes by portfolio before interviewing.",
+          "correct": true,
+          "feedback": "专业干练！screen resumes 是职场招聘的高频表达。"
+        },
+        {
+          "text": "Let's wipe all four hundred laptop screens first.",
+          "correct": false,
+          "feedback": "把『筛选简历』错说成了『擦电脑屏幕』。"
+        },
+        {
+          "text": "Let's invite all four hundred people at the same minute.",
+          "correct": false,
+          "feedback": "同时面试四百人不合实际，与分轮筛选相悖。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "机场人员仔细安检筛查了每件行李。",
+      "targetEn": "Staff carefully screened every bag at security.",
+      "knowledgePoint": "screen bags / luggage 表示『对行李进行安检筛查』。"
+    }
+  },
+  "dict-sentence": {
+    "briefMeaning": "句子，语句；判决，刑期；宣判",
+    "enToZh": {
+      "sentence": "The judge handed down a lenient sentence after the driver showed genuine remorse.",
+      "referenceZh": "见司机表现出真诚悔意，法官作出了从轻判决。",
+      "keyTerms": ["判决", "判刑", "刑期", "法官", "从轻"],
+      "knowledgePoint": "sentence 在司法新闻中作名词指『判决、刑期』，如 serve a sentence（服刑）；作动词指『宣判』，如 be sentenced to。",
+      "missHint": "handed down a lenient sentence 指法官『下达从轻判决』，不是语文里的『句子』。"
+    },
+    "dialogue": {
+      "speaker": "写作助教",
+      "speakerLine": "Your opening paragraph packs four different ideas into seventy unbroken words.",
+      "intentZh": "你想虚心接受『谢谢提醒，我把它拆成几个更简短的句子』，应如何回应？",
+      "knowledgePoint": "shorter sentences / opening sentence 回归最熟悉的语文义『句子』。",
+      "options": [
+        {
+          "text": "Thanks, I will split it into shorter sentences.",
+          "correct": true,
+          "feedback": "清晰地道！split it into shorter sentences 是改稿润色的自然表达。"
+        },
+        {
+          "text": "Thanks, I will appeal the judge's prison sentence.",
+          "correct": false,
+          "feedback": "把作文『长难句』说成了『上诉监禁判决』。"
+        },
+        {
+          "text": "I plan to merge the whole essay into one line.",
+          "correct": false,
+          "feedback": "把整篇合成一句与改短句的建议相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "法官判处他两年社区服务。",
+      "targetEn": "The judge sentenced him to community service.",
+      "knowledgePoint": "sentence sb to sth 表示『判处某人……刑罚』，固定搭配介词 to。"
+    }
+  },
+  "dict-spot": {
+    "briefMeaning": "斑点，污渍；地点，现场；一眼认出，察觉",
+    "enToZh": {
+      "sentence": "Thanks to her sharp eyes, we managed to spot the printing error before press time.",
+      "referenceZh": "多亏她眼尖，我们才赶在付印前发现了这处印刷错误。",
+      "keyTerms": ["发现", "察觉", "看出", "印刷", "错误"],
+      "knowledgePoint": "spot 作动词非常高频，意为『一眼发现、察觉、认出（细节、漏洞或人群中的某人）』。",
+      "missHint": "spot the printing error 中的 spot 是动词『发现、察觉』，不是名词『污点』。"
+    },
+    "dialogue": {
+      "speaker": "摄影搭档",
+      "speakerLine": "Where should we set up our tripod to capture sunrise over the harbour?",
+      "intentZh": "你想推荐『灯塔北侧那块石阶就是绝佳拍摄点』，应如何回应？",
+      "knowledgePoint": "a quiet / scenic / ideal spot 中 spot 作名词指具体的『地点、位置、好去处』。",
+      "options": [
+        {
+          "text": "The stone steps north of the lighthouse are an ideal spot.",
+          "correct": true,
+          "feedback": "地道生动！an ideal spot 是推荐地点时的极佳表达。"
+        },
+        {
+          "text": "There is a coffee spot on your white shirt sleeve.",
+          "correct": false,
+          "feedback": "coffee spot 指『咖啡污渍』，没有推荐日出机位。"
+        },
+        {
+          "text": "Let's stay indoors with all the curtains closed.",
+          "correct": false,
+          "feedback": "与寻找海港日出拍摄点相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我在人群中一眼认出了她。",
+      "targetEn": "I spotted her immediately in the crowd.",
+      "knowledgePoint": "spot sb in the crowd 表示『在人群中一眼认出某人』，过去式双写 t 为 spotted。"
+    }
+  },
+  "dict-state": {
+    "briefMeaning": "国家，州；状态，状况；正式陈述，阐明",
+    "enToZh": {
+      "sentence": "Witnesses were asked to state clearly what they saw near the south gate.",
+      "referenceZh": "目击者被要求清楚陈述他们在南门附近看到的情况。",
+      "keyTerms": ["陈述", "说明", "阐明", "清楚", "目击者"],
+      "knowledgePoint": "state 作动词表示正式、明确地『陈述、说明、声明』，如 state your name / state the reasons clearly。",
+      "missHint": "asked to state clearly 里的 state 是动词『陈述、说明』，不是名词『国家』或『状态』。"
+    },
+    "dialogue": {
+      "speaker": "古籍修复师",
+      "speakerLine": "We just unpacked the nineteenth-century maps donated from the old library.",
+      "intentZh": "你想关心询问『纸张目前的保存状态怎么样？』，应如何回应？",
+      "knowledgePoint": "in a good / fragile state 中 state 作名词表示物体或人所处的『状态、状况』。",
+      "options": [
+        {
+          "text": "What state is the paper in right now?",
+          "correct": true,
+          "feedback": "精准自然！What state is ... in? 是询问保存状况的常用句型。"
+        },
+        {
+          "text": "Which coastal state printed these old paper maps?",
+          "correct": false,
+          "feedback": "问成了『哪个州印刷的』，没有问到纸张保存状况。"
+        },
+        {
+          "text": "Let's fold the fragile maps into tiny paper boats.",
+          "correct": false,
+          "feedback": "折叠古地图会造成损毁，违背修复师常识。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请在表格上写明你的来访目的。",
+      "targetEn": "Please state your purpose on the form.",
+      "knowledgePoint": "state one's purpose 表示『阐明/写明目的』，常见于各类正式表单。"
+    }
+  },
+  "dict-stock": {
+    "briefMeaning": "股票，股份；库存，现货；备有，进货；高汤",
+    "enToZh": {
+      "sentence": "That wool winter coat is temporarily out of stock in all smaller sizes.",
+      "referenceZh": "那款羊毛冬大衣的所有小尺码目前暂时缺货。",
+      "keyTerms": ["缺货", "库存", "现货", "大衣", "尺码"],
+      "knowledgePoint": "in stock（有现货）与 out of stock（缺货、售罄）是购物与供应链最高频的固定短语。",
+      "missHint": "out of stock 意为『暂无库存、缺货』，与金融市场里的『股票』无关。"
+    },
+    "dialogue": {
+      "speaker": "书店顾客",
+      "speakerLine": "I have been hunting everywhere for regional history books about this valley.",
+      "intentZh": "你想热情告诉对方『我们书店二楼常年备有这类地方史书籍』，应如何回应？",
+      "knowledgePoint": "stock sth 作动词表示商店『备有、常备、经销某商品』。",
+      "options": [
+        {
+          "text": "We stock a wide range of local history books upstairs.",
+          "correct": true,
+          "feedback": "地道专业！stock 作及物动词表示『店里备有现货』。"
+        },
+        {
+          "text": "Our bookstore stocks climbed ten percent on Wall Street.",
+          "correct": false,
+          "feedback": "聊到了『华尔街股价上涨』，没有回答店里有没有书。"
+        },
+        {
+          "text": "We refuse to sell any books about local history.",
+          "correct": false,
+          "feedback": "与店里备有地方史书籍的实际情况相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这款笔记本电脑目前仍有现货。",
+      "targetEn": "This laptop model is still in stock.",
+      "knowledgePoint": "be in stock 表示『有现货、有库存』，反义词组为 out of stock。"
+    }
+  },
+  "dict-strike": {
+    "briefMeaning": "击打，袭击；罢工；给……以某种印象，使突然想到",
+    "enToZh": {
+      "sentence": "Her quiet confidence struck every interviewer as rare for a recent graduate.",
+      "referenceZh": "她沉静的自信让每位面试官都觉得在应届生中十分难得。",
+      "keyTerms": ["觉得", "印象", "打动", "面试官", "自信", "难得"],
+      "knowledgePoint": "strike sb as + 形容词/名词（过去式 struck）是地道熟词生义，表示『给某人留下……的印象、让某人觉得……』。",
+      "missHint": "struck every interviewer as ... 意为『让每位面试官觉得……』，不是『打了面试官』。"
+    },
+    "dialogue": {
+      "speaker": "旅行同伴",
+      "speakerLine": "Why is the departure board showing cancellations for half the morning trains?",
+      "intentZh": "你想解释『铁路调度员今天早上宣布举行一天罢工』，应如何回应？",
+      "knowledgePoint": "go on strike / be on strike 中 strike 作名词指『罢工』。",
+      "options": [
+        {
+          "text": "Rail workers went on strike early this morning.",
+          "correct": true,
+          "feedback": "准确自然！go on strike 是『举行罢工』的标准短语。"
+        },
+        {
+          "text": "Lightning struck every passenger's train ticket today.",
+          "correct": false,
+          "feedback": "说成了『闪电劈中车票』，偏离交通罢工原因。"
+        },
+        {
+          "text": "All morning trains arrived twenty minutes ahead of time.",
+          "correct": false,
+          "feedback": "与显示屏大片车次取消的事实矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "他突然想到了一个绝妙的主意。",
+      "targetEn": "A brilliant idea suddenly struck him.",
+      "knowledgePoint": "an idea strikes sb（过去式 struck）表示『某人突然灵光一闪想到某个主意』。"
+    }
+  },
+  "dict-subject": {
+    "briefMeaning": "学科，主题；实验对象，受试者；使经受（subject ... to）",
+    "enToZh": {
+      "sentence": "Engineers subject every bridge cable to harsh salt spray before final approval.",
+      "referenceZh": "在最终验收前，工程师会让每根桥梁钢缆经受严酷的盐雾测试。",
+      "keyTerms": ["经受", "承受", "遭受", "测试", "钢缆", "盐雾"],
+      "knowledgePoint": "subject sb / sth to sth 作动词重音在后 /səbˈdʒekt/，意为『使经受、使遭受（考验、测试或压力）』。",
+      "missHint": "subject ... to ... 在此是动词短语『使经受、使接受』，不是学校的『学科』。"
+    },
+    "dialogue": {
+      "speaker": "临床研究员",
+      "speakerLine": "Have enough volunteers signed up for next month's sleep rhythm trial?",
+      "intentZh": "你想汇报『已经有六十名健康受试者完成了初筛』，应如何回应？",
+      "knowledgePoint": "test / study subjects 在医学与心理学实验中专指『受试者、实验对象』。",
+      "options": [
+        {
+          "text": "Yes, sixty healthy subjects have passed initial checks.",
+          "correct": true,
+          "feedback": "专业地道！healthy subjects 是临床试验报告中的标准术语。"
+        },
+        {
+          "text": "Yes, sixty school subjects were cancelled next month.",
+          "correct": false,
+          "feedback": "把『受试者』误用成了『学校课程科目』。"
+        },
+        {
+          "text": "Nobody volunteered to sleep for the whole month.",
+          "correct": false,
+          "feedback": "与已有六十名受试者通过初筛的情况相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "新材料必须经受高温考验。",
+      "targetEn": "New materials are subjected to high heat.",
+      "knowledgePoint": "be subjected to ... 表示『经受、承受（考验或极端条件）』。"
+    }
+  },
+  "dict-table": {
+    "briefMeaning": "桌子，餐桌；表格，数据表；提交或搁置（议案）",
+    "enToZh": {
+      "sentence": "The committee voted to table the parking fee proposal until autumn hearings.",
+      "referenceZh": "委员会投票决定将停车费提案搁置到秋季听证会再议。",
+      "keyTerms": ["搁置", "暂缓", "推迟", "提案", "委员会"],
+      "knowledgePoint": "table a proposal / motion 在美式议事英语中常表示『暂时搁置议案』，在英式议会中则常指『正式提交讨论』，需结合语境判断。",
+      "missHint": "table the proposal until autumn 是动词用法，意为『把提案搁置到秋季再议』，不是名词『桌子』。"
+    },
+    "dialogue": {
+      "speaker": "期刊审稿人",
+      "speakerLine": "Your rainfall measurements across six provinces are hard to compare in plain text.",
+      "intentZh": "你想回应『好建议，我把六省数据整理进一张清晰的对比表格』，应如何回应？",
+      "knowledgePoint": "a summary / comparison table 中 table 指论文与报告里的『表格、数据表』。",
+      "options": [
+        {
+          "text": "Good idea, I will summarize them in a clear table.",
+          "correct": true,
+          "feedback": "专业得体！in a clear table 准确对应学术排版中的『清晰表格』。"
+        },
+        {
+          "text": "Good idea, I will buy a larger wooden dining table.",
+          "correct": false,
+          "feedback": "把数据『表格』错说成了『木餐桌』。"
+        },
+        {
+          "text": "Readers should just guess the rainfall numbers instead.",
+          "correct": false,
+          "feedback": "不尊重审稿建议，与整理数据的态度相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "请在第二张表格中查看年度数据。",
+      "targetEn": "Please check the annual data in table two.",
+      "knowledgePoint": "in table two 表示『在第二张表格中』，报告和论文阅读极常用。"
+    }
+  },
+  "dict-tear": {
+    "briefMeaning": "眼泪，泪水；撕破，撕裂；扯下",
+    "enToZh": {
+      "sentence": "Builders will tear down the unsafe brick warehouse before winter storms arrive.",
+      "referenceZh": "建筑工人将在冬季风暴来临前拆除这座危旧砖砌仓库。",
+      "keyTerms": ["拆除", "拆毁", "推倒", "仓库", "危旧"],
+      "knowledgePoint": "tear 读 /teə/ 作动词表示『撕裂』，搭配 tear down 时表示『拆除、拆毁（建筑）』；读 /tɪə/ 作名词才表示『眼泪』。",
+      "missHint": "tear down（读 /teə/）是动词短语『拆除、拆毁』，与名词『眼泪』（/tɪə/）读音和词义都不同。"
+    },
+    "dialogue": {
+      "speaker": "剧场同伴",
+      "speakerLine": "That quiet farewell scene at the train station really caught me off guard.",
+      "intentZh": "你想轻声说『我也是，看到最后忍不住掉了一滴眼泪』，应如何回应？",
+      "knowledgePoint": "shed a tear / wipe away a tear 中 tear 读 /tɪə/，为名词『眼泪』。",
+      "options": [
+        {
+          "text": "Same here, I wiped away a quiet tear at the end.",
+          "correct": true,
+          "feedback": "细腻自然！wipe away a tear 准确传达了『拭去眼泪』。"
+        },
+        {
+          "text": "Same here, I tore the theatre screen into strips.",
+          "correct": false,
+          "feedback": "把流『眼泪』说成了『撕碎银幕』，语义惊悚。"
+        },
+        {
+          "text": "I fell asleep before the curtains even opened.",
+          "correct": false,
+          "feedback": "与同样被离别戏感动的情绪不符。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "小心别把这页旧地图撕破了。",
+      "targetEn": "Be careful not to tear this old map.",
+      "knowledgePoint": "tear sth（读 /teə/）表示『撕破某物』，过去式为 tore，过去分词为 torn。"
+    }
+  },
+  "dict-term": {
+    "briefMeaning": "学期，任期；专业术语；合同条款（terms）；关系",
+    "enToZh": {
+      "sentence": "Please read the rental terms carefully before signing the apartment agreement.",
+      "referenceZh": "在签署公寓协议之前，请仔细阅读租赁条款。",
+      "keyTerms": ["条款", "条件", "协议", "租赁", "阅读"],
+      "knowledgePoint": "terms（常用复数）在合同与商业语境中表示『条款、条件』，如 rental terms / terms of service。",
+      "missHint": "rental terms 指『租赁合同条款』，不是学校的『学期』或『学术术语』。"
+    },
+    "dialogue": {
+      "speaker": "科普编辑",
+      "speakerLine": "General readers might get lost in the second paragraph of your genetics draft.",
+      "intentZh": "你想回复『明白，我把生僻的医学术语换成更通俗的说法』，应如何回应？",
+      "knowledgePoint": "technical / medical terms 中 term 指某领域的『专有名词、术语』。",
+      "options": [
+        {
+          "text": "Understood, I will simplify those medical terms.",
+          "correct": true,
+          "feedback": "专业贴切！medical terms 是指『医学术语』的标准表达。"
+        },
+        {
+          "text": "Understood, I will shorten the spring school term.",
+          "correct": false,
+          "feedback": "把『医学术语』错用成了『春季学期』。"
+        },
+        {
+          "text": "I plan to add even harder Latin words instead.",
+          "correct": false,
+          "feedback": "与面向大众读者简化表达的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "我们和隔壁邻居相处得非常融洽。",
+      "targetEn": "We are on good terms with our neighbours.",
+      "knowledgePoint": "be on good terms with sb 是高频习语，意为『与某人关系融洽』。"
+    }
+  },
+  "dict-train": {
+    "briefMeaning": "火车，列车；一连串；训练，培训，培养",
+    "enToZh": {
+      "sentence": "Local clinics train community nurses to spot early signs of heatstroke.",
+      "referenceZh": "当地诊所培训社区护士识别中暑的早期迹象。",
+      "keyTerms": ["培训", "训练", "培养", "护士", "中暑", "识别"],
+      "knowledgePoint": "train sb to do sth 作动词表示『培训、训练某人做某事』，是职场与医疗文本极高频词。",
+      "missHint": "clinics train nurses 里的 train 是动词『培训、训练』，不是名词『火车』。"
+    },
+    "dialogue": {
+      "speaker": "面试官",
+      "speakerLine": "Sorry for the sudden phone ring right in the middle of your explanation.",
+      "intentZh": "你想微笑化解『没关系，我刚好接着刚才的思路说下去』，应如何回应？",
+      "knowledgePoint": "train of thought 是极地道的名词引申搭配，意为『一连串思绪、思路』。",
+      "options": [
+        {
+          "text": "No problem, let me pick up my train of thought.",
+          "correct": true,
+          "feedback": "从容地道！train of thought 是口语与书面语中『思路』的经典表达。"
+        },
+        {
+          "text": "No problem, my express train stops inside this room.",
+          "correct": false,
+          "feedback": "把『思路』错说成了『特快列车开进房间』。"
+        },
+        {
+          "text": "I refuse to continue speaking after that ring.",
+          "correct": false,
+          "feedback": "语气生硬，与微笑化解尴尬的意图相反。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这支救援队每天都在刻苦训练。",
+      "targetEn": "This rescue team trains hard every day.",
+      "knowledgePoint": "train hard 表示『刻苦训练』，train 可作不及物动词表『接受训练』。"
+    }
+  },
+  "dict-wind": {
+    "briefMeaning": "风，气流；蜿蜒前行；缠绕，给……上发条",
+    "enToZh": {
+      "sentence": "A quiet gravel road winds through terraced tea hills toward the mountain pass.",
+      "referenceZh": "一条宁静的碎石路蜿蜒穿过梯田茶山，通向山口。",
+      "keyTerms": ["蜿蜒", "盘旋", "曲折", "碎石路", "茶山", "山口"],
+      "knowledgePoint": "wind 读 /waɪnd/ 作动词表示『蜿蜒前行、缠绕、给钟表上发条』，过去式为 wound；读 /wɪnd/ 作名词才是『风』。",
+      "missHint": "road winds through ... 里的 wind 读 /waɪnd/，作动词意为『蜿蜒穿过』，不是名词『风』。"
+    },
+    "dialogue": {
+      "speaker": "钟表匠",
+      "speakerLine": "This vintage pocket watch needs no battery at all to keep accurate time.",
+      "intentZh": "你想好奇确认『所以只要每天早上给它上一次发条就行了吗？』，应如何回应？",
+      "knowledgePoint": "wind a watch / clock（读 /waɪnd/）表示『给手表或时钟上发条』。",
+      "options": [
+        {
+          "text": "So I just need to wind it every morning?",
+          "correct": true,
+          "feedback": "准确地道！wind a watch 是机械表语境的经典动词用法。"
+        },
+        {
+          "text": "So I should blow strong sea wind onto it?",
+          "correct": false,
+          "feedback": "把动词『上发条』误当成了名词『吹海风』。"
+        },
+        {
+          "text": "Then I will replace its heavy battery tonight.",
+          "correct": false,
+          "feedback": "钟表匠刚说过它完全不需要电池，与前提矛盾。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "那条清澈的小溪蜿蜒流过山谷。",
+      "targetEn": "The clear stream winds through the valley.",
+      "knowledgePoint": "wind through ...（读 /waɪnd/）表示河流或道路『蜿蜒穿过……』。"
+    }
+  },
+  "dict-yield": {
+    "briefMeaning": "屈服，让步；出产，产生（成果）；收益，收益率；礼让",
+    "enToZh": {
+      "sentence": "Three seasons of patient crossbreeding finally yielded a drought-resistant grain.",
+      "referenceZh": "历经三季耐心的杂交育种，终于培育出一种耐旱谷物。",
+      "keyTerms": ["产出", "培育出", "产生", "结出", "谷物", "耐旱"],
+      "knowledgePoint": "yield 作及物动词高频表示『出产（作物）、产生（研究结果或收益）』，如 yield results / yield data。",
+      "missHint": "yielded a drought-resistant grain 意为『产出/培育出耐旱谷物』，不是『向谷物屈服』。"
+    },
+    "dialogue": {
+      "speaker": "驾校教练",
+      "speakerLine": "Watch that triangular sign as we approach the busy roundabout ahead.",
+      "intentZh": "你想回答『我看到了，进入环岛前我要先礼让左侧来车』，应如何回应？",
+      "knowledgePoint": "yield to oncoming traffic / yield the right of way 是交通规则中的『礼让、让行』。",
+      "options": [
+        {
+          "text": "I see it; I must yield to traffic inside first.",
+          "correct": true,
+          "feedback": "规范地道！yield to traffic 是驾考与日常驾驶的核心表达。"
+        },
+        {
+          "text": "I see it; this roundabout yields sweet winter wheat.",
+          "correct": false,
+          "feedback": "把交通『让行』错用成了农田『出产小麦』。"
+        },
+        {
+          "text": "I will speed straight across without slowing down.",
+          "correct": false,
+          "feedback": "抢行违背交通让行标志，非常危险。"
+        }
+      ]
+    },
+    "zhToEn": {
+      "zhPrompt": "这项长期实验终于产出了可靠结果。",
+      "targetEn": "The long experiment finally yielded reliable results.",
+      "knowledgePoint": "yield reliable results 表示『产生可靠结果』，科研写作极高频搭配。"
+    }
   }
 }
