@@ -140,6 +140,26 @@ try {
   const slotInputs = page.locator('[aria-label="逐词填空输入框"] input');
   assert.equal(await slotInputs.count(), targetWords.length);
 
+  // Regression (deep-study focus race): entering 成句 schedules a deferred auto-focus
+  // on slot 0. The old bare 40ms timer could fire late under load and steal focus
+  // from an in-flight composition, breaking the compositionend assertion below.
+  // It must stay IME-aware and cancelable.
+  const stageFocusRace = await page.evaluate(async () => {
+    const el = document.querySelectorAll('[aria-label="逐词填空输入框"] input')[2];
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    el.focus();
+    el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    setValue.call(el, "pa t");
+    el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: "pa t", isComposing: true }));
+    await new Promise((resolve) => setTimeout(resolve, 160));
+    const heldFocus = document.activeElement === el;
+    setValue.call(el, "");
+    el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "" }));
+    return heldFocus;
+  });
+  assert.equal(stageFocusRace, true, "deferred stage auto-focus must NOT steal focus during IME composition");
+  await page.waitForTimeout(140);
+
   // Fill slot 0 ("She") + explicit Spacebar -> advances cleanly to slot 1
   await slotInputs.nth(0).focus();
   await page.keyboard.type("She ");

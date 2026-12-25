@@ -5,8 +5,8 @@
 | 字段 | 值 |
 | --- | --- |
 | 任务代号 | `workbuddy-coordination` |
-| 状态 | 进行中（第一轮 · 两节推进） |
-| 更新时间 | 2026-12-25 18:30（Asia/Shanghai） |
+| 状态 | 第一轮两节已完成（待 Mac 浏览器复验） |
+| 更新时间 | 2026-12-25 18:40（Asia/Shanghai） |
 | 核对人 | WorkBuddy |
 | 基线 SHA | `e43e192`（`codex/integration-v0.18`） |
 | 本任务分支 | `workbuddy/coordination-board` |
@@ -45,7 +45,8 @@
 - 按 `AGENTS.md` 完成只读交接核对，确认交接未中断、最新基线位置与四分支关系。
 - 识别并归档下述「已知问题与阻塞」，形成可执行下一步清单。
 - 完成首轮 P0 状态核对（18:19）：五个分支 HEAD 与看板快照一致，`e43e192` 之后无新提交；`git push --dry-run` 正常，工作树干净。`设计11/计划与契约.md` 仍未落盘（远程无相关新提交）。
-- **第一轮第 ① 节 · 看板 v2 与验收命令治理**：补机器可读字段、决策日志、验收证据索引；修 5 处面向未来的失效脚本指引；新增 `docs/VERIFY.md` 作为命令现状入口；把本地 `词舟-接手看板.md` 定为只读镜像，消除双份漂移。
+- **第一轮第 ① 节 · 看板 v2 与验收命令治理**：补机器可读字段、决策日志、验收证据索引；修 5 处面向未来的失效脚本指引；新增 `docs/VERIFY.md` 作为命令现状入口；把本地 `词舟-接手看板.md` 定为只读镜像，消除双份漂移。提交 `0a87f5a`。
+- **第一轮第 ② 节 · 深潜研习聚焦竞态修复**：`components/ai-course-room.tsx` 把裸 40ms 定时器改为可取消、且感知 IME 守卫的延迟聚焦；`tests/m21-consolidation-browser.mjs` 增加"进入成句关后合成中不抢焦点"的回归断言。Windows 侧 `npm test` 506/520 与基线一致、lint 零警告、tsc 无新增错误、浏览器脚本语法通过；**Chrome 回归未执行**，按 `AGENTS.md` 不称该修复已验收。
 
 ## 决策日志
 
@@ -57,6 +58,8 @@
 | 12-25 | 旧脚本引用只改「操作指引」，不改历史验收记录 | 54 份文档有引用，绝大多数是当时真实执行的记录；改之等于改写历史，违背 `AGENTS.md` 的保留现场要求 |
 | 12-25 | 用 `npm test` 统一替代旧三脚本，不补回脚本别名 | 不改 `package.json` 的验收语义；对应单测已在 `tests/*.test.ts` 中 |
 | 12-25 | 本地 `词舟-接手看板.md` 降为只读镜像 | 面板预览需要保留文件，但唯一真相必须是仓库版 |
+| 12-25 | 聚焦竞态用「局部函数递归 + 有限重试（10 次 / 40ms）」修，不引入新 hook 或改 `enterStage` 依赖 | 避免 react-hooks 依赖变化扩散；保持"进入成句关聚焦首格"的交互语义不变，同时让定时器句柄始终可取消 |
+| 12-25 | 回归断言写进 `tests/m21-consolidation-browser.mjs` 而非新建单测 | 该竞态是 DOM/IME 定时器行为，项目没有 React 测试环境；现有浏览器脚本正是原偶发失败所在 |
 
 ## 验收证据索引
 
@@ -68,12 +71,13 @@
 | 505/505、前 1,200 词 | `docs/parallel/integration.md#m21-twelfth` |
 | 0.18.0 四项与 10 段升级 | `docs/parallel/integration.md#v018-final` / `#v018-accepted` |
 | Windows 506/520、lint 零警告、tsc 环境限制 | `docs/VERIFY.md`「Windows 侧实测边界」；本地工作日志 `2026-12-25.md` |
+| 第一轮 ② 聚焦竞态修复与回归断言 | 本分支 ② 提交；`components/ai-course-room.tsx`；`tests/m21-consolidation-browser.mjs`（Chrome 回归尚未执行） |
 | 生产部署与运维手册 | `docs/DEPLOY.md` |
 | 手机验收清单 | `docs/mobile-acceptance.md` |
 
 ## 已知问题与阻塞
 
-1. **偶发聚焦竞态（未修）**：`components/ai-course-room.tsx:294` 的 `enterStage(2)` 40ms 自动聚焦定时器在首次并发负载下晚触发，使 Pages `m21-consolidation` 在 `compositionend` 焦点断言处偶发失败；单跑重试即通过，未改动代码，可按需加聚焦守卫。
+1. **偶发聚焦竞态（已修，待浏览器复验）**：原 `components/ai-course-room.tsx` 的 `enterStage(2)` 裸 40ms 定时器在首次并发负载下晚触发，使 Pages `m21-consolidation` 的 `compositionend` 焦点断言偶发失败。第一轮 ② 已改为 `stageFocusTimerRef` 可取消句柄 + 感知 `composingSlotRef` / `imeGuardActiveRef` 的有限重试聚焦，并补浏览器回归断言。Windows 静态与单测检查通过，**Chrome 回归尚未执行**；需在 Mac 上于并发负载下连续多次跑 `m21-consolidation` 才算验收。
 2. **设计窗口依赖未到**：`codex/cizhou-day-night-ui` 与 `/Users/lanmao/Documents/Codex/设计探索/词舟-01` 正等待 `设计11/计划与契约.md`；完成后可直接提取本分支已合入的 103 词深潜语料。
 3. **`main` 严重落后**：12-15 之后所有 M20/M21 成果均未合入；按 `PLAN.md` 的 M3，合入需用户明确授权，之后才是 Mac mini + Cloudflare Tunnel 邀请码试跑。
 4. **交接信息分散**：`HANDOFF.md` 1,433 行、`docs/parallel/integration.md` 421KB，下一步散落在各版本段落中；本看板即为收敛入口，不替代原交接。
@@ -84,7 +88,7 @@
 | 优先 | 状态 | 动作 | 前置／责任 | 验收条件 |
 | --- | --- | --- | --- | --- |
 | P0 | 已完成首轮 | 每轮开工先核对 `e43e192` 之后是否有新提交，更新本看板状态快照 | 无 | 快照与分支 HEAD 一致，注明核对时间 |
-| P1（第一轮 ②） | 进行中 | 修 `enterStage(2)` 聚焦守卫竞态 | 用户已授权第一轮；Windows 侧单测与 lint 作前置，完整浏览器验收仍由 Mac 上窗口执行 | 并发负载下 `m21-consolidation` 连续多次通过，不改交互语义 |
+| P1（第一轮 ②） | 代码已修，待复验 | 修 `enterStage(2)` 聚焦守卫竞态 | Windows 侧单测、lint、tsc、脚本语法已过；**完整浏览器验收仍由 Mac 上窗口执行** | 并发负载下 `m21-consolidation` 连续多次通过，不改交互语义 |
 | P1 | 等待外部 | 跟进 `设计11/计划与契约.md` | 设计窗口 | 契约落盘后确认 103 词语料的提取与对接方式 |
 | P2 | 待授权 | 收敛集成分支与 `main` 的差距，形成合入清单与 diff 审阅结论 | **需用户明确授权**才动 `main` | 逐项 diff 审阅、复跑测试，记录不合并的原因 |
 | P2 | 待启动 | M2 真机 HTTPS 闭环与首批内容真人审校 | 真实设备与真人 | 按 `docs/mobile-acceptance.md` 留证 |
@@ -92,8 +96,8 @@
 
 ## 实际执行的检查 / 未执行的检查
 
-- 已执行：远程只读核对（分支、提交、commit stats、文件内容、Issues）、两分支 `HANDOFF.md` 对比、`AGENTS.md`／`PARALLEL.md`／`RECOVERY.md` 规范核对、写入权限实测、文档脚本与 `package.json` 比对、本地 `npm test`（**506/520**，14 项为 Windows 平台差异）、`npm run lint -- --max-warnings=0`（通过）、`npx tsc --noEmit`（3 个 Next 生成类型缺失，属环境未初始化）。详见 `docs/VERIFY.md`。
-- **未执行**：Next/Pages 构建、Chrome 回归、本地预览服务、数据库备份与恢复演练、真实模型调用。原因是本任务环境为 Windows，无 Mac 运行环境与原生编译工具；`e43e192` 交接中的 520/520、55 页构建等结论均**引自交接记录，不是本任务重跑的结果**。
+- 已执行：远程只读核对（分支、提交、commit stats、文件内容、Issues）、两分支 `HANDOFF.md` 对比、`AGENTS.md`／`PARALLEL.md`／`RECOVERY.md` 规范核对、写入权限实测、文档脚本与 `package.json` 比对、本地 `npm test`（**506/520**，14 项为 Windows 平台差异，①② 前后一致）、`npm run lint -- --max-warnings=0`（零警告）、`npx tsc --noEmit`（仅 3 个 Next 生成类型缺失，属环境未初始化，无新增错误）、`node --check tests/m21-consolidation-browser.mjs`、`git diff --check`。详见 `docs/VERIFY.md`。
+- **未执行**：Next/Pages 构建、Chrome 回归（含新增的 stage-focus-race 断言）、本地预览服务、数据库备份与恢复演练、真实模型调用。原因是本任务环境为 Windows，无 Mac 运行环境、Chrome 验收链路与原生编译工具；`e43e192` 交接中的 520/520、55 页构建等结论均**引自交接记录，不是本任务重跑的结果**。第 ② 节因此只算「代码已修、静态与单测通过」，**不算验收通过**。
 - 权限实测：GitHub 连接器 `POST /git/refs` 与 `PUT /repos/.../contents/...` 均 403（只读）；本地 Git 侧 `git ls-remote` 成功，凭据存在于 Windows 凭据管理器，本文件经本地 Git 推送。
 
 ## 服务、数据与备份
@@ -108,4 +112,4 @@
 
 ## 下一步具体操作
 
-完成第一轮第 ② 节（修聚焦竞态并补回归单测）后更新「已知问题」「已完成」与「下一步清单」的状态列；随后按第二轮（最小 CI、main 合入清单）逐项推进。每轮开工仍先核对 `e43e192` 之后是否有新提交、`设计11/计划与契约.md` 是否落盘；`main` 合入、发布与任何会触发远程行为的动作都需用户单独授权。
+先在 Mac 上复跑 `m21-consolidation`（含新增的 stage-focus-race 断言）并做并发负载下多次回归，把第 ② 节从「代码已修」推进到「已验收」；随后按第二轮（最小 CI、main 合入清单）逐项推进，两项均需单独授权。每轮开工仍先核对 `e43e192` 之后是否有新提交、`设计11/计划与契约.md` 是否落盘；`main` 合入、发布与任何会触发远程行为的动作都需用户明确授权。

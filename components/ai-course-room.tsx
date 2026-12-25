@@ -168,6 +168,7 @@ export function AiCourseRoom({
   const composingSlotRef = useRef<number | null>(null);
   const imeGuardActiveRef = useRef<boolean>(false);
   const imeGuardTimerRef = useRef<number | undefined>(undefined);
+  const stageFocusTimerRef = useRef<number | undefined>(undefined);
 
   const slots = useMemo(
     () => (lesson ? parseSentenceSlots(lesson.stages[2].targetEn) : []),
@@ -199,6 +200,7 @@ export function AiCourseRoom({
     composingSlotRef.current = null;
     imeGuardActiveRef.current = false;
     window.clearTimeout(imeGuardTimerRef.current);
+    window.clearTimeout(stageFocusTimerRef.current);
   }, []);
 
   const lessonKey = lesson ? `${lesson.wordId}:${lesson.source}:${lesson.stages[2].targetEn}` : "";
@@ -268,6 +270,7 @@ export function AiCourseRoom({
   useEffect(() => () => {
     window.clearTimeout(lookupTimerRef.current);
     window.clearTimeout(imeGuardTimerRef.current);
+    window.clearTimeout(stageFocusTimerRef.current);
   }, []);
 
   const unlockKnowledgePoint = useCallback((kp: string) => {
@@ -288,12 +291,26 @@ export function AiCourseRoom({
   const enterStage = useCallback(
     (nextStage: StageIndex) => {
       if (!lesson || !currentWord) return;
+      window.clearTimeout(stageFocusTimerRef.current);
       setStageIdx(nextStage);
       if (nextStage === 1) {
         unlockKnowledgePoint(lesson.stages[1].knowledgePoint);
       } else if (nextStage === 2) {
         unlockKnowledgePoint(lesson.stages[2].knowledgePoint);
-        window.setTimeout(() => slotInputRefs.current[0]?.focus(), 40);
+        // Deferred focus for the 成句 stage: keep the timer cancelable and never
+        // steal focus during an IME composition or its 100ms guard window.
+        function focusFirstSlotWhenReady(attempt = 0) {
+          if (attempt >= 10) return;
+          stageFocusTimerRef.current = window.setTimeout(() => {
+            const firstSlot = slotInputRefs.current[0];
+            if (!firstSlot || composingSlotRef.current !== null || imeGuardActiveRef.current) {
+              focusFirstSlotWhenReady(attempt + 1);
+              return;
+            }
+            firstSlot.focus();
+          }, 40);
+        }
+        focusFirstSlotWhenReady();
       } else if (nextStage === 3) {
         const allKps = [
           lesson.stages[0].knowledgePoint,
