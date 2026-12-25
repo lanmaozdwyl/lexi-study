@@ -92,8 +92,6 @@ npm test
 npm run lint
 npm run build
 npm run test:api
-npm run test:wordbooks
-npm run test:content
 node --experimental-default-type=module --experimental-strip-types --test tests/offline-study.test.ts tests/offline-export.test.ts tests/pwa-foundation.test.ts
 shasum -a 256 public/sw.js public/offline.html public/offline-study.js public/offline-store.js > "$ROOT/hash"
 if lsof -nP -iTCP:41964 -sTCP:LISTEN

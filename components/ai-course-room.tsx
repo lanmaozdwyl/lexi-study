@@ -291,17 +291,30 @@ export function AiCourseRoom({
   const enterStage = useCallback(
     (nextStage: StageIndex) => {
       if (!lesson || !currentWord) return;
+      window.clearTimeout(slotFocusTimerRef.current);
       setStageIdx(nextStage);
       if (nextStage === 1) {
         unlockKnowledgePoint(lesson.stages[1].knowledgePoint);
       } else if (nextStage === 2) {
         unlockKnowledgePoint(lesson.stages[2].knowledgePoint);
-        window.clearTimeout(slotFocusTimerRef.current);
-        slotFocusTimerRef.current = window.setTimeout(() => {
-          const activeEl = document.activeElement as HTMLInputElement | null;
-          if (activeEl && slotInputRefs.current.includes(activeEl)) return;
-          slotInputRefs.current[0]?.focus();
-        }, 40);
+        // Deferred focus for the 成句 stage: cancelable on stage/lesson change or unmount,
+        // retries briefly while slot 0 mounts, and never steals focus if the user already
+        // focused any slot input or is inside an IME composition / 100ms guard window.
+        function focusFirstSlotWhenReady(attempt = 0) {
+          if (attempt >= 10) return;
+          slotFocusTimerRef.current = window.setTimeout(() => {
+            const activeEl = document.activeElement as HTMLInputElement | null;
+            if (activeEl && slotInputRefs.current.includes(activeEl)) return;
+            if (composingSlotRef.current !== null || imeGuardActiveRef.current) return;
+            const firstSlot = slotInputRefs.current[0];
+            if (!firstSlot) {
+              focusFirstSlotWhenReady(attempt + 1);
+              return;
+            }
+            firstSlot.focus();
+          }, 40);
+        }
+        focusFirstSlotWhenReady();
       } else if (nextStage === 3) {
         const allKps = [
           lesson.stages[0].knowledgePoint,

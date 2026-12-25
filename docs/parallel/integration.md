@@ -3,6 +3,16 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-workbuddy-sync"></a>
+### 2026-12-25 · 合入 `workbuddy/coordination-board`（`83ad8d0`）、融合聚焦守卫与并发复验
+
+基于本地第十三轮提交 `05ff219` 拉取并合入 GitHub 远端 `origin/workbuddy/coordination-board`（`83ad8d0`，共 5 个提交：`3136b72` → `a8a68f5` → `d8c58ad` → `0a87f5a` → `83ad8d0`）：
+
+- **唯一冲突与融合（`components/ai-course-room.tsx`）**　统一采用 `slotFocusTimerRef`（在 `resetLessonProgress`、卸载清理与 `enterStage` 入口均清理），同时保留：① 若焦点已落在任意词格内则跳过；② 若处于 IME 合成态或 100ms 守卫期则不抢焦并停止；③ 首格尚未挂载时最多重试 10 次 × 40ms。
+- **回归断言与文档治理**　收编 `tests/m21-consolidation-browser.mjs` 新增的 `stageFocusRace` 回归断言；合入 `docs/VERIFY.md`（保留 Windows 实测边界，补充 `--preview` 与 macOS `521/521` 基线）、4 份旧脚本指引修正以及 `docs/parallel/workbuddy-coordination.md`（已将第十三轮 `05ff219` 与本次并发验收同步回看板，下一语料里程碑更新为第十四轮）。
+- **Mac 验收结果**　`git diff --check`、`npx tsc --noEmit` 零错误、`npm run lint -- --max-warnings=0` 零警告、`npm test` **521/521** 通过、`scripts/audit-context-senses.mts --pending` 通过（前 1,300 词 `6,069` 去重词、小舟 `1,413` 组提示、`caseCandidates: 0`）；Next **55 页**与 Cloudflare Pages **45 页**（`--preview`）构建通过。Next `:42900` 与临时 Pages `:42912` 并发执行 Chrome 回归：`:42900` 5 路由 HTTP 200，两端 `m21-consolidation`（含 `stageFocusRace`）均连续 **3/3 次通过**，另通过 `m20-learning`、`m21-study`、`m201-companion`、`study-shortcuts-mobile`；临时 `:42912` 已退出，`:42900` 保持运行。
+- **边界**　仅在本地 `codex/integration-v0.18` 完成合并提交，未推送远端（`origin/codex/integration-v0.18` 仍为 `e43e192`，待用户确认）、未改动 `main` 或前端设计分支 `codex/cizhou-day-night-ui`（`f6a260f`）。
+
 <a id="m21-thirteenth"></a>
 ### 2026-12-25 · 八册第 1,201–1,300 词、小舟第 181–195 词、音标统一与聚焦守卫
 

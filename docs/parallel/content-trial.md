@@ -37,7 +37,7 @@
 1. 核对生成工具只从 11 对原题和建议稿读取，验证 D05、D09、D13、D16、D30、D36、D38、D43、D49、S23、S41 的十列及原书答案映射。
 2. 自动化覆盖相同种子复现顺序、不同种子变化、版本与选项乱序、双版本答题、跳过、未完成、揭晓、匿名导出回读、清空和重新开始。
 3. 浏览器覆盖键盘、触摸、离线打开和外部请求为零。浏览器脚本自行生成隔离材料，不依赖本窗口工作树的绝对路径。
-4. 执行 `npm test`、`npm run lint`、`npm run build`、`npm run test:api`、`npm run test:wordbooks`、`npm run test:content`、`npm run test:quality` 和专项测试。生产构建后搜索候选原文是否泄入网站产物。
+4. 执行 `npm test`（已覆盖旧 `test:wordbooks`／`test:content`／`test:quality` 的内容校验）、`npm run lint`、`npm run build`、`npm run test:api` 和专项测试。生产构建后搜索候选原文是否泄入网站产物。
 5. 在 320、390、1280 像素宽度实测界面并保存截图，记录失败和重试。按要求复跑内容质量浏览器回归并验证断网打开。
 
 若中断，先在本目录读取本报告和 `HANDOFF.md`，检查 `git status -sb -uall`、暂存区、提交历史、临时根、端口及测试进程，再从本分支继续。不得从主目录重做，也不清理或重置现场。
@@ -119,7 +119,7 @@ export LEXI_QUALITY_SHOTS="$TASK_ROOT/quality-shots"
 mkdir -p "$LEXI_DATA_DIR" "$LEXI_QUALITY_SHOTS"
 npm ci --offline --no-audit --no-fund
 npm test && npm run lint && npm run build
-npm run test:api && npm run test:wordbooks && npm run test:content && npm run test:quality
+npm run test:api
 node --experimental-default-type=module --experimental-strip-types scripts/verify-content-trial-build.mts
 node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 41983
 ```

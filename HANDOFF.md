@@ -1,5 +1,15 @@
 # 词舟项目交接
 
+## 2026-12-25 · 合入 WorkBuddy 协调看板、验收文档治理与深潜聚焦竞态并发复验
+
+从 `05ff219` 合入 GitHub 远端分支 `origin/workbuddy/coordination-board`（`83ad8d0`，5 个提交），工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`。未推送、未动 `main`、未触碰前端设计窗口 `codex/cizhou-day-night-ui`（`f6a260f`）。
+
+- **聚焦守卫融合与回归断言**　在 [ai-course-room.tsx](components/ai-course-room.tsx) 解决唯一合并冲突，统一使用 `slotFocusTimerRef`（重置/卸载/`enterStage` 入口均清理），融合「焦点已在任意词格内则跳过」「IME 合成态及 100ms 守卫期不抢焦」「首格未挂载时最多 10 次 × 40ms 重试」三重保护；收编 [m21-consolidation-browser.mjs](tests/m21-consolidation-browser.mjs) 新增的 `stageFocusRace` 浏览器回归断言。
+- **文档治理与看板同步**　合入 [VERIFY.md](docs/VERIFY.md)（补充 `--preview` 与 macOS **521/521** 基线）、4 份面向未来的旧脚本指引修正（`CONTENT-REVIEW.md`、`content-trial.md`、`mobile-acceptance.md`、`parallel/content-trial.md`）及 [workbuddy-coordination.md](docs/parallel/workbuddy-coordination.md)（已同步第十三轮 `05ff219` 完成状态与本次 Mac 并发复验结果）。
+- **Mac 实测验收**　`git diff --check`、`npx tsc --noEmit` 零错误、`npm run lint -- --max-warnings=0` 零警告、`npm test` **521/521** 通过、`audit-context-senses.mts --pending` 通过（前 1,300 词 `6,069` 去重词 / 小舟 `1,413` 组提示 / `caseCandidates: 0`）；Next **55 页**与 Pages **45 页**（`--preview`）构建通过。在 Next `:42900` 与临时 Pages `:42912` **并发运行** Chrome 回归：`m21-consolidation`（含 `stageFocusRace`）两端均连续 **3/3 次通过**，另通过 `m20-learning`、`m21-study`、`m201-companion`、`study-shortcuts-mobile`。临时 `:42912` 已退出，`:42900` 保持运行。
+
+详见[WorkBuddy 看板合入与并发复验记录](docs/parallel/integration.md#m21-workbuddy-sync)。远端 `origin/codex/integration-v0.18` 仍停在 `e43e192`，待用户确认后推送。
+
 ## 2026-12-25 · M21 第十三轮本地验收完成 · 八册前 1,300 词、小舟前 195 词、音标统一与深潜词格聚焦守卫
 
 本轮基线为 `e43e192`，工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`。四路并行编辑稿件（词书 A1/A2/A3、小舟 B）与集成修正（18 个已有标注词）已合并，同时修复两处代码细节。前端视觉窗口 `codex/cizhou-day-night-ui`（`f6a260f`）与 `/Users/lanmao/Documents/Codex/设计探索/词舟-01` 保持只读未动，未合并主分支、推送、发布或操作真实用户数据。
