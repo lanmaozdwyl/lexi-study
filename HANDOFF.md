@@ -1,5 +1,17 @@
 # 词舟项目交接
 
+## 2026-12-25 · M21 深潜研习三关交互、IME 防误跳、词舟书页版式与百词多义课（103 词）集成验收
+
+在 `5db781d` 基础上（分支 `codex/integration-v0.18`），先后完成单焦点三关深潜研习重构（`ed33e98`）、四层 IME 词格防误跳守卫与词舟原创「潮汐书页 × 夜航电台」版式（`ba5f018`），并以 fast-forward 无冲突合入窗口 3 `codex/deep-study-corpus`（`c5832f4`）扩编的 **103 词**精校深潜语料：
+
+- **单焦点三关沉浸式「深潜研习」**（[ai-course-room.tsx](components/ai-course-room.tsx)、[ai-course-engine.ts](lib/ai-course-engine.ts)、[ai-course-store.ts](lib/ai-course-store.ts)）：由 `普通模式` 切至 `深潜研习` 后进入独立三关闯关流——① 语境英译中红绿对比批改与重做闭环；② 另一高频义项情景对话回应（3 选 1）；③ 逐词横线字母数中译英成句。配备四层 IME 防误跳守卫（`compositionstart/end`、`isComposing`/`keyCode === 229`、100ms 延迟保护标志、非空词尾空格才跳格），避免拼音选词内部空格误跳下一格。配套独立 **「航行手札」**（词义手札、5 项能力维度与 6 类错题锚点）及页内 BYOK AI 实时批改配置。
+- **词舟原创书页研习版式**（`ba5f018`）：重构为「潮汐书页 × 夜航电台」双态 editorial 视觉，兼容 390px 窄屏与 1280px 宽屏深浅色无横向溢出。
+- **百词多义深潜语料扩编**（`c5832f4`，[ai-course-lessons.json](content/ai-course-lessons.json)、[ai-course-corpus.test.ts](tests/ai-course-corpus.test.ts)）：精校课程由 20 词扩至 **103 词**（新增 83 词，**100% 覆盖** `content/polysemy.json` 全部 100 个多义词），共 206 条互斥独立例句，且与 `polysemy.json` 无新增重叠（保留基线 `dict-tell`）；新增 5 项语料完整性单测（3 选 1 情景反馈、`zhToEn` 4–11 词格、`keyTerms` 对齐与离线判题、句子互斥查重）。
+- **本地验收**：`npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告，`npm test` **520/520** 通过；`scripts/audit-context-senses.mts --pending` 通过（`38,846` 词位、`14,936` 词条、前 1,200 词 `5,627` 去重词等不变量保持不变）；Next 生产构建 **55 页**与 Cloudflare Pages 本地演练构建 **45 页**通过；Next 隔离预览 `:42900` 10 个路由 HTTP 200，**5 组** Chrome 回归（`m21-consolidation`、`m20-learning`、`m21-study`、`m201-companion`、`study-shortcuts-mobile`）及新增词 `charge`/`spring` 390px 抽检全通过；Pages `:42912` 回归通过 `m21-consolidation` 与 `m20-learning`（首次并发负载下 `m21-consolidation` 在 `compositionend` 焦点断言处出现偶发竞态，系 `components/ai-course-room.tsx:294` `enterStage(2)` 的 40ms 自动聚焦定时器晚触发，单跑重试即通过，未改动代码，后续可按需加聚焦守卫）。临时 `:42912` 已关闭，`:42900` 保持运行供本机体验。
+- **并行状态与边界**：前端设计窗口分支 `codex/cizhou-day-night-ui`（`f6a260f`）与 `/Users/lanmao/Documents/Codex/设计探索/词舟-01` 未被本分支改动，正等待 `设计11/计划与契约.md`（完成后可直接提取本分支已合入的 103 词深潜语料）。仅提交本地分支 `codex/integration-v0.18`，未合并 `main`、未推送、未发布线上、未操作真实用户数据。
+
+详见[深潜研习三关与百词多义课集成记录](docs/parallel/integration.md#m21-deep-study-103)。
+
 ## 2026-12-24 · M21 对标词灵双轨道（普通模式 / AI 小课）、一词多义拓展与中译英造句批改已落地验收
 
 在 `071ed28` 基础上（分支 `codex/integration-v0.18`），完整对标词灵（ClingWord）官网的双轨道学习机制，补齐「一词多义 / 熟词生义直出」「普通模式 vs AI 小课双轨道切换」「中译英 / 自由用词造句主动输出」与「背词页内一键接入 AI 模型实时批改」：

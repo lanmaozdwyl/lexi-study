@@ -3,6 +3,21 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-deep-study-103"></a>
+### 2026-12-25 · 深潜研习单焦点三关、IME 词格修复、词舟书页版式与百词多义课（103 词）集成
+
+从 `5db781d` 继续推进，先后完成三批独立提交并合入窗口 3 语料：
+
+- **`ed33e98` · 单焦点三关沉浸式交互与独立档案错题本**：新增 `content/ai-course-lessons.json`（首批 20 词）、`lib/ai-course-engine.ts`、`lib/ai-course-store.ts`、`components/ai-course-room.tsx`、`tests/ai-course.test.ts`。将原卡底附加区重构为独立单焦点三关闯关流（语境英译中红绿批改与重做闭环 → 情景对话 3 选 1 → 逐词字母数横线成句），并沉淀独立单词档案、5 项能力维度与 6 类错题分类。
+- **`ba5f018` · 四层 IME 词格防误跳守卫与词舟原创书页研习版式**：修复拼音输入法组合期内部空格误跳下一格的问题（`compositionstart/end`、`isComposing`/`keyCode === 229`、100ms 延迟保护标志及非空词尾空格才跳格）；将 UI 重构为词舟原创「潮汐书页 × 夜航电台」版式（「深潜研习」「航行手札」「错题锚点」），消除 `react-hooks/purity` lint 报错。
+- **`c5832f4` · 合入窗口 3 `codex/deep-study-corpus`（fast-forward，零冲突）**：`content/ai-course-lessons.json` 由 20 词扩编至 **103 词**（`+3,154` 行，保留原有 20 条，**100% 覆盖** `content/polysemy.json` 全部 100 个多义词，含 `patch`、`pupil`、`tell`、`charge`、`spring`、`yield`、`bank` 等）；新增 `tests/ai-course-corpus.test.ts`（5 项语料校验：103 词覆盖率、3 选 1 情景反馈、`zhToEn` 4–11 词格、`keyTerms` 对齐与离线判题、206 条例句互斥且与 `polysemy.json` 无新增重叠）。
+- **验收结果**：
+  - 静态检查与单测：`npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告，`npm test` **520/520** 通过（0 失败、0 跳过），`scripts/audit-context-senses.mts --pending` 通过且全库指标与第十二轮一致（`38,846` 词位、`14,936` 词条、前 1,200 词 `5,627` 去重词）。
+  - 双端构建：Next 生产构建 **55 页**、Cloudflare Pages 本地演练构建 **45 页**均通过。
+  - Next Chrome 回归（`:42900`）：10 个路由 HTTP 200（含 `patch`/`pupil`/`tell`/`charge`/`spring`/`yield`/`bank`）；`m21-consolidation`、`m20-learning`、`m21-study`、`m201-companion`、`study-shortcuts-mobile` **5 组全部通过**；新增词 `charge`、`spring` 390×844 抽检无溢出（`390/390px`）、零 `pageerror`、零 `>=500` 响应。
+  - Pages Chrome 回归（临时 `:42912`，已退出）：`m21-consolidation` 与 `m20-learning` 均通过。备注：首次与 Next 回归并发运行时，`m21-consolidation` 在 `compositionend` 焦点断言处偶发失败，排查系 `components/ai-course-room.tsx:294` `enterStage(2)` 的 40ms 自动聚焦定时器晚于测试手动聚焦 slot 2 触发；单独重试即稳定通过，本轮未改动业务代码，留作后续小修。
+- **边界**：仅在 `codex/integration-v0.18` 本地提交，未改动 `main`、未触碰前端设计窗口分支 `codex/cizhou-day-night-ui`（`f6a260f`）、未推送或发布线上、未使用真实用户数据。
+
 <a id="m21-dual-track"></a>
 ### 2026-12-24 · 双轨道模式（普通模式 / AI 小课）、一词多义拓展与中译英造句批改
 
