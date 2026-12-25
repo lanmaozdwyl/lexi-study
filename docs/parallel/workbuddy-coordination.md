@@ -8,7 +8,7 @@
 
 ## 记录方式与授权范围
 
-- 本任务由 WorkBuddy 经 GitHub 远程通道建立，**没有本机 worktree、端口、临时数据库或 node_modules**。按 `AGENTS.md` 与 `docs/RECOVERY.md` 的任务记录要素维护本文件；`HANDOFF.md`、`README.md`、`PLAN.md`、版本号与锁文件按 `docs/PARALLEL.md` 由集成窗口统一整理，本任务不改动。
+- 本任务最初经 GitHub 远程只读核对建立；现保留一个**本地浅克隆工作副本**（`D:/Software/workbuddy-workplace/2026-12-25-18-03-59/_lexi_repo`，分支 `workbuddy/coordination-board`），仅用于提交本记录，**没有端口、临时数据库或 node_modules**，也不占用集成窗口的 worktree。按 `AGENTS.md` 与 `docs/RECOVERY.md` 的任务记录要素维护本文件；`HANDOFF.md`、`README.md`、`PLAN.md`、版本号与锁文件按 `docs/PARALLEL.md` 由集成窗口统一整理，本任务不改动。
 - 已授权：核对分支／交接／验收／集成状态，审 diff，维护本记录与下一步清单，每轮核对后更新实际状态。
 - 边界：**不改功能代码、不合并 `main`、不发布线上、不操作真实用户数据或数据库备份、不代为配置远程或推送部署**。
 - 能力边界（实测）：WorkBuddy 的 GitHub 连接器为**只读授权**（`POST /git/refs` 与 `PUT /contents` 均 403 `Resource not accessible by integration`），只能读；本记录改由**本地 Git 凭据**推送，属用户明确授权的方式。github.com 直连可用（HTTPS 200，约 3 秒），无需代理。
@@ -60,7 +60,7 @@
 ## 实际执行的检查 / 未执行的检查
 
 - 已执行：远程只读核对（分支、提交、commit stats、文件内容、Issues）、两分支 `HANDOFF.md` 对比、`AGENTS.md`／`PARALLEL.md`／`RECOVERY.md` 规范核对、写入权限实测。
-- **未执行**：`npm test`、tsc/lint、Next/Pages 构建、Chrome 回归、本地预览服务、数据库备份与恢复演练。原因是本任务环境为 Windows 空工作区，无项目代码、worktree、依赖与 Mac 运行环境；本看板中的验收数据均引自 `e43e192` 交接记录，**不是本任务重新跑出的结果**。
+- **未执行**：`npm test`、tsc/lint、Next/Pages 构建、Chrome 回归、本地预览服务、数据库备份与恢复演练。原因是本任务环境为 Windows，只有浅克隆副本、没有 node_modules 依赖与 Mac 运行环境；本看板中的验收数据均引自 `e43e192` 交接记录，**不是本任务重新跑出的结果**。
 - 权限实测：GitHub 连接器 `POST /git/refs` 与 `PUT /repos/.../contents/...` 均 403（只读）；本地 Git 侧 `git ls-remote` 成功，凭据存在于 Windows 凭据管理器，本文件经本地 Git 推送。
 
 ## 服务、数据与备份
