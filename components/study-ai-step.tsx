@@ -59,7 +59,7 @@ export function StudyTrackSwitch() {
           >
             {opt.id === "ai" && <Sparkles size={12} aria-hidden />}
             <span className={styles.trackFull}>{opt.shortLabel}</span>
-            <span className={styles.trackCompact} aria-hidden>{opt.id === "ai" ? "AI" : "普通"}</span>
+            <span className={styles.trackCompact} aria-hidden>{opt.id === "ai" ? "深潜" : "普通"}</span>
             {opt.id === "ai" && ready && <span className={styles.aiReadyDot} title="AI 模型已就绪" aria-hidden />}
           </button>
         );

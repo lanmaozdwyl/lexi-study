@@ -32,9 +32,9 @@ export const STUDY_TRACK_OPTIONS: readonly {
   },
   {
     id: "ai",
-    label: "AI 小课",
-    shortLabel: "AI 小课",
-    hint: "对标词灵 AI 语境小课：认词后展开搭配与多义词，并用中译英/造句主动输出 + AI 实时纠错评分",
+    label: "深潜研习",
+    shortLabel: "深潜研习",
+    hint: "词舟三步书页研习：语境识义 + 港湾对答 + 横线成句 + 小舟批注与航行手札（接入 AI 后支持实时判题与换题）",
   },
 ];
 

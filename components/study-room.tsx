@@ -1348,8 +1348,8 @@ function StudySession({
             <button type="button" aria-label="关闭学习设置" onClick={dismiss}><X size={19} /></button>
           </header>
           <section>
-            <h3>学习轨道（对标词灵双模式）</h3>
-            <p>普通模式侧重离线卡片与多阶巩固；AI 小课进入独立单焦点多关课堂（语境英译中 + 情景对话回应 + 逐词补全英文 + 独立档案与错题本）。</p>
+            <h3>学习轨道（双节奏）</h3>
+            <p>普通模式侧重离线卡片与多阶巩固；深潜研习进入词舟书页案台（识义 → 对答 → 横线成句），并沉淀独立的航行手札与错题锚点。</p>
             <StudyTrackSwitch />
           </section>
           <section>

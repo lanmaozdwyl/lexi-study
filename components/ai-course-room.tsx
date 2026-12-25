@@ -13,11 +13,11 @@ import {
 } from "react";
 import {
   ArrowLeft,
-  ArrowUp,
   BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
+  Compass,
   KeyRound,
   RotateCcw,
   Search,
@@ -62,6 +62,7 @@ import { InlineByokModal, StudyTrackSwitch, useByokReady } from "./study-ai-step
 import styles from "./ai-course-room.module.css";
 
 const EMPTY_COURSE_STATE = createEmptyAiCourseState();
+const CHOICE_KEYS = ["A", "B", "C"] as const;
 
 function useAiCourseState() {
   return useSyncExternalStore(
@@ -71,7 +72,18 @@ function useAiCourseState() {
   );
 }
 
-type StageIndex = 0 | 1 | 2 | 3; // 0: en-to-zh, 1: dialogue, 2: zh-to-en-slots, 3: done
+function stripSlotAffixes(token: string, prefix: string, suffix: string): string {
+  let out = token;
+  if (prefix && out.startsWith(prefix)) {
+    out = out.slice(prefix.length);
+  }
+  if (suffix && out.endsWith(suffix)) {
+    out = out.slice(0, -suffix.length);
+  }
+  return out.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, "");
+}
+
+type StageIndex = 0 | 1 | 2 | 3; // 0: 识义, 1: 对答, 2: 成句, 3: 收卷
 
 export function AiCourseRoom({
   words,
@@ -92,7 +104,7 @@ export function AiCourseRoom({
   const currentWord = words[Math.min(wordIdx, Math.max(0, words.length - 1))];
   const dictState = useDictEntry(currentWord?.id);
 
-  // Allow live AI override lesson per wordId
+  // Live AI generated lesson cache per wordId
   const [liveLessonMap, setLiveLessonMap] = useState<Record<string, AiCourseLesson>>({});
   const [liveGenerating, setLiveGenerating] = useState(false);
   const [liveError, setLiveError] = useState("");
@@ -107,7 +119,7 @@ export function AiCourseRoom({
     );
   }, [currentWord, dictState.entry?.examples, dictState.entry?.collocations, liveLessonMap]);
 
-  // Modals & top-bar lookup
+  // Modals & utility-bar lookup
   const [configOpen, setConfigOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveTab, setArchiveTab] = useState<"ability" | "archive" | "mistakes">("ability");
@@ -130,19 +142,19 @@ export function AiCourseRoom({
   const [kpCursor, setKpCursor] = useState(0);
   const [unlockedKps, setUnlockedKps] = useState<string[]>([]);
 
-  // Stage 1: en-to-zh
+  // Stage 0: 识义 (en-to-zh)
   const [zhInput, setZhInput] = useState("");
   const [enToZhBusy, setEnToZhBusy] = useState(false);
   const [enToZhError, setEnToZhError] = useState("");
   const [enToZhResult, setEnToZhResult] = useState<EnToZhGradeResult | null>(null);
   const zhInputRef = useRef<HTMLInputElement>(null);
 
-  // Stage 2: dialogue
+  // Stage 1: 对答 (dialogue)
   const [dialoguePicked, setDialoguePicked] = useState<number | null>(null);
   const [dialogueWrongSet, setDialogueWrongSet] = useState<number[]>([]);
   const [dialoguePassed, setDialoguePassed] = useState(false);
 
-  // Stage 3: zh-to-en word-by-word slots (+ optional free sentence toggle)
+  // Stage 2: 成句 (ruled word-by-word slots + optional free sentence)
   const [slotValues, setSlotValues] = useState<string[]>([]);
   const [slotStatuses, setSlotStatuses] = useState<("idle" | "ok" | "err")[]>([]);
   const [showSlotAnswer, setShowSlotAnswer] = useState(false);
@@ -153,6 +165,9 @@ export function AiCourseRoom({
   const [freeError, setFreeError] = useState("");
   const [freeResult, setFreeResult] = useState<ProductionGradeResult | null>(null);
   const slotInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const composingSlotRef = useRef<number | null>(null);
+  const imeGuardActiveRef = useRef<boolean>(false);
+  const imeGuardTimerRef = useRef<number | undefined>(undefined);
 
   const slots = useMemo(
     () => (lesson ? parseSentenceSlots(lesson.stages[2].targetEn) : []),
@@ -181,6 +196,9 @@ export function AiCourseRoom({
     setFreeBusy(false);
     setFreeError("");
     setFreeResult(null);
+    composingSlotRef.current = null;
+    imeGuardActiveRef.current = false;
+    window.clearTimeout(imeGuardTimerRef.current);
   }, []);
 
   const lessonKey = lesson ? `${lesson.wordId}:${lesson.source}:${lesson.stages[2].targetEn}` : "";
@@ -192,7 +210,7 @@ export function AiCourseRoom({
     }
   }, [lessonKey, lesson, resetLessonProgress]);
 
-  // Keep companion XiaoZhou aware of the exact current stage sentence!
+  // Keep companion XiaoZhou aware of the exact current stage sentence
   useEffect(() => {
     if (!currentWord || !lesson) return;
     const activeSentence =
@@ -216,11 +234,11 @@ export function AiCourseRoom({
           : stageIdx === 1
             ? lesson.stages[1].intentZh
             : lesson.stages[2].zhPrompt,
-      routeLabel: "AI 沉浸小课",
+      routeLabel: "深潜研习",
     });
   }, [currentWord, lesson, stageIdx]);
 
-  // Top-bar dictionary search
+  // Utility-bar dictionary search
   function handleLookupChange(nextVal: string) {
     setLookupQuery(nextVal);
     window.clearTimeout(lookupTimerRef.current);
@@ -247,7 +265,10 @@ export function AiCourseRoom({
     }, 150);
   }
 
-  useEffect(() => () => window.clearTimeout(lookupTimerRef.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(lookupTimerRef.current);
+    window.clearTimeout(imeGuardTimerRef.current);
+  }, []);
 
   const unlockKnowledgePoint = useCallback((kp: string) => {
     const trimmed = kp.trim();
@@ -292,12 +313,12 @@ export function AiCourseRoom({
     [lesson, currentWord, unlockKnowledgePoint],
   );
 
-  // Stage 1: submit Chinese translation
+  // Stage 0: submit Chinese translation
   async function handleEnToZhSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!lesson || !currentWord || enToZhBusy) return;
     if (!zhInput.trim()) {
-      setEnToZhError("请先输入你的中文译文。");
+      setEnToZhError("请先输入你的中文译意。");
       return;
     }
     setEnToZhBusy(true);
@@ -312,7 +333,7 @@ export function AiCourseRoom({
           wordId: currentWord.id,
           word: currentWord.word,
           category: res.mistakeCategory ?? "meaning",
-          stageTitle: "语境英译中",
+          stageTitle: "语境识义",
           prompt: lesson.stages[0].sentence,
           userAnswer: zhInput.trim(),
           referenceAnswer: res.referenceZh,
@@ -345,7 +366,7 @@ export function AiCourseRoom({
     }, 30);
   }
 
-  // Stage 2: pick dialogue option
+  // Stage 1: pick dialogue option
   const handlePickDialogue = useCallback(
     (idx: number) => {
       if (!lesson || !currentWord || dialoguePassed) return;
@@ -363,7 +384,7 @@ export function AiCourseRoom({
           wordId: currentWord.id,
           word: currentWord.word,
           category: "usage",
-          stageTitle: "情景对话回应",
+          stageTitle: "港湾对答",
           prompt: `${lesson.stages[1].speaker}：${lesson.stages[1].speakerLine}`,
           userAnswer: opt.text,
           referenceAnswer: lesson.stages[1].options.find((o) => o.correct)?.text ?? "",
@@ -374,7 +395,7 @@ export function AiCourseRoom({
     [lesson, currentWord, dialoguePassed],
   );
 
-  // Stage 3: word-by-word slot checking
+  // Stage 2: word-by-word slot checking
   const handleCheckSlots = useCallback(() => {
     if (!lesson || !currentWord) return;
     if (slots.length === 0) {
@@ -400,12 +421,12 @@ export function AiCourseRoom({
 
     recordAiStageResult("reorder", false);
     const assembled = slots.map((_, i) => (slotValues[i] ?? "").trim() || "___").join(" ");
-    setSlotErrorMsg(`还有 ${wrongIndices.length} 个词需要调整（标红格子），可按空格切换或点「显示答案」核对。`);
+    setSlotErrorMsg(`还有 ${wrongIndices.length} 个词需要调整（赭石色标注），改好后可按 Enter 再核对。`);
     recordAiMistake({
       wordId: currentWord.id,
       word: currentWord.word,
       category: "spelling",
-      stageTitle: "补全英文句子",
+      stageTitle: "横线成句",
       prompt: lesson.stages[2].zhPrompt,
       userAnswer: assembled,
       referenceAnswer: lesson.stages[2].targetEn,
@@ -414,13 +435,73 @@ export function AiCourseRoom({
     slotInputRefs.current[wrongIndices[0]]?.focus();
   }, [lesson, currentWord, slots, slotValues, enterStage]);
 
-  function handleSlotChange(idx: number, raw: string) {
-    // If user types a space inside a slot, advance to next slot seamlessly
-    if (raw.includes(" ")) {
+  // 4-layer IME-safe slot change handler: NEVER jumps mid-word or during pinyin composition.
+  function handleSlotChange(idx: number, raw: string, isComposingEvent: boolean) {
+    if (slotErrorMsg) setSlotErrorMsg("");
+
+    // Layer 1: Active IME composition (e.g. macOS Pinyin inserts syllable spaces like "pa t").
+    // Preserve raw text verbatim and never strip spaces or jump focus.
+    if (isComposingEvent || composingSlotRef.current === idx) {
+      setSlotValues((prev) => {
+        const next = [...prev];
+        next[idx] = raw;
+        return next;
+      });
+      setSlotStatuses((prev) => {
+        const next = [...prev];
+        next[idx] = "idle";
+        return next;
+      });
+      return;
+    }
+
+    // Layer 2: 100ms guard window after compositionend so trailing IME events never trigger a jump.
+    if (imeGuardActiveRef.current) {
       const cleaned = raw.replace(/\s+/g, "");
       setSlotValues((prev) => {
         const next = [...prev];
         next[idx] = cleaned;
+        return next;
+      });
+      setSlotStatuses((prev) => {
+        const next = [...prev];
+        next[idx] = "idle";
+        return next;
+      });
+      return;
+    }
+
+    // Layer 3: Multi-word paste across consecutive slots.
+    const pastedTokens = raw.trim().split(/\s+/).filter(Boolean);
+    if (pastedTokens.length >= 2) {
+      let lastFilled = idx;
+      setSlotValues((prev) => {
+        const next = [...prev];
+        for (let offset = 0; offset < pastedTokens.length && idx + offset < slots.length; offset += 1) {
+          const targetSlot = slots[idx + offset];
+          const cleaned = stripSlotAffixes(pastedTokens[offset], targetSlot.prefix, targetSlot.suffix);
+          next[idx + offset] = cleaned || pastedTokens[offset];
+          lastFilled = idx + offset;
+        }
+        return next;
+      });
+      setSlotStatuses((prev) => {
+        const next = [...prev];
+        for (let offset = 0; offset < pastedTokens.length && idx + offset < slots.length; offset += 1) {
+          next[idx + offset] = "idle";
+        }
+        return next;
+      });
+      slotInputRefs.current[lastFilled]?.focus();
+      return;
+    }
+
+    // Layer 4: Explicit trailing space after a non-empty word (supports mobile soft keyboards).
+    if (/\s$/.test(raw) && raw.trim().length > 0) {
+      const singleWord = raw.trim().replace(/\s+/g, "");
+      setSlotValues((prev) => {
+        const next = [...prev];
+        next[idx] = singleWord;
         return next;
       });
       setSlotStatuses((prev) => {
@@ -433,9 +514,12 @@ export function AiCourseRoom({
       }
       return;
     }
+
+    // Regular single-word typing: strip stray whitespace without moving focus.
+    const cleaned = raw.replace(/\s+/g, "");
     setSlotValues((prev) => {
       const next = [...prev];
-      next[idx] = raw;
+      next[idx] = cleaned;
       return next;
     });
     setSlotStatuses((prev) => {
@@ -443,13 +527,48 @@ export function AiCourseRoom({
       next[idx] = "idle";
       return next;
     });
-    if (slotErrorMsg) setSlotErrorMsg("");
+  }
+
+  function handleSlotCompositionStart(idx: number) {
+    composingSlotRef.current = idx;
+  }
+
+  function handleSlotCompositionEnd(idx: number, raw: string) {
+    composingSlotRef.current = null;
+    imeGuardActiveRef.current = true;
+    window.clearTimeout(imeGuardTimerRef.current);
+    imeGuardTimerRef.current = window.setTimeout(() => {
+      imeGuardActiveRef.current = false;
+    }, 100);
+    const cleaned = raw.replace(/\s+/g, "");
+    setSlotValues((prev) => {
+      const next = [...prev];
+      next[idx] = cleaned;
+      return next;
+    });
+    setSlotStatuses((prev) => {
+      const next = [...prev];
+      next[idx] = "idle";
+      return next;
+    });
   }
 
   function handleSlotKeyDown(idx: number, e: ReactKeyboardEvent<HTMLInputElement>) {
-    if (e.key === " " && !e.nativeEvent.isComposing) {
+    // Ignore keys belonging to an active IME composition or immediately after compositionend.
+    if (
+      e.nativeEvent.isComposing ||
+      e.keyCode === 229 ||
+      composingSlotRef.current === idx ||
+      imeGuardActiveRef.current
+    ) {
+      return;
+    }
+
+    if (e.key === " ") {
       e.preventDefault();
-      if (idx + 1 < slots.length) {
+      const currentVal = e.currentTarget.value.trim();
+      const caretAtEnd = (e.currentTarget.selectionStart ?? 0) >= e.currentTarget.value.length;
+      if (currentVal.length > 0 && caretAtEnd && idx + 1 < slots.length) {
         slotInputRefs.current[idx + 1]?.focus();
       }
       return;
@@ -473,13 +592,13 @@ export function AiCourseRoom({
       slotInputRefs.current[idx + 1]?.focus();
       return;
     }
-    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+    if (e.key === "Enter") {
       e.preventDefault();
       handleCheckSlots();
     }
   }
 
-  // Optional free sentence submission in Stage 3
+  // Optional free sentence submission in Stage 2
   async function handleFreeSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!currentWord || freeBusy) return;
@@ -516,7 +635,7 @@ export function AiCourseRoom({
         });
       }
     } catch (err) {
-      setFreeError(err instanceof Error ? err.message : "批改失败，请检查配置或改用逐词补全。");
+      setFreeError(err instanceof Error ? err.message : "批改失败，请检查配置或改用横线成句。");
     } finally {
       setFreeBusy(false);
     }
@@ -549,7 +668,7 @@ export function AiCourseRoom({
     }
   }
 
-  // Global keyboard shortcuts for crisp ClingAI flow (1/2/3 in dialogue, Enter to advance)
+  // Global keyboard shortcuts (1/2/3 or A/B/C in dialogue, Enter to advance)
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (configOpen || archiveOpen || e.defaultPrevented || e.isComposing) return;
@@ -560,10 +679,19 @@ export function AiCourseRoom({
         e.preventDefault();
         enterStage(1);
       } else if (stageIdx === 1) {
-        if (!dialoguePassed && (e.key === "1" || e.key === "2" || e.key === "3")) {
-          e.preventDefault();
-          handlePickDialogue(Number(e.key) - 1);
-        } else if (dialoguePassed && e.key === "Enter") {
+        const lower = e.key.toLowerCase();
+        if (!dialoguePassed) {
+          if (e.key === "1" || lower === "a") {
+            e.preventDefault();
+            handlePickDialogue(0);
+          } else if (e.key === "2" || lower === "b") {
+            e.preventDefault();
+            handlePickDialogue(1);
+          } else if (e.key === "3" || lower === "c") {
+            e.preventDefault();
+            handlePickDialogue(2);
+          }
+        } else if (e.key === "Enter") {
           e.preventDefault();
           enterStage(2);
         }
@@ -581,37 +709,48 @@ export function AiCourseRoom({
   if (!currentWord || !lesson) {
     return (
       <div className={styles.shell}>
-        <div className={styles.topbar}>
-          <Link className={styles.backBtn} href={backHref}>
+        <div className={styles.utilityBar}>
+          <Link className={styles.backLink} href={backHref}>
             <ArrowLeft size={16} aria-hidden />
             <span>{backLabel}</span>
           </Link>
           <StudyTrackSwitch />
         </div>
-        <div className={styles.stageCanvas}>
-          <p className={styles.promptLabel}>正在准备 AI 语境小课…</p>
+        <div className={styles.folioSheet}>
+          <div className={styles.deskArea}>
+            <p className={styles.stageInstruction}>正在摊开深潜研习书页…</p>
+          </div>
         </div>
       </div>
     );
   }
 
-  const activeKnowledge = unlockedKps[Math.min(kpCursor, Math.max(0, unlockedKps.length - 1))] ?? lesson.stages[0].knowledgePoint;
-  const filteredMistakes = mistakeFilter === "all"
-    ? courseState.mistakes
-    : courseState.mistakes.filter((m) => m.category === mistakeFilter);
+  const activeKnowledge =
+    unlockedKps[Math.min(kpCursor, Math.max(0, unlockedKps.length - 1))] ?? lesson.stages[0].knowledgePoint;
+  const filteredMistakes =
+    mistakeFilter === "all"
+      ? courseState.mistakes
+      : courseState.mistakes.filter((m) => m.category === mistakeFilter);
+
+  const stageNodes: { id: StageIndex; label: string }[] = [
+    { id: 0, label: "识义" },
+    { id: 1, label: "对答" },
+    { id: 2, label: "成句" },
+  ];
 
   return (
     <div className={styles.shell} data-ai-course-room="true">
-      {/* Top Bar */}
-      <header className={styles.topbar}>
-        <div className={styles.topLeft}>
-          <Link className={styles.backBtn} href={backHref}>
+      {/* 1. 静心航标栏 */}
+      <header className={styles.utilityBar}>
+        <div className={styles.utilityLeft}>
+          <Link className={styles.backLink} href={backHref}>
             <ArrowLeft size={15} aria-hidden />
             <span>{backLabel}</span>
           </Link>
-
           <StudyTrackSwitch />
+        </div>
 
+        <div className={styles.utilityRight}>
           <div className={styles.lookupBox}>
             <Search size={14} className={styles.lookupIcon} aria-hidden />
             <input
@@ -663,53 +802,26 @@ export function AiCourseRoom({
               </div>
             )}
           </div>
-        </div>
-
-        <div className={styles.topCenter}>
-          <div className={styles.wordMeta}>
-            <div className={styles.wordHeadRow}>
-              <h1 className={styles.wordTitle} lang="en">{lesson.word}</h1>
-              <button
-                type="button"
-                className={styles.wordAudioBtn}
-                aria-label={`朗读 ${lesson.word}`}
-                onClick={() => onSpeakText(lesson.word)}
-              >
-                <Volume2 size={15} />
-              </button>
-            </div>
-            <span className={styles.wordBrief} title={lesson.briefMeaning}>
-              {lesson.briefMeaning}
-            </span>
-          </div>
 
           <button
             type="button"
-            className={styles.statCluster}
-            aria-label="打开单词档案与能力诊断"
+            className={styles.ledgerBtn}
+            aria-label="打开深潜研习航行手札"
             onClick={() => setArchiveOpen(true)}
           >
-            <span className={styles.statItem}>
-              <strong>{summary.learnedCount}</strong>
-              <span>已学</span>
-            </span>
-            <span className={styles.statItem}>
-              <strong>{summary.mistakeCount}</strong>
-              <span>错题</span>
-            </span>
-            <BookOpen size={15} aria-hidden />
+            <BookOpen size={14} aria-hidden />
+            <span>手札 {summary.learnedCount} · 错题 {summary.mistakeCount}</span>
           </button>
-        </div>
 
-        <div className={styles.topRight}>
           <button
             type="button"
-            className={`${styles.aiPillBtn} ${aiReady ? styles.aiPillReady : ""}`}
+            className={`${styles.engineBtn} ${aiReady ? styles.engineReady : ""}`}
             onClick={() => setConfigOpen(true)}
           >
             <KeyRound size={13} aria-hidden />
-            <span>{aiReady ? `AI · ${aiConfig?.model}` : "接入 DeepSeek / AI"}</span>
+            <span>{aiReady ? `AI · ${aiConfig?.model}` : "接入 AI"}</span>
           </button>
+
           <StudyCompanionAnchor
             mood={stageIdx === 3 ? "streak" : enToZhResult?.passed === false ? "wrong" : "focus"}
             combo={summary.learnedCount}
@@ -717,522 +829,583 @@ export function AiCourseRoom({
         </div>
       </header>
 
-      {/* Dynamic Gold Knowledge Banner (exact ClingAI signature) */}
-      <div className={styles.knowledgeBanner} role="region" aria-label="本词知识点">
-        <div className={styles.knowledgeText}>
-          <span className={styles.knowledgeBadge}>知识点</span>
-          <span>{activeKnowledge}</span>
-        </div>
-        <div className={styles.knowledgePager} aria-label="切换知识点">
-          <button
-            type="button"
-            className={styles.pagerBtn}
-            aria-label="上一条知识点"
-            disabled={kpCursor <= 0}
-            onClick={() => setKpCursor((c) => Math.max(0, c - 1))}
-          >
-            <ChevronLeft size={14} />
-          </button>
-          <span>
-            {Math.min(kpCursor + 1, Math.max(1, unlockedKps.length))}/{Math.max(1, unlockedKps.length)}
-          </span>
-          <button
-            type="button"
-            className={styles.pagerBtn}
-            aria-label="下一条知识点"
-            disabled={kpCursor >= unlockedKps.length - 1}
-            onClick={() => setKpCursor((c) => Math.min(unlockedKps.length - 1, c + 1))}
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </div>
-
-      {/* Single-Focus Interactive Stage */}
-      <main className={styles.stageCanvas} aria-label="AI 沉浸小课闯关区">
-        <div className={styles.stageHeader}>
-          <div className={styles.stepPills} role="list" aria-label="本词关卡进度">
-            {[
-              { id: 0, label: "1 语境英译中" },
-              { id: 1, label: "2 情景对话回应" },
-              { id: 2, label: "3 补全英文句子" },
-            ].map((step) => {
-              const isDone = stageIdx > step.id;
-              const isActive = stageIdx === step.id;
-              return (
-                <span
-                  key={step.id}
-                  role="listitem"
-                  className={`${styles.stepPill} ${
-                    isDone ? styles.stepPillDone : isActive ? styles.stepPillActive : ""
-                  }`}
-                >
-                  {isDone ? "✓ " : ""}
-                  {step.label}
-                </span>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            className={styles.liveGenBtn}
-            disabled={liveGenerating}
-            onClick={() => void handleLiveGenerate()}
-            title={aiReady ? "由已接入的大模型实时为本词重新定制 3 道新关卡" : "接入 DeepSeek / 硅基流动等 AI 模型后可动态定制关卡"}
-          >
-            <Sparkles size={13} aria-hidden />
-            <span>{liveGenerating ? "AI 出题中…" : "AI 实时换题"}</span>
-          </button>
-        </div>
-
-        {liveError && <p className={styles.errorText} role="alert">{liveError}</p>}
-
-        {/* STAGE 1: EN -> ZH Translation with red/green diff & retry */}
-        {stageIdx === 0 && (
-          <section className={styles.stageBody} aria-label="关卡一：语境英译中">
-            <p className={styles.promptLabel}>把下面的英文译成自然中文。</p>
-
-            <div className={styles.heroSentenceRow}>
-              <InteractiveSentence
-                text={lesson.stages[0].sentence}
-                targetWord={lesson.word}
-                className={styles.heroSentence}
-              />
+      {/* 2. 主书页容器 */}
+      <main className={styles.folioSheet} aria-label="词舟深潜研习书页">
+        {/* 书页卷首 */}
+        <section className={styles.folioMasthead} aria-label="词条卷首">
+          <div className={styles.wordHeader}>
+            <div className={styles.wordTitleRow}>
+              <h1 className={styles.wordTitle} lang="en">{lesson.word}</h1>
+              {lesson.phonetic && (
+                <span className={styles.wordPhonetic} lang="en">{lesson.phonetic}</span>
+              )}
               <button
                 type="button"
-                className={styles.wordAudioBtn}
-                aria-label="朗读英文例句"
-                onClick={() => onSpeakText(lesson.stages[0].sentence)}
+                className={styles.iconBtn}
+                aria-label={`朗读 ${lesson.word}`}
+                onClick={() => onSpeakText(lesson.word)}
               >
-                <Volume2 size={18} />
+                <Volume2 size={16} />
               </button>
             </div>
+            <p className={styles.wordCompassLine}>{lesson.briefMeaning}</p>
+          </div>
 
-            {!enToZhResult && (
-              <form className={styles.pillForm} onSubmit={(e) => void handleEnToZhSubmit(e)}>
-                <input
-                  ref={zhInputRef}
-                  type="text"
-                  className={styles.pillInput}
-                  aria-label="输入中文译文"
-                  placeholder="输入你的中文译文…"
-                  value={zhInput}
-                  onChange={(e) => {
-                    setZhInput(e.target.value);
-                    if (enToZhError) setEnToZhError("");
-                  }}
-                />
-                <button
-                  type="submit"
-                  className={styles.pillSubmit}
-                  aria-label="提交中文译文"
-                  disabled={enToZhBusy}
-                >
-                  <ArrowUp size={18} />
-                </button>
-              </form>
-            )}
+          <div className={styles.voyageCluster}>
+            <ol className={styles.voyageTrack} aria-label="本词研习航程">
+              {stageNodes.map((node, i) => {
+                const isDone = stageIdx > node.id;
+                const isActive = stageIdx === node.id;
+                return (
+                  <li key={node.id} style={{ display: "inline-flex", alignItems: "center" }}>
+                    {i > 0 && (
+                      <span
+                        aria-hidden
+                        className={`${styles.voyageConnector} ${stageIdx >= node.id ? styles.voyageConnectorDone : ""}`}
+                      />
+                    )}
+                    <span
+                      aria-current={isActive ? "step" : undefined}
+                      className={`${styles.voyageNode} ${
+                        isDone ? styles.voyageNodeDone : isActive ? styles.voyageNodeActive : ""
+                      }`}
+                    >
+                      <span className={styles.voyageDot} aria-hidden>
+                        {isDone ? <Check size={11} strokeWidth={2.5} /> : i + 1}
+                      </span>
+                      <span>{node.label}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
 
-            {enToZhError && (
-              <p className={styles.errorText} role="alert">
-                {enToZhError}{" "}
-                {aiReady && zhInput.trim() && (
+            <button
+              type="button"
+              className={styles.refreshBtn}
+              disabled={liveGenerating}
+              onClick={() => void handleLiveGenerate()}
+              title={aiReady ? "由已接入的大模型实时为本词重新定制 3 步新题" : "接入 DeepSeek / 硅基流动等 AI 模型后可动态定制题组"}
+            >
+              <Sparkles size={13} aria-hidden />
+              <span>{liveGenerating ? "出题中…" : "AI 换题"}</span>
+            </button>
+          </div>
+        </section>
+
+        {/* 3. 单焦点研习案台 */}
+        <div className={styles.deskArea}>
+          <div className={styles.deskInner}>
+            {liveError && <p className={styles.errorText} role="alert">{liveError}</p>}
+
+            {/* 阶段一 · 识义：语境译读 */}
+            {stageIdx === 0 && (
+              <section style={{ display: "flex", flexDirection: "column", gap: "18px" }} aria-label="阶段一：语境识义">
+                <p className={styles.stageInstruction}>读这句英文语境，写出自然的中文译意。</p>
+
+                <div className={styles.excerptBlock}>
+                  <InteractiveSentence
+                    text={lesson.stages[0].sentence}
+                    targetWord={lesson.word}
+                    className={styles.excerptSentence}
+                  />
                   <button
                     type="button"
-                    className={styles.modeSwitchLink}
-                    onClick={() => void handleEnToZhOfflineFallback()}
+                    className={styles.iconBtn}
+                    aria-label="朗读英文例句"
+                    onClick={() => onSpeakText(lesson.stages[0].sentence)}
                   >
-                    改用本地对照批改
+                    <Volume2 size={18} />
                   </button>
+                </div>
+
+                {!enToZhResult && (
+                  <form className={styles.manuscriptForm} onSubmit={(e) => void handleEnToZhSubmit(e)}>
+                    <input
+                      ref={zhInputRef}
+                      type="text"
+                      className={styles.manuscriptInput}
+                      aria-label="输入中文译文"
+                      placeholder="写下这句话的自然中文意思…"
+                      value={zhInput}
+                      onChange={(e) => {
+                        setZhInput(e.target.value);
+                        if (enToZhError) setEnToZhError("");
+                      }}
+                    />
+                    <button
+                      type="submit"
+                      className={styles.primaryAction}
+                      aria-label="提交中文译文"
+                      disabled={enToZhBusy}
+                    >
+                      {enToZhBusy ? "核对中…" : "核对译意"}
+                    </button>
+                  </form>
                 )}
-              </p>
+
+                {enToZhError && (
+                  <p className={styles.errorText} role="alert">
+                    {enToZhError}{" "}
+                    {aiReady && zhInput.trim() && (
+                      <button
+                        type="button"
+                        className={styles.textToolBtn}
+                        onClick={() => void handleEnToZhOfflineFallback()}
+                      >
+                        改用本地对照核对
+                      </button>
+                    )}
+                  </p>
+                )}
+
+                {enToZhResult && (
+                  <div
+                    className={`${styles.reviewSheet} ${
+                      enToZhResult.passed ? styles.reviewPass : styles.reviewRevise
+                    }`}
+                    role="status"
+                  >
+                    <span className={styles.reviewLabel}>
+                      {enToZhResult.passed ? (
+                        <>
+                          <Check size={14} strokeWidth={2.5} aria-hidden />
+                          译意贴切
+                        </>
+                      ) : (
+                        <>
+                          <RotateCcw size={14} aria-hidden />
+                          可再推敲
+                        </>
+                      )}
+                    </span>
+
+                    {enToZhResult.passed ? (
+                      <>
+                        <p className={`${styles.diffLine} ${styles.diffPassText}`}>{zhInput.trim()}</p>
+                        <p className={styles.reviewExplain}>{enToZhResult.explanation}</p>
+                        <p className={styles.reviewExplain}>参考译意：{enToZhResult.referenceZh}</p>
+                        <div className={styles.actionBar}>
+                          <button
+                            type="button"
+                            className={styles.primaryAction}
+                            onClick={() => enterStage(1)}
+                          >
+                            继续对答
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p className={styles.diffLine} aria-label="你的译文差异对比">
+                          {enToZhResult.userDiff.map((seg, i) => (
+                            <span key={i} className={seg.matched ? styles.diffNeutral : styles.diffReviseMark}>
+                              {seg.text}
+                            </span>
+                          ))}
+                        </p>
+                        <p className={styles.diffLine} aria-label="参考译文高亮">
+                          {enToZhResult.referenceDiff.map((seg, i) => (
+                            <span key={i} className={seg.matched ? styles.diffNeutral : styles.diffRefMark}>
+                              {seg.text}
+                            </span>
+                          ))}
+                        </p>
+                        <p className={styles.reviewExplain}>{enToZhResult.explanation}</p>
+                        {enToZhResult.suggestions[0] && (
+                          <p className={styles.reviewExplain}>{enToZhResult.suggestions[0]}</p>
+                        )}
+                        <div className={styles.actionBar}>
+                          <button
+                            type="button"
+                            className={styles.primaryAction}
+                            onClick={handleRetryEnToZh}
+                          >
+                            <RotateCcw size={14} aria-hidden />
+                            重新推敲
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.quietAction}
+                            onClick={() => enterStage(1)}
+                          >
+                            跳过此步
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {!enToZhResult && (
+                  <div className={styles.actionBar}>
+                    <button
+                      type="button"
+                      className={styles.quietAction}
+                      onClick={() => enterStage(1)}
+                    >
+                      跳过此步
+                    </button>
+                  </div>
+                )}
+              </section>
             )}
 
-            {enToZhResult && (
-              <div
-                className={`${styles.diffCard} ${
-                  enToZhResult.passed ? styles.diffCardPass : styles.diffCardFail
-                }`}
-                role="status"
-              >
-                {enToZhResult.passed ? (
-                  <>
-                    <p className={`${styles.diffUserLine} ${styles.diffPassText}`}>{zhInput.trim()}</p>
-                    <p className={styles.diffExplain}>{enToZhResult.explanation}</p>
-                    <p className={styles.diffExplain}>
-                      参考译法：{enToZhResult.referenceZh}
-                    </p>
-                    <div className={styles.actionRow}>
+            {/* 阶段二 · 对答：纵向书页对白 */}
+            {stageIdx === 1 && (
+              <section className={styles.exchangeStack} aria-label="阶段二：港湾对答">
+                <p className={styles.stageInstruction}>结合对方的话，挑出最贴合此刻语境的回应（可用 1/2/3 或 A/B/C）。</p>
+
+                <div className={styles.scenarioCard}>
+                  <div className={styles.speakerMeta}>
+                    <span className={styles.speakerBadge}>
+                      <Compass size={14} aria-hidden />
+                      {lesson.stages[1].speaker} 对你说
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      aria-label="朗读对方对话"
+                      onClick={() => onSpeakText(lesson.stages[1].speakerLine)}
+                    >
+                      <Volume2 size={16} />
+                    </button>
+                  </div>
+                  <InteractiveSentence
+                    text={lesson.stages[1].speakerLine}
+                    showHint
+                    className={styles.scenarioLine}
+                  />
+                </div>
+
+                <p className={styles.intentPrompt}>{lesson.stages[1].intentZh}</p>
+
+                <div className={styles.choiceLedger}>
+                  {lesson.stages[1].options.map((opt, idx) => {
+                    const isPicked = dialoguePicked === idx;
+                    const isWrongTried = dialogueWrongSet.includes(idx);
+                    const showRight = dialoguePassed && opt.correct;
+                    const showWrong = isWrongTried && !opt.correct;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        className={`${styles.choiceRow} ${
+                          showRight ? styles.choiceRowRight : showWrong ? styles.choiceRowWrong : ""
+                        }`}
+                        disabled={dialoguePassed}
+                        onClick={() => handlePickDialogue(idx)}
+                      >
+                        <span className={styles.bookmarkKey}>{CHOICE_KEYS[idx] ?? idx + 1}</span>
+                        <span>
+                          <span className={styles.choiceText} lang="en">{opt.text}</span>
+                          {(isPicked || showWrong || showRight) && (
+                            <span className={styles.choiceFeedback}>{opt.feedback}</span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className={styles.actionBar}>
+                  {dialoguePassed ? (
+                    <button
+                      type="button"
+                      className={styles.primaryAction}
+                      onClick={() => enterStage(2)}
+                    >
+                      进入横线成句
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.quietAction}
+                      onClick={() => enterStage(2)}
+                    >
+                      跳过此步
+                    </button>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* 阶段三 · 成句：暖纸手稿横线词格台 */}
+            {stageIdx === 2 && (
+              <section style={{ display: "flex", flexDirection: "column", gap: "18px" }} aria-label="阶段三：横线成句">
+                <div className={styles.composeHeader}>
+                  <h2 className={styles.zhPromptText}>
+                    {freeMode ? `用 ${lesson.word} 写一句英文` : lesson.stages[2].zhPrompt}
+                  </h2>
+                  <div className={styles.composeTools}>
+                    {!freeMode && (
                       <button
                         type="button"
-                        className="button button-primary"
-                        onClick={() => enterStage(1)}
+                        className={styles.textToolBtn}
+                        onClick={() => setShowSlotAnswer((v) => !v)}
                       >
-                        进入下一关（情景回应）
+                        {showSlotAnswer ? "收起参考原句" : "参考原句"}
                       </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className={styles.diffUserLine} aria-label="你的译文差异对比">
-                      {enToZhResult.userDiff.map((seg, i) => (
-                        <span key={i} className={seg.matched ? styles.diffNeutral : styles.diffWrong}>
-                          {seg.text}
-                        </span>
-                      ))}
-                    </p>
-                    <p className={styles.diffRefLine} aria-label="参考译文高亮">
-                      {enToZhResult.referenceDiff.map((seg, i) => (
-                        <span key={i} className={seg.matched ? styles.diffNeutral : styles.diffGood}>
-                          {seg.text}
-                        </span>
-                      ))}
-                    </p>
-                    <p className={styles.diffExplain}>{enToZhResult.explanation}</p>
-                    {enToZhResult.suggestions[0] && (
-                      <p className={styles.diffExplain}>{enToZhResult.suggestions[0]}</p>
                     )}
-                    <div className={styles.actionRow}>
+                    <button
+                      type="button"
+                      className={styles.textToolBtn}
+                      onClick={() => {
+                        setFreeMode((v) => !v);
+                        setFreeError("");
+                      }}
+                    >
+                      {freeMode ? "切回横线成句" : "自由造句"}
+                    </button>
+                  </div>
+                </div>
+
+                {!freeMode ? (
+                  <>
+                    {showSlotAnswer && (
+                      <div className={styles.answerSheet} role="region" aria-label="参考英文答案">
+                        <span lang="en">{lesson.stages[2].targetEn}</span>
+                        <button
+                          type="button"
+                          className={styles.iconBtn}
+                          aria-label="朗读参考英文句"
+                          onClick={() => onSpeakText(lesson.stages[2].targetEn)}
+                        >
+                          <Volume2 size={15} />
+                        </button>
+                      </div>
+                    )}
+
+                    <div className={styles.manuscriptBand}>
+                      <div className={styles.ruledLine} role="group" aria-label="逐词填空输入框">
+                        {slots.map((slot, idx) => {
+                          const status = slotStatuses[idx] ?? "idle";
+                          const widthCh = Math.max(4.4, slot.letterCount + 1.8);
+                          return (
+                            <span key={slot.index} className={styles.slotUnit}>
+                              {slot.prefix && <span className={styles.slotPunct}>{slot.prefix}</span>}
+                              <span className={styles.slotFieldWrap}>
+                                <input
+                                  ref={(el) => {
+                                    slotInputRefs.current[idx] = el;
+                                  }}
+                                  type="text"
+                                  lang="en"
+                                  inputMode="text"
+                                  autoComplete="off"
+                                  autoCorrect="off"
+                                  autoCapitalize="off"
+                                  spellCheck={false}
+                                  aria-label={`第 ${idx + 1} 个单词，共 ${slot.letterCount} 个字母`}
+                                  className={`${styles.slotInput} ${
+                                    status === "ok" ? styles.slotOk : status === "err" ? styles.slotErr : ""
+                                  }`}
+                                  style={{ width: `${widthCh}ch` }}
+                                  value={slotValues[idx] ?? ""}
+                                  onCompositionStart={() => handleSlotCompositionStart(idx)}
+                                  onCompositionEnd={(e) => handleSlotCompositionEnd(idx, e.currentTarget.value)}
+                                  onChange={(e) =>
+                                    handleSlotChange(
+                                      idx,
+                                      e.target.value,
+                                      Boolean((e.nativeEvent as InputEvent).isComposing),
+                                    )
+                                  }
+                                  onKeyDown={(e) => handleSlotKeyDown(idx, e)}
+                                />
+                                <span className={styles.slotCount} aria-hidden>
+                                  {slot.letterCount}
+                                </span>
+                              </span>
+                              {slot.suffix && <span className={styles.slotPunct}>{slot.suffix}</span>}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {slotErrorMsg && <p className={styles.errorText} role="alert">{slotErrorMsg}</p>}
+                    <p className={styles.slotTip}>
+                      输入过程中不会自动跳格；写完当前词后按空格前往下一格，按 Enter 核对成句（也可直接粘贴整句）。
+                    </p>
+
+                    <div className={styles.actionBar}>
                       <button
                         type="button"
-                        className="button button-primary"
-                        onClick={handleRetryEnToZh}
+                        className={styles.primaryAction}
+                        onClick={handleCheckSlots}
                       >
-                        <RotateCcw size={14} aria-hidden /> 重新尝试
+                        核对成句
                       </button>
                       <button
                         type="button"
-                        className="button button-quiet"
-                        onClick={() => enterStage(1)}
+                        className={styles.quietAction}
+                        onClick={() => enterStage(3)}
                       >
                         跳过此步
                       </button>
                     </div>
                   </>
-                )}
-              </div>
-            )}
-
-            {!enToZhResult && (
-              <button
-                type="button"
-                className="button button-quiet"
-                onClick={() => enterStage(1)}
-              >
-                跳过此步
-              </button>
-            )}
-          </section>
-        )}
-
-        {/* STAGE 2: Situational Dialogue Response */}
-        {stageIdx === 1 && (
-          <section className={styles.stageBody} aria-label="关卡二：情景对话回应">
-            <p className={styles.promptLabel}>根据对话情境选择最自然的回应。</p>
-
-            <div className={styles.dialogueGrid}>
-              <div className={styles.speakerBubble}>
-                <div className={styles.speakerTag}>
-                  <span>{lesson.stages[1].speaker} 对你说</span>
-                  <button
-                    type="button"
-                    className={styles.wordAudioBtn}
-                    aria-label="朗读对方对话"
-                    onClick={() => onSpeakText(lesson.stages[1].speakerLine)}
-                  >
-                    <Volume2 size={15} />
-                  </button>
-                </div>
-                <InteractiveSentence
-                  text={lesson.stages[1].speakerLine}
-                  showHint
-                  className={styles.speakerText}
-                />
-              </div>
-
-              <div className={styles.optionsCol}>
-                <p className={styles.intentText}>{lesson.stages[1].intentZh}</p>
-                {lesson.stages[1].options.map((opt, idx) => {
-                  const isPicked = dialoguePicked === idx;
-                  const isWrongTried = dialogueWrongSet.includes(idx);
-                  const showRight = dialoguePassed && opt.correct;
-                  const showWrong = isWrongTried && !opt.correct;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      className={`${styles.dialogueOpt} ${
-                        showRight ? styles.dialogueOptRight : showWrong ? styles.dialogueOptWrong : ""
-                      }`}
-                      disabled={dialoguePassed}
-                      onClick={() => handlePickDialogue(idx)}
-                    >
-                      <span className={styles.optNum}>{idx + 1}</span>
-                      <span>
-                        <span lang="en">{opt.text}</span>
-                        {(isPicked || showWrong || showRight) && (
-                          <span className={styles.optFeedback}>{opt.feedback}</span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className={styles.actionRow}>
-              {dialoguePassed ? (
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => enterStage(2)}
-                >
-                  进入下一关（补全英文句子）
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="button button-quiet"
-                  onClick={() => enterStage(2)}
-                >
-                  跳过此步
-                </button>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* STAGE 3: Word-by-word Chinese-to-English Slot Fill (ClingAI signature!) */}
-        {stageIdx === 2 && (
-          <section className={styles.stageBody} aria-label="关卡三：补全英文句子">
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
-              <p className={styles.promptLabel}>
-                {freeMode ? "用新学的词自由造一句英文" : "根据中文，补全英文句子"}
-              </p>
-              <button
-                type="button"
-                className={styles.modeSwitchLink}
-                onClick={() => {
-                  setFreeMode((v) => !v);
-                  setFreeError("");
-                }}
-              >
-                {freeMode ? "切回逐词补全" : "改做自由造句（AI 批改）"}
-              </button>
-            </div>
-
-            {!freeMode ? (
-              <>
-                <div className={styles.zhPromptRow}>
-                  <h2 className={styles.zhPromptText}>{lesson.stages[2].zhPrompt}</h2>
-                  <button
-                    type="button"
-                    className={styles.showAnswerBtn}
-                    onClick={() => setShowSlotAnswer((v) => !v)}
-                  >
-                    {showSlotAnswer ? "隐藏答案" : "显示答案"}
-                  </button>
-                </div>
-
-                {showSlotAnswer && (
-                  <div className={styles.answerRevealBox} role="region" aria-label="参考英文答案">
-                    <span lang="en">{lesson.stages[2].targetEn}</span>
-                    <button
-                      type="button"
-                      className={styles.wordAudioBtn}
-                      aria-label="朗读参考英文句"
-                      onClick={() => onSpeakText(lesson.stages[2].targetEn)}
-                    >
-                      <Volume2 size={15} />
-                    </button>
-                  </div>
-                )}
-
-                <div className={styles.slotsWrap} role="group" aria-label="逐词填空输入框">
-                  {slots.map((slot, idx) => {
-                    const status = slotStatuses[idx] ?? "idle";
-                    const widthCh = Math.max(4.6, slot.letterCount + 2.4);
-                    return (
-                      <span key={slot.index} className={styles.slotUnit}>
-                        {slot.prefix && <span className={styles.slotPunct}>{slot.prefix}</span>}
-                        <span className={styles.slotFieldWrap}>
-                          <input
-                            ref={(el) => {
-                              slotInputRefs.current[idx] = el;
-                            }}
-                            type="text"
-                            autoComplete="off"
-                            autoCorrect="off"
-                            autoCapitalize="off"
-                            spellCheck={false}
-                            aria-label={`第 ${idx + 1} 个单词，共 ${slot.letterCount} 个字母`}
-                            className={`${styles.slotInput} ${
-                              status === "ok" ? styles.slotOk : status === "err" ? styles.slotErr : ""
-                            }`}
-                            style={{ width: `${widthCh}ch` }}
-                            value={slotValues[idx] ?? ""}
-                            onChange={(e) => handleSlotChange(idx, e.target.value)}
-                            onKeyDown={(e) => handleSlotKeyDown(idx, e)}
-                          />
-                          <span className={styles.slotGuide} aria-hidden>
-                            <span className={styles.slotDashes}>
-                              {"-".repeat(Math.min(10, slot.letterCount))}
-                            </span>
-                            <span>{slot.letterCount}</span>
-                          </span>
-                        </span>
-                        {slot.suffix && <span className={styles.slotPunct}>{slot.suffix}</span>}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                {slotErrorMsg && <p className={styles.errorText} role="alert">{slotErrorMsg}</p>}
-                <p className={styles.slotHintLine}>按空格跳到下一个单词，按 Enter 提交检查</p>
-
-                <div className={styles.actionRow}>
-                  <button
-                    type="button"
-                    className="button button-primary"
-                    onClick={handleCheckSlots}
-                  >
-                    检查并完成
-                  </button>
-                  <button
-                    type="button"
-                    className="button button-quiet"
-                    onClick={() => enterStage(3)}
-                  >
-                    跳过此步
-                  </button>
-                </div>
-              </>
-            ) : (
-              <form className={styles.freeBox} onSubmit={(e) => void handleFreeSubmit(e)}>
-                <p className={styles.intentText}>
-                  请用 <strong lang="en">{lesson.word}</strong>（{lesson.briefMeaning}）写一个完整的英文句子：
-                </p>
-                <textarea
-                  className={styles.freeTextarea}
-                  aria-label="输入你的英文造句"
-                  placeholder={`用 ${lesson.word} 写一句自然的英文…`}
-                  value={freeDraft}
-                  onChange={(e) => {
-                    setFreeDraft(e.target.value);
-                    if (freeError) setFreeError("");
-                  }}
-                />
-                {freeError && <p className={styles.errorText} role="alert">{freeError}</p>}
-                <div className={styles.actionRow}>
-                  <button type="submit" className="button button-primary" disabled={freeBusy}>
-                    {freeBusy ? "正在批改…" : aiReady ? "AI 实时批改" : "提交批改（本地参考）"}
-                  </button>
-                  <button type="button" className="button button-quiet" onClick={() => enterStage(3)}>
-                    完成本词
-                  </button>
-                </div>
-                {freeResult && (
-                  <div
-                    className={`${styles.diffCard} ${
-                      freeResult.passed ? styles.diffCardPass : styles.diffCardFail
-                    }`}
-                    role="status"
-                  >
-                    <p className={styles.diffExplain}>
-                      <strong>
-                        {freeResult.source === "ai" ? "AI 实时批改" : "本地参考批改"} · {freeResult.score} 分
-                      </strong>
-                      {" — "}
-                      {freeResult.explanation}
+                ) : (
+                  <form className={styles.freeForm} onSubmit={(e) => void handleFreeSubmit(e)}>
+                    <p className={styles.stageInstruction}>
+                      参考释义：{lesson.briefMeaning}
                     </p>
-                    {freeResult.naturalRewrites[0] && (
-                      <p className={styles.diffExplain}>
-                        地道参考：<span lang="en">{freeResult.naturalRewrites[0]}</span>
-                      </p>
-                    )}
-                    {freeResult.passed && (
-                      <div className={styles.actionRow}>
-                        <button type="button" className="button button-primary" onClick={() => enterStage(3)}>
-                          完成本词
-                        </button>
+                    <textarea
+                      className={styles.freeTextarea}
+                      aria-label="输入你的英文造句"
+                      placeholder={`用 ${lesson.word} 写一句自然的英文…`}
+                      value={freeDraft}
+                      onChange={(e) => {
+                        setFreeDraft(e.target.value);
+                        if (freeError) setFreeError("");
+                      }}
+                    />
+                    {freeError && <p className={styles.errorText} role="alert">{freeError}</p>}
+                    <div className={styles.actionBar}>
+                      <button type="submit" className={styles.primaryAction} disabled={freeBusy}>
+                        {freeBusy ? "核对中…" : aiReady ? "AI 实时批改" : "核对造句（本地参考）"}
+                      </button>
+                      <button type="button" className={styles.quietAction} onClick={() => enterStage(3)}>
+                        收卷完成
+                      </button>
+                    </div>
+                    {freeResult && (
+                      <div
+                        className={`${styles.reviewSheet} ${
+                          freeResult.passed ? styles.reviewPass : styles.reviewRevise
+                        }`}
+                        role="status"
+                      >
+                        <p className={styles.reviewExplain}>
+                          <strong>
+                            {freeResult.source === "ai" ? "AI 实时批改" : "本地参考批改"} · {freeResult.score} 分
+                          </strong>
+                          {" — "}
+                          {freeResult.explanation}
+                        </p>
+                        {freeResult.naturalRewrites[0] && (
+                          <p className={styles.reviewExplain}>
+                            地道参考：<span lang="en">{freeResult.naturalRewrites[0]}</span>
+                          </p>
+                        )}
+                        {freeResult.passed && (
+                          <div className={styles.actionBar}>
+                            <button type="button" className={styles.primaryAction} onClick={() => enterStage(3)}>
+                              收卷完成
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
-                  </div>
+                  </form>
                 )}
-              </form>
+              </section>
             )}
-          </section>
-        )}
 
-        {/* STAGE 4: Word Complete Screen */}
-        {stageIdx === 3 && (
-          <section className={styles.doneWrap} aria-label="本词完成总结">
-            <div className={styles.doneCircle} aria-hidden>
-              <Check size={28} />
-            </div>
-            <h2 className={styles.doneTitle}>
-              <span lang="en">{lesson.word}</span> 本轮完成
-            </h2>
-            <p className={styles.promptLabel}>{lesson.briefMeaning}</p>
+            {/* 阶段四 · 本词收卷 */}
+            {stageIdx === 3 && (
+              <section className={styles.doneWrap} aria-label="本词完成总结">
+                <span className={styles.doneStamp}>
+                  <Check size={14} strokeWidth={2.5} aria-hidden />
+                  本词研习完成
+                </span>
+                <h2 className={styles.doneTitle} lang="en">{lesson.word}</h2>
+                <p className={styles.wordCompassLine}>{lesson.briefMeaning}</p>
 
-            <div className={styles.kpArchiveList}>
-              <h4>已沉淀到「单词档案」的本词知识点</h4>
-              <ul>
-                <li>{lesson.stages[0].knowledgePoint}</li>
-                <li>{lesson.stages[1].knowledgePoint}</li>
-                <li>{lesson.stages[2].knowledgePoint}</li>
-              </ul>
-            </div>
+                <div className={styles.kpSummaryList}>
+                  <h4>已收入「航行手札」的本词批注</h4>
+                  <ul>
+                    <li>{lesson.stages[0].knowledgePoint}</li>
+                    <li>{lesson.stages[1].knowledgePoint}</li>
+                    <li>{lesson.stages[2].knowledgePoint}</li>
+                  </ul>
+                </div>
 
-            <div className={styles.actionRow}>
-              {wordIdx + 1 < words.length ? (
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={handleNextWord}
-                >
-                  继续下一个词（{words[wordIdx + 1].word}）
-                </button>
-              ) : (
-                <Link className="button button-primary" href="/study">
-                  继续背词（进入下一轮）
-                </Link>
-              )}
-              <button
-                type="button"
-                className="button button-soft"
-                onClick={() => setArchiveOpen(true)}
-              >
-                查看单词档案与错题本
-              </button>
-              <button
-                type="button"
-                className="button button-quiet"
-                onClick={() => resetLessonProgress(lesson)}
-              >
-                重练本词
-              </button>
-            </div>
-          </section>
-        )}
+                <div className={styles.actionBar}>
+                  {wordIdx + 1 < words.length ? (
+                    <button
+                      type="button"
+                      className={styles.primaryAction}
+                      onClick={handleNextWord}
+                    >
+                      研习下一词（{words[wordIdx + 1].word}）
+                    </button>
+                  ) : (
+                    <Link className={styles.primaryAction} href="/study">
+                      继续背词（进入下一轮）
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    className={styles.secondaryAction}
+                    onClick={() => setArchiveOpen(true)}
+                  >
+                    打开航行手札
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.quietAction}
+                    onClick={() => resetLessonProgress(lesson)}
+                  >
+                    重练本词
+                  </button>
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+
+        {/* 4. 书页领航注脚 */}
+        <footer className={styles.footnoteBar} role="region" aria-label="本词领航批注">
+          <div className={styles.footnoteContent}>
+            <span className={styles.footnoteTag}>
+              <Compass size={13} aria-hidden />
+              小舟批注
+            </span>
+            <span>{activeKnowledge}</span>
+          </div>
+          <div className={styles.footnotePager} aria-label="切换批注">
+            <button
+              type="button"
+              className={styles.pagerBtn}
+              aria-label="上一条批注"
+              disabled={kpCursor <= 0}
+              onClick={() => setKpCursor((c) => Math.max(0, c - 1))}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span>
+              {Math.min(kpCursor + 1, Math.max(1, unlockedKps.length))} / {Math.max(1, unlockedKps.length)}
+            </span>
+            <button
+              type="button"
+              className={styles.pagerBtn}
+              aria-label="下一条批注"
+              disabled={kpCursor >= unlockedKps.length - 1}
+              onClick={() => setKpCursor((c) => Math.min(unlockedKps.length - 1, c + 1))}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </footer>
       </main>
 
-      {/* AI Model Configuration Modal */}
+      {/* AI 模型配置弹窗 */}
       {configOpen && (
         <InlineByokModal initial={aiConfig} onClose={() => setConfigOpen(false)} />
       )}
 
-      {/* Word Archive / Ability Diagnosis / Mistake Book Modal */}
+      {/* 深潜研习航行手札弹窗 */}
       {archiveOpen && (
-        <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label="AI 小课学习档案">
+        <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label="深潜研习航行手札">
           <div className={styles.modalCard}>
             <div className={styles.modalHead}>
-              <h3>AI 小课档案 · 独立进度与错题本</h3>
+              <h3>航行手札</h3>
               <button
                 type="button"
-                className={styles.wordAudioBtn}
-                aria-label="关闭学习档案"
+                className={styles.iconBtn}
+                aria-label="关闭航行手札"
                 onClick={() => setArchiveOpen(false)}
               >
                 <X size={18} />
@@ -1247,7 +1420,7 @@ export function AiCourseRoom({
                 className={`${styles.modalTab} ${archiveTab === "ability" ? styles.modalTabActive : ""}`}
                 onClick={() => setArchiveTab("ability")}
               >
-                能力诊断
+                能力画像
               </button>
               <button
                 type="button"
@@ -1256,7 +1429,7 @@ export function AiCourseRoom({
                 className={`${styles.modalTab} ${archiveTab === "archive" ? styles.modalTabActive : ""}`}
                 onClick={() => setArchiveTab("archive")}
               >
-                单词档案（{summary.learnedCount}）
+                词义手札（{summary.learnedCount}）
               </button>
               <button
                 type="button"
@@ -1265,7 +1438,7 @@ export function AiCourseRoom({
                 className={`${styles.modalTab} ${archiveTab === "mistakes" ? styles.modalTabActive : ""}`}
                 onClick={() => setArchiveTab("mistakes")}
               >
-                AI 错题本（{summary.mistakeCount}）
+                错题锚点（{summary.mistakeCount}）
               </button>
             </div>
 
@@ -1283,8 +1456,8 @@ export function AiCourseRoom({
                     <span>{item.rate === null ? "待测" : `${item.rate}%`}</span>
                   </div>
                 ))}
-                <p className={styles.slotHintLine}>
-                  AI 小课的进度、知识点档案与错题本与普通卡片轨道完全分开记录。
+                <p className={styles.slotTip}>
+                  深潜研习的航行手札、能力画像与错题锚点同普通卡片轨道分开记录。
                 </p>
               </div>
             )}
@@ -1292,27 +1465,29 @@ export function AiCourseRoom({
             {archiveTab === "archive" && (
               <div className={styles.abilityGrid}>
                 {summary.learnedList.length === 0 ? (
-                  <p className={styles.slotHintLine}>完成任意一个单词的 3 关小课后，它的多义知识点会自动沉淀到这里。</p>
+                  <p className={styles.slotTip}>完成任意一个词的三步研习后，它的多义批注会自动收入这里。</p>
                 ) : (
-                  summary.learnedList.map((entry) => (
-                    <div key={entry.wordId} className={styles.archiveCard}>
-                      <div className={styles.archiveHead}>
-                        <Link
-                          href={`/study/${entry.wordId}`}
-                          className={styles.archiveWordLink}
-                          onClick={() => setArchiveOpen(false)}
-                        >
-                          {entry.word}
-                        </Link>
-                        <span className={styles.wordBrief}>{entry.meaning}</span>
+                  <div className={styles.ledgerList}>
+                    {summary.learnedList.map((entry) => (
+                      <div key={entry.wordId} className={styles.archiveRow}>
+                        <div className={styles.archiveHead}>
+                          <Link
+                            href={`/study/${entry.wordId}`}
+                            className={styles.archiveWordLink}
+                            onClick={() => setArchiveOpen(false)}
+                          >
+                            {entry.word}
+                          </Link>
+                          <span className={styles.archiveBrief}>{entry.meaning}</span>
+                        </div>
+                        <ul className={styles.archivePoints}>
+                          {entry.knowledgePoints.map((kp, i) => (
+                            <li key={i}>{kp}</li>
+                          ))}
+                        </ul>
                       </div>
-                      <ul style={{ margin: "4px 0 0", paddingLeft: "18px", fontSize: "13px", lineHeight: 1.5 }}>
-                        {entry.knowledgePoints.map((kp, i) => (
-                          <li key={i}>{kp}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))
+                    ))}
+                  </div>
                 )}
               </div>
             )}
@@ -1340,30 +1515,32 @@ export function AiCourseRoom({
                 </div>
 
                 {filteredMistakes.length === 0 ? (
-                  <p className={styles.slotHintLine}>当前分类暂无错题记录。</p>
+                  <p className={styles.slotTip}>当前分类暂无错题记录。</p>
                 ) : (
-                  filteredMistakes.map((m) => (
-                    <div key={m.id} className={styles.mistakeItem}>
-                      <div className={styles.mistakeMeta}>
-                        <span>
-                          <strong lang="en">{m.word}</strong> · {m.stageTitle}{" "}
-                          <span className={styles.mistakeBadge}>{AI_MISTAKE_LABELS[m.category]}</span>
-                        </span>
-                        <button
-                          type="button"
-                          className={styles.wordAudioBtn}
-                          aria-label="移出该错题"
-                          onClick={() => removeAiMistake(m.id)}
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                  <div className={styles.ledgerList}>
+                    {filteredMistakes.map((m) => (
+                      <div key={m.id} className={styles.mistakeRow}>
+                        <div className={styles.mistakeMeta}>
+                          <span>
+                            <strong lang="en">{m.word}</strong> · {m.stageTitle}{" "}
+                            <span className={styles.mistakeBadge}>{AI_MISTAKE_LABELS[m.category]}</span>
+                          </span>
+                          <button
+                            type="button"
+                            className={styles.iconBtn}
+                            aria-label="移出该错题"
+                            onClick={() => removeAiMistake(m.id)}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                        <div>题面：{m.prompt}</div>
+                        <div className={styles.mistakeUserText}>你的作答：{m.userAnswer}</div>
+                        <div className={styles.diffPassText}>参考答案：{m.referenceAnswer}</div>
+                        <div className={styles.reviewExplain}>{m.feedback}</div>
                       </div>
-                      <div>题面：{m.prompt}</div>
-                      <div className={styles.diffWrong}>你的作答：{m.userAnswer}</div>
-                      <div className={styles.diffPassText}>参考答案：{m.referenceAnswer}</div>
-                      <div className={styles.diffExplain}>{m.feedback}</div>
-                    </div>
-                  ))
+                    ))}
+                  </div>
                 )}
               </div>
             )}
