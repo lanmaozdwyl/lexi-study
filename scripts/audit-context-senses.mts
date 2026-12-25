@@ -156,8 +156,9 @@ export function auditContextSenses() {
   const sentences: SentencePrompt[] = [];
   const firstThousand: SentencePrompt[] = [];
   const firstElevenHundred: SentencePrompt[] = [];
-  const opening = new Set<string>();
-  const doubleExampleWords = new Set<string>();
+  const firstTwelveHundred: SentencePrompt[] = [];
+  const opening = new Map<string, WordItem>();
+  const doubleExamplePrompts = new Set<string>();
   const missingPhonetics = new Set<string>();
   const missingLookupPhonetics = new Set<string>();
   const translated = new Set<string>();
@@ -227,8 +228,8 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 1200, id);
-    for (const [index, base] of ordered.slice(0, 1200).entries()) {
+    assert.ok(ordered.length >= 1300, id);
+    for (const [index, base] of ordered.slice(0, 1300).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
@@ -241,6 +242,7 @@ export function auditContextSenses() {
       sentences.push(sentence);
       if (index < 1000) firstThousand.push(sentence);
       if (index < 1100) firstElevenHundred.push(sentence);
+      if (index < 1200) firstTwelveHundred.push(sentence);
       const sense = contextSense(card.id, card.context, card.tatoebaId);
       assert.ok(sense, label + " 缺少语境标注");
       assert.ok(sense.cue && card.context.includes(sense.cue), label + " 缺少本句线索");
@@ -250,9 +252,10 @@ export function auditContextSenses() {
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
       firstPosition.set(card.id, Math.min(firstPosition.get(card.id) ?? Infinity, index + 1));
-      if (index < 180) {
-        opening.add(card.id);
-        if (index >= 30) doubleExampleWords.add(card.id);
+      if (index < 195) {
+        const promptKey = `${card.id}\n${card.context}`;
+        if (!opening.has(promptKey)) opening.set(promptKey, card);
+        if (index >= 30) doubleExamplePrompts.add(promptKey);
       }
     }
     if (id === "official-zk") assert.ok(cards.every(card => card.contextZh?.trim()), "中考缺少译文");
@@ -347,16 +350,20 @@ export function auditContextSenses() {
     assert.equal(example?.en, row.en, String(row.id));
     assert.equal(example?.zh, row.zh, String(row.id));
   }
-  const expected = new Set([...opening, ...advancedCards.keys()]);
+  const expected = new Map<string, WordItem>([
+    ...opening,
+    ...[...advancedCards.values()].map(card => [`${card.id}\n${card.context}`, card] as const),
+  ]);
   assert.equal(prompts.length, expected.size);
   for (const row of prompts) {
-    const card = advancedCards.get(row.wordId) ?? direct.get(row.wordId);
-    assert.ok(card && expected.delete(row.wordId) && card.context === row.context, row.wordId);
+    const promptKey = `${row.wordId}\n${row.context}`;
+    const card = expected.get(promptKey);
+    assert.ok(card && expected.delete(promptKey) && card.context === row.context, row.wordId);
     assert.ok(row.hint && !row.hint.includes(card.meaning), row.wordId);
     const raw = entry(row.wordId);
     const prior = [...raw.examples, ...learnerEntry(raw).examples];
     const seen = new Set([card.context]);
-    assert.ok(row.examples.length >= (doubleExampleWords.has(card.id) ? 2 : 1), row.wordId + " 补充例句不足");
+    assert.ok(row.examples.length >= (doubleExamplePrompts.has(promptKey) ? 2 : 1), row.wordId + " 补充例句不足");
     for (const { en, zh } of row.examples) {
       assert.ok(!seen.has(en) && zh.trim(), row.wordId);
       checkPracticeSentence(row.wordId + " 补充例句", { target: card.word, en, zh, meaning: card.meaning });
@@ -365,7 +372,8 @@ export function auditContextSenses() {
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 180 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 195 词或进阶题缺小舟素材");
+  const openingWords = new Set([...opening.values()].map(card => card.id));
   const positions = [...firstPosition.values()];
   const countThrough = (limit: number) => positions.filter(position => position <= limit).length;
   return { books, slots: books.reduce((total, row) => total + row.slots, 0),
@@ -376,12 +384,14 @@ export function auditContextSenses() {
     firstSevenHundredWords: countThrough(700), firstEightHundredWords: countThrough(800),
     firstNineHundredWords: countThrough(900), firstThousandWords: countThrough(1000),
     firstElevenHundredWords: countThrough(1100), firstTwelveHundredWords: countThrough(1200),
+    firstThirteenHundredWords: countThrough(1300),
     firstThousandDictationSentences: dictationDeck(firstThousand, Infinity).length,
     firstElevenHundredDictationSentences: dictationDeck(firstElevenHundred, Infinity).length,
-    firstTwelveHundredDictationSentences: dictationDeck(sentences, Infinity).length,
+    firstTwelveHundredDictationSentences: dictationDeck(firstTwelveHundred, Infinity).length,
+    firstThirteenHundredDictationSentences: dictationDeck(sentences, Infinity).length,
     reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
-    openingWords: opening.size, missingPhonetics: [...missingPhonetics].sort(),
+    openingWords: openingWords.size, missingPhonetics: [...missingPhonetics].sort(),
     missingLookupPhonetics: [...missingLookupPhonetics].sort(),
     correctedExamples: corrections.length,
     advancedCards: advancedCards.size, companionClues: prompts.length,

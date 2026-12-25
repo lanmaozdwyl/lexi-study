@@ -3,6 +3,25 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-thirteenth"></a>
+### 2026-12-25 · 八册第 1,201–1,300 词、小舟第 181–195 词、音标统一与聚焦守卫
+
+从 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 干净提交 `e43e192` 继续。默认前 1,300 词去重为 **6,069** 词（较前 1,200 词新增 **442** 词），开工缺 **401** 个本句义，含 **68** 条强制改写（`pierce`、`detest`、`magnify` 挖空异常、20 条听写不合格首句及跨段/段内复用句）；另有 **18** 个已有标注词需补线索/解释、拆分复用句或升级旧式音标；小舟第 181–195 词缺 **95** 组 `(wordId, context)` 提示（含 `dict-company` 在中考第 184 位的基础义）及 `dict-fulfil` 第二例。分四路并行编辑稿（A1/A2/A3 与 B）配合集成端 18 词修正与两处代码修复完成。基线与验收报告保留在本机忽略目录 `data/m21-thirteenth/`。
+
+#### 并行集成与代码修复
+
+1. **词书与听写**　401 个待标注词保留 279 条原英文、改写 122 条（除 68 条必改外，另替换了 `spade`、`intercourse`、`zealous`、`hum`、`hibernate`、`lame`、`wolf`、`spoonful`、`hysterical`、`din`、`rudimentary`、`mistress` 等暴力/低俗/偏见/事实或拼写错误原句，并在跨稿查重时将 `dict-two` 改为独立例句），18 个已有标注词全部补齐或拆分（6 条改写，`dict-used`、`dict-learned`、`dict-abstract` 保留 `/juːzd/`、`/lɜːnd/`、`/ˈæbstrækt/`，`dict-pearl` 统一为简体中文）。`context-senses` 净增 **273**，`corrected-examples` 净增 **128**（至 **2,453**），`translated-examples` 净增 **145**，全库首选译文词条增至 **10,136 / 14,936**（净增 **146**，待补 **4,800**）。前 1,300 词共 **10,400** 题位、**6,069** 词、**5,633** 个去重听写句，全部 **28,032** 个默认学习位置 **0 移位**、**14,936** 词条答案索引 **0 改动**。
+2. **小舟与双键索引修复**　`lib/companion-supplements.ts` 由单键 `wordId` 升级为 `(wordId, context)` 双键索引，使 `dict-company` 的中考基础义（「公司，企业」）与进阶陪伴义各自独立匹配提示与补例。本轮新增 **95** 组提示与 **190** 条补例，补齐 `dict-fulfil` 第二例，合计 **1,413** 组提示、**2,616** 条补例（前 195 词去重 **1,394** 词）。断网实测 **1,560** 题位、**6,000** 次问答（1,320 个双例追问），联网请求为 **0**。
+3. **音标统一与词格聚焦守卫**　前 1,300 词题卡与查词旧式音标归零，`reviewed-phonetics.json` 增至 **5,438** 对（全采用 Unicode `ɡ`，无 ASCII `g`），中文索引 **20,738** 行原音标 **0 失配**，全部 6,069 词 `lookupExactToken` 与 `learnerEntry` 读音一致。`components/ai-course-room.tsx` 新增 `slotFocusTimerRef`，在重置/卸载时清理并在定时器回调中检查焦点是否已在词格内，消除 `enterStage(2)` 40ms 自动聚焦竞态。
+
+#### 验收与后续盘点
+
+- `npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告，`npm test` **521/521** 通过（新增 `dict-company` 双义独立提示单测并升级 `m201-sense`、`m21-content`）。
+- `scripts/audit-context-senses.mts --pending` 已升级至校验各册前 1,300 词与前 195 词小舟（按 `(wordId, context)` 双键核对），`caseCandidates: 0`、`wordsWithoutExamples: 0`；**319** 条新编英文例句与 100,331 条词典原句及既有素材查重 **0 重复、0 跨词共用**；动词变形回归（128 原形回退、232 非歧义、104 独立优先、92 歧义）**0 报错**。
+- `npm run test:api`、`npm run test:ai`、`npm run test:pages` 均通过；Next 生产构建 **55 页**与 Cloudflare Pages 本地演练构建 **45 页**通过。
+- Chrome 回归：Next `:42900` **8 组**通过（`m21-consolidation` 连跑两次验证聚焦守卫、`m20-learning`、`m21-study` 新增 `company`/`learned`/`abstract`、`m21-pronunciation`、`m201-companion`、`study-cues`、`study-shortcuts-mobile`）；Pages 临时 `:42912` **3 组**通过（`m21-consolidation`、`m20-learning`、`m21-study`），完成后 `:42912` 已退出，`:42900` 保持运行。
+- 下一轮（第十四轮）基线缺口：八册第 1,301–1,400 词（新增 **393** 词，总计 **6,462** 词），缺 **355** 个本句义、**130** 个首选译文，**22** 条听写不合格首句及 `deceive` 挖空待修；小舟第 196–210 词需 **96** 组提示及 `cricket`、`rub`、`census` 第二例；新段题卡与查词分别有 **307**、**322** 个旧式音标待统一。
+
 <a id="m21-deep-study-103"></a>
 ### 2026-12-25 · 深潜研习单焦点三关、IME 词格修复、词舟书页版式与百词多义课（103 词）集成
 

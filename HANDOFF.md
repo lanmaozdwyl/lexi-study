@@ -1,5 +1,18 @@
 # 词舟项目交接
 
+## 2026-12-25 · M21 第十三轮本地验收完成 · 八册前 1,300 词、小舟前 195 词、音标统一与深潜词格聚焦守卫
+
+本轮基线为 `e43e192`，工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`。四路并行编辑稿件（词书 A1/A2/A3、小舟 B）与集成修正（18 个已有标注词）已合并，同时修复两处代码细节。前端视觉窗口 `codex/cizhou-day-night-ui`（`f6a260f`）与 `/Users/lanmao/Documents/Codex/设计探索/词舟-01` 保持只读未动，未合并主分支、推送、发布或操作真实用户数据。
+
+- **默认词书与听写**　八册各前 1,300 个学习位置共 **10,400** 题，跨册去重为 **6,069** 词（较前 1,200 词新增 **442** 词）、去重听写 **5,633** 句（净增 **445** 句）。补齐 **401** 个本句义（保留 279 条原句、改写 122 条，含 `pierce`、`detest`、`magnify` 挖空修复、20 条听写不合格句替换、全部复用句拆分，以及 `spade`、`intercourse`、`hibernate`、`hysterical`、`din`、`rudimentary` 等不适于学习或存在事实/拼写错误的原句改写），另修正 **18** 个已有标注词（补齐 `clone`、`terrorist`、`dissatisfy`、`resultant`、`besiege`、`inundate` 的线索与英文解释；重写 `christmas`、`italy`、`used`、`learned`、`province`、`abstract` 共用句并保留 `/juːzd/`、`/lɜːnd/`、`/ˈæbstrækt/`；升级 `excite`、`madame`、`madam`、`biscuit`、`granny`、`pearl` 旧式音标并统一 `pearl` 为简体中文）。全库有首选译文词条增至 **10,136 / 14,936**（净增 **146**，突破一万词，待补 **4,800**）。**28,032** 个默认学习位置顺序及 **14,936** 个词条的正确选项位置与基线完全一致（**0 移位、0 改位**）。
+- **离线小舟与双义隔离**　[companion-supplements.ts](lib/companion-supplements.ts) 改为按 `(wordId, context)` 双键索引，彻底避免同一词条的基础义与进阶义互相覆盖（例如 `dict-company` 在中考第 184 位的「公司，企业」基义与进阶「陪伴」义共存）。本轮新增 **95** 组提示与 **190** 条双语补例（含 `dict-company` 基义），并补齐 `dict-fulfil` 第二例（共新编 191 条）。默认前 195 词去重为 **1,394** 词，连同 20 个进阶用法（`dict-novel`、`dict-company` 重合）合计 **1,413** 组提示、**2,616** 条补例。断网实测 **1,560** 个题位、**6,000** 次问答（第 31–195 词 **1,320** 个题位验证连续双例追问），联网请求为 **0**。
+- **音标统一与聚焦竞态修复**　前 1,300 词题卡与查词旧式音标归零，`reviewed-phonetics.json` 增至 **5,438** 对（较上轮 +407，全用 Unicode `ɡ`，无 ASCII `g`），中文索引命中的 **20,738** 行原音标 **0 失配**。[ai-course-room.tsx](components/ai-course-room.tsx) 为 `enterStage(2)` 的 40ms 自动聚焦定时器增加 `slotFocusTimerRef` 清理及「若焦点已在词格内则跳过」守卫，彻底消除并发负载下的聚焦竞态。
+- **本地验收**　`npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告，`npm test` **521/521** 通过（新增 `dict-company` 双义独立提示单测并升级 `m201-sense`、`m21-content`）；`audit-context-senses.mts --pending` 通过；`test:api`、`test:ai`、`test:pages` 全部通过；Next 生产构建 **55 页**与 Cloudflare Pages 本地演练构建 **45 页**通过；**319** 条新编英文例句与 100,331 条词典原句及既有素材查重 **0 重复、0 跨词共用**；动词变形回归（128 原形回退、232 非歧义、104 独立优先、92 歧义）**0 报错**。Chrome 回归：Next `:42900` **8 组**（`m21-consolidation` 连跑两次均通过、`m20-learning`、`m21-study` 含 `company`/`learned`/`abstract`、`m21-pronunciation`、`m201-companion`、`study-cues`、`study-shortcuts-mobile`）与临时 Pages `:42912` **3 组**（`m21-consolidation`、`m20-learning`、`m21-study`）全通过。临时 `:42912` 已退出，`:42900` 已重启至第十三轮产物并保持运行。
+
+详见[第十三轮集成记录](docs/parallel/integration.md#m21-thirteenth)。本机编辑稿与深度验收报告保存在 Git 已忽略的 `data/m21-thirteenth/`。
+
+下一轮（第十四轮）可继续推进八册第 1,301–1,400 词（新增 **393** 词，合计 **6,462** 词）：缺 **355** 个本句义、**130** 个首选译文，**22** 条听写不合格首句及 `deceive` 挖空待修；小舟第 196–210 词需 **96** 组新提示及 `cricket`、`rub`、`census` 第二例；新段题卡与查词分别有 **307**、**322** 个旧式音标待统一。
+
 ## 2026-12-25 · M21 深潜研习三关交互、IME 防误跳、词舟书页版式与百词多义课（103 词）集成验收
 
 在 `5db781d` 基础上（分支 `codex/integration-v0.18`），先后完成单焦点三关深潜研习重构（`ed33e98`）、四层 IME 词格防误跳守卫与词舟原创「潮汐书页 × 夜航电台」版式（`ba5f018`），并以 fast-forward 无冲突合入窗口 3 `codex/deep-study-corpus`（`c5832f4`）扩编的 **103 词**精校深潜语料：

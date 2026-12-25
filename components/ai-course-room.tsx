@@ -168,6 +168,7 @@ export function AiCourseRoom({
   const composingSlotRef = useRef<number | null>(null);
   const imeGuardActiveRef = useRef<boolean>(false);
   const imeGuardTimerRef = useRef<number | undefined>(undefined);
+  const slotFocusTimerRef = useRef<number | undefined>(undefined);
 
   const slots = useMemo(
     () => (lesson ? parseSentenceSlots(lesson.stages[2].targetEn) : []),
@@ -199,6 +200,7 @@ export function AiCourseRoom({
     composingSlotRef.current = null;
     imeGuardActiveRef.current = false;
     window.clearTimeout(imeGuardTimerRef.current);
+    window.clearTimeout(slotFocusTimerRef.current);
   }, []);
 
   const lessonKey = lesson ? `${lesson.wordId}:${lesson.source}:${lesson.stages[2].targetEn}` : "";
@@ -268,6 +270,7 @@ export function AiCourseRoom({
   useEffect(() => () => {
     window.clearTimeout(lookupTimerRef.current);
     window.clearTimeout(imeGuardTimerRef.current);
+    window.clearTimeout(slotFocusTimerRef.current);
   }, []);
 
   const unlockKnowledgePoint = useCallback((kp: string) => {
@@ -293,7 +296,12 @@ export function AiCourseRoom({
         unlockKnowledgePoint(lesson.stages[1].knowledgePoint);
       } else if (nextStage === 2) {
         unlockKnowledgePoint(lesson.stages[2].knowledgePoint);
-        window.setTimeout(() => slotInputRefs.current[0]?.focus(), 40);
+        window.clearTimeout(slotFocusTimerRef.current);
+        slotFocusTimerRef.current = window.setTimeout(() => {
+          const activeEl = document.activeElement as HTMLInputElement | null;
+          if (activeEl && slotInputRefs.current.includes(activeEl)) return;
+          slotInputRefs.current[0]?.focus();
+        }, 40);
       } else if (nextStage === 3) {
         const allKps = [
           lesson.stages[0].knowledgePoint,

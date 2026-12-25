@@ -92,9 +92,20 @@ test("进阶例句只作用于当前练习，查词、答题位置、词书缓�
     assert.equal(card.tatoebaId, undefined);
     assert.ok(studyCue(card).cloze.includes("______"));
     assert.notEqual(card.meaning, base.meaning);
-    assert.ok(companionClue(card.id, card.context));
-    assert.equal(companionClue(base.id, base.context), undefined);
-    assert.deepEqual(companionSupplements(base.id, base.context), []);
+    const advClue = companionClue(card.id, card.context);
+    assert.ok(advClue);
+    assert.equal(companionClue(card.id, "Unrelated context for " + card.word + "."), undefined);
+    assert.deepEqual(companionSupplements(card.id, "Unrelated context for " + card.word + "."), []);
+    const baseClue = companionClue(base.id, base.context);
+    if (baseClue) {
+      assert.notEqual(baseClue, advClue);
+      const advExamples = new Set(companionSupplements(card.id, card.context).map(e => e.en));
+      const baseExamples = companionSupplements(base.id, base.context);
+      assert.ok(baseExamples.length >= 2);
+      for (const ex of baseExamples) assert.ok(!advExamples.has(ex.en));
+    } else {
+      assert.deepEqual(companionSupplements(base.id, base.context), []);
+    }
     const view = companionEntry(learnerEntry(entry(row.id)), row.word,
       { wordId: row.id, context: card.context, contextZh: card.contextZh });
     assert.equal(view.meaning, card.meaning);
@@ -134,4 +145,19 @@ test("已学词按到期时间在新书里考进阶义，跨书复习不会改�
   assert.equal(mixed.find(w => w.id === "dict-address")?.meaning, "着手处理");
   assert.equal(getStudyQueue(next, "review", later, deck).length, 1);
   assert.deepEqual(next, snapshot);
+});
+
+test("dict-company 在中考基础义和进阶陪伴义下分别匹配独立小舟提示与补例", () => {
+  const base = book("official-zk").find(card => card.id === "dict-company")!;
+  const advanced = practiceCard(base, "official-gre");
+  assert.notEqual(base.context, advanced.context);
+  const baseClue = companionClue(base.id, base.context);
+  const advClue = companionClue(advanced.id, advanced.context);
+  assert.ok(baseClue && advClue && baseClue !== advClue);
+  assert.match(baseClue, /employees|engineers/);
+  const baseExamples = companionSupplements(base.id, base.context);
+  const advExamples = companionSupplements(advanced.id, advanced.context);
+  assert.ok(baseExamples.length >= 2 && advExamples.length >= 1);
+  const advSet = new Set(advExamples.map(ex => ex.en));
+  for (const ex of baseExamples) assert.ok(!advSet.has(ex.en));
 });

@@ -274,6 +274,19 @@ try {
   await ask("articulating 的例句", /articulate my concerns[\s\S]*articulate each syllable/);
   await close();
 
+  await page.goto("/study/dict-company");
+  await card.getByRole("heading", { name: "company", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /employees.*engineers/), /公司，企业/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "公司，企业" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /small solar company near the harbor/);
+  await ask("还有呢？", /shipping company delivers fresh seafood/);
+  await ask("把整句话翻译成中文", /这个公司三分之二的雇员是工程师/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["this", "this", "/ðɪs/"], ["effort", "effort", "/ˈefət/"], ["haven", "haven", "/ˈheɪvən/"],
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
@@ -324,6 +337,8 @@ try {
     ["bow", 4, "/bəʊ/", "汤姆正在找人给他的小提琴弓换弓毛。"],
     ["close", 4, "/kləʊz/", "离开后请把门关上。"],
     ["close", 1, "/kləʊs/", "快十点了，我们也该睡觉了。"],
+    ["learned", 1, "/lɜːnd/", "玛雅跟舅舅学会了怎么修补自行车内胎。"],
+    ["abstract", 1, "/ˈæbstrækt/", "小孩子起初往往很难理解像公平这样抽象的概念。"],
   ]) {
     if (!page.url().endsWith("/words/dict-" + word)) await page.goto("/words/dict-" + word);
     await page.getByRole("heading", { name: word, exact: true, level: 1 }).waitFor();
