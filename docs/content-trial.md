@@ -42,7 +42,7 @@ open -a "Google Chrome" "$TASK_ROOT/content-trial.html"
 ```sh
 export LEXI_PWA_PLAYWRIGHT="/Users/lanmao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright"
 export LEXI_PWA_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-npm run test:quality
+npm test
 node --experimental-default-type=module --experimental-strip-types \
   --test tests/content-trial.test.ts
 node --experimental-default-type=module --experimental-strip-types \

@@ -1,0 +1,47 @@
+# 验收命令现状
+
+整理日期：2026-12-25。本文只记录**当前可执行**的验收命令及其边界。历史任务报告里的命令按原样保留，不代表现在仍可用；改动记录不回退历史验收结论。
+
+## 当前可用脚本
+
+以 `package.json` 为准，共 11 项：
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js 开发、生产构建、启动 |
+| `npm run lint` | ESLint（可加 `-- --max-warnings=0`） |
+| `npm test` | `node --experimental-default-type=module --experimental-strip-types --test tests/*.test.ts` |
+| `npm run test:api` | 临时 API 与服务端检查 |
+| `npm run check:public` | 公开访问检查 |
+| `npm run test:ai` | 模拟 AI 反馈（**不是真实模型调用**） |
+| `npm run test:pages` | Cloudflare Pages 页面检查 |
+| `npm run build:pages` | 生成 Pages 构建产物 |
+| `npm run backup` | SQLite 在线备份（涉及真实数据前按 `AGENTS.md` 执行） |
+
+类型检查没有专用脚本，用 `npx tsc --noEmit --incremental false`。该命令依赖 Next 生成的全局类型，全新克隆若尚未跑过 `next dev` / `next build`，会报 `PageProps` / `LayoutProps` 未定义——属环境未初始化，不是代码错误。
+
+## 已移除的三个历史脚本
+
+历史文档共 54 份文件仍引用 `test:wordbooks`、`test:content`、`test:quality`，当前 `package.json` 中均**不存在**。对应内容校验已并入 `npm test`，现有相关单测包括 `tests/m21-content.test.ts`、`tests/wordbook-editor.test.ts`、`tests/wordbook-import.test.ts` 等。
+
+| 旧脚本 | 现在用什么 |
+| --- | --- |
+| `npm run test:wordbooks` | `npm test` |
+| `npm run test:content` | `npm test` |
+| `npm run test:quality` | `npm test` |
+
+处理原则：**历史验收记录里的旧命令不改**（那时确实存在，改了等于改写历史）；只把面向未来的操作指引改为 `npm test`。已更新的 5 处面向未来的操作指引：`docs/CONTENT-REVIEW.md`、`docs/content-trial.md`、`docs/mobile-acceptance.md`、`docs/parallel/content-trial.md`（指引句与复验命令示例两处）。其余为历史验收记录或当时的命令日志，一律原样保留。
+
+## Windows 侧实测边界（2026-12-25）
+
+环境：Node 22.23.4、npm 10.9.9、registry 为 `registry.npmmirror.com`。
+
+- `npm ci` 会在 `better-sqlite3` 处失败：需要 Visual Studio 2017+ 与「Desktop development with C++」工作负载。用 `npm ci --ignore-scripts --prefer-offline --no-audit --no-fund` 可装上全部 418 个包用于纯 TS 单测与 lint，但原生 binding 未编译，数据库相关检查不可用。
+- `npm test`：**520 项中 506 通过、14 失败**。失败集中在 `tests/backup-ops.test.ts`、`tests/restore-drill.test.ts` 与 `tests/study-reports.test.ts` 的时区用例（如 `438 !== 384`、`1 !== 2`），是 macOS/Windows 平台差异，**不是回归**。本项目原验收环境为 macOS，Windows 结果仅作交叉参考。
+- `npm run lint -- --max-warnings=0`：通过，零警告。
+- `npx tsc --noEmit --incremental false`：全新克隆下报 3 个 `PageProps` / `LayoutProps` 缺失，原因见上。
+- 未执行：`npm run build`、Pages 构建、Chrome 回归、真机验收、真实模型调用、数据库备份与恢复演练。
+
+## 完整验收仍以 macOS 为准
+
+按 `docs/PARALLEL.md` 与 `docs/RECOVERY.md`，集成阶段的完整验收包括 `npm test`、`npm run lint`、`npm run build`、`npm run test:api`、受影响的浏览器流程与手机尺寸检查，并分别写清 AI 模拟验证与真实调用、PWA 离线提示与完整离线学习。本文不替代该流程，只避免接手者照旧文档执行已失效的命令。
