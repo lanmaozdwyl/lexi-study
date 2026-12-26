@@ -161,3 +161,34 @@ test("dict-company 在中考基础义和进阶陪伴义下分别匹配独立小�
   const advSet = new Set(advExamples.map(ex => ex.en));
   for (const ex of baseExamples) assert.ok(!advSet.has(ex.en));
 });
+
+test("book 的书籍义和预订义分别给提示，未知原句不会借用任何一组补例", () => {
+  const noun = book("official-zk").find(card => card.id === "dict-book")!;
+  const verb = practiceCard(noun, "official-cet4");
+  assert.deepEqual([noun.meaning, verb.meaning], ["书，书籍", "预订，预约"]);
+  assert.equal(verb.answerIndex, noun.answerIndex);
+  const nounHint = companionClue(noun.id, noun.context);
+  const verbHint = companionClue(verb.id, verb.context);
+  assert.ok(nounHint && verbHint && nounHint !== verbHint);
+  assert.doesNotMatch(nounHint, /预订|座位|\bbook\b/i);
+  assert.match(verbHint, /座位/);
+  const reading = companionSupplements(noun.id, noun.context);
+  const booking = companionSupplements(verb.id, verb.context);
+  assert.equal(reading.length, 2);
+  assert.ok(booking.some(ex => ex.zh.includes("预订")));
+  for (const ex of reading) {
+    assert.doesNotMatch(ex.zh, /预订|预约/);
+    assert.ok(!booking.some(other => ex.en === other.en));
+  }
+  const unseen = "I will book a different train.";
+  assert.equal(companionClue(noun.id, unseen), undefined);
+  assert.deepEqual(companionSupplements(noun.id, unseen), []);
+});
+
+test("deceive 的首句只有一个可还原的目标词，不能借同句变形泄题", () => {
+  const card = learnerEntry(entry("dict-deceive")).examples[0];
+  const { cloze } = studyCue({ word: "deceive", context: card.en });
+  assert.equal(cloze.match(/______/g)?.length, 1);
+  assert.doesNotMatch(cloze, /deceiv/i);
+  assert.equal(cloze.replace("______", "deceive").toLowerCase(), card.en.toLowerCase());
+});

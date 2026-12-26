@@ -1,5 +1,12 @@
 # 词舟项目交接
 
+## 2026-12-25 · M21 第十四轮已在本地集成，日夜前端已试合
+
+- **负责人和工作树**　Mac 集成窗口，`codex/integration-v0.18`，基线 `e781291`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。本条更新了此前快照中第十四轮和设计 11 的状态。
+- **范围与状态**　六份语料、语境审计、回归测试及交接文档已更新。八册各前 1,400 词共 6,462 个不同词条，小舟覆盖各前 210 词。日夜前端 `431692d` 只在隔离副本与本轮语料组合验收，未正式合入。未改动主仓库、设计工作树或真实学习数据。
+- **实际验证**　集成版与日夜试合版 `npm test` 分别为 523/523 和 525/525。类型、静态检查、Next 与 Pages 预览构建均通过，Chrome 回归共 50 个脚本与环境组合通过。6,480 次本地问答未发出网络请求，默认词序与答案索引未变。详见[第十四轮验收及本机预览记录](docs/parallel/integration.md#m21-fourteenth)。
+- **依赖与下一步**　先复核第 1,401–1,500 位的听写句及第 211–225 位的提示。日夜版待核对真机键盘和阅读体验，真实模型与专业语言审校尚未验证。推送、合入 `main` 或发布前须获得用户授权。
+
 ## 2026-12-25 · 合入 WorkBuddy 协调看板、验收文档治理与深潜聚焦竞态并发复验
 
 从 `05ff219` 合入 GitHub 远端分支 `origin/workbuddy/coordination-board`（`83ad8d0`，5 个提交），工作树 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，分支 `codex/integration-v0.18`。未推送、未动 `main`、未触碰前端设计窗口 `codex/cizhou-day-night-ui`（`f6a260f`）。

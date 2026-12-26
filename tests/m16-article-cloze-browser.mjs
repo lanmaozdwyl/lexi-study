@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { lightThemeState } from "./fixtures/light-theme.mjs";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -139,6 +140,7 @@ const browser = await chromium.launch({
 try {
   const ctx = await browser.newContext({
     baseURL: origin.origin,
+    storageState: lightThemeState(origin.origin),
     viewport: { width: 1280, height: 840 },
     serviceWorkers: "block",
   });

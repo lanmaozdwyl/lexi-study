@@ -287,6 +287,20 @@ try {
   await ask("把整句话翻译成中文", /这个公司三分之二的雇员是工程师/);
   await close();
 
+  // The base noun and the advanced verb share the same progress ID.
+  await page.goto("/study/dict-book");
+  await card.getByRole("heading", { name: "book", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /she had ever read/), /书籍|预订|座位/);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "书，书籍" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /borrowed a book about whales/);
+  await ask("还有呢？", /pressed flower fell out of my old book/);
+  await ask("把整句话翻译成中文", /这是她读过的最有趣的书/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["this", "this", "/ðɪs/"], ["effort", "effort", "/ˈefət/"], ["haven", "haven", "/ˈheɪvən/"],
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
@@ -296,6 +310,8 @@ try {
     ["articulate", "articulate", "/ɑːˈtɪkjələt/"],
     ["dream", "dream", "/driːm/"],
     ["goodwill", "goodwill", "/ɡʊdˈwɪl/"],
+    ["ninth", "ninth", "/naɪnθ/"], ["chant", "chant", "/tʃɑːnt/"],
+    ["glasshouse", "glasshouse", "/ˈɡlɑːshaʊs/"],
     ["elaborate", "elaborate", "/ɪˈlæbərət/"], ["refund", "refund", "/ˈriːfʌnd/"],
   ]) {
     await page.goto("/words/dict-" + slug);

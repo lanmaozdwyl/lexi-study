@@ -1,8 +1,10 @@
 # 词舟（LEXI STUDY）
 
-**本地开发进度 · M21 学习与巩固**　按新用户默认顺序，八册各前 1,300 词都有本句义、英文解释、双语例句和音标。每条首选例句都只挖一个空，可单独听写。小舟覆盖每册前 195 词和 20 个熟词进阶用法，支持按 `(词条, 例句)` 双键隔离基础义与进阶义。第 31–195 词支持连续追问两条例句，无需配置模型。手动移词、调整乱序种子或插入复习会改变实际顺序。
+**本地开发进度 · M21 学习与巩固**　按新用户默认顺序，八册各前 1,400 词都有本句义、英文解释、双语例句和音标。每条首选例句都只挖一个空，可单独听写。小舟覆盖每册前 210 词和 20 个熟词进阶用法，支持按 `(词条, 例句)` 双键隔离基础义与进阶义。第 31–210 词支持连续追问两条例句，无需配置模型。手动移词、调整乱序种子或插入复习会改变实际顺序。
 
-可以试试中考默认第 184 词 `company`（基义「公司，企业」），它与进阶题里的「陪伴」义各自拥有独立提示和双语补例；也可以试试 GRE 默认第 171 词 `hover`，先问小舟「给我一点提示」，答对后连问「再举个例子」「还有呢」，再问「把整句话翻译成中文」，小舟会回到蜂鸟原题给出译文。
+可以试试中考默认第 205 词 `book`。答题前问小舟要提示，它会请你留意 `she had ever read`。答对后连续追问两次，会读到图书馆借书和书中掉出干花的例子。换到 `book a seat` 这道进阶题，提示和例子也会换成预订场景。
+
+还可以试试中考默认第 184 词 `company`（基义「公司，企业」），它与进阶题里的「陪伴」义各自拥有独立提示和双语补例；也可以试试 GRE 默认第 171 词 `hover`，先问小舟「给我一点提示」，答对后连问「再举个例子」「还有呢」，再问「把整句话翻译成中文」，小舟会回到蜂鸟原题给出译文。
 
 查 `minute` 时，第一句讲「等一分钟」读 /ˈmɪnɪt/，第三句讲宝石里的「细微裂纹」读 /maɪˈnjuːt/。查 `including`、`supposed`、`torn`、`lying` 等高频独立变形词时，四个例句位置都可按当句词性、释义和音标切换练习；问小舟 `borne` 可查到 `bear` 的过去分词，问 `founds 的例句` 会看到创办学校和公司的用法。
 
@@ -10,7 +12,7 @@
 
 查 `breath` 可以直接进入 `breath / breathe` 辨析。本地版共有 40 组易混词和 160 道双语题。八册共 14,936 个不同词条，其中 14,935 个有音标，姓氏 `Cance` 的读音待核。121 个词书外变形词现已全部补齐四例独立查词与练习，不改变默认词量和顺序。
 
-开启「错词本轮重测」后，首次拼错再改对或多看了提示字母才拼对的词，会在本轮余题足够时再练一次。重测清空额外提示，单独统计，保留首次作答成绩和复习时间。默认同时开启**轮内多阶巩固**，并提供**「普通模式 / 深潜研习」双轨道切换**：认识或答对一个词后直出双语**常见搭配**与不重叠的**常用另一义与双语例句**；切到**「深潜研习」**即进入单焦点三关互动流（语境英译中红绿批改 → 另一义项情景对话回应 → 支持输入法防误跳的逐词横线成句），配套独立**「航行手札」**（词义手札 / 5 项能力维度 / 6 类错题锚点）。现已精校 **103 个高频多义词深潜小课**（**100% 覆盖** `content/polysemy.json` 全部 100 个多义词，含 `patch`、`pupil`、`tell`、`charge`、`spring`、`yield`、`bank` 等，共 206 条互斥独立例句），同时支持在页内一键填入 DeepSeek / 硅基流动 / OpenAI / 本机 Ollama 密钥获得 AI 实时评分与纠错（未填密钥时提供离线判题与参考句比对）。详见[前 1,300 词、小舟前 195 词与音标统一](docs/parallel/integration.md#m21-thirteenth)、[深潜研习三关与百词多义课集成](docs/parallel/integration.md#m21-deep-study-103)、[双轨道 AI 小课与一词多义造句](docs/parallel/integration.md#m21-dual-track)、[多阶巩固与双语高频搭配](docs/parallel/integration.md#m21-consolidation)、[前 1,200 词、小舟前 180 词与独立词形全补齐](docs/parallel/integration.md#m21-twelfth)、[前 1,100 词、小舟追问和词形检索](docs/parallel/integration.md#m21-eleventh)、[前千词、小舟追问和独立变形词](docs/parallel/integration.md#m21-tenth)、[前九百词、小舟追问和独立变形词](docs/parallel/integration.md#m21-ninth)、[前八百词、小舟追问和英式音标](docs/parallel/integration.md#m21-eighth)、[前七百词、逐句听写和词性重音](docs/parallel/integration.md#m21-seventh)、[变形词读音](docs/parallel/integration.md#m21-sixth)、[易混词辨析](docs/parallel/integration.md#m21-fifth)、[拼写巩固](docs/parallel/integration.md#m21-next)和[问答联调样题](docs/parallel/integration.md#m21)。这些更新尚未发布。
+开启「错词本轮重测」后，首次拼错再改对或多看了提示字母才拼对的词，会在本轮余题足够时再练一次。重测清空额外提示，单独统计，保留首次作答成绩和复习时间。默认同时开启**轮内多阶巩固**，并提供**「普通模式 / 深潜研习」双轨道切换**：认识或答对一个词后直出双语**常见搭配**与不重叠的**常用另一义与双语例句**；切到**「深潜研习」**即进入单焦点三关互动流（语境英译中红绿批改 → 另一义项情景对话回应 → 支持输入法防误跳的逐词横线成句），配套独立**「航行手札」**（词义手札 / 5 项能力维度 / 6 类错题锚点）。现已精校 **103 个高频多义词深潜小课**（**100% 覆盖** `content/polysemy.json` 全部 100 个多义词，含 `patch`、`pupil`、`tell`、`charge`、`spring`、`yield`、`bank` 等，共 206 条互斥独立例句），同时支持在页内一键填入 DeepSeek / 硅基流动 / OpenAI / 本机 Ollama 密钥获得 AI 实时评分与纠错（未填密钥时提供离线判题与参考句比对）。详见[前 1,400 词与小舟双义问答](docs/parallel/integration.md#m21-fourteenth)、[前 1,300 词、小舟前 195 词与音标统一](docs/parallel/integration.md#m21-thirteenth)、[深潜研习三关与百词多义课集成](docs/parallel/integration.md#m21-deep-study-103)、[双轨道 AI 小课与一词多义造句](docs/parallel/integration.md#m21-dual-track)、[多阶巩固与双语高频搭配](docs/parallel/integration.md#m21-consolidation)、[前 1,200 词、小舟前 180 词与独立词形全补齐](docs/parallel/integration.md#m21-twelfth)、[前 1,100 词、小舟追问和词形检索](docs/parallel/integration.md#m21-eleventh)、[前千词、小舟追问和独立变形词](docs/parallel/integration.md#m21-tenth)、[前九百词、小舟追问和独立变形词](docs/parallel/integration.md#m21-ninth)、[前八百词、小舟追问和英式音标](docs/parallel/integration.md#m21-eighth)、[前七百词、逐句听写和词性重音](docs/parallel/integration.md#m21-seventh)、[变形词读音](docs/parallel/integration.md#m21-sixth)、[易混词辨析](docs/parallel/integration.md#m21-fifth)、[拼写巩固](docs/parallel/integration.md#m21-next)和[问答联调样题](docs/parallel/integration.md#m21)。这些更新尚未发布。
 
 **本地开发进度 · 背词题卡** 例句支持点词查义和整句朗读，查词卡跟随深浅色主题。选项数字对应键盘 1–4，判题后原位标记对错，译文替换点词提示。拼写格按词长调整间距，输入框显示已输入的字母数。手机右上角「…」可查词、切换主题或进入账号，点当前题型可更换练习或查看快捷键。「深入学习」可原地换例句并保留本题未保存的笔记草稿。本轮结束后，其他专项和统计位于「更多练习与记录」。参见[题卡验收](docs/parallel/integration.md#study-ui)、[阅读与结算验收](docs/parallel/integration.md#study-review-ui)和[长词与夜间阅读验收](docs/parallel/integration.md#study-modes-ui)。
 

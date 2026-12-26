@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { lightThemeState } from "./fixtures/light-theme.mjs";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -68,6 +69,7 @@ const browser = await chromium.launch({ executablePath: chromePath, headless: tr
 try {
   const context = await browser.newContext({
     baseURL: origin.origin,
+    storageState: lightThemeState(origin.origin),
     viewport: { width: 1280, height: 850 },
     serviceWorkers: "block",
   });
@@ -200,15 +202,14 @@ try {
 
   // 3. Dashboard /app animated KPIs & Vocab Test transitions
   await page.goto("/app", { waitUntil: waitMode });
-  await page.locator(".stat-grid").waitFor();
-  await page.waitForTimeout(650);
-  const statValues = await page.evaluate(() =>
-    [...document.querySelectorAll(".stat-card .stat-value")].map((el) => (el.textContent || "").trim()),
-  );
-  assert.equal(statValues.length, 4);
-  for (const val of statValues) {
-    assert.match(val, /\d/, `Dashboard stat card should render digits, got: ${val}`);
-  }
+  // The same four figures can appear as cards or beside their actions.
+  const dashboard = page.getByRole("region", { name: "学习主看板" });
+  await dashboard.waitFor();
+  const stats = await dashboard.innerText();
+  assert.match(stats, /今日(?:目标(?:已完成)?|已学)\s*\d+\s*\/\s*\d+/);
+  assert.match(stats, /待复习\s*[\d,]+\s*词/);
+  assert.match(stats, /连续(?:打卡)?\s*\d+\s*天/);
+  assert.match(stats, /累计已学\s*[\d,]+\s*词/);
   await assertNoOverflow(page, "/app", [320, 390, 1280]);
 
   await page.goto("/vocab-test", { waitUntil: waitMode });

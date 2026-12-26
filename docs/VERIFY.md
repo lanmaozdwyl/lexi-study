@@ -44,6 +44,8 @@
 
 ## 完整验收仍以 macOS 为准
 
-截至 `05ff219`（M21 第十三轮），macOS 侧 `npm test` 最新基线为 **521/521** 通过，`npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告。
+[M21 第十四轮](parallel/integration.md#m21-fourteenth)在 macOS 集成线通过 `npm test` **523/523**、`npx tsc --noEmit --incremental false` 和 `npm run lint -- --max-warnings=0`。用 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 复核各册前 1,400 词、前 210 词的小舟素材和全库待核项。日夜候选版的 525 项单测另计。
+
+`05ff219`（M21 第十三轮）的 macOS 侧 `npm test` 为 **521/521** 通过，`npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告。
 
 按 `docs/PARALLEL.md` 与 `docs/RECOVERY.md`，集成阶段的完整验收包括 `npm test`、`npm run lint`、`npm run build`、`npm run test:api`、受影响的浏览器流程与手机尺寸检查，并分别写清 AI 模拟验证与真实调用、PWA 离线提示与完整离线学习。本文不替代该流程，只避免接手者照旧文档执行已失效的命令。

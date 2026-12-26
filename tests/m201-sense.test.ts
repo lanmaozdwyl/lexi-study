@@ -153,11 +153,13 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstElevenHundredWords, 5222);
   assert.equal(report.firstTwelveHundredWords, 5627);
   assert.equal(report.firstThirteenHundredWords, 6069);
+  assert.equal(report.firstFourteenHundredWords, 6462);
   assert.ok(report.firstThousandDictationSentences >= 4433, "前一千词的不同听写句减少了");
   assert.ok(report.firstElevenHundredDictationSentences >= 4776, "前一千一百词的不同听写句减少了");
   assert.ok(report.firstTwelveHundredDictationSentences >= 5188, "前一千二百词的不同听写句减少了");
   assert.ok(report.firstThirteenHundredDictationSentences >= 5633, "前一千三百词的不同听写句减少了");
-  assert.equal(report.openingWords, 1394);
+  assert.ok(report.firstFourteenHundredDictationSentences >= 6031, "前一千四百词的不同听写句减少了");
+  assert.equal(report.openingWords, 1490);
   assert.equal(report.contrastExamples, 415);
   assert.equal(report.dictionaryOnlyWords, 121);
   assert.ok(report.practiceAlternatives >= 1086);
@@ -165,12 +167,12 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
-  // dict-novel enters CET-4 at #177 and dict-company enters ZK at #184;
-  // companionClues keys by (wordId, context) so base + advanced senses coexist.
-  assert.equal(report.companionClues, 1413);
-  assert.ok(report.companionExamples >= 2616);
-  assert.ok(report.annotatedBookWords >= report.firstThirteenHundredWords);
-  assert.ok(report.translatedWords >= 10_136);
+  // The opening cards now include the noun book at #205 in ZK.
+  // Count distinct (wordId, context) pairs to keep the advanced verb separate.
+  assert.equal(report.companionClues, 1509);
+  assert.ok(report.companionExamples >= 2811);
+  assert.ok(report.annotatedBookWords >= report.firstFourteenHundredWords);
+  assert.ok(report.translatedWords >= 10_269);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),

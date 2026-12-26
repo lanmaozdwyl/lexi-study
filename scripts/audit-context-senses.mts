@@ -157,6 +157,7 @@ export function auditContextSenses() {
   const firstThousand: SentencePrompt[] = [];
   const firstElevenHundred: SentencePrompt[] = [];
   const firstTwelveHundred: SentencePrompt[] = [];
+  const firstThirteenHundred: SentencePrompt[] = [];
   const opening = new Map<string, WordItem>();
   const doubleExamplePrompts = new Set<string>();
   const missingPhonetics = new Set<string>();
@@ -228,14 +229,14 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= 1300, id);
-    for (const [index, base] of ordered.slice(0, 1300).entries()) {
+    assert.ok(ordered.length >= 1400, id);
+    for (const [index, base] of ordered.slice(0, 1400).entries()) {
       const card = practiceCard(base, id);
       const label = id + " 第 " + (index + 1) + " 词 " + card.id;
       assert.ok(card.contextZh?.trim(), label + " 缺少译文");
       assert.ok(card.phonetic?.trim(), label + " 缺少音标");
       const readings = learnerEntry(entry(card.id)).phonetic;
-      assert.doesNotMatch(readings, /[:'ә^]/, label + " 查词仍含旧式音标");
+      assert.doesNotMatch(readings, /[:'ә^g]/, label + " 查词仍含旧式音标");
       assert.ok(readings.split(" 或 ").includes(card.phonetic), label + " 查词缺少本句读音");
       const sentence = sentenceFromWord(card);
       checkPracticeSentence(label, sentence);
@@ -243,6 +244,7 @@ export function auditContextSenses() {
       if (index < 1000) firstThousand.push(sentence);
       if (index < 1100) firstElevenHundred.push(sentence);
       if (index < 1200) firstTwelveHundred.push(sentence);
+      if (index < 1300) firstThirteenHundred.push(sentence);
       const sense = contextSense(card.id, card.context, card.tatoebaId);
       assert.ok(sense, label + " 缺少语境标注");
       assert.ok(sense.cue && card.context.includes(sense.cue), label + " 缺少本句线索");
@@ -252,7 +254,7 @@ export function auditContextSenses() {
       // The companion only has the sentence, not an upstream sentence ID.
       assert.deepEqual(contextSense(card.id, card.context), sense, label + " 小舟词义不一致");
       firstPosition.set(card.id, Math.min(firstPosition.get(card.id) ?? Infinity, index + 1));
-      if (index < 195) {
+      if (index < 210) {
         const promptKey = `${card.id}\n${card.context}`;
         if (!opening.has(promptKey)) opening.set(promptKey, card);
         if (index >= 30) doubleExamplePrompts.add(promptKey);
@@ -372,7 +374,7 @@ export function auditContextSenses() {
       seen.add(en);
     }
   }
-  assert.equal(expected.size, 0, "仍有前 195 词或进阶题缺小舟素材");
+  assert.equal(expected.size, 0, "仍有前 210 词或进阶题缺小舟素材");
   const openingWords = new Set([...opening.values()].map(card => card.id));
   const positions = [...firstPosition.values()];
   const countThrough = (limit: number) => positions.filter(position => position <= limit).length;
@@ -384,11 +386,12 @@ export function auditContextSenses() {
     firstSevenHundredWords: countThrough(700), firstEightHundredWords: countThrough(800),
     firstNineHundredWords: countThrough(900), firstThousandWords: countThrough(1000),
     firstElevenHundredWords: countThrough(1100), firstTwelveHundredWords: countThrough(1200),
-    firstThirteenHundredWords: countThrough(1300),
+    firstThirteenHundredWords: countThrough(1300), firstFourteenHundredWords: countThrough(1400),
     firstThousandDictationSentences: dictationDeck(firstThousand, Infinity).length,
     firstElevenHundredDictationSentences: dictationDeck(firstElevenHundred, Infinity).length,
     firstTwelveHundredDictationSentences: dictationDeck(firstTwelveHundred, Infinity).length,
-    firstThirteenHundredDictationSentences: dictationDeck(sentences, Infinity).length,
+    firstThirteenHundredDictationSentences: dictationDeck(firstThirteenHundred, Infinity).length,
+    firstFourteenHundredDictationSentences: dictationDeck(sentences, Infinity).length,
     reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: openingWords.size, missingPhonetics: [...missingPhonetics].sort(),

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { lightThemeState } from "./fixtures/light-theme.mjs";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -96,6 +97,7 @@ const browser = await chromium.launch({ executablePath: chromePath, headless: tr
 try {
   const context = await browser.newContext({
     baseURL: origin.origin,
+    storageState: lightThemeState(origin.origin),
     viewport: { width: 1280, height: 860 },
     serviceWorkers: "block",
   });
@@ -264,6 +266,7 @@ try {
   await dialog.getByRole("button", { name: "退出听写" }).click();
 
   // Dark mode capture & overflow verification on Sentence Dictation
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   await page.getByRole("button", { name: "切换深浅色主题" }).click();
   await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark");
   await page.getByRole("button", { name: "逐句听写" }).click();
