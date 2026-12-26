@@ -48,12 +48,6 @@ const polysemy = readJson<Record<string, PolysemySense[]>>("content/polysemy.jso
 const normalizeSentence = (text: string): string =>
   text.trim().replace(/\s+/g, " ").toLowerCase();
 
-/**
- * Preserved verbatim from the original 20-word curated baseline
- * (and asserted in tests/m21-consolidation-browser.mjs).
- */
-const LEGACY_POLYSEMY_OVERLAP_KEYS = new Set(["dict-tell"]);
-
 test("ai-course-lessons covers all 100 polysemy keys with 103 curated entries total", () => {
   const lessonKeys = Object.keys(lessons);
   const polysemyKeys = Object.keys(polysemy);
@@ -128,7 +122,7 @@ test("every curated enToZh has keyTerms matching referenceZh and passes offline 
   }
 });
 
-test("all 103 lessons have mutually unique sentences and no new overlap with polysemy.json", () => {
+test("all 206 translation sentences are unique and none repeat a polysemy.json example", () => {
   const seen = new Map<string, string>();
   const polysemySentences = new Set<string>();
 
@@ -154,13 +148,11 @@ test("all 103 lessons have mutually unique sentences and no new overlap with pol
       );
       seen.set(normalized, `${id}.${field}`);
 
-      if (!LEGACY_POLYSEMY_OVERLAP_KEYS.has(id)) {
-        assert.equal(
-          polysemySentences.has(normalized),
-          false,
-          `${id}.${field} collides with an existing polysemy.json sentence: "${sentence}"`,
-        );
-      }
+      assert.equal(
+        polysemySentences.has(normalized),
+        false,
+        `${id}.${field} collides with an existing polysemy.json sentence: "${sentence}"`,
+      );
     }
   }
 
