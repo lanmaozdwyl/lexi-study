@@ -1,5 +1,12 @@
 # 词舟项目交接
 
+## 2026-12-26 · 设计 12 已接入，Android 真机待验
+
+- **负责人和工作树**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。本条所在提交即真机候选，基线 `f87a8ca`，设计交付 `9386e68`。本机临时预览为 `http://127.0.0.1:42970/app`，下方 42960 为上一版。
+- **范围与状态**　接入横屏首页、问答原句定位、深潜查词与译文草稿、三步批注和收卷陪练。六个组件文件及一个读页测试与交付逐字节一致。第十六轮语料、103 课、输入法防误跳、判分及存储保持原样。另更新五份交接与使用文档。未推送、发布或合入 `main`。
+- **实际验证**　`npm test` 529/529，类型检查、零警告 lint、语境审计、两端构建、临时 API、模拟 AI、Worker 与原有 45 组浏览器检查通过。三引擎在 Next 和 Pages 通过日夜读页，Next 上 103 课合计 618 次完整流程、3,708 个状态，18 组模拟键盘与 WebKit 快速提交 40/40 通过。详见[集成验收](docs/parallel/integration.md#design12-integration)。
+- **依赖与下一步**　设计窗口预检遇到 `DEVICE_IN_USE / Not dispatched`，七项真机测试均未执行。设备空闲并解锁后，由设计窗口按 [Android 验收安排](docs/parallel/integration.md#design12-android)核对同版隔离访客，先做约 10 分钟操作检查，再做 20–30 分钟真人连续使用。实机键盘、语音听感与真人长时体验待验，未调用真实模型。集成窗口按结果复核，不抢占其他设备会话。
+
 ## 2026-12-26 · M21 第十六轮词书与小舟已在日夜版验收
 
 - **负责人和工作树**　Mac 集成窗口，`codex/integration-v0.18`，基线 `1ab2afe`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。只纳入六份语料、审计脚本、三份测试和五份文档，保留已有协作入口的未提交改动。

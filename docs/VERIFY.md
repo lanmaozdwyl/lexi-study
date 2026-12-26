@@ -44,6 +44,8 @@
 
 ## 完整验收仍以 macOS 为准
 
+[设计 12 连续研习](parallel/integration.md#design12-integration)可用 `node tests/day-night-reading-browser.mjs` 复验。在独立访客构建上设置 `LEXI_APP_ORIGIN` 为本机 `127.0.0.1` 的完整 HTTP 地址，`LEXI_PWA_PLAYWRIGHT` 指向本机 Playwright 模块，`LEXI_READING_BROWSER` 依次用 `chromium`、`webkit`、`firefox`。使用已安装的 Chrome 时以 `LEXI_PWA_CHROME` 指定可执行文件。脚本依次跑白天和夜晚。实机输入法、键盘、朗读和连续使用单列在 [Android 验收安排](parallel/integration.md#design12-android)。
+
 [M21 第十六轮](parallel/integration.md#m21-sixteenth)在日夜版通过 `npm test` **529/529**、类型检查和零警告 lint。运行 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 核对八册各前 1,600 词与小舟前 240 词。单独运行 `node --experimental-default-type=module --experimental-strip-types --test tests/m21-content.test.ts` 可复验同句不同词、单空还原，以及无模型配置下的 7,440 次本地问答。测试会拦截并统计 `fetch` 调用。此项只验证这些问答，不涵盖断网启动或手机输入法。
 
 [日夜界面接入](parallel/integration.md#m21-day-night-integrated)后，集成线 `npm test` **527/527**。浏览器专项包含 `tests/day-night-browser.mjs`、`tests/day-night-pages-browser.mjs`、`tests/day-night-folio-browser.mjs`、`tests/m21-study-browser.mjs` 和 `tests/m21-consolidation-browser.mjs`。使用隔离预览与临时数据，安装提示的更新测试只在可丢弃的构建副本运行。

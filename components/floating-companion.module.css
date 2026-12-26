@@ -282,6 +282,27 @@ button[aria-expanded="true"] .avatar,
 
 .sense:hover { text-decoration: underline; }
 
+.contextTools, .jump {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+}
+
+.jump {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.jump:hover { color: var(--cz-action); text-decoration: underline; }
+.popover .messages:focus-visible { outline-offset: -3px; }
+
 .chips {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -316,6 +337,7 @@ button[aria-expanded="true"] .avatar,
 
 .messages {
   position: relative;
+  overflow-anchor: none;
   flex: 1 1 auto;
   min-height: 94px;
   max-height: 240px;
@@ -585,18 +607,26 @@ button[aria-expanded="true"] .avatar,
 .popover .contextPill strong { font-family: var(--cz-reading); font-size: 22px; }
 .popover .sense { color: var(--cz-action); }
 .popover .sentence {
-  margin: 0 18px 4px;
+  margin: 0 0 4px;
   padding: 0 0 12px;
   color: var(--ink);
   font: 400 17px/1.46 var(--cz-reading);
-  max-height: 4.8em;
-  overflow: auto;
   overflow-wrap: anywhere;
   border-bottom: 1px solid var(--line);
 }
 .popover .welcome { margin: auto; display: grid; justify-items: center; text-align: center; gap: 6px; }
 .popover .welcome p { font-size: 16px; font-weight: 500; }
 .popover .welcome > span:last-child { font-size: 14px; }
+@media (max-height: 720px) {
+  .popover .sentence + .welcome {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px;
+  }
+  .popover .welcome [data-size="lg"] { width: 56px; height: 56px; }
+  .popover .welcome p { margin: 0; }
+}
 .popover .chips {
   display: flex;
   gap: 4px;
@@ -631,15 +661,17 @@ button[aria-expanded="true"] .avatar,
     border-radius: 24px 24px 0 0;
   }
 }
-.popover[data-compact] .sentence { display: none; }
+.popover[data-compact] .sentence { font-size: 16px; }
 @media (max-width: 359px) {
   .popover .chips {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 4px 8px;
   }
-  .popover .chips .chip:not(:only-child) { padding-inline: 2px; }
-  .popover .chip:is(:only-child, :first-child:nth-last-child(5)) { grid-column: 1 / -1; }
+  .popover .chips .chip:not(:only-child) { flex: 1; padding-inline: 2px; }
+  .popover .chip:not(:only-child) .hintLead { display: none; }
+  .popover .chip:only-child { flex: 1; }
+  .popover .contextPill { padding-inline: 10px; }
+  .popover .headerActions, .contextTools { gap: 2px; }
+  .popover[data-short] .sense { padding-inline: 2px; }
 }
 .popover[data-compact] .welcome > span:first-child { display: none; }
 .popover[data-tiny] .chips { display: none; }
@@ -673,3 +705,7 @@ button[aria-expanded="true"] .avatar,
 @media (min-width: 821px) {
   .popover[data-anchored] { width: min(372px, calc(100vw - 24px)); }
 }
+
+/* Keep the first answer line readable when the visual viewport is tiny. */
+.popover[data-tiny] .replyBadge { display: none; }
+.popover[data-tiny] .assistantBubble { padding-block-start: 0; }

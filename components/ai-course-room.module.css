@@ -142,6 +142,7 @@
   position: absolute;
   right: 0;
   justify-content: center;
+  align-items: center;
   border: none;
   background: transparent;
   color: var(--ds-ink-soft);
@@ -160,8 +161,9 @@
   top: calc(100% + 6px);
   right: 0;
   width: min(320px, 88vw);
-  max-height: var(--lookup-room, 290px);
+  max-height: min(var(--lookup-room, 290px), calc(100dvh - 140px));
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 12px;
   border: 1px solid var(--ds-line);
   background: var(--ds-paper);
@@ -175,6 +177,9 @@
 
 .lookupRow {
   display: flex;
+  flex: none;
+  min-height: 44px;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -183,12 +188,17 @@
   border: none;
   background: transparent;
   text-align: left;
-  cursor: pointer;
   color: var(--ds-ink);
   font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.lookupRow:hover {
+.lookupRow > span { min-width: 0; }
+.lookupRow > svg { flex: none; }
+.shell button.lookupRow { cursor: pointer; scroll-margin-block: 5px; }
+
+button.lookupRow:is(:hover, :focus-visible) {
   background: var(--ds-accent-soft);
 }
 
@@ -286,6 +296,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.wordIdentity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0 10px;
   flex-wrap: wrap;
 }
 
@@ -498,6 +515,14 @@
   color: var(--ds-ink);
 }
 
+.shell :is(.excerptSentence, .scenarioLine) mark {
+  color: var(--ds-accent-dark);
+  background: transparent;
+  font-weight: 700;
+  text-decoration: underline var(--ds-ochre) 2px;
+  text-underline-offset: 0.2em;
+}
+
 .manuscriptForm {
   display: flex;
   align-items: stretch;
@@ -540,7 +565,9 @@
   font-weight: 650;
   cursor: pointer;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
   transition: background 140ms var(--ds-ease-out), border-color 140ms var(--ds-ease-out), transform 140ms var(--ds-ease-out);
 }
 
@@ -646,6 +673,14 @@
   color: var(--ds-ink);
 }
 
+.diffLabel {
+  display: block;
+  color: var(--ds-ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
 .diffNeutral {
   color: var(--ds-ink-soft);
 }
@@ -683,6 +718,29 @@
   flex-direction: column;
   gap: 16px;
 }
+
+.exchangeStack .stageInstruction {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: var(--ds-ink);
+  font: 700 18px/1.4 var(--ds-heading-font);
+}
+
+.keyHint { color: var(--ds-ink-soft); font: 400 13px/1.5 system-ui, sans-serif; }
+@media (pointer: coarse) { .keyHint { display: none; } }
+
+.dialogueReview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+.dialogueReview .primaryAction { flex: none; }
+.dialogueReview .reviewExplain { margin-top: 4px; }
 
 .scenarioCard {
   display: grid;
@@ -793,6 +851,8 @@
   color: #fffdf7;
 }
 
+:global([data-theme="dark"]) .choiceRowWrong .bookmarkKey { color: var(--ds-paper); }
+
 .choiceText {
   font-family: var(--ds-reading-font);
   font-weight: 600;
@@ -802,12 +862,18 @@
 .choiceFeedback {
   display: block;
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--ds-ink-soft);
+  color: var(--ds-ochre);
 }
 
 /* Stage 3 · 成句：暖纸手稿带 + 底部实线横格 (Ruled Manuscript Slots) */
+.composeStage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .composeHeader {
   display: flex;
   align-items: baseline;
@@ -902,45 +968,44 @@
   gap: 4px;
 }
 
-.slotInput {
+:global(:root[data-theme]) .shell .slotInput {
   height: 44px;
   min-width: 44px;
   max-width: 100%;
-  padding: 0 5px;
+  padding: 0 2px;
   border: 0;
   border-bottom: 2px solid var(--ds-ink-soft);
   border-radius: 4px 4px 0 0;
   background: transparent;
   color: var(--ds-ink);
   font-family: var(--ds-reading-font);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   text-align: center;
   box-sizing: border-box;
   transition: border-color 140ms var(--ds-ease-out), background 140ms var(--ds-ease-out);
 }
 
-.slotInput:hover:not(:focus) {
+:global(:root[data-theme]) .shell .slotInput:hover:not(:focus, .slotErr, .slotOk) {
   background: rgba(24, 35, 31, 0.03);
 }
 
-:global([data-theme="dark"]) .slotInput:hover:not(:focus) {
+:global(:root[data-theme="dark"]) .shell .slotInput:hover:not(:focus, .slotErr, .slotOk) {
   background: rgba(140, 241, 219, 0.05);
 }
 
-.slotInput:focus {
-  outline: none;
+:global(:root[data-theme]) .shell .slotInput:focus {
   border-bottom-color: var(--ds-accent);
   background: var(--ds-paper);
 }
 
-.slotOk {
+:global(:root[data-theme]) .shell .slotInput.slotOk {
   border-bottom-color: var(--ds-accent);
   background: var(--ds-accent-soft);
   color: var(--ds-accent-dark);
 }
 
-.slotErr {
+:global(:root[data-theme]) .shell .slotInput.slotErr {
   border-bottom-color: var(--ds-ochre);
   background: var(--ds-ochre-soft);
   color: var(--ds-ochre);
@@ -1015,52 +1080,36 @@
 }
 
 .doneStamp {
+  margin: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--ds-accent-soft);
   color: var(--ds-accent-dark);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.doneTitle {
-  margin: 0;
-  font-family: var(--ds-reading-font);
-  font-size: clamp(26px, 3vw, 32px);
-  font-weight: 700;
-  color: var(--ds-ink);
+  font: 700 clamp(20px, 2.4vw, 26px)/1.35 var(--ds-heading-font);
 }
 
 .kpSummaryList {
   width: 100%;
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: var(--ds-paper-2);
-  border: 1px solid var(--ds-line);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.kpSummaryList h4 {
+  padding: 0;
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
+  list-style: none;
+  border-top: 1px solid var(--ds-line);
   color: var(--ds-ink);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
-.kpSummaryList ul {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ds-ink-soft);
+.kpSummaryList li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.kpSummaryList strong {
+  color: var(--ds-accent-dark);
+  font-family: var(--ds-heading-font);
 }
 
 /* 4. 书页领航注脚 (Editorial Footnote Bar) */
@@ -1095,6 +1144,17 @@
 }
 
 .portrait { flex: none; width: 44px; height: 44px; }
+
+.recall { min-width: 0; flex: 1; color: var(--ds-ink); }
+.recall .textToolBtn { margin-inline-start: 8px; }
+.recallAnswer:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font: 600 17px/1.5 var(--ds-reading-font);
+}
+.recallAnswer .iconBtn { flex: none; }
 
 .footnotePager[hidden] { display: none; }
 
@@ -1368,10 +1428,6 @@
     gap: 14px 8px;
   }
 
-  .slotInput {
-    font-size: 17px;
-  }
-
   .excerptBlock {
     gap: 8px;
   }
@@ -1432,11 +1488,11 @@
 .shell[data-writing] { padding-bottom: calc(32px + var(--editor-space, 0px)); }
 .shell .lookupBox:focus-within { z-index: 3; }
 .lookupBox:has(.lookupClear) .lookupInput { padding-right: 44px; }
-.shell .slotInput { font-size: 18px; }
 .shell .manuscriptInput { font-size: 17px; }
 .shell[data-ai-course-room] :is(input, textarea)::placeholder { color: var(--ds-ink-soft); opacity: 1; }
-.shell[data-ai-course-room] .manuscriptInput { background: transparent; border-bottom-color: var(--ds-ink-soft); }
-.shell[data-ai-course-room] .slotErr { border-bottom-color: var(--ds-ochre); color: var(--ds-ochre); }
+:global(:root[data-theme]) .shell .manuscriptInput { background: transparent; border-bottom-color: var(--ds-ink-soft); }
+:global(:root[data-theme]) .shell .manuscriptInput:focus { border-bottom-color: var(--ds-accent); }
+:global(:root[data-theme]) .shell .zhPromptText { color: var(--ds-ink); }
 .shell .engineBtn { min-width: 44px; max-width: 100%; white-space: normal; }
 .shell .engineBtn span {
   min-width: 0;
@@ -1460,9 +1516,23 @@
 }
 @media (max-width: 560px) {
   .shell { padding-inline: 0; }
+  .exchangeStack, .composeStage { gap: 12px; }
+  .reviewSheet { padding: 14px; }
+  .reviewSheet .primaryAction, .dialogueReview .primaryAction { flex: 1 0 auto; }
+  .dialogueReview { flex-direction: column; align-items: stretch; }
+  .choiceRow { padding: 11px 8px; gap: 10px; }
+  .composeHeader { row-gap: 4px; }
+  .manuscriptBand { padding-block: 4px; }
+  .doneWrap { gap: 12px; }
+  .doneWrap .actionBar { width: 100%; }
+  .doneWrap .primaryAction { width: 100%; }
+  .doneWrap :is(.secondaryAction, .quietAction) { flex: 1 0 auto; }
+  .kpSummaryList { font-size: 14px; line-height: 1.55; }
+  .kpSummaryList li { padding: 8px 0; gap: 10px; }
   .utilityBar { padding-block: 0; gap: 6px; }
   .utilityLeft, .utilityRight { width: 100%; gap: 8px; justify-content: space-between; }
   .lookupBox { flex: 1 1 88px; min-width: 0; }
+  .lookupDropdown { width: calc(100vw - 32px); max-width: 360px; }
   .lookupInput { padding-right: 6px; }
   .shell .engineBtn, .shell .ledgerBtn { padding-inline: 8px; }
   .shell .engineBtn span { max-width: 6ch; }
@@ -1473,12 +1543,14 @@
   .ledgerBtn span, .engineBtn span { font-size: 12px; }
   .voyageCluster { justify-content: space-between; width: 100%; gap: 4px; padding: 0; }
   .voyageNode { gap: 4px; }
-  .manuscriptForm .primaryAction { width: 100%; }
+  .manuscriptForm .manuscriptInput { flex-basis: 100%; }
+  .manuscriptForm .primaryAction { flex: 1 0 auto; }
   .footnoteBar { gap: 6px 10px; }
   .modalTab { font-size: 13px; }
 }
 
 @media (max-width: 360px) {
+  .doneWrap { gap: 9px; }
   .voyageConnector { margin-inline: 3px; }
   .voyageNode { font-size: 12px; }
   .shell .refreshBtn { padding-inline: 3px; gap: 3px; }
@@ -1505,10 +1577,59 @@
   .manuscriptForm { gap: 6px; }
 }
 
+@media (max-width: 539px) and (max-height: 620px) {
+  .wordTitle { font-size: 30px; }
+  .wordTitleRow, .wordIdentity { column-gap: 6px; }
+  .wordPhonetic { font-size: 13px; }
+  .exchangeStack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+  }
+  .exchangeStack > * { grid-column: 1 / -1; }
+  .exchangeStack:has(> .actionBar) .stageInstruction { grid-area: 1 / 1; }
+  .exchangeStack > .actionBar { grid-area: 1 / 2; }
+  .exchangeStack .quietAction { padding-inline: 5px; }
+  .scenarioCard, .scenarioCard > :has(> .scenarioLine) { gap: 4px; }
+  .scenarioCard .scenarioLine { font-size: 18px; line-height: 1.42; }
+  .choiceRow { padding: 7px 6px; min-height: 44px; }
+  .composeStage { gap: 8px; }
+  .zhPromptText { font-size: 20px; text-wrap: balance; }
+  .ruledLine { row-gap: 8px; }
+  .doneWrap { flex-flow: row wrap; align-items: center; gap: 8px; }
+  .doneWrap .wordCompassLine { flex-basis: 100%; }
+  .kpSummaryList { line-height: 1.5; }
+  .kpSummaryList li { padding: 6px 0; gap: 8px; }
+}
+
 @media (min-width: 540px) and (max-width: 820px) and (max-height: 360px) {
+  .composeStage, .exchangeStack, .doneWrap { gap: 8px; }
+  .composeHeader { align-items: center; }
+  .choiceRow { padding: 8px 10px; min-height: 44px; }
+  .scenarioCard { gap: 2px; }
+  .manuscriptBand { padding-block: 2px; }
+  .reviewSheet { gap: 6px; padding: 10px 14px; }
+  .dialogueReview { flex-direction: row; align-items: center; }
+  .dialogueReview .primaryAction { flex: none; }
+  .doneWrap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 12px;
+    max-width: none;
+  }
+  .kpSummaryList, .doneWrap .actionBar { grid-column: 1 / -1; }
+  .kpSummaryList { font-size: 14px; line-height: 1.4; }
+  .kpSummaryList li { padding: 4px 0; }
+  .doneWrap .actionBar { gap: 8px; }
+  .doneWrap .actionBar .primaryAction { width: auto; }
+}
+
+@media (max-width: 539px) and (max-height: 620px), (min-width: 540px) and (max-width: 820px) and (max-height: 360px) {
   .translationStage { display: grid; grid-template-columns: minmax(0, 1fr) 44px; }
   .translationStage > * { grid-column: 1 / -1; }
-  .translationStage .excerptBlock { grid-column: 2; grid-row: 1; }
+  .translationStage .excerptBlock { grid-column: 2; grid-row: 1; align-self: start; }
   .translationStage .stageInstruction { position: absolute; clip-path: inset(50%); }
   .translationStage > :has(> .excerptSentence) { grid-column: 1; grid-row: 1; }
   .translationStage .excerptSentence { font-size: 18px; line-height: 1.45; }

@@ -33,16 +33,56 @@ export function keepFolioEditorVisible(room: HTMLElement | null) {
     if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field.closest("dialog")) return;
     stop = followEditor(room, field.form ?? field, field);
   };
+  const keepTapTarget = (event: MouseEvent) => {
+    // Blurring an editor removes the keyboard inset. On a panned phone the
+    // button can move out from under the tap between mousedown and click.
+    if (!stop || event.button !== 0 || !viewport || viewport.height >= window.innerHeight ||
+        Math.abs(viewport.scale - 1) > 0.02 || !(event.target instanceof Element)) return;
+    const button = event.target.closest("button");
+    if (button && !button.closest("dialog")) event.preventDefault();
+  };
   room.addEventListener("focusin", enter);
   room.addEventListener("focusout", clear);
+  room.addEventListener("mousedown", keepTapTarget);
   return () => {
     viewport?.removeEventListener("resize", inset);
     viewport?.removeEventListener("scroll", inset);
     room.style.removeProperty("--folio-inset");
     room.removeEventListener("focusin", enter);
     room.removeEventListener("focusout", clear);
+    room.removeEventListener("mousedown", keepTapTarget);
     clear();
   };
+}
+
+function readingWindow(start: number, edge: number, footer?: Element | null) {
+  const header = document.querySelector(".topbar");
+  const top = 8 + Math.max(start, header && getComputedStyle(header).position === "sticky"
+    ? header.getBoundingClientRect().bottom : 0);
+  let bottom = edge;
+  for (const bar of [document.querySelector(".mobile-nav"), footer]) {
+    if (!bar || !bar.getClientRects().length || getComputedStyle(bar).position === "static") continue;
+    bottom = Math.min(bottom, bar.getBoundingClientRect().top);
+  }
+  return { top, bottom: bottom - 8 };
+}
+
+// Run once for a new task or correction. Leave manual scrolling and focus
+// (especially the deferred, IME-aware first slot focus) to the learner.
+export function revealFolioBlock(block: HTMLElement | null, newWord = false) {
+  const viewport = window.visualViewport;
+  if (!block?.getClientRects().length || document.querySelector("dialog[open]") ||
+      (viewport && Math.abs(viewport.scale - 1) > 0.02)) return;
+  if (newWord) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
+  const start = viewport?.offsetTop ?? 0;
+  const { top, bottom } = readingWindow(start, start + (viewport?.height ?? window.innerHeight));
+  const rect = block.getBoundingClientRect();
+  // If the entire passage cannot fit, keep its first line in view.
+  const delta = Math.min(rect.top - top, Math.max(0, rect.bottom - bottom));
+  if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
 }
 
 function followEditor(room: HTMLElement, group: HTMLElement, field: Element) {
@@ -69,15 +109,7 @@ function followEditor(room: HTMLElement, group: HTMLElement, field: Element) {
     room.setAttribute("data-writing", height < 290 ? "short" : "");
     room.style.setProperty("--editor-space", Math.max(0, window.innerHeight - edge) + "px");
 
-    const header = document.querySelector(".topbar");
-    const top = 8 + Math.max(lastTop, header && getComputedStyle(header).position === "sticky"
-      ? header.getBoundingClientRect().bottom : 0);
-    let bottom = edge;
-    for (const bar of [document.querySelector(".mobile-nav"), room.querySelector(".question-footer")]) {
-      if (!bar || !bar.getClientRects().length || getComputedStyle(bar).position === "static") continue;
-      bottom = Math.min(bottom, bar.getBoundingClientRect().top);
-    }
-    bottom -= 8;
+    const { top, bottom } = readingWindow(lastTop, edge, room.querySelector(".question-footer"));
 
     const fieldTop = field.getBoundingClientRect().top;
     const hintId = field.getAttribute("aria-describedby");

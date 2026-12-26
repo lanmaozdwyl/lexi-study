@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, ArrowUpRight, Lock, MessageCircle, RotateCcw, Unlock, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Lock, MessageCircle, RotateCcw, Unlock, X } from "lucide-react";
 import { dialogueAnchor } from "@/lib/companion-layout";
 import { isByokConfigured, readByokConfig, subscribeByokConfig } from "@/lib/byok-ai";
 import { answerCompanionQuestion, type CompanionMessage } from "@/lib/companion-ask";
@@ -29,6 +29,11 @@ type CompanionProps = {
   mobileSlot: HTMLDivElement | null;
   homeSlot: HTMLSpanElement | null;
 };
+
+function latestReplyTop(log: HTMLElement) {
+  const latest = log.lastElementChild;
+  return latest instanceof HTMLElement ? Math.max(0, latest.offsetTop - 8) : 0;
+}
 
 export function FloatingCompanion(props: CompanionProps) {
   const context = useCompanionContext();
@@ -68,6 +73,8 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
   const msgSeqRef = useRef(0);
   const composing = useRef(false);
   const [short, setShort] = useState(false);
+  const source = context.word && !context.wordHidden ? context.context : undefined;
+  const [jump, setJump] = useState<"source" | "latest" | null>(null);
 
   // This effect runs once per opening. Dock and viewport changes only reposition the panel.
   useLayoutEffect(() => {
@@ -148,15 +155,30 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
-    const latest = el?.lastElementChild;
-    if (!open || !el || !(latest instanceof HTMLElement)) return;
-    // Reflow can move the first line of a long answer on rotation.
-    const reveal = () => { el.scrollTop = Math.max(0, latest.offsetTop - 8); };
-    reveal();
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(reveal) : null;
+    if (!open || !el) return;
+    // A resize can deliver a scroll event before the observer runs. Track
+    // the reply through reflow, but leave deliberate scrolling alone.
+    let follow = true;
+    let lastTarget = -1;
+    const sync = () => {
+      const end = Math.max(0, el.scrollHeight - el.clientHeight);
+      const target = messages.length ? Math.min(end, latestReplyTop(el)) : 0;
+      if (follow && target !== lastTarget) el.scrollTop = target;
+      else if (end > 2) follow = Math.abs(el.scrollTop - target) < 2;
+      lastTarget = target;
+      setJump(source && messages.length && end > 2 ? (el.scrollTop < target - 2 ? "latest" : "source") : null);
+    };
+    sync();
+    el.addEventListener("scroll", sync);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : null;
     observer?.observe(el);
-    return () => observer?.disconnect();
-  }, [messages, loading, open]);
+    if (el.firstElementChild) observer?.observe(el.firstElementChild);
+    if (el.lastElementChild) observer?.observe(el.lastElementChild);
+    return () => {
+      el.removeEventListener("scroll", sync);
+      observer?.disconnect();
+    };
+  }, [messages, loading, open, source, retry]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -212,15 +234,27 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
     setInput("");
   }
 
-  const senseButton = context.word && !context.wordHidden && (
-    <button
-      type="button"
-      className={styles.sense}
-      disabled={loading}
-      onClick={() => void ask(context.context ? "请用一句话解释这里的词义" : "这个词是什么意思？")}
-    >
-      {context.context ? "句中词义" : "查词义"}
-    </button>
+  const contextTools = context.word && !context.wordHidden && (
+    <div className={styles.contextTools}>
+      {jump && (
+        <button type="button" className={styles.jump}
+          aria-label={jump === "source" ? "回看本题原句" : "回到最新回答"}
+          onClick={() => {
+            const log = scrollRef.current;
+            if (log) log.scrollTop = jump === "source" ? 0 : latestReplyTop(log);
+          }}>
+          {jump === "source" ? <><ArrowUp size={14} aria-hidden />原句</> : <><ArrowDown size={14} aria-hidden />回答</>}
+        </button>
+      )}
+      <button
+        type="button"
+        className={styles.sense}
+        disabled={loading}
+        onClick={() => void ask(context.context ? "请用一句话解释这里的词义" : "这个词是什么意思？")}
+      >
+        {context.context ? "句中词义" : "查词义"}
+      </button>
+    </div>
   );
   const inNav = mobile && !studySlot && !inHome;
   const pending = context.resolved === false;
@@ -284,7 +318,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
               </div>
             </div>
             <div className={styles.headerActions}>
-              {short && senseButton}
+              {short && contextTools}
               {!slot && state.position && (
                 <button
                   type="button"
@@ -330,9 +364,8 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
                   )}
                   {context.meaning && <span className={styles.gloss}> · {context.meaning}</span>}
                 </span>
-                {!short && senseButton}
+                {!short && contextTools}
               </div>
-              {context.context && !context.wordHidden && <p className={styles.sentence} lang="en">{context.context}</p>}
               <div className={styles.chips} role="group" aria-label="快捷提问">
                 {prompts.map(([label, prompt]) => (
                   <button
@@ -343,14 +376,15 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
                     disabled={loading}
                     onClick={() => void ask(prompt)}
                   >
-                    {label}
+                    {label === "给我一点提示" ? <><span className={styles.hintLead}>给我一点</span>提示</> : label}
                   </button>
                 ))}
               </div>
             </>
           )}
 
-          <div className={styles.messages} ref={scrollRef} aria-live="polite">
+          <div className={styles.messages} ref={scrollRef} aria-live="polite" role="log" aria-label="小舟问答记录" tabIndex={0}>
+            {source && <blockquote className={styles.sentence} lang="en" aria-label="本题原句">{source}</blockquote>}
             {messages.length === 0 && (
               <div className={styles.welcome}>
                 <StudyCompanion mood={pending ? "encourage" : "idle"} size="lg" studying={!!studySlot} />
