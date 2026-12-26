@@ -314,6 +314,19 @@ try {
   await ask("把整句话翻译成中文", /教练试图回避一个关于最终比分的问题/);
   await close();
 
+  await page.goto("/study/dict-jelly");
+  await card.getByRole("heading", { name: "jelly", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /grape.*颤动/), /果冻|果酱|\bjelly\b/i);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "果酱，果冻" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /purple jelly wobbled/);
+  await ask("还有呢？", /jelly into little star-shaped moulds/);
+  await ask("把整句话翻译成中文", /我最喜欢葡萄果冻/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["this", "this", "/ðɪs/"], ["effort", "effort", "/ˈefət/"], ["haven", "haven", "/ˈheɪvən/"],
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
@@ -325,6 +338,7 @@ try {
     ["goodwill", "goodwill", "/ɡʊdˈwɪl/"],
     ["ninth", "ninth", "/naɪnθ/"], ["chant", "chant", "/tʃɑːnt/"],
     ["glasshouse", "glasshouse", "/ˈɡlɑːshaʊs/"],
+    ["kilogram", "kilogram", "/ˈkɪləɡræm/"], ["ape", "ape", "/eɪp/"], ["allergy", "allergy", "/ˈælədʒi/"],
     ["elaborate", "elaborate", "/ɪˈlæbərət/"], ["refund", "refund", "/ˈriːfʌnd/"],
   ]) {
     await page.goto("/words/dict-" + slug);

@@ -1,6 +1,6 @@
 # 验收命令现状
 
-整理日期：2026-12-25。本文只记录**当前可执行**的验收命令及其边界。历史任务报告里的命令按原样保留，不代表现在仍可用；改动记录不回退历史验收结论。
+本文于 2026-12-26 整理，记录**当前可执行**的验收命令及其边界。历史任务报告中的旧命令与当时的验收结论按原样保留。
 
 ## 当前可用脚本
 
@@ -43,6 +43,8 @@
 - 未执行：`npm run build`、Pages 构建、Chrome 回归、真机验收、真实模型调用、数据库备份与恢复演练。
 
 ## 完整验收仍以 macOS 为准
+
+[M21 第十六轮](parallel/integration.md#m21-sixteenth)在日夜版通过 `npm test` **529/529**、类型检查和零警告 lint。运行 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 核对八册各前 1,600 词与小舟前 240 词。单独运行 `node --experimental-default-type=module --experimental-strip-types --test tests/m21-content.test.ts` 可复验同句不同词、单空还原，以及无模型配置下的 7,440 次本地问答。测试会拦截并统计 `fetch` 调用。此项只验证这些问答，不涵盖断网启动或手机输入法。
 
 [日夜界面接入](parallel/integration.md#m21-day-night-integrated)后，集成线 `npm test` **527/527**。浏览器专项包含 `tests/day-night-browser.mjs`、`tests/day-night-pages-browser.mjs`、`tests/day-night-folio-browser.mjs`、`tests/m21-study-browser.mjs` 和 `tests/m21-consolidation-browser.mjs`。使用隔离预览与临时数据，安装提示的更新测试只在可丢弃的构建副本运行。
 

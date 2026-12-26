@@ -155,13 +155,15 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstThirteenHundredWords, 6069);
   assert.equal(report.firstFourteenHundredWords, 6462);
   assert.equal(report.firstFifteenHundredWords, 6845);
+  assert.equal(report.firstSixteenHundredWords, 7216);
   assert.ok(report.firstThousandDictationSentences >= 4433, "前一千词的不同听写句减少了");
   assert.ok(report.firstElevenHundredDictationSentences >= 4776, "前一千一百词的不同听写句减少了");
   assert.ok(report.firstTwelveHundredDictationSentences >= 5188, "前一千二百词的不同听写句减少了");
   assert.ok(report.firstThirteenHundredDictationSentences >= 5633, "前一千三百词的不同听写句减少了");
   assert.ok(report.firstFourteenHundredDictationSentences >= 6031, "前一千四百词的不同听写句减少了");
   assert.ok(report.firstFifteenHundredDictationSentences >= 6415, "前一千五百词的不同听写句减少了");
-  assert.equal(report.openingWords, 1579);
+  assert.ok(report.firstSixteenHundredDictationSentences >= 6786, "前一千六百词的不同听写句减少了");
+  assert.equal(report.openingWords, 1669);
   assert.equal(report.contrastExamples, 418);
   assert.equal(report.dictionaryOnlyWords, 121);
   assert.ok(report.practiceAlternatives >= 1092);
@@ -171,10 +173,10 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.advancedCards, 20);
   // The opening cards now include the noun book at #205 in ZK.
   // Count distinct (wordId, context) pairs to keep the advanced verb separate.
-  assert.equal(report.companionClues, 1598);
-  assert.ok(report.companionExamples >= 2992);
-  assert.ok(report.annotatedBookWords >= report.firstFifteenHundredWords);
-  assert.ok(report.translatedWords >= 10_385);
+  assert.equal(report.companionClues, 1688);
+  assert.ok(report.companionExamples >= 3175);
+  assert.ok(report.annotatedBookWords >= report.firstSixteenHundredWords);
+  assert.ok(report.translatedWords >= 10_495);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),

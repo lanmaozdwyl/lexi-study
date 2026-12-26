@@ -6,16 +6,19 @@ import corrected from "../content/corrected-examples.json" with { type: "json" }
 import translations from "../content/translated-examples.json" with { type: "json" };
 import { practiceCard } from "../lib/advanced-senses.ts";
 import { parseBookMembership } from "../lib/book-coverage.ts";
+import { answerCompanionQuestion } from "../lib/companion-ask.ts";
 import { companionEntry } from "../lib/companion-dictionary.ts";
 import { companionClue, companionSupplements } from "../lib/companion-supplements.ts";
+import type { TutorTurn } from "../lib/companion-tutor.ts";
 import { contextSense, isOriginalExample, studyExample, studyExamples } from "../lib/context-senses.ts";
-import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
+import { entryShardOf, OFFICIAL_BOOKS, officialAnswerIndex } from "../lib/official-catalog.ts";
 import { buildOfficialBookWords, learnerEntry, practiceExample, type DictEntry } from "../lib/question-builder.ts";
 import { clearLoadedOfficialCache, registerLoadedOfficialBook } from "../lib/study-catalog.ts";
-import { DEFAULT_STUDY_DECK_SETTINGS as settings } from "../lib/study-deck.ts";
+import { DEFAULT_STUDY_DECK_SETTINGS as settings, filterAndOrderDeckWords } from "../lib/study-deck.ts";
 import { applyAnswer, createProgress, getStudyQueue } from "../lib/study-engine.ts";
 import { dictationDeck } from "../lib/sentence-dictation.ts";
 import { studyCue } from "../lib/study-modes.ts";
+import { companionDepth } from "../scripts/audit-context-senses.mts";
 
 const load = (name: string) => JSON.parse(readFileSync(new URL("../public/" + name + ".json", import.meta.url), "utf8"));
 const entry = (id: string): DictEntry => load("dict/entries/" + entryShardOf(id))[id];
@@ -42,6 +45,10 @@ test("补译按来源和原文匹配，保留自建词、上游修订和次例�
   assert.equal(revised.zh, "听说你儿子参加了学生运动。");
   const updated = { ...movement, zh: "后来更新的译文" };
   assert.equal(studyExample("dict-movement", updated), updated);
+  const surplus = learnerEntry(entry("dict-surplus")).examples[0];
+  assert.match(surplus.zh!, /盈余/);
+  assert.doesNotMatch(surplus.zh!, /赤字/);
+  assert.equal(contextSense("dict-surplus", surplus.en, surplus.id)?.meaning, "盈余，结余");
 });
 
 test("误取专名和病句的词条换用真实备选或独立编写的例句，保留语料来源", () => {
@@ -186,12 +193,61 @@ test("book 的书籍义和预订义分别给提示，未知原句不会借用任
   assert.deepEqual(companionSupplements(noun.id, unseen), []);
 });
 
-test("deceive 的首句只有一个可还原的目标词，不能借同句变形泄题", () => {
-  const card = learnerEntry(entry("dict-deceive")).examples[0];
-  const { cloze } = studyCue({ word: "deceive", context: card.en });
-  assert.equal(cloze.match(/______/g)?.length, 1);
-  assert.doesNotMatch(cloze, /deceiv/i);
-  assert.equal(cloze.replace("______", "deceive").toLowerCase(), card.en.toLowerCase());
+test("首句只有一个可还原的目标词，不能借同句变形或复合词泄题", () => {
+  for (const [word, exposed] of [
+    ["deceive", /deceiv/i], ["kilogram", /kilogram/i], ["ape", /\bapes?\b/i],
+    ["allergy", /allerg/i], ["clockwise", /clockwise/i],
+  ] as const) {
+    const card = learnerEntry(entry("dict-" + word)).examples[0];
+    const { cloze } = studyCue({ word, context: card.en });
+    assert.equal(cloze.match(/______/g)?.length, 1, word);
+    assert.doesNotMatch(cloze, exposed, word);
+    assert.equal(cloze.replace("______", word).toLowerCase(), card.en.toLowerCase(), word);
+  }
+});
+
+test("共用吉他原句时 during 提示时间，if 提示疑问，两次追问互不串词", () => {
+  const sentence = learnerEntry(entry("dict-during")).examples[0].en;
+  assert.equal(sentence, learnerEntry(entry("dict-if")).examples[0].en);
+  for (const [id, hint, target] of [
+    ["dict-during", /the vacation/, /\bduring\b/],
+    ["dict-if", /I wonder/, /\bif\b/],
+  ] as const) {
+    assert.match(companionClue(id, sentence)!, hint);
+    const examples = companionSupplements(id, sentence);
+    assert.ok(examples.length >= 2);
+    for (const example of examples) assert.match(example.en, target);
+  }
+});
+
+test("八册默认顺序下小舟离线完成提示、举例、追问和整句翻译", async t => {
+  const network = t.mock.method(globalThis, "fetch", async () => { throw new Error("离线"); });
+  for (const { id } of OFFICIAL_BOOKS) {
+    const { words } = filterAndOrderDeckWords(book(id), id, settings, deck.membership);
+    assert.ok(words.length >= companionDepth, id);
+    for (const [i, base] of words.slice(0, companionDepth).entries()) {
+      const card = practiceCard(base, id);
+      const label = id + " #" + (i + 1) + " " + card.id;
+      const context = {
+        wordId: card.id, word: card.word, pos: card.partOfSpeech, context: card.context,
+        contextZh: card.contextZh, exerciseMode: "context" as const, resolved: false,
+      };
+      const history: TutorTurn[] = [];
+      async function ask(question: string, ...expected: (string | undefined)[]) {
+        const { mode, reply } = await answerCompanionQuestion(question, context, history.slice(-6));
+        assert.equal(mode, "local", label);
+        for (const text of expected) assert.ok(text && reply.includes(text), label + " " + question + " / " + reply);
+        history.push({ role: "user", text: question }, { role: "assistant", text: reply });
+      }
+      await ask("给我一点提示", companionClue(card.id, card.context));
+      context.resolved = true;
+      const [first, second] = companionSupplements(card.id, card.context);
+      await ask("再举个例子", first?.en, first?.zh);
+      if (i >= 30) await ask("还有呢？", second?.en, second?.zh);
+      await ask("把整句话翻译成中文", card.contextZh);
+    }
+  }
+  assert.equal(network.mock.callCount(), 0);
 });
 
 test("apple 和字母 f 的四条例句按当句练习，上游修订不会被旧校订覆盖", () => {

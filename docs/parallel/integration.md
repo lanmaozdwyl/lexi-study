@@ -3,6 +3,19 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-sixteenth"></a>
+### 2026-12-26 · 第十六轮词书、小舟与日夜版移动端复核
+
+Mac 集成窗口在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 上从 `1ab2afe` 继续。各组只写 `data/m21-sixteenth/editors/` 下的独立稿件，停写后由集成窗口核对并更新六份语料、审计脚本、三份测试和五份文档。保留两份协作文档原有的 56 行未暂存改动。主仓库和设计工作树只读。
+
+- **词书与听写**　按新用户默认顺序，八册各前 1,600 词共 7,216 个不同词、6,786 条不同听写句。12,800 个题位均能单空还原和听写。新增覆盖 371 个词，其中 344 个补上语境标注，保留 131 条原句、改写 213 条。另复核 27 个已标注词，修订 18 个，其中 6 个换句。本轮共换 219 条首句，解决了 `kilogram`、`ape`、`allergy` 的多空问题以及 19 条不合听写要求的例句。`surplus` 的原译把盈余写成赤字，已按原文更正。
+- **小舟**　新增 90 组提示和 183 条双语补例，其中 `slightly`、`grant`、`combat` 各补第二例。现有 1,688 组提示、3,175 条补例。八册各前 240 词的 1,920 个题位实跑提示、举例和翻译，第 31–240 位另追问第二例，共 7,440 次本地问答，未调用 `fetch`。此检查已纳入 `npm test`。单空还原、共用吉他原句的 `during` 和 `if`、八册离线问答三项回归在旧语料上失败，更新后全部通过。
+- **全库核对**　`node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 通过。首选例句有译文的词条净增 110 个，现为 10,495 / 14,936，待补 4,441 个。音标对照表 6,487 条，中文索引核对 24,309 行，来源读音一致。402 条新句与既有语料和 100,331 条词典原句比对无重复。新增覆盖的 371 个词没有与其他词共用首句。28,032 个默认位置和 14,936 个答案索引与基线相同。
+- **构建与服务**　Mac 上 `npm test` 529/529、`tsc --noEmit --incremental false`、`npm run lint -- --max-warnings=0` 通过。隔离副本经 888 个文件逐一比对，`npm run build` 55 页、`npm run build:pages -- --preview` 45 页、`npm run test:api`、`npm run test:ai`（本地模拟）、`npm run test:pages`（Worker 与 PostgreSQL）通过。使用临时数据库，未读写真实学习记录。
+- **浏览器**　Chrome 在 Next 跑 32 组、Pages 跑 13 组，均通过。两端实测 `jelly` 的答前提示、答后双例追问和原题翻译。另在 Next 的同一访客会话依次打开 `during / if`、`send / get / once / worse`，两条共用原句的六个目标词各自匹配提示和两条例句，并核对 `surplus` 等四题的答后译文。词书抽屉在两种主题、六种尺寸下共检查 96 次。安装与更新提示测试只改临时副本，测后已确认服务工作线程文件还原。
+- **运行与限制**　保留本机临时预览 `http://127.0.0.1:42960/app`，Pages 的 42961 已关闭。核验材料在本机忽略目录 `data/m21-sixteenth/checks/`。真机预检尝试通过 USB 打开上一版本的 42950，设备服务报 `Daemon request timed out. May have reached the device.`，按提示读取状态又报 `Daemon request timed out. Not dispatched.`，已停止并撤销临时转发。无法确认手机是否打开页面。上述输入法、横屏与模拟跨时段检查仅来自桌面 Chrome，HTTPS 真机、人工听评、专业审校和真实模型待验。
+- **并行边界与下一步**　独立日夜前端第五轮正在处理横屏遮挡、答后下一步、回车跳过手札和原句截断，本轮未取用其在改文件。等该组交付后单独复验。现有词序下各册前 1,700 词将新增覆盖 247 个不同词，其中 227 个缺语境标注、104 个缺首选译文、21 句需复核听写。小舟第 241–255 位缺 96 组提示，`angle` 和 `mood` 缺第二例。姓氏 `Cance` 的读音仍待核实。合入主分支前先看[保护清单](#m21-main-preflight)，本轮未合入 `main`、推送或发布。
+
 <a id="m21-day-night-integrated"></a>
 ### 2026-12-25 · 第十五轮语料接入日夜界面
 
@@ -18,6 +31,8 @@ Mac 集成窗口在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study
 #### 主分支合入前清单
 
 本次仅核对本机已有分支与工作区。在独立临时对象目录以 `git merge-tree --write-tree --name-only --no-messages` 预演，未执行合并。正式整合前重新检查目标和工作区。
+
+2026-12-26 补记　主仓库未提交内容另有 `components/app-shell.tsx`，把版本号改为从默认导入的 `packageJson.version` 读取。该组件在日夜版已有其他变更。正式合入前连同下方两份 CSV 和浏览器脚本一起保护，单独核对页脚版本显示。
 
 1. 先核对 `main` 的 `721b798` 与集成线的共同基线 `e40dab0`。主分支独有 5 个提交，仅涉及 `HANDOFF.md`。提交树预演冲突为该文件。人工保留两边的实测记录，尤其是两台手机与百度内置浏览器的历史结论，逐条核对后再整理入口。
 2. 另行保护工作区未提交内容。主仓库的 `public/wordbooks/daily-life-50.csv` 修改了 `ripe`、`commute`、`detour`、`lend`，`public/wordbooks/study-campus-50.csv` 将 `summarize` 改为 `summarise`。集成线从 `0f4c32c` 起已移除两份旧词书。先保留原文件和差异，再核对五条编辑是否适合移植到现行词典。另有未跟踪的 `tests/integration-browser.mjs`，须先保留再单独审阅。提交树预演不含这些未提交改动。

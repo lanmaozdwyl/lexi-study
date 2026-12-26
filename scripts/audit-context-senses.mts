@@ -27,6 +27,8 @@ import {
 import { DEFAULT_STUDY_DECK_SETTINGS, filterAndOrderDeckWords } from "../lib/study-deck.ts";
 import type { WordItem } from "../lib/study-data.ts";
 
+export const companionDepth = 240;
+
 function load<T>(file: string): T {
   return JSON.parse(readFileSync(new URL("../public/" + file, import.meta.url), "utf8"));
 }
@@ -153,8 +155,7 @@ export function auditContextSenses() {
   // A word can occur at different positions in several books. Its earliest
   // position determines which cumulative coverage totals include it.
   const firstPosition = new Map<string, number>();
-  const reviewedDepth = 1500;
-  const companionDepth = 225;
+  const reviewedDepth = 1600;
   const sentencesByBook: SentencePrompt[][] = [];
   const opening = new Map<string, WordItem>();
   const doubleExamplePrompts = new Set<string>();
@@ -387,12 +388,14 @@ export function auditContextSenses() {
     firstElevenHundredWords: countThrough(1100), firstTwelveHundredWords: countThrough(1200),
     firstThirteenHundredWords: countThrough(1300), firstFourteenHundredWords: countThrough(1400),
     firstFifteenHundredWords: countThrough(1500),
+    firstSixteenHundredWords: countThrough(1600),
     firstThousandDictationSentences: dictationCountThrough(1000),
     firstElevenHundredDictationSentences: dictationCountThrough(1100),
     firstTwelveHundredDictationSentences: dictationCountThrough(1200),
     firstThirteenHundredDictationSentences: dictationCountThrough(1300),
     firstFourteenHundredDictationSentences: dictationCountThrough(1400),
     firstFifteenHundredDictationSentences: dictationCountThrough(1500),
+    firstSixteenHundredDictationSentences: dictationCountThrough(1600),
     reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: openingWords.size, missingPhonetics: [...missingPhonetics].sort(),
