@@ -10,10 +10,11 @@ import { companionEntry } from "../lib/companion-dictionary.ts";
 import { companionClue, companionSupplements } from "../lib/companion-supplements.ts";
 import { contextSense, isOriginalExample, studyExample, studyExamples } from "../lib/context-senses.ts";
 import { entryShardOf, officialAnswerIndex } from "../lib/official-catalog.ts";
-import { buildOfficialBookWords, learnerEntry, type DictEntry } from "../lib/question-builder.ts";
+import { buildOfficialBookWords, learnerEntry, practiceExample, type DictEntry } from "../lib/question-builder.ts";
 import { clearLoadedOfficialCache, registerLoadedOfficialBook } from "../lib/study-catalog.ts";
 import { DEFAULT_STUDY_DECK_SETTINGS as settings } from "../lib/study-deck.ts";
 import { applyAnswer, createProgress, getStudyQueue } from "../lib/study-engine.ts";
+import { dictationDeck } from "../lib/sentence-dictation.ts";
 import { studyCue } from "../lib/study-modes.ts";
 
 const load = (name: string) => JSON.parse(readFileSync(new URL("../public/" + name + ".json", import.meta.url), "utf8"));
@@ -191,4 +192,47 @@ test("deceive 的首句只有一个可还原的目标词，不能借同句变形
   assert.equal(cloze.match(/______/g)?.length, 1);
   assert.doesNotMatch(cloze, /deceiv/i);
   assert.equal(cloze.replace("______", "deceive").toLowerCase(), card.en.toLowerCase());
+});
+
+test("apple 和字母 f 的四条例句按当句练习，上游修订不会被旧校订覆盖", () => {
+  for (const [id, clues] of [
+    ["dict-apple", ["a green apple", "cut the apple", "an apple fell out", "the apple of my grandfather's eye"]],
+    ["dict-f", ["a lowercase f", "The function f", "The letter f", "the f key"]],
+  ] as const) {
+    const raw = entry(id);
+    const detail = learnerEntry(raw);
+    assert.equal(detail.examples.length, clues.length);
+    for (const [i, clue] of clues.entries()) {
+      const ex = detail.examples[i];
+      const card = practiceExample(detail, null, String(i + 1))!;
+      assert.ok(card.context.includes(clue), card.context);
+      assert.equal(card.context, ex.en);
+      assert.equal(card.contextZh, ex.zh);
+      assert.equal(contextSense(id, ex.en, ex.id)?.cue, clue);
+      const prompt = { target: raw.word, en: ex.en, zh: ex.zh!, meaning: card.meaning };
+      assert.equal(dictationDeck([prompt], 1).length, 1);
+      assert.equal(studyCue(card).cloze.replace("______", raw.word), ex.en);
+      const source = raw.examples[i];
+      const revised = { ...source, en: "The source sentence has been revised." };
+      const changed = raw.examples.map((value, index) => index === i ? revised : value);
+      assert.deepEqual(studyExamples(id, changed)[i], revised);
+      if (ex.id === undefined) assert.equal(contextSense(id, ex.en, source.id), undefined);
+      else assert.equal(ex.id, source.id);
+    }
+  }
+});
+
+test("小舟只在修订后的 dodge 原题提示和追问，shift 的补译与夜班义匹配", () => {
+  const raw = entry("dict-dodge");
+  const current = learnerEntry(raw).examples[0];
+  assert.match(current.en, /dodge a question/);
+  assert.equal(companionClue(raw.id, raw.examples[0].en), undefined);
+  assert.deepEqual(companionSupplements(raw.id, raw.examples[0].en), []);
+  const hint = companionClue(raw.id, current.en)!;
+  assert.match(hint, /final score/);
+  assert.doesNotMatch(hint, /回避|避开|\bdodge\b/i);
+  assert.equal(companionSupplements(raw.id, current.en).length, 2);
+  const shift = learnerEntry(entry("dict-shift")).examples[0];
+  assert.equal(shift.zh, "汤姆在上夜班。");
+  assert.equal(companionSupplements("dict-shift", shift.en).length, 2);
 });

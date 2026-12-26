@@ -301,6 +301,19 @@ try {
   await ask("把整句话翻译成中文", /这是她读过的最有趣的书/);
   await close();
 
+  await page.goto("/study/dict-dodge");
+  await card.getByRole("heading", { name: "dodge", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /final score/), /回避|避开|\bdodge\b/i);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "回避，避开" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /dodge questions by changing the subject/);
+  await ask("还有呢？", /dodge the issue of rent/);
+  await ask("把整句话翻译成中文", /教练试图回避一个关于最终比分的问题/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["this", "this", "/ðɪs/"], ["effort", "effort", "/ˈefət/"], ["haven", "haven", "/ˈheɪvən/"],
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
@@ -327,6 +340,12 @@ try {
   await page.getByText("/ˈriːfʌnd/", { exact: true }).first().waitFor();
   await page.getByText("这张火车票能退款吗？", { exact: true }).first().waitFor();
   for (const [word, index, reading, zh] of [
+    ["apple", 4, "/ˈæpl/", "那只小狗是我爷爷的心肝宝贝。"],
+    ["apple", 1, "/ˈæpl/", "她在午餐盒里放了一个青苹果。"],
+    ["f", 2, "/ef/", "函数 f 在集合 X 上的取值全为零。"],
+    ["f", 3, "/ef/", "字母 f 排在 e 和 g 之间。"],
+    ["f", 4, "/ef/", "请用左手食指按下 f 键。"],
+    ["f", 1, "/ef/", "在空格里写一个小写字母 f。"],
     ["minute", 3, "/maɪˈnjuːt/", "珠宝匠发现宝石里有一道细微的裂纹。"],
     ["minute", 1, "/ˈmɪnɪt/", "请等一分钟，我去拿你的钥匙。"],
     ["including", 2, "/ɪnˈkluːdɪŋ/", "十及十以内的数字最好拼写出来。"],

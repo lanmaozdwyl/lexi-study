@@ -44,6 +44,8 @@
 
 ## 完整验收仍以 macOS 为准
 
+[M21 第十五轮](parallel/integration.md#m21-fifteenth)原界面在 macOS 通过 `npm test` **525/525**。运行 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 检查八册各前 1,500 词、各前 225 词的小舟提示和例句、查词次例及全库待核项。
+
 [M21 第十四轮](parallel/integration.md#m21-fourteenth)在 macOS 集成线通过 `npm test` **523/523**、`npx tsc --noEmit --incremental false` 和 `npm run lint -- --max-warnings=0`。用 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 复核各册前 1,400 词、前 210 词的小舟素材和全库待核项。日夜候选版的 525 项单测另计。
 
 `05ff219`（M21 第十三轮）的 macOS 侧 `npm test` 为 **521/521** 通过，`npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告。
