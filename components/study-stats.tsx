@@ -99,28 +99,34 @@ function Report({ progress }: { progress: StudyProgress }) {
   }
 
   return (
-    <div className={styles.report}>
-      <section className="page-intro-row">
-        <div>
-          <span className="section-kicker">全部词书</span>
+    <div className={`reading-page ${styles.report}`}>
+      <header className={`reading-heading ${styles.head}`}>
+        <div className={styles.titleLine}>
           <h1>学习统计</h1>
-          <p className="page-lede">今天已练 {stats.dailyDone} / {progress.dailyGoal} 词，连续学习 {stats.streak} 天。</p>
-          <nav className="stats-links" aria-label="学习记录快捷入口">
-            <a href="#memory">记忆健康度与遗忘曲线 ↓</a>
-            <a href="#review">复习日历与到期明细 ↓</a>
-            <a href="#spelling">拼写记录与分组重练 ↓</a>
-            <Link href="/reports">学习报告 · 每日回顾与两周对照 <ArrowUpRight size={14} /></Link>
-            <Link href="/collection">查看已收藏的 {Array.from(words.keys()).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词，筛选后练习 <ArrowUpRight size={14} /></Link>
-          </nav>
+          <Link href="/reports" aria-label="学习报告 · 每日回顾与两周对照">
+            学习报告<ArrowUpRight size={16} aria-hidden />
+          </Link>
         </div>
-        <Link className="button button-primary" href={action.href}>{action.label}<ArrowRight size={16} /></Link>
-      </section>
+        <p>今天已练 <strong>{stats.dailyDone} / {progress.dailyGoal}</strong> 词，连续学习 <strong>{stats.streak}</strong> 天。</p>
+        <Link className="button button-primary" href={action.href}>
+          {nextRound.queue.length > 0 && stats.dailyDone > 0 ? "继续学习" : action.label}
+          <ArrowRight size={16} />
+        </Link>
+      </header>
+      <nav className={styles.index} aria-label="学习记录快捷入口">
+        <a href="#review" aria-label="复习日历与到期明细">复习日历{due.size > 0 && <b>{due.size}</b>}</a>
+        <a href="#memory" aria-label="记忆健康度与遗忘曲线">记忆曲线</a>
+        <a href="#spelling" aria-label="拼写记录与分组重练">拼写记录</a>
+        <Link href="/collection" aria-label={`生词本，查看已收藏的 ${Array.from(words.keys()).filter(id => progress.wordCollection?.[id]?.favorite?.value).length} 个词，筛选后练习`}>
+          生词本<ArrowUpRight size={14} aria-hidden />
+        </Link>
+      </nav>
 
       <div className={styles.columns}>
         <section className={"panel " + styles.section} aria-labelledby="history-heading">
           <div className={styles.row}>
             <h2 id="history-heading"><ChartNoAxesColumn size={19} />学习记录</h2>
-            <div className={styles.switcher} role="group" aria-label="统计周期">
+            <div className={styles.range} role="group" aria-label="统计周期">
               {([7, 30] as const).map(days => <button key={days} type="button" aria-pressed={days === range}
                 onClick={() => { setRange(days); setSelected(""); }}>近 {days} 天</button>)}
             </div>
@@ -130,8 +136,8 @@ function Report({ progress }: { progress: StudyProgress }) {
             <div>不同词条<strong>{history.distinct}<small> 个</small></strong></div>
             <div>累计正确率<strong>{history.accuracy === null ? "—" : history.accuracy + "%"}</strong></div>
           </div>
-          <p className={styles.hint}>全部历史共答对 {history.correct} / {history.attempts} 次，含归档记录。每天重复练同一词条只计 1 词。</p>
-          <div className={styles.chart} role="group" aria-label="选择日期查看当天练过的词" data-days={range}>
+          {history.attempts > 0 && <p className={styles.hint}>全部历史共答对 {history.correct} / {history.attempts} 次，含归档记录。每天重复练同一词条只计 1 词。</p>}
+          <div className={styles.historyPlot} data-empty={!history.activeDays || undefined} role="group" aria-label="选择日期查看当天练过的词" data-days={range}>
             {history.series.map(({ key, label, ids }, i) =>
               <button type="button" key={key} aria-pressed={key === currentDay.key}
                 aria-label={key + " 练习 " + ids.length + " 词"} title={label + " · " + ids.length + " 词"}
@@ -154,12 +160,12 @@ function Report({ progress }: { progress: StudyProgress }) {
 
         <section id="review" className={"panel " + styles.section} aria-labelledby="plan-heading">
           <h2 id="plan-heading"><CalendarClock size={19} />复习日历</h2>
-          <div className={styles.reviewCard}>
+          <div className={styles.dueSummary}>
             <div className={styles.review}>
               <span>现在可复习</span>
               <strong>{due.size} <small>词</small></strong>
               <p>{nextTime ? "下次新增到期词 · " + nextTime : due.size ? "所有已排期的词都已到期" : "学过的词会按答题情况安排复习"}</p>
-              <Link className="button button-light" href={due.size ? "/study?mode=review-all" : "/mistakes"}>
+              <Link className={due.size ? "button button-primary" : "button button-soft"} href={due.size ? "/study?mode=review-all" : "/mistakes"}>
                 <RotateCcw size={15} />{due.size ? "跨词书复习" : "查看错题本"}
               </Link>
             </div>
@@ -182,7 +188,7 @@ function Report({ progress }: { progress: StudyProgress }) {
             </div>
           </div>
           <h3>接下来 7 天</h3>
-          <div className={styles.calendar} role="group" aria-label="未来到期日期">
+          <div className={styles.dates} role="group" aria-label="未来到期日期">
             {plan.days.map((day, i) => <button key={day.key} type="button" aria-pressed={day.key === scheduled.key}
               onClick={() => setReviewDay(day.key)} aria-label={day.key + " 新到期 " + day.ids.length + " 词"}>
               {i === 0 ? "今天" : i === 1 ? "明天" : day.label}

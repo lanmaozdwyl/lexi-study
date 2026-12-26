@@ -146,10 +146,9 @@ function Mistakes({ ownerId }: { ownerId: string | null }) {
   }
 
   return (
-    <div className={`mistake-page ${styles.page}`}>
+    <div className={`mistake-page reading-page ${styles.page}`}>
       <section className="page-intro-row">
         <div>
-          <span className="section-kicker">错误驱动复习</span>
           <h1>错题本</h1>
           <p className="page-lede">正式练习答对后，词条就会移出错题本。专项练习保留错题。</p>
           {hasExcludedMistakes && <p>手动移出的错词已暂停练习，可在<Link href="/wordbooks">词书详情</Link>恢复。</p>}

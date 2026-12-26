@@ -1,5 +1,12 @@
 # 词舟项目交接
 
+## 2026-12-25 · 日夜界面已接入本地集成线
+
+- **负责人和工作树**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。在第十五轮语料 `6eba74b` 上应用独立前端 `431692d` 的交付补丁，无需重复合入。
+- **范围与状态**　接入首页、词书、背词问答、三步深潜及配套资源与测试。76 个文件与交付版本一致，语料和判分引擎沿用集成线。当前本机临时数据预览为 `http://127.0.0.1:42950/app`。旧端口与下方任务表均为此前快照。
+- **实际验证**　集成后 `npm test` 527/527，类型和静态检查通过。相同构建输入的隔离副本通过 Next 55 页、Pages 45 页、API、模拟 AI、Worker 和 45 组浏览器检查。详见[日夜界面验收和发布前检查](docs/parallel/integration.md#m21-day-night-integrated)。
+- **依赖与下一步**　优先真机复核输入法、横屏和长时间阅读，专业语言审校、真实模型与公网发布均未执行。推送或动 `main` 前须用户授权。先保留主仓库两份已改 CSV、未跟踪的浏览器脚本及 5 个独有提交的交接记录，再按[合入清单](docs/parallel/integration.md#m21-main-preflight)复核。
+
 ## 2026-12-25 · M21 第十五轮词书和小舟已完成
 
 - **负责人和范围**　Mac 集成窗口，`codex/integration-v0.18`，基线 `704ba51`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。本次只纳入八份语料、审计、测试和交接。开工时已有的协作文档改动仍独立保留。

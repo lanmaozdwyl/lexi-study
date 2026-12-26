@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, ArrowUpRight, Lock, RotateCcw, Unlock, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Lock, MessageCircle, RotateCcw, Unlock, X } from "lucide-react";
 import { dialogueAnchor } from "@/lib/companion-layout";
 import { isByokConfigured, readByokConfig, subscribeByokConfig } from "@/lib/byok-ai";
 import { answerCompanionQuestion, type CompanionMessage } from "@/lib/companion-ask";
@@ -27,6 +27,7 @@ type CompanionProps = {
   layout: "mobile" | "compact" | "wide" | undefined;
   studySlot: StudySlot | null;
   mobileSlot: HTMLDivElement | null;
+  homeSlot: HTMLSpanElement | null;
 };
 
 export function FloatingCompanion(props: CompanionProps) {
@@ -37,12 +38,17 @@ export function FloatingCompanion(props: CompanionProps) {
   return <CompanionSession key={scope} {...props} context={context} />;
 }
 
-function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionProps & { context: CompanionContext }) {
+function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: CompanionProps & { context: CompanionContext }) {
   const mobile = layout === "mobile";
-  const slot = studySlot && layout !== "wide" ? studySlot.element : mobile ? mobileSlot : null;
+  const state = useCompanionState();
+  // Desktop learners can still pin or drag the home portrait. When changing
+  // to a narrow screen, park an existing floating position in the navigation.
+  const inHome = !!homeSlot && !studySlot && !(mobile && state.position);
+  const slot = studySlot && (studySlot.inline || layout !== "wide")
+    ? studySlot.element
+    : mobile ? (inHome ? homeSlot : mobileSlot) : null;
   const studyAnchor = studySlot?.element;
   const mood = studySlot?.mood ?? "idle";
-  const state = useCompanionState();
   const { dockRef, moved, handlers } = useCompanionDock(state, layout === undefined || Boolean(slot), studyAnchor);
   const aiReady = useSyncExternalStore(
     subscribeByokConfig,
@@ -53,12 +59,40 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
   const { dialogProps, dismiss } = useMotionDialog(open, () => setOpen(false));
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [retry, setRetry] = useState("");
   const [messages, setMessages] = useState<CompanionMessage[]>([]);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const msgSeqRef = useRef(0);
+  const composing = useRef(false);
+  const [short, setShort] = useState(false);
+
+  // This effect runs once per opening. Dock and viewport changes only reposition the panel.
+  useLayoutEffect(() => {
+    const panel = scrollRef.current?.closest("dialog");
+    if (!open || !panel) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const endEntry = () => panel.removeAttribute("data-enter");
+    const finish = (event: AnimationEvent) => {
+      if (event.target === panel) endEntry();
+    };
+    if (!motion.matches && !document.documentElement.hasAttribute("data-quiet")) {
+      panel.setAttribute("data-enter", "");
+    }
+    motion.addEventListener?.("change", endEntry);
+    panel.addEventListener("animationend", finish);
+    panel.addEventListener("animationcancel", finish);
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
+    return () => {
+      composing.current = false;
+      endEntry();
+      motion.removeEventListener?.("change", endEntry);
+      panel.removeEventListener("animationend", finish);
+      panel.removeEventListener("animationcancel", finish);
+    };
+  }, [open]);
 
   useLayoutEffect(() => {
     const panel = scrollRef.current?.closest("dialog");
@@ -71,12 +105,19 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
       const offset = Math.max(0, window.innerHeight - height - (viewport?.offsetTop ?? 0));
       panel.style.setProperty("--chat-height", height + "px");
       panel.style.setProperty("--chat-lift", offset + "px");
+      const placed = panel.hasAttribute("data-placed");
+      const wasCompact = panel.hasAttribute("data-compact");
       panel.toggleAttribute("data-compact", height <= 560);
+      setShort(height < 300);
       panel.toggleAttribute("data-short", height < 300);
       panel.toggleAttribute("data-tiny", height < 235);
       const trigger = triggerRef.current?.getBoundingClientRect();
-      const anchored = trigger && layout !== "mobile" && height > 560;
-      panel.toggleAttribute("data-anchored", Boolean(anchored));
+      const anchored = !!trigger && layout !== "mobile" && window.innerWidth > 820 && height > 560;
+      if (placed && (wasCompact !== (height <= 560) || panel.hasAttribute("data-anchored") !== anchored)) {
+        panel.removeAttribute("data-enter");
+      }
+      panel.setAttribute("data-placed", "");
+      panel.toggleAttribute("data-anchored", anchored);
       if (anchored) {
         const anchor = dialogueAnchor(
           { x: trigger.left + trigger.width / 2, y: trigger.top + trigger.height / 2 - (viewport?.offsetTop ?? 0) },
@@ -87,6 +128,8 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
         panel.style.setProperty("--chat-left", anchor.left + "px");
         panel.style.setProperty("--chat-top", anchor.top + (viewport?.offsetTop ?? 0) + "px");
         panel.style.setProperty("--chat-origin", anchor.origin);
+      } else {
+        for (const property of ["--chat-left", "--chat-top", "--chat-origin"]) panel.style.removeProperty(property);
       }
     };
     fit();
@@ -95,7 +138,6 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
     window.addEventListener("resize", fit);
     viewport?.addEventListener("resize", fit);
     viewport?.addEventListener("scroll", fit);
-    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", fit);
@@ -120,7 +162,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
 
   if (layout === undefined || (mobile && !slot)) return null;
 
-  async function ask(questionText: string) {
+  async function ask(questionText: string, resending = false) {
     const q = questionText.trim();
     if (!q || loading) return;
     abortRef.current?.abort();
@@ -133,8 +175,10 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
       role: "user",
       text: q,
     };
-    const history = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
-    setMessages((prev) => [...prev, userMsg]);
+    const previous = resending ? messages.slice(0, -1) : messages;
+    const history = previous.slice(-6).map((m) => ({ role: m.role, text: m.text }));
+    if (!resending) setMessages((prev) => [...prev, userMsg]);
+    setRetry("");
     setLoading(true);
     try {
       const result = await answerCompanionQuestion(q, context, history, controller.signal);
@@ -151,6 +195,8 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
           note: result.note,
         },
       ]);
+    } catch {
+      if (!controller.signal.aborted) setRetry(q);
     } finally {
       if (!controller.signal.aborted) {
         setLoading(false);
@@ -161,17 +207,32 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (loading || !input.trim()) return;
+    if (loading || composing.current || !input.trim()) return;
     void ask(input);
     setInput("");
   }
 
-  const inNav = mobile && !studySlot;
+  const senseButton = context.word && !context.wordHidden && (
+    <button
+      type="button"
+      className={styles.sense}
+      disabled={loading}
+      onClick={() => void ask(context.context ? "请用一句话解释这里的词义" : "这个词是什么意思？")}
+    >
+      {context.context ? "句中词义" : "查词义"}
+    </button>
+  );
+  const inNav = mobile && !studySlot && !inHome;
+  const pending = context.resolved === false;
+  const prompts = [
+    ...(pending ? [["给我一点提示", "给我一点提示"]] : []),
+    ...(context.wordHidden ? [] : QUICK_CHIPS),
+  ];
   const trigger = (
     <button
       type="button"
       ref={triggerRef}
-      className={slot ? (inNav ? styles.navFab : styles.inlineFab) : styles.fab}
+      className={inHome && mobile ? styles.homeFab : slot ? (inNav ? styles.navFab : styles.inlineFab) : styles.fab}
       aria-label={`打开伴学小人「${COMPANION_NAME}」提问`}
       title={slot || state.locked ? "问问小舟" : "点我提问，按住拖动"}
       aria-expanded={open}
@@ -181,18 +242,25 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
         if (slot || event.detail === 0 || !moved.current) setOpen(true);
       }}
     >
+      {inHome && <span className={styles.ask}>问小舟</span>}
       {/* Preserve the hidden answer pose so closing chat doesn't replay it. */}
       <span className={styles.avatar}>
         <StudyCompanion
           mood={loading && !open && mood === "idle" ? "thinking" : mood}
-          combo={studySlot?.combo ?? 0}
-          size={inNav ? "sm" : slot ? "md" : "lg"}
+          studying={!!studySlot}
+          size={inHome && mobile ? "home" : inNav ? "sm" : slot ? "md" : "lg"}
         />
       </span>
       {inNav && <span>伴学</span>}
     </button>
   );
 
+  const dock = (
+    <div className={styles.dock} ref={dockRef} data-home={inHome || undefined}
+      data-study={Boolean(studySlot) || undefined} data-locked={state.locked}>
+      {trigger}
+    </div>
+  );
   return (
     <>
       {open && (
@@ -204,7 +272,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
         >
           <header className={styles.header}>
             <div className={styles.headerTitle}>
-              <StudyCompanion mood={loading ? "thinking" : "idle"} size="md" />
+              {messages.length > 0 && <StudyCompanion mood={loading ? "thinking" : "idle"} size="md" studying />}
               <div>
                 <strong>{COMPANION_NAME}</strong>
                 {aiReady
@@ -216,6 +284,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
               </div>
             </div>
             <div className={styles.headerActions}>
+              {short && senseButton}
               {!slot && state.position && (
                 <button
                   type="button"
@@ -261,16 +330,11 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
                   )}
                   {context.meaning && <span className={styles.gloss}> · {context.meaning}</span>}
                 </span>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => void ask(context.context ? "请用一句话解释这里的词义" : "这个词是什么意思？")}
-                >
-                  {context.context ? "句中词义" : "查词义"}
-                </button>
+                {!short && senseButton}
               </div>
+              {context.context && !context.wordHidden && <p className={styles.sentence} lang="en">{context.context}</p>}
               <div className={styles.chips} role="group" aria-label="快捷提问">
-                {QUICK_CHIPS.map(([label, prompt]) => (
+                {prompts.map(([label, prompt]) => (
                   <button
                     key={prompt}
                     type="button"
@@ -287,10 +351,12 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
           )}
 
           <div className={styles.messages} ref={scrollRef} aria-live="polite">
-            {messages.length === 0 && !context.word && (
+            {messages.length === 0 && (
               <div className={styles.welcome}>
-                <p>想查哪个词？</p>
-                <span>输入英文单词或中文意思，比如 tore 或「撕开」。</span>
+                <StudyCompanion mood={pending ? "encourage" : "idle"} size="lg" studying={!!studySlot} />
+                {context.word ? pending ? <p>需要一点提示吗？</p>
+                  : <button type="button" className={styles.chip} onClick={() => void ask("再举个例子")}>再举个例子</button>
+                  : <><p>想查哪个词？</p><span>输入英文单词或中文意思，比如 tore 或「撕开」。</span></>}
               </div>
             )}
             {messages.map((msg) => (
@@ -322,6 +388,12 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
                 )}
               </div>
             ))}
+            {retry && (
+              <div className={styles.retry} role="status">
+                没能收到回复。
+                <button type="button" onClick={() => void ask(retry, true)}>重新发送</button>
+              </div>
+            )}
             {loading && (
               <div className={styles.thinkingRow}>
                 <span className={styles.dot} />
@@ -338,6 +410,13 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
               aria-label="向伴学小人提问"
               placeholder={context.word ? "输入其他单词或问题…" : "输入生词或问题…"}
               value={input}
+              onCompositionStart={() => { composing.current = true; }}
+              onCompositionEnd={() => { composing.current = false; }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && (event.nativeEvent.isComposing || composing.current || event.keyCode === 229)) {
+                  event.preventDefault();
+                }
+              }}
               onChange={(event) => setInput(event.target.value)}
             />
             <button
@@ -352,16 +431,13 @@ function CompanionSession({ layout, studySlot, mobileSlot, context }: CompanionP
         </dialog>
       )}
 
-      {slot ? createPortal(trigger, slot) : (
-        <div
-          className={styles.dock}
-          ref={dockRef}
-          data-study={Boolean(studySlot) || undefined}
-          data-locked={state.locked}
-        >
-          {trigger}
-        </div>
+      {mobile && inHome && mobileSlot && createPortal(
+        <button className={styles.navFab} type="button" aria-label="向小舟提问" aria-haspopup="dialog" aria-expanded={open}
+          onClick={() => setOpen(true)}>
+          <MessageCircle size={19} aria-hidden /><span>伴学</span>
+        </button>, mobileSlot,
       )}
+      {slot ? createPortal(trigger, slot) : inHome && homeSlot ? createPortal(dock, homeSlot) : dock}
     </>
   );
 }

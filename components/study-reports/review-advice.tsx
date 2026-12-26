@@ -23,7 +23,7 @@ export function ReviewAdvice({ report, signedIn }: { report: Report; signedIn: b
       <h2 id="advice-title" tabIndex={-1}><Compass size={18} />当前复习建议</h2>
       <h3>{suggestion.title}</h3>
       <p>{suggestion.reason}</p>
-      <Link className="button button-light" href={suggestion.href}>{suggestion.label}<ArrowRight size={16} /></Link>
+      <Link className="button button-primary" href={suggestion.href}>{suggestion.label}<ArrowRight size={16} /></Link>
     </section>
     <section className={"panel " + styles.panel} aria-labelledby="snapshot-title">
       <h2 id="snapshot-title">当前学习状态</h2>

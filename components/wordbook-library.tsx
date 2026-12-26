@@ -30,7 +30,7 @@ import { getBookStats } from "@/lib/study-engine";
 import { bookStudyLinks } from "@/lib/study-insights";
 import { setActiveWordbook, useStoredProgress } from "@/lib/study-progress";
 import { BookComparison } from "./book-comparison";
-import { BookCover3D } from "./book-cover-3d";
+import { VolumeCover } from "./volume-cover";
 import shelf from "./wordbook-shelf.module.css";
 import deckStyles from "./study-deck-controls.module.css";
 
@@ -108,8 +108,7 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
           prefetch={false}
           aria-label={archived ? "查看与恢复" : `查看词表与单元 · ${book.name}`}
         >
-          <BookCover3D bookId={book.id} name={book.name} tint={book.tint}
-            wordCount={stats.wordCount} mark={book.mark} size="sm" />
+          <VolumeCover id={book.id} mark={book.mark} />
         </Link>
         <div className={shelf.copy}>
           <div className={shelf.title}>

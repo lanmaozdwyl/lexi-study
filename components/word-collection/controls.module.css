@@ -12,28 +12,28 @@
   align-items: center;
   justify-content: center;
   padding: 0 11px;
-  min-height: 38px;
+  min-height: 44px;
   white-space: nowrap;
-  color: #506259;
-  border-color: #dce4dd;
-  background: white;
+  color: var(--ink-soft);
+  border-color: var(--line);
+  background: var(--paper);
 }
-.favorite[aria-pressed="true"] { color: #87511a; background: #fff6e0; border-color: #f3e2b8; }
-.favorite:hover { color: #804b0f; border-color: #d7ae63; }
+.favorite[aria-pressed="true"] { color: var(--cz-warm-ink); background: var(--cz-warm); border-color: var(--line); }
+.favorite:hover { color: var(--cz-warm-ink); border-color: #d7ae63; }
 .picker {
   display: inline-grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
   border-radius: 11px;
-  background: #f2f4f1;
+  background: var(--paper-2);
 }
-.picker button { padding: 0 10px; color: #536159; min-height: 34px; }
-.picker button:hover { background: #e5ebe4; }
-.picker button[aria-pressed="true"] { background: white; box-shadow: 0 1px 4px #152b2117; color: #26382d; }
-.picker button[aria-pressed="true"][data-rating="known"] { background: #1c6b4d; color: white; }
-.picker button[aria-pressed="true"][data-rating="unsure"] { background: #ffe5a3; color: #684414; }
-.picker button[aria-pressed="true"][data-rating="unknown"] { background: #ffdcd4; color: #892e22; }
+.picker button { padding: 0 10px; color: var(--ink-soft); min-height: 40px; }
+.picker button:hover { background: var(--green-soft); }
+.picker button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 1px 4px #152b2117; color: var(--ink); }
+.picker button[aria-pressed="true"][data-rating="known"] { background: var(--cz-action); color: var(--cz-on); }
+.picker button[aria-pressed="true"][data-rating="unsure"] { background: var(--cz-warm); color: var(--cz-warm-ink); }
+.picker button[aria-pressed="true"][data-rating="unknown"] { background: var(--cz-wrong); color: var(--cz-warning); }
 .favorite:disabled, .picker button:disabled { opacity: .65; cursor: default; }
 @media (max-width: 620px), (pointer: coarse) {
   .favorite { min-height: 42px; }

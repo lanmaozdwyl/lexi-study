@@ -28,7 +28,6 @@ type ToolEntry = {
   label: string;
   desc: string;
   icon: LucideIcon;
-  tone: "mint" | "sand" | "lavender" | "blue";
   badge?: number;
   aiOnly?: boolean;
 };
@@ -57,28 +56,24 @@ export function ToolsHub() {
           label: "沉浸阅读",
           desc: "读分级短文，点词查义或练习填空",
           icon: FileText,
-          tone: "mint",
         },
         {
           href: "/listen",
           label: "磨耳朵电台",
           desc: "单词连播、盲听和逐句听写",
           icon: AudioLines,
-          tone: "blue",
         },
         {
           href: "/confusables",
           label: "易混词辨析",
           desc: "在句子中区分近义词和形近词",
           icon: Columns2,
-          tone: "lavender",
         },
         {
           href: "/practice?scope=all",
           label: "多种题型专项",
           desc: "组合听音、填空与拼写题",
           icon: Headphones,
-          tone: "sand",
         },
       ],
     },
@@ -91,14 +86,12 @@ export function ToolsHub() {
           label: "2 分钟测词汇量",
           desc: "找出薄弱词，选择适合的词书",
           icon: Compass,
-          tone: "mint",
         },
         {
           href: "/collection",
           label: "生词本与默写导出",
           desc: "查看笔记，导出词单或打印默写纸",
           icon: Bookmark,
-          tone: "sand",
           badge: savedCount > 0 ? savedCount : undefined,
         },
         {
@@ -106,7 +99,6 @@ export function ToolsHub() {
           label: "错题复习",
           desc: "重练错词，回看原句和笔记",
           icon: AlertCircle,
-          tone: "lavender",
           badge: mistakes > 0 ? mistakes : undefined,
         },
         {
@@ -114,7 +106,6 @@ export function ToolsHub() {
           label: "每周学习报告",
           desc: "查看本周进度，与上周对比",
           icon: CalendarDays,
-          tone: "blue",
         },
       ],
     },
@@ -127,14 +118,12 @@ export function ToolsHub() {
           label: "AI 私教",
           desc: "使用个人 API Key 练习造句和翻译",
           icon: Bot,
-          tone: "mint",
         },
         {
           href: "/ai-practice",
           label: "AI 翻译",
           desc: "翻译句子，获取修改建议",
           icon: Languages,
-          tone: "lavender",
           aiOnly: true,
         },
         {
@@ -142,27 +131,25 @@ export function ToolsHub() {
           label: "导入自建词书",
           desc: "上传词表或从文章中提取单词",
           icon: Upload,
-          tone: "sand",
         },
         {
           href: "/account",
           label: "账号同步与离线管理",
           desc: "同步进度、导出备份或管理离线词书",
           icon: UserRound,
-          tone: "blue",
         },
       ],
     },
   ];
 
   return (
-    <div className={styles.page}>
-      <header className={styles.hero}>
+    <div className={`reading-page ${styles.page}`}>
+      <header className="reading-heading">
         <h1>工具箱</h1>
       </header>
 
       <div className={styles.sections}>
-        {sections.map((section, sIdx) => {
+        {sections.map((section) => {
           const items = section.items.filter((item) => !(item.aiOnly && sync.aiHidden));
           return (
             <section
@@ -174,7 +161,7 @@ export function ToolsHub() {
                 <h2 id={`tools-${section.id}`}>{section.title}</h2>
               </div>
               <div className={styles.grid}>
-                {items.map((item, idx) => {
+                {items.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
@@ -182,12 +169,9 @@ export function ToolsHub() {
                       href={item.href}
                       aria-label={item.label}
                       prefetch={false}
-                      className={styles.card}
-                      style={{ animationDelay: `${(sIdx * 4 + idx) * 32}ms` }}
+                      className={styles.item}
                     >
-                      <span className={`${styles.iconBox} ${styles[`tone_${item.tone}`]}`} aria-hidden="true">
-                        <Icon size={18} strokeWidth={2} />
-                      </span>
+                      <Icon className={styles.symbol} size={21} strokeWidth={1.8} aria-hidden />
                       <span className={styles.copy}>
                         <span className={styles.titleRow}>
                           <strong>{item.label}</strong>

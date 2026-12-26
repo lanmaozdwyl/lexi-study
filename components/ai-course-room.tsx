@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -56,6 +57,8 @@ import {
   type ProductionGradeResult,
 } from "@/lib/study-ai-lesson";
 import type { WordItem } from "@/lib/study-data";
+import { keepFolioEditorVisible } from "./study-editor";
+import { useMotionDialog } from "./use-motion-dialog";
 import { StudyCompanionAnchor } from "./companion-slot";
 import { InteractiveSentence } from "./inline-word-lookup";
 import { InlineByokModal, StudyTrackSwitch, useByokReady } from "./study-ai-step";
@@ -122,6 +125,9 @@ export function AiCourseRoom({
   // Modals & utility-bar lookup
   const [configOpen, setConfigOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const journalId = useId();
+  const journal = useMotionDialog(archiveOpen, () => setArchiveOpen(false));
+  const headerTools = useRef<HTMLSpanElement>(null);
   const [archiveTab, setArchiveTab] = useState<"ability" | "archive" | "mistakes">("ability");
   const [mistakeFilter, setMistakeFilter] = useState<AiMistakeCategory | "all">("all");
 
@@ -442,7 +448,7 @@ export function AiCourseRoom({
 
     recordAiStageResult("reorder", false);
     const assembled = slots.map((_, i) => (slotValues[i] ?? "").trim() || "___").join(" ");
-    setSlotErrorMsg(`还有 ${wrongIndices.length} 个词需要调整（赭石色标注），改好后可按 Enter 再核对。`);
+    setSlotErrorMsg(`还有 ${wrongIndices.length} 个词需要调整，请看波浪线。改好后可按 Enter 再核对。`);
     recordAiMistake({
       wordId: currentWord.id,
       word: currentWord.word,
@@ -753,6 +759,13 @@ export function AiCourseRoom({
       ? courseState.mistakes
       : courseState.mistakes.filter((m) => m.category === mistakeFilter);
 
+  const noteMood = liveGenerating || enToZhBusy || freeBusy ? "thinking"
+    : stageIdx === 3 ? "correct"
+    : stageIdx === 0 ? (enToZhResult ? (enToZhResult.passed ? "correct" : "wrong") : "idle")
+    : stageIdx === 1 ? (dialoguePassed ? "correct" : dialoguePicked !== null ? "wrong" : "idle")
+    : freeMode ? (freeResult ? (freeResult.passed ? "correct" : "wrong") : "idle")
+    : slotStatuses.includes("err") ? "wrong" : "idle";
+
   const stageNodes: { id: StageIndex; label: string }[] = [
     { id: 0, label: "识义" },
     { id: 1, label: "对答" },
@@ -760,7 +773,7 @@ export function AiCourseRoom({
   ];
 
   return (
-    <div className={styles.shell} data-ai-course-room="true">
+    <div className={styles.shell} data-ai-course-room="true" ref={keepFolioEditorVisible}>
       {/* 1. 静心航标栏 */}
       <header className={styles.utilityBar}>
         <div className={styles.utilityLeft}>
@@ -769,6 +782,7 @@ export function AiCourseRoom({
             <span>{backLabel}</span>
           </Link>
           <StudyTrackSwitch />
+          <span ref={headerTools} data-study-tools="" />
         </div>
 
         <div className={styles.utilityRight}>
@@ -776,6 +790,7 @@ export function AiCourseRoom({
             <Search size={14} className={styles.lookupIcon} aria-hidden />
             <input
               type="text"
+              data-folio-lookup=""
               className={styles.lookupInput}
               aria-label="查词或翻译"
               placeholder="查词或翻译"
@@ -831,22 +846,18 @@ export function AiCourseRoom({
             onClick={() => setArchiveOpen(true)}
           >
             <BookOpen size={14} aria-hidden />
-            <span>手札 {summary.learnedCount} · 错题 {summary.mistakeCount}</span>
+            <span>手札<span className={styles.ledgerTotals}> {summary.learnedCount} · 错题 {summary.mistakeCount}</span></span>
           </button>
 
           <button
             type="button"
             className={`${styles.engineBtn} ${aiReady ? styles.engineReady : ""}`}
             onClick={() => setConfigOpen(true)}
+            title={aiReady ? aiConfig?.model : "接入 AI"}
           >
             <KeyRound size={13} aria-hidden />
             <span>{aiReady ? `AI · ${aiConfig?.model}` : "接入 AI"}</span>
           </button>
-
-          <StudyCompanionAnchor
-            mood={stageIdx === 3 ? "streak" : enToZhResult?.passed === false ? "wrong" : "focus"}
-            combo={summary.learnedCount}
-          />
         </div>
       </header>
 
@@ -878,12 +889,17 @@ export function AiCourseRoom({
                 const isDone = stageIdx > node.id;
                 const isActive = stageIdx === node.id;
                 return (
-                  <li key={node.id} style={{ display: "inline-flex", alignItems: "center" }}>
+                  <li key={node.id} className={styles.voyageStop}>
                     {i > 0 && (
                       <span
                         aria-hidden
                         className={`${styles.voyageConnector} ${stageIdx >= node.id ? styles.voyageConnectorDone : ""}`}
-                      />
+                      >
+                        <svg viewBox="0 0 38 12" width="38" height="12" fill="none" stroke="currentColor" strokeWidth="1.4">
+                          <path d="M0 6 Q5 1 10 6 T20 6 T30 6 Q34 2 38 6" />
+                          <path d="M0 6 H6 M9 4 V8 M13 2 V10 M17 4 V8 M21 1 V11 M25 4 V8 M29 3 V9 M32 6 H38" />
+                        </svg>
+                      </span>
                     )}
                     <span
                       aria-current={isActive ? "step" : undefined}
@@ -921,15 +937,9 @@ export function AiCourseRoom({
 
             {/* 阶段一 · 识义：语境译读 */}
             {stageIdx === 0 && (
-              <section style={{ display: "flex", flexDirection: "column", gap: "18px" }} aria-label="阶段一：语境识义">
-                <p className={styles.stageInstruction}>读这句英文语境，写出自然的中文译意。</p>
-
+              <section className={styles.translationStage} aria-label="阶段一：语境识义">
                 <div className={styles.excerptBlock}>
-                  <InteractiveSentence
-                    text={lesson.stages[0].sentence}
-                    targetWord={lesson.word}
-                    className={styles.excerptSentence}
-                  />
+                  <p className={styles.stageInstruction}>译读这句话</p>
                   <button
                     type="button"
                     className={styles.iconBtn}
@@ -939,6 +949,11 @@ export function AiCourseRoom({
                     <Volume2 size={18} />
                   </button>
                 </div>
+                <InteractiveSentence
+                  text={lesson.stages[0].sentence}
+                  targetWord={lesson.word}
+                  className={styles.excerptSentence}
+                />
 
                 {!enToZhResult && (
                   <form className={styles.manuscriptForm} onSubmit={(e) => void handleEnToZhSubmit(e)}>
@@ -1218,6 +1233,7 @@ export function AiCourseRoom({
                                   autoCapitalize="off"
                                   spellCheck={false}
                                   aria-label={`第 ${idx + 1} 个单词，共 ${slot.letterCount} 个字母`}
+                                  aria-invalid={status === "err" || undefined}
                                   className={`${styles.slotInput} ${
                                     status === "ok" ? styles.slotOk : status === "err" ? styles.slotErr : ""
                                   }`}
@@ -1235,6 +1251,7 @@ export function AiCourseRoom({
                                   onKeyDown={(e) => handleSlotKeyDown(idx, e)}
                                 />
                                 <span className={styles.slotCount} aria-hidden>
+                                  {status === "err" && <span className={styles.proofMark}>{slotValues[idx] || "漏填"}</span>}
                                   {slot.letterCount}
                                 </span>
                               </span>
@@ -1380,13 +1397,15 @@ export function AiCourseRoom({
         {/* 4. 书页领航注脚 */}
         <footer className={styles.footnoteBar} role="region" aria-label="本词领航批注">
           <div className={styles.footnoteContent}>
-            <span className={styles.footnoteTag}>
-              <Compass size={13} aria-hidden />
-              小舟批注
+            <span className={styles.portrait}>
+              <StudyCompanionAnchor toolbar={headerTools} mood={noteMood} combo={summary.learnedCount} />
             </span>
-            <span>{activeKnowledge}</span>
+            <span>
+              <strong className={styles.footnoteTag}>小舟批注</strong>
+              {activeKnowledge}
+            </span>
           </div>
-          <div className={styles.footnotePager} aria-label="切换批注">
+          <div className={styles.footnotePager} aria-label="切换批注" hidden={unlockedKps.length < 2}>
             <button
               type="button"
               className={styles.pagerBtn}
@@ -1419,7 +1438,7 @@ export function AiCourseRoom({
 
       {/* 深潜研习航行手札弹窗 */}
       {archiveOpen && (
-        <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label="深潜研习航行手札">
+        <dialog {...journal.dialogProps} className={styles.modalBackdrop} aria-modal="true" aria-label="深潜研习航行手札">
           <div className={styles.modalCard}>
             <div className={styles.modalHead}>
               <h3>航行手札</h3>
@@ -1427,17 +1446,39 @@ export function AiCourseRoom({
                 type="button"
                 className={styles.iconBtn}
                 aria-label="关闭航行手札"
-                onClick={() => setArchiveOpen(false)}
+                onClick={journal.dismiss}
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className={styles.modalTabs} role="tablist">
+            <div
+              className={styles.modalTabs}
+              role="tablist"
+              aria-label="手札目录"
+              onKeyDown={(event) => {
+                const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+                const index = tabs.findIndex(tab => tab === event.target);
+                if (index < 0) return;
+                const target = {
+                  Home: 0,
+                  End: tabs.length - 1,
+                  ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                  ArrowRight: (index + 1) % tabs.length,
+                }[event.key];
+                if (target === undefined) return;
+                event.preventDefault();
+                tabs[target].focus();
+                tabs[target].click();
+              }}
+            >
               <button
                 type="button"
                 role="tab"
+                id={journalId + "-ability"}
+                aria-controls={journalId + "-panel"}
                 aria-selected={archiveTab === "ability"}
+                tabIndex={archiveTab === "ability" ? 0 : -1}
                 className={`${styles.modalTab} ${archiveTab === "ability" ? styles.modalTabActive : ""}`}
                 onClick={() => setArchiveTab("ability")}
               >
@@ -1446,7 +1487,10 @@ export function AiCourseRoom({
               <button
                 type="button"
                 role="tab"
+                id={journalId + "-archive"}
+                aria-controls={journalId + "-panel"}
                 aria-selected={archiveTab === "archive"}
+                tabIndex={archiveTab === "archive" ? 0 : -1}
                 className={`${styles.modalTab} ${archiveTab === "archive" ? styles.modalTabActive : ""}`}
                 onClick={() => setArchiveTab("archive")}
               >
@@ -1455,7 +1499,10 @@ export function AiCourseRoom({
               <button
                 type="button"
                 role="tab"
+                id={journalId + "-mistakes"}
+                aria-controls={journalId + "-panel"}
                 aria-selected={archiveTab === "mistakes"}
+                tabIndex={archiveTab === "mistakes" ? 0 : -1}
                 className={`${styles.modalTab} ${archiveTab === "mistakes" ? styles.modalTabActive : ""}`}
                 onClick={() => setArchiveTab("mistakes")}
               >
@@ -1464,7 +1511,13 @@ export function AiCourseRoom({
             </div>
 
             {archiveTab === "ability" && (
-              <div className={styles.abilityGrid}>
+              <div
+                id={journalId + "-panel"}
+                role="tabpanel"
+                aria-labelledby={journalId + "-" + archiveTab}
+                tabIndex={0}
+                className={styles.abilityGrid}
+              >
                 {summary.abilityRates.map((item) => (
                   <div key={item.key} className={styles.abilityRow}>
                     <strong>{item.label}</strong>
@@ -1484,7 +1537,13 @@ export function AiCourseRoom({
             )}
 
             {archiveTab === "archive" && (
-              <div className={styles.abilityGrid}>
+              <div
+                id={journalId + "-panel"}
+                role="tabpanel"
+                aria-labelledby={journalId + "-" + archiveTab}
+                tabIndex={0}
+                className={styles.abilityGrid}
+              >
                 {summary.learnedList.length === 0 ? (
                   <p className={styles.slotTip}>完成任意一个词的三步研习后，它的多义批注会自动收入这里。</p>
                 ) : (
@@ -1495,7 +1554,7 @@ export function AiCourseRoom({
                           <Link
                             href={`/study/${entry.wordId}`}
                             className={styles.archiveWordLink}
-                            onClick={() => setArchiveOpen(false)}
+                            onClick={journal.dismiss}
                           >
                             {entry.word}
                           </Link>
@@ -1514,7 +1573,13 @@ export function AiCourseRoom({
             )}
 
             {archiveTab === "mistakes" && (
-              <div className={styles.abilityGrid}>
+              <div
+                id={journalId + "-panel"}
+                role="tabpanel"
+                aria-labelledby={journalId + "-" + archiveTab}
+                tabIndex={0}
+                className={styles.abilityGrid}
+              >
                 <div className={styles.catRow}>
                   <button
                     type="button"
@@ -1566,7 +1631,7 @@ export function AiCourseRoom({
               </div>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

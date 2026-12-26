@@ -2,8 +2,8 @@
   min-width: 0;
   padding: clamp(14px, 3vw, 20px);
   margin: 0 0 20px;
-  background: #eff5ee;
-  border: 1px solid #d9e6da;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
   border-radius: 16px;
   color: var(--green-dark);
   font-size: .875rem;
@@ -28,23 +28,23 @@
   scroll-margin-block: 12px calc(90px + env(safe-area-inset-bottom));
 }
 .panel select, .panel button {
-  border: 1px solid #bacfc0;
+  border: 1px solid var(--cz-divider);
   border-radius: 10px;
   padding: 8px 12px;
-  background: white;
+  background: var(--paper);
   color: inherit;
   overflow-wrap: anywhere;
 }
 .panel select { flex: 1 1 14rem; font-size: max(16px, 1rem); text-overflow: ellipsis; }
-.panel .primary { background: var(--green-dark); color: white; border-color: transparent; }
+.panel .primary { background: var(--cz-action); color: var(--cz-on); border-color: transparent; }
 .panel :disabled { opacity: .65; cursor: default; }
-.panel :focus-visible { outline: 3px solid #976021; outline-offset: 2px; }
-.panel p, .panel span { color: #496155; font-size: .84rem; }
+.panel :focus-visible { outline: 3px solid var(--cz-focus); outline-offset: 2px; }
+.panel p, .panel span { color: var(--ink-soft); font-size: .84rem; }
 .panel p, .controls + div:not(:empty) { margin-top: 8px; }
 .panel p button { margin: 4px; }
-.panel ul { margin: 12px 0; background: #fff; border: 1px solid #d9e6da; border-radius: 12px; padding: 0 14px; }
+.panel ul { margin: 12px 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
 .panel li { padding: 10px 0; gap: 2px 12px; }
-.panel li + li { border-top: 1px solid #e1e9e0; }
+.panel li + li { border-top: 1px solid var(--line); }
 .panel li div { flex: 1 1 9rem; min-width: 0; }
 .panel li span { display: block; margin-top: 2px; }
 .panel a { display: inline-flex; align-items: center; color: var(--green); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
@@ -54,7 +54,7 @@
   .panel li a { width: 100%; }
 }
 
-.check { margin-top: 12px; border-top: 1px solid #ccdccc; padding-top: 4px; }
+.check { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
 .check .toggle {
   display: flex;
   align-items: center;
@@ -72,8 +72,8 @@
 .signals {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  background: #fff;
-  border: 1px solid #d9e6da;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 4px 14px;
   column-gap: 24px;
@@ -86,7 +86,7 @@
   gap: 2px 10px;
   padding: 10px 0;
 }
-.signals dt { color: #496155; }
+.signals dt { color: var(--ink-soft); }
 .signals dd { margin: 0; font-weight: 650; }
 .next { align-items: center; gap: 10px; padding: 12px 0 0; }
 .next strong { flex: 1 1 16rem; font-weight: 600; }
@@ -104,7 +104,7 @@
 .signals dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 .quotaToggleAlert {
-  color: #7c2618;
+  color: var(--cz-warning);
 }
 
 .quotaBody {
@@ -115,23 +115,23 @@
 }
 
 .quotaBanner {
-  background: #ffffff;
-  border: 1px solid #d9e6da;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 14px;
   min-width: 0;
 }
 
 .quotaBanner[data-level="elevated"] {
-  background: #fff9eb;
+  background: var(--cz-warm);
   border-color: #dec07c;
 }
 
 .quotaBanner[data-level="high"],
 .quotaBanner[data-level="restricted"] {
-  background: #fff4f1;
+  background: var(--cz-wrong);
   border-color: #d99184;
-  color: #7c2618;
+  color: var(--cz-warning);
 }
 
 .quotaBannerHead {
@@ -155,7 +155,7 @@
 
 .quotaBanner[data-level="high"] .quotaLevelTag,
 .quotaBanner[data-level="restricted"] .quotaLevelTag {
-  color: #7c2618;
+  color: var(--cz-warning);
 }
 
 .quotaSteps {
@@ -165,15 +165,15 @@
 }
 
 .quotaStep {
-  background: #ffffff;
-  border: 1px solid #d9e6da;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 14px;
   min-width: 0;
 }
 
 .quotaStep[data-highlight="true"] {
-  background: #fff9eb;
+  background: var(--cz-warm);
   border-color: #d8a648;
 }
 
@@ -188,12 +188,12 @@
 
 .quotaStep[data-highlight="true"] strong,
 .quotaStep[data-highlight="true"] p {
-  color: #5b3700;
+  color: var(--cz-warm-ink);
 }
 
 .quotaFeedback {
-  background: #ffffff;
-  border: 1px solid #bacfc0;
+  background: var(--paper);
+  border: 1px solid var(--cz-divider);
   border-radius: 10px;
   padding: 10px 14px;
   font-weight: 600;
@@ -201,8 +201,8 @@
 }
 
 .quotaBookList {
-  background: #ffffff;
-  border: 1px solid #d9e6da;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0 14px;
   min-width: 0;
@@ -219,7 +219,7 @@
 }
 
 .quotaBookItem + .quotaBookItem {
-  border-top: 1px solid #e1e9e0;
+  border-top: 1px solid var(--line);
 }
 
 .quotaBookInfo {

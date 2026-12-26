@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { BrowserCompatNotice } from "@/components/browser-compat";
 import { PwaRegister } from "@/components/pwa-register";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { CLOCK_INIT_SCRIPT } from "@/lib/day-night";
 import "./globals.css";
+import "./day-night.css";
 
 export const metadata: Metadata = {
   title: "词舟 · 让单词在语境里留下来",
@@ -14,14 +16,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f8f5",
+  themeColor: "#fcf8ef",
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <script id="lexi-theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script id="lexi-theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + "\n" + CLOCK_INIT_SCRIPT }} />
       </head>
       <body><BrowserCompatNotice />{children}<PwaRegister /></body>
     </html>

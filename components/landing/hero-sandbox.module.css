@@ -657,20 +657,20 @@
 
 /* Dark theme support (Obsidian-Forest palette) */
 :global(:root[data-theme="dark"]) .sandboxShell .visualOrbit {
-  border-color: rgba(56, 184, 124, 0.14);
+  border-color: rgba(140, 241, 219, 0.14);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .sandboxSurface {
-  background: #121a16;
+  background: var(--paper);
   border-color: rgba(237, 243, 239, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 42px rgba(56, 184, 124, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 42px rgba(140, 241, 219, 0.14);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .sandboxSurface:hover,
 :global(:root[data-theme="dark"]) .sandboxShell .sandboxSurface:focus-within,
 :global(:root[data-theme="dark"]) .sandboxShell .sandboxSurface.sandboxSurfaceActive {
-  border-color: rgba(56, 184, 124, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 26px 64px rgba(0, 0, 0, 0.6), 0 0 48px rgba(56, 184, 124, 0.18);
+  border-color: rgba(140, 241, 219, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 26px 64px rgba(0, 0, 0, 0.6), 0 0 48px rgba(140, 241, 219, 0.18);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .topBadge,
@@ -679,7 +679,7 @@
 :global(:root[data-theme="dark"]) .sandboxShell .sentenceHint,
 :global(:root[data-theme="dark"]) .sandboxShell .cardFooter,
 :global(:root[data-theme="dark"]) .sandboxShell .counter {
-  color: #9eb0a5;
+  color: var(--muted);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .switcher,
@@ -690,54 +690,54 @@
 
 :global(:root[data-theme="dark"]) .sandboxShell .sparkBox,
 :global(:root[data-theme="dark"]) .sandboxShell .floatingBadgeIcon {
-  background: rgba(56, 184, 124, 0.14);
-  color: #56cf97;
+  background: rgba(140, 241, 219, 0.14);
+  color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .wordPill {
-  background: #18231d;
+  background: var(--paper-2);
   border-color: rgba(237, 243, 239, 0.08);
-  color: #b4c4ba;
+  color: var(--muted);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .wordPill:hover {
-  background: #1e2c25;
-  border-color: rgba(56, 184, 124, 0.42);
-  color: #edf3ef;
+  background: var(--green-soft);
+  border-color: rgba(140, 241, 219, 0.42);
+  color: var(--ink);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .wordPill.wordPillActive {
-  background: rgba(56, 184, 124, 0.14);
-  border-color: #38b87c;
-  color: #d2efe0;
-  box-shadow: 0 2px 10px rgba(56, 184, 124, 0.14);
+  background: rgba(140, 241, 219, 0.14);
+  border-color: var(--green);
+  color: var(--cz-positive);
+  box-shadow: 0 2px 10px rgba(140, 241, 219, 0.14);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .headword {
-  color: #edf3ef;
+  color: var(--ink);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .posChip {
-  background: #18231d;
+  background: var(--paper-2);
   border: 1px solid rgba(237, 243, 239, 0.08);
-  color: #a9bbb0;
+  color: var(--muted);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .audioBtn {
-  background: #18231d;
+  background: var(--paper-2);
   border-color: rgba(237, 243, 239, 0.08);
-  color: #d2efe0;
+  color: var(--cz-positive);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .audioBtn:hover,
 :global(:root[data-theme="dark"]) .sandboxShell .audioBtn.audioBtnActive {
-  background: rgba(56, 184, 124, 0.14);
-  border-color: #38b87c;
+  background: rgba(140, 241, 219, 0.14);
+  border-color: var(--green);
   color: #e4f7ed;
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .sentenceBox {
-  background: #0b100d;
+  background: var(--page);
   border-color: rgba(237, 243, 239, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
@@ -747,82 +747,82 @@
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .tokenBtn {
-  border-bottom-color: rgba(56, 184, 124, 0.55);
+  border-bottom-color: rgba(140, 241, 219, 0.55);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .tokenBtn:hover,
 :global(:root[data-theme="dark"]) .sandboxShell .tokenBtn:focus-visible {
-  background: rgba(56, 184, 124, 0.16);
+  background: rgba(140, 241, 219, 0.16);
   color: #e7f6ed;
-  border-bottom-color: #56cf97;
+  border-bottom-color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .tokenBtn.tokenBtnTarget {
-  background: rgba(56, 184, 124, 0.18);
+  background: rgba(140, 241, 219, 0.18);
   color: #d9f5e4;
   border-bottom-color: #47b383;
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .tokenBtn.tokenBtnOpen {
-  background: #23503c;
+  background: var(--green-soft);
   color: #ffffff;
-  border-bottom-color: #56cf97;
+  border-bottom-color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .glossPopover {
-  background: #18231d;
-  border-color: rgba(56, 184, 124, 0.28);
+  background: var(--paper-2);
+  border-color: rgba(140, 241, 219, 0.28);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .glossTitle strong,
 :global(:root[data-theme="dark"]) .sandboxShell .glossMeaning {
-  color: #edf3ef;
+  color: var(--ink);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .glossPos {
-  color: #56cf97;
+  color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .glossLemma {
-  background: rgba(56, 184, 124, 0.14);
-  color: #d2efe0;
+  background: rgba(140, 241, 219, 0.14);
+  color: var(--cz-positive);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .glossCloseBtn {
-  background: #121a16;
+  background: var(--paper);
   border-color: rgba(237, 243, 239, 0.08);
-  color: #a9bbb0;
+  color: var(--muted);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .glossCloseBtn:hover {
-  border-color: #38b87c;
-  color: #edf3ef;
-  background: #1e2c25;
+  border-color: var(--green);
+  color: var(--ink);
+  background: var(--green-soft);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .choiceBtn {
-  background: #18231d;
+  background: var(--paper-2);
   border-color: rgba(237, 243, 239, 0.08);
-  color: #edf3ef;
+  color: var(--ink);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .choiceBtn:hover {
-  background: #1e2c25;
-  border-color: rgba(56, 184, 124, 0.45);
+  background: var(--green-soft);
+  border-color: rgba(140, 241, 219, 0.45);
   color: #ffffff;
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .choiceLetter {
-  background: #121a16;
+  background: var(--paper);
   border: 1px solid rgba(237, 243, 239, 0.08);
-  color: #a9bbb0;
+  color: var(--muted);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .choiceBtn.choiceCorrect {
-  background: #163325;
-  border-color: #38b87c;
-  color: #d2efe0;
+  background: var(--cz-right);
+  border-color: var(--green);
+  color: var(--cz-positive);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .choiceBtn.choiceCorrect .choiceLetter {
@@ -844,13 +844,13 @@
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .feedbackBox {
-  background: #142c20;
-  border-color: rgba(56, 184, 124, 0.35);
-  color: #d2efe0;
+  background: var(--cz-right);
+  border-color: rgba(140, 241, 219, 0.35);
+  color: var(--cz-positive);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .feedbackBox p {
-  color: #b1d3c0;
+  color: var(--cz-positive);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .feedbackBox.feedbackBoxWrong {
@@ -864,17 +864,17 @@
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .floatingBadge {
-  background: #18231d;
+  background: var(--paper-2);
   border-color: rgba(237, 243, 239, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 184, 124, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(140, 241, 219, 0.14);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .floatingBadgeText strong {
-  color: #edf3ef;
+  color: var(--ink);
 }
 
 :global(:root[data-theme="dark"]) .sandboxShell .floatingBadgeText small {
-  color: #9eb0a5;
+  color: var(--muted);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1111,3 +1111,11 @@
     transition: none !important;
   }
 }
+
+:global(html[data-theme]) .sandboxShell .sandboxSurface {
+  border-color: var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+:global(html[data-theme]) .sandboxShell :is(.headword, .sentenceText) { font-family: var(--cz-reading); }

@@ -1,15 +1,15 @@
 .page {
-  --secondary: #596d61;
-  --prior: #b9c9b6;
+  --secondary: var(--ink-soft);
+  --prior: var(--cz-compare);
   --rating: var(--green);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   font-size: 14px;
 }
 .page :is(button, a, summary, input, .group [tabindex]) { scroll-margin-block: 90px; }
-.page :is(button, a, summary, input, .group [tabindex]):focus-visible { outline: 3px solid #bf8329; outline-offset: 2px; }
+.page :is(button, a, summary, input, .group [tabindex]):focus-visible { outline: 3px solid var(--cz-focus); outline-offset: 2px; }
 .page button:not(:disabled), .source summary { cursor: pointer; }
-.page button:disabled { color: #8b988f; cursor: default; }
+.page button:disabled { color: var(--ink-soft); cursor: default; }
 .page svg { flex-shrink: 0; }
 .header, .row, .legend, .page h2, .back, .date, .controls, .controls button, .links a {
   display: flex;
@@ -20,7 +20,7 @@
 .header { margin-bottom: 23px; gap: 16px; }
 .header h1 { font-size: clamp(27px, 3vw, 34px); line-height: 1.25; letter-spacing: -.04em; font-weight: 700; }
 .back { color: var(--green); font-size: 13px; font-weight: 600; min-height: 44px; width: fit-content; }
-.jump { display: none; }
+.jump { display: none; gap: 5px; }
 .advice h2 { scroll-margin-top: 40px; }
 .caption time { white-space: nowrap; }
 .header .back { margin-top: -12px; }
@@ -29,7 +29,7 @@
 .date input, .date button, .controls button, .more {
   background: var(--paper);
   color: var(--green-dark);
-  border: 1px solid #dce4dc;
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 0 12px;
   min-height: 44px;
@@ -45,23 +45,22 @@
 .page h2 { margin: 0; font-size: 18px; font-weight: 700; }
 .panel h2 svg, .links svg { color: var(--green); }
 .page h3 { font-size: 14px; font-weight: 650; }
-.period { margin: 8px 0 0; color: #344c3f; font-size: 14px; }
+.period { margin: 8px 0 0; color: var(--ink); font-size: 14px; }
 .caption, .source, .notice { margin: 10px 0 0; font-size: 13px; color: var(--secondary); line-height: 1.75; }
-.notice { padding: 12px 14px; background: #f4f7f2; border-radius: 10px; }
-.page > .notice { margin: 0 0 15px; background: #fff4de; }
+.notice { padding: 12px 14px; background: var(--green-soft); border-radius: 10px; }
+.page > .notice { margin: 0 0 15px; background: var(--cz-warm); }
 .notice button { font-weight: 650; color: var(--green); min-height: 44px; }
 .metrics, .words, .spelling, .ratings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .metrics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 19px 0;
   margin: 18px 0 24px;
-  background: #f4f8f3;
-  border-radius: 13px;
+  border-block: 1px solid var(--line);
   color: var(--secondary);
   font-size: 13px;
 }
-.metrics div { padding: 0 8px 0 17px; }
-.metrics div + div { border-left: 1px solid #dce7dc; }
+.metrics div { padding: 0 8px 0 14px; }
+.metrics div + div { border-left: 1px solid var(--line); }
 .metrics dd:first-of-type { margin: 4px 0; color: var(--green-dark); }
 .metrics strong { font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
 .metrics dd:last-child { font-size: 12px; }
@@ -77,37 +76,39 @@
   flex-shrink: 0;
 }
 .legend span:last-child::before, .bars span:last-child { background: var(--prior); }
-.chart {
+.weekPlot {
   margin-top: 12px;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 34px) 0 34px / 100% 103px no-repeat;
 }
-.chart button { min-width: 0; padding: 8px 0; border-radius: 10px; font-size: 12px; color: var(--secondary); }
-.chart button:hover:enabled { background: #e9f4ec90; }
-.chart button[aria-pressed=true] { color: var(--green-dark); background: #e7f3e799; box-shadow: inset 0 0 0 1px #7ba889; font-weight: 700; }
-.chart strong { display: block; font-size: 14px; line-height: 26px; }
-.chart button > span:last-child { display: block; font-size: 11px; }
+.weekPlot button { min-width: 0; padding: 8px 0; border-radius: 10px; font-size: 12px; color: var(--secondary); }
+.weekPlot button:hover:enabled { background: var(--green-soft); }
+.weekPlot button[aria-pressed=true] { color: var(--green-dark); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--cz-action); font-weight: 700; }
+.weekPlot strong { display: block; font-size: 14px; line-height: 26px; }
+.weekPlot button > span:last-child { display: block; font-size: 11px; }
 .bars { height: 103px; margin-bottom: 8px; display: flex; align-items: end; gap: 3px; justify-content: center; }
+.weekPlot[data-empty] { background: none; }
+.weekPlot[data-empty] .bars { height: 12px; }
 .bars span { width: 24%; max-width: 17px; background: var(--green); border-radius: 5px 5px 0 0; }
 .words { margin: 14px 0 0; gap: 8px; }
-.words a, .words li > div { display: flex; min-height: 100%; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; background: #f6f8f5; border-radius: 10px; color: var(--green); }
-.words li > div { background: #f7f7f6; color: var(--secondary); }
+.words a, .words li > div { display: flex; min-height: 100%; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; background: var(--paper-2); border-radius: 10px; color: var(--green); }
+.words li > div { background: var(--paper-2); color: var(--secondary); }
 .words small { display: block; font-size: 12px; color: var(--secondary); flex-shrink: 0; }
-.words strong { font-size: 16px; }
+.words strong { font: 650 18px/1.4 var(--cz-reading); }
 .more { width: 100%; margin-top: 12px; font-size: 13px; }
 .source { margin: 0; padding: 0 6px; }
 .source summary { padding: 10px 0; font-weight: 650; color: var(--green); }
 .source p { margin-bottom: 10px; }
 .advice {
-  border-radius: 15px;
-  color: white;
-  background: radial-gradient(circle at 100% 0%, #376350 0 44px, #285241 45px 74px, transparent 75px), var(--green-dark);
+  border-radius: var(--cz-radius);
+  color: var(--ink);
+  background: var(--green-soft);
 }
-.advice h2 { font-size: 14px; color: var(--mint); }
-.advice h3 { font-size: 22px; margin-top: 18px; font-weight: 700; letter-spacing: -.02em; }
-.advice p { font-size: 14px; line-height: 1.75; margin: 8px 0 18px; color: #e1eee5; }
-.advice a { min-height: 44px; font-size: 14px; background: var(--mint); }
+.advice h2 { font-size: 14px; color: var(--cz-action); }
+.advice h3 { font: 700 23px/1.4 var(--cz-heading); margin-top: 14px; }
+.advice p { font-size: 14px; line-height: 1.75; margin: 8px 0 18px; color: var(--ink-soft); }
+.advice a { min-height: 44px; font-size: 14px; }
 .links { margin: 14px 0 19px; }
 .links a { padding: 0 6px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .links strong { margin-left: auto; }
@@ -115,7 +116,7 @@
 .distribution span { background: var(--rating); }
 .distribution span:nth-child(2), .ratings div:nth-child(2) { --rating: #d69e3d; }
 .distribution span:nth-child(3), .ratings div:nth-child(3) { --rating: #b75b47; }
-.distribution span:nth-child(4), .ratings div:nth-child(4) { --rating: #dfe5de; }
+.distribution span:nth-child(4), .ratings div:nth-child(4) { --rating: var(--line); }
 .ratings, .spelling { gap: 10px 22px; font-size: 13px; color: var(--secondary); }
 .ratings div { display: flex; justify-content: space-between; align-items: center; }
 .ratings dd, .spelling dd { color: var(--ink); font-weight: 650; }
@@ -133,7 +134,8 @@
   .jump { display: flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 600; }
 }
 @media (max-width: 620px) {
-  .header { margin-bottom: 16px; }
+  .header { margin-bottom: 16px; gap: 12px; }
+  .jump { align-self: flex-end; }
   .date { width: 100%; }
   .date input { flex: 1; font-size: 16px; padding: 0 6px; }
   .panel, .advice { padding: 16px; }
@@ -149,9 +151,9 @@
 @media (max-width: 370px) {
   .date { gap: 6px; }
   .panel { padding: 12px; }
-  .period, .controls button, .chart button { font-size: 12px; }
+  .period, .controls button, .weekPlot button { font-size: 12px; }
   .metrics div { padding: 0 3px; }
-  .metrics dd:last-child, .chart button > span:last-child { font-size: 10px; }
+  .metrics dd:last-child, .weekPlot button > span:last-child { font-size: 10px; }
   .legend { gap: 8px; }
 }
 
@@ -166,7 +168,7 @@
   background: var(--green-soft);
   font-weight: 650;
 }
-.toggle:hover { background: #dfefe4; }
+.toggle:hover { background: var(--line); }
 .toggle svg:last-child { margin-left: auto; }
 .toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
 .comparison { padding: 18px 2px 0; }
@@ -199,7 +201,7 @@
   font-weight: 650;
   border-radius: 8px;
 }
-.book h4 button:hover { background: #f6f8f5; }
+.book h4 button:hover { background: var(--paper-2); }
 .book h4 strong { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--green); }
 .book h4 svg { color: var(--green); }
 .book button[aria-expanded=true] svg { transform: rotate(180deg); }

@@ -28,7 +28,7 @@
 @keyframes lexi-fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--motion-fade-offset, 12px));
   }
   to {
     opacity: 1;

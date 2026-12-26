@@ -1,11 +1,11 @@
 /* 词舟原创「潮汐书页 × 夜航电台 · 深潜研习页」样式 */
 .shell {
-  min-height: calc(100vh - 20px);
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 12px 18px 36px;
-  max-width: 1020px;
+  max-width: 944px;
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
@@ -15,7 +15,7 @@
   --ds-ink: var(--ink, #18231f);
   --ds-ink-soft: var(--ink-soft, #526259);
   --ds-line: var(--line, #dfe4da);
-  --ds-accent: var(--green, #1c6b4d);
+  --ds-accent: var(--cz-action);
   --ds-accent-dark: var(--green-dark, #153e35);
   --ds-accent-soft: var(--green-soft, #e9f4ec);
   --ds-on-accent: var(--cz-on, #fffdf7);
@@ -40,7 +40,7 @@
   --ds-accent-dark: var(--green-dark, #a0f3df);
   --ds-accent-soft: #163e42;
   --ds-on-accent: var(--cz-on, #082937);
-  --ds-ochre: var(--cz-warning, #ffbd8b);
+  --ds-ochre: #ffd190;
   --ds-ochre-soft: #3a262c;
   --ds-ochre-line: rgba(255, 189, 139, 0.38);
 }
@@ -52,6 +52,7 @@
 
 /* 1. 静心航标栏 (Utility Header) */
 .utilityBar {
+  margin-top: var(--folio-inset, 0px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,7 +140,8 @@
 
 .lookupClear {
   position: absolute;
-  right: 7px;
+  right: 0;
+  justify-content: center;
   border: none;
   background: transparent;
   color: var(--ds-ink-soft);
@@ -158,7 +160,7 @@
   top: calc(100% + 6px);
   right: 0;
   width: min(320px, 88vw);
-  max-height: 290px;
+  max-height: var(--lookup-room, 290px);
   overflow-y: auto;
   border-radius: 12px;
   border: 1px solid var(--ds-line);
@@ -253,14 +255,11 @@
 
 /* 2. 主书页容器 (Editorial Folio Sheet — 仅用一次细框声明层级，无重阴影套娃) */
 .folioSheet {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
-  border: 1px solid var(--ds-line);
+  width: 100%;
+  min-width: 0;
+  border-top: 2px solid var(--ds-accent);
+  border-bottom: 2px solid var(--ds-accent);
   background: var(--ds-paper);
-  overflow: hidden;
-  min-height: 500px;
 }
 
 /* 书页卷首 (Editorial Masthead) */
@@ -285,7 +284,7 @@
 
 .wordTitleRow {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
@@ -293,7 +292,7 @@
 .wordTitle {
   margin: 0;
   font-family: var(--ds-reading-font);
-  font-size: clamp(28px, 3.6vw, 36px);
+  font-size: clamp(34px, 4.5vw, 48px);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.02em;
@@ -337,7 +336,7 @@
 
 .wordCompassLine {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ds-ink-soft);
   max-width: 58ch;
@@ -351,7 +350,12 @@
   padding-top: 6px;
 }
 
-/* 三节点细线串联航程轨 */
+/* 三节点随日夜变为潮线或电波。 */
+.voyageStop { display: inline-flex; align-items: center; }
+.voyageConnector svg { width: 100%; }
+.voyageConnector path:last-child { display: none; }
+:global([data-theme="dark"]) .voyageConnector path:first-child { display: none; }
+:global([data-theme="dark"]) .voyageConnector path:last-child { display: block; }
 .voyageTrack {
   display: inline-flex;
   align-items: center;
@@ -371,14 +375,14 @@
 }
 
 .voyageConnector {
-  width: 18px;
-  height: 1px;
-  background: var(--ds-line);
-  margin: 0 8px;
+  width: clamp(16px, 3vw, 38px);
+  margin-inline: 6px;
+  display: flex;
+  color: var(--ds-ink-soft);
 }
 
 .voyageConnectorDone {
-  background: var(--ds-accent);
+  color: var(--ds-accent);
 }
 
 .voyageDot {
@@ -447,16 +451,12 @@
 
 /* 3. 单焦点研习案台 (Active Study Desk) */
 .deskArea {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 32px 28px 36px;
+  padding: clamp(24px, 4vw, 46px) clamp(20px, 4vw, 56px);
 }
 
 .deskInner {
   width: 100%;
-  max-width: 720px;
+  max-width: 680px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -471,22 +471,29 @@
 }
 
 /* Stage 1 · 识义：书页摘录与方角译笔输入 */
+.translationStage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .excerptBlock {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 20px 22px;
-  border-radius: 12px;
-  background: var(--ds-paper-2);
-  border: 1px solid var(--ds-line);
+  gap: 12px;
+}
+
+.excerptBlock .stageInstruction {
+  font: 700 18px/1.4 var(--ds-heading-font);
+  color: var(--ds-ink);
 }
 
 .excerptSentence {
   margin: 0;
   font-family: var(--ds-reading-font);
-  font-size: clamp(21px, 2.8vw, 27px);
-  font-weight: 600;
+  font-size: clamp(19px, 2.8vw, 27px);
+  font-weight: 500;
   line-height: 1.5;
   color: var(--ds-ink);
 }
@@ -499,17 +506,16 @@
 }
 
 .manuscriptInput {
-  flex: 1 1 320px;
+  flex: 1 1 300px;
   min-width: 0;
-  height: 46px;
-  padding: 0 15px;
-  border-radius: 10px;
-  border: 1px solid var(--ds-line);
-  background: var(--ds-paper);
+  min-height: 48px;
+  padding: 4px 2px;
+  border: none;
+  border-bottom: 1.5px solid var(--ds-ink-soft);
+  border-radius: 0;
+  background: transparent;
   color: var(--ds-ink);
-  font-size: 16px;
-  font-family: inherit;
-  transition: border-color 140ms var(--ds-ease-out);
+  font: 500 17px/1.65 var(--ds-heading-font);
 }
 
 .manuscriptInput::placeholder {
@@ -517,9 +523,7 @@
 }
 
 .manuscriptInput:focus {
-  outline: none;
   border-color: var(--ds-accent);
-  box-shadow: 0 0 0 3px var(--ds-accent-soft);
 }
 
 .primaryAction,
@@ -529,10 +533,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 10px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
   cursor: pointer;
   text-decoration: none;
@@ -668,7 +672,7 @@
 
 .reviewExplain {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--ds-ink-soft);
 }
@@ -681,13 +685,8 @@
 }
 
 .scenarioCard {
-  padding: 18px 20px;
-  border-radius: 12px;
-  background: var(--ds-paper-2);
-  border: 1px solid var(--ds-line);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  gap: 8px;
 }
 
 .speakerMeta {
@@ -717,18 +716,15 @@
 
 .intentPrompt {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ds-ink);
 }
 
 .choiceLedger {
-  border-radius: 12px;
-  border: 1px solid var(--ds-line);
-  background: var(--ds-paper);
-  overflow: hidden;
   display: flex;
   flex-direction: column;
+  border-block: 1px solid var(--ds-line);
 }
 
 .choiceRow {
@@ -736,7 +732,7 @@
   display: flex;
   align-items: flex-start;
   gap: 13px;
-  padding: 15px 18px;
+  padding: 15px 10px;
   border: 0;
   border-bottom: 1px solid var(--ds-line);
   background: transparent;
@@ -871,10 +867,7 @@
 }
 
 .manuscriptBand {
-  padding: 24px 20px 20px;
-  border-radius: 12px;
-  background: var(--ds-paper-2);
-  border: 1px solid var(--ds-line);
+  padding-block: 16px;
 }
 
 .ruledLine {
@@ -885,6 +878,7 @@
 }
 
 .slotUnit {
+  max-width: 100%;
   display: inline-flex;
   align-items: flex-end;
   gap: 3px;
@@ -900,6 +894,8 @@
 }
 
 .slotFieldWrap {
+  min-width: 0;
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
@@ -907,11 +903,13 @@
 }
 
 .slotInput {
-  height: 40px;
-  padding: 0 6px;
+  height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0 5px;
   border: 0;
-  border-bottom: 2px solid var(--ds-line);
-  border-radius: 6px 6px 0 0;
+  border-bottom: 2px solid var(--ds-ink-soft);
+  border-radius: 4px 4px 0 0;
   background: transparent;
   color: var(--ds-ink);
   font-family: var(--ds-reading-font);
@@ -949,13 +947,27 @@
 }
 
 .slotCount {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10.5px;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.2;
   color: var(--ds-ink-soft);
   font-variant-numeric: tabular-nums;
   user-select: none;
-  padding-right: 2px;
+}
+
+.proofMark {
+  position: absolute;
+  left: 0;
+  max-width: calc(100% - 16px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline wavy;
+  color: var(--ds-ochre);
+  padding-bottom: 3px;
 }
 
 .slotTip {
@@ -1046,7 +1058,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ds-ink-soft);
 }
@@ -1067,23 +1079,27 @@
 
 .footnoteContent {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex: 1;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 260px;
   min-width: 0;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .footnoteTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--ds-accent-dark);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ds-ochre);
+  font: 700 15px/1.5 var(--ds-heading-font);
 }
 
+.portrait { flex: none; width: 44px; height: 44px; }
+
+.footnotePager[hidden] { display: none; }
+
 .footnotePager {
+  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1095,8 +1111,8 @@
 }
 
 .pagerBtn {
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid var(--ds-line);
   background: var(--ds-paper);
@@ -1129,26 +1145,22 @@
 .modalBackdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
-  background: rgba(15, 23, 42, 0.46);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  margin: auto;
+  width: min(660px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  border: 0;
+  border-radius: 16px;
+  background: var(--ds-paper);
+  padding: 0;
+  overscroll-behavior: contain;
 }
 
 .modalCard {
-  width: min(660px, 100%);
-  max-height: 85vh;
-  overflow-y: auto;
-  border-radius: 16px;
-  border: 1px solid var(--ds-line);
-  background: var(--ds-paper);
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22);
+  padding: 22px;
   color: var(--ds-ink);
 }
 
@@ -1167,23 +1179,21 @@
 }
 
 .modalTabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
   gap: 8px;
-  flex-wrap: wrap;
   border-bottom: 1px solid var(--ds-line);
-  padding-bottom: 12px;
 }
 
 .modalTab {
-  border: 1px solid var(--ds-line);
+  border: none;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ds-ink-soft);
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 13px;
+  padding: 6px 2px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 140ms var(--ds-ease-out), border-color 140ms var(--ds-ease-out), color 140ms var(--ds-ease-out);
 }
 
 .modalTab:hover {
@@ -1192,9 +1202,8 @@
 }
 
 .modalTabActive {
-  background: var(--ds-accent);
-  border-color: var(--ds-accent);
-  color: var(--ds-on-accent);
+  color: var(--ds-accent);
+  border-color: currentColor;
 }
 
 .abilityGrid {
@@ -1208,7 +1217,7 @@
   grid-template-columns: 78px 1fr 56px;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1352,7 +1361,7 @@
   }
 
   .manuscriptBand {
-    padding: 18px 14px 16px;
+    padding: 12px 0;
   }
 
   .ruledLine {
@@ -1364,7 +1373,7 @@
   }
 
   .excerptBlock {
-    padding: 16px 14px;
+    gap: 8px;
   }
 }
 
@@ -1375,10 +1384,7 @@
     justify-content: space-between;
   }
 
-  .lookupBox {
-    flex: 1 1 120px;
-    width: auto;
-  }
+  .lookupBox { width: auto; }
 
   .voyageConnector {
     width: 12px;
@@ -1407,4 +1413,103 @@
   .footnoteBar {
     padding: 8px 16px;
   }
+}
+
+
+.modalBackdrop::backdrop { background: rgb(4 13 33 / 45%); }
+.shell :is(input, textarea, select) { font-size: max(16px, 1em); }
+.shell :is(.utilityBar button, .backLink, .lookupInput, .iconBtn, .pagerBtn, .refreshBtn, .modalCard button, .textToolBtn) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.shell :is(button, input, textarea, select, a) {
+  scroll-margin-block: 18px 88px;
+}
+.shell :is(button, input, textarea, select, a):focus-visible {
+  outline: 2px solid var(--cz-focus);
+  outline-offset: 2px;
+}
+.shell[data-writing] { padding-bottom: calc(32px + var(--editor-space, 0px)); }
+.shell .lookupBox:focus-within { z-index: 3; }
+.lookupBox:has(.lookupClear) .lookupInput { padding-right: 44px; }
+.shell .slotInput { font-size: 18px; }
+.shell .manuscriptInput { font-size: 17px; }
+.shell[data-ai-course-room] :is(input, textarea)::placeholder { color: var(--ds-ink-soft); opacity: 1; }
+.shell[data-ai-course-room] .manuscriptInput { background: transparent; border-bottom-color: var(--ds-ink-soft); }
+.shell[data-ai-course-room] .slotErr { border-bottom-color: var(--ds-ochre); color: var(--ds-ochre); }
+.shell .engineBtn { min-width: 44px; max-width: 100%; white-space: normal; }
+.shell .engineBtn span {
+  min-width: 0;
+  max-width: 14ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 820px) {
+  .ledgerTotals { display: none; }
+  .lookupDropdown { left: 0; right: auto; max-width: calc(100vw - 56px); }
+  .shell .engineBtn span { max-width: 7ch; }
+  .modalBackdrop {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+    border-radius: 18px 18px 0 0;
+  }
+  .modalCard { padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 560px) {
+  .shell { padding-inline: 0; }
+  .utilityBar { padding-block: 0; gap: 6px; }
+  .utilityLeft, .utilityRight { width: 100%; gap: 8px; justify-content: space-between; }
+  .lookupBox { flex: 1 1 88px; min-width: 0; }
+  .lookupInput { padding-right: 6px; }
+  .shell .engineBtn, .shell .ledgerBtn { padding-inline: 8px; }
+  .shell .engineBtn span { max-width: 6ch; }
+  .folioMasthead { padding: 12px 14px 6px; gap: 4px; }
+  .deskArea { padding: 12px 14px 20px; }
+  .wordHeader { gap: 4px; }
+  .shell .refreshBtn { padding: 0 6px; border: none; background: transparent; }
+  .ledgerBtn span, .engineBtn span { font-size: 12px; }
+  .voyageCluster { justify-content: space-between; width: 100%; gap: 4px; padding: 0; }
+  .voyageNode { gap: 4px; }
+  .manuscriptForm .primaryAction { width: 100%; }
+  .footnoteBar { gap: 6px 10px; }
+  .modalTab { font-size: 13px; }
+}
+
+@media (max-width: 360px) {
+  .voyageConnector { margin-inline: 3px; }
+  .voyageNode { font-size: 12px; }
+  .shell .refreshBtn { padding-inline: 3px; gap: 3px; }
+  .shell .engineBtn, .shell .ledgerBtn { padding-inline: 5px; }
+}
+@media (min-width: 561px) and (max-width: 820px) {
+  .shell { padding-inline: 0; }
+  .utilityBar, .utilityRight { column-gap: 6px; }
+  .utilityLeft { gap: 5px; }
+  .utilityRight { flex: 1 1 286px; justify-content: flex-end; }
+  .shell .engineBtn, .shell .ledgerBtn { padding-inline: 7px; }
+  .lookupBox { width: clamp(126px, 20vw, 162px); }
+  .lookupInput { padding-right: 4px; }
+  .lookupDropdown { left: auto; right: 0; }
+}
+
+@media (max-height: 620px) and (max-width: 820px) {
+  .shell { padding-top: 0; gap: 6px; }
+  .utilityBar { padding-block: 0; }
+  .folioMasthead { padding-block: 7px 2px; gap: 2px 12px; }
+  .wordHeader { gap: 2px; }
+  .deskArea { padding-top: 4px; }
+  .translationStage { gap: 8px; }
+  .manuscriptForm { gap: 6px; }
+}
+
+@media (min-width: 540px) and (max-width: 820px) and (max-height: 360px) {
+  .translationStage { display: grid; grid-template-columns: minmax(0, 1fr) 44px; }
+  .translationStage > * { grid-column: 1 / -1; }
+  .translationStage .excerptBlock { grid-column: 2; grid-row: 1; }
+  .translationStage .stageInstruction { position: absolute; clip-path: inset(50%); }
+  .translationStage > :has(> .excerptSentence) { grid-column: 1; grid-row: 1; }
+  .translationStage .excerptSentence { font-size: 18px; line-height: 1.45; }
 }

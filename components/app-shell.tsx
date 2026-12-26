@@ -8,7 +8,8 @@ import { useMotionDialog } from "./use-motion-dialog";
 import { BookOpen, ChartNoAxesColumn, Ellipsis, House, LayoutGrid, Sparkles, UserRound, X } from "lucide-react";
 import { VocabularySearch } from "./vocabulary-search";
 import { ThemeToggle } from "./theme-toggle";
-import { StudySlotContext, type StudySlot } from "./companion-slot";
+import { BoatMark } from "./boat-mark";
+import { HomeSlotContext, StudySlotContext, type StudySlot } from "./companion-slot";
 import { FloatingCompanion } from "./floating-companion";
 import { version } from "@/package.json";
 import { useHydrateProgressCatalog } from "@/lib/official-books-client";
@@ -105,6 +106,7 @@ function StudyTools({ words, children }: { words: ReturnType<typeof catalogWords
 export function AppShell({ children }: { children: ReactNode }) {
   const layout = useSyncExternalStore(subscribeLayout, readLayout, () => undefined);
   const [studySlot, setStudySlot] = useState<StudySlot | null>(null);
+  const [homeSlot, setHomeSlot] = useState<HTMLSpanElement | null>(null);
   const [mobileSlot, setMobileSlot] = useState<HTMLDivElement | null>(null);
   // Keep a single search box and theme control when the study toolbar folds up.
   const compactTools = studySlot && layout === "mobile" &&
@@ -148,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const accountTools = (
     <>
       <ThemeToggle />
-      <Link href="/account" className="sync-badge" title="账号、离线准备与导出管理"><UserRound size={14} />{badge}</Link>
+      <Link href="/account" className="sync-badge" aria-label={badge} data-guest={sync.account ? undefined : ""} title="账号、离线准备与导出管理"><UserRound size={14} />{badge}</Link>
     </>
   );
   const searchKey = pathname + ":" + (sync.account?.id ?? "guest");
@@ -156,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className={`app-frame ${styles.mobileShell}`}>
       <aside className="sidebar">
         <Link className="brand" href="/">
-          <span className="brand-mark"><Sparkles size={19} strokeWidth={2.4} /></span>
+          <BoatMark />
           <span className="brand-copy">
             <strong>词舟</strong>
             <small>LEXI STUDY</small>
@@ -200,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : (
           <header className="topbar">
             <Link className="mobile-brand" href="/app">
-              <span className="brand-mark"><Sparkles size={17} /></span>
+              <BoatMark />
               <strong>词舟</strong>
             </Link>
             <div className="breadcrumb"><strong>{title}</strong></div>
@@ -218,7 +220,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
           {warning && <div className="storage-warning" role="alert">{warning}</div>}
-          <StudySlotContext.Provider value={setStudySlot}>{children}</StudySlotContext.Provider>
+          <HomeSlotContext.Provider value={setHomeSlot}>
+            <StudySlotContext.Provider value={setStudySlot}>{children}</StudySlotContext.Provider>
+          </HomeSlotContext.Provider>
         </main>
         <footer className="app-footer">
           <span>词舟 · 语境记忆与智能词典 · <Link href="/privacy" prefetch={false}>隐私与许可说明</Link></span>
@@ -239,7 +243,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
         <div ref={setMobileSlot} data-companion-slot="mobile" />
       </nav>
-      <FloatingCompanion key={sync.account?.id ?? "guest"} layout={layout} studySlot={studySlot} mobileSlot={mobileSlot} />
+      <FloatingCompanion key={sync.account?.id ?? "guest"} layout={layout} studySlot={studySlot} mobileSlot={mobileSlot} homeSlot={homeSlot} />
     </div>
   );
 }

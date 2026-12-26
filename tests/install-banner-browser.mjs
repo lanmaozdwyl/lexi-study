@@ -47,7 +47,7 @@ async function until(target, predicate, description = "browser condition") {
 
 async function waitForPageReady(page, routePath) {
   if (routePath === "/app") {
-    await page.locator(".welcome-actions a.button-primary").waitFor();
+    await page.locator(".dashboard-page a.button-primary").waitFor();
   } else {
     await page.locator(".question-card .answer-option").first().waitFor();
   }
@@ -116,7 +116,7 @@ async function inspectBannerLayout(page, routePath, width, height) {
     const topbar = document.querySelector(".topbar");
     const mobileNav = document.querySelector(".mobile-nav");
     const primaryTarget = route === "/app"
-      ? document.querySelector(".welcome-actions a.button-primary")
+      ? document.querySelector(".dashboard-page a.button-primary")
       : document.querySelector(".question-card .answer-option");
     const answerOptions = [...document.querySelectorAll(".question-card .answer-option")].map((el) => {
       const r = el.getBoundingClientRect();
@@ -250,22 +250,47 @@ try {
   const page = await mobileContext.newPage();
 
   const summary = { layouts: {} };
-  for (const route of ["/app", "/study"]) {
-    await page.goto(route);
-    await waitForPageReady(page, route);
+  await page.goto("/app");
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(t => localStorage.setItem("lexi-theme-v1", t), theme);
+    await page.goto("/app");
+    await waitForPageReady(page, "/app");
+    assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
     const prompted = await dispatchInstallPrompt(page, "accepted");
     assert.equal(prompted.prevented, true);
-    for (const [w, h] of [[390, 844], [320, 740], [1280, 900]]) {
-      const m = await inspectBannerLayout(page, route, w, h);
-      summary.layouts[`${route}@${w}`] = {
+    for (const [w, h] of [[390, 844], [320, 740], [320, 568], [1280, 900]]) {
+      const m = await inspectBannerLayout(page, "/app", w, h);
+      summary.layouts[`/app@${w}x${h}-${theme}`] = {
         bannerHeight: Math.round(m.aside.height * 10) / 10,
         descVisible: m.descVisible,
         installBtn: [Math.round(m.installBtn.width), Math.round(m.installBtn.height)],
         dismissBtn: [Math.round(m.dismissBtn.width), Math.round(m.dismissBtn.height)],
         answerOptionsVisibleAboveNav: m.answerOptionsVisibleAboveNav,
       };
-      await capture(page, `install-${route === "/app" ? "app" : "study"}-${w}`);
+      await capture(page, `install-app-${w}-${h}-${theme}`);
     }
+
+    // Active study defers the install banner so questions and mistake feedback never shift,
+    // while keeping the prompt ready once the learner leaves /study.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/study");
+    await waitForPageReady(page, "/study");
+    assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+    const studyPrompt = await dispatchInstallPrompt(page, "accepted");
+    assert.equal(studyPrompt.prevented, true);
+    const studyBanner = page.locator('aside[aria-label="安装、网络与版本提示"]');
+    await pause(150);
+    assert.equal(await studyBanner.count(), 0, `/study (${theme}) must defer install banner while studying`);
+    await mobileContext.setOffline(true);
+    await studyBanner.getByText("当前处于离线状态", { exact: true }).waitFor();
+    await mobileContext.setOffline(false);
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await studyBanner.getByText("浏览器已联网", { exact: true }).waitFor();
+    await studyBanner.getByRole("button", { name: "知道了", exact: true }).tap();
+    assert.equal(await studyBanner.count(), 0, `/study (${theme}) keeps install banner deferred after closing online notice`);
+    await page.locator('.mobile-nav a[href="/app"]').tap();
+    await waitForPageReady(page, "/app");
+    await studyBanner.getByText("将词舟添加到设备", { exact: true }).waitFor();
   }
 
   // Test touch tap "暂不安装" on /app at 390x844

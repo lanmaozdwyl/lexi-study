@@ -5,13 +5,54 @@ export function keepStudyEditorVisible(group: HTMLElement | null) {
   const room = group?.closest<HTMLElement>(".study-page");
   const field = group?.querySelector("input, textarea");
   if (!room || !group || !field) return;
+  return followEditor(room, group, field);
+}
 
+// A folio has many word slots. Observe just the active editor, without touching
+// its value, composition, focus timers or selection.
+export function keepFolioEditorVisible(room: HTMLElement | null) {
+  if (!room) return;
+  // At the top of a short landscape page there may be no more room to
+  // scroll up. Reserve the panned viewport edge until the keyboard retracts.
+  const viewport = window.visualViewport;
+  const inset = () => {
+    if (viewport && Math.abs(viewport.scale - 1) < 0.02 && viewport.offsetTop > 0) {
+      room.style.setProperty("--folio-inset", Math.ceil(viewport.offsetTop) + "px");
+    } else {
+      room.style.removeProperty("--folio-inset");
+    }
+  };
+  inset();
+  viewport?.addEventListener("resize", inset);
+  viewport?.addEventListener("scroll", inset);
+  let stop: (() => void) | undefined;
+  const clear = () => { stop?.(); stop = undefined; };
+  const enter = (event: FocusEvent) => {
+    clear();
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field.closest("dialog")) return;
+    stop = followEditor(room, field.form ?? field, field);
+  };
+  room.addEventListener("focusin", enter);
+  room.addEventListener("focusout", clear);
+  return () => {
+    viewport?.removeEventListener("resize", inset);
+    viewport?.removeEventListener("scroll", inset);
+    room.style.removeProperty("--folio-inset");
+    room.removeEventListener("focusin", enter);
+    room.removeEventListener("focusout", clear);
+    clear();
+  };
+}
+
+function followEditor(room: HTMLElement, group: HTMLElement, field: Element) {
   const viewport = window.visualViewport;
   let frame = 0;
   let lastTop = 0;
 
   const reset = () => {
     room.style.removeProperty("--editor-space");
+    room.style.removeProperty("--lookup-room");
     room.removeAttribute("data-writing");
   };
 
@@ -48,6 +89,11 @@ export function keepStudyEditorVisible(group: HTMLElement | null) {
       end = (group.querySelector("button") ?? field).getBoundingClientRect().bottom;
     }
     if (end - start > bottom - top) start = fieldTop;
+    if (field.hasAttribute("data-folio-lookup")) {
+      const extra = Math.max(0, Math.min(290, bottom - top - field.getBoundingClientRect().height - 8));
+      room.style.setProperty("--lookup-room", extra + "px");
+      end += extra + 8;
+    }
     // In landscape the example is beside the form. Use the spare space
     // to show as much of it as possible without pushing the input offscreen.
     const example = hint && height < 290 && group.parentElement?.querySelector(".sentence-box");
@@ -65,6 +111,7 @@ export function keepStudyEditorVisible(group: HTMLElement | null) {
 
   // Recheck when a hint or feedback changes height, not on each keystroke
   // or normal page scroll. A user can still scroll back to the example.
+  if (document.activeElement === field) schedule();
   const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
   observer?.observe(group);
   field.addEventListener("focus", schedule);

@@ -40,7 +40,7 @@
 
 .drawer :focus-visible,
 .search:focus-within {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--cz-focus);
   outline-offset: 2px;
 }
 
@@ -76,7 +76,7 @@
 }
 
 .closeBtn:hover {
-  background: #edf5ef;
+  background: var(--green-soft);
 }
 
 .tabs {
@@ -106,7 +106,7 @@
 .tab span {
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(18, 36, 26, 0.08);
+  background: color-mix(in srgb, currentColor 9%, transparent);
   font-size: 11px;
 }
 
@@ -149,12 +149,16 @@
   overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  scroll-padding-block: 6px;
   gap: 12px;
   align-content: start;
   padding: 4px 4px 10px;
 }
 
 .card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -170,7 +174,7 @@
 
 .card:hover {
   border-color: rgba(28, 107, 77, 0.4);
-  box-shadow: 0 10px 22px rgba(18, 36, 26, 0.08);
+  box-shadow: 0 10px 22px color-mix(in srgb, currentColor 9%, transparent);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -179,7 +183,7 @@
 
 .cardActive {
   border-color: var(--green, #1c6b4d);
-  background: #f2f9f4;
+  background: var(--green-soft);
   box-shadow: 0 0 0 2px rgba(28, 107, 77, 0.14);
 }
 
@@ -291,6 +295,7 @@
 }
 
 @media (max-height: 480px) {
+  .drawer { padding-block: 8px; gap: 8px; }
   .grid {
     flex: none;
     overflow-y: visible;
@@ -298,46 +303,45 @@
 }
 
 :global(:root[data-theme="dark"]) .drawer {
-  background: #121b16;
-  border-color: #25372d;
+  background: var(--paper);
+  border-color: var(--line);
 }
 
 :global(:root[data-theme="dark"]) .closeBtn,
 :global(:root[data-theme="dark"]) .tabs,
 :global(:root[data-theme="dark"]) .search {
-  background: #18251e;
-  border-color: #283c31;
+  background: var(--paper-2);
+  border-color: var(--line);
 }
 
 :global(:root[data-theme="dark"]) .tab[aria-selected="true"] {
-  background: #edf3ef;
-  color: #132018;
+  background: var(--cz-action);
+  color: var(--cz-on);
 }
 
 :global(:root[data-theme="dark"]) .card {
-  background: #17231c;
-  border-color: #26392e;
+  background: var(--paper-2);
+  border-color: var(--line);
 }
 
 :global(:root[data-theme="dark"]) .cardActive {
-  background: #1a3326;
-  border-color: #4db888;
+  background: var(--green-soft);
+  border-color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .diffRow {
-  color: #7ee2b3;
+  color: var(--green);
 }
 
 :global(:root[data-theme="dark"]) .bar {
-  background: #233329;
+  background: var(--line);
 }
 
 :global(:root[data-theme="dark"]) .bar span {
-  background: #4db888;
+  background: var(--green);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drawer {
-    animation: none;
-  }
+  .drawer[open], .drawer[data-closing] { animation: none; }
+  .card { transition: none; }
 }

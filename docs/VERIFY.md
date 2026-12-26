@@ -44,6 +44,8 @@
 
 ## 完整验收仍以 macOS 为准
 
+[日夜界面接入](parallel/integration.md#m21-day-night-integrated)后，集成线 `npm test` **527/527**。浏览器专项包含 `tests/day-night-browser.mjs`、`tests/day-night-pages-browser.mjs`、`tests/day-night-folio-browser.mjs`、`tests/m21-study-browser.mjs` 和 `tests/m21-consolidation-browser.mjs`。使用隔离预览与临时数据，安装提示的更新测试只在可丢弃的构建副本运行。
+
 [M21 第十五轮](parallel/integration.md#m21-fifteenth)原界面在 macOS 通过 `npm test` **525/525**。运行 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 检查八册各前 1,500 词、各前 225 词的小舟提示和例句、查词次例及全库待核项。
 
 [M21 第十四轮](parallel/integration.md#m21-fourteenth)在 macOS 集成线通过 `npm test` **523/523**、`npx tsc --noEmit --incremental false` 和 `npm run lint -- --max-warnings=0`。用 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending` 复核各册前 1,400 词、前 210 词的小舟素材和全库待核项。日夜候选版的 525 项单测另计。

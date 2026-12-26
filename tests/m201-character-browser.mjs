@@ -50,6 +50,8 @@ try {
   await page.evaluate(k => localStorage.setItem(k, JSON.stringify({
     persona: "cat", position: { x: 275, y: 147 }, locked: true,
   })), key);
+  // The first theme toggle must always start in daylight.
+  await page.evaluate(() => localStorage.setItem("lexi-theme-v1", "light"));
   await page.goto("/study");
   await card.waitFor();
   await mood("idle");
