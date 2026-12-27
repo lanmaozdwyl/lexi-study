@@ -1,9 +1,8 @@
 import type { CompanionContext } from "./companion-personas.ts";
-import verbSenses from "../content/companion-verb-senses.json" with { type: "json" };
 import { contextSense, fitsStudyExample, polishReadings, sameReading } from "./context-senses.ts";
 import type { DictEntry, DictExample } from "./question-builder.ts";
 import { caseExample, learnerGuide, ledVerb } from "./learner-gloss.ts";
-import { reviewedVerbForm } from "./verb-forms.ts";
+import { isVerbFormLabel, reviewedVerbForm, reviewedVerbSense } from "./verb-forms.ts";
 
 type Sense = {
   meaning: string;
@@ -15,8 +14,6 @@ type Sense = {
   extraExamples?: DictExample[];
 };
 
-const reviewedVerbs = new Map(verbSenses.map(sense => [sense.id, sense]));
-
 // Constrain known homographs only. A plural that is also a verb (e.g. tears)
 // is not reliable evidence for either reading.
 function formSense(entry: DictEntry, token: string): Sense | undefined {
@@ -26,7 +23,7 @@ function formSense(entry: DictEntry, token: string): Sense | undefined {
   };
   const forms = entry.forms.filter(([, word]) => word.toLowerCase() === form);
   const verb = form !== entry.word.toLowerCase() && forms.length > 0 &&
-    forms.every(([kind]) => /^(过去式|过去分词|第三人称单数|现在分词)$/.test(kind));
+    forms.every(([kind]) => isVerbFormLabel(kind));
   if (entry.id === "dict-polish") {
     if (verb) return {
       meaning: "擦亮，润色",
@@ -64,7 +61,7 @@ function formSense(entry: DictEntry, token: string): Sense | undefined {
   }
   // A lemma can have two readings even as a verb (row a boat / row over
   // money). Use the reviewed verb entry, never the first dictionary IPA.
-  const reviewed = reviewedVerbs.get(entry.id);
+  const reviewed = reviewedVerbSense(entry);
   if (reviewed) {
     return {
       ...reviewed,

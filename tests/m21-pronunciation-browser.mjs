@@ -42,6 +42,7 @@ try {
 
   for (const [word, first, index, ipa, second] of [
     ["bowed", "boughed", 2, "/bəʊd/", "bode"],
+    ["sow", "sew", 2, "/saʊ/", "sow"],
     ["read", "red", 2, "/riːd/", "reed"],
     ["wound", "wound", 3, "/waʊnd/", "wownd"],
     ["used", "used", 2, "/juːst/", "yewst"],

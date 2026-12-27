@@ -1,5 +1,15 @@
 # 词舟项目交接
 
+## 第十七轮词书与小舟本地交接 · 2026-12-27
+
+- **负责人**：Mac 集成窗口（当前协作由主智能体维护）；整合者接手前先读本条、`AGENTS.md`、本文件和 `docs/parallel/integration.md#m21-seventeenth`。
+- **分支 / worktree**：`codex/integration-v0.18`；`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`；基线 `162bcff118db5b1f3171b9d5c3d8907209b99746`。保持当前分支，不切换、不 pull。
+- **文件范围**：第十七轮内容与验证涉及 `content/` 11 份语料、`lib/learner-gloss.ts`、`lib/word-audio.ts`、`lib/dictionary-search.ts`、`lib/companion-dictionary.ts`、`lib/verb-forms.ts`、`scripts/audit-context-senses.mts`、`components/article-reader.tsx` 以及对应的单测和浏览器脚本。文档更新为 `README.md`、`docs/VERIFY.md`、`docs/parallel/integration.md`、`docs/parallel/workbuddy-coordination.md` 和本交接条目。`AGENTS.md` 的既有未提交修改保持不动。
+- **状态**：本地内容、查词精确义项、文章读者朗读和第十七轮回归已完成。中考全册 1,601 词、另七册各前 1,700 词、小舟前 255 词均已核对，审计指标和浏览器结果见集成记录。当前变更尚未合入 `main`，尚未推送或部署。
+- **依赖与边界**：保留现有未提交工作和用户预览，不关闭其他窗口。设计侧锁定版本 `162bcff` 的设备清单为空，实体设备记录为 physical `0/7`。真实 Android/iOS HTTPS、PWA 安装、真实语音听感、专业真人审校和真实模型质量均待独立验收。
+- **实际验证**：隔离目录 `/tmp/lexi-m21-r17-TAx6YBrr`。`npm test` 538/538、Next 55 页构建（`BUILD_ID=i0Zwc3GddvMI-QUxkDTo-`）、Pages 45 页、类型检查、零警告 lint、API、AI 本地注入响应、Pages Worker + PostgreSQL 均通过。Chrome 19 套串行脚本，以及 Firefox/WebKit 日夜读页均通过。端口 `43003–43009` 已释放。
+- **下一步**：整合者先运行 `git status -sb`、`git diff --check` 和范围脚本，核对内容与文档差异、链接和冲突，再决定是否需要本地提交。未经明确授权不要合入 `main`、push 或 deploy。若新增测试，沿用 `mac-heavy` 单浏览器批次和临时库，完成后更新本条与集成记录。
+
 ## 2026-12-27 · 修复安卓横屏问答与成句遮挡，首轮真机已执行
 
 - **负责人和范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。从 `6e8028f` 接入候选 C（`47b6792`）的五文件补丁，更新小舟问答、成句区定位、读页测试及三份交接文档。103 课、判分、输入法逻辑和存储未改。

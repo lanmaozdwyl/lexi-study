@@ -49,6 +49,12 @@ test("local homophones require a reviewed dictionary word and its exact current 
   assert.equal(localWordText("read", { ...past, id: "custom-read" }), "read");
   assert.equal(localWordText("Read a book.", past), "Read a book.");
   assert.equal(localWordText("reading", past), "reading");
+  const sow = { id: "dict-sow", phonetic: "/səʊ/" };
+  assert.equal(localWordText("sow", sow), "sew");
+  assert.equal(localWordText("sow", { ...sow, phonetic: "/saʊ/" }), "sow");
+  assert.equal(localWordText("sow", { ...sow, phonetic: "/səʊ/ 或 /saʊ/" }), "sow");
+  assert.equal(localWordText("sow", { ...sow, id: "custom-sow" }), "sow");
+  assert.equal(localWordText("I sow seeds.", sow), "I sow seeds.");
   assert.equal(localWordText("LED", { id: "dict-led", phonetic: "/ˌeliːˈdiː/" }), "L E D");
   for (const v of [us, uk]) assert.equal(localWordText("wound", wound, v), "wownd");
   for (const v of [undefined, remote, voice("Daniel", "en-US"), voice("Samantha", "en-US", false), voice("Other", "en-GB")]) {

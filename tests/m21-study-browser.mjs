@@ -327,6 +327,19 @@ try {
   await ask("把整句话翻译成中文", /我最喜欢葡萄果冻/);
   await close();
 
+  await page.goto("/study/dict-skim");
+  await card.getByRole("heading", { name: "skim", exact: true }).waitFor();
+  await open.click();
+  assert.doesNotMatch(await ask("给我一点提示", /because.*成分/), /脱脂|\bskim\b/i);
+  await close();
+  await card.locator(".answer-option").filter({ hasText: "脱脂的" }).click();
+  await card.locator(".feedback-good").waitFor();
+  await open.click();
+  await ask("再举个例子", /morning coffee with skim milk/);
+  await ask("还有呢？", /a cup of skim milk/);
+  await ask("把整句话翻译成中文", /几乎不含脂肪/);
+  await close();
+
   for (const [slug, label, reading] of [
     ["this", "this", "/ðɪs/"], ["effort", "effort", "/ˈefət/"], ["haven", "haven", "/ˈheɪvən/"],
     ["phd", "PhD", "/ˌpiː eɪtʃ ˈdiː/"], ["aged", "aged", "/eɪdʒd/"],
@@ -339,6 +352,7 @@ try {
     ["ninth", "ninth", "/naɪnθ/"], ["chant", "chant", "/tʃɑːnt/"],
     ["glasshouse", "glasshouse", "/ˈɡlɑːshaʊs/"],
     ["kilogram", "kilogram", "/ˈkɪləɡræm/"], ["ape", "ape", "/eɪp/"], ["allergy", "allergy", "/ˈælədʒi/"],
+    ["irish", "Irish", "/ˈaɪrɪʃ/"], ["walkman", "Walkman", "/ˈwɔːkmən/"],
     ["elaborate", "elaborate", "/ɪˈlæbərət/"], ["refund", "refund", "/ˈriːfʌnd/"],
   ]) {
     await page.goto("/words/dict-" + slug);
@@ -356,6 +370,10 @@ try {
   for (const [word, index, reading, zh] of [
     ["apple", 4, "/ˈæpl/", "那只小狗是我爷爷的心肝宝贝。"],
     ["apple", 1, "/ˈæpl/", "她在午餐盒里放了一个青苹果。"],
+    ["sow", 2, "/saʊ/", "小猪们挤在母猪身边取暖。"],
+    ["sow", 1, "/səʊ/", "最后一场霜冻过后，我们就可以播种了。"],
+    ["duplicate", 2, "/ˈdjuːplɪkeɪt/", "编辑文件前请先复制一份。"],
+    ["winded", 4, "/ˈwɪndɪd/", "汤姆跑不了多远就会气喘吁吁。"],
     ["f", 2, "/ef/", "函数 f 在集合 X 上的取值全为零。"],
     ["f", 3, "/ef/", "字母 f 排在 e 和 g 之间。"],
     ["f", 4, "/ef/", "请用左手食指按下 f 键。"],

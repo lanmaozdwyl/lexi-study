@@ -197,12 +197,26 @@ test("首句只有一个可还原的目标词，不能借同句变形或复合�
   for (const [word, exposed] of [
     ["deceive", /deceiv/i], ["kilogram", /kilogram/i], ["ape", /\bapes?\b/i],
     ["allergy", /allerg/i], ["clockwise", /clockwise/i],
+    ["skim", /skim/i], ["parallel", /parallel/i], ["joke", /joke/i],
+    ["agree", /agree/i], ["male", /male/i], ["reign", /reign/i],
   ] as const) {
     const card = learnerEntry(entry("dict-" + word)).examples[0];
     const { cloze } = studyCue({ word, context: card.en });
     assert.equal(cloze.match(/______/g)?.length, 1, word);
     assert.doesNotMatch(cloze, exposed, word);
     assert.equal(cloze.replace("______", word).toLowerCase(), card.en.toLowerCase(), word);
+  }
+});
+
+test("切换到其他例句练习时也不能从相邻单词抄到答案", () => {
+  for (const word of ["reign", "wind"]) {
+    const raw = entry("dict-" + word);
+    assert.ok(raw.examples[2].en.toLowerCase().split(word).length > 2);
+    const card = practiceExample(learnerEntry(raw), null, "3");
+    assert.ok(card && card.contextZh && !card.tatoebaId);
+    const { cloze } = studyCue(card);
+    assert.ok(!cloze.toLowerCase().includes(word));
+    assert.equal(cloze.replace("______", word), card.context);
   }
 });
 
@@ -217,6 +231,44 @@ test("共用吉他原句时 during 提示时间，if 提示疑问，两次追问
     const examples = companionSupplements(id, sentence);
     assert.ok(examples.length >= 2);
     for (const example of examples) assert.match(example.en, target);
+  }
+});
+
+test("脱脂牛奶换句后小舟只对新版题面提示和补例", () => {
+  const raw = entry("dict-skim");
+  const before = raw.examples[0].en;
+  const { en, zh } = learnerEntry(raw).examples[0];
+  assert.match(en, /skim milk because/);
+  assert.match(zh!, /几乎不含脂肪/);
+  assert.equal(companionClue(raw.id, before), undefined);
+  assert.deepEqual(companionSupplements(raw.id, before), []);
+  const clue = companionClue(raw.id, en)!;
+  assert.match(clue, /because/);
+  assert.doesNotMatch(clue, /脱脂|skim/i);
+  const examples = companionSupplements(raw.id, en);
+  assert.match(examples[0].en, /morning coffee with skim milk/);
+  assert.match(examples[1].en, /a cup of skim milk/);
+});
+
+test("同一句里的食物与含量、丢掉与职位和控制脾气各有自己的提示和补例", () => {
+  for (const group of [
+    [["food", /包装/], ["low", /high/]],
+    [["lose", /管不住脾气/], ["position", /可能会失去什么/], ["keep", /your temper/]],
+  ] as const) {
+    const sentence = learnerEntry(entry("dict-" + group[0][0])).examples[0].en;
+    const used = new Set<string>();
+    for (const [word, cue] of group) {
+      const id = "dict-" + word;
+      assert.equal(learnerEntry(entry(id)).examples[0].en, sentence);
+      assert.match(companionClue(id, sentence)!, cue);
+      const examples = companionSupplements(id, sentence);
+      assert.equal(examples.length, 2);
+      for (const { en } of examples) {
+        assert.ok(en.toLowerCase().split(/[^a-z]+/).includes(word), en);
+        assert.ok(!used.has(en), en);
+        used.add(en);
+      }
+    }
   }
 });
 

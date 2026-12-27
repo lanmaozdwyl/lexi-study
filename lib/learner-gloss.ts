@@ -67,14 +67,14 @@ for (const word of [
   "Byzantine", "CD", "Cambridge", "Canada", "Canadian", "Catholic", "Celsius", "Chinese",
   "Christ", "Christmas", "Cuban", "DVD", "December", "Easter", "Egyptian", "England", "English",
   "Englishman", "Europe", "European", "Fahrenheit", "February", "France", "French", "Frenchman",
-  "Friday", "German", "Germany", "Greek", "Hispanic", "Holocaust", "I", "India", "Indian", "Islam", "Italian",
+  "Friday", "German", "Germany", "Greek", "Hispanic", "Holocaust", "I", "India", "Indian", "Irish", "Islam", "Italian",
   "Italy", "January", "Japan", "Jewish", "July", "June", "Latin", "London", "Malaysia", "Mars",
   "Marxism", "Marxist", "Mediterranean", "Melbourne", "Mesozoic", "Mexican", "Mexico", "Monday",
   "Moscow", "November", "Oceania", "October", "Olympic", "Ottawa", "Oxford", "Pacific",
   "Paleolithic", "Paris", "PhD", "Portuguese", "Procrustean", "Roman", "Russia", "Russian",
   "Saturday", "Scotsman", "Scottish", "September", "Shanghai", "Soviet", "Spain", "Spanish",
   "Sunday", "Swiss", "Switzerland", "Sydney", "TV", "Thanksgiving", "Thursday", "Tibet", "Tokyo",
-  "Tuesday", "Wednesday", "Welsh", "Westerner", "York",
+  "Tuesday", "Walkman", "Wednesday", "Welsh", "Westerner", "York",
 ]) headwords.set("dict-" + word.toLowerCase(), word);
 
 export function displayHeadword(id: string, fallback: string) {

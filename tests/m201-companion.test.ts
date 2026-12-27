@@ -66,6 +66,11 @@ test("补录词形只解释对应的动词义，专属例句不覆盖原形和�
   assert.doesNotMatch((await ask("lain", {})).reply, /谎言|撒谎|说谎/);
   assert.match((await ask("bared", {})).reply, /袒露[\s\S]*bared my soul/);
   assert.doesNotMatch((await ask("shone 的例句", {})).reply, /rain or shine/);
+  assert.match((await ask("rewound", {})).reply, /rewound → rewind[\s\S]*倒带/);
+  assert.match((await ask("rewound 的例句", {})).reply, /rewound the tape[\s\S]*rewound the video/);
+  const sown = await ask("sown", {});
+  assert.match(sown.reply, /sown → sow[\s\S]*播种/);
+  assert.doesNotMatch(sown.reply, /母猪|\/saʊ\//);
 });
 
 test("独立查词和切换例句时，分词、形容词和连词各自取义", async () => {
@@ -203,6 +208,15 @@ test("小舟区分 compliment 和 complement 的动词变形及形容词", async
   assert.match((await ask("complemented", {})).reply, /complemented → complement[\s\S]*相辅相成/);
   assert.match((await ask("complimentary", {})).reply, /免费提供[\s\S]*complimentary breakfast/);
   assert.match((await ask("complementary", {})).reply, /互补[\s\S]*complementary skills/);
+});
+
+test("上游变更原词音标后，小舟不再强制套用旧的动词读音", () => {
+  const id = "dict-sow";
+  const path = "../public/dict/entries/" + entryShardOf(id) + ".json";
+  const raw = JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"))[id];
+  assert.equal(companionEntry(learnerEntry(raw), "sown").phonetic, "/səʊ/");
+  const changed = learnerEntry({ ...raw, phonetic: "/new/" });
+  assert.equal(companionEntry(changed, "sown").phonetic, "/new/");
 });
 
 test("保留词形歧义和动词本身有两种读音的情况", async () => {

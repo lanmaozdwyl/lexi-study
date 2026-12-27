@@ -57,3 +57,5 @@
 `05ff219`（M21 第十三轮）的 macOS 侧 `npm test` 为 **521/521** 通过，`npx tsc --noEmit` 零错误，`npm run lint -- --max-warnings=0` 零警告。
 
 按 `docs/PARALLEL.md` 与 `docs/RECOVERY.md`，集成阶段的完整验收包括 `npm test`、`npm run lint`、`npm run build`、`npm run test:api`、受影响的浏览器流程与手机尺寸检查，并分别写清 AI 模拟验证与真实调用、PWA 离线提示与完整离线学习。本文不替代该流程，只避免接手者照旧文档执行已失效的命令。
+
+[M21 第十七轮](parallel/integration.md#m21-seventeenth)在隔离构建上通过 `npm test` **538/538**、`npm run build`（55 页）、`npx tsc --noEmit --incremental false`、`npm run lint -- --max-warnings=0`、`npm run build:pages -- --preview`（45 页）、`npm run test:api`、本地注入响应的 `npm run test:ai` 和 `npm run test:pages`。语境审计命令仍为 `node --experimental-default-type=module --experimental-strip-types scripts/audit-context-senses.mts --pending`，本轮核对中考全册 1,601 词、另七册各前 1,700 词、小舟前 255 词和全库待补译文。浏览器脚本在独立临时库中由 `~/.local/bin/mac-heavy` 串行执行，Playwright 使用单实例，逐个跑 Chrome、Firefox、WebKit，避免在 16 GB Mac 上叠加浏览器进程。上述结果不包括真实 Android/iOS、真实语音听感、真人内容审校或真实模型调用。

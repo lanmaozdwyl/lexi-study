@@ -62,6 +62,19 @@ try {
   await match("affordable","负担得起的").waitFor();
   await search.fill("项目");
   await match("project","工程").waitFor();
+  if (!live) {
+    await search.fill("倒带");
+    await match("rewind","倒带").waitFor();
+    await search.fill("sown");
+    const verb = match("sown → sow","播种");
+    const result = await verb.innerText();
+    assert.ok(result.includes("/səʊ/") && !/母猪|saʊ/.test(result), result);
+    await verb.getByRole("button",{name:"朗读 sow",exact:true}).click();
+    await page.waitForFunction(()=>window.spoken.at(-1)==="sew");
+    await search.fill("sows");
+    const both = await match("sows → sow","母猪").innerText();
+    assert.ok(both.includes("/səʊ/ 或 /saʊ/"), both);
+  }
   await page.keyboard.press("Escape");
   await action("切换深浅色主题").click();
   await go("/words/dict-account-for");

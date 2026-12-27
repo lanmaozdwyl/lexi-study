@@ -103,5 +103,13 @@
   {"id":"dict-bolt","phonetic":"/bəʊlt/","meaning":"闩上，飞奔","definition":"to fasten a door with a bolt or run away suddenly","phrases":["bolt the door","bolt for the exit"]},
   {"id":"dict-slice","phonetic":"/slaɪs/","meaning":"切，切成片","definition":"to cut something into thin flat pieces","phrases":["slice the bread","slice a cucumber"]},
   {"id":"dict-sign","phonetic":"/saɪn/","meaning":"签字，签署","definition":"to write your name on a document","phrases":["sign a contract","sign your name"]},
-  {"id":"dict-bare","phonetic":"/beə/","meaning":"露出，使暴露","definition":"to uncover something so that it can be seen","phrases":["bare your teeth","bare your shoulders"]}
+  {"id":"dict-bare","phonetic":"/beə/","meaning":"露出，使暴露","definition":"to uncover something so that it can be seen","phrases":["bare your teeth","bare your shoulders"]},
+  {"id":"dict-sow","phonetic":"/səʊ/","meaning":"播种，散布","definition":"to put seeds into soil or cause a feeling to spread","phrases":["sow seeds","sow doubt"]},
+  {"id":"dict-reuse","phonetic":"/ˌriːˈjuːz/","meaning":"再利用，重复使用","definition":"to use something again, often for a different purpose","phrases":["reuse a bag","reuse old materials"]},
+  {"id":"dict-duplicate","phonetic":"/ˈdjuːplɪkeɪt/","meaning":"复制，重复","definition":"to make an exact copy or repeat work already done","phrases":["duplicate a file","duplicate work"]},
+  {"id":"dict-overhaul","phonetic":"/ˌəʊvəˈhɔːl/","meaning":"彻底检修，全面改革","definition":"to check and repair a machine or make major changes to a system","phrases":["overhaul an engine","overhaul the system"]},
+  {"id":"dict-consort","phonetic":"/kənˈsɔːt/","meaning":"与……厮混","definition":"to spend time with people others disapprove of","phrases":["consort with thieves"]},
+  {"id":"dict-underscore","phonetic":"/ˌʌndəˈskɔː/","meaning":"强调，在……下画线","definition":"to show that a point matters or draw a line beneath a word","phrases":["underscore the need for change"]},
+  {"id":"dict-alloy","phonetic":"/əˈlɔɪ/","meaning":"将金属与其他元素熔合","definition":"to combine a metal with another element to change its properties","phrases":["alloy copper with tin"]},
+  {"id":"dict-merchandise","phonetic":"/ˈmɜːtʃəndaɪz/","meaning":"推销，陈列促销","definition":"to arrange or promote products in a way that encourages sales","phrases":["merchandise a new product"]}
 ]

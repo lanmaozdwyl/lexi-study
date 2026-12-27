@@ -3,6 +3,19 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-seventeenth"></a>
+### 2026-12-27 · 第十七轮词书与小舟
+
+Mac 集成窗口在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 上从设计侧锁定版本 `162bcff` 继续。两组词书和小舟均已交稿停写，集成窗口复核并接入 247 个新增词条，补齐查词显示、词形精确义项和回归测试。未切换分支、未 pull、未合入 `main`、未推送或部署。
+
+- **内容范围**　中考全册保留 1,601 词，另七册各覆盖前 1,700 词，共 13,501 个位置、7,463 个不同词和 7,035 条不同听写句。小舟覆盖各册前 255 词，新增 96 组提示、192 条双语例句及 2 条第二例，补齐 `angle`、`mood` 等追问素材。反向中文入口新增 86 条学习指南，学习指南总数 720。
+- **全库审计**　`audit-context-senses.mts --pending` 通过：`annotations=5,290`、`annotatedWords=4,717`、`annotatedBookWords=9,154`、`translatedWords=10,601`、`missingTranslations=4,335`、`reviewedPhonetics=6,710`、`contrastExamples=447`、`practiceAlternatives=1,129`、`companionClues=1,784`、`companionExamples=3,369`、`dictionaryOnlyWords=122`、`caseCandidates=0`。第十七轮深审计的 13,501 个题位、7,035 条去重听写句和 13,501 个挖空均通过，失败查词、错误细节和中文不一致均为 0。
+- **词形与读音**　查词层合并重复的 `sows` 变形结果，精确展示 `sown`、`reused`、`overhauled`、`alloyed`、`merchandised`、`cupping`、`rowed` 等过去式或分词义项，并保留有歧义词的双读音。`winded` 作为独立词典入口保留 `/ˈwɪndɪd/`，不改变 `wind` 的默认结果。文章查词卡和本机朗读会沿用当前精确义项，未宣称真实设备语音听感。
+- **自动化验证**　隔离构建的 `npm test` **538/538**、`npm run build` **55 页**（`BUILD_ID=i0Zwc3GddvMI-QUxkDTo-`）、`tsc --noEmit --incremental false`、零警告 lint、Pages 本地预览 **45 页**、`test:api`、本地注入响应的 `test:ai` 和 Pages Worker + PostgreSQL 检查均通过。AI 检查只使用本地注入响应，没有调用真实模型。
+- **浏览器验证**　在 `/tmp/lexi-m21-r17-TAx6YBrr` 隔离构建与临时数据库上由 `mac-heavy` 串行执行 19 套 Chrome 脚本，覆盖 M21 学习、伴学小人、查词读页、发音、巩固、输入法、日夜设置、收卷陪练、句子听写和输出文章；另以 Firefox、WebKit 各执行日夜读页。所有批次通过，使用的临时端口 `43003–43009` 均已释放。旧版 9 项定向缺口已由精确义项、朗读和文章读者回归覆盖。
+- **并发与保护**　单浏览器批次遵守 `--workers=1` / 单实例队列策略，未关闭其他窗口或用户预览。两份协作文档的原有未提交内容继续保留，当前新增交接仅通过范围脚本维护。设计侧本轮设备列表为空，`162bcff` 的实体设备记录为 physical `0/7`，因此本轮没有宣称 Android 真机通过。专业真人审校、真实模型质量、真实设备 HTTPS/PWA、线上发布仍待单列验收。
+- **下一步**　整合者先读 `AGENTS.md`、`HANDOFF.md` 与本条，核对当前分支和未提交 diff，再决定是否授权合入 `main`。合入前复查内容差异、文档冲突、真实设备清单和真人审校边界。本轮只完成本地集成和验证，没有提交到 `main`、推送或部署。
+
 <a id="design12-android-layout"></a>
 ### 2026-12-27 · 安卓横屏问答与成句复验
 

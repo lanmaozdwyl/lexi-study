@@ -1,7 +1,7 @@
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
 import { caseExample, displayHeadword, displayPhonetic, learnerGuide, guidedChineseMatches, ledVerb, polishReadings } from "./learner-gloss.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
-import { reviewedVerbForm, validForm } from "./verb-forms.ts";
+import { isVerbFormLabel, reviewedVerbForm, reviewedVerbSense, validForm } from "./verb-forms.ts";
 import type { WordItem } from "./study-data.ts";
 
 export type EnPrefixRow = [
@@ -34,6 +34,27 @@ function extraInflection(query: string, shard: EnShard): InflectedRow | undefine
   }
 }
 
+// Index versions may group the labels for one spelling ("sows") in
+// one row or several. Only combine exact matches for the same lemma.
+function matchingInflections(query: string, shard: EnShard, prefixes: boolean) {
+  const refs = new Map<string, InflectedRow>();
+  for (const row of shard.x) {
+    const [form, word, id, label] = row;
+    if (form !== query && !(prefixes && query.length >= 3 && refs.size < 4 && form.startsWith(query))) continue;
+    if (!validForm(id, form, label)) continue;
+    const previous = refs.get(id);
+    if (form === query && previous?.[0] === form) {
+      const kinds = new Set([previous[3], label].flatMap(k => k.split(/\s*\/\s*/)));
+      refs.set(id, [form, word, id, [...kinds].join(" / ")]);
+    } else if (!previous || form === query) {
+      refs.set(id, row);
+    }
+  }
+  const extra = extraInflection(query, shard);
+  if (extra && ![...refs.values()].some(row => row[0] === query)) refs.set(extra[2], extra);
+  return refs;
+}
+
 function inflectionNote([form, word, id, label]: InflectedRow) {
   const kind = form === "drunk" && id === "dict-drink" ? "过去分词" : label;
   return `${form} → ${displayHeadword(id, word)}（${kind}）`;
@@ -60,6 +81,8 @@ export type DictionaryHit = {
   matchType: "exact" | "lemma" | "prefix" | "zh" | "fuzzy" | "custom";
   lemmaNote?: string;
   matchedForm?: string;
+  /** Exact, unambiguous inflection. Keep this sense if the full entry arrives later. */
+  verbDefinition?: string;
   score: number;
 };
 
@@ -187,10 +210,18 @@ function rowToHit(
   };
 }
 
-function withSpelling(hit: DictionaryHit, query: string): DictionaryHit {
-  if (hit.matchedForm && hit.matchedForm === cleanEnglishQuery(query)) {
+function withSpelling(hit: DictionaryHit, query: string, formLabel?: string): DictionaryHit {
+  if (formLabel && hit.matchedForm === cleanEnglishQuery(query) && isVerbFormLabel(formLabel)) {
     const form = reviewedVerbForm(hit.matchedForm);
-    if (form && hit.id === "dict-" + form.word) hit = { ...hit, shortZh: form.meaning };
+    if (form && hit.id === "dict-" + form.word) {
+      hit = { ...hit, shortZh: form.meaning, verbDefinition: form.definition };
+    } else {
+      const verb = reviewedVerbSense(hit);
+      if (verb) return {
+        ...hit, word: displayHeadword(hit.id, hit.word), phonetic: verb.phonetic,
+        shortZh: verb.meaning, verbDefinition: verb.definition,
+      };
+    }
   }
   if (hit.id === "dict-led" || hit.id === "dict-reading") {
     const spelling = hit.matchType === "zh"
@@ -228,10 +259,10 @@ export async function searchDictionary(
   if (!trimmed) return [];
 
   const hits = new Map<string, DictionaryHit>();
-  const addHit = (hit: DictionaryHit) => {
+  const addHit = (hit: DictionaryHit, formLabel?: string) => {
     const prev = hits.get(hit.id);
     if (!prev || hit.score > prev.score) {
-      hits.set(hit.id, withSpelling(hit, trimmed));
+      hits.set(hit.id, withSpelling(hit, trimmed, formLabel));
     }
   };
 
@@ -279,20 +310,7 @@ export async function searchDictionary(
       const shard = await loader.loadEnShard(first);
       if (shard) {
         // 1. Exact & Inflected lemma table lookups
-        const lemmaRefs = new Map<string, InflectedRow>();
-        for (const xrow of shard.x) {
-          if (!validForm(xrow[2], xrow[0], xrow[3])) continue;
-          if (xrow[0] === q) {
-            lemmaRefs.set(xrow[2], xrow);
-          } else if (xrow[0].startsWith(q) && q.length >= 3 && lemmaRefs.size < 4) {
-            if (!lemmaRefs.has(xrow[2])) lemmaRefs.set(xrow[2], xrow);
-          }
-        }
-
-        const extra = extraInflection(q, shard);
-        if (extra && ![...lemmaRefs.values()].some(ref => ref[0] === q)) {
-          lemmaRefs.set(extra[2], extra);
-        }
+        const lemmaRefs = matchingInflections(q, shard, true);
 
         // Load cross-letter base shards if inflected word starts with different letter (e.g. went -> go)
         const extraShards = new Map<string, EnShard>();
@@ -323,6 +341,7 @@ export async function searchDictionary(
                 matchedForm: ref[0],
                 lemmaNote: inflectionNote(ref),
               }),
+              ref[3],
             );
           }
         }
@@ -421,7 +440,7 @@ export async function lookupExactToken(
   const exact = shard.w.find((r) => r[0].toLowerCase() === q);
   if (exact) return withSpelling(rowToHit(exact, "exact", 1000), token);
 
-  const inflected = shard.x.find((r) => r[0] === q && validForm(r[2], r[0], r[3])) ?? extraInflection(q, shard);
+  const inflected = matchingInflections(q, shard, false).values().next().value;
   if (inflected) {
     const bl = inflected[1][0]?.toLowerCase();
     const targetShard = bl === first ? shard : bl && bl >= "a" && bl <= "z" ? await loader.loadEnShard(bl) : null;
@@ -430,7 +449,7 @@ export async function lookupExactToken(
       return withSpelling(rowToHit(baseRow, "lemma", 920, {
         matchedForm: q,
         lemmaNote: inflectionNote(inflected),
-      }), token);
+      }), token, inflected[3]);
     }
   }
 

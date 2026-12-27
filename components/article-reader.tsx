@@ -62,7 +62,7 @@ import {
   extractWordsFromText,
   type ExtractedCandidate,
 } from "@/lib/text-word-extractor";
-import { localEnglish, selectVoice, speakLocal } from "@/lib/word-audio";
+import { localEnglish, localWordText, selectVoice, speakLocal, type WordReading } from "@/lib/word-audio";
 import { analyzeWordMorphology } from "@/lib/word-morphology";
 import { hasTarget, makeImportedBook, MAX_WORDS } from "@/lib/wordbook-import";
 import { FavoriteButton } from "./word-collection/controls";
@@ -136,6 +136,7 @@ function speakSingleText(
   text: string,
   rate: ArticleSpeechRate = 1,
   onComplete?: (outcome: "ended" | "stopped" | "error") => void,
+  reading?: WordReading,
 ): () => void {
   const trimmed = text.trim();
   if (!trimmed) {
@@ -167,8 +168,9 @@ function speakSingleText(
 
     const voices = typeof engine.getVoices === "function" ? engine.getVoices() : [];
     const voice = selectVoice(localEnglish(voices), "en-US");
+    const spoken = reading ? localWordText(trimmed, reading, voice) : trimmed;
     if (voice) {
-      localStop = speakLocal(trimmed, voice, rate, (state) => {
+      localStop = speakLocal(spoken, voice, rate, (state) => {
         if (state === "ended" || state === "stopped" || state === "error") {
           finish(state);
         }
@@ -181,7 +183,7 @@ function speakSingleText(
     }
 
     engine.cancel();
-    utterance = new SpeechSynthesisUtterance(trimmed);
+    utterance = new SpeechSynthesisUtterance(spoken);
     utterance.lang = "en-US";
     utterance.rate = rate;
     utterance.onend = () => finish("ended");
@@ -955,7 +957,7 @@ function ArticleReaderClient() {
   );
 
   const handleSpeakWord = useCallback(
-    (word: string) => {
+    (word: string, reading?: WordReading) => {
       stopSpeech();
       const session: { cancelled: boolean; stopCurrent?: () => void } = { cancelled: false };
       speechSessionRef.current = session;
@@ -963,7 +965,7 @@ function ArticleReaderClient() {
         if (speechSessionRef.current === session) {
           speechSessionRef.current = null;
         }
-      });
+      }, reading);
     },
     [stopSpeech, speechRate],
   );
@@ -1272,6 +1274,9 @@ function ArticleReaderClient() {
     : undefined;
   const selectedWordId = selectedInfo?.wordId ?? matchedBookWord?.id ?? resolvedHit?.id;
   const selectedDictEntry = selectedWordId ? dictEntries[selectedWordId] : undefined;
+  // A loaded headword can have unrelated noun senses. Keep the precise
+  // inflection only when it belongs to the selected entry.
+  const verbHit = resolvedHit?.verbDefinition && resolvedHit.id === selectedWordId ? resolvedHit : undefined;
 
   const inspectorDisplayWord =
     matchedBookWord?.word ??
@@ -1281,20 +1286,21 @@ function ArticleReaderClient() {
     selectedToken?.surface ??
     "";
   const inspectorPhonetic =
-    selectedDictEntry?.phonetic || matchedBookWord?.phonetic || resolvedHit?.phonetic || "";
+    verbHit?.phonetic || selectedDictEntry?.phonetic || matchedBookWord?.phonetic || resolvedHit?.phonetic || "";
   const inspectorMeaning =
+    verbHit?.shortZh ||
     selectedDictEntry?.shortZh ||
     firstCleanLine(selectedDictEntry?.zh) ||
     matchedBookWord?.meaning ||
     resolvedHit?.shortZh ||
     "";
-  const inspectorPos =
+  const inspectorPos = verbHit ? "verb" :
     selectedDictEntry?.pos ||
     matchedBookWord?.partOfSpeech ||
     inferPosPrefix(resolvedHit?.shortZh ?? "") ||
     "";
   const inspectorEnDef =
-    firstCleanLine(selectedDictEntry?.en) || (matchedBookWord as OfficialWordItem | undefined)?.enDef || "";
+    verbHit?.verbDefinition || firstCleanLine(selectedDictEntry?.en) || (matchedBookWord as OfficialWordItem | undefined)?.enDef || "";
   const inspectorStatus: ReaderTokenStatus = selectedInfo?.status ?? (resolvedHit ? "new-dict" : "plain");
   const statusBadge = STATUS_META[inspectorStatus];
   const morphology = selectedToken
@@ -1854,7 +1860,7 @@ function ArticleReaderClient() {
                 <button
                   type="button"
                   className={styles.inspectorBtn}
-                  onClick={() => handleSpeakWord(inspectorDisplayWord)}
+                  onClick={() => handleSpeakWord(inspectorDisplayWord, verbHit)}
                 >
                   <Volume2 size={14} aria-hidden />
                   朗读单词

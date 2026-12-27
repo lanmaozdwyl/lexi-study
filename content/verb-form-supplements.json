@@ -124,5 +124,14 @@
       { "en": "In the novel, a teacher founds a village school.", "zh": "小说中，一位教师创办了一所乡村学校。" },
       { "en": "Each team founds a small company in the simulation.", "zh": "在模拟活动中，每个团队都创办一家小公司。" }
     ]
+  },
+  {
+    "word": "rewind", "form": "rewound", "labels": ["过去式", "过去分词"],
+    "meaning": "倒带，倒回（录音或录像）", "definition": "to move a recording back to an earlier point",
+    "phrases": ["rewind the tape", "rewind the recording"],
+    "examples": [
+      { "en": "I rewound the tape to hear the last line again.", "zh": "我把磁带倒回去，又听了一遍最后一句。" },
+      { "en": "She had already rewound the video when we came back.", "zh": "我们回来时，她已经把录像倒回去了。" }
+    ]
   }
 ]

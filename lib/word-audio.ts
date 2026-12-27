@@ -10,6 +10,7 @@ const homophones = new Map(Object.entries({
   "read/red/": "red", "read/riːd/": "reed",
   "reading/ˈriːdɪŋ/": "reeding", "reading/ˈredɪŋ/": "Redding",
   "lead/led/": "led", "bow/baʊ/": "bough", "bow/bəʊ/": "beau",
+  "sow/səʊ/": "sew",
   "bowed/bəʊd/": "bode", "bowing/ˈbəʊɪŋ/": "Boeing",
   "wind/waɪnd/": "wined", "rows/raʊz/": "rouse", "rows/rəʊz/": "rose",
   "tear/teə(r)/": "tare", "tear/tɪə(r)/": "tier", "tearing/ˈtɪərɪŋ/": "tiering",

@@ -64,7 +64,7 @@ test("独立变形词从点词、搜索进入逐句练习时保留自身编号�
     "ending hearing writing interesting standing understanding spoken remains remaining building drawing",
     "landing broken shopping pleased missing regarding fishing heating farming married drunk",
     "mistaken promising painting printing smoking wounded setting celebrated sailing daring spelling",
-    "bared baring cupped signed signing slicing sliced drinking bearing learned learning shining got dreaming",
+    "bared baring cupped signed signing slicing sliced drinking bearing learned learning shining got dreaming winded",
   ].join(" ").split(" ");
   const combined: SentencePrompt[] = [];
   for (const word of words) {
@@ -156,6 +156,8 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.equal(report.firstFourteenHundredWords, 6462);
   assert.equal(report.firstFifteenHundredWords, 6845);
   assert.equal(report.firstSixteenHundredWords, 7216);
+  assert.equal(report.firstSeventeenHundredWords, 7463);
+  assert.equal(report.books.find(b => b.id === "official-zk")?.retained, 1601);
   assert.ok(report.firstThousandDictationSentences >= 4433, "前一千词的不同听写句减少了");
   assert.ok(report.firstElevenHundredDictationSentences >= 4776, "前一千一百词的不同听写句减少了");
   assert.ok(report.firstTwelveHundredDictationSentences >= 5188, "前一千二百词的不同听写句减少了");
@@ -163,36 +165,38 @@ test("八册题面、首轮语境、语料出处和词典练习逐项对照，�
   assert.ok(report.firstFourteenHundredDictationSentences >= 6031, "前一千四百词的不同听写句减少了");
   assert.ok(report.firstFifteenHundredDictationSentences >= 6415, "前一千五百词的不同听写句减少了");
   assert.ok(report.firstSixteenHundredDictationSentences >= 6786, "前一千六百词的不同听写句减少了");
-  assert.equal(report.openingWords, 1669);
-  assert.equal(report.contrastExamples, 418);
-  assert.equal(report.dictionaryOnlyWords, 121);
-  assert.ok(report.practiceAlternatives >= 1092);
+  assert.ok(report.firstSeventeenHundredDictationSentences >= 7035, "前一千七百词的不同听写句减少了");
+  assert.equal(report.openingWords, 1765);
+  assert.equal(report.contrastExamples, 447);
+  assert.equal(report.dictionaryOnlyWords, 122);
+  assert.ok(report.practiceAlternatives >= 1129);
   // The only unresolved headword is a family name with no verified pronunciation.
   assert.deepEqual(report.missingPhonetics, ["dict-cance"]);
   assert.deepEqual(report.missingLookupPhonetics, ["dict-cance"]);
   assert.equal(report.advancedCards, 20);
   // The opening cards now include the noun book at #205 in ZK.
   // Count distinct (wordId, context) pairs to keep the advanced verb separate.
-  assert.equal(report.companionClues, 1688);
-  assert.ok(report.companionExamples >= 3175);
-  assert.ok(report.annotatedBookWords >= report.firstSixteenHundredWords);
-  assert.ok(report.translatedWords >= 10_495);
+  assert.equal(report.companionClues, 1784);
+  assert.ok(report.companionExamples >= 3369);
+  assert.ok(report.annotatedBookWords >= report.firstSeventeenHundredWords);
+  assert.ok(report.translatedWords >= 10_601);
   assert.equal(report.caseCandidates, 0, "有未审校的句中大小写冲突，请运行 audit-context-senses.mts --pending");
   assert.equal(report.books.filter(book => book.polishRaw).length, 7);
   assert.deepEqual(report.books.filter(b => b.polishRetained).map(b => [b.id, b.polishRetained]),
     [["official-gk", 1097], ["official-cet4", 7]]);
 });
 
-const stressPairs = [
+const readingPairs = [
   "reject frequent combine discount entrance advocate abstract digest rewrite buffet protest convert",
   "segment compound defect transplant resume compress incline extract update upgrade escort implant",
   "recall incense construct insult compact delegate convict survey",
   "impact allied legitimate excess combat initiate supplement complement document appropriate",
   "dictate ferment pervert torment converse articulate compliment",
+  "sow reuse duplicate overhaul consort underscore alloy merchandise",
 ].join(" ").split(" ");
 
-test("词性重音对照的每种读音都有可独立听写的例句", () => {
-  for (const word of stressPairs) {
+test("多音词的每种读音都有可独立听写的例句", () => {
+  for (const word of readingPairs) {
     const detail = learnerEntry(entry("dict-" + word));
     const readings = new Set(detail.phonetic.split(" 或 "));
     assert.equal(readings.size, 2, word);
@@ -207,19 +211,19 @@ test("词性重音对照的每种读音都有可独立听写的例句", () => {
   }
 });
 
-test("重点词的四条例句各有本句义和单一读音，小舟、题卡和查词保持一致", async () => {
+test("重点词的全部例句各有本句义和单一读音，小舟、题卡和查词保持一致", async () => {
   const words = [
     "lead live close wind tear minute bow row desert content refuse produce",
     "subject project record object present conduct increase decrease export import permit conflict",
     "contest suspect contract address rebel progress contrast perfect alternate estimate associate separate",
     "use house excuse abuse intimate transfer deliberate subordinate discard invalid pitch run",
-    ...stressPairs,
+    ...readingPairs,
   ].join(" ").split(" ");
   for (const word of words) {
     const id = "dict-" + word;
     const detail = learnerEntry(entry(id));
     assert.equal((await lookupExactToken(word, loader))?.phonetic, detail.phonetic, word);
-    assert.equal(detail.examples.length, 4, word);
+    assert.equal(detail.examples.length, word === "underscore" ? 2 : 4, word);
     const readings = new Set<string>();
     for (const ex of detail.examples) {
       const sense = contextSense(id, ex.en, ex.id);
@@ -266,10 +270,12 @@ test("动词和名词的重音、鞠躬与琴弓的读音随句子切换", () =>
   assert.deepEqual(readings("incensed"), ["/ɪnˈsenst/", "/ɪnˈsenst/", "/ˈɪnsenst/"]);
   assert.deepEqual(readings("surveying"), ["/səˈveɪɪŋ/", "/sɜːˈveɪɪŋ/", "/səˈveɪɪŋ/"]);
   assert.deepEqual(readings("resume"), ["/ˈrezjuːmeɪ/", "/ˈrezjuːmeɪ/", "/rɪˈzjuːm/", "/rɪˈzjuːm/"]);
+  assert.deepEqual(readings("sow"), ["/səʊ/", "/saʊ/", "/səʊ/", "/səʊ/"]);
+  assert.deepEqual(readings("duplicate"), ["/ˈdjuːplɪkət/", "/ˈdjuːplɪkeɪt/", "/ˈdjuːplɪkeɪt/", "/ˈdjuːplɪkət/"]);
 });
 
 test("专名和缩写在搜词、点词、词条及练习中共用显示拼写，保留原词条编号", async () => {
-  for (const name of ["Africa", "Bible", "Sydney", "PhD", "Westerner", "English", "Monday", "Holocaust"]) {
+  for (const name of ["Africa", "Bible", "Sydney", "PhD", "Westerner", "English", "Monday", "Holocaust", "Irish", "Walkman"]) {
     const query = name.toLowerCase();
     const id = "dict-" + query;
     const raw = entry(id);
@@ -517,13 +523,17 @@ test("替换错配专名例句时保留来源，不改原词库或覆盖上游�
   const before = structuredClone(raw);
   assert.match(raw.examples[0].en, /MESSENGER/);
   const resolved = learnerEntry(raw);
-  assert.deepEqual(resolved.examples[0], before.examples.find(ex => ex.id === 807580));
+  const source = before.examples.find(ex => ex.id === 807580);
+  assert.ok(source);
+  assert.deepEqual(resolved.examples[0], { ...source, zh: "一名信使把信送到了白宫。" });
   assert.equal(resolved.examples.filter(ex => ex.id === 807580).length, 1);
   assert.deepEqual(dictEntryToWordItem(resolved), dictEntryToWordItem(raw));
   assert.deepEqual(raw, before);
   assert.deepEqual(learnerEntry(resolved), resolved);
   const changed = [{ en: "The messenger was here earlier.", id: 9999 }];
   assert.deepEqual(studyExamples(raw.id, changed), changed);
+  const revised = [{ ...source, en: "The messenger left a note." }];
+  assert.deepEqual(studyExamples(raw.id, revised), revised);
 });
 
 test("第十二轮独立词形四例均可切句练习，minute 与 kilo 修复单空与听写", async () => {

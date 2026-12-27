@@ -6,6 +6,7 @@ import {
   damerauLevenshtein,
   lookupExactToken,
   searchDictionary,
+  type DictionaryHit,
   type DictionaryShardLoader,
   type EnShard,
   type ZhRow,
@@ -66,6 +67,116 @@ test("点词与搜索精确识别已审校的变形，前缀不会套用变形�
   }
   const prefix = (await searchDictionary("bad", fsLoader)).find(hit => hit.id === "dict-bid");
   assert.match(prefix?.shortZh ?? "", /出价/);
+});
+
+test("中文反查能找回练过的常用义，保留词头、读音与其他常见义项", async () => {
+  for (const [word, ...terms] of [
+    ["sow", "播种", "母猪"], ["reuse", "再次使用", "再利用"],
+    ["rewind", "倒带", "重绕"], ["jet", "喷气式飞机", "喷嘴"],
+    ["starter", "开胃菜", "起动机"], ["aquarium", "鱼缸", "水族馆"],
+    ["faucet", "水龙头"], ["nectar", "花蜜"], ["underscore", "下划线字符"],
+    ["Walkman", "磁带随身听"], ["Roman", "古罗马的"], ["Irish", "爱尔兰语"],
+  ]) {
+    const exact = await lookupExactToken(word, fsLoader);
+    assert.ok(exact && exact.word === word, word);
+    for (const term of terms) {
+      const hit: DictionaryHit | undefined = (await searchDictionary(term, fsLoader)).find(h => h.id === exact.id);
+      assert.equal(hit?.word, exact.word, term);
+      assert.equal(hit?.phonetic, exact.phonetic, term);
+      assert.ok(hit?.shortZh.includes(term), term);
+    }
+  }
+});
+
+test("点词和搜索只为明确的动词变形选择原形的动词义和读音", async () => {
+  for (const [form, word, ipa, meaning] of [
+    ["sown", "sow", "/səʊ/", "播种，散布"],
+    ["reused", "reuse", "/ˌriːˈjuːz/", "再利用，重复使用"],
+    ["overhauled", "overhaul", "/ˌəʊvəˈhɔːl/", "彻底检修，全面改革"],
+    ["alloyed", "alloy", "/əˈlɔɪ/", "将金属与其他元素熔合"],
+    ["merchandised", "merchandise", "/ˈmɜːtʃəndaɪz/", "推销，陈列促销"],
+    ["cupping", "cup", "/kʌp/", "用手捧住，围成杯状"],
+    ["rowed", "row", "/rəʊ/ 或 /raʊ/", "划船（读 /rəʊ/）；争吵（读 /raʊ/）"],
+  ]) {
+    const query = "“" + form.toUpperCase() + "!”";
+    const results = await searchDictionary(query, fsLoader);
+    for (const hit of [await lookupExactToken(query, fsLoader), results.find(h => h.id === "dict-" + word)]) {
+      assert.equal(hit?.matchedForm, form);
+      assert.equal(hit?.phonetic, ipa);
+      assert.equal(hit?.shortZh, meaning);
+      assert.ok(hit?.lemmaNote?.startsWith(form + " → " + word), form);
+    }
+  }
+  for (const query of ["sow", "sows"]) {
+    for (const hit of [await lookupExactToken(query, fsLoader), (await searchDictionary(query, fsLoader))[0]]) {
+      assert.equal(hit?.phonetic, "/səʊ/ 或 /saʊ/");
+      assert.match(hit?.shortZh ?? "", /播种.*母猪/);
+    }
+  }
+  assert.equal((await lookupExactToken("sowing", fsLoader))?.id, "dict-sowing");
+  const breathless = await searchDictionary("winded", fsLoader);
+  assert.equal(breathless[0].id, "dict-winded");
+  assert.match(breathless[0].shortZh, /气喘吁吁/);
+  assert.equal(breathless[0].phonetic, "/ˈwɪndɪd/");
+  assert.ok(!breathless.some(hit => hit.id === "dict-wind" && hit.matchedForm === "winded"));
+  assert.equal((await lookupExactToken("wound", fsLoader))?.id, "dict-wound");
+});
+
+test("前缀、未知词形标签和上游已变的读音不会被当作已审校的动词变形", async () => {
+  const data: EnShard = {
+    w: [["sow", "dict-sow", "/sau. sәu/", "播种，母猪", 254, 6893]],
+    x: [["sown", "sow", "dict-sow", "过去分词"]],
+  };
+  const loader = { ...fsLoader, loadEnShard: async () => data };
+  assert.match((await searchDictionary("sow", loader))[0].shortZh, /母猪/);
+  data.x[0][3] = "词形变化";
+  assert.match((await lookupExactToken("sown", loader))!.shortZh, /母猪/);
+  data.x[0][3] = "过去分词";
+  data.w[0][2] = "/new/";
+  assert.equal((await lookupExactToken("sown", loader))?.phonetic, "/new/");
+});
+
+test("索引中的短标记不会挤掉正常的前缀或加载无关字典分片", async () => {
+  for (const q of ["d", "dp", "i", "p", "pd", "r", "s", "t"]) {
+    const requested: string[] = [];
+    const loader = {
+      ...fsLoader,
+      async loadEnShard(letter: string) {
+        requested.push(letter);
+        return fsLoader.loadEnShard(letter);
+      },
+    };
+    const hits = await searchDictionary(q, loader);
+    assert.deepEqual(requested, [q[0]], q);
+    assert.equal(hits[0]?.word.toLowerCase(), q);
+    assert.ok(!hits.some(h => h.matchType === "lemma"), q);
+  }
+});
+
+test("同一拼写的复数和动词分开列出时，两个入口都保留歧义，且不修改分片", async () => {
+  const data: EnShard = {
+    w: [["sow", "dict-sow", "/sau. sәu/", "播种，母猪", 254, 6893]],
+    x: [["sows", "sow", "dict-sow", "复数"], ["sows", "sow", "dict-sow", "第三人称单数"]],
+  };
+  const loader = { ...fsLoader, loadEnShard: async () => data };
+  for (const rows of [data.x, data.x.slice().reverse()]) {
+    data.x = rows;
+    const copy = structuredClone(data);
+    for (const hit of [await lookupExactToken("sows", loader), (await searchDictionary("sows", loader))[0]]) {
+      assert.equal(hit?.phonetic, "/səʊ/ 或 /saʊ/");
+      assert.match(hit?.shortZh ?? "", /播种.*母猪/);
+      assert.match(hit?.lemmaNote ?? "", /复数/);
+      assert.match(hit?.lemmaNote ?? "", /第三人称单数/);
+    }
+    assert.deepEqual(data, copy);
+  }
+  data.w = [["rewind", "dict-rewind", "/ri:'waind/", "倒回", 2, 20177]];
+  data.x = [["rewound", "rewind", "dict-rewind", "词形变化"]];
+  const lemma = await lookupExactToken("rewind", loader);
+  for (const hit of [await lookupExactToken("rewound", loader), (await searchDictionary("rewound", loader))[0]]) {
+    assert.equal(hit?.shortZh, lemma?.shortZh);
+    assert.equal(hit?.lemmaNote, "rewound → rewind（词形变化）");
+  }
 });
 
 test("词典的精确词头和已有变形映射优先于补录", async () => {

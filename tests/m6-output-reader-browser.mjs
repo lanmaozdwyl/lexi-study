@@ -28,24 +28,21 @@ const errors = [];
 const failedRequests = [];
 
 function stubSpeechSynthesis() {
-  if (!("speechSynthesis" in window)) return;
-  try {
-    const spoken = [];
-    window.__lexiSpokenTexts = spoken;
-    const speak = (utterance) => {
-      if (utterance && typeof utterance.text === "string") spoken.push(utterance.text);
-      window.setTimeout(() => {
-        if (utterance && typeof utterance.onend === "function") utterance.onend(new Event("end"));
-      }, 25);
-    };
-    window.speechSynthesis.speak = speak;
-    window.speechSynthesis.cancel = () => {};
-    window.speechSynthesis.getVoices = () => [
-      { lang: "en-US", name: "Samantha", default: true, localService: true, voiceURI: "Samantha" },
-    ];
-  } catch {
-    // Ignore read-only environments
-  }
+  // Native utterances reject a mock voice before speak() can observe it.
+  const voice = { lang: "en-US", name: "Samantha", default: true, localService: true, voiceURI: "Samantha" };
+  window.__lexiSpokenTexts = [];
+  Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class {
+    constructor(text) { this.text = text; }
+  } });
+  Object.defineProperty(window, "speechSynthesis", { value: {
+    getVoices: () => [voice],
+    speak(utterance) {
+      window.__lexiSpokenTexts.push(utterance.text);
+      utterance.onstart?.();
+      window.setTimeout(() => utterance.onend?.(), 25);
+    },
+    cancel() {}, addEventListener() {}, removeEventListener() {},
+  } });
 }
 
 async function shot(page, name) {
@@ -204,7 +201,8 @@ try {
   await page.getByRole("tab", { name: "粘贴自定义文章" }).click();
   await page.getByLabel("文章标题（可选）").fill("M6 Reader Validation");
   await page.getByLabel("粘贴英文文章或阅读材料").fill(
-    "Modern cities must allocate resources wisely to build resilient infrastructure. When teams collaborate on a sustainable strategy, practical innovation thrives.",
+    "Modern cities must allocate resources wisely to build resilient infrastructure. When teams collaborate on a sustainable strategy, practical innovation thrives." +
+    (readOnlyPublic ? "" : " The farmer keeps two sows. We have sown the seeds. They alloyed copper with tin. She rewound the tape."),
   );
   await page.getByRole("button", { name: "解析并开始阅读" }).click();
   await page.getByRole("heading", { name: "M6 Reader Validation" }).waitFor();
@@ -212,6 +210,30 @@ try {
 
   // Generate custom wordbook from extracted reader words -> jumps to /study
   if (!readOnlyPublic) {
+    // Open the ambiguous plural first so the full lemma is already cached
+    // when selecting the unambiguous participle in the next sentence.
+    const inspect = async (token, word) => {
+      await page.getByRole("button", { name: token, exact: true }).first().click();
+      await inspector.getByRole("heading", { name: word, exact: true }).waitFor();
+      await inspector.getByText(token + " → " + word, { exact: false }).first().waitFor();
+    };
+    await inspect("sows", "sow");
+    await inspector.getByText(/母猪/).waitFor();
+    await inspect("sown", "sow");
+    const sow = await inspector.innerText();
+    assert.ok(sow.includes("/səʊ/") && sow.includes("播种") && !/母猪|saʊ|female pig/.test(sow), sow);
+    await inspector.getByRole("button", { name: "朗读单词" }).click();
+    await page.waitForFunction(() => window.__lexiSpokenTexts.at(-1) === "sew");
+    await inspector.getByRole("button", { name: "朗读所在句" }).click();
+    await page.waitForFunction(() => window.__lexiSpokenTexts.at(-1)?.includes("sown the seeds"));
+    await inspect("alloyed", "alloy");
+    await inspector.getByText("动词", { exact: true }).waitFor();
+    await inspector.getByText(/to combine a metal/).waitFor();
+    assert.doesNotMatch(await inspector.innerText(), /ˈælɔɪ/);
+    await inspect("rewound", "rewind");
+    await inspector.getByText(/to move a recording back/).waitFor();
+    await inspect("sows", "sow");
+    assert.match(await inspector.innerText(), /母猪/);
     await page.getByRole("button", { name: "将已选词生成专属词书并开练" }).click();
     await page.waitForURL("**/study");
     await page.getByText(/阅读 · M6 Reader/).first().waitFor();

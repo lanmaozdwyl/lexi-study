@@ -27,7 +27,7 @@ import {
 import { DEFAULT_STUDY_DECK_SETTINGS, filterAndOrderDeckWords } from "../lib/study-deck.ts";
 import type { WordItem } from "../lib/study-data.ts";
 
-export const companionDepth = 240;
+export const companionDepth = 255;
 
 function load<T>(file: string): T {
   return JSON.parse(readFileSync(new URL("../public/" + file, import.meta.url), "utf8"));
@@ -48,9 +48,20 @@ function checkChoices(card: WordItem) {
   }
 }
 
+function checkHiddenSpelling(label: string, text: string, word: string) {
+  // A complete four-letter answer can hide inside another word (skimmed,
+  // window). Shorter fragments like "in" are common in unrelated words.
+  if (/^[a-z]{4,}$/i.test(word)) {
+    assert.ok(!text.toLowerCase().includes(word.toLowerCase()), label + " 仍含完整拼写 " + word);
+  } else {
+    assert.ok(!maskWordInSentence(text, word).matched, label + " 仍含目标词 " + word);
+  }
+}
+
 function checkPracticeSentence(label: string, prompt: SentencePrompt) {
   const cloze = studyCue({ word: prompt.target, context: prompt.en }).cloze;
   assert.equal(cloze.match(/______/g)?.length, 1, label + " 填空数量应为一");
+  checkHiddenSpelling(label, cloze, prompt.target);
   assert.equal(cloze.replace("______", prompt.target).toLowerCase(), prompt.en.toLowerCase(), label + " 填回目标词后与原句不符");
   assert.equal(dictationDeck([prompt], 1).length, 1, label + " 不能逐句听写");
 }
@@ -155,7 +166,7 @@ export function auditContextSenses() {
   // A word can occur at different positions in several books. Its earliest
   // position determines which cumulative coverage totals include it.
   const firstPosition = new Map<string, number>();
-  const reviewedDepth = 1600;
+  const reviewedDepth = 1700;
   const sentencesByBook: SentencePrompt[][] = [];
   const opening = new Map<string, WordItem>();
   const doubleExamplePrompts = new Set<string>();
@@ -228,7 +239,8 @@ export function auditContextSenses() {
       }
     }
     const ordered = filterAndOrderDeckWords(cards, id, DEFAULT_STUDY_DECK_SETTINGS, membership).words;
-    assert.ok(ordered.length >= reviewedDepth, id);
+    // 中考已覆盖全册。短册按原始词数核对，避免默认筛选意外删词。
+    assert.ok(ordered.length >= Math.min(cards.length, reviewedDepth), id);
     const sentences: SentencePrompt[] = [];
     sentencesByBook.push(sentences);
     for (const [index, base] of ordered.slice(0, reviewedDepth).entries()) {
@@ -359,6 +371,7 @@ export function auditContextSenses() {
     const card = expected.get(promptKey);
     assert.ok(card && expected.delete(promptKey) && card.context === row.context, row.wordId);
     assert.ok(row.hint && !row.hint.includes(card.meaning), row.wordId);
+    checkHiddenSpelling(row.wordId + " 提示", row.hint, card.word);
     const raw = entry(row.wordId);
     const prior = [...raw.examples, ...learnerEntry(raw).examples];
     const seen = new Set([card.context]);
@@ -389,6 +402,7 @@ export function auditContextSenses() {
     firstThirteenHundredWords: countThrough(1300), firstFourteenHundredWords: countThrough(1400),
     firstFifteenHundredWords: countThrough(1500),
     firstSixteenHundredWords: countThrough(1600),
+    firstSeventeenHundredWords: countThrough(1700),
     firstThousandDictationSentences: dictationCountThrough(1000),
     firstElevenHundredDictationSentences: dictationCountThrough(1100),
     firstTwelveHundredDictationSentences: dictationCountThrough(1200),
@@ -396,6 +410,7 @@ export function auditContextSenses() {
     firstFourteenHundredDictationSentences: dictationCountThrough(1400),
     firstFifteenHundredDictationSentences: dictationCountThrough(1500),
     firstSixteenHundredDictationSentences: dictationCountThrough(1600),
+    firstSeventeenHundredDictationSentences: dictationCountThrough(1700),
     reviewedPhonetics: Object.keys(reviewedPhonetics).length,
     contrastExamples: contrasts.length, dictionaryOnlyWords: outside.size, practiceAlternatives,
     openingWords: openingWords.size, missingPhonetics: [...missingPhonetics].sort(),
