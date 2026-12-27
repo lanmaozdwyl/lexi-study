@@ -1,5 +1,12 @@
 # 词舟项目交接
 
+## 2026-12-26 · 设计 12 补充修复小舟长回答首行
+
+- **负责人和范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，基线 `fdabed8`。本次只更新小舟短屏样式、读页回归及两份交接文档。保留已有预览和 56 行未暂存内容。
+- **状态**　修复 Firefox 在可用高度 235 像素时裁切长回答首行的问题。新预览 `http://127.0.0.1:42980/app` 使用独立临时访客。原 42970 仍为前一版。可在 `/study/dict-internationalization?track=normal` 打开小舟问「词根」。
+- **实际验证**　增强后的读页测试在旧版复现，修复版通过 Next 三引擎及 Pages 的 Firefox 日夜回归。两端构建、`npm test` 529/529、类型、零警告 lint 和临时 API 通过。核对设计侧记录，文字首行可见性从 224/240 升到 240/240。详见[首行复验](docs/parallel/integration.md#design12-reply-235)。
+- **下一步**　[Android 验收](docs/parallel/integration.md#design12-android)仍为 0/7，设计窗口待设备空闲、解锁后再做，实测补丁时单列版本与第 06 项结果。本轮未操作设备、真实数据或其他工作树，未推送、部署或合入 `main`。
+
 ## 2026-12-26 · 设计 12 已接入，Android 真机待验
 
 - **负责人和工作树**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。本条所在提交即真机候选，基线 `f87a8ca`，设计交付 `9386e68`。本机临时预览为 `http://127.0.0.1:42970/app`，下方 42960 为上一版。

@@ -706,6 +706,6 @@ button[aria-expanded="true"] .avatar,
   .popover[data-anchored] { width: min(372px, calc(100vw - 24px)); }
 }
 
-/* Keep the first answer line readable when the visual viewport is tiny. */
+/* Leave room for the first text line when the shortcuts reappear at 235px. */
 .popover[data-tiny] .replyBadge { display: none; }
-.popover[data-tiny] .assistantBubble { padding-block-start: 0; }
+.popover[data-short] .assistantBubble { padding-block-start: 0; }

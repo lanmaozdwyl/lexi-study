@@ -116,12 +116,22 @@ async function reading(theme) {
     const first = text.getClientRects()[0];
     return first && el.contains(document.elementFromPoint(first.left + 3, first.top + first.height / 2));
   }), "latest answer is hidden");
-  for (const [w,h] of [[320,568],[740,270],[320,568],[320,265],[320,568]]) {
+  for (const [w,h] of [[320,568],[740,270],[320,568],[320,265],[320,234],[320,235],[390,235],[390,300],[320,568]]) {
     await size(w,h);
     await visible(button("回看本题原句"));
     const offset = await log.evaluate(el =>
       el.lastElementChild.getBoundingClientRect().top - el.getBoundingClientRect().top);
     assert.ok(Math.abs(offset - 8) <= 2, "answer shifted at " + w + "x" + h + " to " + offset);
+    // Checking the bubble alone misses clipping below the dictionary badge.
+    const line = await answer.evaluate(el => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      const first = text.getClientRects()[0];
+      const box = el.closest('[role="log"]').getBoundingClientRect();
+      return { top: first.top - box.top, bottom: first.bottom - box.top, height: box.height };
+    });
+    assert.ok(line.top >= 0 && line.bottom <= line.height,
+      "first answer line clipped at " + w + "x" + h + " " + JSON.stringify(line));
   }
   assert.equal(await draft.inputValue(), "先记下这个问题");
   assert.equal(await log.getByText("词典速答", { exact: true }).count(), 1);
