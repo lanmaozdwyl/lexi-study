@@ -16,6 +16,16 @@ Mac 集成窗口在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study
 - **并发与保护**　单浏览器批次遵守 `--workers=1` / 单实例队列策略，未关闭其他窗口或用户预览。两份协作文档的原有未提交内容继续保留，当前新增交接仅通过范围脚本维护。设计侧本轮设备列表为空，`162bcff` 的实体设备记录为 physical `0/7`，因此本轮没有宣称 Android 真机通过。专业真人审校、真实模型质量、真实设备 HTTPS/PWA、线上发布仍待单列验收。
 - **下一步**　整合者先读 `AGENTS.md`、`HANDOFF.md` 与本条，核对当前分支和未提交 diff，再决定是否授权合入 `main`。合入前复查内容差异、文档冲突、真实设备清单和真人审校边界。本轮只完成本地集成和验证，没有提交到 `main`、推送或部署。
 
+<a id="m21-seventeenth-candidate"></a>
+#### 2026-12-27 · 第十七轮候选收口与深潜语料复审
+
+候选头为 `0dbd16b`，本轮只在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study` 的 `codex/integration-v0.18` 上复审和收口。`codex/deep-study-corpus` 的 `dbb8890` 与候选并非同一历史线，整条分支相对候选有 123 个文件差异，其中包含删除日夜界面、集成交接文档和大量已有测试的变更，不能直接合并。
+
+- **最小接入**　逐文件审阅 `dbb8890` 后确认它只有 `content/ai-course-lessons.json` 和 `tests/ai-course-corpus.test.ts` 两个独立改动，且与候选内容相容。因此只 cherry-pick 该提交，候选新头为 `70a4d49`，无冲突。`tell` 的英译中例句改为 `Can you tell natural silk from man-made fibres by touch alone?`，测试移除旧的 `dict-tell` 查重豁免，改为强制 206 条翻译句全部互异且不重复 `polysemy.json`。
+- **候选复验**　重跑 `npm test` **538/538**、`audit-context-senses.mts --pending`、第十七轮深审计（`ALL ROUND 17 DEEP AUDITS PASSED!`）、Next **55 页**构建（`BUILD_ID=SqTVjfPz72Hsc2D9wdfJF`）、类型检查、零警告 lint、Pages **45 页**预览、API、AI 本地注入响应和 Pages Worker + PostgreSQL。Chrome `m21-consolidation-browser.mjs` 通过，覆盖 `tell` 深潜课程、三关流程、BYOK 模拟评分、日夜布局、归档和错题入口。
+- **隔离与边界**　候选复验使用 `/tmp/lexi-m21-r17-final.B8Iqh1`，浏览器临时服务端口 `43020` 已释放，服务端检查使用独立临时库和临时端口。设计侧设备清单仍为空，实体设备记录为 physical `0/7`，真实 Android/iOS HTTPS、PWA 安装、真实语音听感、专业真人审校和真实模型质量仍待单列验收。没有修改 `main`，没有 push 或 deploy。
+- **交接状态**　候选已停止写入。整合者后续只需复查 `git diff`、冲突和未提交文档，再按授权决定是否进入 `main` 合入流程。本轮不再扩词书或新开设计方向。
+
 <a id="design12-android-layout"></a>
 ### 2026-12-27 · 安卓横屏问答与成句复验
 

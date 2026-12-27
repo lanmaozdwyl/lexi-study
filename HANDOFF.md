@@ -1,5 +1,14 @@
 # 词舟项目交接
 
+## 第十七轮候选收口 · 2026-12-27
+
+- **负责人**：Mac 集成窗口；候选收口已完成，当前停止写入。
+- **分支 / worktree**：`codex/integration-v0.18`；`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`；候选头 `70a4d49`，上一候选头 `0dbd16b`。不切换分支、不 pull。
+- **文件范围**：仅接入 `dbb8890` 的 `content/ai-course-lessons.json` 与 `tests/ai-course-corpus.test.ts` 两处改动，并更新本交接和 [第十七轮候选收口记录](docs/parallel/integration.md#m21-seventeenth-candidate)。没有合并整个 `codex/deep-study-corpus`，没有改 `main`。
+- **状态与依赖**：`dbb8890` 与候选历史分叉较大，整条分支会删除日夜界面、交接文档和大量已有测试，因此采用无冲突的最小 cherry-pick。`tell` 新例句已接入，深潜语料查重豁免已移除。
+- **实际验证**：`npm test` 538/538、语境审计、第十七轮深审计、Next 55 页构建（`BUILD_ID=SqTVjfPz72Hsc2D9wdfJF`）、Pages 45 页、类型检查、零警告 lint、API、AI 本地注入响应、Worker + PostgreSQL 和 Chrome 深潜研习回归均通过。真实模型没有调用。候选隔离目录为 `/tmp/lexi-m21-r17-final.B8Iqh1`，浏览器端口 43020 已释放。
+- **未验证项与下一步**：实体设备 physical `0/7`，真实 Android/iOS HTTPS、PWA 安装、真实语音听感、专业真人审校和真实模型质量仍未验证。后续整合者先核对候选 diff、冲突和未提交 `AGENTS.md` / `HANDOFF.md`，再按用户授权决定是否合入 `main`。不要 push 或 deploy。
+
 ## 第十七轮词书与小舟本地交接 · 2026-12-27
 
 - **负责人**：Mac 集成窗口（当前协作由主智能体维护）；整合者接手前先读本条、`AGENTS.md`、本文件和 `docs/parallel/integration.md#m21-seventeenth`。
