@@ -24,7 +24,7 @@ Mac 集成窗口在 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study
 - **最小接入**　逐文件审阅 `dbb8890` 后确认它只有 `content/ai-course-lessons.json` 和 `tests/ai-course-corpus.test.ts` 两个独立改动，且与候选内容相容。因此只 cherry-pick 该提交，候选新头为 `70a4d49`，无冲突。`tell` 的英译中例句改为 `Can you tell natural silk from man-made fibres by touch alone?`，测试移除旧的 `dict-tell` 查重豁免，改为强制 206 条翻译句全部互异且不重复 `polysemy.json`。
 - **候选复验**　重跑 `npm test` **538/538**、`audit-context-senses.mts --pending`、第十七轮深审计（`ALL ROUND 17 DEEP AUDITS PASSED!`）、Next **55 页**构建（`BUILD_ID=SqTVjfPz72Hsc2D9wdfJF`）、类型检查、零警告 lint、Pages **45 页**预览、API、AI 本地注入响应和 Pages Worker + PostgreSQL。Chrome `m21-consolidation-browser.mjs` 通过，覆盖 `tell` 深潜课程、三关流程、BYOK 模拟评分、日夜布局、归档和错题入口。
 - **隔离与边界**　候选复验使用 `/tmp/lexi-m21-r17-final.B8Iqh1`，浏览器临时服务端口 `43020` 已释放，服务端检查使用独立临时库和临时端口。设计侧设备清单仍为空，实体设备记录为 physical `0/7`，真实 Android/iOS HTTPS、PWA 安装、真实语音听感、专业真人审校和真实模型质量仍待单列验收。没有修改 `main`，没有 push 或 deploy。
-- **交接状态**　候选已停止写入。整合者后续只需复查 `git diff`、冲突和未提交文档，再按授权决定是否进入 `main` 合入流程。本轮不再扩词书或新开设计方向。
+- **交接状态**　候选已停止写入。手机验收执行表已补在 [候选 `f29359a` 手机验收表](../mobile-acceptance.md#candidate-f29359a-mobile)，覆盖登录、日夜、小舟、查词/词形、报告、离线恢复、语音、PWA、真实模型和系统回收。整合者后续只需复查 `git diff`、冲突和未提交文档，再按授权决定是否进入 `main` 合入流程。本轮不再扩词书或新开设计方向。
 
 <a id="design12-android-layout"></a>
 ### 2026-12-27 · 安卓横屏问答与成句复验
