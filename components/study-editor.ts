@@ -31,7 +31,9 @@ export function keepFolioEditorVisible(room: HTMLElement | null) {
     clear();
     const field = event.target;
     if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field.closest("dialog")) return;
-    stop = followEditor(room, field.form ?? field, field);
+    // Word slots have no form. Include corrections and the final action row
+    // when they fit above the keyboard. Free writing still uses its own form.
+    stop = followEditor(room, field.form ?? field.closest<HTMLElement>("[data-folio-compose]") ?? field, field);
   };
   const keepTapTarget = (event: MouseEvent) => {
     // Blurring an editor removes the keyboard inset. On a panned phone the
@@ -111,14 +113,15 @@ function followEditor(room: HTMLElement, group: HTMLElement, field: Element) {
 
     const { top, bottom } = readingWindow(lastTop, edge, room.querySelector(".question-footer"));
 
-    const fieldTop = field.getBoundingClientRect().top;
+    const { top: fieldTop, bottom: fieldBottom } = field.getBoundingClientRect();
     const hintId = field.getAttribute("aria-describedby");
     const hint = hintId && document.getElementById(hintId);
     let start = hint ? Math.min(fieldTop, hint.getBoundingClientRect().top) : fieldTop;
     let end = group.getBoundingClientRect().bottom;
     if (end - start > bottom - top) {
       // In a very short window prefer the input and its submit button.
-      end = (group.querySelector("button") ?? field).getBoundingClientRect().bottom;
+      // A toolbar can precede the active slot. Never scroll to it instead.
+      end = Math.max(fieldBottom, group.querySelector("button")?.getBoundingClientRect().bottom ?? fieldBottom);
     }
     if (end - start > bottom - top) start = fieldTop;
     if (field.hasAttribute("data-folio-lookup")) {

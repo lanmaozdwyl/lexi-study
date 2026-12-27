@@ -1292,7 +1292,7 @@ export function AiCourseRoom({
 
             {/* 阶段三 · 成句：暖纸手稿横线词格台 */}
             {stageIdx === 2 && (
-              <section className={styles.composeStage} aria-label="阶段三：横线成句">
+              <section className={styles.composeStage} aria-label="阶段三：横线成句" data-folio-compose="">
                 <div className={styles.composeHeader}>
                   <h2 className={styles.zhPromptText}>
                     {freeMode ? `用 ${lesson.word} 写一句英文` : lesson.stages[2].zhPrompt}

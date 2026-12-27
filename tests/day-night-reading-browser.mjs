@@ -38,6 +38,21 @@ async function reading(theme) {
   async function shot(name) {
     if (shots) await page.screenshot({ path: join(shots, name + "-" + theme + ".png"), animations: "disabled" });
   }
+  async function keyboard(height = null, offsetTop = 0) {
+    await page.evaluate(({ height, offsetTop }) => {
+      if (height === null) {
+        delete visualViewport.height;
+        delete visualViewport.offsetTop;
+      } else {
+        Object.defineProperties(visualViewport, {
+          height: { configurable: true, value: height }, offsetTop: { configurable: true, value: offsetTop },
+        });
+      }
+      visualViewport.dispatchEvent(new Event("resize"));
+      visualViewport.dispatchEvent(new Event("scroll"));
+    }, { height, offsetTop });
+    await frame();
+  }
   async function visible(locator, control = true) {
     await locator.waitFor();
     await frame();
@@ -45,8 +60,10 @@ async function reading(theme) {
       const r = el.getBoundingClientRect();
       const nav = document.querySelector(".mobile-nav")?.getBoundingClientRect();
       const header = document.querySelector(".topbar");
-      const top = header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
-      const edge = nav?.height && !el.closest("dialog") ? nav.top : innerHeight;
+      const inDialog = el.closest("dialog");
+      const sticky = !inDialog && header && getComputedStyle(header).position === "sticky";
+      const top = Math.max(visualViewport.offsetTop, sticky ? header.getBoundingClientRect().bottom : 0);
+      const edge = Math.min(visualViewport.offsetTop + visualViewport.height, nav?.height && !inDialog ? nav.top : innerHeight);
       return {
         viewport: [innerWidth, innerHeight], top, edge, box: r.toJSON(),
         theme: document.documentElement.dataset.theme,
@@ -136,8 +153,41 @@ async function reading(theme) {
   assert.equal(await draft.inputValue(), "先记下这个问题");
   assert.equal(await log.getByText("词典速答", { exact: true }).count(), 1);
   await shot("reply-320");
+  // ZTE 8012N with Sogou in Chrome: 773 × 271 layout, 53.5 CSS pixels
+  // visible. Check the actual first line and hit targets before tapping.
+  await size(773,271);
+  await draft.focus();
+  for (const [usable, inset] of [[53.5,0],[53.5,96],[167,0],[168,0]]) {
+    await keyboard(usable, inset);
+    for (const el of [draft, button("发送提问"), button("关闭问答弹窗"), button("回看本题原句")]) {
+      await visible(el);
+    }
+    assert.ok(await answer.evaluate(el => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      const line = text.getClientRects()[0];
+      const box = el.closest('[role="log"]').getBoundingClientRect();
+      return line && line.top >= box.top && line.bottom <= box.bottom &&
+        el.contains(document.elementFromPoint(line.left + 2, line.top + line.height / 2));
+    }), "first line hidden above keyboard at " + usable);
+    assert.equal(await draft.inputValue(), "先记下这个问题");
+  }
+  await keyboard(53.5);
+  await shot("reply-keyboard-53");
+  await button("回看本题原句").tap();
+  await visible(button("回到最新回答"));
+  assert.equal(await log.evaluate(el => el.scrollTop), 0);
+  await button("回到最新回答").tap();
+  await visible(button("回看本题原句"));
+  assert.equal(await draft.inputValue(), "先记下这个问题");
+  await size(320,568);
+  await visible(draft);
+  await visible(button("关闭问答弹窗"));
+  assert.ok(await log.evaluate(el => el.clientHeight >= 36), "narrow keyboard squeezed the transcript");
+  assert.ok(await log.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "horizontal scroll in transcript");
   await button("关闭问答弹窗").tap();
   await chat.waitFor({ state: "hidden" });
+  await keyboard();
 
   const room = page.locator("[data-ai-course-room]");
   const journal = button("打开深潜研习航行手札");
@@ -203,13 +253,7 @@ async function reading(theme) {
     if (w === 390) {
       // The keyboard pans the visual viewport without resizing the layout.
       // Losing the inset on mousedown used to move the button before mouseup.
-      await page.evaluate(() => {
-        Object.defineProperties(visualViewport, {
-          height: { configurable: true, value: 360 }, offsetTop: { configurable: true, value: 64 },
-        });
-        visualViewport.dispatchEvent(new Event("resize"));
-      });
-      await frame();
+      await keyboard(360, 64);
       const lookup = room.getByRole("textbox", { name: "查词或翻译" });
       await lookup.fill("pa");
       await room.getByRole("region", { name: "快捷查词结果" }).getByRole("button").first().waitFor();
@@ -220,11 +264,7 @@ async function reading(theme) {
     }
     await button("提交中文译文").tap();
     if (w === 390) {
-      await page.evaluate(() => {
-        delete visualViewport.height;
-        delete visualViewport.offsetTop;
-        visualViewport.dispatchEvent(new Event("resize"));
-      });
+      await keyboard();
     }
     await visible(button("继续对答"));
     await shot("pass-" + w);
@@ -276,6 +316,12 @@ async function reading(theme) {
         assert.ok(await tag.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       }
       await shot("correction-" + w);
+      // The error message grows a line. Keep the first incorrect slot
+      // and the entire check button above the keyboard, without a driver scroll.
+      await keyboard(366);
+      await visible(slots.nth(2));
+      await visible(button("核对成句"));
+      await keyboard();
       await slots.nth(2).fill("patching");
       await slots.nth(3).fill("a");
       assert.equal(await group.locator('[aria-invalid="true"]').count(), 0);

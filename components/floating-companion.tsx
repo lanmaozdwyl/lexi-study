@@ -118,6 +118,10 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
       setShort(height < 300);
       panel.toggleAttribute("data-short", height < 300);
       panel.toggleAttribute("data-tiny", height < 235);
+      // With a landscape keyboard, the layout viewport can still be tall.
+      // Only wrap the transcript above the controls if a full line will fit.
+      if (height < 168) panel.dataset.strip = height < 80 ? "single" : "wrap";
+      else delete panel.dataset.strip;
       const trigger = triggerRef.current?.getBoundingClientRect();
       const anchored = !!trigger && layout !== "mobile" && window.innerWidth > 820 && height > 560;
       if (placed && (wasCompact !== (height <= 560) || panel.hasAttribute("data-anchored") !== anchored)) {
@@ -359,7 +363,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
                   {context.wordHidden ? <b>本题单词</b> : (
                     <>
                       <span className={styles.srOnly}>当前词汇</span>
-                      <strong lang="en">{context.word}</strong>
+                      <strong lang="en" data-long={context.word.length >= 18 || undefined}>{context.word}</strong>
                     </>
                   )}
                   {context.meaning && <span className={styles.gloss}> · {context.meaning}</span>}
