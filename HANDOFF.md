@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## 第十七轮 Android 真机复验 · 2026-12-27
+
+- **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。候选 `dc06532`。仅更新本交接、[集成记录](docs/parallel/integration.md#m21-android-dc06532)和[手机验收表](docs/mobile-acceptance.md#candidate-f29359a-mobile)，保留原有未提交内容。
+- **状态与实际验证**　中兴 ZTE 8012N 已连接但锁屏。Android 访客 7 项及授权 HTTPS 10 项均未执行，均为 0 通过、0 失败。隔离构建 55 页，14 个入口及 46 个静态资源通过本机核对。临时服务和本次设备会话已释放。
+- **下一步**　机主解锁并留出手机后，核对候选差异，用新访客先测横屏问答、成句纠错和末格按钮，再补首页与原机输入法。仅使用临时账号，在获授权的 HTTPS 环境另验登录、离线恢复及安装，真实模型仍需专门授权。
+
 ## 第十七轮候选收口 · 2026-12-27
 
 - **负责人**：Mac 集成窗口；候选收口已完成，当前停止写入。
