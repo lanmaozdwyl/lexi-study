@@ -17,6 +17,18 @@ Mac 集成窗口在 `codex/integration-v0.18`（`/Users/lanmao/.codex/worktrees/
 
 离线服务已停，64443 端口已释放。本机日志和截图保存在 `data/m21-forms-offline-20261228-054323/`（Git 忽略）。下一步核对 `rewound` 等词形及课堂查词的朗读目标。设备由协调方处理，未验证实体安装、真实断网或人声听感。
 
+<a id="m21-form-playback"></a>
+#### 词头、词形与朗读 · 接续 `45e46a2`
+
+Mac 集成窗口沿用上述分支及目录。全局搜索和详情已正确列出 `rewound → rewind（过去式 / 过去分词）`。显示的 `/ˌriːˈwaɪnd/` 属于词头。精读页点单词发送 `rewind`，朗读原句保留 `She rewound the tape.`。没有为词形另造读音。
+
+- `tore` 的新增用例在修复前实际返回两个音标。搜索和点词现复用小舟审校的“撕裂”义与词头读音 `/teə(r)/`。保留小舟的例句筛选，`tear`、`tears` 仍有多义，`torn`、`tearing` 仍走各自词条。
+- 深潜研习显示词形说明，朗读时传递词条标识和音标。模拟 Daniel 时，`sown`、`LED`、`Reading` 的本地朗读文本分别为 `sew`、`L E D`、`Redding`，与全局查词一致。页面仍显示原词头，未改变例句、拼写答案和在线请求规则。
+- 独立生产构建 `OwtqwcRY1c4qaSZairUk2`。查词与伴学单测 33/33，`npm test` 539/539，`npm run build` 55 页，`tsc --noEmit --incremental false`、`npm run lint -- --max-warnings=0`、`npm run test:api` 均通过。Chrome 159 的 `m21-pronunciation`、`m6-output-reader`、`m13-guides`、`day-night-reading`、`m21-consolidation` 均通过。课堂会记住学习模式，测试离开课堂前通过“普通模式”切回，保留原有练习断言。
+- 320 像素课堂和桌面搜索各核对 12 组。另用临时触屏浏览器上下文核对 390 × 844 夜间 18 组及 844 × 390 横屏 `rewound`，详见上述证据目录中的 `log/forms-mobile-proof.log` 和 `forms/`。51852、52890 端口已释放。未使用手机、真实语音或付费模型。
+
+下一步单独修正离线空页与安装提示中的旧入口，验证从原 v6 升级后数据保留。
+
 <a id="m21-android-dc06532"></a>
 ### 2026-12-27 · 第十七轮 Android 真机复验准备
 

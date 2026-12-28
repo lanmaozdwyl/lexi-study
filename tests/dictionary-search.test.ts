@@ -90,6 +90,10 @@ test("中文反查能找回练过的常用义，保留词头、读音与其他�
 
 test("点词和搜索只为明确的动词变形选择原形的动词义和读音", async () => {
   for (const [form, word, ipa, meaning] of [
+    ["rewound", "rewind", "/ˌriːˈwaɪnd/", "倒带，倒回（录音或录像）"],
+    ["tore", "tear", "/teə(r)/", "撕裂，撕破，扯开"],
+    ["learnt", "learn", "/lɜːn/", "学习，学会，得知"],
+    ["shone", "shine", "/ʃaɪn/", "发光，照耀，表现出色"],
     ["sown", "sow", "/səʊ/", "播种，散布"],
     ["reused", "reuse", "/ˌriːˈjuːz/", "再利用，重复使用"],
     ["overhauled", "overhaul", "/ˌəʊvəˈhɔːl/", "彻底检修，全面改革"],
@@ -101,9 +105,11 @@ test("点词和搜索只为明确的动词变形选择原形的动词义和读�
     const query = "“" + form.toUpperCase() + "!”";
     const results = await searchDictionary(query, fsLoader);
     for (const hit of [await lookupExactToken(query, fsLoader), results.find(h => h.id === "dict-" + word)]) {
+      assert.equal(hit?.word, word);
       assert.equal(hit?.matchedForm, form);
       assert.equal(hit?.phonetic, ipa);
       assert.equal(hit?.shortZh, meaning);
+      assert.ok(hit?.verbDefinition, form);
       assert.ok(hit?.lemmaNote?.startsWith(form + " → " + word), form);
     }
   }
@@ -120,6 +126,26 @@ test("点词和搜索只为明确的动词变形选择原形的动词义和读�
   assert.equal(breathless[0].phonetic, "/ˈwɪndɪd/");
   assert.ok(!breathless.some(hit => hit.id === "dict-wind" && hit.matchedForm === "winded"));
   assert.equal((await lookupExactToken("wound", fsLoader))?.id, "dict-wound");
+});
+
+test("查询不规则词形后，原词、多义词形和独立词头保留自己的释义与读音", async () => {
+  for (const [query, word, ipa, meaning] of [
+    ["rewind", "rewind", "/ˌriːˈwaɪnd/", "快退"],
+    ["tear", "tear", "/teə(r)/ 或 /tɪə(r)/", "眼泪"],
+    ["tears", "tear", "/teə(r)/ 或 /tɪə(r)/", "眼泪"],
+    ["torn", "torn", "/tɔːn/", "左右为难"],
+    ["tearing", "tearing", "/ˈteərɪŋ/ 或 /ˈtɪərɪŋ/", "流泪"],
+    ["learned", "learned", "/lɜːnd/ 或 /ˈlɜːnɪd/", "博学"],
+    ["wound", "wound", "/wuːnd/ 或 /waʊnd/", "伤口"],
+  ]) {
+    for (const hit of [await lookupExactToken(query, fsLoader), (await searchDictionary(query, fsLoader))[0]]) {
+      assert.equal(hit?.word, word);
+      assert.equal(hit?.phonetic, ipa);
+      assert.ok(hit?.shortZh.includes(meaning), query);
+      assert.equal(hit?.verbDefinition, undefined);
+      assert.equal(hit?.matchedForm, query === word ? undefined : query);
+    }
+  }
 });
 
 test("前缀、未知词形标签和上游已变的读音不会被当作已审校的动词变形", async () => {

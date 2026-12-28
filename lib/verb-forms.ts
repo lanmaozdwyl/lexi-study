@@ -6,6 +6,13 @@ import { learnerGuide } from "./learner-gloss.ts";
 // "founds", need different examples from the ones for the headword.
 const byForm = new Map(supplements.map(item => [item.form, item]));
 const byVerb = new Map(verbSenses.map(sense => [sense.id, sense]));
+// The companion also uses a hand-picked set of examples for this reading.
+const tearVerb = {
+  meaning: "撕裂，撕破，扯开",
+  definition: "to pull something apart or rip it",
+  phonetic: "/teə(r)/",
+  phrases: ["tear up", "tear down", "tear apart"],
+};
 const byId = new Map<string, [string, string][]>();
 for (const { word, labels, form } of supplements) {
   const id = "dict-" + word;
@@ -29,7 +36,9 @@ export function reviewedVerbSense({ id, word, phonetic }: { id: string; word: st
   // Search receives the source IPA. The companion receives a normalized
   // entry. A third reading signals a dictionary update that needs review.
   if (guide?.word === word && "lookupPhonetic" in guide &&
-      (phonetic === guide.phonetic || phonetic === guide.lookupPhonetic)) return byVerb.get(id);
+      (phonetic === guide.phonetic || phonetic === guide.lookupPhonetic)) {
+    return id === "dict-tear" ? tearVerb : byVerb.get(id);
+  }
 }
 
 // The source mixes inflections of the lemma with those of a separate

@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## 词形查词与朗读 · 2026-12-28
+
+- **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，接续 `45e46a2`。修改动词义选择、课堂快捷查词与朗读传参，补充查词、发音、阅读测试及[集成记录](docs/parallel/integration.md#m21-form-playback)。
+- **状态与验证**　`rewound` 归到 `rewind`，单词读词头，句子保留过去式。修正 `tore` 混入“眼泪”义及课堂丢失词形提示和朗读信息。隔离运行 `npm test` 539/539、Next 构建 55 页、类型、零警告 lint、API 和五份 Chrome 专项均通过。录得的是模拟语音接口接收的文本。
+- **下一步**　单独改正离线空页和安装提示的旧路径。已提取本次修改前的 v6 离线资源，供升级验证。真机、实际听感和真实模型均未测。
+
 ## 离线学习与升级恢复 · 2026-12-28
 
 - **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，基线 `6c53042`。更新 README、四份离线浏览器脚本与[集成记录](docs/parallel/integration.md#m21-forms-offline)。原有两份文档的本地增量单独保留。

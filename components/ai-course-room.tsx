@@ -58,6 +58,7 @@ import {
   type ProductionGradeResult,
 } from "@/lib/study-ai-lesson";
 import type { WordItem } from "@/lib/study-data";
+import type { WordReading } from "@/lib/word-audio";
 import { keepFolioEditorVisible, revealFolioBlock } from "./study-editor";
 import { useMotionDialog } from "./use-motion-dialog";
 import { StudyCompanionAnchor } from "./companion-slot";
@@ -143,7 +144,7 @@ export function AiCourseRoom({
   words: readonly WordItem[];
   backHref: string;
   backLabel?: string;
-  onSpeakText: (text: string) => void;
+  onSpeakText: (text: string, reading?: WordReading) => void;
 }) {
   const courseState = useAiCourseState();
   const summary = useMemo(() => summarizeAiCourse(courseState), [courseState]);
@@ -933,11 +934,12 @@ export function AiCourseRoom({
                       data-lookup-hit=""
                       title={`朗读 ${hit.word}`}
                       className={styles.lookupRow}
-                      onClick={() => onSpeakText(hit.word)}
+                      onClick={() => onSpeakText(hit.word, hit)}
                     >
                       <span>
                         <span className={styles.lookupWord} lang="en">{hit.word}</span>
                         {hit.phonetic && <span className={styles.lookupPhonetic} lang="en">{hit.phonetic}</span>}
+                        {hit.lemmaNote && <span className={styles.lookupZh}>{hit.lemmaNote}</span>}
                         <span className={styles.lookupZh}>{hit.shortZh}</span>
                       </span>
                       <Volume2 size={14} aria-hidden />

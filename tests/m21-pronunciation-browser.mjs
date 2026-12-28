@@ -88,7 +88,57 @@ try {
     await listen(play, first);
   }
 
+  // A lookup reads the displayed headword. The inflected spelling is a
+  // separate label and must not override a direct or ambiguous headword.
   const search = page.getByRole("searchbox", { name: "搜索词汇" });
+  const desktop = page.viewportSize();
+  for (const course of [true, false]) {
+    await page.setViewportSize(course ? { width: 320, height: 640 } : desktop);
+    await page.goto(course ? "/study/dict-patch?track=ai" : "/words/dict-rewind");
+    if (!course) {
+      await heading("rewind");
+      for (const form of ["过去式：rewound", "过去分词：rewound"]) {
+        await page.getByText(form, { exact: true }).waitFor();
+      }
+      await listen(() => button("朗读单词").click(), "rewind");
+    }
+    const input = course ? page.getByRole("textbox", { name: "查词或翻译" }) : search;
+    const row = course
+      ? page.getByRole("region", { name: "快捷查词结果" }).getByRole("button").first()
+      : page.getByRole("option").first();
+    for (const [query, word, ipa, meaning, spoken, label] of [
+      ["rewound", "rewind", "/ˌriːˈwaɪnd/", "倒带，倒回", "rewind", "过去式 / 过去分词"],
+      ["rewind", "rewind", "/ˌriːˈwaɪnd/", "快退", "rewind"],
+      ["tore", "tear", "/teə(r)/", "撕裂", "tare", "过去式"],
+      ["tears", "tear", "/teə(r)/ 或 /tɪə(r)/", "眼泪", "tear", "复数 / 第三人称单数"],
+      ["sown", "sow", "/səʊ/", "播种", "sew", "过去分词"],
+      ["sows", "sow", "/səʊ/ 或 /saʊ/", "母猪", "sow", "复数 / 第三人称单数"],
+      ["wound", "wound", "/wuːnd/ 或 /waʊnd/", "伤口", "wound"],
+      ["learnt", "learn", "/lɜːn/", "学习", "learn", "过去式 / 过去分词"],
+      ["learned", "learned", "/lɜːnd/ 或 /ˈlɜːnɪd/", "博学", "learned"],
+      ["rowed", "row", "/rəʊ/ 或 /raʊ/", "争吵", "row", "过去式 / 过去分词"],
+      ["LED", "LED", "/ˌeliːˈdiː/", "发光二极管", "L E D"],
+      ["Reading", "Reading", "/ˈredɪŋ/", "雷丁", "Redding"],
+    ]) {
+      await input.fill(query);
+      await row.waitFor();
+      const text = await row.innerText();
+      assert.ok(text.includes(ipa) && text.includes(meaning), query + " · " + text);
+      if (label) assert.ok(text.includes(`${query} → ${word}（${label}）`), text);
+      else assert.doesNotMatch(text, /→/);
+      if (query === "tore") assert.doesNotMatch(text, /眼泪|tɪə/);
+      const play = course ? row : row.getByRole("button", { name: "朗读 " + word, exact: true });
+      assert.equal(await play.getAttribute("title"), "朗读 " + word);
+      await listen(() => play.click(), spoken);
+    }
+    console.log("PASS", course ? "320px course" : "global search", "headwords, form labels, IPA and playback text");
+    // The course persists the selected track across navigations.
+    if (course) {
+      await input.press("Escape");
+      await button("普通模式").click();
+      await page.locator(".question-card:visible").waitFor();
+    }
+  }
   await search.fill("LED");
   const led = page.getByRole("option").filter({ hasText: "发光二极管" }).first();
   await led.waitFor();

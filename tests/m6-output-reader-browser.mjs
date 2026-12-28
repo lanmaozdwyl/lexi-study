@@ -202,7 +202,7 @@ try {
   await page.getByLabel("文章标题（可选）").fill("M6 Reader Validation");
   await page.getByLabel("粘贴英文文章或阅读材料").fill(
     "Modern cities must allocate resources wisely to build resilient infrastructure. When teams collaborate on a sustainable strategy, practical innovation thrives." +
-    (readOnlyPublic ? "" : " The farmer keeps two sows. We have sown the seeds. They alloyed copper with tin. She rewound the tape."),
+    (readOnlyPublic ? "" : " The farmer keeps two sows. We have sown the seeds. They alloyed copper with tin. She rewound the tape. He tore the paper."),
   );
   await page.getByRole("button", { name: "解析并开始阅读" }).click();
   await page.getByRole("heading", { name: "M6 Reader Validation" }).waitFor();
@@ -232,6 +232,18 @@ try {
     assert.doesNotMatch(await inspector.innerText(), /ˈælɔɪ/);
     await inspect("rewound", "rewind");
     await inspector.getByText(/to move a recording back/).waitFor();
+    assert.match(await inspector.innerText(), /ˌriːˈwaɪnd/);
+    await inspector.getByRole("button", { name: "朗读单词" }).click();
+    await page.waitForFunction(() => window.__lexiSpokenTexts.at(-1) === "rewind");
+    await inspector.getByRole("button", { name: "朗读所在句" }).click();
+    await page.waitForFunction(() => window.__lexiSpokenTexts.at(-1)?.includes("She rewound the tape"));
+    await inspect("tore", "tear");
+    await inspector.getByText(/to pull something apart/).waitFor();
+    assert.doesNotMatch(await inspector.innerText(), /眼泪|tɪə/);
+    await inspector.getByRole("button", { name: "朗读单词" }).click();
+    await page.waitForFunction(() => window.__lexiSpokenTexts.at(-1) === "tare");
+    await inspector.getByRole("button", { name: "朗读所在句" }).click();
+    await page.waitForFunction(() => window.__lexiSpokenTexts.at(-1)?.includes("He tore the paper"));
     await inspect("sows", "sow");
     assert.match(await inspector.innerText(), /母猪/);
     await page.getByRole("button", { name: "将已选词生成专属词书并开练" }).click();

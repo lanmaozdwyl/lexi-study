@@ -50,22 +50,15 @@ function formSense(entry: DictEntry, token: string): Sense | undefined {
   if (!verb) return;
   const specific = reviewedVerbForm(form);
   if (specific && entry.id === "dict-" + specific.word) return specific;
-  if (entry.id === "dict-tear") {
-    return {
-      meaning: "撕裂，撕破，扯开",
-      definition: "to pull something apart or rip it",
-      phonetic: "/teə(r)/",
-      phrases: ["tear up", "tear down", "tear apart"],
-      example: text => /\b(?:tore|torn|tear (?:down|up|apart)|doesn't tear)\b/i.test(text),
-    };
-  }
   // A lemma can have two readings even as a verb (row a boat / row over
   // money). Use the reviewed verb entry, never the first dictionary IPA.
   const reviewed = reviewedVerbSense(entry);
   if (reviewed) {
     return {
       ...reviewed,
-      example: text => contextSense(entry.id, text)?.pos === "verb",
+      example: entry.id === "dict-tear"
+        ? text => /\b(?:tore|torn|tear (?:down|up|apart)|doesn't tear)\b/i.test(text)
+        : text => contextSense(entry.id, text)?.pos === "verb",
     };
   }
   const verbs = entry.zh.split("\n").filter(line => /^v[ti]?\.\s/.test(line));

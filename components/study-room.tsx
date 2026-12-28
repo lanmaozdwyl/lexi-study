@@ -1095,11 +1095,11 @@ function StudySession({
         words={aiWords.length ? aiWords : [queue[0].word]}
         backHref={difference ? comparisonHref(difference.pair) : "/app"}
         backLabel={difference ? "返回词书对比" : "退出"}
-        onSpeakText={(text) => {
+        onSpeakText={(text, reading) => {
           if (text.includes(" ") && text.split(/\s+/).length >= 4) {
             playStudySentence(text, accent);
           } else {
-            playStudyWord(text, accent, audioSource);
+            playStudyWord(text, accent, audioSource, reading);
           }
         }}
       />
