@@ -109,6 +109,9 @@ async function readOnly(tab, action, label, expected, signedIn = true) {
   // Bring the control into view before measuring. Next prefetches unrelated
   // library links on scroll. Keep the request assertion strict during clicks.
   const control = await display(tab).isVisible() ? retry(tab) : toggle(tab);
+  // Let the day/night control finish its focusout read before auditing
+  // the device check. Keep the storage allowlist unchanged.
+  await control.focus();
   await control.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await delay(650);
   const before = await state(tab);
@@ -205,7 +208,7 @@ async function desktop() {
 
   // A missing shell is distinct from no reply. Only the test removes a
   // public asset, in this disposable context, before starting the audit.
-  assert.equal(await tab.evaluate(async () => (await caches.open("lexi-pwa-public-v6")).delete("/offline-study.js")), true);
+  assert.equal(await tab.evaluate(async () => (await caches.open("lexi-pwa-public-v7")).delete("/offline-study.js")), true);
   await readOnly(tab, () => retry(tab).click(), "missing shell", "尚未就绪");
   assert.equal(await tab.getByRole("link", { name: /打开离线练习/ }).count(), 0);
   assert.equal((await values(tab))[3], "1 本");

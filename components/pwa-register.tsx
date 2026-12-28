@@ -233,7 +233,7 @@ function PwaRegisterInner() {
     {showInstall && <section className={styles.install} data-install-prompt="">
       <div className={styles.installText}>
         <strong>将词舟添加到设备</strong>
-        <p className={styles.installDesc}>从桌面打开词舟。登录后可在“我的词书”准备离线练习。</p>
+        <p className={styles.installDesc}>从桌面打开词舟。登录后可在账号页的“离线学习”中准备词书。</p>
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={handleInstall}>安装词舟</button>

@@ -60,7 +60,7 @@ function showLibrary(books) {
   const total = new Set(available.flatMap((book) => book.words.map((word) => word.id))).size;
   panel.append(element("h2", books.length ? "已准备的词书" : "还没有准备词书"));
   if (!books.length) {
-    panel.append(element("p", "请联网登录，在“我的词书”选择“准备离线学习”。已打开的练习可以继续作答，请留意原页面的暂存提示。"));
+    panel.append(element("p", "联网登录后，从“我的词书”打开“离线包管理”，在账号页的“离线学习”中选书并点击“准备离线学习”。已打开的练习可以继续作答，请留意原页面的暂存提示。"));
     return;
   }
   panel.append(element("p", `可练 ${available.length} 本 · ${total} 词${available.length > 1 ? "（共用词条只计一次）" : ""}`));

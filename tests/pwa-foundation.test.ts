@@ -48,12 +48,12 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
       skipWaiting: async () => { skipped++; },
     },
     caches: {
-      open: async (name: string) => { assert.equal(name, "lexi-pwa-public-v6"); return cache; },
+      open: async (name: string) => { assert.equal(name, "lexi-pwa-public-v7"); return cache; },
       match: async (key: string, options: { cacheName: string }) => {
-        assert.equal(options.cacheName, "lexi-pwa-public-v6");
+        assert.equal(options.cacheName, "lexi-pwa-public-v7");
         return cache.match(key);
       },
-      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6", "other-app-cache"],
+      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6", "lexi-pwa-public-v7", "other-app-cache"],
       delete: async (name: string) => { deleted.push(name); return true; },
     },
     fetch: async (request: Request) => {
@@ -84,7 +84,7 @@ test("worker precaches exactly public offline assets without credentials and nev
   await sw.dispatch("message", { data: { type: "ACTIVATE_UPDATE" } });
   assert.equal(sw.counts().skipped, 1);
   await sw.dispatch("activate");
-  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5"]);
+  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6"]);
   assert.equal(sw.counts().claimed, 1);
   await assert.rejects(worker({ failedInstall: true }).dispatch("install"), /Download failed/);
 });
@@ -142,7 +142,7 @@ test("only allowlisted static paths can be served from the current public cache"
   assert.deepEqual(sw.matched, ["/icons/icon-192.png"]);
 });
 
-test("preparation checks the controlling v6 shell and reports a missing shell", async () => {
+test("preparation checks the controlling v7 shell and reports a missing shell", async () => {
   for (const missingFallback of [false, true]) {
     const sw = worker({ missingFallback });
     const replies: boolean[] = [];

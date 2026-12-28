@@ -24,12 +24,24 @@ const v4Worker = v5Worker.replace('`${CACHE_PREFIX}v5`', '`${CACHE_PREFIX}v4`');
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 assert.equal(hash(v4Worker), "d7b34286efbabd21664ecfba256648bbed6d31e2f357917b79b81d8013ddb55d");
 assert.equal(hash(v5Worker), "e0f6c6493c6b75d1250addad85e8aa023e969cb2951081ae83545820aa6829cb");
-const legacy = process.env.LEXI_V4_PUBLIC;
-const previousWorker = legacy ? v4Worker : v5Worker;
-const previousCache = legacy ? "lexi-pwa-public-v4" : "lexi-pwa-public-v5";
+// Extract public/ from e51d8eb, b617267 or 8abadf0 outside this copy.
+// Without an archive, the original v5 worker smoke test is still available.
+const v4 = process.env.LEXI_V4_PUBLIC;
+const v5 = process.env.LEXI_V5_PUBLIC;
+const v6 = process.env.LEXI_V6_PUBLIC;
+assert.ok([v4, v5, v6].filter(Boolean).length <= 1, "Select one previous shell per run");
+const legacy = v6 || v5 || v4;
+const previousWorker = v6 ? await readFile(join(v6, "sw.js"), "utf8") : v4 ? v4Worker : v5Worker;
+if (v6) assert.equal(hash(previousWorker), "07582414aeefe8abb799b51694040d09d7bf7be6341f1493ad23360742fcc9f4");
+const previousCache = "lexi-pwa-public-" + (v6 ? "v6" : v4 ? "v4" : "v5");
 const assets = [];
 if (legacy) {
-  for (const [file, expected] of [
+  // The last v5 and v6 use identical study resources but different workers.
+  for (const [file, expected] of !v4 ? [
+    ["offline.html", "38b78a834ff5b33ef256818352ccb5429ec2ef6f4be00a5053946549545ad8a1"],
+    ["offline-study.js", "80168d4dcf1b0471bef263cae0044c4afd179117bb4c3601a3e3fb1feab9a4c2"],
+    ["offline-store.js", "12bf9255a93c49d68390cd88325fdf7d29c07b2dbd3fb53e419cabcc00b8f450"],
+  ] : [
     ["offline.html", "1ada36e869a97894705fe16dda8c67b6ecd7522db8474eb90244436fe1330368"],
     ["offline-study.js", "3d8f30553b2b75e5ef0b8116370c8586cb4d15180c23c8da00c2583afc497edc"],
   ]) {
@@ -60,6 +72,8 @@ const signup = async (name, label) => {
   assert.deepEqual(await page.locator(".auth-error").allTextContents(), [], "Temporary test account signup failed");
 };
 const pendingCount = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length);
+const pendingEntries = () => page.evaluate(() => Object.keys(localStorage)
+  .filter(key => key.startsWith("lexi-pending-v1:")).sort().map(key => [key, localStorage.getItem(key)]));
 const savedWords = () => page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words);
 const cacheContents = () => page.evaluate(async () => {
   const result = {};
@@ -117,6 +131,7 @@ try {
   await fallback.goto(origin + "/study/never-visited");
   assert.equal(await fallback.title(), "离线学习 · 词舟");
   assert.ok((await fallback.locator("body").innerText()).includes("还没有准备词书"));
+  if (legacy) await fallback.getByText(/在“我的词书”选择“准备离线学习”/).waitFor();
   assert.equal(await fallback.getByText("PWA 测试甲").count(), 0);
   await fallback.reload();
   await fallback.getByRole("heading", { name: "离线学习" }).waitFor();
@@ -150,7 +165,7 @@ try {
   assert.equal(prepared.owner, accountA);
   assert.equal(prepared.words.length, 100);
   assert.deepEqual(prepared.words.slice(0, 2).map(w => w.id), ["dict-government", "dict-system"]);
-  // Answer in the previous shell before activating v6. The original
+  // Answer in the previous shell before activating v7. The original
   // online study tab also has its own unsynced operation below.
   await context.setOffline(true);
   const legacyRound = await context.newPage();
@@ -169,6 +184,16 @@ try {
   await page.getByRole("heading", { name: "government", exact: true }).waitFor();
   await page.locator(".answer-option").first().click();
   await until(page, () => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length === 2);
+  const pendingBefore = await pendingEntries();
+  const operationIds = pendingBefore.map(([key, value]) => {
+    const op = JSON.parse(value);
+    assert.equal(key, "lexi-pending-v1:" + accountA + ":" + op.id);
+    assert.equal(op.type, "answer");
+    assert.equal(op.wordId, "dict-government");
+    return op.id;
+  });
+  assert.equal(new Set(operationIds).size, 2);
+  assert.ok(operationIds.includes(prepared.words[0].operationId));
   await page.evaluate(async () => {
     window.pwaPageSentinel = "still-here";
     await caches.open("lexi-pwa-public-obsolete");
@@ -201,18 +226,19 @@ try {
   await until(page, async () => (await navigator.serviceWorker.getRegistration()).active.state === "activated");
   const names = await page.evaluate(() => caches.keys());
   console.log("Update cache names", names);
-  assert.ok(names.includes("lexi-pwa-public-v6"));
+  assert.ok(names.includes("lexi-pwa-public-v7"));
   assert.ok(names.includes("unrelated-test-cache"));
   assert.equal(await savedCopy(), before);
-  assert.equal(await page.evaluate(async () => (await (await caches.match("/offline.html", { cacheName: "lexi-pwa-public-v6" })).text()).includes("viewport-fit=cover")), true);
+  assert.equal(await page.evaluate(async () => (await (await caches.match("/offline.html", { cacheName: "lexi-pwa-public-v7" })).text()).includes("viewport-fit=cover")), true);
   await context.setOffline(true);
   await legacyRound.reload();
   await legacyRound.getByRole("heading", { name: "system", exact: true }).waitFor();
   await legacyRound.getByText(/其中有 2 条答案/).waitFor();
   assert.equal(await savedCopy(), before);
+  assert.deepEqual(await pendingEntries(), pendingBefore);
   await legacyRound.close();
   await context.setOffline(false);
-  console.log("PASS previous worker → v6 with unchanged prepared copy and position, both pending answers retained", { legacyShell: Boolean(legacy) });
+  console.log("PASS", previousCache, "→ v7, unchanged copy, position, pending IDs and answer payloads, import draft retained");
   assert.ok(!names.includes(previousCache) && !names.includes("lexi-pwa-public-obsolete"));
   await page.getByRole("button", { name: "确认并刷新" }).click();
   await page.getByText("请先在账号页确认记录同步成功，再刷新。当前页面会继续保留。", { exact: true }).waitFor();
@@ -255,6 +281,23 @@ try {
   await page.getByText("当前处于离线状态", { exact: true }).waitFor();
   await page.screenshot({ path: new URL("../data/pwa-test/offline-notice-mobile.png", import.meta.url).pathname });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  // A new account must see the updated empty state, not the previous
+  // account's book or the obsolete preparation instructions.
+  const empty = await context.newPage();
+  empty.on("pageerror", error => failures.push(error.message));
+  await empty.setViewportSize({ width: 390, height: 844 });
+  await empty.goto(origin + "/study");
+  await empty.getByRole("heading", { name: "还没有准备词书" }).waitFor();
+  assert.equal(await empty.evaluate(() => navigator.onLine), false);
+  assert.equal(await empty.locator("#status").innerText(), "离线 · 0 条待同步");
+  const instructions = await empty.locator("#practice").innerText();
+  assert.match(instructions, /“我的词书”打开“离线包管理”，在账号页的“离线学习”中选书并点击“准备离线学习”/);
+  assert.match(instructions, /已打开的练习可以继续作答，请留意原页面的暂存提示/);
+  assert.doesNotMatch(instructions, /在“我的词书”选择“准备离线学习”|大学英语四级|PWA 测试甲/);
+  assert.ok(await empty.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await empty.screenshot({ path: new URL("../data/pwa-test/updated-empty.png", import.meta.url).pathname });
+  await empty.close();
+  console.log("PASS v7 offline empty state in a new tab, browser offline, account preparation path and open practice reminder");
   await context.setOffline(false);
   assert.deepEqual(failures, []);
   console.log("PASS account switch isolation, API/pages/RSC absent from Cache Storage, mobile notice, no uncaught browser exceptions");

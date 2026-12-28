@@ -208,6 +208,7 @@ async function inspectBannerLayout(page, routePath, width, height) {
     }
   } else {
     assert.equal(metrics.descVisible, true, `${routePath} at ${width}px preserves desktop install description`);
+    await banner.getByText("从桌面打开词舟。登录后可在账号页的“离线学习”中准备词书。", { exact: true }).waitFor();
   }
 
   return metrics;

@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## 离线准备指引与 v7 升级 · 2026-12-28
+
+- **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，接续 `8abadf0`。修改离线空页、安装提示和缓存版本，更新对应测试与[集成记录](docs/parallel/integration.md#m21-offline-v7)。布局和数据协议不变。
+- **状态与验证**　从“我的词书”点“离线包管理”，到账号页的“离线学习”选书。v4、v5、v6 分别升至 v7，待传答案、位置及草稿保留。新账号断网重开可见新版指引，未见原账号数据。隔离单测 539/539、类型、零警告 lint、Next 55 页、Pages 本地演练 45 页、Worker 与 PostgreSQL 通过。临时服务已停，证据在本机 `data/m21-forms-offline-20261228-054323/`。
+- **边界与下一步**　仅候选分支本地保存。原有未提交的 AGENTS 与 HANDOFF 增量分别为 26、30 行，保持独立。由设备协调方另验实体手机上的朗读听感、安装和真实断网，未合入 main、推送或部署。
+
 ## 词形查词与朗读 · 2026-12-28
 
 - **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，接续 `45e46a2`。修改动词义选择、课堂快捷查词与朗读传参，补充查词、发音、阅读测试及[集成记录](docs/parallel/integration.md#m21-form-playback)。

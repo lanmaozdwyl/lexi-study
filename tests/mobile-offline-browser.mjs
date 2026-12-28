@@ -339,6 +339,19 @@ try {
   await page.goto("/study");
   await page.getByText("还没有准备词书").waitFor();
   assert.equal(await page.getByText(name).count(), 0);
+  // Reopen in a new tab while still offline. Check the same empty state
+  // without relying on the previous document or its in-memory account.
+  await page.close();
+  page = await context.newPage();
+  await page.goto("/study");
+  await page.getByRole("heading", { name: "还没有准备词书" }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.onLine), false);
+  assert.equal(await page.locator("#status").innerText(), "离线 · 0 条待同步");
+  assert.equal(await page.getByText(name).count(), 0);
+  const instructions = await page.locator("#practice").innerText();
+  assert.match(instructions, /我的词书.*离线包管理.*账号页.*离线学习.*准备离线学习/);
+  assert.match(instructions, /已打开的练习可以继续作答，请留意原页面的暂存提示/);
+  console.log("PASS switched account cold reopen, browser offline, empty library, new preparation path and open practice reminder");
   await shot("switched");
   await context.setOffline(false);
   await page.goto("/account");
