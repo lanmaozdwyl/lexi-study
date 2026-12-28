@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## 离线学习与升级恢复 · 2026-12-28
+
+- **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，基线 `6c53042`。更新 README、四份离线浏览器脚本与[集成记录](docs/parallel/integration.md#m21-forms-offline)。原有两份文档的本地增量单独保留。
+- **状态与验证**　隔离生产构建、临时库、合成账号。离线单测 20/20。Chrome 实跑离线准备、重开续答、双页补传、换号隔离、导出保护、存储受限以及旧版升级，均通过。改正失效的脚本入口、词书和计数，未改离线运行逻辑。临时端口 64443 已释放。
+- **下一步**　核对 `rewound` 等词形的词头、释义和朗读，复验课堂查词与阅读点词。设备由协调方处理，本轮结果不含真机断网或安装。
+
 ## 第十七轮 Android 真机复验 · 2026-12-27
 
 - **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。候选 `dc06532`。仅更新本交接、[集成记录](docs/parallel/integration.md#m21-android-dc06532)和[手机验收表](docs/mobile-acceptance.md#candidate-f29359a-mobile)，保留原有未提交内容。

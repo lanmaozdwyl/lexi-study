@@ -144,16 +144,21 @@ try {
   } finally { release(); }
   await button("移除离线副本").waitFor();
   assert.equal((await copy()).words.length, 3);
-  for (const id of ["official-zk", "official-cet4"]) {
+  // These two official packs share words. Check the actual saved IDs,
+  // independently of the counts reported by the two user interfaces.
+  const distinct = new Set(book.wordIds);
+  for (const id of ["official-zk", "official-gk"]) {
     await selector().selectOption(id);
     await button("准备离线学习").tap();
     await button("移除离线副本").waitFor();
+    const ids = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).words.map(w => w.id),
+      "lexi-offline-book-v1:" + initial.account.id + ":" + id);
+    assert.equal(new Set(ids).size, 100);
+    for (const wordId of ids) distinct.add(wordId);
   }
-  const summaryEl = panel().getByText(/已准备 3 本 · 离线可练 \d+ 词/);
-  await summaryEl.waitFor();
-  const offlineCountMatch = (await summaryEl.innerText()).match(/离线可练 (\d+) 词/);
-  assert.ok(offlineCountMatch && Number(offlineCountMatch[1]) > 100);
-  const preparedWordCount = offlineCountMatch[1];
+  const preparedWordCount = distinct.size;
+  assert.ok(preparedWordCount > 100 && preparedWordCount < 203, "Expected overlapping official copies");
+  await panel().getByText(`已准备 3 本 · 离线可练 ${preparedWordCount} 词`, { exact: true }).waitFor();
   assert.equal(await panel().getByRole("link", { name: /打开离线练习/ }).count(), 3);
   for (const [width, height, font] of [[320, 620, 16], [390, 844, 16], [320, 640, 24], [1280, 900, 16]]) {
     await resize(width, height, font);
@@ -169,7 +174,7 @@ try {
   await button("移除离线副本").tap();
   assert.equal(await panel().locator("li").count(), 3);
   await page.close();
-  console.log("PASS denied preparation, held download, 3 copies / 11 distinct IDs, 320/390/740/1280, 150% text, unobstructed touch");
+  console.log(`PASS denied preparation, held download, 3 copies / ${preparedWordCount} distinct IDs, 320/390/740/1280, 150% text, unobstructed touch`);
 
   page = await context.newPage();
   await page.goto("/app");

@@ -103,6 +103,9 @@ async function localState(page) {
 }
 
 async function readOnlyAudit(page, label, targetControl, action, checkAfter) {
+  // Moving focus triggers the global day/night clock. Settle it before
+  // measuring the toggle itself, without allowing any extra storage reads.
+  await targetControl.focus();
   await targetControl.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await delay(600);
   const before = await localState(page);
@@ -206,7 +209,7 @@ try {
   const guestCtx = await createProfile(false);
   try {
     const page = await guestCtx.newPage();
-    await page.goto("/wordbooks");
+    await page.goto("/account#offline");
     await quotaToggle(page).waitFor();
     await until(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), "worker did not claim page");
 
@@ -263,9 +266,12 @@ try {
     await until(async () => (await localState(page)).pending.length === 0, "import pending did not drain");
 
     await page.goto("/wordbooks");
+    await page.getByRole("link", { name: "离线包管理", exact: true }).tap();
+    await page.waitForURL("**/account#offline");
     await button(page, "准备离线学习").tap();
     await button(page, "移除离线副本").waitFor();
-    await page.getByLabel("离线词书", { exact: true }).selectOption("daily");
+    await page.getByRole("link", { name: "打开离线练习 · " + customTitle, exact: true }).waitFor();
+    await page.getByLabel("离线词书", { exact: true }).selectOption("official-zk");
     await button(page, "准备离线学习").tap();
     await button(page, "移除离线副本").waitFor();
 
@@ -290,7 +296,7 @@ try {
     await readOnlyAudit(page, "accountA quota guard", quotaToggle(page), () => quotaToggle(page).tap(), async () => {
       await quotaPanel(page).getByText("状态：正常", { exact: true }).waitFor();
       await quotaPanel(page).getByText(customTitle).waitFor();
-      await quotaPanel(page).getByText("日常核心").waitFor();
+      await quotaPanel(page).getByText("中考核心词", { exact: true }).waitFor();
       assert.equal(await quotaPanel(page).getByRole("button", { name: /移除副本/ }).count(), 2);
       assert.equal(await quotaPanel(page).getByRole("button", { name: /全部|一键/ }).count(), 0);
     });
@@ -298,7 +304,7 @@ try {
     await quotaToggle(page).tap();
 
     // Simulate QuotaExceededError when preparing cet4
-    await page.getByLabel("离线词书", { exact: true }).selectOption("cet4");
+    await page.getByLabel("离线词书", { exact: true }).selectOption("official-cet4");
     await page.evaluate(() => {
       const original = Storage.prototype.setItem;
       window.restoreQuotaError = () => {
@@ -344,20 +350,20 @@ try {
 
     // Dismissing confirmation must keep both books and pending intact
     page.once("dialog", (dialog) => dialog.dismiss());
-    await quotaPanel(page).getByRole("button", { name: "移除副本 · 日常核心", exact: true }).tap();
-    assert.equal((await localState(page)).books.length, 2);
+    const remove = quotaPanel(page).getByRole("button", { name: "移除副本 · 中考核心词", exact: true });
+    await remove.tap();
+    const cancelled = await localState(page);
+    assert.deepEqual(cancelled.books, beforeRemoval.books);
+    assert.deepEqual(cancelled.pending, beforeRemoval.pending);
 
-    // Accepting confirmation removes only daily copy while preserving lexi-pending-v1:* intact
+    // Accepting confirmation removes only the selected copy and keeps the pending answer.
     page.once("dialog", (dialog) => dialog.accept());
-    await quotaPanel(page).getByRole("button", { name: "移除副本 · 日常核心", exact: true }).tap();
-    await quotaPanel(page).getByText(/已移除《日常核心》的本机副本/).waitFor();
+    await remove.tap();
+    await quotaPanel(page).getByText(/已移除《中考核心词》的本机副本/).waitFor();
 
     const afterRemoval = await localState(page);
     assert.equal(afterRemoval.books.length, 1);
-    assert.equal(
-      afterRemoval.books.some(([k]) => k === `lexi-offline-book-v1:${acctA}:daily`),
-      false,
-    );
+    assert.deepEqual(afterRemoval.books, beforeRemoval.books.filter(([k]) => k !== `lexi-offline-book-v1:${acctA}:official-zk`));
     assert.deepEqual(afterRemoval.pending, beforeRemoval.pending);
     assert.equal(await quotaPanel(page).getByRole("button", { name: /移除副本/ }).count(), 1);
     await checkLayoutAndShot(page, "quota-after-remove-390", 390, 844, 16);
@@ -395,7 +401,9 @@ try {
     // Account switch: Account B must never read Account A's keys or leak Account A's book name
     const acctB = await signup(ctx, "quota_b_");
     assert.notEqual(acctA, acctB);
-    await page.goto("/wordbooks");
+    // The request context changed the cookie. Revisiting the same hash
+    // would leave the old document and its expired client session intact.
+    await page.reload();
     await page.waitForFunction(
       (id) =>
         localStorage.getItem("lexi-active-account-v1") === id &&

@@ -60,6 +60,7 @@ const signup = async (name, label) => {
   assert.deepEqual(await page.locator(".auth-error").allTextContents(), [], "Temporary test account signup failed");
 };
 const pendingCount = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length);
+const savedWords = () => page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words);
 const cacheContents = () => page.evaluate(async () => {
   const result = {};
   for (const name of await caches.keys()) result[name] = (await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname);
@@ -95,7 +96,8 @@ try {
 
   await signup(username, "PWA 测试甲");
   const accountA = await page.evaluate(async () => (await (await fetch("/api/account", { cache: "no-store" })).json()).account.id);
-  await page.goto(origin + "/study/allocate");
+  await page.goto(origin + "/study/dict-allocate?track=normal");
+  await page.getByRole("heading", { name: "allocate", exact: true }).waitFor();
   await page.locator(".answer-option").first().waitFor();
   second = await context.newPage();
   await second.goto(origin + "/wordbooks/import");
@@ -128,7 +130,7 @@ try {
 
   await context.setOffline(false);
   await until(page, () => !Object.keys(localStorage).some((key) => key.startsWith("lexi-pending-v1:")));
-  assert.equal(await page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words.allocate.attempts), 1);
+  assert.equal((await savedWords())["dict-allocate"].attempts, 1);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await page.getByText("当前处于离线状态", { exact: true }).waitFor({ state: "hidden" });
   await fallback.getByRole("link", { name: "重新尝试当前页面" }).click();
@@ -139,25 +141,32 @@ try {
   // Keep a second answer pending while the browser remains online by failing only
   // progress requests. This exercises the refresh guard without changing sync code.
   await context.route("**/api/progress", (route) => route.abort("internetdisconnected"));
-  await page.goto(origin + "/wordbooks");
-  await page.getByLabel("离线词书", { exact: true }).selectOption("daily");
+  await page.goto(origin + "/account#offline");
+  await page.getByLabel("离线词书", { exact: true }).selectOption("official-cet4");
   await page.getByRole("button", { name: "准备离线学习" }).click();
   await page.getByRole("button", { name: "移除离线副本" }).waitFor();
-  const savedCopy = () => page.evaluate(() => localStorage.getItem("lexi-offline-book-v1:" + localStorage.getItem("lexi-active-account-v1") + ":daily"));
+  const savedCopy = () => page.evaluate(() => localStorage.getItem("lexi-offline-book-v1:" + localStorage.getItem("lexi-active-account-v1") + ":official-cet4"));
+  const prepared = JSON.parse(await savedCopy());
+  assert.equal(prepared.owner, accountA);
+  assert.equal(prepared.words.length, 100);
+  assert.deepEqual(prepared.words.slice(0, 2).map(w => w.id), ["dict-government", "dict-system"]);
   // Answer in the previous shell before activating v6. The original
   // online study tab also has its own unsynced operation below.
   await context.setOffline(true);
   const legacyRound = await context.newPage();
   await legacyRound.goto(origin + "/app");
   await legacyRound.getByRole("button", { name: "开始练习" }).click();
-  await legacyRound.getByRole("heading", { name: "allocate", exact: true }).waitFor();
+  await legacyRound.getByRole("heading", { name: "government", exact: true }).waitFor();
   await legacyRound.locator(".choice").first().click();
   await legacyRound.getByRole("button", { name: "下一题" }).waitFor();
   assert.equal(await pendingCount(), 1);
   await context.setOffline(false);
   const before = await savedCopy();
   assert.equal(JSON.parse(before).words[0].pick, 0);
-  await page.goto(origin + "/study/vivid");
+  // Two intentional attempts at the same word must keep separate IDs,
+  // even while the old shell and the normal page share a blocked outbox.
+  await page.goto(origin + "/study/dict-government?track=normal");
+  await page.getByRole("heading", { name: "government", exact: true }).waitFor();
   await page.locator(".answer-option").first().click();
   await until(page, () => Object.keys(localStorage).filter((key) => key.startsWith("lexi-pending-v1:")).length === 2);
   await page.evaluate(async () => {
@@ -198,7 +207,7 @@ try {
   assert.equal(await page.evaluate(async () => (await (await caches.match("/offline.html", { cacheName: "lexi-pwa-public-v6" })).text()).includes("viewport-fit=cover")), true);
   await context.setOffline(true);
   await legacyRound.reload();
-  await legacyRound.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+  await legacyRound.getByRole("heading", { name: "system", exact: true }).waitFor();
   await legacyRound.getByText(/其中有 2 条答案/).waitFor();
   assert.equal(await savedCopy(), before);
   await legacyRound.close();
@@ -211,8 +220,10 @@ try {
   await context.unroute("**/api/progress");
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await until(page, () => !Object.keys(localStorage).some((key) => key.startsWith("lexi-pending-v1:")));
-  assert.equal(await page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words.vivid.attempts), 1);
-  assert.equal(await page.evaluate(async () => (await (await fetch("/api/progress", { cache: "no-store" })).json()).progress.words.allocate.attempts), 2);
+  const words = await savedWords();
+  assert.deepEqual(Object.keys(words).sort(), ["dict-allocate", "dict-government"]);
+  assert.equal(words["dict-allocate"].attempts, 1);
+  assert.equal(words["dict-government"].attempts, 2);
   await second.getByRole("button", { name: "确认并刷新" }).click();
   await second.getByText(/本页还有已填写的内容/).waitFor();
   assert.equal(await second.evaluate(() => window.pwaDraftSentinel), "still-here");

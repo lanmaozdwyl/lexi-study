@@ -3,6 +3,20 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-forms-offline"></a>
+### 2026-12-28 · 词形朗读与离线学习复核
+
+Mac 集成窗口在 `codex/integration-v0.18`（`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`）从 `6c53042` 开始。开工核对分支、已有交接、暂存区和工作树。原有 `AGENTS.md` 26 行、`HANDOFF.md` 30 行增量单独保留。
+
+**离线复核已完成。** 在独立副本执行 `npm run build`，仅监听 `127.0.0.1:64443`，使用临时库、合成账号和独立浏览器上下文。旧脚本仍在词书页直接找准备按钮，使用已撤下的词书编号，还会进入 404 的 `/study/allocate`。按现有“我的词书 → 离线包管理 → 账号页”流程修正 README 及导出、存储、移动和升级脚本。未改离线运行逻辑。重启打断的检查使用新临时库重新执行。
+
+- `node --experimental-default-type=module --experimental-strip-types --test tests/offline-*.test.ts tests/pwa-foundation.test.ts` 通过 20/20。以下 `tests/*-browser.mjs` 在 Chrome 159 单实例分批执行，批次间使用 `mac-heavy checkpoint`。
+- `offline-study`、`mobile-offline` 通过。断网答题后冷开续答，三份副本按实际词条去重为 107 词。双页恢复联网时两条答案一次提交，每条计一次。缺回执重试沿用原操作编号。登录过期、退出和换号时前一账号受保护，切回原账号可恢复原记录。
+- `offline-export`、`offline-quota-guard` 通过。导出包含已确认的作答，下载期间新增答案或退出时拦截旧文件。六组只读检查均无请求或越界访问。存储写满、取消移除、单独移除时待传答案均保留。
+- `pwa` 分别用模拟的上版 worker 和 `e51d8eb` 的 v4 离线资源升级至 v6。两条待传、已选答案、续答位置及另一页导入草稿保留。恢复后 `allocate` 计一次，`government` 的两次独立作答各计一次。公共缓存仅七项，四个离线资源复核与基线一致。
+
+离线服务已停，64443 端口已释放。本机日志和截图保存在 `data/m21-forms-offline-20261228-054323/`（Git 忽略）。下一步核对 `rewound` 等词形及课堂查词的朗读目标。设备由协调方处理，未验证实体安装、真实断网或人声听感。
+
 <a id="m21-android-dc06532"></a>
 ### 2026-12-27 · 第十七轮 Android 真机复验准备
 

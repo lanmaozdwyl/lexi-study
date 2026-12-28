@@ -89,10 +89,15 @@ try {
   await button(study, "生成词书并设为当前").click();
   await study.getByText("已加入我的词书").waitFor();
   await until(async () => await pending() === 0 && (await snapshot()).progress.customBooks?.length === 1, "Import was not saved");
-  const firstWord = (await snapshot()).progress.customBooks[0].wordIds[0];
+  const imported = (await snapshot()).progress.customBooks[0];
+  const firstWord = imported.wordIds[0];
   await study.goto(url.origin + "/wordbooks");
+  await study.getByRole("link", { name: "离线包管理", exact: true }).click();
+  await study.waitForURL(url.origin + "/account#offline");
+  assert.equal(await study.getByLabel("离线词书", { exact: true }).inputValue(), imported.id);
   await button(study, "准备离线学习").click();
   await button(study, "移除离线副本").waitFor();
+  await study.getByRole("link", { name: "打开离线练习 · " + label, exact: true }).waitFor();
   for (const width of [320, 390, 1280]) {
     await account.setViewportSize({ width, height: 920 });
     assert.ok(await account.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Account layout overflows at " + width);
