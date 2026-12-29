@@ -39,7 +39,8 @@ export function FloatingCompanion(props: CompanionProps) {
   const context = useCompanionContext();
   // The same question keeps its draft and replies across close/reopen. A
   // different word or sentence also drops old model history and pending work.
-  const scope = JSON.stringify([context.wordId, context.word, context.context, context.exerciseMode]);
+  const scope = JSON.stringify([context.wordId, context.word, context.context, context.exerciseMode,
+    context.courseStage, context.courseStage && context.resolved]);
   return <CompanionSession key={scope} {...props} context={context} />;
 }
 

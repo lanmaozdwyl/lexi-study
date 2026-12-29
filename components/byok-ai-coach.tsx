@@ -29,12 +29,13 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
-import { currentAccount, useAccountSync } from "@/lib/account-sync";
+import { currentLearningScope } from "@/lib/learning-scope";
 import { errorLabels, type TranslationFeedback } from "@/lib/ai/feedback";
 import {
   BYOK_EXAMPLE_SCENES,
   BYOK_PROVIDER_PRESETS,
   clearByokConfig,
+  DEFAULT_BYOK_STORAGE,
   isByokConfigured,
   readByokConfig,
   requestByokExamples,
@@ -75,7 +76,7 @@ const subscribeNoop = () => () => {};
 const MAX_DROPDOWN_OPTIONS = 120;
 const MAX_TEXT_LENGTH = 1200;
 
-function defaultConfigFromPreset(id: ByokProviderPresetId, storage: ByokStorageScope = "session"): ByokConfig {
+function defaultConfigFromPreset(id: ByokProviderPresetId, storage: ByokStorageScope = DEFAULT_BYOK_STORAGE): ByokConfig {
   const preset = BYOK_PROVIDER_PRESETS.find((item) => item.id === id) ?? BYOK_PROVIDER_PRESETS[0];
   return {
     provider: preset.id,
@@ -105,6 +106,7 @@ function readEnglishVoices(): SpeechSynthesisVoice[] {
 
 export function ByokAiCoach() {
   const ready = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const scope = useSyncExternalStore(subscribeByokConfig, currentLearningScope, () => null);
   if (!ready) {
     return (
       <div className="empty-state" role="status">
@@ -112,11 +114,12 @@ export function ByokAiCoach() {
       </div>
     );
   }
-  return <ByokAiCoachClient />;
+  if (!scope) return <p role="status">请确认学习账号和浏览器存储权限后重新进入 AI 私教。</p>;
+  return <ByokAiCoachClient key={scope} scope={scope} />;
 }
 
-function ByokAiCoachClient() {
-  const sync = useAccountSync();
+function ByokAiCoachClient({ scope }: { scope: string }) {
+  const owner = scope === "guest" ? "guest" : scope.slice("account:".length);
   const progress = useStoredProgress();
   const searchParams = useSearchParams();
   const queryWordParam = searchParams.get("word")?.trim() ?? "";
@@ -125,7 +128,6 @@ function ByokAiCoachClient() {
   const configured = isByokConfigured(savedConfig);
   const audioSource = useSyncExternalStore<AudioSource>(subscribeAudioSource, readAudioSource, () => "local");
 
-  const owner = sync.account?.id ?? currentAccount()?.id ?? "guest";
   const activeBookId = progress.activeWordbook;
   const officialBookState = useOfficialBook(isOfficialBookId(activeBookId) ? activeBookId : undefined);
   const dictEntryState = useDictEntry(
@@ -137,7 +139,7 @@ function ByokAiCoachClient() {
   const configOpen = drawerOverride ?? !configured;
 
   const [draft, setDraft] = useState<ByokConfig>(
-    () => readByokConfig() ?? defaultConfigFromPreset("deepseek", "session"),
+    () => readByokConfig() ?? defaultConfigFromPreset("deepseek"),
   );
   const [showKey, setShowKey] = useState(false);
   const [testingConn, setTestingConn] = useState(false);
@@ -356,7 +358,7 @@ function ByokAiCoachClient() {
     event.preventDefault();
     setConnFeedback(null);
     try {
-      const saved = saveByokConfig(draft);
+      const saved = saveByokConfig(draft, scope);
       setDraft(saved);
       setDrawerOverride(false);
       setConnFeedback({
@@ -588,7 +590,7 @@ function ByokAiCoachClient() {
           <div className={styles.configHeader}>
             <div>
               <h2>模型接口设置（OpenAI 兼容格式）</h2>
-              <p>选择常用预设或填写自定义 Base URL；仅保存在当前浏览器，可随时切换会话级存储或一键清除。</p>
+              <p>默认仅在当前会话保存密钥。选择记住在此设备后，退出账号或切换账号也会清除密钥。</p>
             </div>
             {configured && (
               <button

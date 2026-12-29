@@ -1,4 +1,7 @@
 import { validateFeedback, type TranslationFeedback } from "./ai/feedback.ts";
+import { currentLearningScope } from "./learning-scope.ts";
+import { guestPreview } from "./guest-preview.ts";
+import { ACCESS_KEY, ACTIVE_KEY } from "../public/offline-store.js";
 
 export type ByokProviderPresetId =
   | "deepseek"
@@ -9,6 +12,7 @@ export type ByokProviderPresetId =
   | "custom";
 
 export type ByokStorageScope = "local" | "session";
+export const DEFAULT_BYOK_STORAGE: ByokStorageScope = "session";
 
 export type ByokConfig = {
   provider: ByokProviderPresetId;
@@ -207,11 +211,13 @@ function getStorage(scope: ByokStorageScope): Storage | null {
   }
 }
 
-function parseStoredConfig(raw: string | null, fallbackScope: ByokStorageScope): ByokConfig | null {
+function parseStoredConfig(raw: string | null, fallbackScope: ByokStorageScope, owner: string): ByokConfig | null {
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed)) return null;
+    // Only the guest-only deployment can attribute an untagged legacy key.
+    if (parsed.owner !== owner && !(guestPreview && owner === "guest" && parsed.owner === undefined)) return null;
     if (
       typeof parsed.baseUrl !== "string" ||
       typeof parsed.model !== "string" ||
@@ -260,14 +266,15 @@ function readStoragePair(): { sessionRaw: string | null; localRaw: string | null
 }
 
 export function readByokConfig(): ByokConfig | null {
-  if (typeof window === "undefined") return null;
+  const owner = currentLearningScope();
+  if (!owner) return null;
   const { sessionRaw, localRaw } = readStoragePair();
-  const snapshotKey = `${sessionRaw ?? ""}\u0000${localRaw ?? ""}`;
+  const snapshotKey = `${owner}\u0000${sessionRaw ?? ""}\u0000${localRaw ?? ""}`;
   if (snapshotKey === lastSnapshotKey) {
     return lastParsedConfig;
   }
   const resolved =
-    parseStoredConfig(sessionRaw, "session") ?? parseStoredConfig(localRaw, "local") ?? null;
+    parseStoredConfig(sessionRaw, "session", owner) ?? parseStoredConfig(localRaw, "local", owner) ?? null;
   lastSnapshotKey = snapshotKey;
   lastParsedConfig = resolved;
   return resolved;
@@ -288,7 +295,7 @@ function broadcastConfigChange(): void {
   }
 }
 
-export function saveByokConfig(config: ByokConfig): ByokConfig {
+export function saveByokConfig(config: ByokConfig, draftOwner = currentLearningScope()): ByokConfig {
   const urlCheck = validateByokBaseUrl(config.baseUrl);
   if (!urlCheck.ok) {
     throw new ByokError("INVALID_BASE_URL", urlCheck.error);
@@ -304,7 +311,9 @@ export function saveByokConfig(config: ByokConfig): ByokConfig {
   const provider: ByokProviderPresetId = VALID_PROVIDER_IDS.has(config.provider)
     ? config.provider
     : "custom";
-  const storage: ByokStorageScope = config.storage === "session" ? "session" : "local";
+  const storage = config.storage === "local" ? "local" : DEFAULT_BYOK_STORAGE;
+  const owner = currentLearningScope();
+  if (!owner || draftOwner !== owner) throw new ByokError("INVALID_CONFIG", "学习账号已变化，请确认登录状态后再保存。");
 
   const normalized: ByokConfig = {
     provider,
@@ -314,13 +323,12 @@ export function saveByokConfig(config: ByokConfig): ByokConfig {
     storage,
   };
 
-  const serialized = JSON.stringify(normalized);
+  const serialized = JSON.stringify({ ...normalized, owner });
   const target = getStorage(storage);
   const other = getStorage(storage === "session" ? "local" : "session");
 
-  if (target) {
-    target.setItem(BYOK_STORAGE_KEY, serialized);
-  }
+  if (!target) throw new ByokError("INVALID_CONFIG", "浏览器不允许保存到所选范围。");
+  target.setItem(BYOK_STORAGE_KEY, serialized);
   if (other) {
     try {
       other.removeItem(BYOK_STORAGE_KEY);
@@ -335,10 +343,10 @@ export function saveByokConfig(config: ByokConfig): ByokConfig {
   return normalized;
 }
 
-export function clearByokConfig(): void {
+export function clearByokConfig(sessionOnly = false): void {
   if (typeof window !== "undefined") {
     try {
-      getStorage("local")?.removeItem(BYOK_STORAGE_KEY);
+      if (!sessionOnly) getStorage("local")?.removeItem(BYOK_STORAGE_KEY);
     } catch {
       // Ignore localStorage cleanup errors.
     }
@@ -368,7 +376,7 @@ export function subscribeByokConfig(cb: () => void): () => void {
     return () => {};
   }
   const onStorage = (event: StorageEvent) => {
-    if (!event?.key || event.key === BYOK_STORAGE_KEY) {
+    if (!event?.key || event.key === BYOK_STORAGE_KEY || event.key === ACTIVE_KEY || event.key === ACCESS_KEY) {
       lastSnapshotKey = "";
       lastParsedConfig = null;
       cb();
@@ -380,9 +388,11 @@ export function subscribeByokConfig(cb: () => void): () => void {
     cb();
   };
   window.addEventListener("storage", onStorage);
+  window.addEventListener("lexi-progress-change", cb);
   window.addEventListener(BYOK_CONFIG_EVENT, onLocalChange);
   return () => {
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener("lexi-progress-change", cb);
     window.removeEventListener(BYOK_CONFIG_EVENT, onLocalChange);
   };
 }

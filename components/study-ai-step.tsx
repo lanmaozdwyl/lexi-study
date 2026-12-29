@@ -4,6 +4,7 @@ import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Check, KeyRound, Sparkles, Volume2, X } from "lucide-react";
 import {
   BYOK_PROVIDER_PRESETS,
+  DEFAULT_BYOK_STORAGE,
   clearByokConfig,
   isByokConfigured,
   readByokConfig,
@@ -14,6 +15,7 @@ import {
   type ByokProviderPresetId,
   type ByokStorageScope,
 } from "@/lib/byok-ai";
+import { currentLearningScope } from "@/lib/learning-scope";
 import type { PolysemySense } from "@/lib/polysemy";
 import type { DictExample } from "@/lib/question-builder";
 import {
@@ -373,11 +375,12 @@ export function InlineByokModal({
   onClose: () => void;
 }) {
   const defaultPreset = BYOK_PROVIDER_PRESETS[0];
+  const [draftOwner] = useState(currentLearningScope);
   const [provider, setProvider] = useState<ByokProviderPresetId>(initial?.provider ?? defaultPreset.id);
   const [baseUrl, setBaseUrl] = useState(initial?.baseUrl ?? defaultPreset.baseUrl);
   const [model, setModel] = useState(initial?.model ?? defaultPreset.defaultModel);
   const [apiKey, setApiKey] = useState(initial?.apiKey ?? "");
-  const [storage, setStorage] = useState<ByokStorageScope>(initial?.storage ?? "local");
+  const [storage, setStorage] = useState<ByokStorageScope>(initial?.storage ?? DEFAULT_BYOK_STORAGE);
   const [testing, setTesting] = useState(false);
   const [status, setStatus] = useState("");
   const [err, setErr] = useState("");
@@ -409,7 +412,7 @@ export function InlineByokModal({
     event.preventDefault();
     setErr("");
     try {
-      saveByokConfig({ provider, baseUrl, model, apiKey, storage });
+      saveByokConfig({ provider, baseUrl, model, apiKey, storage }, draftOwner);
       onClose();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "配置无效，请检查后重试。");
@@ -480,8 +483,8 @@ export function InlineByokModal({
             value={storage}
             onChange={(e) => setStorage(e.target.value as ByokStorageScope)}
           >
-            <option value="local">长期保存在此浏览器</option>
             <option value="session">仅本次标签页会话有效</option>
+            <option value="local">保存在此浏览器，退出账号时清除</option>
           </select>
         </label>
         {err && <p className={styles.errorMsg} role="alert">{err}</p>}

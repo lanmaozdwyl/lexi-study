@@ -322,6 +322,9 @@ export async function answerCompanionQuestion(
     };
   }
 
+  // A lookup for a different word can still return the sentence being graded.
+  // Before a course answer, only use the stage-specific local hint.
+  if (context.courseStage && !context.resolved) return { mode: "local", reply: concealedHint(context) };
   const intent = tutorIntent(trimmed, context, history, extractEnglishToken);
   // A hidden answer must not escape via the model prompt, a dictionary
   // example, a related word or a detail URL. Other explicit words still work.

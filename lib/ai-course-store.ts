@@ -1,3 +1,7 @@
+import { ACTIVE_KEY, ACCESS_KEY } from "../public/offline-store.js";
+import { guestPreview } from "./guest-preview.ts";
+import { currentLearningScope } from "./learning-scope.ts";
+
 export type AiMistakeCategory =
   | "meaning"
   | "usage"
@@ -85,8 +89,12 @@ export function createEmptyAiCourseState(): AiCourseState {
   };
 }
 
-let cachedRaw: string | null | undefined;
-let cachedState: AiCourseState = createEmptyAiCourseState();
+const empty = createEmptyAiCourseState();
+let cache: { scope: string; raw: string | null; state: AiCourseState } | undefined;
+
+export function resetAiCourseCache() {
+  cache = undefined;
+}
 
 function sanitizeState(raw: unknown): AiCourseState {
   const base = createEmptyAiCourseState();
@@ -152,53 +160,68 @@ function sanitizeState(raw: unknown): AiCourseState {
 }
 
 export function readAiCourseState(): AiCourseState {
-  if (typeof window === "undefined") return cachedState;
+  const scope = currentLearningScope();
+  if (!scope) {
+    resetAiCourseCache();
+    return empty;
+  }
+  if (cache?.scope !== scope) resetAiCourseCache();
   try {
-    const raw = window.localStorage.getItem(AI_COURSE_STORAGE_KEY);
-    if (raw === cachedRaw) return cachedState;
-    cachedRaw = raw;
-    cachedState = raw ? sanitizeState(JSON.parse(raw)) : createEmptyAiCourseState();
-    return cachedState;
+    let raw = window.localStorage.getItem(AI_COURSE_STORAGE_KEY + ":" + scope);
+    // Only the dedicated guest deployment has never accepted account data.
+    // Preserve unowned history on shared sites without assigning it to anyone.
+    if (raw === null && guestPreview && scope === "guest") {
+      raw = window.localStorage.getItem(AI_COURSE_STORAGE_KEY);
+    }
+    if (cache && cache.raw === raw) return cache.state;
+    const state = raw ? sanitizeState(JSON.parse(raw)) : createEmptyAiCourseState();
+    cache = { scope, raw, state };
+    return state;
   } catch {
-    return cachedState;
+    resetAiCourseCache();
+    return empty;
   }
 }
 
-function writeAiCourseState(next: AiCourseState): AiCourseState {
-  if (typeof window !== "undefined") {
-    try {
-      const serialized = JSON.stringify(next);
-      window.localStorage.setItem(AI_COURSE_STORAGE_KEY, serialized);
-      cachedRaw = serialized;
-      cachedState = next;
-      window.dispatchEvent(new Event(AI_COURSE_EVENT));
-      return next;
-    } catch {
-      // Ignore storage quota / privacy errors.
-    }
+function writeAiCourseState(next: AiCourseState, scope: string | null): AiCourseState {
+  // A response from grading may arrive after sign-out or a switch in another tab.
+  if (!scope || scope !== currentLearningScope() || cache?.scope !== scope) return empty;
+  try {
+    const raw = JSON.stringify(next);
+    window.localStorage.setItem(AI_COURSE_STORAGE_KEY + ":" + scope, raw);
+    cache = { scope, raw, state: next };
+  } catch {
+    // Quota failure keeps this session usable, never another owner's snapshot.
+    cache.state = next;
   }
-  cachedState = next;
+  window.dispatchEvent(new Event(AI_COURSE_EVENT));
   return next;
 }
 
 export function subscribeAiCourseState(cb: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   const onStorage = (event: StorageEvent) => {
-    if (!event.key || event.key === AI_COURSE_STORAGE_KEY) {
-      cachedRaw = undefined;
+    if (!event.key || event.key === ACTIVE_KEY || event.key === ACCESS_KEY ||
+        event.key === AI_COURSE_STORAGE_KEY + ":" + currentLearningScope() ||
+        (guestPreview && event.key === AI_COURSE_STORAGE_KEY)) {
+      resetAiCourseCache();
       cb();
     }
   };
   const onLocal = () => cb();
   window.addEventListener("storage", onStorage);
   window.addEventListener(AI_COURSE_EVENT, onLocal);
+  window.addEventListener("lexi-progress-change", onLocal);
+  window.addEventListener("pageshow", onLocal);
   return () => {
     window.removeEventListener("storage", onStorage);
     window.removeEventListener(AI_COURSE_EVENT, onLocal);
+    window.removeEventListener("lexi-progress-change", onLocal);
+    window.removeEventListener("pageshow", onLocal);
   };
 }
 
-export function recordAiStageResult(ability: AiAbilityKey, passed: boolean): AiCourseState {
+export function recordAiStageResult(ability: AiAbilityKey, passed: boolean, scope = currentLearningScope()): AiCourseState {
   const prev = readAiCourseState();
   const cur = prev.abilities[ability] ?? { passed: 0, total: 0 };
   const next: AiCourseState = {
@@ -211,10 +234,10 @@ export function recordAiStageResult(ability: AiAbilityKey, passed: boolean): AiC
       },
     },
   };
-  return writeAiCourseState(next);
+  return writeAiCourseState(next, scope);
 }
 
-export function recordAiMistake(input: Omit<AiMistakeEntry, "id" | "createdAt">): AiCourseState {
+export function recordAiMistake(input: Omit<AiMistakeEntry, "id" | "createdAt">, scope = currentLearningScope()): AiCourseState {
   const prev = readAiCourseState();
   const entry: AiMistakeEntry = {
     ...input,
@@ -229,16 +252,16 @@ export function recordAiMistake(input: Omit<AiMistakeEntry, "id" | "createdAt">)
     ...prev,
     mistakes: [entry, ...filtered].slice(0, MAX_MISTAKES),
   };
-  return writeAiCourseState(next);
+  return writeAiCourseState(next, scope);
 }
 
-export function removeAiMistake(mistakeId: string): AiCourseState {
+export function removeAiMistake(mistakeId: string, scope = currentLearningScope()): AiCourseState {
   const prev = readAiCourseState();
   const next: AiCourseState = {
     ...prev,
     mistakes: prev.mistakes.filter((m) => m.id !== mistakeId),
   };
-  return writeAiCourseState(next);
+  return writeAiCourseState(next, scope);
 }
 
 export function recordAiWordCompleted(input: {
@@ -248,7 +271,7 @@ export function recordAiWordCompleted(input: {
   meaning: string;
   knowledgePoints: readonly string[];
   stagesPassed: number;
-}): AiCourseState {
+}, scope = currentLearningScope()): AiCourseState {
   const prev = readAiCourseState();
   const existing = prev.learned[input.wordId];
   const mergedPoints = Array.from(
@@ -276,7 +299,7 @@ export function recordAiWordCompleted(input: {
       ...prev.learned,
       [input.wordId]: nextEntry,
     },
-  });
+  }, scope);
 }
 
 export function summarizeAiCourse(state: AiCourseState, now = Date.now()) {

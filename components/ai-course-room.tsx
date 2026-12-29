@@ -49,7 +49,8 @@ import {
   summarizeAiCourse,
   type AiMistakeCategory,
 } from "@/lib/ai-course-store";
-import { setCompanionContext } from "@/lib/companion-personas";
+import { courseCompanionContext, shareCourseContext } from "@/lib/ai-course-companion";
+import { currentLearningScope } from "@/lib/learning-scope";
 import { browserDictionaryLoader, searchDictionary, type DictionaryHit } from "@/lib/dictionary-search";
 import { useDictEntry } from "@/lib/official-books-client";
 import {
@@ -135,17 +136,22 @@ function LessonRecall({ stage, onSpeakText }: {
   );
 }
 
-export function AiCourseRoom({
-  words,
-  backHref,
-  backLabel = "退出",
-  onSpeakText,
-}: {
+type CourseRoomProps = {
   words: readonly WordItem[];
   backHref: string;
   backLabel?: string;
   onSpeakText: (text: string, reading?: WordReading) => void;
-}) {
+};
+
+export function AiCourseRoom(props: CourseRoomProps) {
+  const scope = useSyncExternalStore(subscribeAiCourseState, currentLearningScope, () => null);
+  if (!scope) return <p role="status">请确认学习账号和浏览器存储权限后重新进入研习。</p>;
+  return <ScopedCourseRoom key={scope} {...props} scope={scope} />;
+}
+
+function ScopedCourseRoom({
+  words, backHref, backLabel = "退出", onSpeakText, scope,
+}: CourseRoomProps & { scope: string }) {
   const courseState = useAiCourseState();
   const summary = useMemo(() => summarizeAiCourse(courseState), [courseState]);
   const { ready: aiReady, config: aiConfig } = useByokReady();
@@ -285,6 +291,12 @@ export function AiCourseRoom({
   }, []);
 
   const lessonKey = lesson ? `${lesson.wordId}:${lesson.source}:${lesson.stages[2].targetEn}` : "";
+  const requests = useRef<AbortController | null>(null);
+  useLayoutEffect(() => {
+    const controller = new AbortController();
+    requests.current = controller;
+    return () => controller.abort();
+  }, [lessonKey]);
   const prevLessonKeyRef = useRef("");
   useEffect(() => {
     if (lessonKey && lessonKey !== prevLessonKeyRef.current) {
@@ -293,34 +305,18 @@ export function AiCourseRoom({
     }
   }, [lessonKey, lesson, resetLessonProgress]);
 
-  // Keep companion XiaoZhou aware of the exact current stage sentence
-  useEffect(() => {
+  // Never combine a fresh lesson with the previous word's graded state.
+  const slotsPassed = slotStatuses.length > 0 && slotStatuses.every(status => status === "ok");
+  useLayoutEffect(() => {
     if (!currentWord || !lesson) return;
-    const companionStage = stageIdx === 3 ? Math.min(2, Math.max(0, kpCursor)) : stageIdx;
-    const activeSentence =
-      companionStage === 0
-        ? lesson.stages[0].sentence
-        : companionStage === 1
-          ? lesson.stages[1].speakerLine
-          : lesson.stages[2].targetEn;
-    setCompanionContext({
-      wordId: currentWord.id,
-      word: currentWord.word,
-      wordHidden: false,
-      resolved: true,
-      phonetic: currentWord.phonetic,
-      pos: currentWord.partOfSpeech,
-      meaning: lesson.briefMeaning,
-      context: activeSentence,
-      contextZh:
-        companionStage === 0
-          ? lesson.stages[0].referenceZh
-          : companionStage === 1
-            ? lesson.stages[1].intentZh
-            : lesson.stages[2].zhPrompt,
-      routeLabel: "深潜研习",
-    });
-  }, [currentWord, lesson, stageIdx, kpCursor]);
+    const sameLesson = prevLessonKeyRef.current === lessonKey;
+    return shareCourseContext(courseCompanionContext(lesson, currentWord.partOfSpeech, {
+      stage: sameLesson ? stageIdx : 0,
+      reviewIndex: kpCursor,
+      translationGraded: sameLesson && !!enToZhResult,
+      dialoguePassed, slotsPassed, freeMode, freeGraded: !!freeResult,
+    }));
+  }, [currentWord, lesson, lessonKey, stageIdx, kpCursor, enToZhResult, dialoguePassed, slotsPassed, freeMode, freeResult]);
 
   // Utility-bar dictionary search
   function handleLookupChange(nextVal: string) {
@@ -410,16 +406,18 @@ export function AiCourseRoom({
           meaning: lesson.briefMeaning,
           knowledgePoints: allKps,
           stagesPassed: 3,
-        });
+        }, scope);
       }
     },
-    [lesson, currentWord, unlockKnowledgePoint],
+    [lesson, currentWord, unlockKnowledgePoint, scope],
   );
 
   // Stage 0: submit Chinese translation
   async function handleEnToZhSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!lesson || !currentWord || enToZhBusy) return;
+    const signal = requests.current?.signal;
+    if (!signal || signal.aborted || scope !== currentLearningScope()) return;
     if (!zhInput.trim()) {
       setEnToZhError("请先输入你的中文译意。");
       return;
@@ -427,10 +425,11 @@ export function AiCourseRoom({
     setEnToZhBusy(true);
     setEnToZhError("");
     try {
-      const res = await evaluateEnToZhStage(lesson.stages[0], currentWord.word, zhInput);
+      const res = await evaluateEnToZhStage(lesson.stages[0], currentWord.word, zhInput, { signal });
+      if (signal.aborted || scope !== currentLearningScope()) return;
       setEnToZhResult(res);
-      recordAiStageResult("translation", res.passed);
-      recordAiStageResult("meaning", res.passed);
+      recordAiStageResult("translation", res.passed, scope);
+      recordAiStageResult("meaning", res.passed, scope);
       if (!res.passed) {
         recordAiMistake({
           wordId: currentWord.id,
@@ -441,10 +440,10 @@ export function AiCourseRoom({
           userAnswer: zhInput.trim(),
           referenceAnswer: res.referenceZh,
           feedback: res.explanation,
-        });
+        }, scope);
       }
     } catch (err) {
-      setEnToZhError(err instanceof Error ? err.message : "批改未完成，请检查网络或密钥。");
+      if (!signal.aborted) setEnToZhError(err instanceof Error ? err.message : "批改未完成，请检查网络或密钥。");
     } finally {
       setEnToZhBusy(false);
     }
@@ -452,12 +451,15 @@ export function AiCourseRoom({
 
   async function handleEnToZhOfflineFallback() {
     if (!lesson || !currentWord || !zhInput.trim()) return;
+    const signal = requests.current?.signal;
+    if (!signal || signal.aborted || scope !== currentLearningScope()) return;
     const res = await evaluateEnToZhStage(lesson.stages[0], currentWord.word, zhInput, {
-      forceLocal: true,
+      forceLocal: true, signal,
     });
+    if (signal.aborted || scope !== currentLearningScope()) return;
     setEnToZhError("");
     setEnToZhResult(res);
-    recordAiStageResult("translation", res.passed);
+    recordAiStageResult("translation", res.passed, scope);
   }
 
   function handleRetryEnToZh() {
@@ -478,11 +480,11 @@ export function AiCourseRoom({
       setDialoguePicked(idx);
       if (opt.correct) {
         setDialoguePassed(true);
-        recordAiStageResult("dialogue", true);
-        recordAiStageResult("usage", true);
+        recordAiStageResult("dialogue", true, scope);
+        recordAiStageResult("usage", true, scope);
       } else {
         setDialogueWrongSet((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
-        recordAiStageResult("dialogue", false);
+        recordAiStageResult("dialogue", false, scope);
         recordAiMistake({
           wordId: currentWord.id,
           word: currentWord.word,
@@ -492,10 +494,10 @@ export function AiCourseRoom({
           userAnswer: opt.text,
           referenceAnswer: lesson.stages[1].options.find((o) => o.correct)?.text ?? "",
           feedback: opt.feedback,
-        });
+        }, scope);
       }
     },
-    [lesson, currentWord, dialoguePassed],
+    [lesson, currentWord, dialoguePassed, scope],
   );
 
   // Stage 2: word-by-word slot checking
@@ -516,13 +518,13 @@ export function AiCourseRoom({
 
     if (wrongIndices.length === 0) {
       setSlotErrorMsg("");
-      recordAiStageResult("reorder", true);
-      recordAiStageResult("translation", true);
+      recordAiStageResult("reorder", true, scope);
+      recordAiStageResult("translation", true, scope);
       enterStage(3);
       return;
     }
 
-    recordAiStageResult("reorder", false);
+    recordAiStageResult("reorder", false, scope);
     const assembled = slots.map((_, i) => (slotValues[i] ?? "").trim() || "___").join(" ");
     setSlotErrorMsg(`还有 ${wrongIndices.length} 个词需要调整，请看波浪线。改好后可按 Enter 再核对。`);
     recordAiMistake({
@@ -534,9 +536,9 @@ export function AiCourseRoom({
       userAnswer: assembled,
       referenceAnswer: lesson.stages[2].targetEn,
       feedback: `第 ${wrongIndices.map((i) => i + 1).join("、")} 个词拼写或词形有误。`,
-    });
+    }, scope);
     slotInputRefs.current[wrongIndices[0]]?.focus();
-  }, [lesson, currentWord, slots, slotValues, enterStage]);
+  }, [lesson, currentWord, slots, slotValues, enterStage, scope]);
 
   // 4-layer IME-safe slot change handler: NEVER jumps mid-word or during pinyin composition.
   function handleSlotChange(idx: number, raw: string, isComposingEvent: boolean) {
@@ -705,6 +707,8 @@ export function AiCourseRoom({
   async function handleFreeSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!currentWord || freeBusy) return;
+    const signal = requests.current?.signal;
+    if (!signal || signal.aborted || scope !== currentLearningScope()) return;
     if (!freeDraft.trim()) {
       setFreeError(`请先用 ${currentWord.word} 写一句英文。`);
       return;
@@ -722,9 +726,10 @@ export function AiCourseRoom({
         kind: "free-sentence",
         userSentence: freeDraft,
         knownForms: dictState.entry?.forms ?? currentWord.forms,
-      });
+      }, signal);
+      if (signal.aborted || scope !== currentLearningScope()) return;
       setFreeResult(graded);
-      recordAiStageResult("usage", graded.passed);
+      recordAiStageResult("usage", graded.passed, scope);
       if (!graded.passed) {
         recordAiMistake({
           wordId: currentWord.id,
@@ -735,10 +740,10 @@ export function AiCourseRoom({
           userAnswer: freeDraft.trim(),
           referenceAnswer: graded.naturalRewrites[0] ?? challenge.referenceEn,
           feedback: graded.explanation,
-        });
+        }, scope);
       }
     } catch (err) {
-      setFreeError(err instanceof Error ? err.message : "批改失败，请检查配置或改用横线成句。");
+      if (!signal.aborted) setFreeError(err instanceof Error ? err.message : "批改失败，请检查配置或改用横线成句。");
     } finally {
       setFreeBusy(false);
     }
@@ -747,6 +752,8 @@ export function AiCourseRoom({
   // Live AI lesson regeneration via DeepSeek / SiliconFlow / Ollama
   async function handleLiveGenerate() {
     if (!currentWord || liveGenerating) return;
+    const signal = requests.current?.signal;
+    if (!signal || signal.aborted || scope !== currentLearningScope()) return;
     if (!aiReady) {
       setConfigOpen(true);
       return;
@@ -754,10 +761,11 @@ export function AiCourseRoom({
     setLiveGenerating(true);
     setLiveError("");
     try {
-      const fresh = await generateLiveAiLesson(currentWord, dictState.entry?.examples);
+      const fresh = await generateLiveAiLesson(currentWord, dictState.entry?.examples, signal);
+      if (signal.aborted || scope !== currentLearningScope()) return;
       setLiveLessonMap((prev) => ({ ...prev, [currentWord.id]: fresh }));
     } catch (err) {
-      setLiveError(err instanceof Error ? err.message : "AI 出题未完成，请稍后重试。");
+      if (!signal.aborted) setLiveError(err instanceof Error ? err.message : "AI 出题未完成，请稍后重试。");
     } finally {
       setLiveGenerating(false);
     }
@@ -1426,6 +1434,7 @@ export function AiCourseRoom({
                       readOnly={freeBusy}
                       onChange={(e) => {
                         setFreeDraft(e.target.value);
+                        if (freeResult) setFreeResult(null);
                         if (freeError) setFreeError("");
                       }}
                     />
@@ -1748,7 +1757,7 @@ export function AiCourseRoom({
                             type="button"
                             className={styles.iconBtn}
                             aria-label="移出该错题"
-                            onClick={() => removeAiMistake(m.id)}
+                            onClick={() => removeAiMistake(m.id, scope)}
                           >
                             <Trash2 size={14} />
                           </button>

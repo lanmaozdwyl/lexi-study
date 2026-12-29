@@ -329,7 +329,7 @@ async function reading(theme) {
     await button("核对成句").tap();
     await visible(room.getByText("本词研习完成"), false);
     await shot("complete-" + w);
-    const ledger = () => page.evaluate(() => localStorage.getItem("lexi-ai-course-v1"));
+    const ledger = () => page.evaluate(() => localStorage.getItem("lexi-ai-course-v1:guest"));
     const completed = await ledger();
     assert.ok(completed && JSON.parse(completed).learned["dict-patch"]);
     const note = room.getByRole("region", { name: "本词领航批注" });

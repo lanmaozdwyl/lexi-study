@@ -47,6 +47,12 @@ export function isConcealed(context: CompanionContext): boolean {
 
 // Nothing here echoes the answer, its dictionary URL, or an unmasked sentence.
 export function concealedHint(context: CompanionContext): string {
+  switch (context.courseStage) {
+    case "translation": return "先找出谁做了什么，再补上时间和地点。试着用自己的话把整句连起来。";
+    case "dialogue": return "先判断对方在提问、建议还是请求帮助，再找能接上这句话的回应。";
+    case "compose": return "先确定主语和谓语，再看时间提示选时态。最后检查每个空格的词形。";
+    case "free": return "想一个今天发生的小场景，用目标词写出谁做了什么。先写短句，再补一个细节。";
+  }
   switch (context.exerciseMode) {
     case "listen":
       return "再听一遍，留意开头的音和重读的音节。先在脑中复述，再看选项。";

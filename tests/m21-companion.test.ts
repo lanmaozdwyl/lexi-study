@@ -268,7 +268,7 @@ test("hidden exercises keep the headword out of hints, translations, links and o
 });
 
 test("a configured model receives open questions, but no pre-answer hints or hidden-answer requests", async t => {
-  const config = JSON.stringify({ baseUrl: "https://provider.invalid/v1", model: "mock", apiKey: "mock-only" });
+  const config = JSON.stringify({ owner: "guest", baseUrl: "https://provider.invalid/v1", model: "mock", apiKey: "mock-only" });
   const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
   const localFetch = globalThis.fetch;
   const modelRequests: string[] = [];
@@ -279,7 +279,7 @@ test("a configured model receives open questions, but no pre-answer hints or hid
   });
   Object.defineProperty(globalThis, "window", {
     configurable: true,
-    value: { sessionStorage: { getItem: (key: string) => key === BYOK_STORAGE_KEY ? config : null } },
+    value: { localStorage: { getItem: () => null }, sessionStorage: { getItem: (key: string) => key === BYOK_STORAGE_KEY ? config : null } },
   });
   globalThis.fetch = async (input, init) => {
     if (dictPath.test(String(input))) return localFetch(input, init);

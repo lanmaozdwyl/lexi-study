@@ -1,6 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { clearByokConfig } from "./byok-ai.ts";
+import { resetAiCourseCache } from "./ai-course-store.ts";
+import { confirmLearningScope } from "./learning-scope.ts";
 import { createProgress, normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
 import type { Account, PublicAuthConfig, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
@@ -58,6 +61,10 @@ function storeCache(incoming: ServerProgress) {
   return cache;
 }
 function activate(account: Account) {
+  if (activeId() !== account.id) {
+    resetAiCourseCache();
+    clearByokConfig();
+  }
   activeMemory = account.id;
   // A failed account switch must not leave the previous offline space active.
   try {
@@ -66,6 +73,7 @@ function activate(account: Account) {
     }
     if (window.localStorage.getItem(ACCESS_KEY) !== account.id) setItem(ACCESS_KEY, account.id);
   } catch { storageBroken = true; }
+  confirmLearningScope(account.id);
 }
 function operationsFor(id: string, requireReadable = false): SyncOperation[] {
   const prefix = operationPrefix(id);
@@ -135,7 +143,10 @@ function onSyncError(error: unknown, account: Account | null) {
       message: "练习位置未能保存，待同步记录已保留。请检查浏览器空间和存储权限后重试。" });
     return;
   }
-  if (account && (code === 401 || code === 409) && activeId() === account.id) setItem(ACCESS_KEY, null);
+  if (account && (code === 401 || code === 409) && activeId() === account.id) {
+    setItem(ACCESS_KEY, null);
+    confirmLearningScope(null);
+  }
   setStatus({ phase: code === 401 ? "expired" : "offline", account, pending: account ? operationsFor(account.id).length : 0, message: code ? (error as Error).message : storageBroken ? "暂时无法同步，且浏览器无法暂存。请保留当前页面并恢复连接。" : "暂时连接不上服务器，记录已在此浏览器暂存，恢复连接后会重试。" });
 }
 export function refreshAccount(): Promise<void> {
@@ -152,6 +163,7 @@ export function refreshAccount(): Promise<void> {
       const aiHidden = data.publicConfig !== undefined ? Boolean(data.publicConfig.aiHidden) : status.aiHidden;
       if (!data.account) {
         setItem(ACCESS_KEY, null);
+        confirmLearningScope(null);
         const cached = currentAccount();
         setStatus({ phase: cached ? "expired" : "guest", account: cached, pending: cached ? operationsFor(cached.id).length : 0, message: cached ? "登录已过期，请重新登录后继续同步。" : "", inviteRequired, aiHidden });
         return;
@@ -259,9 +271,16 @@ export function startAccountSync() {
     catch { update(); return; }
     generation++;
     activeMemory = id;
+    confirmLearningScope(id);
+    resetAiCourseCache();
+    // The switching tab cleared shared storage. Drop only this tab's old key.
+    clearByokConfig(true);
     setStatus({ phase: id ? "loading" : "guest", account: null, pending: 0, message: "" });
-    // Never reuse the previous account's refresh for a new login.
-    if (id) void Promise.resolve(refreshPromise).then(update);
+    // A second switch or logout can supersede this one while the old refresh settles.
+    const epoch = generation;
+    if (id) void Promise.resolve(refreshPromise).then(() => {
+      if (started && epoch === generation && activeId() === id) update();
+    });
   };
   window.addEventListener("online", update);
   window.addEventListener("focus", update);
@@ -353,10 +372,13 @@ export async function signOut() {
   const account = currentAccount();
   if (account && operationsFor(account.id).length) throw new Error("还有未同步记录，请恢复连接并同步后再退出。");
   await api("/api/account", "DELETE", {});
+  resetAiCourseCache();
+  clearByokConfig();
   generation++;
   activeMemory = null;
   setItem(ACCESS_KEY, null);
   setItem(ACTIVE_KEY, null);
+  confirmLearningScope(null);
   setStatus({ phase: "guest", account: null, pending: 0, message: "" });
 }
 export function useAccountSync() {
