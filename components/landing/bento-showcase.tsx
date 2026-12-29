@@ -1,6 +1,7 @@
 "use client";
 
 import type { PointerEvent } from "react";
+import { guestPreview } from "@/lib/guest-preview";
 import { CalendarDays, Cloud, Compass, FileText, Layers, Search } from "lucide-react";
 import styles from "./bento-showcase.module.css";
 
@@ -184,25 +185,26 @@ export function BentoShowcase() {
             <span className={`${styles.iconBadge} ${styles.iconBlue}`} aria-hidden="true">
               <Cloud size={19} />
             </span>
-            <span className={styles.itemKicker}>06 · OFFLINE &amp; SYNC</span>
+            <span className={styles.itemKicker}>{guestPreview ? "06 · LOCAL PROGRESS" : "06 · OFFLINE & SYNC"}</span>
           </div>
-          <h3 className={styles.itemTitle}>PWA 离线可用 &amp; 跨端同步</h3>
+          <h3 className={styles.itemTitle}>{guestPreview ? "下次回来，接着学" : "PWA 离线可用 & 跨端同步"}</h3>
           <p className={styles.itemDesc}>
-            免登录打开即可学习，支持安装为 PWA 独立应用与词书本地缓存，断网也能流畅刷词；提供 JSON 备份核对还原与账号多端进度同步。
+            {guestPreview ? "访客版的学习记录只保存在当前浏览器。收藏这个网址，下次用同一浏览器打开，就能接着练习。"
+              : "免登录打开即可学习，支持安装为 PWA 独立应用与词书本地缓存，断网也能流畅刷词；提供 JSON 备份核对还原与账号多端进度同步。"}
           </p>
         </div>
         <div className={`${styles.itemVisual} ${styles.syncList}`} aria-hidden="true">
           <div className={styles.syncRow}>
             <span className={styles.syncDot} />
-            <span>免登录即学 · 本地优先缓存</span>
+            <span>{guestPreview ? "打开即学，无需邀请码" : "免登录即学 · 本地优先缓存"}</span>
           </div>
           <div className={styles.syncRow}>
             <span className={styles.syncDot} />
-            <span>PWA 离线可用 · 断网暂存补传</span>
+            <span>{guestPreview ? "自动保存答题记录" : "PWA 离线可用 · 断网暂存补传"}</span>
           </div>
           <div className={styles.syncRow}>
             <span className={styles.syncDot} />
-            <span>JSON 备份还原 · 多端增量同步</span>
+            <span>{guestPreview ? "随时回看学习报告" : "JSON 备份还原 · 多端增量同步"}</span>
           </div>
         </div>
       </article>

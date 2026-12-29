@@ -8,6 +8,9 @@ import { routes } from "../cloud/routes.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const preview = process.argv.includes("--preview");
+const guest = process.argv.includes("--guest");
+if (preview && guest) throw Error("访客发布包和本地演练包请分开构建。");
+const guestFlag = guest ? "1" : "0";
 const contact = process.env.LEXI_SUPPORT_CONTACT?.trim();
 if (!preview && (!contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) || /example\.(com|org|net)|\.invalid$|placeholder/i.test(contact))) {
   throw Error("发布前需要设置真实、可公开的 LEXI_SUPPORT_CONTACT。仅本地演练可使用 --preview。");
@@ -28,6 +31,7 @@ try {
     cpSync(join(root, name), at(name), { recursive: true, filter: p => !omit.has(p.slice(root.length)) });
   }
   mkdirSync(at(workspace, "cloud-item"));
+  if (guest) cpSync(join(root, "cloud/guest-offline.js"), at("public/offline-study.js"));
   cpSync(join(root, "cloud/item-page.tsx"), at(workspace, "cloud-item/page.tsx"));
   cpSync(join(root, "cloud/study-page.tsx"), at(workspace, "study/page.tsx"));
   const starter = workspace + "/wordbooks/starter/[slug]/page.tsx";
@@ -40,6 +44,7 @@ try {
     cwd: stage, stdio: "inherit", env: {
       PATH: process.env.PATH, HOME: process.env.HOME, NEXT_TELEMETRY_DISABLED: "1",
       NODE_ENV: "production", LEXI_CLOUD_PAGES: "1", LEXI_SUPPORT_CONTACT: contact || "",
+      NEXT_PUBLIC_LEXI_GUEST_PREVIEW: guestFlag,
     },
   });
   if (result.status !== 0) throw result.error ?? Error("静态构建失败。");
@@ -68,16 +73,16 @@ try {
 /sw.js
   Cache-Control: no-cache
 `);
-  await build({ entryPoints: [join(root, "cloud/worker.ts")], bundle: true, format: "esm", platform: "browser",
+  await build({ entryPoints: [join(root, guest ? "cloud/guest-worker.ts" : "cloud/worker.ts")], bundle: true, format: "esm", platform: "browser",
     target: "es2022", minify: true, outfile: join(out, "_worker.js") });
-  const dest = join(root, "build", preview ? "pages-preview" : "pages");
+  const dest = join(root, "build", preview ? "pages-preview" : guest ? "pages-guest" : "pages");
   mkdirSync(join(root, "build"), { recursive: true });
   if (existsSync(dest)) {
     if (!existsSync(join(dest, "_routes.json"))) throw Error("拒绝覆盖未知目录 " + basename(dest));
     rmSync(dest, { recursive: true });
   }
   renameSync(out, dest);
-  console.log("Cloudflare Pages " + (preview ? "本地演练" : "发布包") + "生成于 " + dest);
+  console.log("Cloudflare Pages " + (preview ? "本地演练" : guest ? "访客发布包" : "发布包") + "生成于 " + dest);
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }

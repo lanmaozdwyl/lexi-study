@@ -2,15 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Cookie, Database, Download, KeyRound, ShieldCheck, Sparkles } from "lucide-react";
 import styles from "./privacy.module.css";
+import { guestPreview } from "@/lib/guest-preview";
 
 export const metadata: Metadata = {
   title: "隐私与数据说明 · 词舟",
-  description: "词舟关于账号与学习数据、会话 Cookie 与本地缓存、数据导出校验、密码修改与 AI 请求边界的公开说明。",
+  description: guestPreview ? "访客版学习记录的保存范围和清除方式。" : "词舟关于账号与学习数据、会话 Cookie 与本地缓存、数据导出校验、密码修改与 AI 请求边界的公开说明。",
 };
 
 export default function PrivacyPage() {
   const pages = process.env.LEXI_CLOUD_PAGES === "1";
   const supportContact = process.env.LEXI_SUPPORT_CONTACT?.trim();
+
+  if (guestPreview) return <div className={styles.page}>
+    <main className={styles.main}>
+      <section className={styles.hero}>
+        <span className="section-kicker">词舟 · 访客版</span>
+        <h1>隐私与数据说明</h1>
+        <p className={styles.lede}>学习进度、收藏、导入的词书和偏好保存在当前浏览器。本站不提供账号注册、云端同步或账号备份恢复。清除本站数据会删除本机记录，其他使用同一浏览器的人可能看到这些记录。</p>
+        <p className={styles.lede}>打开页面和查词时，浏览器会向网站请求页面、脚本和词典资源。若主动使用自带密钥的 AI 私教，浏览器会把请求发给你选择的模型服务。请勿在共享设备上保存密钥。</p>
+        {supportContact && <p className={styles.lede}>联系管理员　{supportContact}</p>}
+        <div className={styles.heroActions}>
+          <Link className="button button-primary" href="/app">回到学习工作台<ArrowRight size={16} aria-hidden /></Link>
+          <Link className="button button-soft" href="/wordbooks/credits.txt" prefetch={false}>词书来源与许可</Link>
+        </div>
+      </section>
+    </main>
+  </div>;
 
   return (
     <div className={styles.page}>

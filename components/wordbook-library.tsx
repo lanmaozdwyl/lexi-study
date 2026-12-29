@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { guestPreview } from "@/lib/guest-preview";
 import { useSearchParams } from "next/navigation";
 import { bookPair, type BookPair } from "@/lib/book-difference";
 import { bookProgressDisplay } from "@/lib/book-coverage";
@@ -272,7 +273,7 @@ export function WordbookLibrary({ linkedPair }: { linkedPair?: BookPair | null }
         <span>
           官方词书采用 ECDICT、Tatoeba 语料和词舟编写的双语例句。
           <a className="text-link" href="/wordbooks/credits.txt">来源与许可</a>
-          {" · "}<Link href="/account#offline" className="text-link">离线包管理</Link>
+          {" · "}<Link href="/account#offline" className="text-link">{guestPreview ? "如何保留进度" : "离线包管理"}</Link>
         </span>
       </div>
     </div>

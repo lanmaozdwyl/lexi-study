@@ -3,6 +3,17 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-guest-build"></a>
+### 2026-12-28 · M21 访客版构建
+
+Mac 集成窗口在 `codex/integration-v0.18`（`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`）核对本地工作树和 GitHub 版本，按用户要求将集成分支从 `e43e192` 快进至 `508b64e`。两个原有未提交文档增量独立保留。原内测站静态页面可访问，发布前两次 `/api/health` 返回 503，未修改生产配置或数据库。
+
+**范围与验证**　新增[独立访客构建](../../cloud/README.md#访客预览)，页面标明进度只存在当前浏览器，不展示账号表单。访客 Worker 只提供匿名状态和访客健康检查，拒绝账号写入、同步和导出。账号版与访客版共用静态资源路由，数据库实现不变。
+
+- 隔离副本运行 `npm test` 539/539、`npm run test:pages` 两套 Worker 和本地 PostgreSQL、`npm run build` 55 页、`npm run build:pages -- --guest` 45 页均通过。新副本首次直接检查类型时缺少 Next 路由类型，运行 Next 构建生成类型后 `tsc --noEmit --incremental false` 与 `npm run lint -- --max-warnings=0` 通过。
+- `node tests/guest-pages-browser.mjs` 在本机 Pages 的独立 Chrome 上下文通过。390 × 844 下看板插图和首题可见，访客说明页无表单，课堂查 `rewound` 命中 `rewind`。答题、模拟断网、恢复后重新打开，`allocate` 记录仍为一次。
+- **下一步**　只发布并复验访客预览，核对 GitHub 远端和原站部署。无真实账号、模型、真机或线上数据试写。
+
 <a id="m21-forms-offline"></a>
 ### 2026-12-28 · 词形朗读与离线学习复核
 

@@ -2,6 +2,14 @@
 
 这是独立的免费内测部署目标。原有 Next.js、SQLite 和本机备份流程继续使用。不要把蓝昴空间的项目、密钥、站名或数据库用在这里。
 
+## 访客预览
+
+用户要求分享新版且无需登录时，可在词舟 Pages 的独立预览分支运行访客版。设置经核对的公开 `LEXI_SUPPORT_CONTACT` 后运行 `npm run build:pages -- --guest`，产物单独放在 `build/pages-guest`。只向预览分支上传该目录，不绑定生产密钥，不替换主站。普通发布包和仅供本机演练的 `--preview` 包沿用下文流程。
+
+访客版的 [Worker](guest-worker.ts) 不包含账号数据库客户端。健康检查返回 `mode=guest` 和 `database=disabled`，不能据此判断正式站数据库状态。学习记录保存在当前浏览器的当前站点下。换网址、换浏览器或清除站点数据后无法从云端恢复。
+
+用 `npm run test:pages` 核对两种 Worker。在本机指定 `LEXI_APP_ORIGIN` 为临时 Pages 地址，运行 `node tests/guest-pages-browser.mjs`，浏览器配置同本文末尾。复验指定公网访客预览时还需设置 `LEXI_PUBLIC_READONLY=1`。公网测试使用新浏览器上下文，仅允许同源读取，断网回退只在本机执行。
+
 ## 免费资源和发布顺序
 
 1. 在 Supabase 账号核对所有组织的计划与活跃项目，确认仍有免费空位。只为词舟新开独立 Free 项目。若无名额，不暂停或删除其他项目，另行评估 Cloudflare D1。参考 [Supabase 价格](https://supabase.com/pricing)。

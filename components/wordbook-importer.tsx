@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { guestPreview } from "@/lib/guest-preview";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Download, FileText, Sparkles, Upload, X } from "lucide-react";
@@ -170,7 +171,7 @@ function ImportSession({ owner }: { owner: string }) {
         </button>
       </div>
     )}
-    {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {finalCount} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : tab === "text" ? <div className="import-grid">
+    {success ? <section className="finish-card"><div className="finish-icon"><Check size={28} /></div><span className="section-kicker">已加入我的词书</span><h1>你的词汇，准备好开始了。</h1><p>{name} · {finalCount} 个词。{sync.account ? "内容与学习记录会一起同步到账号，可在其他设备继续学习。" : guestPreview ? "内容只保存在当前浏览器。" : "内容已保存在当前浏览器，注册账号时可一并带入。"}</p><div className="finish-actions"><Link href="/wordbooks" className="button button-soft">查看词书</Link><button className="button button-primary" type="button" onClick={() => router.push("/study")}>开始学习<ArrowRight size={15} /></button></div></section> : tab === "text" ? <div className="import-grid">
       <div className="panel import-main">
         <SmartTextImporter
           progress={progress}
@@ -213,7 +214,7 @@ function ImportSession({ owner }: { owner: string }) {
         <div className="import-step"><span>02</span><div><h2>给词书起个名字</h2><p>自定义词书 {progress.customBooks?.length ?? 0} / 10 本</p></div></div>
         <div className="auth-form"><label>词书名称<input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="例如：阅读里遇到的新词" required /></label><label>内容来源<input value={source} onChange={(event) => setSource(event.target.value)} maxLength={200} placeholder="例如：个人整理，例句自行编写" required /></label><label className="auth-checkbox"><input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required /><span>我确认有权使用这些词条、释义和例句。</span></label></div>
         <button className="button button-primary import-submit" disabled={busy || !preview?.words.length || !!preview.issues.length || !agreed || sync.phase === "loading"} type="submit">生成词书并设为当前<ArrowRight size={16} /></button>
-        <p className="import-save-note">{sync.account ? "保存到当前账号，自动同步到其他设备。" : "保存在当前浏览器；登录或注册后可合并到账号。"}</p>
+        <p className="import-save-note">{sync.account ? "保存到当前账号，自动同步到其他设备。" : guestPreview ? "词书和进度只保存在当前浏览器。" : "保存在当前浏览器；登录或注册后可合并到账号。"}</p>
       </form>
       <aside className="import-aside"><article className="panel import-guide"><FileText size={23} /><h2>三列就能开始。</h2><dl><div><dt>word</dt><dd>英文单词或短语</dd></div><div><dt>meaning</dt><dd>语境中的中文含义</dd></div><div><dt>context</dt><dd>包含完整目标词的英文例句</dd></div></dl><p>可选：phonetic（音标）、partOfSpeech（词性）、explanation（解析）、unit（主题）。</p><p>默认从其他词条的释义生成三个干扰项，需要至少 4 种不同释义。你也可以填写 distractor1、distractor2、distractor3，自行设计每题选项。</p><p>请在下方预览题目，确认干扰项适合语境。格式校验通过不代表内容已经过审核。</p><a href="/templates/wordbook-template.csv" download className="text-link">下载含 12 个原创词条的模板<Download size={14} /></a></article></aside>
     </div>}

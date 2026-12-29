@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## M21 访客版构建 · 2026-12-28
+
+- **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。从已推送的 `508b64e` 接续。修改 Pages 构建、访客 Worker、页面提示、专项测试和[集成记录](docs/parallel/integration.md#m21-guest-build)。
+- **状态与验证**　访客学习在隔离副本跑通。两套 Worker、539 项单测、Next 55 页、访客 Pages 45 页、类型和零警告 lint 通过。390 像素宽浏览器从首页进入首题，查词、答题、模拟断网和重新打开记录通过。原内测站发布前两次数据库健康检查返回 503，原因未确认。
+- **下一步**　只向独立的 Pages 预览分支发布访客包并核对公网可用性。账号服务、真实设备听感与安装另验。保留默认分支、main、原站数据和原有未提交修改。
+
 ## 离线准备指引与 v7 升级 · 2026-12-28
 
 - **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`，接续 `8abadf0`。修改离线空页、安装提示和缓存版本，更新对应测试与[集成记录](docs/parallel/integration.md#m21-offline-v7)。布局和数据协议不变。

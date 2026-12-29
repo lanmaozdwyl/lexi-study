@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { guestPreview } from "@/lib/guest-preview";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { currentAccount, useAccountSync } from "@/lib/account-sync";
 import { browserDictionaryLoader } from "@/lib/dictionary-search";
@@ -439,7 +440,7 @@ export function SmartTextImporter({
       <p className="import-save-note">
         {sync.account
           ? "保存到当前账号，自动同步到其他设备。"
-          : "保存在当前浏览器；登录或注册后可合并到账号。"}
+          : guestPreview ? "词书和进度只保存在当前浏览器。" : "保存在当前浏览器；登录或注册后可合并到账号。"}
       </p>
     </form>
   );

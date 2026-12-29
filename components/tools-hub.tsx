@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { guestPreview } from "@/lib/guest-preview";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -134,8 +135,8 @@ export function ToolsHub() {
         },
         {
           href: "/account",
-          label: "账号同步与离线管理",
-          desc: "同步进度、导出备份或管理离线词书",
+          label: guestPreview ? "访客学习" : "账号同步与离线管理",
+          desc: guestPreview ? "了解如何在当前浏览器保留学习记录" : "同步进度、导出备份或管理离线词书",
           icon: UserRound,
         },
       ],

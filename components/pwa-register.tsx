@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { guestPreview } from "@/lib/guest-preview";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAccountSync } from "@/lib/account-sync";
@@ -233,7 +234,7 @@ function PwaRegisterInner() {
     {showInstall && <section className={styles.install} data-install-prompt="">
       <div className={styles.installText}>
         <strong>将词舟添加到设备</strong>
-        <p className={styles.installDesc}>从桌面打开词舟。登录后可在账号页的“离线学习”中准备词书。</p>
+        <p className={styles.installDesc}>{guestPreview ? "从桌面打开词舟。访客记录只保存在当前浏览器，开始新练习时请保持联网。" : "从桌面打开词舟。登录后可在账号页的“离线学习”中准备词书。"}</p>
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={handleInstall}>安装词舟</button>

@@ -27,8 +27,13 @@ for (const path of ["/account", "/wordbooks/starter/nature", "/wordbooks/custom-
 assert.equal(shellAsset("/offline.html"), "/offline-shell");
 
 // Exercise the actual Worker bundle and PostgreSQL functions offline. Nothing calls Supabase.
-const bundled = await build({ entryPoints:["cloud/worker.ts"], bundle:true, write:false, format:"esm",platform:"browser" });
-const worker = (await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].contents).toString("base64"))).default;
+async function bundleWorker(guest: boolean) {
+  const bundled = await build({ entryPoints:[guest ? "cloud/guest-worker.ts" : "cloud/worker.ts"], bundle:true, write:false, format:"esm",platform:"browser" });
+  if (guest) assert.doesNotMatch(bundled.outputFiles[0].text, /lexi_pages|LEXI_SUPABASE|LEXI_RPC_TOKEN|LEXI_INVITE_CODES/);
+  return (await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].contents).toString("base64"))).default;
+}
+const worker = await bundleWorker(false);
+const guestWorker = await bundleWorker(true);
 const db = await PGlite.create({ extensions:{pgcrypto} });
 const migration = readFileSync("cloud/supabase.sql","utf8");
 const origin="https://lexi.example.invalid";
@@ -42,6 +47,27 @@ async function headers(token?: string) {
 const original = globalThis.fetch;
 let failure: unknown;
 try {
+  // Even with bindings and a plausible session cookie, no preview call may reach RPC.
+  let guestCalls = 0;
+  globalThis.fetch = async () => { guestCalls++; throw Error("unexpected guest request"); };
+  for (const [path, method, status] of [
+    ["account", "GET", 200], ["health", "GET", 200], ["account", "POST", 403],
+    ["account", "DELETE", 403], ["account/export", "GET", 403], ["sync", "POST", 403],
+    ["ai/feedback", "POST", 403],
+  ] as const) {
+    const response = await guestWorker.fetch(new Request(origin + "/api/" + path, {
+      method, headers: { Cookie: "__Host-lexi_session=" + "b".repeat(64) },
+    }), env);
+    assert.equal(response.status, status);
+    assert.equal(response.headers.has("Set-Cookie"), false);
+    assert.match(response.headers.get("Cache-Control"), /no-store/);
+    const answer = await response.json();
+    if (status === 403) assert.equal(answer.code, "GUEST_ONLY");
+    else if (path === "health") assert.deepEqual(answer, { status: "ok", mode: "guest", database: "disabled" });
+    else assert.deepEqual(answer, { account: null, publicConfig: { guestOnly: true, inviteRequired: true, aiHidden: true } });
+  }
+  assert.equal(guestCalls, 0);
+  console.log("PASS guest-only Pages bundle, no session, cloud writes or database requests");
   await db.exec(`create role anon; create role authenticated; create role service_role;
     create schema auth;
     create function auth.uid() returns uuid language sql as $$

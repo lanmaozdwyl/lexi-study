@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { guestPreview } from "@/lib/guest-preview";
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -132,7 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const warning = useStorageWarning();
   const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine, () => false);
   const badge = !sync.account
-    ? "登录 / 注册"
+    ? guestPreview ? "访客学习" : "登录 / 注册"
     : sync.phase === "expired"
       ? "需重新登录"
       : !online
@@ -150,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const accountTools = (
     <>
       <ThemeToggle />
-      <Link href="/account" className="sync-badge" aria-label={badge} data-guest={sync.account ? undefined : ""} title="账号、离线准备与导出管理"><UserRound size={14} />{badge}</Link>
+      <Link href="/account" className="sync-badge" aria-label={badge} data-guest={sync.account ? undefined : ""} title={guestPreview ? "记录只保存在当前浏览器" : "账号、离线准备与导出管理"}><UserRound size={14} />{badge}</Link>
     </>
   );
   const searchKey = pathname + ":" + (sync.account?.id ?? "guest");
@@ -190,7 +191,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="avatar">舟</div>
           <div className="profile-copy">
             <strong>{sync.account?.displayName ?? "学习者"}</strong>
-            <span>{sync.account ? "同步、离线与数据管理" : "登录以同步进度"}</span>
+            <span>{guestPreview ? "进度仅存于当前浏览器" : sync.account ? "同步、离线与数据管理" : "登录以同步进度"}</span>
           </div>
           <UserRound size={16} className="profile-menu" />
         </Link>
