@@ -1434,6 +1434,8 @@ button.lookupRow:is(:hover, :focus-visible) {
 }
 
 @media (max-width: 420px) {
+  .ruledLine { column-gap: 6px; }
+
   .utilityLeft,
   .utilityRight {
     width: 100%;
