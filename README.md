@@ -1,5 +1,9 @@
 # 词舟（LEXI STUDY）
 
+**M21 访客版**　[打开学习工作台](https://m21-study.cizhou-ag3.pages.dev/app) · [直接开始学习](https://m21-study.cizhou-ag3.pages.dev/study) · [选择词书](https://m21-study.cizhou-ag3.pages.dev/wordbooks)
+
+无需登录或邀请码。进度只保存在当前浏览器，请收藏同一个网址。换设备、换浏览器或清除站点数据后，无法通过账号找回。原账号内测站与访客版分开运行，详见[公网验收记录](docs/parallel/integration.md#m21-github-preview)。
+
 **本地开发进度 · 连续研习**　深潜研习中，写到一半的译文可以留在原题，去查词再回来继续写。查词结果支持方向键和 Esc。答完三步后，可在「小舟陪练」里先自己说，再展开原句或回应。普通背词中，问答较长时可以点「原句」回看题目，点「回答」回到最新回复。详见[设计 12 集成记录](docs/parallel/integration.md#design12-integration)。
 
 **本地开发进度 · 日夜界面**　打开「日夜」可选自动、固定白天或固定夜晚，也能调整切换时间和减少动态效果。自动模式默认按本机时间 06:00 进入白天、18:00 进入夜晚。旧的手动选择继续生效。可以在学习页边答题边问小舟，或切到「深潜研习」体验三步练习。详见[日夜界面验收](docs/parallel/integration.md#m21-day-night-integrated)。

@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## M21 访客版已上线 · 2026-12-28
+
+- **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。已将网站代码 `6fc1962` 同步到 GitHub，发布至 [词舟访客版](https://m21-study.cizhou-ag3.pages.dev/app)。随后补充公网检查脚本、测试、README 和[集成记录](docs/parallel/integration.md#m21-github-preview)。
+- **实际验证**　Cloudflare 预览分支 `m21-study` 对应 `6fc1962`，生产部署仍为 `5cc1274`。19 项公网检查通过。独立 Chrome 手机视口从首页进入首题，查词、答题和重新打开后保留一次记录均通过。单测 541/541。原有 AGENTS、HANDOFF 增量单独保留。
+- **边界与下一步**　访客版不提供账号同步和离线词书。原内测站上线前后均返回数据库健康检查 503，需独立查明服务状态后再验账号流程。实体手机安装、真实断网和朗读听感仍待设备验收。未修改 main 或默认分支，未替换原站、迁移或恢复数据。
+
 ## M21 访客版构建 · 2026-12-28
 
 - **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。从已推送的 `508b64e` 接续。修改 Pages 构建、访客 Worker、页面提示、专项测试和[集成记录](docs/parallel/integration.md#m21-guest-build)。

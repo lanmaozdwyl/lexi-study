@@ -3,6 +3,15 @@
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 
+<a id="m21-github-preview"></a>
+### 2026-12-28 · GitHub 同步与访客版公网验收
+
+Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。[网站提交](https://github.com/lanmaozdwyl/lexi-study/commit/6fc1962449d7a5268bd3876e792ee9ca6947d41e) 已推送并核对远端。后续改动限公网检查脚本、测试与交接。公开入口为 [学习工作台](https://m21-study.cizhou-ag3.pages.dev/app) 和 [直接练习](https://m21-study.cizhou-ag3.pages.dev/study)。同一浏览器下也请固定使用此域名，其他域名的学习记录不会自动带入。
+
+- **部署范围**　只上传 `build/pages-guest` 至词舟 Pages 预览分支 `m21-study`。核对 673 个发布文件和新增 Git 对象，未检出本机绑定值、邀请码或私有数据文件。预览部署 `931e1961` 的源版本为 `6fc1962`。原生产部署仍为 `89acafb4`（`5cc1274`）。未改变 GitHub 默认分支或 main，未上传数据库。
+- **公网验证**　17 个页面与文件和本地访客包逐字节一致，另两项接口确认为访客模式。执行 `npm run check:public -- https://m21-study.cizhou-ag3.pages.dev --guest` 通过。独立 Chrome 在 390 × 844 视口打开公网首页并点击开始，显示第一题。访客页无注册表单，查 `rewound` 命中 `rewind`，答题后再次进入工作台，`allocate` 计一次。只允许同源 GET 和 HEAD，无账号试写。
+- **回归与依赖**　`npm test` 541/541，包含两种站点类型不能混用的检查。普通 Pages 演练包 45 页，保留账号、原离线脚本和数据库入口。原内测站 `/api/health` 在发布前后均返回 503，直连只读健康接口超时，原因待查。未恢复或更换数据库。证据留在本机 `data/m21-websync-20261228-191717/`，真实手机、安装、音频与目标网络另验。
+
 <a id="m21-guest-build"></a>
 ### 2026-12-28 · M21 访客版构建
 

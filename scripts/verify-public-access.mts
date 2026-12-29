@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
-const usage = "用法  npm run check:public -- https://你的域名 [--wait]";
+const usage = "用法  npm run check:public -- https://你的域名 [--guest] [--wait]";
 
 export function parseOrigin(input: string) {
   if (!/^https:\/\/[^\s/@?#\\]+\/?$/.test(input) || !URL.canParse(input)) throw new Error(usage);
@@ -17,7 +17,7 @@ function networkMessage(error: unknown) {
 }
 
 // Only fetch this deployment, without credentials or cross-host redirects.
-export async function checkPublicAccess(input: string, request = fetch) {
+export async function checkPublicAccess(input: string, request = fetch, target: "account" | "guest" = "account") {
   const origin = parseOrigin(input);
   const timings: string[] = [];
   async function read(path: string, type: RegExp, api = false) {
@@ -50,9 +50,18 @@ export async function checkPublicAccess(input: string, request = fetch) {
     try { return JSON.parse(body); } catch { throw new Error(`${path} 返回了无效 JSON`); }
   }
   const health = await json("/api/health");
-  if (health?.status !== "ok" || health.database !== "ok") throw new Error("应用或数据库未就绪");
+  if (target === "guest") {
+    if (health?.status !== "ok" || health.mode !== "guest" || health.database !== "disabled") {
+      throw new Error("目标不是独立访客版");
+    }
+  } else if (health?.status !== "ok" || health.database !== "ok" || health.mode === "guest") {
+    throw new Error("应用或数据库未就绪");
+  }
   const guest = await json("/api/account");
   if (guest?.account !== null || guest.publicConfig?.inviteRequired !== true) throw new Error("匿名状态或邀请码策略不符合试用配置");
+  if (target === "guest" ? guest.publicConfig.guestOnly !== true || guest.publicConfig.aiHidden !== true : guest.publicConfig.guestOnly === true) {
+    throw new Error("账号接口与目标站点类型不符");
+  }
   const page = await read("/study", /^text\/html(?:\s*;|$)/i);
   const script = page.match(/<script\b[^>]*\ssrc="(\/_next\/static\/chunks\/[\w.-]+\.js)"/i)?.[1];
   if (!script || !/<title>[^<]*词舟/.test(page)) throw new Error("学习页缺少词舟标题或前端脚本");
@@ -61,19 +70,22 @@ export async function checkPublicAccess(input: string, request = fetch) {
   return timings;
 }
 
-async function main([url, option, ...extra]: string[]) {
-  if (!url || (option !== undefined && option !== "--wait") || extra.length) throw new Error(usage);
+async function main([url, ...options]: string[]) {
+  if (!url || options.some(option => !["--guest", "--wait"].includes(option)) || new Set(options).size !== options.length) throw new Error(usage);
   if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") throw new Error("请开启 TLS 证书校验");
   const origin = parseOrigin(url);
+  const target = options.includes("--guest") ? "guest" : "account";
   const start = performance.now();
   for (;;) {
     try {
-      const result = await checkPublicAccess(origin);
-      console.log(result.join("\n"), "\n当前网络的 HTTPS 抽查通过。手机出题和作答仍需实测。");
+      const result = await checkPublicAccess(origin, fetch, target);
+      console.log(result.join("\n"), target === "guest"
+        ? "\n访客版 HTTPS 抽查通过。未连接账号数据库。"
+        : "\n当前网络的 HTTPS 抽查通过。手机出题和作答仍需实测。");
       return;
     } catch (error) {
       const elapsed = Math.round((performance.now() - start) / 1000);
-      if (!option || elapsed + 15 > 480) throw error;
+      if (!options.includes("--wait") || elapsed + 15 > 480) throw error;
       console.warn(`已等待 ${elapsed} 秒，${(error as Error).message}，15 秒后重试`);
       await sleep(15_000);
     }

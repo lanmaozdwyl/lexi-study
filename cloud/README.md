@@ -8,6 +8,8 @@
 
 访客版的 [Worker](guest-worker.ts) 不包含账号数据库客户端。健康检查返回 `mode=guest` 和 `database=disabled`，不能据此判断正式站数据库状态。学习记录保存在当前浏览器的当前站点下。换网址、换浏览器或清除站点数据后无法从云端恢复。
 
+运行 `npm run check:public -- https://m21-study.cizhou-ag3.pages.dev --guest` 可核对访客版的 HTTPS、匿名状态、学习页和页面引用的脚本。检查账号站时不要使用 `--guest`，默认仍要求数据库正常。两种模式的健康和账号响应必须匹配。
+
 用 `npm run test:pages` 核对两种 Worker。在本机指定 `LEXI_APP_ORIGIN` 为临时 Pages 地址，运行 `node tests/guest-pages-browser.mjs`，浏览器配置同本文末尾。复验指定公网访客预览时还需设置 `LEXI_PUBLIC_READONLY=1`。公网测试使用新浏览器上下文，仅允许同源读取，断网回退只在本机执行。
 
 ## 免费资源和发布顺序

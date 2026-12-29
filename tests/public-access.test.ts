@@ -44,6 +44,27 @@ test("公网抽查验证健康、访客邀请策略、学习页和该页实际�
   assert.equal(timings.length, 4);
 });
 
+test("访客站必须显式选择，不能让生产数据库检查误通过", async () => {
+  const preview = () => fixture({
+    "/api/health": Response.json({ status: "ok", mode: "guest", database: "disabled" }, { headers }),
+    "/api/account": Response.json({ account: null, publicConfig: { guestOnly: true, aiHidden: true, inviteRequired: true } }, { headers }),
+  });
+  assert.equal((await checkPublicAccess(origin, preview(), "guest")).length, 4);
+  await assert.rejects(checkPublicAccess(origin, preview()), /数据库/);
+  await assert.rejects(checkPublicAccess(origin, fixture(), "guest"), /独立访客版/);
+});
+
+test("健康与账号接口混用两个站点时拒绝通过", async () => {
+  const healthOnly = fixture({
+    "/api/health": Response.json({ status: "ok", mode: "guest", database: "disabled" }, { headers }),
+  });
+  const accountOnly = fixture({
+    "/api/account": Response.json({ account: null, publicConfig: { guestOnly: true, aiHidden: true, inviteRequired: true } }, { headers }),
+  });
+  await assert.rejects(checkPublicAccess(origin, healthOnly, "guest"), /站点类型/);
+  await assert.rejects(checkPublicAccess(origin, accountOnly), /站点类型/);
+});
+
 test("隧道跳转、占位页面、数据库异常与缺失的安全响应头都不能通过", async () => {
   for (const [reply, error] of [
     [Response.redirect("https://another.example/"), /HTTP 302/],
