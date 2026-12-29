@@ -1,5 +1,11 @@
 # 词舟项目交接
 
+## M21 第一阶段修复与账号站排查 · 2026-12-29
+
+- **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。从 `fa5ec4f` 接续到本地代码 `2263026`，修复密钥和研习记录的账号隔离、小舟作答前提示、设计 12 窄屏成句、语音列表延迟加载。文件范围为组件、相关客户端库、回归测试和[集成记录](docs/parallel/integration.md#m21-phase1)。原有协作文档的未提交改动单独保留。
+- **实际验证**　隔离构建 55/55 页。工作树与隔离副本均依次通过单测 557/557、Pages 两组检查、TypeScript 和零警告 lint。本地 API、模拟 AI、双标签页切号与迟到批改、三种浏览器引擎的日夜学习流程通过。夜间 360 像素宽的 `character` 课在 Chrome 从 4 行减为 3 行，模拟键盘后可点核对按钮。
+- **依赖与下一步**　账号站及原部署固定地址的健康检查仍为 503。本机配置的 Supabase 项目域名在两个公共解析器均为 `NXDOMAIN`。需先只读核对项目状态和生产绑定，确认暂停后须另获恢复授权。实体手机键盘、安装、真实断网和朗读听感仍待验。待总控复核本地提交。未推送、部署、更换密钥或改动线上数据库，公网站点仍沿用上次版本。
+
 ## M21 访客版已上线 · 2026-12-28
 
 - **负责人及范围**　Mac 集成窗口，`codex/integration-v0.18`，`/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。已将网站代码 `6fc1962` 同步到 GitHub，发布至 [词舟访客版](https://m21-study.cizhou-ag3.pages.dev/app)。随后补充公网检查脚本、测试、README 和[集成记录](docs/parallel/integration.md#m21-github-preview)。
