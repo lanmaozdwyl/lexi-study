@@ -36,7 +36,10 @@ export function InteractiveSentence({
     state: { status: "idle" },
   });
   const seqRef = useRef(0);
+  const stopReading = useRef<() => void>(undefined);
   const lookup: LookupState = storedLookup.text === text ? storedLookup.state : { status: "idle" };
+
+  useEffect(() => () => { stopReading.current?.(); }, [lookup.status, text]);
 
   useEffect(() => {
     if (lookup.status === "idle") return;
@@ -163,7 +166,7 @@ export function InteractiveSentence({
             <button
               type="button"
               className={styles.speakBtn}
-              onClick={() => speakLookupWord(lookup.hit)}
+              onClick={() => { stopReading.current = speakLookupWord(lookup.hit); }}
             >
               <Volume2 size={14} aria-hidden />朗读
             </button>

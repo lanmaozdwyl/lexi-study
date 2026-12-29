@@ -994,7 +994,7 @@ function ScopedCourseRoom({
                 type="button"
                 className={styles.iconBtn}
                 aria-label={`朗读 ${lesson.word}`}
-                onClick={() => onSpeakText(lesson.word)}
+                onClick={() => onSpeakText(lesson.word, { id: lesson.wordId, phonetic: lesson.phonetic })}
               >
                 <Volume2 size={16} />
               </button>

@@ -242,6 +242,31 @@ try {
     await field.press("Enter");
     await card.locator(".feedback-good").waitFor();
   }
+  // Android can report no voices until after the learner's first tap.
+  await page.goto("/study/dict-record?track=ai");
+  await page.getByText("/ˈrekɔːd/", { exact: true }).first().waitFor();
+  await page.evaluate(() => {
+    const speech = window.speechSynthesis;
+    const loaded = speech.getVoices;
+    const events = new EventTarget();
+    const listeners = new Set();
+    window.readings = [];
+    speech.getVoices = () => [];
+    speech.addEventListener = (type, cb) => { listeners.add(cb); events.addEventListener(type, cb); };
+    speech.removeEventListener = (type, cb) => { listeners.delete(cb); events.removeEventListener(type, cb); };
+    window.voiceCount = () => listeners.size;
+    window.publishVoices = () => {
+      speech.getVoices = loaded;
+      events.dispatchEvent(new Event("voiceschanged"));
+    };
+  });
+  await button("朗读 record").click();
+  assert.equal(await page.evaluate(() => window.voiceCount()), 1);
+  assert.deepEqual(await page.evaluate(() => window.readings), []);
+  await page.evaluate(() => { window.publishVoices(); window.publishVoices(); });
+  assert.deepEqual(await page.evaluate(() => window.readings), ["reckord"]);
+  assert.equal(await page.evaluate(() => window.voiceCount()), 0);
+  console.log("PASS delayed local voice, exact course IPA, no duplicate playback or waiting listener");
   assert.deepEqual(errors, []);
   console.log("PASS local word playback, example choice, dictation, voice shortcuts, LED lookup, retry and hidden spelling");
 } finally {

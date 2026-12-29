@@ -14,6 +14,7 @@ import styles from "./vocabulary-search.module.css";
 export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onShortcut?: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const stopReading = useRef<() => void>(undefined);
   const listId = useId();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -25,6 +26,8 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
   const hits = open && trimmed && result.query === trimmed ? result.hits : [];
   const loading = open && Boolean(trimmed) && result.query !== trimmed;
   const active = hits.length ? Math.min(activeIndex, hits.length - 1) : 0;
+
+  useEffect(() => () => { stopReading.current?.(); }, [open, trimmed]);
 
   // Scroll just the results, never the study card behind the dialog.
   useLayoutEffect(() => {
@@ -188,7 +191,7 @@ export function VocabularySearch({ words, onShortcut }: { words: WordItem[]; onS
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
-                      speakLookupWord(hit);
+                      stopReading.current = speakLookupWord(hit);
                     }}
                   >
                     <Volume2 size={14} aria-hidden />

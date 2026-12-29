@@ -115,18 +115,29 @@ let stopActive: (() => void) | undefined;
 
 export function speakLocal(
   text: string,
-  voice: SpeechSynthesisVoice,
+  voice: SpeechSynthesisVoice | undefined,
   rate: number,
   update: (state: PlaybackState) => void,
+  accent: Accent = "en-US",
+  reading?: WordReading,
 ) {
   stopActive?.();
   const stop = () => finish("stopped");
   let timer: ReturnType<typeof setTimeout>;
   let speech: SpeechSynthesis | undefined;
   let utterance: SpeechSynthesisUtterance | undefined;
+  let waiting = false;
+  function stopWaiting() {
+    if (!waiting) return;
+    waiting = false;
+    try { speech?.removeEventListener("voiceschanged", voicesChanged); } catch { /* Disconnected engine. */ }
+    window.removeEventListener?.("pagehide", stop);
+    clearTimeout(timer);
+  }
   function finish(state: "ended" | "stopped" | "error") {
     if (stopActive !== stop) return;
     stopActive = undefined;
+    stopWaiting();
     clearTimeout(timer);
     if (utterance) {
       utterance.onstart = utterance.onend = utterance.onerror = null;
@@ -137,17 +148,20 @@ export function speakLocal(
     update(state);
   }
 
-  stopActive = stop;
-  try {
-    speech = window.speechSynthesis;
-    const current = localEnglish(speech.getVoices()).find(item =>
-      item.voiceURI === voice.voiceURI && item.lang === voice.lang && item.name === voice.name);
+  function start(voices: SpeechSynthesisVoice[]) {
+    if (stopActive !== stop || !speech || utterance) return;
+    const notified = waiting;
+    const current = voice ? localEnglish(voices).find(item =>
+      item.voiceURI === voice.voiceURI && item.lang === voice.lang && item.name === voice.name)
+      : selectVoice(voices, accent);
     // Never let the engine pick an implicit (possibly network) default.
-    if (!current || !text.trim()) {
+    if (!current) {
+      if (waiting) return; // Partial voice lists can arrive before local voices.
       finish("error");
-      return stop;
+      return;
     }
-    utterance = new SpeechSynthesisUtterance(text);
+    stopWaiting();
+    utterance = new SpeechSynthesisUtterance(localWordText(text, reading, current));
     utterance.lang = current.lang;
     utterance.voice = current;
     utterance.rate = rate;
@@ -159,9 +173,43 @@ export function speakLocal(
     };
     utterance.onend = () => finish("ended");
     utterance.onerror = () => finish("error");
-    update("starting");
+    if (!notified) update("starting");
+    if (stopActive !== stop) return;
     timer = setTimeout(() => finish("error"), 8000);
     speech.speak(utterance);
+  }
+
+  function voicesChanged() {
+    if (!waiting || !speech) return;
+    try {
+      const voices = speech.getVoices();
+      if (voices.length) start(voices);
+    } catch { finish("error"); }
+  }
+
+  stopActive = stop;
+  try {
+    speech = window.speechSynthesis;
+    if (!text.trim() || typeof speech?.speak !== "function" || typeof SpeechSynthesisUtterance !== "function") {
+      finish("error");
+      return stop;
+    }
+    const voices = speech.getVoices();
+    if (voices.length || !speech.addEventListener || !speech.removeEventListener) {
+      start(voices);
+    } else {
+      // Android can publish an empty first snapshot. Subscribe before re-reading
+      // and make one final check for engines that never dispatch the event.
+      waiting = true;
+      speech.addEventListener("voiceschanged", voicesChanged);
+      window.addEventListener?.("pagehide", stop);
+      timer = setTimeout(() => {
+        voicesChanged();
+        if (waiting) finish("error");
+      }, 1500);
+      update("starting");
+      voicesChanged();
+    }
   } catch {
     finish("error");
   }
@@ -241,10 +289,7 @@ export function playWordWithFallback(
     !/[.!?]/.test(trimmed);
 
   if (!canTryOnline) {
-    if (voice) return speakLocal(localText, voice, rate, update);
-    stopActive?.();
-    update("error");
-    return () => {};
+    return speakLocal(text, voice, rate, update, accent, reading);
   }
 
   stopActive?.();
@@ -324,20 +369,5 @@ export function playWordWithFallback(
 }
 
 export function speakLookupWord(hit: WordReading & { word: string }) {
-  try {
-    const engine = window.speechSynthesis;
-    if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
-    const voice = selectVoice(localEnglish(engine.getVoices()), "en-US");
-    const word = localWordText(hit.word, hit, voice);
-    if (voice) {
-      speakLocal(word, voice, 1, () => {});
-    } else {
-      engine.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = "en-US";
-      engine.speak(utterance);
-    }
-  } catch {
-    // Ignore unsupported synthesis contexts cleanly
-  }
+  return speakLocal(hit.word, undefined, 1, () => {}, "en-US", hit);
 }

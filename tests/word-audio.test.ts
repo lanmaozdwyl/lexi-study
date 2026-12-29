@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { localEnglish, localWordText, matchesAccent, playWordWithFallback, selectVoice, speakLocal, type PlaybackState } from "../lib/word-audio.ts";
+import { localEnglish, localWordText, matchesAccent, playWordWithFallback, selectVoice, speakLocal, speakLookupWord, type PlaybackState } from "../lib/word-audio.ts";
 
 function voice(name: string, lang: string, localService = true, preferred = false): SpeechSynthesisVoice {
   return { name, lang, voiceURI: name, localService, default: preferred };
@@ -171,4 +171,116 @@ test("voice removal or a remote replacement fails closed before speaking", () =>
   }
   assert.deepEqual(spoken, []);
   assert.deepEqual(states, ["error", "error", "error"]);
+});
+
+function delayedEngine() {
+  const { engine, spoken } = fakeEngine();
+  const waiting = new Set<() => void>();
+  const hide = new Set<() => void>();
+  const listen = (name: string, handlers: Set<() => void>) => ({
+    addEventListener(event: string, handler: () => void) { assert.equal(event, name); handlers.add(handler); },
+    removeEventListener(event: string, handler: () => void) { assert.equal(event, name); handlers.delete(handler); },
+  });
+  Object.assign(engine, listen("voiceschanged", waiting));
+  Object.assign(window, listen("pagehide", hide));
+  engine.getVoices = () => [];
+  return {
+    engine, spoken, waiting, hide,
+    publish(...voices: SpeechSynthesisVoice[]) {
+      engine.getVoices = () => voices;
+      for (const handler of [...waiting]) handler();
+    },
+    clean() { assert.equal(waiting.size, 0); assert.equal(hide.size, 0); },
+  };
+}
+
+test("an initially empty voice list waits for local English and applies pronunciation cues exactly once", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { spoken, waiting, publish, clean } = delayedEngine();
+  const states: PlaybackState[] = [];
+  const stop = playWordWithFallback("wound", "en-GB", 0.8, undefined, "local", state => states.push(state),
+    { id: "dict-wound", phonetic: "/waʊnd/" });
+  assert.deepEqual(states, ["starting"]);
+  assert.equal(waiting.size, 1);
+  publish();
+  publish(remote, voice("Other", "fr-FR"));
+  assert.equal(spoken.length, 0);
+  publish(remote, us, uk);
+  clean();
+  publish(us);
+  t.mock.timers.tick(1600);
+  assert.equal(spoken.length, 1);
+  assert.equal(spoken[0].voice, uk);
+  assert.equal(spoken[0].rate, 0.8);
+  assert.equal(spoken[0].text, "wownd");
+  spoken[0].onstart?.({} as SpeechSynthesisEvent);
+  spoken[0].onend?.({} as SpeechSynthesisEvent);
+  stop();
+  assert.deepEqual(states, ["starting", "speaking", "ended"]);
+});
+
+test("lookup cancellation, replacement, pagehide and late voice notifications cannot resurrect a stale word", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { spoken, waiting, hide, publish, clean } = delayedEngine();
+  const first = speakLookupWord({ id: "dict-read", word: "read", phonetic: "/red/" });
+  const stale = [...waiting][0];
+  const second = speakLookupWord({ id: "dict-record", word: "record", phonetic: "/ˈrekɔːd/" });
+  first();
+  assert.equal(waiting.size, 1);
+  assert.equal(hide.size, 1);
+  stale();
+  for (const handler of [...hide]) handler();
+  second();
+  clean();
+  speakLookupWord({ id: "dict-read", word: "read", phonetic: "/red/" })();
+  clean();
+  const last = speakLookupWord({ id: "dict-record", word: "record", phonetic: "/ˈrekɔːd/" });
+  publish(us, uk);
+  stale();
+  assert.deepEqual(spoken.map(item => item.text), ["reckord"]);
+  assert.equal(spoken[0].voice, us);
+  last();
+  t.mock.timers.tick(10000);
+  clean();
+});
+
+test("a missing pinned voice times out once, with no remote or implicit speech and no listener leaks", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { spoken, publish, clean } = delayedEngine();
+  const states: PlaybackState[] = [];
+  const stop = speakLocal("Private", us, 1, value => states.push(value));
+  publish(uk, { ...us, localService: false });
+  t.mock.timers.tick(1500);
+  clean();
+  publish(us);
+  stop();
+  assert.equal(spoken.length, 0);
+  assert.deepEqual(states, ["starting", "error"]);
+});
+
+test("initial subscription race and silent voice loading both use the current list and clean up", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const readyAt of [2, 3]) {
+    const { engine, spoken, clean } = delayedEngine();
+    let reads = 0;
+    engine.getVoices = () => ++reads >= readyAt ? [us] : [];
+    const stop = speakLocal("Text", us, 1, () => {});
+    t.mock.timers.tick(1500);
+    assert.equal(spoken.length, 1);
+    assert.equal(spoken[0].voice, us);
+    clean();
+    stop();
+  }
+});
+
+test("errors while checking refreshed voices release both listeners and the wait timer", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { engine, waiting, clean } = delayedEngine();
+  const states: PlaybackState[] = [];
+  speakLocal("Local", undefined, 1, state => states.push(state));
+  engine.getVoices = () => { throw new Error("speech engine closed"); };
+  for (const handler of waiting) handler();
+  t.mock.timers.tick(1500);
+  assert.deepEqual(states, ["starting", "error"]);
+  clean();
 });

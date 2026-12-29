@@ -68,12 +68,10 @@ import { getStudyQueue, type ReviewRating, type StudyMode, type StudyProgress } 
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
 import {
   localEnglish,
-  localWordText,
   playWordWithFallback,
   readAudioSource,
   saveAudioSource,
   selectVoice,
-  speakLocal,
   subscribeAudioSource,
   type Accent,
   type AudioSource,
@@ -206,20 +204,7 @@ function playStudyWord(text: string, accent: Accent, source: AudioSource = "loca
     const voice = engine && typeof engine.getVoices === "function"
       ? selectVoice(localEnglish(engine.getVoices()), accent)
       : undefined;
-    if (source === "online") {
-      playWordWithFallback(text, accent, 1, voice, "online", () => {}, reading);
-      return;
-    }
-    if (typeof window.SpeechSynthesisUtterance !== "function" || typeof engine?.speak !== "function") return;
-    const localText = localWordText(text, reading, voice);
-    if (voice) {
-      speakLocal(localText, voice, 1, () => {});
-    } else {
-      engine.cancel();
-      const u = new SpeechSynthesisUtterance(localText);
-      u.lang = accent;
-      engine.speak(u);
-    }
+    activeSentenceCleanup = playWordWithFallback(text, accent, 1, voice, source, () => {}, reading);
   } catch {
     // Browser may block speech synthesis
   }
