@@ -21,7 +21,12 @@ try {
   const errors = [];
   await ctx.route("**/*", route => {
     const request = route.request();
-    if (new URL(request.url()).origin === origin && ["GET", "HEAD"].includes(request.method())) return route.continue();
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/study-v1/pack/")) {
+      errors.push("Unexpected guest background request " + url.pathname);
+      return route.abort();
+    }
+    if (url.origin === origin && ["GET", "HEAD"].includes(request.method())) return route.continue();
     errors.push("Unexpected request " + request.method() + " " + new URL(request.url()).pathname);
     return route.abort();
   });
@@ -40,7 +45,7 @@ try {
       await page.screenshot({ path: join(process.env.LEXI_SHOTS_DIR, name + ".png"), animations: "disabled" });
     }
   };
-  const studyLink = page.getByRole("region", { name: "学习主看板" }).getByRole("link", { name: /开始学习|继续学习/ });
+  const studyLink = page.getByRole("region", { name: "学习主看板" }).getByRole("link", { name: /^(?:开始今天的学习|开始学习|继续学习)$/ });
   const scene = page.waitForResponse(r => /\/day-night\/(bay\.webp|lantern\.svg)$/.test(r.url()) && r.ok());
   await go("/app");
   await studyLink.waitFor();

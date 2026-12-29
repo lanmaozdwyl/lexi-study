@@ -98,8 +98,10 @@ export function prepareBook(id, book, words) {
   accountCache(id);
   const copy = {
     owner: id, id: book.id, name: book.name,
-    words: words.map(({ id, word, context, prompt, choices, answerIndex, explanation, phonetic, partOfSpeech }) => ({
-      id, word, context, prompt, choices, answerIndex, explanation, phonetic, partOfSpeech,
+    words: words.map(({ id, word, context, contextZh, prompt, choices, answerIndex, explanation, phonetic, partOfSpeech,
+      meaning, unit, hasExample, tatoebaId, enDef, forms }) => ({
+      id, word, context, contextZh, prompt, choices, answerIndex, explanation, phonetic, partOfSpeech,
+      meaning, unit, hasExample, tatoebaId, enDef, forms,
       operationId: crypto.randomUUID(), pick: null,
     })),
   };
@@ -158,6 +160,17 @@ export function nextBatch(operations) {
   return batch;
 }
 
+// A missing session cookie can yield a successful anonymous response even
+// while the database is unavailable. Only an explicit 503 signals an outage.
+export async function checkAccountService() {
+  const response = await fetch("/api/health", {
+    credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(4_000),
+  }).catch(() => null);
+  if (response?.status === 503) {
+    throw Object.assign(new Error("账号服务暂不可用，请稍后重试。"), { status: 503 });
+  }
+}
+
 /** @param {unknown} [body] */
 export async function syncRequest(path, method = "GET", body = undefined) {
   const response = await fetch(path, {
@@ -165,9 +178,14 @@ export async function syncRequest(path, method = "GET", body = undefined) {
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.error || "请求未完成，请稍后重试。"), { status: response.status });
-  return result;
+  // Reverse proxies may return an HTML error. Preserve the HTTP status so
+  // callers can back off without treating a service outage as an expired login.
+  if (!response.ok) {
+    const result = await response.json().catch(() => null);
+    throw Object.assign(new Error(result?.error || (response.status === 503
+      ? "账号服务暂不可用，请稍后重试。" : "请求未完成，请稍后重试。")), { status: response.status });
+  }
+  return response.json();
 }
 
 // Read the queue *inside* this lock. The first tab may already have drained

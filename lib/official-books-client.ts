@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { bookRoot, ensureEntryNotes } from "#study-material";
 import { entryShardOf, isOfficialBookId, isOfficialWordId } from "./official-catalog.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
-import type { DictEntry, OfficialBookPayload, OfficialWordItem } from "./question-builder.ts";
+import type { DictEntry, OfficialBookPayload, OfficialWordItem, PreparedBook } from "./question-builder.ts";
 import {
   getLoadedOfficialWord,
   getLoadedOfficialWords,
@@ -30,9 +31,10 @@ export async function loadOfficialBook(bookId: string): Promise<OfficialWordItem
   if (pending) return pending;
 
   // Fetch the study corpus alongside the book, never as part of the app shell.
-  const payload = fetchLexiconJson<OfficialBookPayload>(
-    `/catalog/books/${bookId}.json`,
-    value => value.id === bookId && Array.isArray(value.words) && value.words.length > 0,
+  const payload = fetchLexiconJson<OfficialBookPayload | PreparedBook>(
+    bookRoot + `/catalog/books/${bookId}.json`,
+    value => value.id === bookId && Array.isArray(value.words) && value.words.length > 0 &&
+      (!bookRoot || ("prepared" in value && value.prepared === 1 && value.words.every(row => Array.isArray(row) && row.length === 12))),
     "词书加载失败，请稍后重试。",
   );
   const task = Promise.all([payload, import("./question-builder.ts")])
@@ -57,7 +59,7 @@ export const loadEntryShard = cachedLexiconPart(async (shard) => {
       Object.entries(value).every(([key, entry]) => entry?.id === key && Array.isArray(entry.examples)),
     "词典加载失败，请检查网络后重试。",
   );
-  const [data, { learnerEntry }] = await Promise.all([shardData, import("./question-builder.ts")]);
+  const [data, { learnerEntry }] = await Promise.all([shardData, import("./question-builder.ts"), ensureEntryNotes(shard)]);
   for (const [id, entry] of Object.entries(data)) {
     data[id] = learnerEntry(entry);
     rawEntryCache.set(id, data[id]);
@@ -97,7 +99,7 @@ export async function loadDictEntries(wordIds: string[]): Promise<Map<string, Di
   }
   const [{ dictEntryToWordItem }] = await Promise.all([
     import("./question-builder.ts"),
-    ...Array.from({ length: Math.min(6, shards.length) }, worker),
+    ...Array.from({ length: Math.min(bookRoot ? 3 : 6, shards.length) }, worker),
   ]);
   const result = new Map<string, DictEntry>();
   const pending: OfficialWordItem[] = [];

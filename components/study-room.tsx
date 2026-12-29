@@ -17,7 +17,7 @@ import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, st
 import { wordCollocations } from "@/lib/collocations";
 import { otherCommonSenses } from "@/lib/polysemy";
 import { saveStudyTrack } from "@/lib/study-ai-lesson";
-import { AiCourseRoom } from "./ai-course-room";
+import dynamic from "next/dynamic";
 import { StudyTrackSwitch, useStudyTrack } from "./study-ai-step";
 import {
   buildConsolidationWord,
@@ -95,6 +95,10 @@ import {
   toggleFocusMode,
 } from "@/lib/focus-mode";
 import { ConfettiBurst } from "./confetti-burst";
+
+const AiCourseRoom = dynamic(() => import("./ai-course-room").then(module => module.AiCourseRoom), {
+  loading: () => <p role="status">正在摊开深潜研习书页…</p>,
+});
 
 const subscribe = () => () => {};
 const AUTO_SPEAK_KEY = "lexi-auto-speak-v1";
@@ -708,7 +712,9 @@ function StudySession({
     [word, englishPool],
   );
   const unavailable = !!word && !englishPool.some((item) => item.id === word.id);
-  const staleDifference = Boolean(difference && word && !finished && !resolved && !awaitingCorrection && !isRetryCard &&
+  // A follow-up deliberately revisits a word already removed from the
+  // unseen batch. Only a new first attempt must still qualify for that batch.
+  const staleDifference = Boolean(difference && word && !finished && !resolved && !awaitingCorrection && !isRetryCard && !isConsolidationCard &&
     !difference.items.some(item => item.id === word.id));
   useEffect(() => {
     if (studyTrack === "ai") return;

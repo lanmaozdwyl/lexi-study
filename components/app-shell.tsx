@@ -151,14 +151,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const accountTools = (
     <>
       <ThemeToggle />
-      <Link href="/account" className="sync-badge" aria-label={badge} data-guest={sync.account ? undefined : ""} title={guestPreview ? "记录只保存在当前浏览器" : "账号、离线准备与导出管理"}><UserRound size={14} />{badge}</Link>
+      <Link prefetch={false} href="/account" className="sync-badge" aria-label={badge} data-guest={sync.account ? undefined : ""} title={guestPreview ? "记录只保存在当前浏览器" : "账号、离线准备与导出管理"}><UserRound size={14} />{badge}</Link>
     </>
   );
   const searchKey = pathname + ":" + (sync.account?.id ?? "guest");
   return (
     <div className={`app-frame ${styles.mobileShell}`}>
       <aside className="sidebar">
-        <Link className="brand" href="/">
+        <Link prefetch={false} className="brand" href="/">
           <BoatMark />
           <span className="brand-copy">
             <strong>词舟</strong>
@@ -187,7 +187,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="sidebar-spacer" />
-        <Link href="/account" className="profile-card" aria-current={pathname.startsWith("/account") ? "page" : undefined}>
+        <Link prefetch={false} href="/account" className="profile-card" aria-current={pathname.startsWith("/account") ? "page" : undefined}>
           <div className="avatar">舟</div>
           <div className="profile-copy">
             <strong>{sync.account?.displayName ?? "学习者"}</strong>
@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <StudyTools key={searchKey} words={words}>{accountTools}</StudyTools>, studySlot.tools,
         ) : (
           <header className="topbar">
-            <Link className="mobile-brand" href="/app">
+            <Link prefetch={false} className="mobile-brand" href="/app">
               <BoatMark />
               <strong>词舟</strong>
             </Link>

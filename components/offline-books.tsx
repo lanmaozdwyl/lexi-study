@@ -266,12 +266,12 @@ function Preparation({ id, summary, books, active, online, ready, verify, showPe
   const needsSync = pending > 0 || sync.pending > 0 || sync.phase !== "ready";
   const canPrepare = ready && online && !needsSync;
 
-  async function changeCopy() {
+  async function changeCopy(repair = false) {
     if (busy) return;
     setBusy(true);
     setMessage("");
     try {
-      if (copy) {
+      if (copy && !repair) {
         if (!window.confirm(`移除《${copy.name}》的本机副本和本轮位置？原词书、学习记录和待同步答案都会保留。`)) return;
         removeBook(id, copy.id);
         setMessage("已移除本机副本和本轮位置，待同步答案仍保留。");
@@ -288,10 +288,22 @@ function Preparation({ id, summary, books, active, online, ready, verify, showPe
           setMessage("请确认登录和词书同步状态后重试。");
           return;
         }
-        if (offlineBooks(id).some((entry) => entry.id === current.id)) {
+        const { prepareMaterials } = await import("@/lib/offline-material");
+        await prepareMaterials((done, total) => setMessage(`正在核对离线资料 · ${done} / ${total}`));
+        if (offlineOwner() !== id || !navigator.onLine) {
+          setMessage("请确认登录和网络状态后重试。");
+          return;
+        }
+        if (repair) {
+          setMessage("离线资料已补齐，词书位置和待同步记录保留。");
+        } else if (offlineBooks(id).some((entry) => entry.id === current.id)) {
           setMessage("另一页已保存这本词书，本轮位置已保留。");
         } else if (isOfficialBookId(book.id)) {
           const allWords = await loadOfficialBook(book.id);
+          if (offlineBooks(id).some(entry => entry.id === current.id)) {
+            setMessage("另一页已保存这本词书，本轮位置已保留。");
+            return;
+          }
           const nowMs = Date.now();
           const dueSlice = allWords.filter((w) => {
             const rec = data.progress.words?.[w.id];
@@ -334,11 +346,13 @@ function Preparation({ id, summary, books, active, online, ready, verify, showPe
       <select aria-label="离线词书" value={current.id} disabled={busy} onChange={(e) => { setSelected(e.target.value); setMessage(""); }}>
         {options.map((book) => <option key={book.id} value={book.id}>{book.name} · {book.count} 词{list.some((item) => item.id === book.id) ? " · 已保存" : ""}</option>)}
       </select>
-      <button type="button" className={copy ? undefined : styles.primary} disabled={busy || (!copy && !canPrepare)} onClick={changeCopy}>
-        {busy ? copy ? "正在移除…" : "正在下载词书…" : copy ? "移除离线副本" : "准备离线学习"}
+      <button type="button" className={copy ? undefined : styles.primary} disabled={busy || (!copy && !canPrepare)} onClick={() => void changeCopy()}>
+        {copy ? "移除离线副本" : busy ? "正在下载词书…" : "准备离线学习"}
       </button>
+      {copy && !copy.unavailable && <button type="button" disabled={busy || !canPrepare} onClick={() => void changeCopy(true)}>补齐离线资料</button>}
     </div>
-    <div role="status">{busy ? "正在检查并保存本机副本…" : message}</div>
+    <div role="status">{message || (busy ? "正在检查并保存本机副本…" : "")}</div>
+    <p>首次准备会额外保存约 58 MB 公共资料，供所有词书离线查词、小舟问答、深潜研习和巩固例句使用。建议连接 Wi-Fi。</p>
     {list.length > 0 && <ul aria-label="本机副本">
       {list.map((entry) => <li key={entry.id}>
         <div><strong>{entry.name}</strong><span>{entry.unavailable ?? `${entry.count} 词 · 已答 ${entry.done} 题`}</span></div>

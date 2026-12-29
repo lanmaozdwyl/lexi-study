@@ -1,13 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { guestPreview } from "./guest-preview.ts";
 import { clearByokConfig } from "./byok-ai.ts";
 import { resetAiCourseCache } from "./ai-course-store.ts";
 import { confirmLearningScope } from "./learning-scope.ts";
 import { createProgress, normalizeProgress, type StudyProgress } from "./study-engine.ts";
 import { addImportedBook, applyPending } from "./sync-engine.ts";
 import type { Account, PublicAuthConfig, ServerProgress, SyncOperation, SyncStatus } from "./sync-types.ts";
-import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, nextBatch, offlineOwner, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
+import { ACTIVE_KEY, ACCESS_KEY, CACHE_PREFIX, checkAccountService, nextBatch, offlineOwner, operationPrefix, submitBatch, syncRequest as api, withSyncLock } from "../public/offline-store.js";
 
 const EVENT = "lexi-progress-change";
 type Cache = ServerProgress;
@@ -21,7 +22,15 @@ let lastOperationTime = 0;
 let flushPromise: Promise<void> | undefined;
 let refreshPromise: Promise<void> | undefined;
 let started = false;
-let status: SyncStatus = { phase: "loading", account: null, pending: 0, message: "" };
+// Share a single probe with the account read. A 503 suspends uploads until
+// the account is revalidated. Manual retries can bypass the automatic delay.
+let retryAt = 0;
+let nextProbe = 0;
+// The guest-only Worker has a fixed anonymous configuration. Don't put
+// account discovery or periodic sync on the visitor's critical path.
+let status: SyncStatus = guestPreview
+  ? { phase: "guest", account: null, pending: 0, message: "", aiHidden: true, inviteRequired: true }
+  : { phase: "loading", account: null, pending: 0, message: "" };
 const serverStatus = status;
 
 function emit() { if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT)); }
@@ -34,6 +43,7 @@ function setItem(key: string, value: string | null) {
   } catch { storageBroken = true; return false; }
 }
 function activeId() {
+  if (guestPreview) return null;
   if (storageBroken) return activeMemory;
   try { return window.localStorage.getItem(ACTIVE_KEY); }
   catch { return activeMemory; }
@@ -143,6 +153,15 @@ function onSyncError(error: unknown, account: Account | null) {
       message: "练习位置未能保存，待同步记录已保留。请检查浏览器空间和存储权限后重试。" });
     return;
   }
+  if (code === 503) {
+    retryAt = Date.now() + 30_000;
+    const message = storageBroken
+      ? "账号服务暂不可用，浏览器无法暂存。请保留此页，稍后重新连接。"
+      : account ? "账号服务暂不可用。可继续在本机学习，待同步记录已保留，恢复后会自动重试。"
+        : "账号服务暂不可用。可先在本机学习，进度仅保存在此浏览器。";
+    setStatus({ phase: "offline", account, pending: account ? operationsFor(account.id).length : 0, message });
+    return;
+  }
   if (account && (code === 401 || code === 409) && activeId() === account.id) {
     setItem(ACCESS_KEY, null);
     confirmLearningScope(null);
@@ -150,13 +169,20 @@ function onSyncError(error: unknown, account: Account | null) {
   setStatus({ phase: code === 401 ? "expired" : "offline", account, pending: account ? operationsFor(account.id).length : 0, message: code ? (error as Error).message : storageBroken ? "暂时无法同步，且浏览器无法暂存。请保留当前页面并恢复连接。" : "暂时连接不上服务器，记录已在此浏览器暂存，恢复连接后会重试。" });
 }
 export function refreshAccount(): Promise<void> {
+  if (guestPreview) return Promise.resolve();
   if (refreshPromise) return refreshPromise;
   const epoch = generation;
   const previous = activeId();
   refreshPromise = (async () => {
     try {
+      if (started && navigator.onLine !== false && (retryAt || Date.now() >= nextProbe)) {
+        await checkAccountService();
+        if (epoch !== generation || activeId() !== previous) return;
+        nextProbe = Date.now() + 60_000;
+      }
       const data = await api("/api/account") as (ServerProgress | { account: null }) & { publicConfig?: PublicAuthConfig };
       if (epoch !== generation || activeId() !== previous) return;
+      retryAt = 0;
       const inviteRequired = typeof data.publicConfig?.inviteRequired === "boolean"
         ? data.publicConfig.inviteRequired
         : status.inviteRequired;
@@ -172,13 +198,14 @@ export function refreshAccount(): Promise<void> {
       activate(cache.account);
       setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "", inviteRequired, aiHidden });
     } catch (error) {
-      if (epoch === generation) onSyncError(error, currentAccount());
+      if (epoch === generation && activeId() === previous) onSyncError(error, currentAccount());
     }
   })().finally(() => { refreshPromise = undefined; });
   return refreshPromise;
 }
 export function flushSync(): Promise<void> {
   if (flushPromise) return flushPromise;
+  if (retryAt) return Promise.resolve();
   const epoch = generation;
   const id = activeId();
   if (!id) return Promise.resolve();
@@ -186,10 +213,10 @@ export function flushSync(): Promise<void> {
     if (epoch !== generation || activeId() !== id) return;
     let cache = cacheFor(id);
     if (!cache) return;
-    if (status.phase === "expired") return;
+    if (status.phase === "expired" || retryAt) return;
     try {
       let batch = nextBatch(operationsFor(cache.account.id));
-      while (batch.length && epoch === generation) {
+      while (batch.length && !retryAt && epoch === generation) {
         setStatus({ phase: "syncing", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
         const data = await submitBatch(cache.account.id, batch) as ServerProgress & { acknowledged: string[] };
         if (epoch !== generation || activeId() !== cache.account.id) return;
@@ -197,7 +224,7 @@ export function flushSync(): Promise<void> {
         cache = storeCache(data);
         batch = nextBatch(operationsFor(cache.account.id));
       }
-      if (epoch === generation) setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
+      if (epoch === generation && !retryAt) setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });
     } catch (error) {
       if (epoch === generation) {
         onSyncError(error, cache.account);
@@ -258,18 +285,26 @@ export async function requestAccountExport(accountId: string) {
 }
 
 export function startAccountSync() {
-  if (started) return () => {};
+  if (guestPreview || started) return () => {};
   started = true;
   void refreshAndSync();
-  const update = () => { void refreshAndSync(); };
+  const update = () => { if (Date.now() >= retryAt) void refreshAndSync(); };
   const storage = (event: StorageEvent) => {
-    if (event.key !== ACTIVE_KEY && event.key !== null) { emit(); update(); return; }
+    if (event.key !== ACTIVE_KEY && event.key !== null) {
+      emit();
+      // Rendering another tab's cache or theme change must not write a new
+      // server snapshot back to it. Only new outbox entries need an upload.
+      const id = activeId();
+      if (id && event.key.startsWith(operationPrefix(id))) update();
+      return;
+    }
     // Sign-out removes the offline access key first. Its in-flight refresh
     // cannot update this tab after the active account has changed.
     let id: string | null;
     try { id = window.localStorage.getItem(ACTIVE_KEY); }
     catch { update(); return; }
     generation++;
+    nextProbe = retryAt = 0;
     activeMemory = id;
     confirmLearningScope(id);
     resetAiCourseCache();
@@ -309,6 +344,7 @@ export async function authenticate(action: "signup" | "login", credentials: { us
     throw error;
   }
   generation++;
+  retryAt = 0;
   const cache = storeCache(data);
   activate(cache.account);
   setStatus({ phase: "ready", account: cache.account, pending: operationsFor(cache.account.id).length, message: "" });

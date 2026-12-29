@@ -48,12 +48,12 @@ function worker(options: { offline?: boolean; missingFallback?: boolean; failedI
       skipWaiting: async () => { skipped++; },
     },
     caches: {
-      open: async (name: string) => { assert.equal(name, "lexi-pwa-public-v7"); return cache; },
+      open: async (name: string) => { assert.equal(name, "lexi-pwa-public-v8"); return cache; },
       match: async (key: string, options: { cacheName: string }) => {
-        assert.equal(options.cacheName, "lexi-pwa-public-v7");
+        assert.equal(options.cacheName, key.startsWith("/study-v1/pack/") ? "lexi-study-tools-v1" : "lexi-pwa-public-v8");
         return cache.match(key);
       },
-      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6", "lexi-pwa-public-v7", "other-app-cache"],
+      keys: async () => ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6", "lexi-pwa-public-v7", "lexi-pwa-public-v8", "lexi-study-tools-v1", "other-app-cache"],
       delete: async (name: string) => { deleted.push(name); return true; },
     },
     fetch: async (request: Request) => {
@@ -84,7 +84,7 @@ test("worker precaches exactly public offline assets without credentials and nev
   await sw.dispatch("message", { data: { type: "ACTIVATE_UPDATE" } });
   assert.equal(sw.counts().skipped, 1);
   await sw.dispatch("activate");
-  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6"]);
+  assert.deepEqual(sw.deleted, ["lexi-pwa-public-v3", "lexi-pwa-public-v4", "lexi-pwa-public-v5", "lexi-pwa-public-v6", "lexi-pwa-public-v7"]);
   assert.equal(sw.counts().claimed, 1);
   await assert.rejects(worker({ failedInstall: true }).dispatch("install"), /Download failed/);
 });
@@ -142,7 +142,7 @@ test("only allowlisted static paths can be served from the current public cache"
   assert.deepEqual(sw.matched, ["/icons/icon-192.png"]);
 });
 
-test("preparation checks the controlling v7 shell and reports a missing shell", async () => {
+test("preparation checks the controlling v8 shell and reports a missing shell", async () => {
   for (const missingFallback of [false, true]) {
     const sw = worker({ missingFallback });
     const replies: boolean[] = [];
@@ -153,4 +153,22 @@ test("preparation checks the controlling v7 shell and reports a missing shell", 
     assert.deepEqual(sw.matched, ["/offline.html", "/offline-study.js", "/offline-store.js"]);
     assert.deepEqual(replies, [!missingFallback]);
   }
+});
+
+test("only a content-addressed, same-origin offline tool script can use the opt-in cache", async () => {
+  const sw = worker({ offline: true });
+  const root = "/study-v1/pack/";
+  const id = "a".repeat(64);
+  const path = root + id + ".js";
+  for (const request of [
+    sw.request(path), sw.request(root + "index.json", { destination: "script" }),
+    sw.request(root + id + ".json", { destination: "script" }),
+    sw.request(root + "old.js", { destination: "script" }),
+    sw.request(path + "?rev=2", { destination: "script" }),
+    sw.request(path, { destination: "script", headers: new Headers({ RSC: "1" }) }),
+  ]) assert.equal(await sw.dispatch("fetch", { request }), undefined);
+  const request = sw.request(path, { destination: "script" });
+  assert.equal(await (await sw.dispatch("fetch", { request }))?.text(), "offline fallback");
+  assert.deepEqual(sw.matched, [path]);
+  assert.deepEqual(sw.requests, []);
 });

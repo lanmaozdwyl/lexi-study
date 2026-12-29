@@ -28,6 +28,13 @@ async function readCatalog(response: Response, controller: AbortController) {
   }
 }
 
+// Only the separate offline tools bundle installs this reader. Once selected,
+// a missing packet must never fall through to a network request.
+let offlineReader: ((path: string) => Promise<unknown>) | undefined;
+export function setOfflineLexiconReader(read: (path: string) => Promise<unknown>) {
+  offlineReader = read;
+}
+
 /** A slow request must settle so the learner can retry without reloading.
  * Use HTTP freshness (not force-cache) for unversioned dictionary files. */
 export async function fetchLexiconJson<T>(
@@ -35,8 +42,13 @@ export async function fetchLexiconJson<T>(
   validate: (value: T) => boolean,
   message: string,
 ): Promise<T> {
+  if (offlineReader) {
+    const value = await offlineReader(path) as T;
+    if (!value || !validate(value)) throw new Error(message);
+    return value;
+  }
   const index = path === "/catalog/membership.json";
-  const catalog = index || path.startsWith("/catalog/books/");
+  const catalog = index || path.startsWith("/catalog/books/") || path.startsWith("/study-v1/catalog/books/");
   // A single quiet retry for a dropped index connection. Never retry JSON,
   // validation or HTTP errors, or fan out retries across dictionary shards.
   const attempts = index ? 2 : 1;

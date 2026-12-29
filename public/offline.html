@@ -56,6 +56,18 @@
     [role=alert]:not(:empty), .feedback { border-radius: 12px; padding: 12px; margin: 12px 0; }
     .feedback { background: #f3f6f0; }
     .next { width: 100%; }
+    .tools { border-top: 1px solid #dce5d8; margin-top: 18px; padding-top: 12px; }
+    .tools button, .tools input { margin: 6px 6px 0 0; text-align: start; }
+    .tools button[aria-pressed=true] { color: white; background: #153e35; }
+    .tools input { font: inherit; min-height: 46px; max-width: 100%; border: 1px solid #889f90; border-radius: 10px; padding: 8px; }
+    .tool-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .tool-picker button { margin: 0; text-align: center; }
+    @media (min-width: 36rem) { .tool-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .tools form { display: flex; flex-wrap: wrap; }
+    .tools form input { flex: 1 1 10rem; min-width: 0; }
+    .tools input[aria-invalid=true] { border-color: #a64615; background: #fff0e7; }
+    .tools [role=status] { white-space: pre-line; margin-top: 10px; }
+    .tools strong { display: block; margin-top: 12px; }
     .hint { display: block; margin-top: 12px; }
     progress { display: block; width: 100%; accent-color: #1c6b4d; height: 8px; margin-top: 8px; }
     @media (max-width: 26rem) { .row div { flex-basis: 100%; } }

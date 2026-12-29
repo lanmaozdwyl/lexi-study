@@ -19,6 +19,7 @@
 
 # production
 /build
+/public/study-v1/
 
 # misc
 .DS_Store

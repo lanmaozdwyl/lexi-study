@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "public/study-v1/**",
     ".wrangler/**",
     // Private data holds local databases, backups and one-off acceptance scripts.
     "data/**",

@@ -2,7 +2,16 @@
   "name": "lexi-study",
   "version": "0.18.0",
   "private": true,
+  "imports": {
+    "#study-material": {
+      "browser": "./lib/material-client.ts",
+      "default": "./lib/material-source.ts"
+    }
+  },
   "scripts": {
+    "prepare:study": "node --experimental-default-type=module --experimental-strip-types scripts/prepare-study.mts",
+    "predev": "npm run prepare:study",
+    "prebuild": "npm run prepare:study",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

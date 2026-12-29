@@ -22,6 +22,7 @@ const workspace = "app/(workspace)";
 try {
   const omit = new Set([
     "app/api",
+    "public/study-v1",
     workspace + "/wordbooks/[bookId]/edit",
     workspace + "/words/listen",
     workspace + "/words/[wordId]",
@@ -30,6 +31,10 @@ try {
   for (const name of ["app", "components", "lib", "content", "public", "tsconfig.json", "package.json"]) {
     cpSync(join(root, name), at(name), { recursive: true, filter: p => !omit.has(p.slice(root.length)) });
   }
+  const prepare = spawnSync(process.execPath,
+    ["--experimental-default-type=module", "--experimental-strip-types", join(root, "scripts/prepare-study.mts"), at("public"), ...(guest ? ["--guest"] : [])],
+    { cwd: root, stdio: "inherit" });
+  if (prepare.status !== 0) throw prepare.error ?? Error("学习资料生成失败。");
   mkdirSync(at(workspace, "cloud-item"));
   if (guest) cpSync(join(root, "cloud/guest-offline.js"), at("public/offline-study.js"));
   cpSync(join(root, "cloud/item-page.tsx"), at(workspace, "cloud-item/page.tsx"));
@@ -70,6 +75,8 @@ try {
   Cache-Control: public, max-age=3600
 /catalog/*
   Cache-Control: public, max-age=3600
+/study-v1/*
+  Cache-Control: public, max-age=0, must-revalidate
 /sw.js
   Cache-Control: no-cache
 `);

@@ -1,6 +1,7 @@
 // Run against an isolated local production build with a disposable database.
 // Setup and scope: docs/parallel/integration.md. Uses the PWA test runtime.
 import assert from "node:assert/strict";
+import { checkPublicCache } from "./offline-cache.mjs";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -140,16 +141,7 @@ try {
   assert.equal(second.progress.words[second.progress.customBooks[0].wordIds[1]].attempts, 1);
   assert.equal(second.revision, first.revision + 1);
   assert.equal(posts, 2);
-  const cached = await account.evaluate(async () => {
-    const result = [];
-    for (const name of await caches.keys()) {
-      const cache = await caches.open(name);
-      for (const req of await cache.keys()) result.push(new URL(req.url).pathname);
-    }
-    return result;
-  });
-  assert.equal(cached.length, 7);
-  assert.ok(!cached.some(path => path.startsWith("/api") || path.startsWith("/account")));
+  await checkPublicCache(account);
   console.log("PASS in-flight stale file rejected, retry includes both answers once, public-only cache");
   // Confirm the original tab cannot save a response that arrives after
   // a logout from a different tab, even if the server already sent it.

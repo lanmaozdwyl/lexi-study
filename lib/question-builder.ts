@@ -19,6 +19,14 @@ export type OfficialBookPayload = {
   words: CatalogWordTuple[];
 };
 
+// The browser gets reviewed card fields for the selected book. The tuple
+// preserves source order and all inputs to the existing distractor algorithm.
+type PreparedRow = [
+  id: string, word: string, ipa: string, pos: string, meaning: string, en: string, exampleId: number,
+  unit: number, definition: string | null, zh: string, distractors: string[] | null, authored: number,
+];
+export type PreparedBook = { id: string; name: string; prepared: 1; words: PreparedRow[] };
+
 export type DictExample = { en: string; zh?: string; id?: number };
 export type WordFamilyMember = [id: string, word: string, pos: string, shortZh: string];
 export type DictEntry = {
@@ -103,11 +111,30 @@ function questionSense(id: string, headword: string, ipa: string, rawPos: string
   };
 }
 
-export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWordItem[] {
+function senseFromRow([id, word, phonetic, rawPos, zh, en, exampleId, , definition, translation]: CatalogWordTuple) {
+  return questionSense(id, word, phonetic, rawPos, zh, definition, { en, id: exampleId, zh: translation });
+}
+
+export function prepareOfficialBook(payload: OfficialBookPayload): PreparedBook {
+  return {
+    id: payload.id, name: payload.name, prepared: 1,
+    words: payload.words.map(row => {
+      const sense = senseFromRow(row);
+      const { en, id, zh } = sense.example;
+      return [row[0], sense.word, sense.phonetic, sense.pos, sense.meaning, en, id || 0, row[7],
+        sense.enDef ?? null, zh ?? "", sense.distractors ?? null, !id && isOriginalExample(row[0], en) ? 1 : 0];
+    }),
+  };
+}
+
+export function buildOfficialBookWords(payload: OfficialBookPayload | PreparedBook): OfficialWordItem[] {
   const rows = payload.words;
   const byPos = new Map<string, number[]>();
-  const meanings = rows.map(([id, word, phonetic, rawPos, zh, en, exampleId, , definition, translation], index) => {
-    const sense = questionSense(id, word, phonetic, rawPos, zh, definition, { en, id: exampleId, zh: translation });
+  const meanings = rows.map((row, index) => {
+    const sense = row.length === 12 ? {
+      word: row[1], phonetic: row[2], pos: row[3], meaning: row[4], enDef: row[8] ?? undefined,
+      example: { en: row[5], id: row[6], zh: row[9] }, distractors: row[10] ?? undefined,
+    } : senseFromRow(row);
     const pos = sense.pos;
     const bucket = byPos.get(pos) ?? [];
     bucket.push(index);
@@ -156,11 +183,12 @@ export function buildOfficialBookWords(payload: OfficialBookPayload): OfficialWo
       : enDef
         ? `English definition of ${word}: ${enDef}`
         : `Word: ${word}`;
+    const authored = rows[i].length === 12 ? rows[i][11] === 1 : isOriginalExample(id, context);
     const explanation = [
       `${pos ? posLabel(pos) + " · " : ""}${meaning}`,
       enDef ? `英文释义：${enDef}` : "",
       hasExample
-        ? tatoebaId ? "例句来自 Tatoeba。" : isOriginalExample(id, context) ? "词舟编写的学习例句。" : ""
+        ? tatoebaId ? "例句来自 Tatoeba。" : authored ? "词舟编写的学习例句。" : ""
         : enDef ? "此词暂无语料例句，题面提供英文释义。" : "此词暂无语料例句。",
     ]
       .filter(Boolean)

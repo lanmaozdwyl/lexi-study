@@ -1,3 +1,4 @@
+import { ensureSearchNotes } from "#study-material";
 import { decodeTagMask, isOfficialWordId } from "./official-catalog.ts";
 import { caseExample, displayHeadword, displayPhonetic, learnerGuide, guidedChineseMatches, ledVerb, polishReadings } from "./learner-gloss.ts";
 import { cachedLexiconPart, fetchLexiconJson } from "./public-lexicon.ts";
@@ -477,9 +478,9 @@ const loadChinese = cachedLexiconPart((key) => fetchLexiconJson<ZhRow[]>(
 export const browserDictionaryLoader: DictionaryShardLoader = {
   loadEnShard(letter: string) {
     const key = letter.toLowerCase();
-    return /^[a-z]$/.test(key) ? loadEnglish(key) : Promise.resolve(null);
+    return /^[a-z]$/.test(key) ? Promise.all([loadEnglish(key), ensureSearchNotes()]).then(([rows]) => rows) : Promise.resolve(null);
   },
   loadZhBucket(bucket: string) {
-    return /^\d{2}$/.test(bucket) && Number(bucket) < 64 ? loadChinese(bucket) : Promise.resolve(null);
+    return /^\d{2}$/.test(bucket) && Number(bucket) < 64 ? Promise.all([loadChinese(bucket), ensureSearchNotes()]).then(([rows]) => rows) : Promise.resolve(null);
   },
 };

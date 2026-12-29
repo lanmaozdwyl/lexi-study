@@ -1,9 +1,4 @@
-import senses from "../content/context-senses.json" with { type: "json" };
-import originals from "../content/original-examples.json" with { type: "json" };
-import corrected from "../content/corrected-examples.json" with { type: "json" };
-import contrasts from "../content/contrast-examples.json" with { type: "json" };
-import translations from "../content/translated-examples.json" with { type: "json" };
-import replacements from "../content/study-examples.json" with { type: "json" };
+import { material } from "#study-material";
 import { advancedExample } from "./advanced-senses.ts";
 import type { DictExample } from "./question-builder.ts";
 
@@ -19,25 +14,8 @@ export type ContextSense = {
 
 export { polishReadings } from "./learner-gloss.ts";
 
-type Review = ContextSense & { exampleId: number; cue: string; definition: string };
-const byId = new Map<string, Review[]>();
-for (const review of senses) {
-  const id = "dict-" + review.word.toLowerCase();
-  const entries = byId.get(id) ?? [];
-  entries.push(review);
-  byId.set(id, entries);
-}
+const { byId, authored, corrections, contrastsById, preferred, translated } = material;
 
-// Authored sentences have no upstream sentence ID. Match the complete text
-// so the gloss never follows a headword into a different example.
-const authored = new Map(originals.map(row => [row.id, row]));
-const corrections = new Map(corrected.map(row => [row.id, row]));
-const contrastsById = new Map<string, (typeof contrasts)[number][]>();
-for (const row of contrasts) {
-  const group = contrastsById.get(row.id) ?? [];
-  group.push(row);
-  contrastsById.set(row.id, group);
-}
 function writtenExample(id: string, en: string) {
   const row = authored.get(id) ?? corrections.get(id);
   if (row?.en === en) return row;
@@ -78,11 +56,6 @@ export function fitsStudyExample(word: string, example: string): boolean {
   if (word === "Polish") return !verb && /\bPolish\b/.test(example);
   return verb || !/\bPolish\b/.test(example);
 }
-
-// The small replacement set reuses another attributed example already in
-// this word's local dictionary. Never override a later upstream correction.
-const preferred = new Map(replacements.map(row => [row.id, row]));
-const translated = new Map(translations.map(row => [row.id, row]));
 
 // Keep the original source and never attach a translation to changed English
 // or overwrite a future upstream correction.

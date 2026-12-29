@@ -87,6 +87,9 @@ type CuratedLessonEntry = {
 };
 
 const curatedLessons = curatedLessonsRaw as Record<string, CuratedLessonEntry>;
+export function hasCuratedLesson(wordId: string) {
+  return Object.hasOwn(curatedLessons, wordId);
+}
 
 /**
  * Deterministic shuffle based on seed string so curated/synthesized options
@@ -255,7 +258,7 @@ export async function evaluateEnToZhStage(
   options: { forceLocal?: boolean; signal?: AbortSignal } = {},
 ): Promise<EnToZhGradeResult> {
   const cleanUser = userZh.trim();
-  const config = readByokConfig();
+  const config = options.forceLocal ? null : readByokConfig();
 
   if (!options.forceLocal && isByokConfigured(config)) {
     const feedback = await requestByokTranslationFeedback(

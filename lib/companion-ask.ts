@@ -1,5 +1,7 @@
 "use client";
 
+import { ensureEntryNotes } from "#study-material";
+import { entryShardOf, isOfficialWordId } from "./official-catalog.ts";
 import { isByokConfigured, readByokConfig, requestByokCompanionAnswer } from "./byok-ai.ts";
 import type { CompanionContext } from "./companion-personas.ts";
 import {
@@ -313,6 +315,7 @@ export async function answerCompanionQuestion(
   context: CompanionContext,
   history: TutorTurn[] = [],
   signal?: AbortSignal,
+  forceLocal = false,
 ): Promise<CompanionAnswer> {
   const trimmed = question.trim();
   if (!trimmed) {
@@ -343,7 +346,11 @@ export async function answerCompanionQuestion(
   // Keep pre-answer hints local. An explicit request for the word's meaning
   // remains a separate operation, as does an open-ended online question.
   const safeHint = !context.resolved && (intent === "hint" || intent === "next-hint");
-  const config = readByokConfig();
+  if (intent && context.wordId && isOfficialWordId(context.wordId)) {
+    // A fast follow-up can arrive before the study card's own entry request.
+    await ensureEntryNotes(entryShardOf(context.wordId)).catch(() => undefined);
+  }
+  const config = forceLocal ? null : readByokConfig();
   if (!safeHint && config && isByokConfigured(config)) {
     try {
       const reply = await requestByokCompanionAnswer(

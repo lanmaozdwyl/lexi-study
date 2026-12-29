@@ -242,7 +242,7 @@ function DashboardContent() {
                 <BookOpen size={18} aria-hidden />切换词书
               </button>
               <div className={`stat-card ${home.review}`}>
-                <Link href={allDue ? "/study?mode=review-all" : "/stats#review"}>
+                <Link prefetch={false} href={allDue ? "/study?mode=review-all" : "/stats#review"}>
                   <History size={18} aria-hidden />
                   <span>待复习 {formatCount(allDue)} 词</span>
                   <span className={home.reviewAction}>{allDue ? "去复习 →" : "查看日历 →"}</span>
@@ -268,10 +268,10 @@ function DashboardContent() {
             <button type="button" className="text-link" onClick={membership.retry}>精简索引暂不可用，重试</button>
           )}
           {!progressPending && adjustments && <small className={cling.adjustments}>{adjustments}</small>}
-          <Link href="/stats" className={home.totals}>累计已学 {formatCount(stats.learnedIds.length)} 词 · 统计详情 <ChevronRight size={14} aria-hidden /></Link>
+          <Link prefetch={false} href="/stats" className={home.totals}>累计已学 {formatCount(stats.learnedIds.length)} 词 · 统计详情 <ChevronRight size={14} aria-hidden /></Link>
         </article>
         <div className={`${cling.rightStudio} ${home.insights}`}>
-          <Link href="/read" className={cling.dailyStrip}>
+          <Link prefetch={false} href="/read" className={cling.dailyStrip}>
             <span className={cling.readPromo}>
               <span className={cling.readIcon}><BookOpenText size={17} aria-hidden /></span>
               <span>
@@ -477,7 +477,7 @@ function DashboardContent() {
                   </svg>
                   <p className={cling.chartCaption}>
                     <span>点按柱形查看明细 · 虚柱为待复习</span>
-                    <Link href="/stats">完整统计 →</Link>
+                    <Link prefetch={false} href="/stats">完整统计 →</Link>
                   </p>
                 </>
               )}
@@ -515,7 +515,7 @@ function DashboardContent() {
                         ? `示例曲线（稳定度 3 天）· 目标线 ${preset.percent}%`
                         : `按中位稳定度 ${memory.curveStabilityDays} 天预测，约第 ${thresholdDay} 天降至 ${preset.percent}% 目标线`}
                     </span>
-                    <Link href="/stats#memory">高危词与目标 →</Link>
+                    <Link prefetch={false} href="/stats#memory">高危词与目标 →</Link>
                   </p>
                 </>
               )}
@@ -551,7 +551,7 @@ function DashboardContent() {
                   </div>
                   <p className={cling.chartCaption}>
                     <span>共 {memory.totalLearned} 词已纳入记忆调度，高危词 {memory.fragileCount} 个</span>
-                    <Link href={memory.mistakenCount > 0 ? "/study?mode=mistakes" : "/stats#memory"}>
+                    <Link prefetch={false} href={memory.mistakenCount > 0 ? "/study?mode=mistakes" : "/stats#memory"}>
                       {memory.mistakenCount > 0 ? "巩固错词 →" : "查看分层 →"}
                     </Link>
                   </p>
@@ -578,7 +578,7 @@ function DashboardContent() {
                   </div>
                   <p className={cling.chartCaption}>
                     <span>基于你的真实作答、拼写、错词恢复与近 7 天打卡记录</span>
-                    <Link href="/practice?scope=all">专项强化 →</Link>
+                    <Link prefetch={false} href="/practice?scope=all">专项强化 →</Link>
                   </p>
                 </>
               )}
@@ -604,8 +604,8 @@ function DashboardContent() {
                   <div className="focus-divider" />
                   <p className="focus-context">{focusWord.context}</p>
                   <div className="focus-actions">
-                    <Link href={`/words/${focusWord.id}`} className="focus-link">详情与听写 <ArrowUpRight size={14} /></Link>
-                    <Link href={`/study/${focusWord.id}`} className="focus-link">放进语境里学 <ArrowRight size={15} /></Link>
+                    <Link prefetch={false} href={`/words/${focusWord.id}`} className="focus-link">详情与听写 <ArrowUpRight size={14} /></Link>
+                    <Link prefetch={false} href={`/study/${focusWord.id}`} className="focus-link">放进语境里学 <ArrowRight size={15} /></Link>
                   </div>
                   <span className="focus-watermark">Aa</span>
                 </article>
@@ -615,7 +615,7 @@ function DashboardContent() {
                   <div className="focus-word">测一测词汇量</div>
                   <p className="focus-context">30 道自适应词频题，2 分钟评估当前水平并匹配最合适的官方分级词书。</p>
                   <div className="focus-actions">
-                    <Link href="/vocab-test" className="focus-link">开始自测 <ArrowRight size={15} /></Link>
+                    <Link prefetch={false} href="/vocab-test" className="focus-link">开始自测 <ArrowRight size={15} /></Link>
                   </div>
                   <span className="focus-watermark">Aa</span>
                 </article>
@@ -630,7 +630,7 @@ function DashboardContent() {
                 ? "学习记录已绑定账号，答题后会自动同步到这台服务器。"
                 : "当前为本地体验。创建账号后，可在其他设备登录并同步学习记录。"}
             </span>
-            <Link href="/account" className="text-link">{sync.account ? "账号与同步管理" : "登录与同步"}<ArrowRight size={14} /></Link>
+            <Link prefetch={false} href="/account" className="text-link">{sync.account ? "账号与同步管理" : "登录与同步"}<ArrowRight size={14} /></Link>
           </div>
         </div>
       </details>

@@ -24,7 +24,7 @@ try {
       errors.push(request.method() + " " + u.pathname);
       return route.abort();
     }
-    if (u.pathname.startsWith("/catalog/books/")) books.add(u.pathname);
+    if (/^\/(?:study-v1\/)?catalog\/books\//.test(u.pathname)) books.add(u.pathname);
     if (u.pathname === "/catalog/membership.json") {
       membershipCalls++;
       if (offline) return route.fulfill({ status:503,body:"" });

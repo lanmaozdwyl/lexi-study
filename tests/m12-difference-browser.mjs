@@ -15,7 +15,7 @@ try {
   const page = await ctx.newPage();
   const errors = [], loads = [];
   const trace = (req, status) => {
-    const path = new URL(req.url()).pathname;
+    const path = new URL(req.url()).pathname.replace(/^\/study-v1\//, "/");
     if (path.startsWith("/catalog/")) loads.push([path, status, Math.round(req.timing().responseEnd)]);
   };
   page.on("requestfinished", req => trace(req, "loaded"));
@@ -64,6 +64,18 @@ try {
     await current.locator(wrong ? ".feedback-review" : ".feedback-good").waitFor();
     assert.equal(await current.locator(".answer-correct").count(),1);
   };
+  const skip = action("跳过本词巩固");
+  let followups = 0;
+  async function skipFollowupsUntil(target) {
+    for (;;) {
+      await target.or(skip).first().waitFor();
+      if (await target.isVisible()) return;
+      const before = await read();
+      await skip.click();
+      assert.deepEqual(await read(), before, "in-session practice must not consume another answer");
+      assert.ok(++followups <= 6);
+    }
+  }
   const route = "/study?mode=difference&from=official-cet4&to=official-cet6";
   await go("/wordbooks");
   await action(/^对比词书/).waitFor();
@@ -89,7 +101,7 @@ try {
   await answer("sector",/扇形|部门/);
   await action("下一题").click();
   await fit(390,844);
-  await answer("studio",/画室|工作室/);
+  await answer("studio",/单间公寓/);
   await action("下一题").click();
   await card("environmental").waitFor();
   await page.locator(".study-progress-row").getByText("本轮重测", { exact: true }).waitFor();
@@ -98,8 +110,11 @@ try {
   await action("下一题").click();
   await answer("bid",/出价/);
   await action("下一题").click();
-  await answer("ally",/同盟/);
-  await action("查看本轮结果").click();
+  await skipFollowupsUntil(card("ally"));
+  await answer("ally",/盟友，盟国/);
+  await action("下一题").click();
+  await skipFollowupsUntil(page.getByRole("region", { name: "本轮结果" }));
+  assert.equal(followups, 5);
   await page.getByText(/还剩 1951 个独有词未学/).waitFor();
   assert.ok(await page.locator(".finish-card h1").evaluate(el => el.getBoundingClientRect().top >= 56 && el.getBoundingClientRect().bottom < innerHeight));
   const first = await read();
@@ -122,8 +137,10 @@ try {
   await fit(1280,940);
   await shot("difference-result");
   await action(/继续练 1 个独有词/).click();
-  await answer("client",/客户|顾客/);
-  await action("查看本轮结果").click();
+  await answer("client",/委托人，当事人/);
+  await action("下一题").click();
+  await skipFollowupsUntil(page.getByRole("region", { name: "本轮结果" }));
+  assert.equal(followups, 6);
   await page.getByText(/还剩 1950 个独有词未学，今日新词额度已用完/).waitFor();
   assert.equal(await action(/继续练.*独有词/).count(),0);
   const done = await read();

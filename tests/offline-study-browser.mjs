@@ -1,6 +1,7 @@
 // Run against an isolated production build with a disposable database.
 // Uses the same external Playwright and Chrome as tests/pwa-browser.mjs.
 import assert from "node:assert/strict";
+import { checkPublicCache } from "./offline-cache.mjs";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
@@ -52,20 +53,7 @@ async function failWrites(prefix) {
   }, prefix);
 }
 async function checkCache() {
-  const result = await page.evaluate(async () => {
-    const all = [];
-    for (const name of await caches.keys()) {
-      const cache = await caches.open(name);
-      for (const key of await cache.keys()) {
-        const url = new URL(key.url);
-        all.push({ path: url.pathname + url.search, text: url.pathname.endsWith(".png") ? "" : await (await cache.match(key)).text() });
-      }
-    }
-    return all;
-  });
-  assert.deepEqual(result.map((entry) => entry.path).sort(), ["/offline.html", "/offline-study.js", "/offline-store.js",
-    "/icons/apple-touch-icon.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"].sort());
-  assert.ok(result.every(({ text }) => !text.includes(custom) && !text.includes("离线临时测试")));
+  await checkPublicCache(page, [custom, "离线临时测试", password]);
   assert.ok(await page.evaluate((secret) => !JSON.stringify(localStorage).includes(secret), password));
 }
 

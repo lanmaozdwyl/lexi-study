@@ -1,5 +1,18 @@
 # 词舟集成记录
 
+<a id="cp22"></a>
+## 2026-12-29 · C-P2-2 词书与词典按需加载
+
+**负责人和范围**　词舟集成窗口，`codex/integration-v0.18`，基线 `42e381f`。工作树为 `/Users/lanmao/.codex/worktrees/integration-v0.18/lexi-study`。仅发布 `m21-study` 访客预览。主分支、账号站及其数据库配置保持不变。
+
+- [构建脚本](../../scripts/prepare-study.mts)按现有词典编号生成 256 份补充语料和 8 册题卡。开发和生产构建自动执行，更新语料后可运行 `npm run prepare:study`。生成目录 `public/study-v1/` 不入库。浏览器按需取用，Node 仍直接读原始资料。[普通练习](../../components/study-room.tsx)进入深潜时才加载研习界面。差集练习只对首次作答检查未学额度，巩固不重复计数。
+- [离线准备](../../lib/offline-material.ts)只在账号版主动下载约 58 MB 公共资料。33 个文件校验成功才写入新目录，失败可续传。已有副本可点“补齐离线资料”，无需移除副本。[v8 页面](../../public/sw.js)只读取本机公开资料，查词、小舟、深潜与巩固共用现有逻辑。离线深潜使用本机判题，拓展练习不产生待传答案。访客版维持本浏览器保存和原断网提示。
+- [账号同步](../../lib/account-sync.ts)在收到 503 后保留本机学习空间与待传队列，自动重试至少间隔 30 秒，也可手动重连。访客版不轮询账号。服务故障保护已在隔离环境验证，未对原账号生产站进行修复或发布。
+
+**验收和后续**　工作树 561 项单测、类型检查、零警告 Lint、两组 Worker 测试、隔离 Next 55 页与 Pages 访客 45 页通过。与基线逐项核对 38,846 张卡片、43,823 个词条和对应课程（含 103 课精编内容）、87,646 次巩固选句。最大访客脚本由 3,309,238 字节降至约 301 KB。[旧版升级](../../tests/pwa-browser.mjs)分别从 v4、v5、v6、v7 验证副本、位置、答案和导入草稿。[断网冷启](../../tests/offline-material-browser.mjs)、[503 降级与重连](../../tests/account-outage-browser.mjs)及差集练习通过。测试采用独立桌面 Chrome 配合移动视口。实体设备和真实移动网络仍需另验。
+
+从本次提交导出发布副本，复核后只推送集成分支。部署记录和公网耗时以本机 `data/m21-split-20261229.NfZRC9Wj/验收索引.md` 为准。检查新版本时在 [访客工作台](https://m21-study.cizhou-ag3.pages.dev/app)进入首题，再打开 [character 深潜课](https://m21-study.cizhou-ag3.pages.dev/study/dict-character?track=ai)复核 `tore` 与 `rewound`。
+
 <a id="m2-018"></a>
 ## 0.18.0 · M2 试用前验收 · 2026-12-16
 

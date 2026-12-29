@@ -1,5 +1,5 @@
 import {
-  choiceOrder, offlineOwner, offlineBooks, operationPrefix, prepareBook, removeBook, saveChoice, reconnect,
+  checkAccountService, choiceOrder, offlineOwner, offlineBooks, operationPrefix, prepareBook, removeBook, saveChoice, reconnect,
 } from "./offline-store.js";
 
 const panel = document.querySelector("#practice");
@@ -14,6 +14,7 @@ let syncing = false;
 let feedbackId;
 let view;
 let network = "";
+let retryAt = 0;
 let pendingBefore = 0;
 let hadAnswers = false;
 let positionWarning = false;
@@ -107,6 +108,22 @@ function answer(book, word, index) {
   void connect();
 }
 
+async function showTools(word) {
+  const root = element("div", "", "tools");
+  panel.append(root);
+  try {
+    const response = await caches.match("/study-v1/pack/index.json", { cacheName: "lexi-study-tools-v1" });
+    const index = await response?.json();
+    if (index?.version !== 1 || !/^[a-f0-9]{64}$/.test(index.module)) throw new Error();
+    const path = "/study-v1/pack/" + index.module + ".js";
+    if (!await caches.match(path, { cacheName: "lexi-study-tools-v1" })) throw new Error();
+    const { attachTools } = await import(path);
+    if (root.isConnected && offlineOwner() === owner) attachTools(root, word, index);
+  } catch {
+    root.textContent = "题卡可继续练习。联网后在账号页点“补齐离线资料”即可使用查词和深潜等功能。";
+  }
+}
+
 function showRound(book) {
   const { words } = book;
   const word = words.find((entry) => entry.operationId === feedbackId && entry.pick !== null) ?? words.find((entry) => entry.pick === null);
@@ -153,6 +170,7 @@ function showRound(book) {
   } else {
     panel.append(element("small", "按 1–4 选择，答题后按 Enter 继续。", "hint"));
   }
+  void showTools(word);
 }
 
 function showStatus() {
@@ -172,7 +190,9 @@ function showStatus() {
   const count = pending ? `其中有 ${answers} 条答案。` : "";
   if (!navigator.onLine) connection.textContent = count + "联网后保持词舟打开，系统会自动补传。";
   else if (syncing) connection.textContent = count + (pending ? "正在核对并补传，请保留本页。" : "正在确认连接…");
-  else if (network === "failed") connection.textContent = count + "同步未完成。请检查网络和存储权限，保留本页并重试。";
+  else if (network === "failed") connection.textContent = count + (retryAt
+    ? "账号服务暂不可用。可继续练习，待传答案已保留，恢复后会自动重试。"
+    : "同步未完成。请检查网络和存储权限，保留本页并重试。");
   else if (pending) connection.textContent = count + "等待补传，请保持本页打开。";
   else if (network === "verified") connection.textContent = hadAnswers ? "已连接词舟，答题记录已同步。" : "已连接词舟，本机暂无待同步记录。";
   else connection.textContent = "请保持本页打开，等待服务器确认。";
@@ -215,20 +235,23 @@ function render() {
   }
 }
 
-async function connect() {
+async function connect(manual = false) {
   if (!navigator.onLine) { network = ""; render(); return; }
-  if (syncing || !owner) { render(); return; }
+  if (syncing || !owner || (manual !== true && Date.now() < retryAt)) { render(); return; }
   syncing = true;
   render();
   try {
     if (offlineOwner() !== owner) return;
+    await checkAccountService();
     await reconnect(owner);
+    retryAt = 0;
     network = "verified";
     if (positionWarning) {
       warning.textContent = "";
       positionWarning = false;
     }
   } catch (error) {
+    retryAt = error.status === 503 ? Date.now() + 30_000 : 0;
     network = "failed";
     if (error instanceof DOMException && ["QuotaExceededError", "SecurityError"].includes(error.name)) {
       warning.textContent = storageError;
@@ -244,10 +267,10 @@ if (location.pathname === "/offline.html") {
   retry.href = "/app";
 }
 try { owner = offlineOwner(); } catch { warning.textContent = storageError; }
-sync.addEventListener("click", connect);
+sync.addEventListener("click", () => connect(true));
 window.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-      event.isComposing || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      event.isComposing || event.target.closest?.("input, textarea, select, [contenteditable], .tools")) return;
   const number = /^[1-4]$/.test(event.key);
   if (event.repeat && event.key === "Enter") { event.preventDefault(); return; }
   const next = event.key === "Enter" && !event.target.closest?.("a, button");

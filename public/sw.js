@@ -1,6 +1,6 @@
 /* Bump this version whenever the worker or any public shell asset change. */
 const CACHE_PREFIX = "lexi-pwa-public-";
-const CACHE_NAME = `${CACHE_PREFIX}v7`;
+const CACHE_NAME = `${CACHE_PREFIX}v8`;
 const OFFLINE_URL = "/offline.html";
 const STUDY_SHELL = [OFFLINE_URL, "/offline-study.js", "/offline-store.js"];
 const ICONS = [
@@ -81,6 +81,14 @@ self.addEventListener("fetch", (event) => {
           });
       }
     })());
+    return;
+  }
+
+  // Only a content-addressed script explicitly prepared by the learner.
+  // All JSON is read directly by the offline reader, never cached on fetch.
+  if (!url.search && request.destination === "script" && /^\/study-v1\/pack\/[a-f0-9]{64}\.js$/.test(url.pathname)) {
+    event.respondWith(caches.match(url.pathname, { cacheName: "lexi-study-tools-v1" })
+      .then(hit => hit ?? fetch(request)));
     return;
   }
 

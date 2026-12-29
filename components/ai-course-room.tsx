@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import {
   buildAiLessonForWord,
+  hasCuratedLesson,
   evaluateEnToZhStage,
   generateLiveAiLesson,
   isSlotCorrect,
@@ -166,14 +167,14 @@ function ScopedCourseRoom({
   const [liveError, setLiveError] = useState("");
 
   const lesson = useMemo<AiCourseLesson | null>(() => {
-    if (!currentWord) return null;
+    if (!currentWord || (dictState.loading && !hasCuratedLesson(currentWord.id))) return null;
     if (liveLessonMap[currentWord.id]) return liveLessonMap[currentWord.id];
     return buildAiLessonForWord(
       currentWord,
       dictState.entry?.examples,
       dictState.entry?.collocations,
     );
-  }, [currentWord, dictState.entry?.examples, dictState.entry?.collocations, liveLessonMap]);
+  }, [currentWord, dictState.loading, dictState.entry?.examples, dictState.entry?.collocations, liveLessonMap]);
 
   // Modals & utility-bar lookup
   const [configOpen, setConfigOpen] = useState(false);

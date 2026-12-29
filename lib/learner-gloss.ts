@@ -1,7 +1,6 @@
 import guides from "../content/learner-guides.json" with { type: "json" };
-import contrasts from "../content/contrast-examples.json" with { type: "json" };
+import { material } from "#study-material";
 import phoneticFallbacks from "../content/phonetic-fallbacks.json" with { type: "json" };
-import reviewedPhonetics from "../content/reviewed-phonetics.json" with { type: "json" };
 import { isOfficialWordId } from "./official-catalog.ts";
 
 // The public dictionary groups these spellings under one ID. Keep both
@@ -13,11 +12,8 @@ export const polishReadings = {
 
 // Only these spellings have an independently reviewed, selectable example.
 // Do not derive study content from arbitrary URL text.
-const variants = new Map(contrasts.filter(row => row.word === "LED" || row.word === "Reading")
-  .map(row => [row.id, row]));
-
 export function caseExample(id: string, spelling?: string | null) {
-  const example = variants.get(id);
+  const example = material.variants.get(id);
   return example && example.word === spelling ? example : undefined;
 }
 
@@ -31,9 +27,11 @@ export const ledVerb = {
 };
 
 export function wordHref(page: "words" | "study", id: string, spelling?: string, example?: number) {
-  const variant = caseExample(id, spelling);
   const path = `/${page}/${id}`;
-  if (variant) return path + "?form=" + variant.word;
+  // Links can render before the example packet arrives.
+  if ((id === "dict-led" && spelling === "LED") || (id === "dict-reading" && spelling === "Reading")) {
+    return path + "?form=" + spelling;
+  }
   return example && example > 1 ? path + "?example=" + example : path;
 }
 
@@ -84,7 +82,7 @@ export function displayHeadword(id: string, fallback: string) {
 const missingReadings = new Map(Object.entries(phoneticFallbacks));
 // Pairs of [original dictionary IPA, reviewed IPA]. Search can use the same
 // corrections as the cards without loading all sentence annotations.
-const reviewedReadings = new Map(Object.entries(reviewedPhonetics));
+const { reviewedReadings } = material;
 
 export function displayPhonetic(id: string, source: string) {
   // Only expand a known legacy reading. A future dictionary correction
