@@ -1653,4 +1653,5 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 
 - **负责人及范围**　Mac 集成窗口，在 `/Users/lanmao/Documents/Codex/xingchi/lexi-study` 的 `main` 合入来自 `codex/integration-v0.18` 的 `c873896`。主仓起点 `721b798`，应用代码沿用 `b7e3a21`。本次新增[自动检查](.github/workflows/ci.yml)，更新[集成记录](docs/parallel/integration.md#ci-main)和本文件。原主仓的 4 处修改已独立归档，集成目录原有的两份文档增量未纳入提交。
 - **实际验证**　原文件归档和补丁均在临时目录还原，6 个文件逐字节一致。仅本文件有合并冲突。候选正文完整保留，原主仓独有的 5 次早期记录已在上方归档。主仓与隔离副本均用 Node 22 顺序通过依赖安装、Next 路由类型生成、TypeScript、零警告 lint、561 项单测、两组 Worker 检查和 45 页访客构建。除本文件外，合入结果与 `c873896` 一致。
-- **依赖与下一步**　本机检查完成后同步两个分支并核对 GitHub 默认分支与[主分支运行记录](https://github.com/lanmaozdwyl/lexi-study/actions/workflows/ci.yml?query=branch%3Amain)。CI 只做验证，不部署。现网仍沿用[访客预览](https://m21-study.cizhou-ag3.pages.dev/app)及原账号站。账号站恢复与新一轮真机验收仍需独立核对。
+- **远端核对**　合并提交 [9d43b02](https://github.com/lanmaozdwyl/lexi-study/commit/9d43b021ca0532f06c781c72de8afd6b25140edc) 已同步两条分支。GitHub 默认分支和本地 `origin/HEAD` 均已切到 `main`。合并提交的[首次自动检查](https://github.com/lanmaozdwyl/lexi-study/actions/runs/52656328785)在集成分支通过。核对后续交付时，请在[主分支运行记录](https://github.com/lanmaozdwyl/lexi-study/actions/workflows/ci.yml?query=branch%3Amain)确认分支、提交号与所有步骤的结果。
+- **发布边界与下一步**　CI 只做验证，不部署。同步后[访客首页](https://m21-study.cizhou-ag3.pages.dev/app)返回 HTTP 200，与 `2398dc4c` 的发布文件逐字节一致。原账号站仍为 `89acafb4`。账号站恢复与新一轮真机验收需要单独核对。
