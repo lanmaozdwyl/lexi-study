@@ -55,3 +55,7 @@
 3. 真实隔日留存、实体手机、真人审校和真实AI未测，不作通过声明。这些不是本轮工程候选前置。
 
 下一步限于独立验收、必要返修及获准后的访客发布/公网核对；C4-A-01尚未结案，F3-X-01和F4-A-01继续等待。
+
+## 候选保存与远端CI
+
+代码候选 [136f417](https://github.com/lanmaozdwyl/lexi-study/commit/136f417f28dcfb743cc7ccc332d00ff3d77730b7)已推送origin/main；[CI 52680572659](https://github.com/lanmaozdwyl/lexi-study/actions/runs/52680572659)成功，13步全部通过。后续本地交接文档提交不改变该代码候选。独立验收与发布仍待，不把CI通过当作上线。
