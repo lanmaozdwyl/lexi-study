@@ -1,5 +1,13 @@
 # 词舟集成记录
 
+<a id="ci-main"></a>
+## 2026-12-29 · 主分支合入与持续集成
+
+- **负责人及范围**　Mac 集成窗口，从 `codex/integration-v0.18` 的 `b7e3a21` 接续，目标为 `main` 的 `721b798`。本次只涉及[自动检查](../../.github/workflows/ci.yml)、集成记录和[交接历史](../../HANDOFF.md)，保留原有产品代码与两站部署。
+- **现场保护**　主仓的 3 个已修改文件、1 个未跟踪测试和集成工作树的 2 份文档增量已各自打包。两处 `data/backups/stage3-main-ci-20261229.6Lri5euh/` 都有完整副本，原文件归档和基于各自起点的补丁均已独立还原并逐字节比对。两份旧文档增量不参与合并。
+- **检查范围**　推送到 `main`、`codex/integration-v0.18` 或提交拉取请求时，使用 Node 22 安装锁定依赖，依次生成 Next 路由类型、检查 TypeScript、执行零警告 lint、单测、Worker 测试和访客构建。只读检出，不保留 Git 凭据。构建只用隐私页已公开的联系地址，无上传或部署步骤。
+- **合入前验证**　从集成基线导出的干净目录按上述顺序全部通过，单测 561/561，访客静态页 45/45。合并预演只在 `HANDOFF.md` 发生冲突。主仓复验后再同步远端，线上结果以[该分支的 CI 记录](https://github.com/lanmaozdwyl/lexi-study/actions/workflows/ci.yml?query=branch%3Amain)为准。
+
 <a id="cp22"></a>
 ## 2026-12-29 · C-P2-2 词书与词典按需加载
 
