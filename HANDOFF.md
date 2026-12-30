@@ -1677,3 +1677,11 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 - **证据和门槛**：[候选回执](docs/parallel/phase4-c4-a01.md)，本机 data/phase4a-20261229.LZTG1rAo/。这是实现与自测结果，未取得另一独立验收者的结论，尚未发布、尚未本轮公网复核。真实隔日留存、实体机与真实AI未测。候选提交后按授权推送供CI；通过独立验收并取得发布指令前不更新m21-study。F3-X-01/F4-A-01仍等待词舟结案。
 
 - **候选保存与CI**：代码提交 `136f417f28dcfb743cc7ccc332d00ff3d77730b7` 已推送 origin/main；[CI 52680572659](https://github.com/lanmaozdwyl/lexi-study/actions/runs/52680572659)全部通过。详细结果在本机 `data/phase4a-20261229.LZTG1rAo/records/candidate-receipt.json`。工作区实现代码与被测副本14项SHA-256一致。独立验收仍待安排，未发布。
+
+
+## C4-A-01-RELEASE-R2 · 访客发布与公网复核完成 · 2026-12-30
+
+- **实际发布**：独立只读验收与候选CI 52680572659通过后，产品 `136f417f28dcfb743cc7ccc332d00ff3d77730b7` 按总控RELEASE-R2发布到m21-study，部署 `819b39a3-da12-4c66-b282-9817841b930d`。[访客入口](https://m21-study.cizhou-ag3.pages.dev/app)；[完整交付记录](docs/parallel/phase4-c4-a01.md)。账号Production仍为 `89acafb4`；未操作线上数据库、凭据或真实学习数据。
+- **公网验证**：check:public通过；新固定URL和公开别名的guest接口、app/study、31项JS/CSS、官方词书Worker外壳逐字节匹配候选。Chrome152、390×844日夜以合成昨日4词测3词混合=首次独立1/3、每词仅记1次，随后1/1、0词隐藏；连点不重记，结算自测前后正式进度原文和SHA一致。原浏览器存储哈希未变，测试标签页已关闭。
+- **诊断和边界**：应用运行时错误0；一次后台RSC预取连接关闭后，原URL重试200且SHA匹配，保留CSS预载警告和已取消的HEAD预取记录，不称首轮零控制台报错。只构造昨日记录、未改浏览器时钟；真实隔日留存、实体机、真人体验、安装和真实AI未测。
+- **回退与交接**：候选941项包和精确67e084e源码重建的完整942项回退包均核准落盘（多出的CSS分块经总控R2接受，659项固定资源/Worker一致），本轮未回退。证据为本机忽略目录data/phase4a-20261229.LZTG1rAo/release/，含8张截图、部署/资源/进度SHA及集成树AGENTS +26/HANDOFF +30原文、补丁与哈希备份。分支同步及远端CI实际结果见该目录git-sync.json、ci-final.json。未自行启动B/C或其他项目任务，结案由总控复核。

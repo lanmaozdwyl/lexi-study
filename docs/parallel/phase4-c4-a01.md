@@ -1,6 +1,6 @@
-# C4-A-01 · 隔日三词复习候选回执
+# C4-A-01 · 隔日三词复习交付记录
 
-2026-12-29，项目主线接续。阶段：候选实现与自测完成，待独立验收、CI、发布指令及公网复核。未启动雾灯后续任务。
+2026-12-30：候选 `136f417` 已通过独立只读验收及 CI，并按 C4-A-01-RELEASE-R2 发布至访客分支 `m21-study`；公网功能回路和资源核对完成。下方保留候选阶段原始记录，本轮发布事实见文末。未启动 B/C 或其他项目任务。
 
 ## 基线与保护
 
@@ -59,3 +59,12 @@
 ## 候选保存与远端CI
 
 代码候选 [136f417](https://github.com/lanmaozdwyl/lexi-study/commit/136f417f28dcfb743cc7ccc332d00ff3d77730b7)已推送origin/main；[CI 52680572659](https://github.com/lanmaozdwyl/lexi-study/actions/runs/52680572659)成功，13步全部通过。后续本地交接文档提交不改变该代码候选。独立验收与发布仍待，不把CI通过当作上线。
+
+## C4-A-01-RELEASE-R2 · 访客发布与公网复核 · 2026-12-30
+
+- **前置与发布**：独立只读验收无阻断，定向38/38、双时区各10/10及[候选CI 52680572659](https://github.com/lanmaozdwyl/lexi-study/actions/runs/52680572659)通过。实际产品提交 `136f417f28dcfb743cc7ccc332d00ff3d77730b7` 已发布为 Preview / m21-study / `819b39a3-da12-4c66-b282-9817841b930d`；[访客入口](https://m21-study.cizhou-ag3.pages.dev/app)与[固定部署](https://819b39a3.cizhou-ag3.pages.dev/app)。部署列表确认原账号Production仍为 `89acafb4-7b70-438e-95b7-4906c9c2dfc6`，未操作账号站、线上数据库、凭据或真实学习数据。
+- **发布包与回退**：候选包941文件、84,523,842字节，规范化清单SHA `e53a978e4943b357d1bde8e3c5e6efef25e7f5a2f333e41af6d569d00f167152`。历史32项词书导出资源被Worker的shellAsset重写，不能从公网原路径恢复；保留原受阻证据后，按R1从精确 `67e084e` 源码和相同锁文件隔离构建一次。完整回退包942文件、84,522,554字节，清单SHA `42531c8b0c7500c6d8458815bf76325ef9e87d14a5dfd474818ccd57483bfbd9`，Turbopack多一个CSS分块已由总控R2独立核准，未删减文件。Worker SHA `745d94588373db38623db98c767c0ac74cebb6c9d548d4dcce5b258824d663e3`、659项固定资源、路由和响应头与历史一致，全部43份HTML的75项JS/CSS引用存在。回退位置为本机证据根的 `release/rollback-67e084e`，只允许回退m21-study；本轮未触发回退。
+- **公网资源与接口**：`npm run check:public -- https://m21-study.cizhou-ag3.pages.dev --guest`通过。固定部署与公开别名均确认health为ok/guest/database:disabled、account:null/guestOnly:true/aiHidden:true且无Set-Cookie；app、study、各31项核心JS/CSS逐字节匹配候选。`/wordbooks/official-cet4`按Worker规则与cloud-item.html一致。
+- **公网学习回路**：共享Chrome152、390×844 CSS视口，Incognito加当前标签页内的合成Storage隔离层；原浏览器存储SHA全程一致。合成昨日4词取3：figure独立、movement小舟本地提示后答对、wave自评，结算1/3，三词各只增加1次attempt；figure双击未重记。回首页剩sailor一词，完成显示1/1，再回首页0词隐藏。结算自测显示答案并返回，正式进度原文及SHA前后均为 `6756e29d243cecb1e23c24a8bc2b9175f685c2d8c2d9e005f7adfd91b347e182`。日夜题卡与结算无横向溢出，8张截图已保存。
+- **诊断与边界**：应用运行时错误0；期间一次首页RSC后台预取出现net::ERR_CONNECTION_CLOSED，原URL单次重试200且9914字节及SHA匹配候选，未中断学习回路、无未恢复资源失败。保留CSS预载警告及导航取消HEAD记录，不把首轮诊断写成零控制台报错。浏览器时钟未改，只构造昨日时间戳；真实隔日留存、实体机、真人体验、安装、真实AI均未测。测试标签页已关闭，mac-heavy租约已释放；历史回退构建临时目录已清理。
+- **证据与同步保护**：本机忽略目录 `data/phase4a-20261229.LZTG1rAo/release/`：package-verification.json、cloud-before-r2.json、cloud-after.json、public-verification.json、check-public.log、public-browser-summary.json、public-browser-evidence.json、screenshots/。集成树原AGENTS +26 / HANDOFF +30原文、二进制补丁及SHA另存integration-protection/；两分支无损同步与推送结果以git-sync.json和ci-final.json记录为准。data/不随代码提交或站点上传。
