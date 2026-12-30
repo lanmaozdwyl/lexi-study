@@ -581,12 +581,15 @@ button[aria-expanded="true"] .avatar,
   border-radius: 18px;
 }
 .ask {
-  position: relative;
-  margin: 13px -4px 0 0;
+  position: absolute;
+  left: calc(100% - 2px);
+  top: 6%;
+  color: var(--cz-action);
   padding: 6px 10px;
   white-space: nowrap;
-  border-radius: 14px 14px 3px 14px;
-  background: var(--green-soft);
+  border-radius: 14px 14px 14px 3px;
+  background: var(--paper);
+  box-shadow: 0 2px 6px rgb(0 25 36 / 14%);
   font-size: 14px;
   font-weight: 600;
 }
@@ -700,7 +703,13 @@ button[aria-expanded="true"] .avatar,
 }
 
 .dock[data-home]:not([data-positioned]) { position: relative; inset: auto; z-index: 1; }
-.dock[data-home] .ask { position: absolute; right: 100%; top: -4px; }
+.homeFab { position: relative; }
+.homeFab .avatar, .dock[data-home]:not([data-positioned]) .avatar {
+  filter: drop-shadow(0 3px 3px rgb(0 25 36 / 22%));
+}
+@media (max-height: 400px) {
+  .homeFab .ask { padding: 4px 7px; font-size: 12px; }
+}
 .dock[data-home][data-positioned] .ask { display: none; }
 .dock[data-home] .fab::after { display: none; }
 @media (min-width: 821px) {

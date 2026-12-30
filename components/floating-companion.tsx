@@ -273,7 +273,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
       ref={triggerRef}
       className={inHome && mobile ? styles.homeFab : slot ? (inNav ? styles.navFab : styles.inlineFab) : styles.fab}
       aria-label={`打开伴学小人「${COMPANION_NAME}」提问`}
-      title={slot || state.locked ? "问问小舟" : "点我提问，按住拖动"}
+      title={slot || state.locked ? "问小舟" : "问小舟，按住可拖动"}
       aria-expanded={open}
       aria-haspopup="dialog"
       {...handlers}
@@ -290,7 +290,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
           size={inHome && mobile ? "home" : inNav ? "sm" : slot ? "md" : "lg"}
         />
       </span>
-      {inNav && <span>伴学</span>}
+      {inNav && <span>问小舟</span>}
     </button>
   );
 
@@ -314,8 +314,10 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
               {messages.length > 0 && <StudyCompanion mood={loading ? "thinking" : "idle"} size="md" studying />}
               <div>
                 <strong>{COMPANION_NAME}</strong>
-                {aiReady
-                  ? <small>AI 私教</small>
+                {pending && (context.wordHidden || context.courseStage)
+                  ? <small>本题仅用本地提示</small>
+                  : aiReady
+                  ? <small>已配置 AI 私教</small>
                   : <Link className={styles.modeLink} href="/ai-coach" prefetch={false}
                       aria-label="本地词典速答，去配置 AI 私教" onClick={() => setOpen(false)}>
                       本地词典速答 <ArrowUpRight size={12} aria-hidden />
@@ -473,7 +475,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
       {mobile && inHome && mobileSlot && createPortal(
         <button className={styles.navFab} type="button" aria-label="向小舟提问" aria-haspopup="dialog" aria-expanded={open}
           onClick={() => setOpen(true)}>
-          <MessageCircle size={19} aria-hidden /><span>伴学</span>
+          <MessageCircle size={19} aria-hidden /><span>问小舟</span>
         </button>, mobileSlot,
       )}
       {slot ? createPortal(trigger, slot) : inHome && homeSlot ? createPortal(dock, homeSlot) : dock}

@@ -28,13 +28,13 @@ export const STUDY_TRACK_OPTIONS: readonly {
     id: "normal",
     label: "普通模式",
     shortLabel: "普通模式",
-    hint: "离线零成本卡片流：语境认词 + 常见搭配 + 多义拓展 + 轮内换句填空/拼写巩固",
+    hint: "用卡片认词、填空和拼写，支持离线练习",
   },
   {
     id: "ai",
     label: "深潜研习",
     shortLabel: "深潜研习",
-    hint: "词舟三步书页研习：语境识义 + 港湾对答 + 横线成句 + 小舟批注与航行手札（接入 AI 后支持实时判题与换题）",
+    hint: "分三步练习识义、对答和成句，在航行手札中查看记录",
   },
 ];
 

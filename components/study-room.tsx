@@ -12,7 +12,8 @@ import { SentencePractice } from "./sentence-practice";
 import { sentenceFromWord } from "@/lib/sentence-practice";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, Maximize2, Minimize2, MinusCircle, MousePointerClick, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronsRight, CircleHelp, Maximize2, Minimize2, MousePointerClick, RotateCcw, Settings2, Shuffle, Volume2, VolumeX, X } from "lucide-react";
+import { studyRoundReview } from "@/lib/study-round-review";
 import { answerOutcome, countSpellLetters, recordCardAnswer, startStudyRound, studyRoundReducer, type ConsolidationPlan } from "@/lib/study-round";
 import { wordCollocations } from "@/lib/collocations";
 import { otherCommonSenses } from "@/lib/polysemy";
@@ -46,6 +47,7 @@ import {
 } from "@/lib/study-deck";
 import { useStudyDeckSettings } from "@/lib/use-study-deck";
 import { useMotionDialog } from "./use-motion-dialog";
+import { ExcludeWordButton } from "./exclude-word-button";
 import { StudyModeBar } from "./study-mode-bar";
 import modeStyles from "./study-mode-bar.module.css";
 import {
@@ -495,7 +497,7 @@ function StudySession({
     }
     return true;
   });
-  const [recalling, setRecalling] = useState<"all" | "wrong" | null>(null);
+  const [recalling, setRecalling] = useState<"all" | "wrong" | "focus" | null>(null);
   const panelRef = useRef<HTMLElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDetailsElement>(null);
@@ -576,6 +578,8 @@ function StudySession({
     feedbackRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }, [resolved, awaitingCorrection]);
   const correct = selected === word?.answerIndex;
+  const uncertain = exerciseMode === "flash" && ratingUsed === "hard";
+  const needsReview = !correct || uncertain;
   const outcome = resolved && currentItem ? answerOutcome(currentItem, selected) : null;
   const assisted = outcome === "hinted" || outcome === "corrected";
   const otherExamples = resolved && word
@@ -628,7 +632,7 @@ function StudySession({
         .slice(0, 4)
     : [];
   const companionMood = resolved || awaitingCorrection
-    ? resolved && correct
+    ? uncertain ? "encourage" : resolved && correct
       ? !isRetryCard && !isConsolidationCard && !currentItem?.firstMiss && combo > 0 && combo % 3 === 0
         ? "streak"
         : "correct"
@@ -836,13 +840,14 @@ function StudySession({
         type: "answer",
         answer: recordCardAnswer(currentItem, answerIndex, rating, recordAnswer),
         requeue: requeueEnabled && !initialWordId,
+        selfRated: exerciseMode === "flash",
         consolidation,
       });
-      playSoundEffect(answerIndex === word.answerIndex ? "correct" : "wrong");
+      playSoundEffect(exerciseMode === "flash" || rating === "easy" ? "tap" : answerIndex === word.answerIndex ? "correct" : "wrong");
     },
     [
       word, currentItem, finished, unavailable, staleDifference, resolved, requeueEnabled,
-      initialWordId, currentMaxStage, dictState.entry?.examples, preferredMode,
+      initialWordId, currentMaxStage, dictState.entry?.examples, preferredMode, exerciseMode,
     ],
   );
 
@@ -1030,7 +1035,7 @@ function StudySession({
 
   const undoBanner = skippedUndo && (
     <div className={styles.undo} role="status">
-      <span>已将「{skippedUndo.word.word}」移出后续背诵队列</span>
+      <span>已将「{skippedUndo.word.word}」移出学习计划</span>
       <button type="button" onClick={handleUndoExcludeEasyWord}>撤销移出</button>
     </div>
   );
@@ -1100,6 +1105,10 @@ function StudySession({
   if (finished) {
     const unassisted = answers.filter(a => a.outcome === "independent");
     const correctCount = unassisted.length;
+    const selfRated = answers.filter(answer => answer.selfRating).length;
+    const independentlyCorrect = unassisted.filter(answer => !answer.selfRating).length;
+    const retryCorrections = answers.filter(answer => answer.retry?.outcome === "corrected").length;
+    const retryHints = retriedAssisted - retryCorrections;
     const wrongAnswers = answers.filter(a => a.outcome !== "independent");
     const prompted = wrongAnswers.filter(a => a.outcome === "hinted").length;
     const corrected = wrongAnswers.filter(a => a.outcome === "corrected").length;
@@ -1115,26 +1124,57 @@ function StudySession({
       ? getStudyQueue(initialProgress, "extra", now, deckOption).length
       : 0;
     const canContinueMore = extraBatch > 0 && Boolean(onContinueMore);
-    const items = answers.map((answer) => answer.word).filter((item) => visible.has(item.id));
+    if (!initialWordId) {
+      for (const id of deckOption.settings.excludedWordIds) visible.delete(id);
+    }
+    const available = answers.filter(answer => visible.has(answer.word.id));
+    const review = studyRoundReview(available);
+    const hasFocus = review.focus.length > 0;
+    const targeted = hasFocus && review.focus.length < available.length;
+    const continueClass = `button ${hasFocus ? "button-soft" : "button-primary"} ${modeStyles.continueRound}`;
+    const recallPrimary = !targeted && (hasFocus || (!canContinueMore && !difference?.items.length));
+    const focusLabel = review.focus.length === 1
+      ? (review.focus[0].word.length <= 9 ? `先练 ${review.focus[0].word}` : "先练这个词")
+      : `先练这 ${review.focus.length} 个词`;
+    const items = available.map(answer => answer.word);
     const errors = wrongAnswers.map(answer => answer.word).filter(item => visible.has(item.id));
     const reviewLink = (item: WordItem) => (
-      <Link prefetch={false} href={`/study/${item.id}`} key={item.id}>{item.word}<ArrowRight size={12} aria-hidden /></Link>
+      <Link prefetch={false} href={`/study/${item.id}`} key={item.id}><span lang="en">{item.word}</span><ArrowRight size={12} aria-hidden /></Link>
     );
-    const recallItems = recalling === "wrong" ? errors : items;
+    const recallItems = recalling === "wrong" ? errors : recalling === "focus" ? review.focus : items;
     if (recalling && recallItems.length) return <RecallPractice key={recalling + recallItems.length} words={recallItems} onExit={() => setRecalling(null)} />;
     return (
       <div className={`study-page ${modeStyles.resultPage}`}>
-        <ConfettiBurst active={answers.length > 0 && correctCount / answers.length >= 0.6} />
+        <ConfettiBurst active={answers.length > 0 && independentlyCorrect / answers.length >= 0.6} />
         <Link className="back-link" href={difference ? comparisonHref(difference.pair) : "/app"}>
           <ArrowLeft size={15} />{difference ? "返回词书对比" : "返回学习首页"}
         </Link>
         {undoBanner}
         <section ref={panelRef} tabIndex={-1} aria-label="本轮结果" className={`finish-card ${modeStyles.results} ${modeStyles.step}`}>
-          <div className={modeStyles.completed}><Check size={17} aria-hidden />这一轮完成</div>
-          <h1>{wrongAnswers.length ? `还有 ${wrongAnswers.length} 个词需要巩固` : `这 ${answers.length} 个词都答对了`}</h1>
-          <p>{prompted + corrected > 0
-            ? "首答只计独立答对。提示或改正后答对的词会安排短时复习。"
-            : wrongAnswers.length ? "已加入错题本，重测结果单独统计。" : "已按本轮作答安排下次复习。"}</p>
+          <h1 className={modeStyles.completed}>
+            <Check size={21} aria-hidden />本轮完成 {answers.length} 词
+          </h1>
+          {review.rows.length > 0 && (
+            <dl className={modeStyles.wordReview} aria-label="逐词回顾">
+              {review.rows.map(row => (
+                <div key={row.key} data-practice={row.practice || undefined} data-self={row.key === "familiar" || undefined}>
+                  <dt>{row.label}{"note" in row && <small>{row.note}</small>}</dt>
+                  <dd>
+                    {row.words.slice(0, 3).map(reviewLink)}
+                    {row.words.length === 1 && (
+                      <span className={modeStyles.reviewMeaning}>{row.words[0].choices[row.words[0].answerIndex]}</span>
+                    )}
+                    {row.words.length > 3 && (
+                      <details className={modeStyles.moreMistakes}>
+                        <summary>其余 {row.words.length - 3} 词 <ChevronDown size={15} aria-hidden /></summary>
+                        <div>{row.words.slice(3).map(reviewLink)}</div>
+                      </details>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {difference && <p>{pairName(difference.pair)} · {difference.remaining
             ? `还剩 ${difference.remaining} 个独有词未学${difference.items.length ? "。" : "，今日新词额度已用完。"}`
             : "独有词已全部练过。"} 当前词书未切换。</p>}
@@ -1148,66 +1188,27 @@ function StudySession({
               )}
             </p>
           )}
-          <div className={`finish-stats ${modeStyles.finishStats}`}>
-            <span><strong>{answers.length}</strong>完成练习</span>
-            <span><strong>{correctCount}</strong>首答正确</span>
-            <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>首答正确率</span>
-          </div>
-          {(bestCombo >= 2 || retriedPassed > 0 || prompted + corrected > 0 || retriedAssisted > 0 || consolidatedPassed > 0) && (
-            <div className={modeStyles.finishNotes}>
-              {prompted + corrected > 0 && (
-                <p className={modeStyles.finishRetryNote}>
-                  提示后答对 {prompted + corrected} 词
-                  {prompted > 0 && ` · 主动提示 ${prompted} 词`}
-                  {corrected > 0 && ` · 首次拼错后改对 ${corrected} 词`}
-                </p>
-              )}
-              {bestCombo >= 2 && (
-                <p className={modeStyles.finishComboNote}>最高连对 {bestCombo} 词</p>
-              )}
-              {consolidatedPassed > 0 && (
-                <p className={modeStyles.finishRetryNote}>
-                  多阶巩固通过 {consolidatedPassed} 次{consolidatedWords.length > 0 && `（深化巩固 ${consolidatedWords.length} 词）`}
-                </p>
-              )}
-              {retriedPassed > 0 && (
-                <p className={modeStyles.finishRetryNote}>本轮重测巩固通过 {retriedPassed} 词</p>
-              )}
-              {retriedAssisted > 0 && (
-                <p className={modeStyles.finishRetryNote}>重测提示后答对 {retriedAssisted} 词</p>
-              )}
-            </div>
-          )}
-          {errors.length > 0 && (
-            <div className="session-mistakes">
-              <span>待巩固</span>
-              {errors.slice(0, 3).map(reviewLink)}
-              {errors.length > 3 && (
-                <details className={modeStyles.moreMistakes}>
-                  <summary>其余 {errors.length - 3} 词 <ChevronDown size={15} aria-hidden /></summary>
-                  <div>{errors.slice(3).map(reviewLink)}</div>
-                </details>
-              )}
-              {errors.length < items.length && <button type="button" className={modeStyles.onlyMissed} onClick={() => setRecalling("wrong")}>
-                {prompted + corrected ? "只练本轮待巩固词" : "只练本轮错词"} <ArrowRight size={13} aria-hidden />
-              </button>}
-            </div>
-          )}
           <div className="finish-actions">
+            {targeted && (
+              <button type="button" className={`button button-primary ${modeStyles.continueRound}`} onClick={() => setRecalling("focus")}>
+                {focusLabel}
+                <ArrowRight size={15} aria-hidden />
+              </button>
+            )}
             {difference && difference.items.length > 0 && (
-              <button type="button" className={`button button-primary ${modeStyles.continueRound}`} onClick={onNextRound}>
+              <button type="button" className={continueClass} onClick={onNextRound}>
                 继续练 {difference.items.length} 个独有词 <ArrowRight size={15} />
               </button>
             )}
             {canContinueMore && onContinueMore && (
-              <button type="button" className={`button button-primary ${modeStyles.continueRound}`} onClick={onContinueMore}>
+              <button type="button" className={continueClass} onClick={onContinueMore}>
                 继续加练新词 <ArrowRight size={15} aria-hidden />
               </button>
             )}
             {items.length > 0 && (
               <button
                 type="button"
-                className={canContinueMore || difference?.items.length ? "button button-soft" : "button button-primary"}
+                className={recallPrimary ? "button button-primary" : "button button-soft"}
                 onClick={() => setRecalling("all")}
               >
                 语境填空自测<ArrowRight size={15} />
@@ -1220,6 +1221,36 @@ function StudySession({
               if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "nearest", behavior: "instant" });
             }}>
               <summary>更多练习与记录 <ChevronDown size={16} aria-hidden /></summary>
+              <div className={`finish-stats ${modeStyles.finishStats}`}>
+                <span><strong>{answers.length}</strong>完成练习</span>
+                <span><strong>{correctCount}</strong>{selfRated ? "首答记为通过" : "首答正确"}</span>
+                <span><strong>{answers.length ? Math.round((correctCount / answers.length) * 100) : 0}%</strong>{selfRated ? "记录通过率" : "首答正确率"}</span>
+              </div>
+              <p className={modeStyles.practiceHint}>
+                {selfRated > 0 && `首答记录含 ${selfRated} 词自评，独立答对 ${independentlyCorrect} 词。`}重测和巩固不重复计分。
+              </p>
+              <div className={modeStyles.finishNotes}>
+                {prompted > 0 && <p className={modeStyles.finishRetryNote}>首答提示后答对 {prompted} 词</p>}
+                {corrected > 0 && <p className={modeStyles.finishRetryNote}>首次拼错后改对 {corrected} 词</p>}
+                {bestCombo >= 2 && (
+                  <p className={modeStyles.finishComboNote}>最高连对 {bestCombo} 词</p>
+                )}
+                {consolidatedPassed > 0 && (
+                  <p className={modeStyles.finishRetryNote}>
+                    巩固答对 {consolidatedPassed} 题{consolidatedWords.length > 0 && ` · 完成全部巩固 ${consolidatedWords.length} 词`}
+                  </p>
+                )}
+                {retriedPassed > 0 && (
+                  <p className={modeStyles.finishRetryNote}>重测独立答对 {retriedPassed} 词</p>
+                )}
+                {retryHints > 0 && <p className={modeStyles.finishRetryNote}>重测提示后答对 {retryHints} 词</p>}
+                {retryCorrections > 0 && <p className={modeStyles.finishRetryNote}>重测拼错后改对 {retryCorrections} 词</p>}
+              </div>
+              {errors.length > 0 && errors.length < items.length && (
+                <button type="button" className={modeStyles.onlyMissed} onClick={() => setRecalling("wrong")}>
+                  {prompted + corrected ? "重练首答未独立答对的词" : "只练首答错词"} <ArrowRight size={13} aria-hidden />
+                </button>
+              )}
               <nav aria-label="其他练习和学习记录" className={modeStyles.resultLinks}>
                 <div>
                   {errors.length > 0 && <Link href="/study?mode=mistakes" prefetch={false}>巩固错题</Link>}
@@ -1286,15 +1317,10 @@ function StudySession({
   const splitLayout = !exampleSense && exerciseMode !== "spell" && (exerciseMode !== "context" || standardPrompt);
   const completed = index + Number(resolved);
   const excludeButton = canExclude && (
-    <button
-      type="button"
-      className={styles.exclude}
-      title="从后续背诵和复习中移出，可在词书中恢复"
-      onClick={handleExcludeEasyWord}
-    >
-      <MinusCircle size={15} aria-hidden />移出简单词
-    </button>
+    <ExcludeWordButton key={cardKey} className={styles.exclude}
+      word={showWord ? activeWord : undefined} onConfirm={handleExcludeEasyWord} />
   );
+  const easyHint = spellHintsUsed > 1 ? "已用提示" : isConsolidationCard ? "结束巩固" : isRetryCard ? "仅本轮自评" : "延后复习";
 
   return (
     <div className={`study-page ${styles.room}`}>
@@ -1341,8 +1367,8 @@ function StudySession({
             <button type="button" aria-label="关闭学习设置" onClick={dismiss}><X size={19} /></button>
           </header>
           <section>
-            <h3>学习轨道（双节奏）</h3>
-            <p>普通模式侧重离线卡片与多阶巩固；深潜研习进入词舟书页案台（识义 → 对答 → 横线成句），并沉淀独立的航行手札与错题锚点。</p>
+            <h3>学习模式</h3>
+            <p>普通模式用卡片认词、填空和拼写。深潜研习分为识义、对答、成句三步，进度单独记录在航行手札里。</p>
             <StudyTrackSwitch />
           </section>
           <section>
@@ -1563,9 +1589,13 @@ function StudySession({
                 <button
                   type="button"
                   className={`${modeStyles.flashBtn} ${modeStyles.flashBtnEasy}`}
+                  title={easyHint + " (E)"}
+                  aria-label="太简单 (E)"
+                  aria-describedby="study-easy-hint"
                   onClick={() => choose(word.answerIndex, "easy")}
                 >
                   太简单 <kbd>(E)</kbd>
+                  <small id="study-easy-hint">{easyHint}</small>
                 </button>
               </div>
             </div>
@@ -1673,18 +1703,24 @@ function StudySession({
                 <button
                   type="button"
                   className="quick-rating-btn"
-                  title="看解析并加入复习 (5)"
+                  aria-label="不认识"
+                  aria-describedby="study-miss-hint"
+                  title="查看讲解 (5)"
                   onClick={() => choose((word.answerIndex + 1) % 4, "again")}
                 >
-                  <CircleHelp size={16} aria-hidden />不认识
+                  <CircleHelp size={16} aria-hidden />
+                  <span>不认识<small id="study-miss-hint">看讲解</small></span>
                 </button>
                 <button
                   type="button"
                   className="quick-rating-btn"
-                  title="拉长复习间隔 (E)"
+                  aria-label="太简单"
+                  aria-describedby="study-easy-hint"
+                  title={easyHint + " (E)"}
                   onClick={() => choose(word.answerIndex, "easy")}
                 >
-                  <ChevronsRight size={17} aria-hidden />太简单
+                  <ChevronsRight size={17} aria-hidden />
+                  <span>太简单<small id="study-easy-hint">{easyHint}</small></span>
                 </button>
               </>
             )}
@@ -1706,14 +1742,18 @@ function StudySession({
           <>
             <div
               ref={feedbackRef}
-              className={correct ? "feedback-box feedback-good" : "feedback-box feedback-review"}
+              className={needsReview ? "feedback-box feedback-review" : "feedback-box feedback-good"}
               data-correction={(showCorrection && !isRetryCard) || undefined}
               role="status"
             >
-              <span className="feedback-icon">{correct ? <Check size={17} /> : <RotateCcw size={16} />}</span>
+              <span className="feedback-icon">{needsReview ? <RotateCcw size={16} /> : <Check size={17} />}</span>
               <div>
                 <strong>
                   {assisted ? (outcome === "corrected" ? "已改对拼写" : "提示后答对")
+                    : uncertain ? "已自评模糊"
+                    : exerciseMode === "flash" && ratingUsed === "good" ? "已自评认识"
+                    : ratingUsed === "easy" && (isConsolidationCard || isRetryCard)
+                      ? "已自评熟悉，复习时间不变"
                     : isConsolidationCard
                       ? (correct
                         ? (consolidationStage === 2 && (consolidationTotal ?? 2) >= 3 && ratingUsed !== "easy"
@@ -1793,7 +1833,7 @@ function StudySession({
               }}
             >
               <summary>
-                <span className={styles.expandLabel}>深入学习</span>
+                <span className={styles.expandLabel}>词义与用法</span>
                 <span className={styles.readingWord} lang="en">{activeWord}</span>
                 <span className={styles.collapseLabel}>收起</span>
                 <ChevronDown size={16} aria-hidden />

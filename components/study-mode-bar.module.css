@@ -389,11 +389,14 @@
 }
 
 .flashBtnEasy {
+  padding-block: 5px;
   border-color: var(--green);
   background: var(--green-soft);
   color: var(--green-dark);
   font-weight: 700;
 }
+
+.flashBtnEasy small { display: block; font-size: 12px; line-height: 1.3; font-weight: 500; }
 
 .flashBtnEasy:hover {
   background: var(--green-soft);
@@ -441,14 +444,12 @@
 .completed {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--green);
-  font-size: 13px;
-  font-weight: 650;
+  gap: 8px;
 }
+.completed svg { color: var(--cz-action); }
 .results:global(.finish-card) h1 {
-  margin: 10px 0 6px;
-  font-size: clamp(21px, 3vw, 27px);
+  margin: 4px 0 8px;
+  font: 650 25px/1.35 var(--cz-heading);
   text-wrap: balance;
   color: var(--ink);
 }
@@ -480,6 +481,7 @@
 .results .finishStats span:last-child strong { color: var(--green); }
 .finishNotes {
   display: flex;
+  margin-top: 8px;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
@@ -499,19 +501,55 @@
   background: #fbf3e4;
   color: #8c5a18;
 }
-.results :global(.session-mistakes) {
-  margin: 0 auto 14px;
-  max-width: 100%;
-  gap: 5px;
+.wordReview {
+  width: min(100%, 460px);
+  margin: 12px 0 18px;
+  text-align: left;
+  border-block: 1px solid var(--line);
 }
-.results :global(.session-mistakes) a {
+.wordReview > div {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 6px;
+  padding-block: 4px;
+  align-items: center;
+}
+.wordReview > div + div { border-top: 1px solid var(--line); }
+.wordReview dt { color: var(--cz-positive); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.wordReview dt small { display: block; color: var(--ink-soft); font-size: 12px; font-weight: 400; }
+.wordReview [data-practice] dt { color: var(--cz-warning); }
+.wordReview [data-self] dt { color: var(--ink-soft); }
+.reviewMeaning {
+  flex: 1 1 68px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-align: right;
+  text-wrap: pretty;
+}
+.wordReview dd, .moreMistakes div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin: 0;
+  min-width: 0;
+}
+.wordReview dd a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-height: 44px;
   min-width: 44px;
   max-width: 100%;
+  color: var(--ink);
+  font: 500 19px/1.35 var(--cz-reading);
   overflow-wrap: anywhere;
-  font-size: 13px;
 }
-.results :global(.session-mistakes) svg { flex-shrink: 0; }
+.wordReview dd a svg { flex: none; color: var(--ink-soft); }
+.wordReview dd a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.wordReview .moreMistakes { min-width: 0; }
 .results :global(.finish-actions) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -526,6 +564,10 @@
 }
 .continueRound, .practiceHint, .resultMenu,
 .results :global(.finish-actions) > button:only-of-type { grid-column: 1 / -1; }
+.results .continueRound:has(+ .continueRound),
+.results .continueRound + .continueRound { grid-column: auto; }
+.results .continueRound { white-space: normal; overflow-wrap: anywhere; }
+.results .continueRound svg { flex: none; }
 .practiceHint { color: var(--ink-soft); font-size: 12px; line-height: 1.65; text-wrap: balance; }
 .resultMenu { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--line); }
 .onlyMissed, .resultLinks a, .resultMenu summary, .moreMistakes summary {
@@ -545,7 +587,7 @@
 .results details[open] summary svg { transform: rotate(180deg); }
 .results summary:hover, .onlyMissed:hover, .resultLinks a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .moreMistakes[open] { flex-basis: 100%; }
-.moreMistakes div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
 .resultLinks div {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -557,7 +599,11 @@
 @media (max-width: 540px) {
   .resultPage:global(.study-page) { margin-top: -12px; }
   .results:global(.finish-card) { padding: 18px 14px 6px; margin-top: 2px; }
-  .results:global(.finish-card) h1 { margin-block: 6px; }
+  .results:global(.finish-card) h1 { margin-block: 6px; font-size: 22px; }
+  .wordReview { margin: 8px 0 12px; }
+  .wordReview > div { grid-template-columns: 74px minmax(0, 1fr); }
+  .wordReview dt { font-size: 13px; }
+  .wordReview dd a { font-size: 17px; }
   .results .finishStats { margin-block: 13px 10px; padding-block: 12px; }
   .results :global(.finish-actions) > :global(.button) { font-size: 13px; }
   .resultLinks div { grid-template-columns: repeat(2, minmax(0, 1fr)); }

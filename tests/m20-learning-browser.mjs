@@ -106,19 +106,33 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForFunction(() => !document.querySelector(".question-card").getAnimations().some(a => a.playState === "running"));
     const last = await firstScreen(options.last(), "option D at " + width);
-    await firstScreen(button("移出简单词"), "exclude at " + width);
+    await firstScreen(button("移出计划"), "exclude at " + width);
     console.log("option D bottom", width, last);
     await capture("study-" + width);
   }
   await options.nth(1).tap();
   await card.locator(".feedback-good").waitFor();
   await firstScreen(button("下一题"), "next");
-  await firstScreen(card.getByText("深入学习", { exact: true }), "details");
+  await firstScreen(card.getByText("词义与用法", { exact: true }), "details");
   await capture("feedback-390");
   await button("下一题").tap();
   await word("wave");
-  await button("移出简单词").tap();
+  const beforeRemove = await read(progressKey);
+  await button("移出计划").tap();
+  const dialog = page.getByRole("dialog", { name: "移出学习计划？" });
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(), /wave/);
+  await page.keyboard.press("e");
+  await page.keyboard.press("1");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await word("wave");
+  assert.deepEqual(await read(progressKey), beforeRemove);
+  assert.equal(await feedback.count(), 0);
+  await button("移出计划").tap();
+  await button("确认移出").tap();
   const score = main.locator(".finish-stats strong");
+  await main.getByText("更多练习与记录", { exact: true }).tap();
   await score.first().waitFor();
   assert.deepEqual(await score.allTextContents(), ["1", "1", "100%"]);
   assert.equal((await read(progressKey)).words["dict-movement"].attempts, 1);
@@ -128,6 +142,7 @@ try {
   assert.equal(await feedback.count(), 0);
   await button(/太简单/).tap();
   await button("查看本轮结果").tap();
+  await main.getByText("更多练习与记录", { exact: true }).tap();
   await score.first().waitFor();
   assert.deepEqual(await score.allTextContents(), ["2", "2", "100%"]);
 
@@ -144,7 +159,8 @@ try {
   assert.equal(next[0], "raid");
   await start.tap();
   await word(next[0]);
-  await button("移出简单词").tap();
+  await button("移出计划").tap();
+  await button("确认移出").tap();
   await word(next[1]);
   await button(/太简单/).tap();
   await feedback.waitFor();
@@ -162,7 +178,28 @@ try {
 
   await reset(1);
   await word("movement");
-  await button("移出简单词").tap();
+  // On a short, scrolled phone the confirmation can land under the fingertip.
+  await page.setViewportSize({ width: 320, height: 506 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const move = button("移出计划");
+  const point = await move.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    window.scrollBy({ top: box.top + box.height / 2 - (innerHeight - 76), behavior: "instant" });
+    const r = el.getBoundingClientRect();
+    return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2 + 8)];
+  });
+  await page.touchscreen.tap(...point);
+  await dialog.waitFor();
+  await page.touchscreen.tap(point[0] - 2, point[1] + 2);
+  if (await dialog.isVisible()) await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await word("movement");
+  assert.deepEqual((await read(deckKey))?.excludedWordIds ?? [], []);
+  assert.deepEqual((await read(progressKey)).words, {});
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await move.tap();
+  await button("确认移出").tap();
   await main.getByText("本轮没有待答的词", { exact: true }).waitFor();
   assert.deepEqual((await read(progressKey)).words, {});
   await button("撤销移出").tap();

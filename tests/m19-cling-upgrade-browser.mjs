@@ -178,9 +178,10 @@ try {
     assert.notEqual(freshWord, basic, `IELTS tiered-shuffled extra study should skip basic word "${basic}"`);
   }
 
-  // Test manual "移出简单词" and undo
-  await page.getByRole("button", { name: /移出简单词/ }).click();
-  await page.getByText(`已将「${freshWord}」移出后续背诵队列`).waitFor();
+  // Test manual "移出计划" and undo
+  await page.getByRole("button", { name: "移出计划", exact: true }).click();
+  await page.getByRole("button", { name: "确认移出", exact: true }).click();
+  await page.getByText(`已将「${freshWord}」移出学习计划`).waitFor();
   await page.getByRole("button", { name: "撤销移出" }).click();
   await page.waitForFunction((w) => {
     const h1 = document.querySelector("main h1");

@@ -1655,3 +1655,9 @@ D 复验通过并停写。功能 6cd46e0，272/272、52/52、通用与七套浏�
 - **实际验证**　原文件归档和补丁均在临时目录还原，6 个文件逐字节一致。仅本文件有合并冲突。候选正文完整保留，原主仓独有的 5 次早期记录已在上方归档。主仓与隔离副本均用 Node 22 顺序通过依赖安装、Next 路由类型生成、TypeScript、零警告 lint、561 项单测、两组 Worker 检查和 45 页访客构建。除本文件外，合入结果与 `c873896` 一致。
 - **远端核对**　合并提交 [9d43b02](https://github.com/lanmaozdwyl/lexi-study/commit/9d43b021ca0532f06c781c72de8afd6b25140edc) 已同步两条分支。GitHub 默认分支和本地 `origin/HEAD` 均已切到 `main`。合并提交的[首次自动检查](https://github.com/lanmaozdwyl/lexi-study/actions/runs/52656328785)在集成分支通过。核对后续交付时，请在[主分支运行记录](https://github.com/lanmaozdwyl/lexi-study/actions/workflows/ci.yml?query=branch%3Amain)确认分支、提交号与所有步骤的结果。
 - **发布边界与下一步**　CI 只做验证，不部署。同步后[访客首页](https://m21-study.cizhou-ag3.pages.dev/app)返回 HTTP 200，与 `2398dc4c` 的发布文件逐字节一致。原账号站仍为 `89acafb4`。账号站恢复与新一轮真机验收需要单独核对。
+
+## 设计 13 · 首页目标、移出确认与逐词回顾 · 2026-12-29
+
+- **负责人及范围**　Mac 集成窗口，`main` 从 `095ee73` 接入[设计 13 独立补丁](docs/parallel/integration.md#design13)。32 个文件与交付清单逐一比对通过。原有学习记录、账号站和数据库均不在发布范围内。
+- **本地验收**　类型检查、零警告 lint、567 项单测、两组 Pages 测试、Next 55 页与访客 45 页构建均通过。390 × 844 浏览器实测连点未误移出，确认后可撤销，逐词「先练」返回后学习记录不变。
+- **发布核对**　以同一提交的 [main CI](https://github.com/lanmaozdwyl/lexi-study/actions/workflows/ci.yml?query=branch%3Amain) 和[访客站](https://m21-study.cizhou-ag3.pages.dev/app)实测为准。操作顺序与本机证据目录见上方集成记录。

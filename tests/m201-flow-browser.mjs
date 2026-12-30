@@ -151,7 +151,7 @@ try {
   await checkPolish();
   await shot("polish-direct");
   const graded = await read();
-  await card.getByText("深入学习", { exact: true }).tap();
+  await card.getByText("词义与用法", { exact: true }).tap();
   await card.getByRole("button", { name: /换一条例句/ }).tap();
   await card.locator(".word-meta").getByText("形容词 · 波兰的").waitFor();
   await card.getByText("原题作答", { exact: true }).waitFor();

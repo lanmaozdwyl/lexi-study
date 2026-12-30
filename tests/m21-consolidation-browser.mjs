@@ -76,8 +76,13 @@ try {
   // Round completes with clean SRS counts (2 words, 1 attempt each, plus consolidation note)
   await btn("查看本轮结果").click();
   await page.getByRole("region", { name: "本轮结果" }).waitFor();
+  const review = page.locator('dl[aria-label="逐词回顾"]');
+  assert.match(await review.locator("div").filter({ hasText: "巩固通过" }).innerText(), /movement/);
+  assert.match(await review.locator("div").filter({ hasText: "自评熟悉" }).innerText(), /wave/);
+  await page.getByText("更多练习与记录", { exact: true }).click();
+  await page.getByText(/首答记录含 1 词自评/).waitFor();
   assert.deepEqual(await page.locator(".finish-stats strong").allTextContents(), ["2", "2", "100%"]);
-  assert.match(await page.getByRole("region", { name: "本轮结果" }).innerText(), /多阶巩固通过 2 次（深化巩固 1 词）/);
+  assert.match(await page.getByRole("region", { name: "本轮结果" }).innerText(), /巩固答对 2 题 · 完成全部巩固 1 词/);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lexi-study-progress-v2")));
   assert.equal(saved.words["dict-movement"].attempts, 1, "consolidation must not double-count SRS attempts");
   assert.equal(saved.words["dict-wave"].attempts, 1);

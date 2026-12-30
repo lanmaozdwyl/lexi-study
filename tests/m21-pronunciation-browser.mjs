@@ -207,7 +207,7 @@ try {
   await listen(() => page.keyboard.press("r"), "red");
   await card.locator(".answer-option").filter({ hasText: "读过" }).click();
   await card.locator(".feedback-good").waitFor();
-  await page.locator("summary").filter({ hasText: "深入学习" }).click();
+  await page.locator("summary").filter({ hasText: "词义与用法" }).click();
   await page.getByRole("button", { name: /换一条例句/ }).click();
   await listen(() => button("朗读 read").click(), "reed");
   await listen(() => page.keyboard.press("r"), "reed");

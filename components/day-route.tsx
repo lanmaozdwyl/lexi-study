@@ -7,6 +7,7 @@ export function DayRoute({ count, goal }: { count: number; goal: number }) {
   const steps = Math.min(goal, 30);
   return (
     <div className={styles.route} role="progressbar" aria-label="今日学习"
+      aria-valuetext={`今日目标 ${goal} 词，已学 ${count} 词`}
       aria-valuemin={0} aria-valuenow={Math.min(count, goal)} aria-valuemax={goal}>
       <div className={styles.steps} aria-hidden>
         {Array.from({ length: steps }, (_, i) => (

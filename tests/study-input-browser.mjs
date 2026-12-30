@@ -142,7 +142,7 @@ async function enlargedText() {
 async function note(width, height, available) {
   const page = await open(width, height);
   await button(page, "太简单").tap();
-  await page.getByText("深入学习", { exact: true }).tap();
+  await page.getByText("词义与用法", { exact: true }).tap();
   const editor = page.getByLabel("我的助记笔记");
   await editor.tap();
   await editor.fill("测试 · a movement for change");

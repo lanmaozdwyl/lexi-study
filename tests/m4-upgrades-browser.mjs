@@ -182,7 +182,7 @@ try {
   const initialTotal = Number(initialProgressCounter.split("/")[1]?.trim() || 0);
   await page.getByRole("button", { name: /不认识/ }).click();
   await page.getByText(/10 分钟后再复习/).waitFor();
-  await page.getByText("深入学习", { exact: true }).click();
+  await page.getByText("词义与用法", { exact: true }).click();
   await page.getByRole("region", { name: "词根助记与学习笔记" }).waitFor();
 
   const updatedCounter = await page.locator(".study-progress-row span").last().innerText();
@@ -202,8 +202,10 @@ try {
       sawRetryCard = true;
       const retryWord = (await page.locator("main h1").first().innerText()).trim();
       assert.equal(retryWord, card1Word, "Retry card should present the missed word");
+      const original = await page.evaluate(() => localStorage.getItem("lexi-study-progress-v2"));
       await page.getByRole("button", { name: /太简单/ }).click();
-      await page.getByText(/本轮重测通过！/).waitFor();
+      await page.getByText("已自评熟悉，复习时间不变", { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => localStorage.getItem("lexi-study-progress-v2")), original);
       break;
     }
     await page.getByRole("button", { name: /太简单/ }).click();

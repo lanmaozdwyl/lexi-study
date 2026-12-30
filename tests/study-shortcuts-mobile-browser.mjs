@@ -183,7 +183,7 @@ async function inspectViewport(page, width, height, fontPx) {
     assert.equal(data.primaryBtn.hit, true, `Primary button obscured at ${width}px`);
     assert.equal(data.planBtn.hit, true, `Plan button obscured at ${width}px`);
 
-    assert.deepEqual(data.visibleMobileLinks.map(item => item.text), ["首页", "学习", "词书", "统计", "工具", "伴学"]);
+    assert.deepEqual(data.visibleMobileLinks.map(item => item.text), ["首页", "学习", "词书", "统计", "工具", "问小舟"]);
   } else {
     assert.equal(data.sidebarVisible, true, `Desktop sidebar must be visible at ${width}px`);
     assert.equal(data.breadcrumbVisible, true, `Desktop breadcrumb must be visible at ${width}px`);

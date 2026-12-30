@@ -123,10 +123,11 @@ try {
   assert.equal(first.words["dict-environmental"].attempts,1);
   assert.ok(first.words["dict-environmental"].mistaken);
   assert.equal(Object.values(first.activity).flat().length,5);
+  await page.getByText("更多练习与记录", { exact: true }).click();
   await page.getByText("最高连对 4 词",{exact:true}).waitFor();
-  await page.getByText("本轮重测巩固通过 1 词",{exact:true}).waitFor();
+  await page.getByText("重测独立答对 1 词",{exact:true}).waitFor();
   await shot("difference-result-phone");
-  await action("只练本轮错词").click();
+  await action("只练首答错词").click();
   const recall = page.getByRole("region",{name:"语境填空自测"});
   await recall.getByText("1 / 1",{exact:true}).waitFor();
   await recall.getByRole("textbox",{name:"填写目标词"}).fill("environmental");

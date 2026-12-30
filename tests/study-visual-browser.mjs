@@ -213,7 +213,7 @@ async function checkReading() {
   await button("太简单").tap();
   await page.locator(".feedback-good").waitFor();
   const graded = await read();
-  const expand = page.getByText("深入学习", { exact: true });
+  const expand = page.getByText("词义与用法", { exact: true });
   const example = page.getByRole("group", { name: "当前例句" });
   await expand.tap();
   await example.getByRole("button", { name: "student", exact: true }).tap();
@@ -270,9 +270,10 @@ async function checkResults(misses) {
   assert.deepEqual(await result.locator(".finish-stats strong").allTextContents(),
     ["5", String(5 - misses), (100 - misses * 20) + "%"]);
   if (misses > 3) {
-    const more = result.locator(".session-mistakes summary");
+    const unverified = result.locator('dl[aria-label="逐词回顾"] > div').filter({ hasText: "重测仅自评" });
+    const more = unverified.locator("summary");
     await more.tap();
-    assert.equal(await result.locator(".session-mistakes a:visible").count(), misses);
+    assert.equal(await unverified.locator("a:visible").count(), misses);
   } else {
     await checkTarget(button("语境填空自测"));
     await checkTarget(result.getByRole("button", { name: /本轮拼句/ }));

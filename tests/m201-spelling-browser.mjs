@@ -35,6 +35,7 @@ async function exercise(goal, path, test) {
     const next = async () => { await b("下一题").tap(); await input.waitFor(); };
     const finish = async expected => {
       await b("查看本轮结果").tap();
+      await page.getByText("更多练习与记录", { exact: true }).tap();
       const scores = page.locator(".finish-stats strong");
       await scores.first().waitFor();
       assert.deepEqual(await scores.allTextContents(), expected);
@@ -74,7 +75,8 @@ try {
     await shot("m201-corrected");
     assert.deepEqual(await snapshot(), first);
     await finish(["1", "0", "0%"]);
-    await page.getByText(/提示后答对 1 词.*首次拼错后改对 1 词/).waitFor();
+    await page.getByText("首次拼错后改对 1 词", { exact: true }).waitFor();
+    assert.equal(await page.getByText(/首答提示后答对/).count(), 0);
     await shot("m201-first-attempt");
     await page.reload();
     await input.waitFor();
@@ -104,10 +106,11 @@ try {
     await feedback.getByText("提示后答对").waitFor();
     await page.setViewportSize({ width: 320, height: 660 });
     await finish(["5", "3", "60%"]);
-    await page.getByText("本轮重测巩固通过 1 词").waitFor();
+    await page.getByText("重测独立答对 1 词").waitFor();
     await page.getByText("重测提示后答对 1 词").waitFor();
     assert.deepEqual(await snapshot(), beforeRetry);
-    await page.getByText(/提示后答对 2 词.*主动提示 1 词.*首次拼错后改对 1 词/).waitFor();
+    await page.getByText("首答提示后答对 1 词", { exact: true }).waitFor();
+    await page.getByText("首次拼错后改对 1 词", { exact: true }).waitFor();
     await page.getByText("最高连对 2 词").waitFor();
     await shot("m201-five-words");
     const rows = Object.values((await snapshot()).words);
@@ -119,10 +122,13 @@ try {
 
   await exercise(2, "/study", async ({ page, b, input, feedback, snapshot, submit, next, finish }) => {
     await b("提示一个字母").tap();
-    await b("移出简单词").tap();
+    await b("移出计划").tap();
+    const prompt = page.getByRole("dialog", { name: "移出学习计划？" });
+    assert.doesNotMatch(await prompt.innerText(), /movement/i);
+    await b("确认移出").tap();
     await submit("wavx");
     await page.getByText(/拼写还有偏差/).waitFor();
-    assert.equal(await b("移出简单词").count(), 0);
+    assert.equal(await b("移出计划").count(), 0);
     const original = (await snapshot()).words["dict-wave"];
     await b("撤销移出").tap();
     await b("学习设置").tap();
@@ -149,7 +155,7 @@ try {
     await submit("movement");
     await finish(["1", "0", "0%"]);
     await page.getByText("重测提示后答对 1 词").waitFor();
-    assert.equal(await page.getByText(/本轮重测巩固通过/).count(), 0);
+    assert.equal(await page.getByText(/重测独立答对/).count(), 0);
     assert.deepEqual(await snapshot(), saved);
   });
 

@@ -8,6 +8,7 @@ import {
   BookOpenText,
   BookOpen,
   ChevronRight,
+  CircleCheck,
   Flame,
   History,
   ChevronDown,
@@ -54,6 +55,26 @@ export function Dashboard() {
   return <DashboardContent />;
 }
 
+// Follow the planner's destination. A book can run out of words or reach
+// its daily new-word allowance before the learner reaches the overall goal.
+function dailyMission(done: number, goal: number, href: string, reviewOnly: boolean) {
+  if (done >= goal) {
+    return {
+      title: "今日目标已完成",
+      note: `今天学了 ${formatCount(done)} 词${done > goal ? "，超出今日目标" : ""}`,
+    };
+  }
+  const learned = done ? `已学 ${formatCount(done)} 词` : null;
+  if (href === "/stats" || href === "/wordbooks") {
+    const title = href === "/wordbooks" ? "本书暂无新词" : reviewOnly ? "今天只安排复习" : "今日新词已达上限";
+    return { title, note: learned ?? "目前没有到期词" };
+  }
+  if (href === "/study?mode=review-all") {
+    return { title: "跨词书复习", note: learned };
+  }
+  return { title: done ? "今天还剩" : "今日目标", count: goal - done, note: learned };
+}
+
 function DashboardContent() {
   const progress = useStoredProgress();
   const sync = useAccountSync();
@@ -91,14 +112,15 @@ function DashboardContent() {
   const stats = getProgressStats(progress, now, deckOption);
   const action = studyAction(progress, now, deckOption);
   const allDue = totalDueCount(progress, now, deckOption);
-  const remaining = Math.max(0, progress.dailyGoal - stats.dailyDone);
+  const complete = stats.dailyDone >= progress.dailyGoal;
+  const mission = dailyMission(stats.dailyDone, progress.dailyGoal, action.href, progress.studyPlan?.newLimit === 0);
   const allBooks = catalogBooks(progress);
   const activeBook = allBooks.find((book) => book.id === progress.activeWordbook) ?? allBooks[0];
   const activeMeta = officialBookMeta(activeBook.id);
   const bookStats = getBookStats(progress, activeBook.id, membership.index, deckSettings);
   const bookProgress = bookProgressDisplay(bookStats.learned, bookStats.effective);
   const progressPending = bookStats.pending || (Boolean(activeMeta) && membershipPending);
-  const checkingStart = Boolean(activeMeta) && membershipPending && stats.dailyDone >= progress.dailyGoal;
+  const checkingStart = Boolean(activeMeta) && membershipPending && complete;
   const focusWord = action.nextQueue[0];
   const adjustments = [
     bookStats.skippedEasy && `已精简 ${formatCount(bookStats.skippedEasy)} 基础词`,
@@ -208,29 +230,32 @@ function DashboardContent() {
                 now={now}
               />
             </div>
-            <div className={home.picture}><SeaSound /></div>
+            <div className={home.picture}>
+              <HomeCompanionAnchor />
+              <SeaSound />
+            </div>
           </div>
           <div className={home.mission}>
             <div className={home.today}>
-              <div>
-                <h2>{remaining ? "今日已学" : "今日目标已完成"}</h2>
-                <div className={home.count}>
-                  <strong><AnimatedNumber value={stats.dailyDone} durationMs={320} /></strong>
-                  <span>/ {progress.dailyGoal} <small>词</small></span>
-                </div>
-              </div>
-              <HomeCompanionAnchor />
+              <h2 className={complete ? home.arrival : home.count}>
+                {complete && <CircleCheck size={30} aria-hidden />}
+                {mission.title}
+                {mission.count !== undefined && (
+                  <><strong><AnimatedNumber value={mission.count} durationMs={320} /></strong>词</>
+                )}
+              </h2>
+              {stats.streak > 0 && <span className={home.streak}><Flame size={16} aria-hidden />连续 {stats.streak} 天</span>}
             </div>
-            <DayRoute count={stats.dailyDone} goal={progress.dailyGoal} />
-            <div className={home.meta}>
-              <span>{remaining ? `还剩 ${remaining} 词` : "今天的计划已完成"}</span>
-              <span><Flame size={16} aria-hidden />连续 {stats.streak} 天</span>
+            <div className={home.progress}>
+              <DayRoute count={stats.dailyDone} goal={progress.dailyGoal} />
+              {mission.note && <p>{mission.note}</p>}
             </div>
             {checkingStart ? (
               <button type="button" className={`button button-primary ${home.start}`} disabled>{action.label}</button>
             ) : (
-              <Link href={action.href} className={`button button-primary ${home.start}`}>
-                {action.queue.length ? (stats.dailyDone ? "继续学习" : "开始学习") : action.label}
+              <Link href={action.href} className={`button button-primary ${home.start}`}
+                data-extra={(complete && action.href === "/study?mode=extra") || undefined}>
+                {action.href === "/study" ? (stats.dailyDone ? "继续学习" : "开始学习") : action.label}
                 <ArrowRight size={20} aria-hidden />
               </Link>
             )}

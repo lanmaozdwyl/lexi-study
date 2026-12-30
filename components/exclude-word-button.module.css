@@ -1,0 +1,29 @@
+.panel {
+  width: min(370px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  overscroll-behavior: contain;
+}
+.panel::backdrop { background: rgb(4 13 33 / 44%); }
+.panel h2 { margin: 0; font: 650 21px/1.35 var(--cz-heading); }
+.panel p { color: var(--ink-soft); margin: 10px 0 20px; font: 400 15px/1.65 system-ui, sans-serif; overflow-wrap: anywhere; text-wrap: pretty; }
+.panel strong { color: var(--ink); }
+/* Separate the second tap from the original control near the card's right edge. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .panel { margin: auto auto max(16px, env(safe-area-inset-bottom)); }
+}
+.actions { display: flex; gap: 12px; }
+.actions button { flex: 1; min-height: 46px; font-size: 15px; padding: 8px; }
+.actions button:last-child { color: var(--ink); border: 1px solid var(--line); background: var(--paper); }
+.actions button:last-child:hover { background: var(--paper-2); }
+@media (max-height: 335px) {
+  .panel { padding: 14px 18px; }
+  .panel p { margin: 6px 0 10px; }
+}

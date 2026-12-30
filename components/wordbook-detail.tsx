@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ExcludeWordButton } from "./exclude-word-button";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
@@ -10,7 +11,6 @@ import {
   BookOpen,
   Check,
   Download,
-  MinusCircle,
   Pencil,
   RotateCcw,
   Search,
@@ -445,7 +445,7 @@ function Book({ bookId }: { bookId: string }) {
             {topic !== null && <strong>当前单元：{topic || "（未分组）"}。 </strong>}
             {custom
               ? "导出词表仍包含全书词条。"
-              : "选择「太简单 · 移出」可暂停这个词的学习和复习，记录会保留。"}
+              : "「移出计划」会暂停这个词的学习和复习，记录会保留。"}
           </p>
         </div>
 
@@ -501,16 +501,14 @@ function Book({ bookId }: { bookId: string }) {
                     <div className="detail-word-footer">
                       <span>{record ? `练习 ${record.attempts} 次 · 答对 ${record.correct} 次` : "还没有练习记录"}</span>
                       {!archived && (
-                        <button
-                          type="button"
+                        <ExcludeWordButton
+                          word={word.word}
                           className={deckStyles.excludeBtn}
-                          onClick={() => {
+                          onConfirm={() => {
                             excludeEasyWord(word.id);
-                            setNotice(`已将「${word.word}」移出后续背诵队列，可在上方展开恢复。`);
+                            setNotice(`已将「${word.word}」移出学习计划，可在上方展开恢复。`);
                           }}
-                        >
-                          <MinusCircle size={13} aria-hidden />太简单 · 移出
-                        </button>
+                        />
                       )}
                       {!archived && (
                         <Link className={styles.entryLink} href={`/words/${word.id}?from=${book.id}`} prefetch={false}>

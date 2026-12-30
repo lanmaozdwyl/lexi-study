@@ -22,12 +22,21 @@ export type Card = {
   usedContexts?: string[];
 };
 type Outcome = "independent" | "hinted" | "corrected" | "missed";
+type RoundResponse = { outcome: Outcome; selfRating?: ReviewRating };
+// This evidence belongs only to the open round. Keep the original outcome intact
+// when the learner later succeeds on a different exercise for the same word.
+export type RoundAnswer = RoundResponse & {
+  word: WordItem;
+  retry?: RoundResponse;
+  consolidation?: { outcome: Outcome; final: boolean; recovered: boolean };
+};
+
 export type Round = {
   queue: Card[];
   index: number;
   answer: Answer | null;
   skippedUndo: Card | null;
-  answers: { word: WordItem; outcome: Outcome }[];
+  answers: RoundAnswer[];
   combo: number;
   bestCombo: number;
   retriedPassed: number;
@@ -46,7 +55,7 @@ export type ConsolidationPlan = {
 type Action =
   | { type: "spell-hint" }
   | { type: "spell-miss"; answer: Answer }
-  | { type: "answer"; answer: Answer; requeue: boolean; consolidation?: ConsolidationPlan }
+  | { type: "answer"; answer: Answer; requeue: boolean; selfRated?: boolean; consolidation?: ConsolidationPlan }
   | { type: "skip-consolidation" }
   | { type: "next" }
   | { type: "exclude" }
@@ -118,6 +127,9 @@ export function studyRoundReducer(round: Round, action: Action): Round {
       if (!card || answer) return round;
       const outcome = answerOutcome(card, action.answer.selected);
       const easySkip = action.answer.rating === "easy";
+      const response: RoundResponse = easySkip || action.selfRated
+        ? { outcome, selfRating: action.answer.rating }
+        : { outcome };
 
       // Consolidation cards (Stage 2 or Stage 3) never double-count formal SRS answers.
       if (card.consolidationStage) {
@@ -143,7 +155,17 @@ export function studyRoundReducer(round: Round, action: Action): Round {
             firstMiss: undefined,
           }, 2);
         }
-        const completedFinalStage = passed && (easySkip || !nextStage);
+        // Skipping with "太简单" still ends this branch, but is not a verified pass.
+        const verified = passed && !response.selfRating;
+        const completedFinalStage = verified && !nextStage;
+        // Preserve a previous miss when its retry is skipped. A stage 3 pass
+        // must also remember any independent recovery during stage 2.
+        const answers = response.selfRating ? round.answers : round.answers.map(item => {
+          if (item.word.id !== card.word.id) return item;
+          const recovered = Boolean(item.consolidation?.recovered ||
+            (card.isRetry && item.consolidation?.outcome === "missed" && verified));
+          return { ...item, consolidation: { outcome, final: completedFinalStage, recovered } };
+        });
         const consolidatedWords = completedFinalStage && !round.consolidatedWords.includes(card.word.id)
           ? [...round.consolidatedWords, card.word.id]
           : round.consolidatedWords;
@@ -151,7 +173,8 @@ export function studyRoundReducer(round: Round, action: Action): Round {
           ...round,
           answer: action.answer,
           queue: nextQueue,
-          consolidatedPassed: round.consolidatedPassed + Number(passed),
+          answers,
+          consolidatedPassed: round.consolidatedPassed + Number(verified),
           consolidatedWords,
         };
       }
@@ -181,13 +204,15 @@ export function studyRoundReducer(round: Round, action: Action): Round {
           ...round,
           answer: action.answer,
           queue: nextQueue,
-          retriedPassed: round.retriedPassed + Number(outcome === "independent"),
+          answers: round.answers.map(item => item.word.id === card.word.id ? { ...item, retry: response } : item),
+          retriedPassed: round.retriedPassed + Number(outcome === "independent" && !response.selfRating),
           retriedAssisted: round.retriedAssisted + Number(outcome === "hinted" || outcome === "corrected"),
         };
       }
 
       // Initial Stage 1 card
-      const combo = card.firstMiss ? round.combo : outcome === "independent" ? round.combo + 1 : 0;
+      const independentlyCorrect = outcome === "independent" && !response.selfRating;
+      const combo = card.firstMiss ? round.combo : independentlyCorrect ? round.combo + 1 : 0;
       const assisted = outcome === "corrected" || outcome === "hinted";
       const retry = action.requeue && (outcome === "missed" || (assisted && queue.length - index - 1 >= 2));
       let nextQueue = retry ? insertRequeueItem(queue, index, card.word, 1, outcome === "hinted" ? 4 : 2) : queue;
@@ -218,7 +243,7 @@ export function studyRoundReducer(round: Round, action: Action): Round {
       return {
         ...round,
         answer: action.answer,
-        answers: [...round.answers, { word: card.word, outcome }],
+        answers: [...round.answers, { word: card.word, ...response }],
         combo, bestCombo: Math.max(round.bestCombo, combo),
         queue: nextQueue,
       };

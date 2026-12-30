@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { WordItem } from "../lib/study-data.ts";
+import { studyRoundReview } from "../lib/study-round-review.ts";
 import { startStudyRound, studyRoundReducer as update } from "../lib/study-round.ts";
 
 function word(id: string): WordItem {
@@ -70,4 +71,104 @@ test("undo at the results screen appends a fresh card and preserves retry status
   assert.deepEqual(retryRestored, retry);
   assert.equal(retryRestored.queue[retryRestored.index].isRetry, true);
   assert.equal(update(retryRestored, missed).queue.length, retryRestored.queue.length);
+});
+
+const right = { type: "answer", requeue: true, answer: { selected: 0, rating: "good" } } as const;
+const toCloze = { ...right, consolidation: { maxStage: 3, nextWord: a, nextMode: "cloze" } } as const;
+const toSpell = { ...right, consolidation: { maxStage: 3, nextWord: a, nextMode: "spell" } } as const;
+const skip = { type: "skip-consolidation" } as const;
+const hint = { type: "spell-hint" } as const;
+const typo = { type: "spell-miss", answer: missed.answer } as const;
+
+function play(words: WordItem[], ...actions: Parameters<typeof update>[1][]) {
+  return actions.reduce(update, startStudyRound(words));
+}
+
+test("round review distinguishes an independent recovery, an unresolved retry and a self-rating", () => {
+  const round = play([a, b, c], missed, next, missed, next, easy, next, toCloze, next, missed, next, toSpell, next, right, next);
+  assert.equal(round.index, round.queue.length);
+  assert.deepEqual(round.answers.map(entry => entry.outcome), ["missed", "missed", "independent"]);
+  const review = studyRoundReview(round.answers);
+  assert.deepEqual(review.rows.map(row => [row.key, row.words]), [
+    ["missed", [b]], ["recovered", [a]], ["familiar", [c]],
+  ]);
+  assert.deepEqual(review.focus, [b]);
+  assert.equal(round.retriedPassed, 1);
+  assert.equal(round.consolidatedPassed, 2);
+  assert.deepEqual(round.consolidatedWords, [a.id]);
+});
+
+test("skips and self-ratings never count as independent retry or consolidation passes", () => {
+  const retry = play([a], missed, next, easy, next);
+  assert.equal(retry.retriedPassed, 0);
+  assert.deepEqual(studyRoundReview(retry.answers).focus, [a]);
+  for (const end of [easy, skip]) {
+    const skipped = play([a], toCloze, next, end);
+    assert.equal(skipped.consolidatedPassed, 0);
+    assert.deepEqual(skipped.consolidatedWords, []);
+    assert.equal(studyRoundReview(skipped.answers).rows[0].key, "first");
+  }
+  const partial = play([a], toCloze, next, toSpell, next, skip);
+  assert.equal(studyRoundReview(partial.answers).rows[0].key, "second");
+  assert.deepEqual(partial.consolidatedWords, []);
+  const flash = play([a, b], { ...right, selfRated: true }, next,
+    { ...right, selfRated: true, answer: { selected: 0, rating: "hard" } });
+  const review = studyRoundReview(flash.answers);
+  assert.deepEqual(review.rows.map(row => row.key), ["uncertain", "familiar"]);
+  assert.deepEqual(review.focus, [b]);
+});
+
+test("self-ratings never create a correct streak or erase a genuine earlier best", () => {
+  const quick = play([a, b], easy, next, easy);
+  assert.equal(quick.combo, 0);
+  assert.equal(quick.bestCombo, 0);
+  for (const rating of ["good", "hard"] as const) {
+    const mixed = play([a, b, c, d], right, next, right, next,
+      { ...right, selfRated: true, answer: { selected: 0, rating } }, next, right);
+    assert.equal(mixed.combo, 1);
+    assert.equal(mixed.bestCombo, 2);
+  }
+});
+
+test("a later consolidation miss takes priority over a correct first answer until actually recovered", () => {
+  const failed = play([a], toCloze, next, toSpell, next, missed, next);
+  assert.deepEqual(studyRoundReview(failed.answers).focus, [a]);
+  const repaired = update(failed, right);
+  assert.equal(studyRoundReview(repaired.answers).rows[0].key, "recovered");
+  assert.deepEqual(studyRoundReview(repaired.answers).focus, []);
+  assert.deepEqual(studyRoundReview(failed.answers).focus, [a], "earlier snapshots remain immutable");
+  assert.equal(repaired.answers.length, 1);
+  assert.equal(repaired.answers[0].outcome, "independent");
+  assert.deepEqual(repaired.consolidatedWords, [a.id]);
+});
+
+test("same-card corrections and hints keep a follow-up until an unassisted answer", () => {
+  const corrected = play([a], typo, right);
+  const prompted = play([b], hint, right);
+  const review = studyRoundReview([...prompted.answers, ...corrected.answers]);
+  assert.deepEqual(review.rows.map(row => row.key), ["corrected", "hinted"]);
+  assert.deepEqual(review.focus, [a, b]);
+  const assisted = play([a], missed, next, hint, right);
+  assert.equal(studyRoundReview(assisted.answers).rows[0].key, "hinted");
+  assert.equal(assisted.retriedPassed, 0);
+  const recovered = play([a], missed, next, right);
+  assert.equal(studyRoundReview(recovered.answers).rows[0].key, "retried");
+  const laterIndependent = play([a, b, c], hint, right, next, right, next, right, next, right);
+  const laterReview = studyRoundReview(laterIndependent.answers);
+  assert.equal(laterReview.rows[0].key, "unassisted", "a correct hinted first attempt was never wrong");
+  assert.deepEqual(laterReview.focus, []);
+  assert.deepEqual(studyRoundReview([]), { rows: [], focus: [] });
+});
+
+test("a skipped consolidation retry retains the miss and a later spelling pass keeps a cloze recovery", () => {
+  const skipped = play([a], toCloze, next, missed, next, easy, next);
+  assert.deepEqual(studyRoundReview(skipped.answers).focus, [a]);
+  assert.equal(skipped.consolidatedPassed, 0);
+  const partial = play([a], toCloze, next, toSpell, next, easy, next);
+  assert.equal(studyRoundReview(partial.answers).rows[0].key, "second");
+  assert.equal(partial.consolidatedPassed, 1);
+  const recovered = play([a], toCloze, next, missed, next, toSpell, next, right, next);
+  assert.equal(studyRoundReview(recovered.answers).rows[0].key, "recovered");
+  assert.equal(recovered.consolidatedPassed, 2);
+  assert.equal(recovered.answers.length, 1);
 });

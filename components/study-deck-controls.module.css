@@ -265,6 +265,18 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse), (max-width: 820px) {
+  .excludeBtn, .restoreChip, .excludedBox summary {
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .excludedBox summary { align-content: center; }
+  .restoreChip { max-width: 100%; border-radius: 12px; }
+  .restoreChip span { min-width: 0; }
+}
+
 .restoreChip:hover {
   border-color: var(--green, #1c6b4d);
   color: var(--green, #1c6b4d);

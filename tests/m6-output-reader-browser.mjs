@@ -67,9 +67,16 @@ async function assertNoOverflow(page, path, widths = [320, 390, 1280]) {
 const browser = await chromium.launch({ executablePath: chromePath, headless: true });
 
 try {
+  const storageState = lightThemeState(origin.origin);
+  if (!readOnlyPublic) {
+    storageState.origins[0].localStorage.push({
+      name: "lexi-study-progress-v2",
+      value: JSON.stringify({ version: 2, dailyGoal: 10, activeWordbook: "official-cet4", words: {}, activity: {} }),
+    });
+  }
   const context = await browser.newContext({
     baseURL: origin.origin,
-    storageState: lightThemeState(origin.origin),
+    storageState,
     viewport: { width: 1280, height: 850 },
     serviceWorkers: "block",
   });
@@ -139,14 +146,23 @@ try {
     await page.locator(".feedback-box").waitFor();
     await page.getByRole("button", { name: "下一题" }).click();
 
-    // Test combo counter (>= 2 consecutive right answers using "太简单")
+    // Only independent answers should light up the streak, even with a pending retry.
+    for (const word of ["wave", "adult"]) {
+      await spellInput.fill(word);
+      await spellInput.press("Enter");
+      await page.locator(".feedback-good").waitFor();
+      await page.getByRole("button", { name: "下一题" }).click();
+    }
+    await page.getByText("连对 2", { exact: true }).waitFor();
+
     await page.getByRole("button", { name: "学习设置", exact: true }).click();
     await modeGroup.getByRole("radio", { name: "看句选义" }).click();
     await page.getByRole("button", { name: /太简单/ }).click();
     await page.getByRole("button", { name: "下一题" }).click();
     await page.getByRole("button", { name: /太简单/ }).click();
     await page.getByRole("button", { name: "下一题" }).click();
-    await page.getByText("连对 2").waitFor();
+    await page.getByRole("button", { name: /太简单/ }).waitFor();
+    assert.equal(await page.getByText(/^连对 /).count(), 0);
   }
 
   // ==========================================================

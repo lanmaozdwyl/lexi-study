@@ -39,7 +39,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   async function checkDetails() {
-    await page.getByText("深入学习", { exact: true }).tap();
+    await page.getByText("词义与用法", { exact: true }).tap();
     await button("朗读设置").tap();
     assert.equal(await button("朗读例句").count(), 0);
     assert.equal(await button("练习拼句").count(), 0);
@@ -134,7 +134,7 @@ try {
   await page.locator(".feedback-good").waitFor();
   const original = "The dentist showed me an X-ray of my jaw.";
   assert.ok((await page.locator(".sentence-box").innerText()).includes(original));
-  await page.getByText("深入学习", { exact: true }).tap();
+  await page.getByText("词义与用法", { exact: true }).tap();
   const group = page.getByRole("group", { name: "当前例句" });
   await group.getByText("词舟编写 · 学习例句", { exact: true }).waitFor();
   assert.match(await group.innerText(), /牙医给我看了/);
