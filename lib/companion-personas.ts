@@ -16,6 +16,8 @@ export type CompanionContext = {
   wordHidden?: boolean;
   /** Absent outside a study round. Some exercises show a gloss before grading. */
   resolved?: boolean;
+  /** Only scored recall cards restrict pre-answer help to local hints. */
+  onHint?: () => void;
   exerciseMode?: StudyExerciseMode;
   courseStage?: "translation" | "dialogue" | "compose" | "free";
   phonetic?: string;
@@ -140,6 +142,7 @@ export function setCompanionContext(next: CompanionContext): void {
     currentContext.wordId === next.wordId &&
     currentContext.wordHidden === next.wordHidden &&
     currentContext.resolved === next.resolved &&
+    currentContext.onHint === next.onHint &&
     currentContext.exerciseMode === next.exerciseMode &&
     currentContext.courseStage === next.courseStage &&
     currentContext.phonetic === next.phonetic &&

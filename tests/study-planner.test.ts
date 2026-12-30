@@ -9,6 +9,7 @@ import { reviewPlan, studyAction } from "../lib/study-insights.ts";
 import { applyBookUpdate } from "../lib/book-management.ts";
 import { addImportedBook } from "../lib/sync-engine.ts";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
+import { DEFAULT_STUDY_DECK_SETTINGS } from "../lib/study-deck.ts";
 
 const now = new Date(2026, 5, 2, 12);
 const earlier = new Date(2026, 4, 31, 12);
@@ -37,6 +38,61 @@ function backlog(count = 6) {
   p.dailyGoal = 6;
   return p;
 }
+
+test("overnight recall selects 0/1/3 of four eligible words and shares cross-book order and cap", t => {
+  clearLoadedOfficialCache();
+  const { cet4, cet6 } = loadOfficialSubset();
+  t.after(clearLoadedOfficialCache);
+  let p = createProgress();
+  assert.equal(getStudyQueue(p, "review-overnight", now).length, 0);
+  for (const [i, word] of cet4.slice(0, 4).entries()) {
+    p = applyAnswer(p, word.id, false, new Date(earlier.getTime() + i * 60_000));
+    assert.equal(getStudyQueue(p, "review-overnight", now).length, Math.min(i + 1, 3));
+  }
+  // A shared word must not consume two slots before the batch is capped.
+  registerLoadedOfficialBook("official-cet6", [cet4[0], ...cet6]);
+  const ids = (mode: "review-all" | "review-overnight", value = p) => getStudyQueue(value, mode, now).map(w => w.id);
+  assert.equal(new Set(ids("review-all")).size, 4);
+  assert.deepEqual(ids("review-overnight"), cet4.slice(0, 3).map(w => w.id));
+  p.words[cet4[0].id].mistaken = false;
+  p = planned(p, { reviewLimit: 2, strategy: "priority" });
+  assert.deepEqual(ids("review-overnight"), ids("review-all").filter(id => p.words[id].mistaken).slice(0, 3));
+  p = planned(p, { reviewLimit: 1 });
+  assert.deepEqual(ids("review-overnight"), [], "do not search outside the capped batch to fill slots");
+});
+
+test("overnight recall honors local midnight and the actual ten-minute due instant", t => {
+  clearLoadedOfficialCache();
+  const { cet4 } = loadOfficialSubset();
+  t.after(clearLoadedOfficialCache);
+  const wrongAt = new Date(2026, 5, 2, 23, 58);
+  let p = applyAnswer(createProgress(), cet4[0].id, false, wrongAt);
+  assert.equal(p.words[cet4[0].id].dueAt, new Date(2026, 5, 3, 0, 8).toISOString());
+  assert.equal(getStudyQueue(p, "review-overnight", new Date(2026, 5, 3, 0, 7)).length, 0);
+  assert.equal(getStudyQueue(p, "review-overnight", new Date(2026, 5, 3, 0, 8)).length, 1);
+  p = applyAnswer(p, cet4[0].id, false, new Date(2026, 5, 3, 0, 8));
+  assert.equal(getStudyQueue(p, "review-overnight", new Date(2026, 5, 3, 0, 18)).length, 0);
+  // Activity blocks same-day repeats even when the imported latest timestamp is stale.
+  p.words[cet4[0].id].lastAnsweredAt = wrongAt.toISOString();
+  assert.equal(getStudyQueue(p, "review-overnight", new Date(2026, 5, 3, 0, 18)).length, 0);
+});
+
+test("overnight recall excludes manual removals and archive-only words without changing progress", t => {
+  clearLoadedOfficialCache();
+  const { cet4 } = loadOfficialSubset();
+  t.after(clearLoadedOfficialCache);
+  const csv = readFileSync(new URL("../public/templates/wordbook-template.csv", import.meta.url), "utf8");
+  const book = makeImportedBook("归档隔日", "模板", previewWordbook(csv).words, earlier.toISOString());
+  let p = addImportedBook(createProgress(), book);
+  for (const id of [book.wordIds[0], cet4[0].id, cet4[1].id]) p = applyAnswer(p, id, false, earlier);
+  p = applyBookUpdate(p, { bookId: book.id, archived: true }, now.toISOString());
+  const before = structuredClone(p);
+  const result = getStudyQueue(p, "review-overnight", now, {
+    settings: { ...DEFAULT_STUDY_DECK_SETTINGS, excludedWordIds: [cet4[0].id] },
+  });
+  assert.deepEqual(result.map(w => w.id), [cet4[1].id]);
+  assert.deepEqual(p, before);
+});
 
 test("optional plans preserve v2, 0.8 mixed capacity, all reviews and five-word extras", (t) => {
   clearLoadedOfficialCache();

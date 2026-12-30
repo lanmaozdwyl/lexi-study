@@ -64,7 +64,7 @@ import type { WordItem } from "@/lib/study-data";
 import { isOfficialBookId, isOfficialWordId } from "@/lib/official-catalog";
 import { useDictEntry, useEnsureOfficialWords, useHydrateProgressCatalog, useOfficialBook } from "@/lib/official-books-client";
 import { catalogWords, catalogBooks, getLoadedOfficialWord, getLoadedOfficialWords } from "@/lib/study-catalog";
-import { freshWordCount, totalDueCount, type QueueDeckOption } from "@/lib/study-planner";
+import { freshWordCount, isCrossBookStudy, totalDueCount, type QueueDeckOption } from "@/lib/study-planner";
 import { learnerGuide, posLabel, wordClassLabel } from "@/lib/learner-gloss";
 import { getStudyQueue, type ReviewRating, type StudyMode, type StudyProgress } from "@/lib/study-engine";
 import { recordAnswer, useStoredProgress } from "@/lib/study-progress";
@@ -105,7 +105,7 @@ const AiCourseRoom = dynamic(() => import("./ai-course-room").then(module => mod
 const subscribe = () => () => {};
 const AUTO_SPEAK_KEY = "lexi-auto-speak-v1";
 const ACCENT_KEY = "lexi-study-accent-v1";
-const modeLabels = { learn: "今日学习", review: "到期复习", "review-all": "到期复习", extra: "新词加练", mistakes: "错题巩固" };
+const modeLabels = { learn: "今日学习", review: "到期复习", "review-all": "到期复习", "review-overnight": "隔日复习", extra: "新词加练", mistakes: "错题巩固" };
 let activeSentenceCleanup: ((notify?: boolean) => void) | null = null;
 
 function stopStudySentence(notify = true) {
@@ -352,7 +352,7 @@ function RegularRoom({ initialWordId, mode }: { initialWordId?: string; mode: St
   const excluded = new Set(deckSettings.excludedWordIds);
   const idsToEnsure = initialWordId
     ? [initialWordId]
-    : !bookState.loading && (activeMode === "mistakes" || activeMode === "review-all")
+    : !bookState.loading && isCrossBookStudy(activeMode)
       ? Object.keys(progress.words).filter(id => !excluded.has(id) && (activeMode === "mistakes"
         ? progress.words[id].mistaken
         : Date.parse(progress.words[id].dueAt) <= now.getTime()))
@@ -529,7 +529,10 @@ function StudySession({
     }
   });
   const audioSource = useSyncExternalStore(subscribeAudioSource, readAudioSource, () => "local" as AudioSource);
-  const studyTrack = useStudyTrack();
+  const savedStudyTrack = useStudyTrack();
+  // Grade this round through formal recall without overwriting the saved track.
+  const overnight = mode === "review-overnight";
+  const studyTrack = overnight ? "normal" : savedStudyTrack;
   const consolidationLevel = useSyncExternalStore(
     subscribeConsolidationLevel,
     readConsolidationLevel,
@@ -648,6 +651,10 @@ function StudySession({
     ? summarizeBookWithDeck(book.id, book.wordCount ?? book.wordIds.length, deckOption.settings, deckOption.membership)
     : null;
 
+  const markCompanionHint = useCallback(() => {
+    if (word) dispatch({ type: "companion-hint", index, wordId: word.id });
+  }, [index, word]);
+
   useEffect(() => {
     if (studyTrack === "ai") return;
     if (!word || finished) {
@@ -659,6 +666,7 @@ function StudySession({
       wordId: word.id,
       wordHidden: !showWord,
       resolved,
+      onHint: overnight && !resolved ? markCompanionHint : undefined,
       exerciseMode,
       phonetic: examplePhonetic,
       pos: exampleSense?.pos ?? word.partOfSpeech,
@@ -669,7 +677,7 @@ function StudySession({
       bookName: book?.name,
       routeLabel: "背词页",
     });
-  }, [studyTrack, word, activeWord, finished, resolved, showWord, exerciseMode, activeContext, activeContextZh, exampleSense, examplePhonetic, book?.name]);
+  }, [studyTrack, overnight, markCompanionHint, word, activeWord, finished, resolved, showWord, exerciseMode, activeContext, activeContextZh, exampleSense, examplePhonetic, book?.name]);
 
   useEffect(() => () => clearCompanionContext(), []);
 
@@ -1055,6 +1063,7 @@ function StudySession({
           <h2>
             {skippedUndo ? "本轮没有待答的词" : mode === "mistakes"
               ? "当前没有待巩固的错题"
+              : mode === "review-overnight" ? "现在没有隔日待巩固的词"
               : mode === "review" || mode === "review-all"
                 ? "现在没有到期的复习"
                 : capped
@@ -1154,6 +1163,7 @@ function StudySession({
           <h1 className={modeStyles.completed}>
             <Check size={21} aria-hidden />本轮完成 {answers.length} 词
           </h1>
+          {overnight && <p role="status">本组首次独立答对 {independentlyCorrect} / {answers.length} 词</p>}
           {review.rows.length > 0 && (
             <dl className={modeStyles.wordReview} aria-label="逐词回顾">
               {review.rows.map(row => (
@@ -1280,7 +1290,7 @@ function StudySession({
   const sourceId = activeDictExample ? activeDictExample.id : word.tatoebaId;
   const listening = !resolved && exerciseMode === "listen";
   const progressLabel = difference ? pairName(difference.pair)
-    : mode === "mistakes" || mode === "review-all" ? "全部词书"
+    : isCrossBookStudy(mode) ? "全部词书"
     : initialWordId ? (isOfficialWordId(word.id) ? undefined : word.unit) : book?.name;
   const modeLabel = exerciseMode === "context" && !cue.sentence ? "看词选义"
     : STUDY_EXERCISE_MODES.find((item) => item.id === exerciseMode)?.label;
@@ -1330,7 +1340,7 @@ function StudySession({
         </Link>
         <div className="study-top-controls">
           <span className={styles.topTrackWrap}>
-            <StudyTrackSwitch />
+            {!overnight && <StudyTrackSwitch />}
           </span>
           <button
             type="button"
@@ -1369,7 +1379,7 @@ function StudySession({
           <section>
             <h3>学习模式</h3>
             <p>普通模式用卡片认词、填空和拼写。深潜研习分为识义、对答、成句三步，进度单独记录在航行手札里。</p>
-            <StudyTrackSwitch />
+            {!overnight && <StudyTrackSwitch />}
           </section>
           <section>
             <h3>练习题型</h3>

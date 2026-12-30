@@ -7,6 +7,7 @@ export type Card = {
   word: WordItem;
   isRetry?: boolean;
   hints?: number;
+  companionHint?: boolean;
   firstMiss?: Answer;
   /** In-session consolidation stage (2 = cloze/context recall, 3 = spelling output) */
   consolidationStage?: 2 | 3;
@@ -53,6 +54,7 @@ export type ConsolidationPlan = {
 };
 
 type Action =
+  | { type: "companion-hint"; index: number; wordId: string }
   | { type: "spell-hint" }
   | { type: "spell-miss"; answer: Answer }
   | { type: "answer"; answer: Answer; requeue: boolean; selfRated?: boolean; consolidation?: ConsolidationPlan }
@@ -76,7 +78,7 @@ export function countSpellLetters(text: string): number {
 export function answerOutcome(card: Card, selected: number): Outcome {
   if (selected !== card.word.answerIndex) return "missed";
   if (card.firstMiss) return "corrected";
-  return (card.hints ?? 1) > 1 ? "hinted" : "independent";
+  return card.companionHint || (card.hints ?? 1) > 1 ? "hinted" : "independent";
 }
 
 function insertCardAt(queue: Card[], currentIndex: number, card: Card, interveningCards: number): Card[] {
@@ -110,6 +112,10 @@ export function studyRoundReducer(round: Round, action: Action): Round {
   const { queue, index, skippedUndo, answer } = round;
   const card = queue[index];
   switch (action.type) {
+    case "companion-hint":
+      // A late reply must not affect a new card, even a retry of the same word.
+      if (!card || answer || card.companionHint || action.index !== index || action.wordId !== card.word.id) return round;
+      return { ...round, queue: queue.map((item, i) => i === index ? { ...item, companionHint: true } : item) };
     case "spell-hint":
     case "spell-miss": {
       if (!card || answer || (action.type === "spell-miss" && card.firstMiss)) return round;
@@ -152,6 +158,7 @@ export function studyRoundReducer(round: Round, action: Action): Round {
             ...card,
             isRetry: true,
             hints: undefined,
+            companionHint: undefined,
             firstMiss: undefined,
           }, 2);
         }

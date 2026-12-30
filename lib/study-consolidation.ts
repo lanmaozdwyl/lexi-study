@@ -100,7 +100,7 @@ export function consolidationMaxStage(
 ): 1 | 2 | 3 {
   if (level === "off" || options.isSingleWord || options.preferredMode === "spell") return 1;
   const preset = CONSOLIDATION_PRESETS.find((p) => p.id === level) ?? CONSOLIDATION_PRESETS[0];
-  if ((options.sessionMode === "review" || options.sessionMode === "review-all") && !options.priorMistaken) {
+  if ((options.sessionMode === "review" || options.sessionMode === "review-all" || options.sessionMode === "review-overnight") && !options.priorMistaken) {
     if ((options.priorStability ?? 0) >= 7) return 1;
     if ((options.priorAttempts ?? 0) >= 2) return Math.min(2, preset.maxStage) as 1 | 2 | 3;
   }

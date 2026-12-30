@@ -14,7 +14,8 @@ export function studyRequest(requested: unknown, from: unknown, to: unknown): {
   difference?: BookPair | null;
 } {
   if (requested === "difference") return { mode: "extra", difference: bookPair(from, to) };
-  const mode = requested === "review" || requested === "review-all" || requested === "mistakes" || requested === "extra"
+  const mode = requested === "review" || requested === "review-all" || requested === "review-overnight"
+    || requested === "mistakes" || requested === "extra"
     ? requested : "learn";
   return { mode };
 }

@@ -2,6 +2,7 @@ import type { BookMembership } from "./book-coverage.ts";
 import { practiceCard } from "./advanced-senses.ts";
 import { officialBookMeta } from "./official-catalog.ts";
 import { catalogBookWords, catalogWords } from "./study-catalog.ts";
+import type { WordItem } from "./study-data.ts";
 import { filterAndOrderDeckWords, selectDeckIds, type StudyDeckSettings } from "./study-deck.ts";
 import type { StudyMode, StudyProgress, WordProgress } from "./study-engine.ts";
 
@@ -95,6 +96,28 @@ export function mistakeWords(progress: StudyProgress, deck?: QueueDeckOption) {
   return catalogWords(progress, false).filter(word => progress.words[word.id]?.mistaken && !excluded.has(word.id));
 }
 
+export function isCrossBookStudy(mode: StudyMode) {
+  return mode === "review-all" || mode === "review-overnight" || mode === "mistakes";
+}
+
+// The caller supplies the already ordered, capped cross-book batch. Do not
+// reach beyond the learner's review limit to fill the three slots.
+export function overnightReview(batch: WordItem[], progress: StudyProgress, day: string) {
+  // dateKey is local. A date-only ISO string would parse as UTC midnight.
+  const midnight = Date.parse(day + "T00:00:00");
+  const seen = new Set(progress.activity[day]);
+  const result: WordItem[] = [];
+  for (const word of batch) {
+    const record = progress.words[word.id];
+    if (!seen.has(word.id) && record?.mistaken && Date.parse(record.lastAnsweredAt) < midnight) {
+      result.push(word);
+      seen.add(word.id);
+      if (result.length === 3) break;
+    }
+  }
+  return result;
+}
+
 export function dueWords(
   progress: StudyProgress,
   now: Date,
@@ -106,7 +129,12 @@ export function dueWords(
   const words = acrossBooks
     ? catalogWords(progress, false)
     : catalogBookWords(progress.activeWordbook, progress);
-  return words.filter(word => !excluded.has(word.id) && Date.parse(progress.words[word.id]?.dueAt) <= now.getTime())
+  // Shared words occupy a single slot before the cross-book batch is capped.
+  return words.filter(word => {
+    if (excluded.has(word.id) || !(Date.parse(progress.words[word.id]?.dueAt) <= now.getTime())) return false;
+    if (acrossBooks) excluded.add(word.id);
+    return true;
+  })
     .sort((a, b) => {
       const left = progress.words[a.id], right = progress.words[b.id];
       if (strategy === "priority") {
@@ -145,7 +173,7 @@ export function freshWordCount(progress: StudyProgress, deck?: QueueDeckOption) 
 export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string, deck?: QueueDeckOption) {
   const queue = selectQueue(progress, mode, now, day, deck);
   // A cross-book review can contain words outside the selected syllabus.
-  const active = mode === "review-all" || mode === "mistakes"
+  const active = isCrossBookStudy(mode)
     ? new Set(deck?.membership?.byBook.get(progress.activeWordbook)
       ?? catalogBookWords(progress.activeWordbook, progress).map(word => word.id))
     : undefined;
@@ -155,8 +183,9 @@ export function planQueue(progress: StudyProgress, mode: StudyMode, now: Date, d
 function selectQueue(progress: StudyProgress, mode: StudyMode, now: Date, day: string, deck?: QueueDeckOption) {
   const plan = progress.studyPlan ?? defaultPlan;
   if (mode === "mistakes") return mistakeWords(progress, deck);
-  const due = mode === "extra" ? [] : dueWords(progress, now, mode === "review-all", plan.strategy, deck)
+  const due = mode === "extra" ? [] : dueWords(progress, now, isCrossBookStudy(mode), plan.strategy, deck)
     .slice(0, plan.reviewLimit ?? undefined);
+  if (mode === "review-overnight") return overnightReview(due, progress, day);
   if (mode === "review" || mode === "review-all") return due;
 
   const today = new Set(progress.activity[day]);

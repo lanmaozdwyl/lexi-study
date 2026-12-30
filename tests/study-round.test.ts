@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { WordItem } from "../lib/study-data.ts";
 import { studyRoundReview } from "../lib/study-round-review.ts";
-import { startStudyRound, studyRoundReducer as update } from "../lib/study-round.ts";
+import { answerOutcome, recordCardAnswer, startStudyRound, studyRoundReducer as update } from "../lib/study-round.ts";
 
 function word(id: string): WordItem {
   return {
@@ -18,6 +18,25 @@ const missed = { type: "answer", requeue: true, answer: { selected: 1, rating: "
 const next = { type: "next" } as const;
 const exclude = { type: "exclude" } as const;
 const undo = { type: "undo" } as const;
+
+test("companion help cannot count as an independent answer or write another formal attempt", () => {
+  let round = startStudyRound([a, b]);
+  round = update(round, { type: "companion-hint", index: 0, wordId: a.id });
+  assert.equal(answerOutcome(round.queue[0], 0), "hinted");
+  const writes: unknown[] = [];
+  const saved = recordCardAnswer(round.queue[0], 0, undefined, (...args) => {
+    writes.push(args);
+    return { dueAt: "2026-12-30T00:10:00Z" };
+  });
+  assert.deepEqual(writes, [[a.id, 1, "again"]]);
+  round = update(round, { type: "answer", answer: saved, requeue: false });
+  assert.equal(round.answers[0].outcome, "hinted");
+  assert.equal(update(round, { type: "answer", answer: saved, requeue: false }), round);
+  round = update(round, next);
+  const late = update(round, { type: "companion-hint", index: 0, wordId: a.id });
+  assert.equal(late, round, "a late hint cannot taint the next card");
+  assert.equal(answerOutcome(late.queue[1], 0), "independent");
+});
 
 test("excluding the final word ends the round without exposing an already scored card", () => {
   const second = update(update(startStudyRound([a, b]), easy), next);

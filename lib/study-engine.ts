@@ -36,7 +36,7 @@ export type StudyProgress = {
   wordCollection?: WordCollection;
 };
 
-export type StudyMode = "learn" | "review" | "review-all" | "extra" | "mistakes";
+export type StudyMode = "learn" | "review" | "review-all" | "review-overnight" | "extra" | "mistakes";
 const LEGACY_REVIEW_DAYS = [0, 1, 3, 7, 14, 30];
 const DAY = 86_400_000;
 

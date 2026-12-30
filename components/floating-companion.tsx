@@ -210,6 +210,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
     try {
       const result = await answerCompanionQuestion(q, context, history, controller.signal);
       if (controller.signal.aborted) return;
+      context.onHint?.();
       const assistantId = `a-${++msgSeqRef.current}`;
       setMessages((prev) => [
         ...prev,
@@ -239,7 +240,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
     setInput("");
   }
 
-  const contextTools = context.word && !context.wordHidden && (
+  const contextTools = context.word && !context.wordHidden && !context.onHint && (
     <div className={styles.contextTools}>
       {jump && (
         <button type="button" className={styles.jump}
@@ -265,7 +266,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
   const pending = context.resolved === false;
   const prompts = [
     ...(pending ? [["给我一点提示", "给我一点提示"]] : []),
-    ...(context.wordHidden ? [] : QUICK_CHIPS),
+    ...(context.wordHidden || context.onHint ? [] : QUICK_CHIPS),
   ];
   const trigger = (
     <button
@@ -314,7 +315,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
               {messages.length > 0 && <StudyCompanion mood={loading ? "thinking" : "idle"} size="md" studying />}
               <div>
                 <strong>{COMPANION_NAME}</strong>
-                {pending && (context.wordHidden || context.courseStage)
+                {pending && (context.wordHidden || context.courseStage || context.onHint)
                   ? <small>本题仅用本地提示</small>
                   : aiReady
                   ? <small>已配置 AI 私教</small>
@@ -449,7 +450,7 @@ function CompanionSession({ layout, studySlot, mobileSlot, homeSlot, context }: 
             <input
               ref={inputRef}
               aria-label="向伴学小人提问"
-              placeholder={context.word ? "输入其他单词或问题…" : "输入生词或问题…"}
+              placeholder={context.onHint ? "答题前仅提供提示" : context.word ? "输入其他单词或问题…" : "输入生词或问题…"}
               value={input}
               onCompositionStart={() => { composing.current = true; }}
               onCompositionEnd={() => { composing.current = false; }}

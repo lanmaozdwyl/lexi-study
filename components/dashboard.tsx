@@ -24,7 +24,7 @@ import { readRetentionTarget, RETENTION_PRESETS, subscribeRetentionTarget } from
 import { catalogBooks } from "@/lib/study-catalog";
 import { formatCount } from "@/lib/study-data";
 import { ORDER_MODE_OPTIONS } from "@/lib/study-deck";
-import { getBookStats, getProgressStats } from "@/lib/study-engine";
+import { getBookStats, getProgressStats, getStudyQueue } from "@/lib/study-engine";
 import { reviewPlan, studyAction, studyHistory } from "@/lib/study-insights";
 import { totalDueCount } from "@/lib/study-planner";
 import { useStoredProgress } from "@/lib/study-progress";
@@ -129,6 +129,10 @@ function DashboardContent() {
   const history30 = studyHistory(progress, 30, now);
   const history14 = history30.series.slice(-14);
   const planCalendar = reviewPlan(progress, now, deckOption);
+  // The shell loads official words on demand. A partial catalog can change
+  // both the order and the cutoff of the first cross-book batch.
+  const overnightCount = planCalendar.due.length === allDue && allDue
+    ? getStudyQueue(progress, "review-overnight", now, deckOption).length : 0;
   const forecast7 = planCalendar.days.slice(0, 7);
   const rhythmMax = Math.max(
     4,
@@ -274,6 +278,12 @@ function DashboardContent() {
                 </Link>
               </div>
             </div>
+            {overnightCount > 0 && (
+              <Link className={home.overnight} href="/study?mode=review-overnight" prefetch={false}>
+                <span>隔日复习</span>
+                <strong>先复习这 {overnightCount} 个词<ArrowRight size={16} aria-hidden /></strong>
+              </Link>
+            )}
           </div>
         </article>
 

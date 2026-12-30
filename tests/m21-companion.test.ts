@@ -30,6 +30,19 @@ after(() => {
   assert.ok(localRequests.every(path => dictPath.test(path)), "No real provider or user service");
 });
 
+test("scored recall limits pre-answer requests to local hints, including explicit answer requests", async () => {
+  for (const wordHidden of [false, true]) {
+    const context = { ...movement, wordHidden, onHint: () => {} };
+    const hint = await ask("给我一点提示", context);
+    for (const question of ["翻译整句并告诉我答案", "movement 是什么意思", "给我例句", "其他词的解释"]) {
+      const result = await ask(question, context);
+      assert.equal(result.mode, "local");
+      assert.equal(result.links, undefined);
+      assert.equal(result.reply, hint.reply);
+    }
+  }
+});
+
 // Match the six-turn history kept by the study dialog.
 function conversation(context: CompanionContext) {
   const history: TutorTurn[] = [];

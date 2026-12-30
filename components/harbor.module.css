@@ -180,6 +180,32 @@
 .review a { display: grid; min-height: 46px; align-items: center; grid-template-columns: auto auto; column-gap: 7px; padding: 4px 0; }
 .review a svg { grid-row: span 2; }
 .reviewAction { color: var(--ink-soft); font-size: 12px; text-align: right; font-weight: 500; }
+.overnight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: var(--cz-radius);
+  background: var(--green-soft);
+  color: var(--cz-action);
+  font-size: 14px;
+}
+.overnight strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.overnight svg { flex: none; }
+.overnight:active { transform: scale(.985); }
+@media (hover: hover) and (pointer: fine) {
+  .overnight:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+}
 @media (max-width: 640px) and (max-height: 600px) {
   .picture [data-companion-slot="home"] { --size: 54px; }
 }
