@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { applyBookUpdate, exportWordbookCsv } from "../lib/book-management.ts";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
 import { addImportedBook, applyPending, mergeProgress } from "../lib/sync-engine.ts";
+import { DEFAULT_OFFICIAL_BOOK } from "../lib/official-catalog.ts";
 import { applyAnswer, createProgress, getBookStats, getStudyQueue, normalizeProgress } from "../lib/study-engine.ts";
 import { catalogBooks, catalogWords } from "../lib/study-catalog.ts";
 import { validateOperations } from "../lib/server/validation.ts";
@@ -31,7 +32,7 @@ test("rename changes display name without changing content identity or learned h
 test("archiving removes a book from study, mistakes and search while preserving all history", () => {
   const before = setup();
   const archived = applyBookUpdate(before, { bookId: book.id, archived: true }, later);
-  assert.equal(archived.activeWordbook, "daily");
+  assert.equal(archived.activeWordbook, DEFAULT_OFFICIAL_BOOK);
   assert.equal(catalogBooks(archived).some((item) => item.id === book.id), false);
   assert.equal(catalogBooks(archived, true).some((item) => item.id === book.id), true);
   assert.equal(catalogWords(archived, false).some((word) => word.id === book.wordIds[0]), false);
@@ -58,18 +59,18 @@ test("older offline metadata cannot overwrite newer rename or restore decisions"
 
 test("late settings or repeated content imports cannot silently reactivate archived content", () => {
   const progress = applyBookUpdate(setup(), { bookId: book.id, archived: true }, later);
-  assert.equal(addImportedBook(progress, book).activeWordbook, "daily");
+  assert.equal(addImportedBook(progress, book).activeWordbook, DEFAULT_OFFICIAL_BOOK);
   const result = applyPending(progress, [{ id: randomUUID(), at, timezone: "UTC", type: "preferences", activeWordbook: book.id }]);
-  assert.equal(result.activeWordbook, "daily");
+  assert.equal(result.activeWordbook, DEFAULT_OFFICIAL_BOOK);
   assert.equal(result.bookMetadata?.[book.id].archived, true);
 });
 
 test("normalization strips unknown metadata and rejects invalid names and built-in updates", () => {
-  assert.throws(() => applyBookUpdate(setup(), { bookId: "daily", name: "不可改" }, at));
+  assert.throws(() => applyBookUpdate(setup(), { bookId: DEFAULT_OFFICIAL_BOOK, name: "不可改" }, at));
   assert.throws(() => applyBookUpdate(setup(), { bookId: book.id, name: "  " }, at));
   assert.throws(() => applyBookUpdate(setup(), { bookId: book.id, archived: "yes" as unknown as boolean }, at));
-  const progress = normalizeProgress({ ...setup(), bookMetadata: { daily: { name: "bad", nameAt: at }, [book.id]: { name: "x".repeat(41), nameAt: at, archived: true, archivedAt: later } } });
-  assert.equal(progress.bookMetadata?.daily, undefined);
+  const progress = normalizeProgress({ ...setup(), bookMetadata: { [DEFAULT_OFFICIAL_BOOK]: { name: "bad", nameAt: at }, [book.id]: { name: "x".repeat(41), nameAt: at, archived: true, archivedAt: later } } });
+  assert.equal(progress.bookMetadata?.[DEFAULT_OFFICIAL_BOOK], undefined);
   assert.equal(progress.bookMetadata?.[book.id].name, undefined);
   assert.equal(progress.bookMetadata?.[book.id].archived, true);
 });
@@ -106,7 +107,7 @@ test("metadata sync is idempotent, isolated by account, and preserves answers ac
     assert.equal(result.progress.bookMetadata?.[book.id].name, "同步名称");
     assert.equal(applyOperations(db, account, operations).revision, result.revision);
     const archived = applyOperations(db, account, validateOperations([{ ...rename, id: randomUUID(), at: later, name: undefined, archived: true }], Date.parse(later), result.progress));
-    assert.equal(archived.progress.activeWordbook, "daily");
+    assert.equal(archived.progress.activeWordbook, DEFAULT_OFFICIAL_BOOK);
     const restored = applyOperations(db, account, validateOperations([{ ...rename, id: randomUUID(), at: later, name: undefined, archived: false }], Date.parse(later), archived.progress));
     assert.equal(restored.progress.words[book.wordIds[0]].attempts, 1);
     assert.equal(restored.progress.bookMetadata?.[book.id].archived, false);

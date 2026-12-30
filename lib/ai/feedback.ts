@@ -11,10 +11,12 @@ export type TranslationFeedback = {
   referenceTranslation: string;
   suggestions: string[];
 };
+export type AiPublicMode = "auto" | "coming-soon" | "hidden" | "enabled";
 export type PracticeWord = { id: string; word: string; context: string };
 export type PracticeCatalog = {
   account: { id: string; displayName: string };
   configured: boolean;
+  publicMode?: AiPublicMode;
   serviceMessage: string;
   words: PracticeWord[];
 };

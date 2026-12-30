@@ -1,0 +1,25 @@
+# ==============================================================================
+# 词舟（Lexi Study）Linux systemd 备份任务服务模板（配套 timer 使用）
+# 复制为 /etc/systemd/system/lexi-study-backup.service
+# ==============================================================================
+
+[Unit]
+Description=Lexi Study SQLite Online Backup, Verify and Offsite Sync
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=lexi
+Group=lexi
+WorkingDirectory=/opt/lexi-study/current
+EnvironmentFile=/etc/lexi-study/env.production
+Environment=LEXI_APP_DIR=/opt/lexi-study/current
+ExecStart=/bin/bash /opt/lexi-study/current/deploy/macos/backup-and-sync.sh
+UMask=0077
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# 若配置了外接或本地异地目录，请将对应路径加入 ReadWritePaths
+ReadWritePaths=/var/lib/lexi-study

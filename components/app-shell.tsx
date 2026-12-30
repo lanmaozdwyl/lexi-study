@@ -1,150 +1,250 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, BookOpen, Compass, House, Languages, Search, Sparkles, UserRound } from "lucide-react";
+import { guestPreview } from "@/lib/guest-preview";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useMotionDialog } from "./use-motion-dialog";
+import { BookOpen, ChartNoAxesColumn, Ellipsis, House, LayoutGrid, Sparkles, UserRound, X } from "lucide-react";
+import { VocabularySearch } from "./vocabulary-search";
+import { ThemeToggle } from "./theme-toggle";
+import { BoatMark } from "./boat-mark";
+import { HomeSlotContext, StudySlotContext, type StudySlot } from "./companion-slot";
+import { FloatingCompanion } from "./floating-companion";
 import { version } from "@/package.json";
+import { useHydrateProgressCatalog } from "@/lib/official-books-client";
 import { catalogWords } from "@/lib/study-catalog";
 import { startAccountSync, useAccountSync, refreshAndSync } from "@/lib/account-sync";
 import { useStorageWarning, useStoredProgress } from "@/lib/study-progress";
+import { primaryNavItems, workspaceNavigation } from "@/lib/study-shortcuts-mobile";
+import { setFocusMode } from "@/lib/focus-mode";
+import styles from "./study-shortcuts-mobile.module.css";
 
-const navItems = [
-  { href: "/app", label: "学习首页", shortLabel: "首页", icon: House },
-  { href: "/study", label: "开始学习", shortLabel: "学习", icon: Sparkles },
-  { href: "/wordbooks", label: "我的词书", shortLabel: "词书", icon: BookOpen },
-  { href: "/mistakes", label: "错题复习", shortLabel: "错题", icon: AlertCircle },
-  { href: "/ai-practice", label: "AI 翻译", shortLabel: "AI 翻译", icon: Languages },
-];
+const navIcons = {
+  "/app": House,
+  "/study": Sparkles,
+  "/wordbooks": BookOpen,
+  "/stats": ChartNoAxesColumn,
+  "/tools": LayoutGrid,
+};
+
+function subscribeNetwork(update: () => void) {
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  return () => {
+    window.removeEventListener("online", update);
+    window.removeEventListener("offline", update);
+  };
+}
+
+const MOBILE_QUERY = "(max-width: 820px)";
+const WIDE_QUERY = "(min-width: 1200px)";
+
+function subscribeLayout(notify: () => void) {
+  const queries = [window.matchMedia(MOBILE_QUERY), window.matchMedia(WIDE_QUERY)];
+  for (const query of queries) query.addEventListener("change", notify);
+  return () => {
+    for (const query of queries) query.removeEventListener("change", notify);
+  };
+}
+
+function readLayout(): "mobile" | "compact" | "wide" {
+  if (window.matchMedia(MOBILE_QUERY).matches) return "mobile";
+  return window.matchMedia(WIDE_QUERY).matches ? "wide" : "compact";
+}
+
+const noSubscription = () => () => {};
+
+// Keep the answer buttons inert while the search and account panel is open.
+function StudyTools({ words, children }: { words: ReturnType<typeof catalogWords>; children: ReactNode }) {
+  const [target, setTarget] = useState<"menu" | "search" | null>(null);
+  const { dialogProps, dismiss } = useMotionDialog(Boolean(target), () => setTarget(null));
+  const dialog = dialogProps.ref;
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    const viewport = window.visualViewport;
+    if (!target || !panel || !viewport) return;
+    const fit = () => {
+      if (Math.abs(viewport.scale - 1) > 0.02) return;
+      panel.style.setProperty("--visible-height", Math.floor(viewport.height) + "px");
+      panel.style.setProperty("--visible-top", Math.round(viewport.offsetTop) + "px");
+      panel.toggleAttribute("data-tight", viewport.height < 290);
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, [target, dialog]);
+  useLayoutEffect(() => {
+    if (target !== "search") return;
+    const input = dialog.current?.querySelector("input");
+    input?.focus({ preventScroll: true });
+    input?.select();
+  }, [target, dialog]);
+  return (
+    <>
+      <button type="button" className={styles.openTools} aria-label="更多工具，查词、主题和账号"
+        aria-haspopup="dialog" aria-expanded={Boolean(target)} onClick={() => setTarget("menu")}>
+        <Ellipsis size={20} aria-hidden />
+      </button>
+      <dialog {...dialogProps} className={styles.tools} aria-label="更多工具">
+        <div className={styles.toolRow}>
+          <button className={styles.closeTools} type="button" aria-label="关闭更多工具" onClick={dismiss}>
+            <X size={19} aria-hidden />
+          </button>
+          {children}
+        </div>
+        <VocabularySearch words={words} onShortcut={() => setTarget("search")} />
+      </dialog>
+    </>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const layout = useSyncExternalStore(subscribeLayout, readLayout, () => undefined);
+  const [studySlot, setStudySlot] = useState<StudySlot | null>(null);
+  const [homeSlot, setHomeSlot] = useState<HTMLSpanElement | null>(null);
+  const [mobileSlot, setMobileSlot] = useState<HTMLDivElement | null>(null);
+  // Keep a single search box and theme control when the study toolbar folds up.
+  const compactTools = studySlot && layout === "mobile" &&
+    typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function";
   const sync = useAccountSync();
   useEffect(startAccountSync, []);
-  const pathname = usePathname();
-  const router = useRouter();
   const progress = useStoredProgress();
-  const mistakeIds = catalogWords(progress, false).filter((word) => progress.words[word.id]?.mistaken).map((word) => word.id);
-  const warning = useStorageWarning();
-  const searchInput = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const results = query.trim()
-    ? catalogWords(progress, false).filter((word) => (word.word + word.meaning).toLowerCase().includes(query.trim().toLowerCase())).slice(0, 5)
-    : [];
-
+  const path = usePathname();
+  const segment = useSelectedLayoutSegment();
+  const pathname = useSyncExternalStore(noSubscription, () => path, () => (segment === "cloud-item" ? "/cloud-item" : path));
+  // The shelf uses its small membership index. The book and study screens
+  // request exactly the catalog they need, which can differ from the active one.
+  const managesCatalog = pathname === "/tools" || pathname === "/wordbooks" || pathname.startsWith("/wordbooks/official-")
+    || pathname === "/study" || pathname === "/confusables" || pathname === "/listen";
+  useHydrateProgressCatalog(progress, !managesCatalog);
   useEffect(() => {
-    function focusSearch(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchInput.current?.focus();
-      }
+    if (!pathname.startsWith("/study")) {
+      setFocusMode(false);
     }
-    window.addEventListener("keydown", focusSearch);
-    return () => window.removeEventListener("keydown", focusSearch);
-  }, []);
+  }, [pathname]);
+  const { current, title } = workspaceNavigation(pathname);
+  const words = catalogWords(progress, false);
+  const warning = useStorageWarning();
+  const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine, () => false);
+  const badge = !sync.account
+    ? guestPreview ? "访客学习" : "登录 / 注册"
+    : sync.phase === "expired"
+      ? "需重新登录"
+      : !online
+        ? sync.pending
+          ? `离线 · 待传 ${sync.pending}`
+          : "已离线"
+        : sync.phase === "syncing"
+          ? "同步中"
+          : sync.pending
+            ? `${sync.pending} 条待同步`
+            : sync.phase === "ready"
+              ? "已同步"
+              : "查看同步";
 
+  const accountTools = (
+    <>
+      <ThemeToggle />
+      <Link prefetch={false} href="/account" className="sync-badge" aria-label={badge} data-guest={sync.account ? undefined : ""} title={guestPreview ? "记录只保存在当前浏览器" : "账号、离线准备与导出管理"}><UserRound size={14} />{badge}</Link>
+    </>
+  );
+  const searchKey = pathname + ":" + (sync.account?.id ?? "guest");
   return (
-    <div className="app-frame">
+    <div className={`app-frame ${styles.mobileShell}`}>
       <aside className="sidebar">
-        <Link className="brand" href="/">
-          <span className="brand-mark"><Sparkles size={19} strokeWidth={2.4} /></span>
+        <Link prefetch={false} className="brand" href="/">
+          <BoatMark />
           <span className="brand-copy">
             <strong>词舟</strong>
             <small>LEXI STUDY</small>
           </span>
         </Link>
 
-        <div className="sidebar-label">学习空间</div>
         <nav className="side-nav" aria-label="主导航">
-          {navItems.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || ((href === "/study" || href === "/wordbooks") && pathname.startsWith(href + "/"));
+          {primaryNavItems.map(({ href, label }) => {
+            const Icon = navIcons[href];
+            const active = current?.href === href;
             return (
-              <Link className={active ? "nav-link active" : "nav-link"} href={href} key={href} aria-current={active ? "page" : undefined}>
+              <Link
+                className={active ? "nav-link active" : "nav-link"}
+                prefetch={false}
+                href={href}
+                key={href}
+                title={href === "/tools" ? "阅读、听力、测词、生词本、错题与 AI 私教" : undefined}
+                aria-current={active ? "page" : undefined}
+              >
                 <Icon size={18} strokeWidth={active ? 2.25 : 1.8} />
                 <span>{label}</span>
-                {href === "/mistakes" && mistakeIds.length > 0 && <span className="nav-count">{mistakeIds.length}</span>}
               </Link>
             );
           })}
         </nav>
 
         <div className="sidebar-spacer" />
-        <div className="sidebar-note">
-          <div className="note-icon"><Compass size={17} /></div>
-          <p>每天一点点，词汇会慢慢长成自己的。</p>
-          <Link href="/study">继续今天的学习 <ArrowUpRight size={14} /></Link>
-        </div>
-        <Link href="/account" className="profile-card">
+        <Link prefetch={false} href="/account" className="profile-card" aria-current={pathname.startsWith("/account") ? "page" : undefined}>
           <div className="avatar">舟</div>
-          <div className="profile-copy"><strong>{sync.account?.displayName ?? "学习者"}</strong><span>{sync.account ? "账号学习空间" : "登录以同步进度"}</span></div>
+          <div className="profile-copy">
+            <strong>{sync.account?.displayName ?? "学习者"}</strong>
+            <span>{guestPreview ? "进度仅存于当前浏览器" : sync.account ? "同步、离线与数据管理" : "登录以同步进度"}</span>
+          </div>
           <UserRound size={16} className="profile-menu" />
         </Link>
       </aside>
 
-      <div className="main-column">
-        <header className="topbar">
-          <div className="mobile-brand">
-            <span className="brand-mark"><Sparkles size={17} /></span>
-            <strong>词舟</strong>
-          </div>
-          <div className="breadcrumb"><span>学习空间</span><span className="crumb-divider">/</span><strong>{navItems.find((item) => item.href === pathname)?.label ?? (pathname === "/account" ? "账号与同步" : pathname.startsWith("/wordbooks/") ? "词书管理" : "语境练习")}</strong></div>
-          <div className="topbar-actions">
-            <div className="search-wrap">
-              <label className="search-box">
-                <Search size={16} />
-                <input
-                  ref={searchInput}
-                  aria-label="搜索我的词汇"
-                  placeholder="搜索我的词汇"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  onFocus={() => setSearchOpen(true)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") setSearchOpen(false);
-                    if (event.key === "Enter" && results[0]) {
-                      router.push("/study/" + results[0].id);
-                      setQuery("");
-                      setSearchOpen(false);
-                    }
-                  }}
-                />
-                <kbd>⌘ K</kbd>
-              </label>
-              {searchOpen && query.trim() && (
-                <div className="search-results">
-                  {results.length ? results.map((word) => (
-                    <Link
-                      href={"/study/" + word.id}
-                      className="search-result"
-                      key={word.id}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => { setQuery(""); setSearchOpen(false); }}
-                    >
-                      <span><strong>{word.word}</strong><small>{word.partOfSpeech}</small></span>
-                      <em>{word.meaning}</em>
-                    </Link>
-                  )) : <span className="search-empty">没有匹配的词汇</span>}
-                </div>
-              )}
+      <div className="main-column" data-studying={studySlot ? "" : undefined}>
+        {compactTools ? createPortal(
+          <StudyTools key={searchKey} words={words}>{accountTools}</StudyTools>, studySlot.tools,
+        ) : (
+          <header className="topbar">
+            <Link prefetch={false} className="mobile-brand" href="/app">
+              <BoatMark />
+              <strong>词舟</strong>
+            </Link>
+            <div className="breadcrumb"><strong>{title}</strong></div>
+            <div className="topbar-actions">
+              <VocabularySearch key={searchKey} words={words} />
+              {accountTools}
             </div>
-            <Link href="/account" className="sync-badge"><UserRound size={14} />{sync.account ? sync.phase === "syncing" ? "同步中" : sync.pending ? `${sync.pending} 条待同步` : sync.phase === "ready" ? "已同步" : "查看同步" : "登录 / 注册"}</Link>
-          </div>
-        </header>
-        <main className="page-content">{sync.message && <div className="storage-warning" role="status">{sync.message}<button type="button" onClick={() => { void refreshAndSync(); }}>重新连接</button></div>}{warning && <div className="storage-warning" role="alert">{warning}</div>}{children}</main>
-        <footer className="app-footer">词舟 · 让每一次回忆都更有把握 <span>{`体验版 ${version}`}</span></footer>
+          </header>
+        )}
+        <main className="page-content">
+          {sync.message && (
+            <div className="storage-warning" role="status">
+              {sync.message}
+              <button type="button" onClick={() => { void refreshAndSync(); }}>重新连接</button>
+            </div>
+          )}
+          {warning && <div className="storage-warning" role="alert">{warning}</div>}
+          <HomeSlotContext.Provider value={setHomeSlot}>
+            <StudySlotContext.Provider value={setStudySlot}>{children}</StudySlotContext.Provider>
+          </HomeSlotContext.Provider>
+        </main>
+        <footer className="app-footer">
+          <span>词舟 · 语境记忆与智能词典 · <Link href="/privacy" prefetch={false}>隐私与许可说明</Link></span>
+          <span>{`版本 ${version}`}</span>
+        </footer>
       </div>
 
       <nav className="mobile-nav" aria-label="移动端导航">
-        {navItems.map(({ href, shortLabel, icon: Icon }) => {
-          const active = pathname === href || ((href === "/study" || href === "/wordbooks") && pathname.startsWith(href + "/"));
+        {primaryNavItems.map(({ href, shortLabel }) => {
+          const Icon = navIcons[href];
+          const active = current?.href === href;
           return (
-            <Link className={active ? "mobile-nav-link active" : "mobile-nav-link"} href={href} key={href} aria-current={active ? "page" : undefined}>
+            <Link className={active ? "mobile-nav-link active" : "mobile-nav-link"} href={href} key={href} prefetch={false} aria-current={active ? "page" : undefined}>
               <Icon size={19} />
               <span>{shortLabel}</span>
             </Link>
           );
         })}
+        <div ref={setMobileSlot} data-companion-slot="mobile" />
       </nav>
+      <FloatingCompanion key={sync.account?.id ?? "guest"} layout={layout} studySlot={studySlot} mobileSlot={mobileSlot} homeSlot={homeSlot} />
     </div>
   );
 }

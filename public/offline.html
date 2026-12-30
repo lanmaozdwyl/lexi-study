@@ -2,31 +2,97 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f8f5">
   <meta name="robots" content="noindex">
-  <title>暂时离线 · 词舟</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>离线学习 · 词舟</title>
   <link rel="icon" href="/icons/icon-192.png">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #f7f8f5; color: #153e35; font-family: system-ui, sans-serif; }
-    main { width: 100%; max-width: 480px; padding: clamp(24px, 6vw, 44px); border: 1px solid #dce5d8; border-radius: 24px; background: #fff; }
-    img { width: 60px; height: 60px; border-radius: 18px; }
-    h1 { margin: 24px 0 16px; font-size: 27px; }
-    p { color: #53675d; font-size: 15px; line-height: 1.85; }
-    a { display: inline-block; margin-top: 12px; padding: 13px 20px; border-radius: 10px; color: #fff; background: #153e35; text-decoration: none; font-weight: 600; }
-    a:focus-visible { outline: 3px solid #deac70; outline-offset: 4px; }
-    small { display: block; margin-top: 24px; color: #617366; line-height: 1.8; }
+    body { margin: 0; background: #f7f8f5; color: #153e35; font: 1rem/1.6 system-ui, sans-serif; }
+    main {
+      margin: 0 auto;
+      max-width: 44rem;
+      padding: max(clamp(14px, 4vw, 36px), env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+        calc(20px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      overflow-wrap: anywhere;
+    }
+    header, footer, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    header, footer { padding: 0 3px; }
+    img { width: 34px; height: 34px; border-radius: 10px; }
+    h1, h2 { margin: 0; font-size: 1.2rem; line-height: 1.4; }
+    #status { margin-left: auto; font-size: .85rem; font-variant-numeric: tabular-nums; }
+    #connection { font-size: .875rem; margin: 8px 3px; }
+    section { background: white; border: 1px solid #dce5d8; padding: clamp(14px, 4vw, 30px); border-radius: 20px; margin: 14px 0 8px; }
+    h3 { margin: 14px 0 0; font-size: clamp(1.55rem, 6vw, 2rem); line-height: 1.18; }
+    p { margin: 8px 0; color: #465e52; }
+    small, footer { font-size: .875rem; color: #486055; }
+    footer { justify-content: space-between; }
+    a, .text { color: #1c6b4d; text-underline-offset: 4px; }
+    a, button {
+      min-height: 46px;
+      min-width: 46px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      touch-action: manipulation;
+    }
+    a { display: inline-flex; align-items: center; }
+    button { font: inherit; cursor: pointer; border: 1px solid #ceded2; border-radius: 11px; padding: 10px 14px; color: inherit; background: white; }
+    .text { padding: 4px; border: 0; background: transparent; font-size: .9rem; text-decoration: underline; }
+    button:not(:disabled):hover { border-color: #1c6b4d; }
+    :focus-visible { outline: 3px solid #976021; outline-offset: 2px; }
+    :focus { scroll-margin-block: 12px; }
+    button:disabled { cursor: default; opacity: 1; -webkit-text-fill-color: currentColor; }
+    .primary { background: #153e35; color: white; font-weight: 600; }
+    .row { border-top: 1px solid #e4eae3; margin-top: 14px; padding-top: 14px; }
+    .row div { flex: 1 1 12rem; min-width: 0; font-weight: 650; }
+    .row small { display: block; font-weight: 400; }
+    .row .text { margin-left: auto; }
+    blockquote { background: #f3f6f0; border-radius: 12px; margin: 14px 0; padding: 14px; font-size: 1.0625rem; line-height: 1.7; }
+    .choice { display: block; text-align: left; width: 100%; margin: 10px 0; }
+    .correct { background: #e8f5ec; border-color: #88bc98; }
+    .wrong, [role=alert]:not(:empty) { background: #fff0e7; border-color: #e4b999; color: #843c19; }
+    [role=alert]:not(:empty), .feedback { border-radius: 12px; padding: 12px; margin: 12px 0; }
+    .feedback { background: #f3f6f0; }
+    .next { width: 100%; }
+    .tools { border-top: 1px solid #dce5d8; margin-top: 18px; padding-top: 12px; }
+    .tools button, .tools input { margin: 6px 6px 0 0; text-align: start; }
+    .tools button[aria-pressed=true] { color: white; background: #153e35; }
+    .tools input { font: inherit; min-height: 46px; max-width: 100%; border: 1px solid #889f90; border-radius: 10px; padding: 8px; }
+    .tool-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .tool-picker button { margin: 0; text-align: center; }
+    @media (min-width: 36rem) { .tool-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .tools form { display: flex; flex-wrap: wrap; }
+    .tools form input { flex: 1 1 10rem; min-width: 0; }
+    .tools input[aria-invalid=true] { border-color: #a64615; background: #fff0e7; }
+    .tools [role=status] { white-space: pre-line; margin-top: 10px; }
+    .tools strong { display: block; margin-top: 12px; }
+    .hint { display: block; margin-top: 12px; }
+    progress { display: block; width: 100%; accent-color: #1c6b4d; height: 8px; margin-top: 8px; }
+    @media (max-width: 26rem) { .row div { flex-basis: 100%; } }
+    @media (max-height: 26rem) {
+      main { padding-top: max(8px, env(safe-area-inset-top)); }
+      section { margin-top: 8px; padding-block: 10px; }
+      blockquote { margin-block: 10px; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <img src="/icons/icon-192.png" alt="词舟" width="60" height="60">
-    <h1>暂时无法连接词舟</h1>
-    <p>当前网络或服务器不可用，学习空间暂时无法打开。恢复连接后，请重新打开。</p>
-    <p>如果另一个标签页已打开练习，请保留那个页面。已加载的题目可以继续作答，记录会先尝试暂存在原浏览器，联网后自动补传；若原页面提示暂存失败，请先恢复连接。</p>
-    <a href="">重新尝试当前页面</a>
-    <small>这是离线提示页，尚不支持完整离线打开或刷新学习空间。此页不会读取或显示你的账号与学习记录。</small>
+    <header><img src="/icons/icon-192.png" alt="词舟"><h1>离线学习</h1><span id="status" role="status"></span></header>
+    <p id="connection" role="status"></p>
+    <div id="warning" role="alert" tabindex="-1"></div>
+    <section id="practice" aria-label="离线练习">
+      <h2>暂时无法连接词舟</h2>
+      <p>如果离线练习没有载入，请联网后重新打开。请保留已打开的练习和未同步记录。</p>
+    </section>
+    <footer>
+      <a id="retry" href="">重新尝试当前页面</a>
+      <a href="/wordbooks">在线管理词书</a>
+      <button id="sync" class="text" hidden>重新同步</button>
+    </footer>
   </main>
+  <script type="module" src="/offline-study.js"></script>
 </body>
 </html>

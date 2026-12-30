@@ -1,4 +1,4 @@
-import { aiConfigurationStatus, AiError } from "@/lib/server/ai-config";
+import { aiConfigurationStatus, AiError, assertAiPubliclyEnabled } from "@/lib/server/ai-config";
 import { practiceWords, submitTranslation } from "@/lib/server/ai-service";
 import { getDatabase, readServerProgress } from "@/lib/server/database";
 import { failure, json, requestBody, requireAccount } from "@/lib/server/http";
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   try {
     const account = await requireAccount();
     const body = await requestBody(request);
+    assertAiPubliclyEnabled();
     const { progress } = readServerProgress(getDatabase(), account);
     const feedback = await submitTranslation(account, progress, body);
     return json({ source: "model", feedback });

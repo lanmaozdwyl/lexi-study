@@ -1,0 +1,56 @@
+.controls { display: inline-flex; align-items: center; flex: none; }
+.quick, .toggle, .panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font: inherit;
+}
+.quick, .toggle { min-width: 44px; height: 44px; flex: none; white-space: nowrap; }
+.toggle { gap: 6px; font-size: 14px; }
+.sun { color: #ad4519; }
+.moon, :global(html[data-theme="dark"]) .sun { display: none; }
+:global(html[data-theme="dark"]) .moon { display: block; color: var(--gold); }
+.panel {
+  position: fixed;
+  inset: 0;
+  padding: 18px clamp(18px, 5vw, 30px) max(24px, env(safe-area-inset-bottom));
+  margin: auto;
+  border: 0;
+  border-radius: 22px;
+  width: min(438px, calc(100vw - 24px));
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 15px;
+  text-align: left;
+  box-shadow: var(--shadow);
+}
+.panel::backdrop { background: rgb(6 18 31 / 48%); }
+.panel header, .motion { display: flex; justify-content: space-between; align-items: center; }
+.panel header button { width: 44px; margin-right: -10px; }
+.panel h2 { font: 700 22px var(--cz-heading); }
+.portraits, .times, .modes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 16px 0; }
+.portraits > div { display: grid; place-items: center; padding: 9px; border-radius: 12px; color: #173e36; background: #dcebe0; font-size: 14px; font-weight: 650; }
+.portraits > div:last-child { background: #17274e; color: #edf4ff; }
+.portraits * { animation: none !important; }
+.modes { gap: 2px; padding: 4px; background: var(--green-soft); border-radius: 12px; }
+.modes button { border-radius: 9px; font-size: 14px; }
+.modes [aria-pressed=true], .panel .save { color: var(--cz-on); background: var(--cz-action); }
+.times label { min-width: 0; color: var(--ink-soft); font-size: 14px; }
+.times input { display: block; width: 100%; min-width: 0; border: 1px solid var(--line); margin-top: 6px; border-radius: 9px; padding: 8px; min-height: 46px; font-size: 16px; color: var(--ink); }
+.times input:disabled { opacity: .6; }
+.motion { cursor: pointer; min-height: 48px; }
+.motion input { width: 22px; height: 22px; accent-color: var(--cz-action); }
+.panel .save { border-radius: var(--cz-radius); width: 100%; min-height: 50px; font-weight: 650; margin-top: 14px; }
+.panel p { color: var(--cz-warning); font-size: 14px; white-space: normal; }
+@media(max-width: 480px) {
+  .panel { width: 100%; max-width: 100%; margin-bottom: 0; border-radius: 22px 22px 0 0; }
+  .toggle { font-size: 13px; gap: 4px; }
+}
+@media(max-width: 355px) { .controls { gap: 0; } }

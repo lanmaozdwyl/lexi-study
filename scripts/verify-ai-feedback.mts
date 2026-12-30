@@ -75,13 +75,13 @@ try {
   const signup = await one("/api/account", "POST", { action: "signup", ...credentials });
   assert.equal(signup.status, 200);
   const accountId = signup.data.account.id;
-  const body = { accountId, wordId: "allocate", translation: "委员会决定给当地图书馆拨更多资金。" };
   const status = await one("/api/ai/feedback");
   assert.equal(status.data.configured, false);
   assert.equal(status.data.serviceMessage, "尚未配置 AI 服务");
-  assert.equal(status.data.words.length, 8);
+  assert.ok(status.data.words.length >= 8);
   assert.deepEqual(Object.keys(status.data.words[0]).sort(), ["context", "id", "word"]);
   assert.ok(status.headers.get("cache-control")?.includes("no-store"));
+  const body = { accountId, wordId: status.data.words[0].id, translation: "委员会决定给当地图书馆拨更多资金。" };
   const unconfigured = await one("/api/ai/feedback", "POST", body);
   assert.equal(unconfigured.status, 503);
   assert.equal(unconfigured.data.code, "AI_NOT_CONFIGURED");

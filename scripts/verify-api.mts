@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { makeImportedBook, previewWordbook } from "../lib/wordbook-import.ts";
 import { prepareWordbookVersion, wordbookDrafts } from "../lib/wordbook-editor.ts";
 import { randomUUID } from "node:crypto";
-import { starterWordbooks } from "../lib/starter-wordbooks.ts";
+import { DEFAULT_OFFICIAL_BOOK, OFFICIAL_BOOKS, officialAnswerIndex } from "../lib/official-catalog.ts";
 
 const probe = createServer();
 await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
@@ -15,6 +15,7 @@ const port = (probe.address() as { port: number }).port;
 await new Promise<void>((resolve) => probe.close(() => resolve()));
 const dir = await mkdtemp(join(tmpdir(), "lexi-api-test-"));
 const origin = `http://127.0.0.1:${port}`;
+console.log("Temporary API server", origin, dir);
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], { cwd: process.cwd(), env: { ...process.env, LEXI_DATA_DIR: dir, LEXI_APP_ORIGIN: origin }, stdio: ["ignore", "pipe", "pipe"] });
 let output = "";
 try {
@@ -37,25 +38,34 @@ try {
   const deviceOne = client();
   const deviceTwo = client();
   const stranger = client();
+  const anonymousExport = await stranger("/api/account/export");
+  assert.equal(anonymousExport.status, 401);
+  assert.equal(anonymousExport.headers.get("content-disposition"), null);
+  assert.ok(anonymousExport.headers.get("cache-control")?.includes("no-store"));
   assert.equal((await stranger("/api/progress")).status, 401);
   assert.equal((await deviceOne("/api/account")).data.account, null);
   const credentials = { username: "api_test_user", password: "test-only-unique-password", displayName: "接口测试" };
   const signup = await deviceOne("/api/account", "POST", { action: "signup", ...credentials });
   assert.equal(signup.status, 200, JSON.stringify(signup.data));
+  const cookieName = process.env.LEXI_ISOLATED_PREVIEW === "1" ? "lexi_preview_" + port : "lexi_session";
+  assert.ok(signup.headers.get("set-cookie")?.startsWith(cookieName + "="));
   assert.ok(signup.headers.get("set-cookie")?.includes("HttpOnly"));
   assert.ok(signup.headers.get("cache-control")?.includes("no-store"));
   assert.equal((await stranger("/api/account", "POST", { action: "login", ...credentials, password: "wrong-password" })).status, 401);
   assert.equal((await deviceTwo("/api/account", "POST", { action: "login", ...credentials })).status, 200);
-  const op = { id: randomUUID(), type: "answer", at: new Date().toISOString(), timezone: "America/Los_Angeles", wordId: "allocate", choiceIndex: 0 };
+  const targetWordId = "dict-allocate";
+  const rightIdx = officialAnswerIndex(targetWordId);
+  const wrongIdx = (rightIdx + 1) % 4;
+  const op = { id: randomUUID(), type: "answer", at: new Date().toISOString(), timezone: "America/Los_Angeles", wordId: targetWordId, choiceIndex: wrongIdx };
   const payload = { accountId: signup.data.account.id, operations: [op] };
   const answer = await deviceOne("/api/progress", "POST", payload);
   assert.equal(answer.status, 200, JSON.stringify(answer.data));
-  assert.equal(answer.data.progress.words.allocate.mistaken, true);
-  assert.equal((await deviceOne("/api/progress", "POST", payload)).data.progress.words.allocate.attempts, 1);
-  assert.equal((await deviceTwo("/api/progress")).data.progress.words.allocate.attempts, 1);
-  const secondOp = { ...op, id: randomUUID(), choiceIndex: 1, at: new Date().toISOString() };
-  assert.equal((await deviceTwo("/api/progress", "POST", { ...payload, operations: [secondOp] })).data.progress.words.allocate.mistaken, false);
-  assert.equal((await deviceOne("/api/progress")).data.progress.words.allocate.attempts, 2);
+  assert.equal(answer.data.progress.words[targetWordId].mistaken, true);
+  assert.equal((await deviceOne("/api/progress", "POST", payload)).data.progress.words[targetWordId].attempts, 1);
+  assert.equal((await deviceTwo("/api/progress")).data.progress.words[targetWordId].attempts, 1);
+  const secondOp = { ...op, id: randomUUID(), choiceIndex: rightIdx, at: new Date().toISOString() };
+  assert.equal((await deviceTwo("/api/progress", "POST", { ...payload, operations: [secondOp] })).data.progress.words[targetWordId].mistaken, false);
+  assert.equal((await deviceOne("/api/progress")).data.progress.words[targetWordId].attempts, 2);
   assert.equal((await deviceOne("/api/progress", "POST", { ...payload, operations: [{ ...op, id: randomUUID(), choiceIndex: 8 }] })).status, 400);
   assert.equal((await deviceOne("/api/progress", "POST", payload, { Origin: "https://untrusted.example" })).status, 403);
   assert.equal((await deviceOne("/api/progress", "POST", { ...payload, accountId: "wrong-account" })).status, 409);
@@ -104,11 +114,46 @@ try {
   const archiveOperation = { ...renameOperation, id: randomUUID(), at: new Date().toISOString(), name: undefined, archived: true };
   const archiveResult = await deviceTwo("/api/progress", "POST", { ...payload, operations: [archiveOperation] });
   assert.equal(archiveResult.status, 200);
-  assert.equal(archiveResult.data.progress.activeWordbook, "daily");
+  assert.equal(archiveResult.data.progress.activeWordbook, DEFAULT_OFFICIAL_BOOK);
   assert.equal((await deviceOne("/api/progress")).data.progress.bookMetadata[customBook.id].archived, true);
+  // A saved copy includes the original archived version, its history and the edited book.
+  const strangerId = (await stranger("/api/account")).data.account.id;
+  const saved = (await deviceOne("/api/progress")).data;
+  const startedAt = Date.now();
+  const exported = await deviceOne(`/api/account/export?accountId=${strangerId}`);
+  assert.equal(exported.status, 200);
+  const { exportedAt } = exported.data;
+  const timestamp = Date.parse(exportedAt);
+  assert.ok(timestamp >= startedAt && timestamp <= Date.now());
+  assert.equal(new Date(timestamp).toISOString(), exportedAt);
+  // Exact allowlist catches extra auth/configuration fields without banning vocabulary like “password”.
+  const { id, username, displayName } = signup.data.account;
+  assert.deepEqual(exported.data, {
+    schemaVersion: 1, exportedAt, account: { id, username, displayName },
+    revision: saved.revision, progress: saved.progress,
+  });
+  assert.deepEqual(exported.data.progress.customBooks, [customBook, editedBook]);
+  assert.equal(exported.data.progress.words[targetWordId].attempts, 2);
+  assert.equal(exported.data.progress.words[customBook.wordIds[0]].correct, 1);
+  assert.ok(Object.keys(exported.data.progress.activity).length > 0);
+  assert.equal(exported.data.progress.bookMetadata[customBook.id].archived, true);
+  const filename = `lexi-study-export-${exportedAt.replace(/[:.]/g, "-")}.json`;
+  assert.equal(exported.headers.get("content-disposition"), `attachment; filename="${filename}"`);
+  assert.match(exported.headers.get("content-type") ?? "", /^application\/json; charset=utf-8$/i);
+  assert.ok(exported.headers.get("cache-control")?.includes("no-store"));
+  assert.equal(exported.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(exported.headers.get("set-cookie"), null);
+  const copy = JSON.stringify(exported.data);
+  assert.ok(!copy.includes(credentials.password));
+  assert.doesNotMatch(copy, /scrypt:|lexi_session|"(?:password(?:_?hash)?|cookie|session(?:_?token)?|token(?:_?hash)?|api_?key|LEXI_AI_API_KEY|authorization)":/i);
   assert.equal((await deviceOne("/api/progress", "POST", { ...payload, operations: [{ ...archiveOperation, id: randomUUID(), archived: false, at: new Date().toISOString() }] })).status, 200);
   assert.equal((await deviceTwo("/api/progress")).data.progress.words[customBook.wordIds[0]].correct, 1);
-  const strangerId = (await stranger("/api/account")).data.account.id;
+  const secondExport = await stranger("/api/account/export");
+  assert.equal(secondExport.status, 200);
+  assert.equal(secondExport.data.account.id, strangerId);
+  assert.deepEqual(secondExport.data.progress.words, {});
+  assert.equal(secondExport.data.progress.customBooks, undefined);
+  assert.notEqual(secondExport.data.account.id, exported.data.account.id);
   assert.equal((await stranger("/api/progress", "POST", { accountId: strangerId, operations: [renameOperation] })).status, 400);
   assert.equal((await deviceOne("/api/progress", "POST", { ...payload, operations: [{ ...renameOperation, id: randomUUID(), name: " " }] })).status, 400);
   const bookRoute = await fetch(origin + "/wordbooks/" + customBook.id);
@@ -120,31 +165,37 @@ try {
   assert.ok((await templateResponse.text()).includes("adapt"));
   assert.equal((await deviceOne("/api/account", "DELETE", {})).status, 200);
   assert.equal((await deviceOne("/api/progress")).status, 401);
+  assert.equal((await deviceOne("/api/account/export")).status, 401);
   assert.equal((await deviceTwo("/api/progress")).status, 200);
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
-  for (const path of ["/account", "/app", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/daily", "/mistakes", "/ai-practice"]) {
+  for (const path of ["/account", "/app", "/tools", "/stats", "/collection", "/vocab-test", "/words/dict-allocate", "/study?mode=extra", "/study?mode=review-all", "/study?mode=review", "/wordbooks", "/wordbooks/import", "/wordbooks/official-cet4", "/mistakes", "/ai-practice"]) {
     const response = await fetch(origin + path);
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.ok(html.includes(`体验版 ${version}`), path);
-    assert.ok(html.includes('href="/ai-practice"'), path);
-    if (path === "/wordbooks/import") {
-      for (const { file } of starterWordbooks) {
-        const url = `/wordbooks/${file}`;
-        assert.ok(html.includes(`href="${url}"`), url);
-        const download = await fetch(origin + url);
-        assert.equal(download.status, 200);
-        assert.deepEqual(Buffer.from(await download.arrayBuffer()), await readFile("public" + url), url);
+    assert.ok(html.includes(`版本 ${version}`), path);
+    assert.ok(html.includes('href="/tools"'), path);
+    if (path === "/tools") {
+      for (const item of ["/read", "/listen", "/vocab-test", "/ai-practice", "/wordbooks/import"]) {
+        assert.ok(html.includes(`href="${item}"`), "missing tool link " + item);
       }
     }
+    assert.ok(html.includes('href="/stats"'), path);
   }
+  for (const book of OFFICIAL_BOOKS) {
+    const cat = await fetch(`${origin}/catalog/books/${book.id}.json`);
+    assert.equal(cat.status, 200, book.id);
+    const data = await cat.json();
+    assert.equal(data.words.length, book.wordCount, book.id);
+  }
+  assert.equal((await fetch(origin + "/dict/vocab-test-pool.json")).status, 200);
+  assert.equal((await fetch(origin + "/wordbooks/starter/cet4")).status, 200);
   assert.equal((await fetch(origin + "/wordbooks/" + customBook.id + "/edit")).status, 200);
   const backup = spawn(process.execPath, ["--experimental-strip-types", "scripts/backup.mts"], { cwd: process.cwd(), env: { ...process.env, LEXI_DATA_DIR: dir }, stdio: "pipe" });
   let backupOutput = "";
   backup.stdout.on("data", (chunk) => { backupOutput += chunk; });
   assert.equal(await new Promise((resolve) => backup.on("exit", resolve)), 0);
   assert.ok(backupOutput.includes("完整性检查"));
-  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, custom import and practice, editor version save and history preservation, content validation, rename/archive/restore sync, AI navigation, both starter downloads, page routes and database backup.");
+  console.log("API verification passed: registration, login, cookies, two-device sync, account isolation, retry deduplication, validation, CSRF, logout, export, custom edit/archive/restore, all " + OFFICIAL_BOOKS.length + " official stage books, global dictionary assets, page routes and backup check.");
 } finally {
   server.kill("SIGTERM");
   if (server.exitCode === null) await new Promise<void>((resolve) => server.once("exit", () => resolve()));

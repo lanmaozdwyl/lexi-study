@@ -1,0 +1,256 @@
+.panel {
+  min-width: 0;
+  padding: clamp(14px, 3vw, 20px);
+  margin: 0 0 20px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--green-dark);
+  font-size: .875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.panel h2, .summary, .controls, .panel li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.panel h2 { font-size: 1.05rem; font-weight: 650; gap: 8px; }
+.summary { justify-content: space-between; margin-top: 8px; gap: 2px 10px; }
+.controls { margin-top: 12px; }
+.panel :is(select, button, a) {
+  min-height: 46px;
+  min-width: 46px;
+  max-width: 100%;
+  font: inherit;
+  cursor: pointer;
+  scroll-margin-block: 12px calc(90px + env(safe-area-inset-bottom));
+}
+.panel select, .panel button {
+  border: 1px solid var(--cz-divider);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--paper);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.panel select { flex: 1 1 14rem; font-size: max(16px, 1rem); text-overflow: ellipsis; }
+.panel .primary { background: var(--cz-action); color: var(--cz-on); border-color: transparent; }
+.panel :disabled { opacity: .65; cursor: default; }
+.panel :focus-visible { outline: 3px solid var(--cz-focus); outline-offset: 2px; }
+.panel p, .panel span { color: var(--ink-soft); font-size: .84rem; }
+.panel p, .controls + div:not(:empty) { margin-top: 8px; }
+.panel p button { margin: 4px; }
+.panel ul { margin: 12px 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.panel li { padding: 10px 0; gap: 2px 12px; }
+.panel li + li { border-top: 1px solid var(--line); }
+.panel li div { flex: 1 1 9rem; min-width: 0; }
+.panel li span { display: block; margin-top: 2px; }
+.panel a { display: inline-flex; align-items: center; color: var(--green); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.panel p a { justify-content: center; }
+@media (max-width: 540px) {
+  .controls > * { width: 100%; }
+  .panel li a { width: 100%; }
+}
+
+.check { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+.check .toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 2px;
+  border: none;
+  background: transparent;
+  font-weight: 650;
+  text-align: left;
+}
+.check svg { flex: none; }
+.toggle svg:last-child { margin-left: auto; }
+.toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 14px;
+  column-gap: 24px;
+}
+.signals > div, .next {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding: 10px 0;
+}
+.signals dt { color: var(--ink-soft); }
+.signals dd { margin: 0; font-weight: 650; }
+.next { align-items: center; gap: 10px; padding: 12px 0 0; }
+.next strong { flex: 1 1 16rem; font-weight: 600; }
+.next button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+@media (max-width: 540px) {
+  .next button { width: 100%; }
+}
+.check [role="status"] > strong { display: block; margin: 2px 0 8px; }
+.check [role="status"] .signals > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.check [role="status"] dd { font-variant-numeric: tabular-nums; }
+
+.signals dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.quotaToggleAlert {
+  color: var(--cz-warning);
+}
+
+.quotaBody {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+  min-width: 0;
+}
+
+.quotaBanner {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+.quotaBanner[data-level="elevated"] {
+  background: var(--cz-warm);
+  border-color: #dec07c;
+}
+
+.quotaBanner[data-level="high"],
+.quotaBanner[data-level="restricted"] {
+  background: var(--cz-wrong);
+  border-color: #d99184;
+  color: var(--cz-warning);
+}
+
+.quotaBannerHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quotaBannerHead strong {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quotaLevelTag {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 650;
+}
+
+.quotaBanner[data-level="high"] .quotaLevelTag,
+.quotaBanner[data-level="restricted"] .quotaLevelTag {
+  color: var(--cz-warning);
+}
+
+.quotaSteps {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quotaStep {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+.quotaStep[data-highlight="true"] {
+  background: var(--cz-warm);
+  border-color: #d8a648;
+}
+
+.quotaStep strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.quotaStep p {
+  margin-top: 4px;
+}
+
+.quotaStep[data-highlight="true"] strong,
+.quotaStep[data-highlight="true"] p {
+  color: var(--cz-warm-ink);
+}
+
+.quotaFeedback {
+  background: var(--paper);
+  border: 1px solid var(--cz-divider);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.quotaBookList {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+  min-width: 0;
+}
+
+.quotaBookItem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0;
+  min-width: 0;
+}
+
+.quotaBookItem + .quotaBookItem {
+  border-top: 1px solid var(--line);
+}
+
+.quotaBookInfo {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quotaBookInfo strong {
+  display: block;
+}
+
+.quotaBookInfo span {
+  display: block;
+  margin-top: 2px;
+}
+
+.quotaRemoveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.quotaDisclaimer {
+  margin-top: 2px;
+}
+
+@media (max-width: 540px) {
+  .quotaRemoveButton {
+    width: 100%;
+  }
+}

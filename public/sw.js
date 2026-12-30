@@ -1,23 +1,39 @@
-/* Bump this version whenever the worker, offline page or listed icons change. */
+/* Bump this version whenever the worker or any public shell asset change. */
 const CACHE_PREFIX = "lexi-pwa-public-";
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v8`;
 const OFFLINE_URL = "/offline.html";
-const PUBLIC_ASSETS = [
-  OFFLINE_URL,
+const STUDY_SHELL = [OFFLINE_URL, "/offline-study.js", "/offline-store.js"];
+const ICONS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",
 ];
+const PUBLIC_ASSETS = [...STUDY_SHELL, ...ICONS];
+
+function publicRequest(path, signal) {
+  return new Request(path, { cache: "reload", credentials: "omit", redirect: "error", signal });
+}
+
+// A stalled icon must not prevent a complete study shell from working offline.
+// Keep the shell atomic and let each icon succeed or fail independently.
+async function prepareAssets(cache) {
+  const shell = cache.addAll(STUDY_SHELL.map(path => publicRequest(path)));
+  const controller = new AbortController();
+  let timer;
+  try {
+    const icons = Promise.allSettled(ICONS.map(path => cache.addAll([publicRequest(path, controller.signal)])));
+    const deadline = new Promise(resolve => { timer = setTimeout(resolve, 2500); });
+    await Promise.all([shell, Promise.race([icons, deadline])]);
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+  }
+}
 
 self.addEventListener("install", (event) => {
   // An update must remain waiting until the user chooses to activate it.
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(PUBLIC_ASSETS.map((path) => new Request(path, {
-      cache: "reload", credentials: "omit",
-    })));
-  })());
+  event.waitUntil(caches.open(CACHE_NAME).then(prepareAssets));
 });
 
 self.addEventListener("activate", (event) => {
@@ -30,6 +46,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
+  // An older controller may still own this tab while an update waits.
+  if (event.data?.type === "CHECK_OFFLINE_STUDY" && event.ports[0]) {
+    event.waitUntil(Promise.all(STUDY_SHELL.map((url) => caches.match(url, { cacheName: CACHE_NAME })))
+      .then((items) => event.ports[0].postMessage(items.every(Boolean)))
+      .catch(() => event.ports[0].postMessage(false)));
+  }
   if (event.data?.type === "ACTIVATE_UPDATE") event.waitUntil(self.skipWaiting());
 });
 
@@ -42,7 +64,8 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname === "/api" || url.pathname.startsWith("/api/") ||
       url.pathname.startsWith("/_next/") || url.searchParams.has("_rsc") ||
       request.headers.has("RSC") || request.headers.has("Next-Router-Prefetch") ||
-      request.headers.has("Next-Router-State-Tree")) return;
+      request.headers.has("Next-Router-State-Tree") || request.headers.has("Next-Router-Segment-Prefetch") ||
+      request.headers.get("Purpose")?.includes("prefetch") || request.headers.get("Sec-Purpose")?.includes("prefetch")) return;
 
   if (request.mode === "navigate" && request.destination === "document") {
     event.respondWith((async () => {
@@ -58,6 +81,14 @@ self.addEventListener("fetch", (event) => {
           });
       }
     })());
+    return;
+  }
+
+  // Only a content-addressed script explicitly prepared by the learner.
+  // All JSON is read directly by the offline reader, never cached on fetch.
+  if (!url.search && request.destination === "script" && /^\/study-v1\/pack\/[a-f0-9]{64}\.js$/.test(url.pathname)) {
+    event.respondWith(caches.match(url.pathname, { cacheName: "lexi-study-tools-v1" })
+      .then(hit => hit ?? fetch(request)));
     return;
   }
 

@@ -1,3 +1,4 @@
+import { DEFAULT_OFFICIAL_BOOK } from "./official-catalog.ts";
 import type { StudyProgress } from "./study-engine.ts";
 import type { ImportedBook } from "./wordbook-import.ts";
 
@@ -19,7 +20,7 @@ export function applyBookUpdate(progress: StudyProgress, update: BookUpdate, at:
   if (valid.name !== undefined && at >= (previous.nameAt ?? "")) { next.name = valid.name; next.nameAt = at; }
   if (valid.archived !== undefined && at >= (previous.archivedAt ?? "")) { next.archived = valid.archived; next.archivedAt = at; }
   const result = { ...progress, bookMetadata: { ...progress.bookMetadata, [valid.bookId]: next } };
-  if (result.activeWordbook === valid.bookId && next.archived) result.activeWordbook = "daily";
+  if (result.activeWordbook === valid.bookId && next.archived) result.activeWordbook = DEFAULT_OFFICIAL_BOOK;
   return result;
 }
 

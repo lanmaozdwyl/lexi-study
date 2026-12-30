@@ -1,0 +1,17 @@
+.form { min-width: 0; padding: clamp(18px, 3vw, 32px); overflow-wrap: anywhere; }
+.form label { font-size: 15px; color: var(--green-dark); font-weight: 650; }
+.form input { display: block; width: 100%; padding: 12px 14px; margin-top: 12px; border: 1px solid #cddcd0; border-radius: 11px; font-size: 18px; font-weight: 500; }
+.form input:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+.form input:disabled { background: #f5f7f3; color: #59665e; }
+.form input[aria-invalid="true"] { border-color: #a44a27; }
+.form button { min-height: 46px; font-size: 14px; }
+.form > button { width: 100%; margin-top: 17px; }
+.form > button:disabled { background: #d8e5da; color: #506154; cursor: not-allowed; box-shadow: none; transform: none; }
+.tools { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tools button { display: inline-flex; align-items: center; justify-content: center; flex: 1; gap: 6px; color: var(--green); cursor: pointer; border-radius: 10px; }
+.tools button:hover, .tools button[aria-pressed="true"] { background: var(--green-soft); }
+.note, .hint, .error { font-size: 13px; line-height: 1.7; margin-top: 10px; color: #53695e; }
+.hint { color: var(--green); }
+.error { color: #a44122; }
+.answer { display: grid; gap: 4px; margin-top: 14px; background: var(--green-soft); padding: 16px; border-radius: 12px; color: var(--green-dark); font-size: 14px; }
+.answer strong { font: bold 28px/1.2 Georgia, serif; }

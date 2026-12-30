@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - codex/integration-v0.18
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Lexi Study (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate Next.js route types
+        run: npx next typegen
+
+      - name: Check types
+        run: npx tsc --noEmit --incremental false
+
+      - name: Lint
+        run: npm run lint -- --max-warnings=0
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Test Pages Worker with local PostgreSQL
+        run: npm run test:pages
+
+      - name: Build guest Pages site
+        # Public contact displayed on the guest privacy page.
+        env:
+          LEXI_SUPPORT_CONTACT: lanmaowyl@163.com
+        run: npm run build:pages -- --guest

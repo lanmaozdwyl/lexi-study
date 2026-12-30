@@ -1,11 +1,9 @@
-import { applyBookUpdate } from "../book-management.ts";
+import { createProgress, normalizeProgress } from "../study-engine.ts";
+import { reduceProgress } from "./progress-reducer.ts";
 import Database from "better-sqlite3";
 import { mkdirSync, chmodSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { randomBytes, createHash } from "node:crypto";
-import { applyAnswer, createProgress, normalizeProgress } from "../study-engine.ts";
-import { catalogWords } from "../study-catalog.ts";
-import { addImportedBook, mergeProgress, operationDay } from "../sync-engine.ts";
 import type { Account, ServerProgress, SyncOperation } from "../sync-types.ts";
 
 export function openDatabase(filename: string) {
@@ -68,26 +66,10 @@ export function readServerProgress(db: Database.Database, account: Account): Ser
 export function applyOperations(db: Database.Database, account: Account, operations: SyncOperation[]): ServerProgress & { acknowledged: string[] } {
   return db.transaction(() => {
     const row = db.prepare("SELECT data, revision, goal_at, book_at FROM progress WHERE user_id = ?").get(account.id) as { data: string; revision: number; goal_at: string; book_at: string };
-    let progress = normalizeProgress(JSON.parse(row.data));
-    let revision = row.revision;
-    let goalAt = row.goal_at;
-    let bookAt = row.book_at;
-    for (const op of operations) {
-      const inserted = db.prepare("INSERT OR IGNORE INTO operations(user_id, id, payload, received_at) VALUES (?, ?, ?, ?)").run(account.id, op.id, JSON.stringify(op), new Date().toISOString());
-      if (!inserted.changes) continue;
-      if (op.type === "answer") {
-        const word = catalogWords(progress).find((word) => word.id === op.wordId)!;
-        progress = applyAnswer(progress, op.wordId, word.answerIndex === op.choiceIndex, new Date(op.at), operationDay(op));
-      } else if (op.type === "wordbook-import") progress = addImportedBook(progress, op.book);
-      else if (op.type === "wordbook-update") progress = applyBookUpdate(progress, op, op.at);
-      else if (op.type === "import") progress = mergeProgress(progress, op.progress);
-      else {
-        if (op.dailyGoal !== undefined && op.at >= goalAt) { progress.dailyGoal = op.dailyGoal; goalAt = op.at; }
-        if (op.activeWordbook !== undefined && op.at >= bookAt) { progress.activeWordbook = op.activeWordbook; bookAt = op.at; }
-      }
-      revision++;
-    }
-    progress = normalizeProgress(progress);
+    const insert = db.prepare("INSERT OR IGNORE INTO operations(user_id, id, payload, received_at) VALUES (?, ?, ?, ?)");
+    const accepted = operations.filter(op => insert.run(account.id, op.id, JSON.stringify(op), new Date().toISOString()).changes);
+    const { progress, goalAt, bookAt } = reduceProgress(JSON.parse(row.data), accepted, row.goal_at, row.book_at);
+    const revision = row.revision + accepted.length;
     db.prepare("UPDATE progress SET data = ?, revision = ?, goal_at = ?, book_at = ? WHERE user_id = ?").run(JSON.stringify(progress), revision, goalAt, bookAt, account.id);
     return { account, progress, revision, acknowledged: operations.map((op) => op.id) };
   })();
@@ -104,6 +86,46 @@ export function consumeAuthAttempt(db: Database.Database, key: string, now = Dat
 export function createAccount(db: Database.Database, account: Account, passwordHash: string, seed = createProgress()) {
   db.transaction(() => {
     db.prepare("INSERT INTO users(id, username, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)").run(account.id, account.username, account.displayName, passwordHash, new Date().toISOString());
-    db.prepare("INSERT INTO progress(user_id, data) VALUES (?, ?)").run(account.id, JSON.stringify(normalizeProgress(seed)));
+    db.prepare("INSERT INTO progress(user_id, data) VALUES (?, ?)").run(account.id, JSON.stringify(normalizeProgress(seed, new Date())));
+  })();
+}
+
+export function replacePasswordAndRevokeSessions(
+  db: Database.Database,
+  userId: string,
+  passwordHash: string,
+  attemptKeys: string[],
+  rateLimitKeys: string[] = [],
+) {
+  return db.transaction(() => {
+    const updated = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, userId);
+    if (!updated.changes) return null;
+    const revokedSessions = db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId).changes;
+    let clearedAttempts = 0;
+    const clearAttempt = db.prepare("DELETE FROM auth_attempts WHERE key = ?");
+    for (const key of attemptKeys) clearedAttempts += clearAttempt.run(key).changes;
+    if (rateLimitKeys.length > 0) {
+      const hasRateLimits = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rate_limits'").get();
+      if (hasRateLimits) {
+        const clearRateLimit = db.prepare("DELETE FROM rate_limits WHERE key = ?");
+        for (const key of rateLimitKeys) clearRateLimit.run(key);
+      }
+    }
+    return { revokedSessions, clearedAttempts };
+  })();
+}
+
+export function changePasswordAndRotateSession(
+  db: Database.Database,
+  userId: string,
+  username: string,
+  passwordHash: string,
+  now = Date.now(),
+) {
+  return db.transaction(() => {
+    const result = replacePasswordAndRevokeSessions(db, userId, passwordHash, ["pw:" + username], ["acct:" + userId]);
+    if (!result) throw new Error("Account not found");
+    const token = issueSession(db, userId, now);
+    return { ...result, token };
   })();
 }

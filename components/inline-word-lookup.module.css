@@ -1,0 +1,196 @@
+.sentenceWrap {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.sentenceText {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.token {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-bottom: 1px dotted rgba(28, 107, 77, 0.35);
+  border-radius: 2px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.token:hover,
+.token:focus-visible {
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border-color: var(--green);
+}
+
+.tokenSelected {
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border-bottom: 1.5px solid var(--green);
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.card {
+  padding: 9px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+  font: 400 14px/1.5 var(--font-sans, system-ui, sans-serif);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  animation: var(--motion-popover-in) 180ms var(--ease-out-expo) backwards;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardTitle {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 2px 8px;
+  flex-wrap: wrap;
+}
+
+.cardTitle strong {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cardTitle span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.lemmaBadge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.closeBtn {
+  width: 44px;
+  height: 44px;
+  margin: -5px -7px -5px 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out-expo);
+}
+
+.closeBtn:hover {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .closeBtn:active {
+    transform: scale(0.96);
+  }
+}
+
+.card .meaning {
+  margin: 0;
+  font: inherit;
+  color: var(--ink);
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.actions > :is(button, a) { min-height: 44px; }
+.actions > button { padding-inline: 9px; }
+.actions > button[aria-pressed="false"] {
+  background: var(--paper-2);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.speakBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper-2);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out-expo);
+}
+
+.speakBtn:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .speakBtn:active {
+    transform: scale(0.98);
+  }
+}
+
+.detailLink {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--green-dark);
+  text-decoration: none;
+}
+
+.detailLink:hover {
+  text-decoration: underline;
+}

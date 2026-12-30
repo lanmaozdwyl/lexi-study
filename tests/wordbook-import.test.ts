@@ -73,7 +73,7 @@ test("server content validation rejects tampering and cache normalization preser
   const normalized = normalizeProgress({ ...createProgress(), customBooks: [valid, changed], activeWordbook: valid.id });
   assert.equal(normalized.customBooks?.length, 1);
   assert.equal(normalized.activeWordbook, valid.id);
-  assert.equal(catalogWords(normalized).length, 20);
+  assert.equal(catalogWords(normalized).length, 12);
 });
 
 test("import and its first answer in one batch are validated and persisted with account isolation", () => {

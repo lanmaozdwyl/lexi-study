@@ -1,0 +1,40 @@
+.page { padding-block: 6px 20px; }
+.sections { display: grid; gap: 32px; margin-top: 24px; }
+.section { min-width: 0; }
+.sectionHead {
+  padding-block: 0 10px;
+  border-bottom: 1px solid var(--cz-divider);
+}
+.sectionHead h2 { margin: 0; font: 650 18px/1.5 var(--cz-heading); color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 5vw, 64px); }
+.item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 78px;
+  padding-block: 14px;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.symbol, .arrow { flex-shrink: 0; color: var(--cz-action); }
+.arrow { margin-left: auto; color: var(--ink-soft); }
+.copy { display: grid; gap: 3px; }
+.titleRow { display: flex; align-items: baseline; gap: 10px; }
+.titleRow strong { font-size: 16px; font-weight: 650; }
+.badge { font-size: 13px; font-weight: 600; color: var(--cz-warm-ink); font-variant-numeric: tabular-nums; }
+.copy small { color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.item:active { background: var(--green-soft); }
+@media (hover: hover) {
+  .item:hover .titleRow strong { text-decoration: underline; color: var(--cz-action); }
+  .item:hover .arrow { color: var(--cz-action); }
+}
+@media (max-width: 740px) {
+  .sections { gap: 24px; margin-top: 20px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .sectionHead h2 { font-size: 15px; color: var(--ink-soft); }
+  .item { gap: 12px; padding-block: 12px; min-height: 70px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sections { animation: var(--motion-fade-up) 220ms var(--ease-out-expo) both; }
+}

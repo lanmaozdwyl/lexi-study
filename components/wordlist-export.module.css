@@ -1,0 +1,399 @@
+.dialog {
+  width: min(860px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(15, 28, 21, 0.24);
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: rgba(12, 22, 17, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.surface {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.headCopy {
+  min-width: 0;
+}
+
+.headCopy h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.closeBtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--page);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions button {
+  min-height: 44px;
+}
+
+.modeBar {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modeBtn {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.modeBtn:hover {
+  border-color: var(--green);
+  color: var(--ink);
+}
+
+.modeBtn[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.status {
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sheetHeaderPrint {
+  display: none;
+}
+
+.sheetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sheetItem {
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--page);
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+.itemHead {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.itemIndex {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.itemWordWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.itemWord {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  color: var(--green-dark);
+}
+
+.itemMeta {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.itemMeaning {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.itemNote {
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.blankLine {
+  flex: 1 1 auto;
+  min-width: 110px;
+  height: 20px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.blankLineMeaning {
+  height: 22px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.previewHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.printOnly {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 14px;
+  }
+
+  .surface {
+    padding: 14px;
+  }
+
+  .sheetGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions button {
+    flex: 1 1 calc(50% - 4px);
+    padding-inline: 10px;
+    font-size: 12.5px;
+  }
+}
+
+:global(:root[data-theme="dark"]) .dialog {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .closeBtn,
+:global(:root[data-theme="dark"]) .modeBtn,
+:global(:root[data-theme="dark"]) .sheetItem {
+  background: #131c18;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .modeBtn[aria-pressed="true"],
+:global(:root[data-theme="dark"]) .status {
+  background: #1b3a2c;
+  border-color: #53c794;
+  color: #b7edd3;
+}
+
+:global(:root[data-theme="dark"]) .itemWord {
+  color: #b7edd3;
+}
+
+:global(:root[data-theme="dark"]) .actions :global(.button-quiet) {
+  background: #131c18;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .actions :global(.button-soft) {
+  background: #1b2d24;
+  border-color: #2b4437;
+  color: #b7edd3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .dialog {
+    background: var(--paper);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .closeBtn,
+  :global(:root:not([data-theme="light"])) .modeBtn,
+  :global(:root:not([data-theme="light"])) .sheetItem {
+    background: #131c18;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .modeBtn[aria-pressed="true"],
+  :global(:root:not([data-theme="light"])) .status {
+    background: #1b3a2c;
+    border-color: #53c794;
+    color: #b7edd3;
+  }
+
+  :global(:root:not([data-theme="light"])) .itemWord {
+    color: #b7edd3;
+  }
+
+  :global(:root:not([data-theme="light"])) .actions :global(.button-quiet) {
+    background: #131c18;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :global(:root:not([data-theme="light"])) .actions :global(.button-soft) {
+    background: #1b2d24;
+    border-color: #2b4437;
+    color: #b7edd3;
+  }
+}
+
+@media print {
+  :global(body > :not([data-lexi-print-sheet="true"])) {
+    display: none !important;
+  }
+
+  .dialog,
+  .dialog[open] {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .dialog::backdrop {
+    display: none !important;
+  }
+
+  .surface {
+    padding: 0 !important;
+    gap: 10px !important;
+  }
+
+  .head,
+  .actions,
+  .modeBar,
+  .previewHint {
+    display: none !important;
+  }
+
+  .sheetHeaderPrint {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #000000;
+    color: #000000;
+    font-size: 13pt;
+  }
+
+  .sheetHeaderPrint span {
+    font-size: 9.5pt;
+    color: #333333;
+  }
+
+  .sheetGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .sheetItem,
+  .printOnly {
+    display: grid !important;
+    border: 1px solid #999999 !important;
+    border-radius: 6px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 8px 10px !important;
+  }
+
+  .itemWord,
+  .itemMeaning,
+  .itemIndex,
+  .itemMeta,
+  .itemNote {
+    color: #000000 !important;
+  }
+
+  .blankLine,
+  .blankLineMeaning {
+    border-bottom-color: #000000 !important;
+  }
+}

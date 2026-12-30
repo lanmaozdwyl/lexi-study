@@ -1,0 +1,109 @@
+.tools {
+  min-width: 0;
+}
+
+.marks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.pill:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  text-decoration: none;
+}
+
+.row button[aria-expanded="true"] {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 650;
+  box-shadow: 0 1px 4px rgba(28, 107, 77, 0.12);
+}
+
+.marks {
+  margin-top: 12px;
+  justify-content: flex-start;
+}
+
+.tools .marks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.markLabel { font-size: 14px; font-weight: 600; color: var(--ink); }
+.markLabel small { font-size: 12px; font-weight: 400; color: var(--ink-soft); margin-left: 8px; }
+.tools .marks > [role="group"] { grid-column: 1 / -1; background: var(--paper-2); }
+.tools .marks button { min-height: 44px; }
+.tools .marks > button:not([aria-pressed="true"]) {
+  background: var(--paper);
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+.tools .marks [role="group"] button[aria-pressed="false"] {
+  color: var(--ink-soft);
+  background: transparent;
+}
+.tools .marks [role="group"] button[aria-pressed="false"]:hover { background: var(--green-soft); }
+.tools .marks [data-rating="unmarked"][aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+
+.panel {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px 6px;
+  background: var(--paper);
+}
+
+@media (max-width: 620px) {
+  .marks button {
+    min-height: 44px;
+  }
+
+  .panel {
+    padding: 12px 12px 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .markLabel small { display: block; margin-left: 0; }
+  .pill { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill { transition: none; }
+}

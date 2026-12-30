@@ -1,0 +1,28 @@
+# ==============================================================================
+# 词舟（Lexi Study）Linux VPS Caddyfile 模板（备用迁移方案）
+# 适用场景：迁移到独立 Linux VPS 时，由 Caddy 自动申请并续期 HTTPS 证书，
+#           反向代理到仅监听 127.0.0.1:3100 的 Next.js 服务。
+# 注意：直连 Caddy 时请在生产环境中配置 LEXI_APP_ORIGIN=https://lexi.example.com，
+#       并根据是否仍在 Caddy 前套用 Cloudflare 决定 LEXI_TRUST_PROXY。
+# ==============================================================================
+
+lexi.example.com {
+	encode zstd gzip
+
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:3100 {
+		health_uri /api/health
+		health_interval 30s
+		health_timeout 5s
+	}
+}
